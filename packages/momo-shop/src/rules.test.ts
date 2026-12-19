@@ -179,6 +179,7 @@ describe("cooking", () => {
 
   it("jhol goes on steamed momo and the pot needs refilling", () => {
     let s = open(solo(3));
+    s.schedule = []; // no load shedding in the middle of this one
     for (let i = 0; i <= TUNING.potServings; i++) {
       s = foldTray(s, "buff");
       s = doing(s, { type: "go", station: "steamer" });

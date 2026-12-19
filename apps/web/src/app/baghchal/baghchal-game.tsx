@@ -12,19 +12,45 @@ import {
   isPlacementPhase,
   legalMoves,
   trappedTigers,
+  type BaghchalTable,
   type GameState,
   type Move,
   type Players,
+  type Side,
 } from "@khelghar/baghchal";
 import { useTheme } from "@/components/theme/theme-provider";
 import { ThemeRow } from "@/components/theme/theme-picker";
 import { playSound } from "@/lib/sound";
 import type { BoardHighlights, BoardView } from "./board-view";
 
-export function BaghchalGame({ players = HOT_SEAT }: { players?: Players }) {
-  const [state, setState] = useState<GameState>(createInitialState);
+/** An online table: the server holds the game, this screen sends moves. */
+export interface OnlineBaghchal {
+  table: BaghchalTable;
+  move: (m: Move) => void;
+  playAgain: () => void;
+}
+
+export function BaghchalGame({
+  players = HOT_SEAT,
+  online,
+  names,
+}: {
+  /** Who plays each side on this device (hot-seat, or against the computer). */
+  players?: Players;
+  /** Set for an online game; `players` is ignored then. */
+  online?: OnlineBaghchal;
+  /** Names to show for each side, if any. */
+  names?: Partial<Record<Side, string>>;
+}) {
+  const [localState, setState] = useState<GameState>(createInitialState);
   const [selected, setSelected] = useState<number | null>(null);
-  const [lastMove, setLastMove] = useState<Move | null>(null);
+  const [localLastMove, setLastMove] = useState<Move | null>(null);
+  const state = online ? online.table.state : localState;
+  const lastMove = online ? online.table.lastMove : localLastMove;
+  const onlineRef = useRef(online);
+  useEffect(() => {
+    onlineRef.current = online;
+  });
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<BoardView | null>(null);
   const tapRef = useRef<(p: number) => void>(() => {});
@@ -33,7 +59,11 @@ export function BaghchalGame({ players = HOT_SEAT }: { players?: Players }) {
   const { theme, soundOn, setSoundOn } = useTheme();
   const themeRef = useRef(theme);
   const controller = players[state.turn];
-  const humanToMove = !state.winner && controller.kind === "human";
+  const humanToMove =
+    !state.winner &&
+    (online ? online.table.mySide === state.turn : controller.kind === "human");
+  const sideName = (side: Side) =>
+    online ? online.table.players[side]?.name : names?.[side];
   const moves = useMemo(() => legalMoves(state), [state]);
 
   const soundRef = useRef({ theme, soundOn });
@@ -47,6 +77,12 @@ export function BaghchalGame({ players = HOT_SEAT }: { players?: Players }) {
   }, [state]);
 
   const play = useCallback((move: Move) => {
+    if (onlineRef.current) {
+      // The server checks the move and sends the new position back.
+      onlineRef.current.move(move);
+      setSelected(null);
+      return;
+    }
     const next = applyMove(stateRef.current, move);
     stateRef.current = next;
     setState(next);
@@ -60,7 +96,23 @@ export function BaghchalGame({ players = HOT_SEAT }: { players?: Players }) {
     }
   }, []);
 
+  // Online, sounds follow the moves the server sends.
+  const heardRef = useRef(state.moveCount);
+  useEffect(() => {
+    if (!online || state.moveCount === heardRef.current) return;
+    heardRef.current = state.moveCount;
+    const { theme, soundOn } = soundRef.current;
+    if (!soundOn || !lastMove || state.moveCount === 0) return;
+    const sounds = theme.sounds;
+    playSound(lastMove.type === "place" ? sounds.place : lastMove.type === "jump" ? sounds.capture : sounds.move);
+    if (state.winner) setTimeout(() => playSound(sounds.win), 250);
+  }, [online, state.moveCount, state.winner, lastMove]);
+
   const restart = () => {
+    if (online) {
+      online.playAgain();
+      return;
+    }
     const fresh = createInitialState();
     stateRef.current = fresh;
     setState(fresh);
@@ -92,7 +144,7 @@ export function BaghchalGame({ players = HOT_SEAT }: { players?: Players }) {
 
   // A bot side (future AI) moves by itself.
   useEffect(() => {
-    if (state.winner || controller.kind !== "bot") return;
+    if (online || state.winner || controller.kind !== "bot") return;
     let cancelled = false;
     const timer = setTimeout(async () => {
       const move = await controller.bot.chooseMove(state);
@@ -102,7 +154,7 @@ export function BaghchalGame({ players = HOT_SEAT }: { players?: Players }) {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [state, controller, play]);
+  }, [state, controller, play, online]);
 
   // Create the PixiJS board once. pixi.js is only downloaded on this page.
   useEffect(() => {
@@ -158,11 +210,14 @@ export function BaghchalGame({ players = HOT_SEAT }: { players?: Players }) {
     view.update(state.board, highlights, state.moveCount);
   }, [state, selected, moves, lastMove, humanToMove, mounted]);
 
+  const waitingFor = !state.winner && !humanToMove ? sideName(state.turn) : undefined;
   const statusText = state.winner
     ? state.winner === "tiger"
       ? "Tigers win!"
       : "Goats win!"
-    : state.turn === "goat"
+    : waitingFor
+      ? `${waitingFor} is thinking…`
+      : state.turn === "goat"
       ? isPlacementPhase(state)
         ? "Goats: place a goat on any empty point"
         : "Goats: pick a goat, then where to move it"
@@ -186,11 +241,14 @@ export function BaghchalGame({ players = HOT_SEAT }: { players?: Players }) {
                   ? `${GOATS_TO_CAPTURE} goats were captured.`
                   : "No tiger can move."}
               </p>
+              {online?.table.mySide && online.table.mySide === state.winner && (
+                <p className="mt-2 font-semibold text-accent">You won!</p>
+              )}
               <button
                 onClick={restart}
                 className="mt-5 rounded-full bg-accent px-6 py-2 font-semibold text-accent-fg hover:brightness-110"
               >
-                Play again
+                {online ? "Play again (swap sides)" : "Play again"}
               </button>
             </div>
           </div>
@@ -214,6 +272,9 @@ export function BaghchalGame({ players = HOT_SEAT }: { players?: Players }) {
               : state.turn === "tiger"
                 ? "🐯 Tigers"
                 : "🐐 Goats"}
+            {!state.winner && sideName(state.turn) && (
+              <span className="text-sm font-normal text-muted"> · {sideName(state.turn)}</span>
+            )}
           </p>
           {!state.winner && (
             <p className="mt-1 text-sm text-muted">{statusText}</p>
@@ -242,13 +303,37 @@ export function BaghchalGame({ players = HOT_SEAT }: { players?: Players }) {
           ))}
         </div>
 
+        {(online || names) && (
+          <div className="grid grid-cols-2 gap-3 text-sm">
+            {(["tiger", "goat"] as const).map((side) => {
+              const p = online?.table.players[side];
+              const you = online ? p?.isYou : names?.[side] === "You";
+              return (
+                <div
+                  key={side}
+                  className={`rounded-xl p-3 ring-1 ${you ? "bg-accent/10 ring-accent/40" : "bg-surface ring-line"}`}
+                >
+                  <p className="text-xs text-muted">{side === "tiger" ? "🐯 Tigers" : "🐐 Goats"}</p>
+                  <p className="truncate font-semibold">
+                    {sideName(side) ?? "Open seat"}
+                    {online && you && <span className="font-normal text-muted"> (you)</span>}
+                  </p>
+                  {p && !p.connected && <p className="text-xs text-muted">reconnecting…</p>}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
         <div className="flex gap-2">
+          {!online && (
           <button
             onClick={restart}
             className="flex-1 rounded-full bg-surface-2 px-4 py-2 text-sm font-semibold ring-1 ring-line hover:brightness-110"
           >
             Restart game
           </button>
+          )}
           <button
             onClick={() => setSoundOn(!soundOn)}
             aria-pressed={soundOn}

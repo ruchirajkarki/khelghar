@@ -2,6 +2,7 @@
  * Messages between the game server and the browser for an online room.
  * Shared so both sides agree on the shapes.
  */
+import type { LobbyInfo, LobbyJoinOptions } from "@khelghar/lobby";
 import type { RoundChoice } from "./rules";
 import type { PlayerView } from "./view";
 
@@ -24,7 +25,7 @@ export function cleanName(input: unknown): string {
 }
 
 /** Options the browser sends when it creates or joins a room. */
-export interface JoinOptions {
+export interface JoinOptions extends LobbyJoinOptions {
   name: string;
   /** Only used when creating a room. */
   rounds?: RoundChoice;
@@ -59,6 +60,8 @@ export interface TableView {
   game: PlayerView | null;
   /** When the current step times out (ms since epoch), if it does. */
   deadline: number | null;
+  /** Solo, private room or quick play, and quick play's wait for bots. */
+  lobby: LobbyInfo;
 }
 
 /** Browser to server. */

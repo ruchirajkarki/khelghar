@@ -33,6 +33,7 @@ import {
 import { TIMING } from "./timing";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
+import { Lobby, type LobbyGame } from "../../lobby";
 
 interface Seat {
   name: string;
@@ -59,11 +60,24 @@ export class RmcsRoom extends Room {
   private chatId = 0;
   /** Timers for the current step; cleared whenever the step changes. */
   private timers: Delayed[] = [];
+  /** Solo, private room or quick play (the shared lobby). */
+  private lobby!: Lobby;
+  private readonly lobbyGame: LobbyGame = {
+    seats: SEATS,
+    humanCount: () => this.seats.filter((s) => s?.kind === "human").length,
+    isPlaying: () => this.game !== null,
+    startWithBots: () => {
+      if (!this.game) this.startGame();
+    },
+    changed: () => this.sendTables(),
+  };
 
-  onCreate(options: Partial<JoinOptions>) {
+  async onCreate(options: Partial<JoinOptions>) {
     this.code = claimCode();
     this.roomId = this.code;
     if (isRoundChoice(options?.rounds)) this.rounds = options.rounds;
+    this.lobby = new Lobby(this, this.lobbyGame, "rmcs", options);
+    await this.lobby.created();
 
     this.onMessage("setRounds", (client, msg: { rounds?: unknown }) => {
       if (!this.isHost(client) || this.game) return;
@@ -128,7 +142,7 @@ export class RmcsRoom extends Room {
     });
   }
 
-  onJoin(client: Client, options: Partial<JoinOptions>) {
+  async onJoin(client: Client, options: Partial<JoinOptions>) {
     const name = this.uniqueName(cleanName(options?.name) || "Player");
     let seat: number;
     if (!this.game) {
@@ -153,6 +167,7 @@ export class RmcsRoom extends Room {
     client.send("chatHistory", this.chat satisfies ServerMessages["chatHistory"]);
     this.note(this.game ? `${name} took a seat.` : `${name} joined.`);
     this.sendTables();
+    await this.lobby.joined(client, name);
   }
 
   async onDrop(client: Client) {
@@ -167,12 +182,13 @@ export class RmcsRoom extends Room {
     }
   }
 
-  onReconnect(client: Client) {
+  async onReconnect(client: Client) {
     const seat = this.seatOfClient(client);
     if (seat === null) return;
     this.seats[seat]!.connected = true;
     client.send("chatHistory", this.chat satisfies ServerMessages["chatHistory"]);
     this.sendTables();
+    await this.lobby.reconnected(client, this.seats[seat]!.name);
   }
 
   onLeave(client: Client) {
@@ -189,11 +205,13 @@ export class RmcsRoom extends Room {
       this.scheduleBots();
     }
     if (seat === this.hostSeat) this.passHost();
+    this.lobby.left();
     this.sendTables();
   }
 
   onDispose() {
     this.clearTimers();
+    this.lobby.dispose();
     releaseCode(this.code);
   }
 
@@ -217,6 +235,7 @@ export class RmcsRoom extends Room {
     // Late friends can still take over a bot's seat, so stay unlocked while
     // any bot plays; maxClients keeps it at 4 people.
     this.game = createGame(this.rounds);
+    this.lobby.started();
     this.note(`Game on: ${this.rounds} rounds.`);
     this.enterStep();
   }
@@ -323,7 +342,12 @@ export class RmcsRoom extends Room {
     this.deadline = null;
     // Bots (and seats bots took over) leave; people stay.
     this.seats = this.seats.map((s) => (s?.kind === "human" ? s : null));
-    this.note("Back to the table. The host can start a new game.");
+    this.note(
+      this.lobby.mode === "private"
+        ? "Back to the table. The host can start a new game."
+        : "Back to the table. A new game starts soon.",
+    );
+    this.lobby.backToWaiting();
     this.sendTables();
   }
 
@@ -409,6 +433,7 @@ export class RmcsRoom extends Room {
       mySeat: seat,
       game: this.game ? viewFor(this.game, seat) : null,
       deadline: this.deadline,
+      lobby: this.lobby.info(),
     };
   }
 

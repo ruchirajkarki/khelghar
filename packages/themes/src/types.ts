@@ -1,4 +1,5 @@
 import type { TiharLightsLook } from "./tihar-lights";
+import type { ChiyaLook } from "./chiya";
 
 /**
  * A theme is plain data. Games and the site read it; nothing visual is
@@ -134,5 +135,6 @@ export interface Theme {
     baghchal: { tiger: PieceStyle; goat: PieceStyle };
     akshar: AksharTiles;
     tiharLights: TiharLightsLook;
+    chiya: ChiyaLook;
   };
 }

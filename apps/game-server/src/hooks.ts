@@ -22,3 +22,19 @@ export async function onGameFinished(result: FinishedGame): Promise<void> {
     result.players.map((p) => `${p.name} ${p.score}`).join(", "),
   );
 }
+
+/** A player reported someone at their table. For now this only logs. */
+export interface PlayerReport {
+  game: string;
+  code: string;
+  mode: string;
+  /** Session id of the person who reported. */
+  by: string;
+  /** Name of the reported player as shown at the table. */
+  name: string;
+  reason: string;
+}
+
+export async function onPlayerReported(report: PlayerReport): Promise<void> {
+  console.warn(`[${report.game} ${report.code}] report on "${report.name}": ${report.reason || "(no reason)"}`);
+}

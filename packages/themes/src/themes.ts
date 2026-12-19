@@ -1,5 +1,6 @@
 import { SOUND_SETS } from "./sounds";
 import { TIHAR_LIGHTS } from "./tihar-lights";
+import { CHIYA } from "./chiya";
 import type { Theme } from "./types";
 
 const SERIF = 'Iowan Old Style, "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif';
@@ -49,6 +50,7 @@ export const templeStone: Theme = {
   sounds: SOUND_SETS.wooden,
   games: {
     tiharLights: TIHAR_LIGHTS["temple-stone"],
+    chiya: CHIYA["temple-stone"],
     akshar: { correct: 0x6f8f3a, present: 0xc8922e, base: 0xb5562e, absent: 0x3d3024, text: 0xfbf3e4 },
     baghchal: {
       tiger: {
@@ -111,6 +113,7 @@ export const modern: Theme = {
   sounds: SOUND_SETS.crisp,
   games: {
     tiharLights: TIHAR_LIGHTS["modern"],
+    chiya: CHIYA["modern"],
     akshar: { correct: 0x16a34a, present: 0xd4a106, base: 0xea6a1f, absent: 0x8b90a3, text: 0xffffff },
     baghchal: {
       tiger: {
@@ -171,6 +174,7 @@ export const dhaka: Theme = {
   sounds: SOUND_SETS.drum,
   games: {
     tiharLights: TIHAR_LIGHTS["dhaka"],
+    chiya: CHIYA["dhaka"],
     akshar: { correct: 0x4f8a4a, present: 0xd9a13a, base: 0xc2512f, absent: 0x4a1c20, text: 0xfff5e8 },
     baghchal: {
       tiger: {
@@ -231,6 +235,7 @@ export const himalayanSnow: Theme = {
   sounds: SOUND_SETS.bells,
   games: {
     tiharLights: TIHAR_LIGHTS["himalayan-snow"],
+    chiya: CHIYA["himalayan-snow"],
     akshar: { correct: 0x2f8a5f, present: 0xd39b1d, base: 0xd2662a, absent: 0x8796aa, text: 0xffffff },
     baghchal: {
       tiger: {
@@ -291,6 +296,7 @@ export const night: Theme = {
   sounds: SOUND_SETS.synth,
   games: {
     tiharLights: TIHAR_LIGHTS["night"],
+    chiya: CHIYA["night"],
     akshar: { correct: 0x1fa58f, present: 0xc9a227, base: 0xd4693a, absent: 0x2a3350, text: 0xf4f7ff },
     baghchal: {
       tiger: {

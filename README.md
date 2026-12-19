@@ -28,6 +28,8 @@ The first game is **Baghchal** (tigers and goats).
 
 "Playable" means the game has a page on the site; most have not been tested on a real phone yet.
 
+Full docs for each game (requirements, rules, game logic, online play) are in [docs/](docs/README.md).
+
 ## Status
 
 Work in progress. The games marked Playable above have pages on the site;
@@ -87,7 +89,7 @@ docker run -d --name khelghar-db -p 5432:5432 \
 | --- | --- |
 | `pnpm dev` | Run the site in dev mode |
 | `pnpm build` | Build every package and the site |
-| `pnpm test` | Run the Baghchal rules tests (Vitest) |
+| `pnpm test` | Run every package's tests (Vitest) |
 | `pnpm typecheck` | Type-check everything |
 | `pnpm db:generate` | Make a new migration after changing `src/db/schema.ts` |
 | `pnpm db:migrate` | Apply migrations |
@@ -156,8 +158,8 @@ leaves mid-game, and hand their seat to a late friend.
   the Mantri's points to the Chor. Host picks 5, 10 or 15 rounds (default 10).
 - The server deals and keeps the chits; each player is sent only their own
   view (`viewFor`), so nobody can read the Chor from the network.
-- Timers keep the game moving: a Raja who doesn't call and a Mantri who
-  doesn't pick (45 s) are played for. Dropped players have 60 s to come back
+- Timers keep the game moving: a Raja who doesn't call (20 s) and a Mantri
+  who doesn't pick (45 s) are played for. Dropped players have 60 s to come back
   (a page reload brings them back to their seat).
 - Bots only see their own view. As Mantri they guess at random; as Chor or
   Sipahi they chat the same bluffs.
@@ -168,8 +170,10 @@ leaves mid-game, and hand their seat to a late friend.
 
 The Dashain dice game, for play points only (never real money). Rules, bots
 and the table logic are in `packages/langur-burja`: six dice with crown, flag,
-heart, spade, diamond and club; each matching die pays your bet once more, no
-match loses it (`minMatches: 2` switches to the "two or more" family rule).
+heart, spade, diamond and club. By default a bet pays only when two or more
+dice show its symbol (`minMatches: 2`, the owner's pick); each matching die
+then pays the bet once more, and fewer matches lose it. `minMatches: 1` gives
+the "every matching die pays" variant.
 Everyone starts on 1000 points; richest after 5, 10 or 15 rolls wins.
 `LbTable` runs a table (seats, betting timer, bots, chat) without any network,
 so the game server's room (`apps/game-server/src/rooms/langur-burja`) and the
@@ -177,6 +181,31 @@ so the game server's room (`apps/game-server/src/rooms/langur-burja`) and the
 `crypto.randomInt` when betting closes. Dice are drawn in PixiJS
 (`dice-view.ts`), colors worked out from the theme in `look.ts`. A finished
 game hands a `GameSummary` to `onGameFinished` for the later coins/XP system.
+
+## Draw and guess
+
+`/draw-guess`, 3 to 8 players online (no bots). Rules, the word list and the
+drawing ops are in `packages/draw-guess`: everyone draws once per round (host
+picks 2 to 5 rounds and 60, 80 or 100 seconds a turn); a right guess scores
+100 down to 20 as time runs out, and the drawer gets 25 for each player who
+guesses. Hint letters show at half and three quarters time. The room
+(`apps/game-server/src/rooms/draw-guess`) picks the word and checks guesses,
+so a guesser's browser never gets the word before they guess it or the turn
+ends; after guessing, a player's chat only goes to the drawer and others who
+guessed. Strokes are sent live as small ops on a 1000 x 750 board and checked
+on the server. The word list (`words.ts`, 168 words: food, places, festivals,
+culture, everyday, nature) accepts English and romanised Nepali, forgiving
+spaces and spellings like "daal bhaat". The board is a plain 2D canvas; pen
+colours are in `look.ts`. A finished game goes to `onGameFinished` for the
+later coins/XP system. Screenshots: `screenshots/draw-guess-*.png`.
+
+## Nepal Quiz Battle
+
+`/quiz`, 2 to 8 players online. Rules, scoring and the question bank (229
+questions in 8 categories, each with the page it was checked against) are in
+`packages/quiz`; the room is `apps/game-server/src/rooms/quiz`. To add
+questions, append to `packages/quiz/src/bank/<category>.ts` with the next free
+number and a source; `pnpm --filter @khelghar/quiz test` checks every question.
 
 ## Docker
 

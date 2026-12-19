@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BaghchalGame } from "./baghchal-game";
+import { BaghchalPlay } from "./baghchal-play";
 
 export const metadata: Metadata = {
   title: "Baghchal",
@@ -17,11 +17,11 @@ export default function BaghchalPage() {
           </Link>
           <h1 className="mt-1 text-3xl font-bold">Baghchal</h1>
           <p className="text-muted">
-            4 tigers against 20 goats. Two players on one screen.
+            4 tigers against 20 goats. Play the computer, a friend, or anyone online.
           </p>
         </div>
       </div>
-      <BaghchalGame />
+      <BaghchalPlay />
     </main>
   );
 }

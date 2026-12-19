@@ -1,0 +1,19 @@
+{
+  "name": "@khelghar/chungi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Chungi (rubber-band ball keepy-uppy): kick timing, flight, tricks, scoring and turn-taking for friends. Pure TypeScript, no rendering.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}

@@ -222,8 +222,8 @@ export class StageView {
 
   private layout() {
     if (!this.ready) return;
-    const w = this.app.renderer.width / this.app.renderer.resolution;
-    const h = this.app.renderer.height / this.app.renderer.resolution;
+    const w = this.app.screen.width;
+    const h = this.app.screen.height;
     this.width = w;
     this.height = h;
     const nTracks = this.trackInfos.length;
@@ -624,7 +624,7 @@ export class StageView {
       const res = results[n.id];
       if (res && res !== "miss") continue;
       const x = t.hitX + dt * pxPerMs;
-      if (x < t.x0 - rad) continue;
+      if (x < t.x0 - rad || x > t.x1 - rad) continue;
       const cy = t.y + (n.lane === "drum" ? 0 : rowH) + rowH / 2;
       const alpha = res === "miss" ? 0.3 : 1;
       if (n.pair !== null && n.lane === "drum") {

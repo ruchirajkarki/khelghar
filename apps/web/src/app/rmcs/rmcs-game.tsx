@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
+import { WaitingRoom } from "@/components/lobby/waiting-room";
+import { VoiceChat } from "@/components/voice/voice-chat";
+import type { JoinRequest } from "@/lib/game-server";
 import {
   CHAT_MAX,
-  CODE_LENGTH,
   DEFAULT_ROUNDS,
-  NAME_MAX,
   POINTS,
   ROUND_CHOICES,
-  cleanName,
-  normalizeCode,
   standings,
   winners,
   type ChatLine,
@@ -22,7 +22,6 @@ import { ROLE_LOOK, ui } from "./look";
 import styles from "./rmcs.module.css";
 import { useRmcsRoom } from "./use-rmcs-room";
 
-const NAME_KEY = "khelghar:name";
 
 export function RmcsGame() {
   const room = useRmcsRoom();
@@ -49,13 +48,20 @@ export function RmcsGame() {
         )}
         <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
           <div className="space-y-4">
-            {table.stage === "lobby" ? (
+            {table.stage === "lobby" && table.lobby.mode !== "private" ? (
+              <WaitingRoom
+                lobby={table.lobby}
+                gameName="Raja Mantri Chor Sipahi"
+                onStartWithBots={room.startWithBots}
+              />
+            ) : table.stage === "lobby" ? (
               <Lobby table={table} send={room.send} />
             ) : (
               <Play table={table} send={room.send} />
             )}
           </div>
           <div className="space-y-4">
+            <VoiceChat grant={room.voice} onReport={room.report} />
             <Chat lines={room.chat} table={table} send={room.send} />
             <button className={`${ui.quietButton} w-full`} onClick={room.leave}>
               Leave the table
@@ -70,8 +76,7 @@ export function RmcsGame() {
     <Entry
       busy={conn.status === "connecting"}
       error={conn.status === "error" ? conn.message : null}
-      onCreate={room.create}
-      onJoin={room.join}
+      onEnter={room.enter}
     />
   );
 }
@@ -83,119 +88,35 @@ type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]
 function Entry({
   busy,
   error,
-  onCreate,
-  onJoin,
+  onEnter,
 }: {
   busy: boolean;
   error: string | null;
-  onCreate: (name: string, rounds: RoundChoice) => void;
-  onJoin: (name: string, code: string) => void;
+  onEnter: (req: JoinRequest, name: string, rounds: RoundChoice) => void;
 }) {
-  const [name, setName] = useState("");
-  const [code, setCode] = useState("");
   const [rounds, setRounds] = useState<RoundChoice>(DEFAULT_ROUNDS);
-
-  // Remembered name, and a code from a shared link (?room=ABCD).
-  useEffect(() => {
-    const saved = localStorage.getItem(NAME_KEY);
-    const fromLink = new URLSearchParams(window.location.search).get("room");
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading browser-only storage once
-    if (saved) setName(saved);
-    if (fromLink) setCode(normalizeCode(fromLink));
-  }, []);
-
-  const clean = cleanName(name);
-  const remember = () => localStorage.setItem(NAME_KEY, clean);
-
-  const create = (e: FormEvent) => {
-    e.preventDefault();
-    if (!clean) return;
-    remember();
-    onCreate(clean, rounds);
-  };
-  const join = (e: FormEvent) => {
-    e.preventDefault();
-    if (!clean || code.length !== CODE_LENGTH) return;
-    remember();
-    onJoin(clean, code);
-  };
+  const roundsRow = (
+    <ChoiceRow
+      label="Rounds"
+      value={rounds}
+      choices={ROUND_CHOICES.map((n) => ({ id: n, label: String(n) }))}
+      onChange={setRounds}
+    />
+  );
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <div className={ui.panel}>
-        <label className={ui.label} htmlFor="rmcs-name">
-          Your name
-        </label>
-        <input
-          id="rmcs-name"
-          className={`${ui.input} mt-2 text-lg`}
-          placeholder="What should friends call you?"
-          maxLength={NAME_MAX}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          autoComplete="nickname"
-        />
+    <div className="space-y-4">
+      <PlayModes
+        busy={busy}
+        error={error}
+        onEnter={(req, name) => onEnter(req, name, rounds)}
+        soloOptions={roundsRow}
+        friendsOptions={roundsRow}
+        soloText="You and 3 bots. No waiting."
+      />
+      <div className="mx-auto max-w-5xl">
+        <HowToPlay />
       </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <form className={`${ui.panel} flex flex-col gap-4`} onSubmit={create}>
-          <div>
-            <h2 className="font-heading text-lg font-semibold">Make a table</h2>
-            <p className="text-sm text-muted">
-              You get a code to share. Bots fill any empty seats.
-            </p>
-          </div>
-          <div>
-            <p className={ui.label}>Rounds</p>
-            <div className="mt-2 flex gap-2">
-              {ROUND_CHOICES.map((n) => (
-                <button
-                  type="button"
-                  key={n}
-                  className={ui.chip(rounds === n)}
-                  onClick={() => setRounds(n)}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-          </div>
-          <button className={`${ui.button} mt-auto`} disabled={busy || !clean}>
-            Make a table
-          </button>
-        </form>
-
-        <form className={`${ui.panel} flex flex-col gap-4`} onSubmit={join}>
-          <div>
-            <h2 className="font-heading text-lg font-semibold">Join a friend</h2>
-            <p className="text-sm text-muted">Type the 4-letter code they sent you.</p>
-          </div>
-          <input
-            aria-label="Table code"
-            className={`${ui.input} text-center font-mono text-3xl tracking-[0.5em] uppercase`}
-            placeholder="ABCD"
-            value={code}
-            onChange={(e) => setCode(normalizeCode(e.target.value))}
-            autoCapitalize="characters"
-            autoComplete="off"
-          />
-          <button
-            className={`${ui.button} mt-auto`}
-            disabled={busy || !clean || code.length !== CODE_LENGTH}
-          >
-            Join
-          </button>
-        </form>
-      </div>
-
-      {busy && <p className="text-center text-sm text-muted">Connecting…</p>}
-      {error && (
-        <p className={`${ui.error} text-center`}>
-          {error}
-        </p>
-      )}
-
-      <HowToPlay />
     </div>
   );
 }

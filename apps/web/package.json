@@ -26,6 +26,7 @@
     "@khelghar/rmcs": "workspace:*",
     "@khelghar/draw-guess": "workspace:*",
     "@khelghar/langur-burja": "workspace:*",
+    "@khelghar/momo-shop": "workspace:*",
     "@khelghar/lukamari": "workspace:*",
     "@khelghar/mask-dance": "workspace:*",
     "@colyseus/sdk": "^0.18.10",
@@ -34,7 +35,9 @@
     "@fontsource/noto-sans-limbu": "^5.3.1",
     "@khelghar/tihar-lights": "workspace:*",
     "@khelghar/word-puzzle": "workspace:*",
-    "@khelghar/ping": "workspace:*"
+    "@khelghar/ping": "workspace:*",
+    "@khelghar/lobby": "workspace:*",
+    "livekit-client": "^2.26.3"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

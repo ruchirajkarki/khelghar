@@ -39,19 +39,20 @@ export const CREDITS: CreditSection[] = [
         note: "We kept the dictionary's 3-akshara words and suffix forms and hand-picked the answers from its headwords. Our modified lists stay under the LGPL 2.1 and are kept separate in packages/word-puzzle/data, with the license text and a note of the changes.",
       },
       {
-        id: "quiz-omniglot",
-        name: "Omniglot phrase pages",
-        by: "Simon Ager, omniglot.com",
-        usedIn: "Nepal quiz battle, Guess the language (short phrases such as \"hello\" and \"thank you\")",
-        license: "Short phrases quoted with credit; the site's content is © Omniglot",
-        sourceUrl: "https://www.omniglot.com/",
-        note: "Each question names the Omniglot page its sample came from.",
+        id: "quiz-wiktionary",
+        name: "Wiktionary and Wikivoyage",
+        by: "Wiktionary and Wikivoyage contributors (Wiktionary read through kaikki.org, by Tatu Ylonen)",
+        usedIn: "Nepal quiz battle, Guess the language (checking short words and phrases such as \"hello\" and \"thank you\")",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+        sourceUrl: "https://en.wiktionary.org/",
+        note: "The samples are everyday words written for Khelghar and checked against these entries. Each question names the entry it was checked against.",
       },
       {
         id: "quiz-wikipedia",
         name: "Wikipedia",
         by: "Wikipedia contributors",
-        usedIn: "Nepal quiz battle (facts and some language samples, such as the start of Article 1 of the Universal Declaration of Human Rights); Baghchal rules",
+        usedIn: "Nepal quiz battle (facts, and language samples such as the opening words of Article 1 of the Universal Declaration of Human Rights in Newar and Maithili); Baghchal rules",
         license: "CC BY-SA 4.0 (text); facts and game rules aren't owned by anyone",
         licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
         sourceUrl: "https://www.wikipedia.org/",
@@ -71,8 +72,17 @@ export const CREDITS: CreditSection[] = [
   {
     title: "Art, music and fonts",
     intro:
-      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. The site uses only the fonts already on your device.",
+      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. The site uses the fonts already on your device, plus one bundled font for the Limbu script.",
     items: [
+      {
+        id: "noto-sans-limbu",
+        name: "Noto Sans Limbu (via Fontsource)",
+        by: "The Noto Project Authors (Google); packaged by Fontsource",
+        usedIn: "Nepal quiz battle, so Limbu (Sirijanga) samples show on devices without a Limbu font",
+        license: "SIL Open Font License 1.1",
+        licenseUrl: "https://openfontlicense.org/",
+        sourceUrl: "https://github.com/notofonts/limbu",
+      },
       {
         id: "favicon",
         name: "Browser tab icon (favicon.ico)",

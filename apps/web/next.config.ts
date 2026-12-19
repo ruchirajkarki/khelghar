@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   // Trace files from the monorepo root so workspace packages are included.
   outputFileTracingRoot: path.join(__dirname, "../.."),
   // The rules engine ships as TypeScript source from the monorepo.
-  transpilePackages: ["@khelghar/baghchal", "@khelghar/everest", "@khelghar/lukamari", "@khelghar/draw-guess", "@khelghar/quiz", "@khelghar/rmcs", "@khelghar/themes", "@khelghar/mask-dance", "@khelghar/tihar-lights", "@khelghar/word-puzzle"],
+  transpilePackages: ["@khelghar/baghchal", "@khelghar/everest", "@khelghar/lukamari", "@khelghar/draw-guess", "@khelghar/quiz", "@khelghar/rmcs", "@khelghar/themes", "@khelghar/mask-dance", "@khelghar/tihar-lights", "@khelghar/word-puzzle", "@khelghar/lobby", "@khelghar/momo-shop"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

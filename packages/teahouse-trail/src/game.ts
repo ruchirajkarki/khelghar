@@ -829,4 +829,3 @@ export function isGameState(x: unknown): x is GameState {
   return s.v === 1 && typeof s.day === "number" && typeof s.cash === "number" && Array.isArray(s.lodges) && Array.isArray(s.porters) && s.lodges.length > 0;
 }
 
-export { STOPS };
