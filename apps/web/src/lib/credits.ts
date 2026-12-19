@@ -57,6 +57,15 @@ export const CREDITS: CreditSection[] = [
         sourceUrl: "https://www.wikipedia.org/",
         note: "Each quiz question names the page it was checked against.",
       },
+      {
+        id: "everest-route",
+        name: "Everest South Col route guide",
+        by: "Alan Arnette, alanarnette.com",
+        usedIn: "Everest Climb (the order of camps and landmarks on the route, and their rough heights)",
+        license: "Facts only; no text copied. Facts aren't owned by anyone",
+        sourceUrl: "https://www.alanarnette.com/everest/everestsouthroutes.php",
+        note: "Heights are rounded. The summit height, 8,849 m, is the 2020 China–Nepal survey figure.",
+      },
     ],
   },
   {

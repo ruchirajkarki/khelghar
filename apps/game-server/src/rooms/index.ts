@@ -17,6 +17,8 @@ import { ROOM_NAME as MASK_DANCE } from "@khelghar/mask-dance";
 import { MaskDanceRoom } from "./mask-dance/room";
 import { ROOM_NAME as PING } from "@khelghar/ping";
 import { PingRoom } from "./ping/room";
+import { ROOM_NAME as LUKAMARI } from "@khelghar/lukamari";
+import { LukamariRoom } from "./lukamari/room";
 
 export const rooms = {
   [RMCS]: defineRoom(RmcsRoom),
@@ -26,4 +28,5 @@ export const rooms = {
   [EVEREST]: defineRoom(EverestRoom),
   [MASK_DANCE]: defineRoom(MaskDanceRoom),
   [PING]: defineRoom(PingRoom),
+  [LUKAMARI]: defineRoom(LukamariRoom),
 };

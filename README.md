@@ -4,12 +4,35 @@ Khelghar ("house of games") is a home for small browser games. The site is Next.
 PixiJS (2D) for now, with room for Three.js / React Three Fiber games later.
 The first game is **Baghchal** (tigers and goats).
 
+## Games
+
+| Game | Route | What it is | How it plays | Status |
+| --- | --- | --- | --- | --- |
+| Baghchal | `/baghchal` | Tigers and goats, the classic board game from Nepal. | 2 players on one screen (computer opponent planned) | Playable |
+| Raja Mantri Chor Sipahi | `/rmcs` | The chits game from school: find the Chor, or bluff your way out. | 4 online, bots fill empty seats | Playable |
+| Langur Burja | `/langur-burja` | The Dashain dice game, with play points only. | Solo against bots or online with friends | Playable |
+| Draw and guess | `/draw-guess` | One player draws a Nepali word, everyone else races to guess. | 3 to 8 online | Playable |
+| Nepal Quiz Battle | `/quiz` | Ten quick questions about Nepal, plus guess the language. | 2 to 8 online | Playable |
+| Akshar | `/akshar` | The daily Nepali word puzzle: one word a day, six tries. | Solo, daily | Playable |
+| Dashain Ping | `/ping` | Swing the bamboo ping to the beat; highest swing in 30 seconds wins. | Solo, or race up to 8 online | Playable |
+| Mask Dance | `/mask-dance` | Tap in time to dhime drums so your Indra Jatra dancer spins and leaps. | Solo, or a dance-off with a friend | Playable |
+| Everest Climb | `/everest` | Lead a team up the South Col: share oxygen, fix ropes, beat the weather. | Co-op: solo with bot climbers, or 2 to 4 online | Playable |
+| Lukamari | `/lukamari` | Hide and seek in a Newari courtyard, disguised as everyday objects. | 4 online, bots fill seats | Playable |
+| Tihar Lights | `/tihar-lights` | A calm logic puzzle: string lights between houses until every diyo glows. | Solo, daily | Playable |
+| Momo Shop Rush | | Run a momo shop's stations through rush-hour orders. | Solo, then 2 to 4 online co-op | In progress (rules package) |
+| Trishuli Rafting | | Share one raft and paddle together down the Trishuli. | 2 to 4 co-op, solo with bots | In progress |
+| Holi Colour Battle | | Team splash battle: cover the most ground in colour in 3 minutes. | Teams online | In progress |
+| Chiya Pasal | | Grow a tea stall into a café, with offline earnings. | Solo tycoon | In progress (rules package) |
+| Teahouse Trail | | Run trekking lodges through seasons, weather and guests. | Solo tycoon | In progress (rules package) |
+| Mato (pottery wheel) | | Shape clay on a Bhaktapur wheel to fill orders, plus a daily order. | Solo, daily | In progress (rules package) |
+
+"Playable" means the game has a page on the site; most have not been tested on a real phone yet.
+
 ## Status
 
-Work in progress. Baghchal (two players on one screen), Raja Mantri Chor
-Sipahi, Langur Burja and Akshar are playable. Several other games are still
-being built, so some packages and pages may be incomplete or not yet wired
-into the site. Nothing is deployed yet.
+Work in progress. The games marked Playable above have pages on the site;
+the others are still being built, so some packages and pages may be
+incomplete or not yet wired into the site. Nothing is deployed yet.
 
 ## Layout
 
@@ -262,6 +285,41 @@ After 30 seconds your highest swing is your score (the top is 12 m).
   credit to `apps/web/src/lib/credits.ts`. The swing follows whatever tempo the
   track says.
 - Screenshots: `screenshots/ping-*.png`.
+
+## Everest Climb
+
+A co-op strategy climb up Everest's South Col route, about ten minutes a run
+(`/everest`). Four roles: the oxygen carrier holds the team's bottles, the
+rope fixer fixes the hard sections, the medic treats frostbite and altitude
+sickness, and the guide sees two days of weather ahead. Each day the team
+votes to push on, rest or set up camp. Lose a climber and you lose what they
+carried: if the oxygen carrier turns back, the team has only the spare
+bottles already handed out. Reach the summit within 18 days to win.
+
+Rules, bots and the table logic are in `packages/everest` (`route.ts` has the
+camps in order with rough heights). Play solo in the browser with three bot
+climbers, make a private expedition with a code, or use quick play to join
+strangers (`joinOrCreate` with `{ quick: true }`). Bots fill any open role.
+The server decides the weather with `crypto.randomInt`, and only the guide's
+view carries the forecast. Room: `apps/game-server/src/rooms/everest`;
+`EVEREST_SPEED=10` speeds up its timers for tests.
+
+## Tihar Lights
+
+A calm solo logic puzzle (`/tihar-lights`): a neighbourhood at night, and you
+string lights between the houses. Each house shows how many strings must
+reach it; strings run straight across or down, one or two between the same
+pair, never crossing, and every house has to end up joined into one lit
+neighbourhood. A house with exactly its number lights its diyo.
+
+`packages/tihar-lights` holds the rules, a generator and a solver. Every
+puzzle is generated from a seed and kept only if the solver proves it has
+exactly one answer, so it can be worked out without guessing and the same
+seed gives the same puzzle everywhere. There is a daily puzzle (same for
+everyone, changes at midnight Kathmandu time, hardest on Saturday) and an
+endless level path that starts with 5x5 puzzles and ends at 13x13. Progress
+is kept in the browser for now. Colours and sounds come from
+`theme.games.tiharLights`.
 
 ## Themes
 

@@ -1,0 +1,19 @@
+{
+  "name": "@khelghar/teahouse-trail",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Teahouse Trail rules: a trekking lodge tycoon. Lodges, upgrades, porters and supplies, seasons, weather, guests and goals, as a pure day-by-day simulation.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}

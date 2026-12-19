@@ -1,0 +1,19 @@
+{
+  "name": "@khelghar/pottery",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Mato, the pottery wheel game: clay shaping on a wheel, shape scoring against an order, open straw firing, painted bands, a level path of orders and a daily order. Pure TypeScript.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}

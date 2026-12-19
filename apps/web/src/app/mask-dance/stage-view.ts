@@ -410,7 +410,7 @@ export class StageView {
     const w = this.width;
     const sh = this.stageH;
     const n = this.dancerCount;
-    const scale = Math.min(sh * 0.0055, (w / n) * 0.009);
+    const scale = Math.min(sh * 0.0044, (w / n) * 0.0075);
     for (let i = 0; i < n; i++) {
       const rival = i === 1;
       const part = this.makeDancer(rival);

@@ -152,7 +152,7 @@ export const TIHAR_LIGHTS: Record<
   "himalayan-snow": {
     sky: [0x0d1b33, 0x2d4a6e],
     stars: 0xf0f7ff,
-    ground: 0xc9d8ea,
+    ground: 0x34507a,
     dot: 0x8fa6c2,
     house: {
       wall: 0xf4f1ea,

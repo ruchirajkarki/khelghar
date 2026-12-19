@@ -485,7 +485,9 @@ export function isOver(g: GameState) {
 }
 
 /** Stars for a finished climb: 0 to 3. */
-export function scoreClimb(g: GameState): { stars: number; summited: number; daysLeft: number; points: number } {
+export function scoreClimb(
+  g: Pick<GameState, "climbers" | "maxDays" | "day" | "phase" | "position">,
+): { stars: number; summited: number; daysLeft: number; points: number } {
   const summited = g.climbers.filter((c) => c.summited).length;
   const daysLeft = Math.max(0, g.maxDays - g.day);
   if (g.phase !== "won") return { stars: 0, summited: 0, daysLeft, points: Math.round(g.position * 5) };

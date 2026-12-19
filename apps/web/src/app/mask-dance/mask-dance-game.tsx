@@ -14,7 +14,7 @@ import {
 } from "@khelghar/mask-dance";
 import { useTheme } from "@/components/theme/theme-provider";
 import type { DanceAudio } from "./audio";
-import { css, danceLook } from "./look";
+import { css, danceLook, luminance } from "./look";
 import type { DancerStats, Session } from "./session";
 import type { StageView } from "./stage-view";
 import { useDanceRoom } from "./use-dance-room";
@@ -383,7 +383,7 @@ function Pads({
       style={{
         background: lane === "drum" ? drum : cymbal,
         border: `4px solid ${lane === "drum" ? drumRim : cymbalRim}`,
-        color: lane === "drum" ? drumRim : cymbalRim,
+        color: readableOn(lane === "drum" ? drum : cymbal),
       }}
     >
       <span>{lane === "drum" ? "Dhime" : "Cymbals"}</span>
@@ -411,6 +411,12 @@ function Pads({
       {pad(0, "cymbal", "J")}
     </div>
   );
+}
+
+/** Dark or light text, whichever reads on this pad colour. */
+function readableOn(hex: string) {
+  const c = parseInt(hex.slice(1), 16);
+  return luminance(c) > 150 ? "#1a0c06" : "#fff4dc";
 }
 
 function Choice<T extends string>({
