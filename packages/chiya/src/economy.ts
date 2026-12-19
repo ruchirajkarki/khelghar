@@ -31,7 +31,7 @@ export interface Progress {
   startedAt: number;
 }
 
-/** Rupees you start with, so the first upgrade is close. */
+/** Rupees you start with: none. The first few glasses of chiya pay for the first upgrade. */
 export const START_MONEY = 0;
 
 export function newProgress(now: number): Progress {
@@ -78,7 +78,7 @@ export const offlineHours = (p: Progress) => 2 + 2 * p.upgrades.didi;
 /** Work (seconds of brewing) your stoves do by themselves each second. */
 export function autoWork(p: Progress): number {
   // The first stove simmers slowly on its own; every extra stove has a helper.
-  return (0.25 + 0.7 * (stoves(p) - 1)) * kettleSpeed(p);
+  return (0.12 + 0.7 * (stoves(p) - 1)) * kettleSpeed(p);
 }
 
 /** Work one tap does. */

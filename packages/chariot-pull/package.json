@@ -1,0 +1,22 @@
+{
+  "name": "@khelghar/chariot-pull",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Chariot Pull rules: the route, judging taps on the beat, the chariot's movement, bots and the co-op table. Pure TypeScript, shared by the game server and the web page.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  },
+  "dependencies": {
+    "@khelghar/lobby": "workspace:*"
+  }
+}

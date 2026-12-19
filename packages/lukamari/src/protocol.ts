@@ -31,6 +31,8 @@ export function cleanName(input: unknown): string {
 /** Options the browser sends when it creates or joins a room. */
 export interface JoinOptions {
   name: string;
+  /** The shared lobby's way in (same as LobbyJoinOptions.mode): private by default. */
+  mode?: "solo" | "private" | "quick";
 }
 
 export interface SeatView {

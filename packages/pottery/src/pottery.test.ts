@@ -15,6 +15,7 @@ import {
   dailyShareText,
   describePainting,
   generateOrder,
+  kilnPhaseFor,
   kilnResult,
   levelOrder,
   nepalDateKey,
@@ -133,6 +134,13 @@ describe("clay", () => {
     expect(short.radii[5]!).toBeGreaterThan(c.radii[5]!);
   });
 
+  it("ignores a broken finger position", () => {
+    const c = newClay();
+    expect(shapeClay(c, { y: NaN, r: 0.3, dt: 0.1 })).toBe(c);
+    expect(shapeClay(c, { y: 0.3, r: NaN, dt: 0.1 })).toBe(c);
+    expect(setClayHeight(c, NaN)).toBe(c);
+  });
+
   it("height stays between the limits", () => {
     expect(setClayHeight(newClay(), 9).height).toBe(2);
     expect(setClayHeight(newClay(), 0).height).toBe(0.3);
@@ -157,7 +165,7 @@ describe("scoring", () => {
     for (const id of SHAPE_IDS) {
       const t = shapeProfile(id);
       const s = shapeScore(clayProfile(throwPot(t)), t);
-      expect(s, id).toBeGreaterThanOrEqual(88);
+      expect(s, id).toBeGreaterThanOrEqual(90);
     }
   });
 
@@ -280,5 +288,13 @@ describe("orders", () => {
     const text = dailyShareText("2026-12-19", 87, 2);
     expect(text).toContain("Mato #1");
     expect(text).toContain("★★☆ 87/100");
+  });
+});
+
+describe("kiln wind per order", () => {
+  it("is fixed for an order and differs between orders", () => {
+    expect(kilnPhaseFor({ key: "daily:2026-12-19" })).toBe(kilnPhaseFor({ key: "daily:2026-12-19" }));
+    expect(kilnPhaseFor({ key: "level:1" })).not.toBe(kilnPhaseFor({ key: "level:2" }));
+    expect(kilnPhaseFor({ key: "level:1" })).toBeLessThan(6.3);
   });
 });

@@ -1,8 +1,10 @@
 import type { Profile } from "./shapes";
 
 const SAMPLES = 72;
-/** Average radius error that scores 0. */
-export const ZERO_AT = 0.24;
+/** Average radius error that still scores 100 (fingers on a wheel are never exact). */
+export const TOLERANCE = 0.02;
+/** Error beyond the tolerance that brings the score down to 0. */
+export const ZERO_SPAN = 0.22;
 
 /**
  * Average gap between two outlines, sampled up the taller of the two.
@@ -21,7 +23,7 @@ export function outlineError(a: Profile, b: Profile): number {
 /** 0..100: how well the clay matches the order's outline. */
 export function shapeScore(clay: Profile, target: Profile): number {
   const err = outlineError(clay, target);
-  return Math.round(100 * Math.max(0, 1 - err / ZERO_AT));
+  return Math.round(100 * Math.min(1, Math.max(0, 1 - (err - TOLERANCE) / ZERO_SPAN)));
 }
 
 export interface Scores {

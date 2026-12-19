@@ -27,6 +27,29 @@ import { ROOM_NAME as LUKAMARI } from "@khelghar/lukamari";
 import { LukamariRoom } from "./lukamari/room";
 import { ROOM_NAME as MOMO_SHOP } from "@khelghar/momo-shop";
 import { MomoShopRoom } from "./momo-shop/room";
+import { ROOM_NAME as CHARIOT_PULL } from "@khelghar/chariot-pull";
+import { ChariotPullRoom } from "./chariot-pull/room";
+import { ROOM_NAME as SAFARI } from "@khelghar/safari";
+import { SafariRoom } from "./safari/room";
+import { ROOM_NAME as RAFTING } from "@khelghar/rafting";
+import { RaftingRoom } from "./rafting/room";
+import { ROOM_NAME as MOKSHAPAT } from "@khelghar/mokshapat";
+import { MokshapatRoom } from "./mokshapat/room";
+import { ROOM_NAME as DANDI_BIYO } from "@khelghar/dandi-biyo";
+import { DandiBiyoRoom } from "./dandi-biyo/room";
+import { ROOM_NAME as HOLI } from "@khelghar/holi";
+import { HoliRoom } from "./holi/room";
+import { ROOM_NAME as ANTAKSHARI } from "@khelghar/antakshari";
+import { AntakshariRoom } from "./antakshari/room";
+
+import { ROOM_NAME as PARAGLIDING } from "@khelghar/paragliding";
+import { ParaglidingRoom } from "./paragliding/room";
+import { ROOM_NAME as CARROM } from "@khelghar/carrom";
+import { CarromRoom } from "./carrom/room";
+import { ROOM_NAME as MAP_PIN } from "@khelghar/map-pin";
+import { MapPinRoom } from "./map-pin/room";
+import { ROOM_NAME as LAKHE_CHASE } from "@khelghar/lakhe-chase";
+import { LakheChaseRoom } from "./lakhe-chase/room";
 
 export const rooms = {
   [BAGHCHAL]: lobbyRoom(BaghchalRoom),
@@ -37,6 +60,17 @@ export const rooms = {
   [EVEREST]: defineRoom(EverestRoom),
   [MASK_DANCE]: defineRoom(MaskDanceRoom),
   [PING]: defineRoom(PingRoom),
-  [LUKAMARI]: defineRoom(LukamariRoom),
+  [LUKAMARI]: lobbyRoom(LukamariRoom),
   [MOMO_SHOP]: defineRoom(MomoShopRoom),
+  [CHARIOT_PULL]: lobbyRoom(ChariotPullRoom),
+  [SAFARI]: lobbyRoom(SafariRoom),
+  [RAFTING]: lobbyRoom(RaftingRoom),
+  [MOKSHAPAT]: lobbyRoom(MokshapatRoom),
+  [DANDI_BIYO]: lobbyRoom(DandiBiyoRoom),
+  [HOLI]: lobbyRoom(HoliRoom),
+  [ANTAKSHARI]: defineRoom(AntakshariRoom),
+  [PARAGLIDING]: lobbyRoom(ParaglidingRoom),
+  [CARROM]: lobbyRoom(CarromRoom),
+  [MAP_PIN]: lobbyRoom(MapPinRoom),
+  [LAKHE_CHASE]: lobbyRoom(LakheChaseRoom),
 };

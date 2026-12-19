@@ -394,7 +394,8 @@ function botTurn(s: GameState): Action | null {
   return null;
 }
 
-function playRound(level: number, seed: number) {
+/** reaction: how long the cook takes between moves, in ms. */
+function playRound(level: number, seed: number, reaction = 250) {
   let s = open(solo(level, seed));
   let wait = 0;
   while (s.phase !== "done") {
@@ -405,7 +406,7 @@ function playRound(level: number, seed: number) {
     const a = botTurn(s);
     if (a) {
       s = act(s, 0, a);
-      wait = a.type === "use" && me(s).at === "fold" ? 150 : 250;
+      wait = a.type === "use" && me(s).at === "fold" ? Math.min(reaction, 250) : reaction;
     }
   }
   return results(s);
@@ -416,8 +417,14 @@ describe("the levels are fair for one cook", () => {
     it(`${level.name}: a steady cook gets 3 stars or more`, () => {
       const r = [11, 12, 13].map((seed) => playRound(level.id, seed));
       for (const x of r) expect(x.stars).toBeGreaterThanOrEqual(3);
-      // And it's not a walk in the park either.
-      expect(r.some((x) => x.walkouts > 0 || x.stars < 5 || x.wasted > 0)).toBeDefined();
     });
   }
+
+  it("the wedding is hard for a slower cook (a person needs about 3/4 s a move)", () => {
+    const r = [11, 12, 13].map((seed) => playRound(3, seed, 750));
+    for (const x of r) {
+      expect(x.stars).toBeGreaterThanOrEqual(2);
+      expect(x.stars).toBeLessThan(5);
+    }
+  });
 });

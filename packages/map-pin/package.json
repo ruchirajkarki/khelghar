@@ -1,0 +1,22 @@
+{
+  "name": "@khelghar/map-pin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Drop the pin on Nepal: places, map data, distance and scoring, the daily set, bots and the online race table. Pure TypeScript.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  },
+  "dependencies": {
+    "@khelghar/lobby": "workspace:*"
+  }
+}

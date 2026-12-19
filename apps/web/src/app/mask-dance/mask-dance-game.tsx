@@ -344,8 +344,8 @@ function Hud({ stats, names }: { stats: DancerStats[]; names: string[] }) {
             <span className="font-heading text-xl font-bold tabular-nums">{s.score.toLocaleString()}</span>
           </div>
           <div className="mt-1 flex items-center gap-2 text-xs text-muted">
-            <span className="w-20 tabular-nums">{s.combo > 1 ? `${s.combo} combo` : "\u00a0"}</span>
-            <span className="shrink-0">Crowd</span>
+            <span className="w-16 shrink-0 tabular-nums sm:w-20">{s.combo > 1 ? `${s.combo} combo` : "\u00a0"}</span>
+            <span className="hidden shrink-0 sm:inline">Crowd</span>
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2" aria-label={`Crowd ${s.crowd} of 100`}>
               <div className="h-full rounded-full bg-accent transition-[width] duration-150" style={{ width: `${s.crowd}%` }} />
             </div>
@@ -379,7 +379,7 @@ function Pads({
         onTap(dancer, lane);
       }}
       onContextMenu={(e) => e.preventDefault()}
-      className="flex h-24 flex-1 touch-none flex-col items-center justify-center rounded-2xl font-heading text-lg font-bold shadow-md select-none active:scale-[0.97] sm:h-28"
+      className="flex h-24 flex-1 touch-none flex-col items-center justify-center rounded-2xl font-heading text-base font-bold shadow-md sm:text-lg select-none active:scale-[0.97] sm:h-28"
       style={{
         background: lane === "drum" ? drum : cymbal,
         border: `4px solid ${lane === "drum" ? drumRim : cymbalRim}`,

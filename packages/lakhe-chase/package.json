@@ -1,0 +1,19 @@
+{
+  "name": "@khelghar/lakhe-chase",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lakhe chase (tag through Newari festival streets) rules, maps, bots and table: pure TypeScript, shared by the web game and the game server.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@khelghar/dandi-biyo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Dandi biyo (stick and peg): timing meters, flight distances, fielding, catches, the throw back to the hole, scoring and the table with bots. Pure TypeScript, shared by the web game and the game server.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}

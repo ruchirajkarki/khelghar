@@ -1,6 +1,6 @@
 # Mato (pottery wheel)
 
-> Status: In progress · Route: none · Rules package: `packages/pottery` · Server room: none
+> Status: Playable · Route: `/pottery` · Rules package: `packages/pottery` · Server room: none
 
 ## Overview
 
@@ -12,9 +12,8 @@ fire, and paint bands on it. Each pot gets a score and 0 to 3 stars.
 There is a path of levels that teach one thing at a time, and a daily order that is the same for
 everyone on the same Nepal date, with share text.
 
-The root README lists it as "Solo, daily, In progress (rules package)". Only the rules package
-exists. There is no page on the site, no save API and no server room yet, and it is not in
-`apps/web/src/lib/games.ts`.
+It has a page at `/pottery` and is listed in `apps/web/src/lib/games.ts` with the tags solo, daily
+and puzzle. There is no server: progress is saved in the browser.
 
 ## Requirements
 
@@ -30,10 +29,20 @@ Built (in `packages/pottery`):
 - A daily order keyed to the Kathmandu date, a daily number and share text.
 - Seeded random so the same seed gives the same order on every device.
 
+Built (in `apps/web/src/app/pottery`):
+
+- The page: a menu with today's order and the level grid, then shape, fire, paint and result.
+- A PixiJS scene: brick wall with carved windows, pots drying, the wheel, the clay with round
+  shading and turning specks, the dotted order outline, the straw mound with flames, ash and smoke,
+  a heat gauge, and painted bands that turn with the wheel.
+- Touch and mouse input; Space or F also fans the fire. Buttons for every band, so painting works
+  without tapping the pot.
+- Wheel hum, wet-clay hiss and fire crackle (Web Audio, no files).
+- Progress in localStorage (`khelghar:mato:progress`): best stars per level, best total per daily.
+
 Planned / not built yet:
 
-- The game page, wheel drawing and touch input in `apps/web`. None exists yet.
-- Saving results. `Order.key` is described as "used to save results", but nothing stores them yet.
+- Saving progress on the account, coins and XP.
 
 ## Rules
 
@@ -83,7 +92,8 @@ from the foot to the rim.
 
 - `newClay()`: height 0.9, radius 0.52, slightly rounded at the top edge.
 - `shapeClay(clay, { y, r, dt, speed })`: moves rings near the finger toward radius `r`. The brush
-  is a Gaussian of size `BRUSH` (0.085). The rate is `PRESS_RATE` (7) when pressing in and
+  is a Gaussian of size `brushFor(clay)`: `BRUSH` (0.085), or 11% of the height on short pots so a
+  diyo can still get its slope. A finger position that is not a number is ignored. The rate is `PRESS_RATE` (7) when pressing in and
   `PULL_RATE` (3.2) when pulling out, scaled by wheel speed (0 to 1, default 1). Light smoothing
   keeps the wall a curve. It does nothing if the wheel is stopped, `dt` is 0, or the finger is more
   than two brush widths above or below the clay.
@@ -93,7 +103,8 @@ from the foot to the rim.
 
 **Shape score** (`packages/pottery/src/score.ts`). `outlineError` samples 72 heights up the taller
 of the two outlines and averages the radius gap. Where one pot is taller, the other counts as
-radius 0. `shapeScore = round(100 × max(0, 1 − error / 0.24))`. `totalScore` and `starsFor` give
+radius 0. `shapeScore = round(100 × clamp(1 − (error − TOLERANCE) / ZERO_SPAN))` with `TOLERANCE` 0.02
+(fingers on a wheel are never exact) and `ZERO_SPAN` 0.22. `totalScore` and `starsFor` give
 the final result.
 
 **Firing** (`packages/pottery/src/kiln.ts`). `KILN`: duration 9 s, warm-up 2 s, band 0.56–0.80,
@@ -131,10 +142,11 @@ pot, not the paint.
 **Randomness** (`packages/pottery/src/random.ts`). `hashSeed` (FNV-1a with a final mix) turns a
 string into a seed; `seededRandom` is mulberry32.
 
+**Wind per order.** `kilnPhaseFor(order)` turns the order key into the kiln `phase`, so everyone's
+daily firing has the same wind.
+
 **Edge cases.** Finger positions are clamped to the radius limits. A stopped kiln ignores further
-steps. A plain request with a plain pot scores 100 for paint. The kiln `phase` is passed in by the
-caller; the package does not derive it from the order, so whether the daily firing is the same for
-everyone is unknown from the code.
+steps. A plain request with a plain pot scores 100 for paint.
 
 ## Bots and AI
 
@@ -158,6 +170,13 @@ no server: every device builds the same order from the Nepal date.
 - `packages/pottery/src/random.ts`: seed hashing and seeded random.
 - `packages/pottery/src/index.ts`: re-exports.
 - `packages/pottery/src/pottery.test.ts`: Vitest tests.
+- `apps/web/src/app/pottery/page.tsx`: the route.
+- `apps/web/src/app/pottery/pottery-game.tsx`: phases, input, scoring calls, saved progress, the
+  order slip and result panel.
+- `apps/web/src/app/pottery/wheel-view.ts`: the PixiJS scene; `toClay` and `zoneAt` turn canvas
+  points into clay coordinates and paint bands.
+- `apps/web/src/app/pottery/look.ts`: colours per theme id and one-shot sounds.
+- `apps/web/src/app/pottery/audio.ts`: wheel hum, wet clay and fire noise.
 
 ## Tests
 
@@ -169,7 +188,7 @@ no server: every device builds the same order from the Nepal date.
   radius limits hold; nothing happens with a stopped wheel or a far finger; raising keeps volume;
   height limits.
 - Scoring: a perfect copy scores 99+; the untouched lump scores under 55; a scripted careful potter
-  scores 88+ on every form; a shaky one scores less; outline error is symmetric; totals and stars.
+  scores 90+ on every form; a shaky one scores less; outline error is symmetric; totals and stars.
 - Firing: holding the band is perfect (90+); never fanning is underfired; always fanning scorches;
   the firing ends at 9 s and then stops changing.
 - Painting: plain and matching requests score 100; partial matches give the expected numbers;
@@ -180,7 +199,6 @@ no server: every device builds the same order from the Nepal date.
 
 ## Open questions and next steps
 
-- Build the game page in `apps/web` and add it to `apps/web/src/lib/games.ts` with its tags.
-- Decide how level progress and daily results are saved (`Order.key` is meant for this).
-- Decide how the kiln `phase` is chosen, for example from the order key, if the daily firing should
-  be the same for everyone.
+- Try it on a real phone: the drawing was checked frame by frame, but not yet in a real browser.
+- Save progress on the account once accounts store game data.
+- A `games.pottery` theme key if themes should own the colours (today `look.ts` keys them by id).

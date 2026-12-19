@@ -20,12 +20,21 @@ before changing the game, and update the doc in the same change.
 | Everest Climb | [everest.md](everest.md) | Playable |
 | Lukamari (hide and seek) | [lukamari.md](lukamari.md) | Playable |
 | Tihar Lights | [tihar-lights.md](tihar-lights.md) | Playable |
-| Momo Shop Rush | [momo-shop.md](momo-shop.md) | In progress |
-| Chiya Pasal | [chiya-pasal.md](chiya-pasal.md) | In progress |
-| Teahouse Trail (trekking lodge) | [teahouse-trail.md](teahouse-trail.md) | In progress |
+| Chungi | [chungi.md](chungi.md) | Playable |
+| Momo Shop Rush | [momo-shop.md](momo-shop.md) | Playable |
+| Mokshapat (snakes and ladders) | [mokshapat.md](mokshapat.md) | Playable |
+| Lakhe chase (festival tag) | [lakhe-chase.md](lakhe-chase.md) | Playable |
+| Carrom | [carrom.md](carrom.md) | Playable |
+| Chiya Pasal | [chiya-pasal.md](chiya-pasal.md) | Playable |
+| Teahouse Trail (trekking lodge) | [teahouse-trail.md](teahouse-trail.md) | Playable |
 | Mato (pottery wheel) | [pottery.md](pottery.md) | In progress |
 | Trishuli Rafting | [rafting.md](rafting.md) | Not started in code |
-| Holi Colour Battle | [holi.md](holi.md) | Not started in code |
+| Holi Colour Battle | [holi.md](holi.md) | Playable |
+| Antakshari | [antakshari.md](antakshari.md) | Playable |
+| Pokhara Paragliding | [paragliding.md](paragliding.md) | Playable |
+| Dandi Biyo | [dandi-biyo.md](dandi-biyo.md) | Playable |
+| Drop the Pin: Nepal | [map-pin.md](map-pin.md) | Playable (map license to confirm before going public) |
+| Chariot Pull | [chariot-pull.md](chariot-pull.md) | Playable |
 
 New game? Copy the section layout from any doc above into `docs/<game>.md`
 and add a row here.

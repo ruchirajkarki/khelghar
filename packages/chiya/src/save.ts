@@ -14,7 +14,7 @@ import {
 // ---- Earnings while you're away -------------------------------------------
 
 /** Share of normal takings the shop makes while you're away. */
-export const OFFLINE_SHARE = 0.6;
+export const OFFLINE_SHARE = 0.35;
 
 export interface OfflineEarnings {
   amount: number;

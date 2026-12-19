@@ -11,9 +11,8 @@ One player is the seeker. Everyone else hides by disguising as an everyday objec
 A table always has 4 seats. There are two ways to play:
 
 - **Play with bots** (solo): you and three bots, run entirely in your browser. No server and no code.
-- **Online**: make a courtyard, share the 4-letter code (or a `/lukamari?room=CODE` link), and friends join. Bots fill any empty seats when the host starts.
-
-There is no quick play with strangers for Lukamari yet.
+- **Play with friends**: make a room through the shared lobby, share the 4-letter code (or a `/lukamari?room=CODE` link), and friends join. "Play bots instead" starts at once with bots in the empty seats.
+- **Quick play**: matched with strangers; if the table isn't full after 20 s, bots fill the empty seats. Voice chat comes from the shared lobby too (needs LiveKit set up on the server).
 
 ## Requirements
 
@@ -38,7 +37,6 @@ Planned / not built yet:
 
 - Saving scores, coins or XP to accounts (`summarize()` is described as "for the later coins / XP system"; `onGameFinished` only logs).
 - A `games.lukamari` key in the theme system (`look.ts` says to read it there if it is added later).
-- Quick play and voice chat: nothing in the Lukamari code for these yet.
 
 ## Rules
 
@@ -155,7 +153,7 @@ Bot names come from `BOT_NAMES`.
 - `apps/game-server/src/rooms/lukamari/room.ts`: Colyseus room wrapping the table.
 - `apps/web/src/app/lukamari/page.tsx`: the route.
 - `apps/web/src/app/lukamari/lukamari-game.tsx`: React screens (start, lobby, hiding, seeking, results, chat).
-- `apps/web/src/app/lukamari/use-lk-table.ts`: hook for online rooms or a local table in the browser.
+- `apps/web/src/app/lukamari/use-lk-table.ts`: hook for online rooms (through the shared lobby's `useGameRoom`) or a local table in the browser.
 - `apps/web/src/app/lukamari/courtyard-view.ts`: PixiJS drawing of the courtyard and props; reports taps.
 - `apps/web/src/app/lukamari/props-art.ts`: the six disguises drawn in code.
 - `apps/web/src/app/lukamari/look.ts`: courtyard colours worked out from the current theme.
@@ -172,4 +170,3 @@ Bot names come from `BOT_NAMES`.
 - Add a `games.lukamari` theme block if wanted (`look.ts`).
 - The web screen copies the sneak range as `SNEAK_RANGE = 260` in `lukamari-game.tsx` instead of reading it from the rules config; keep them in step if the config changes.
 - The README has no Lukamari section yet (only a row in the games table, which says "4 online, bots fill seats" and doesn't mention the solo mode).
-- No quick play or voice chat for this game yet.

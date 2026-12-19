@@ -132,6 +132,8 @@ export function step(shop: Shop, dt: number): Shop {
   const leaving: number[] = [];
   const queue = s.queue.map((c, i) => {
     if (i < stoves(p)) return { ...c, done: Math.min(c.work, c.done + perStove * dt) };
+    // Someone whose order you've started (by tapping) waits happily.
+    if (c.done > 0) return c;
     const patience = c.patience - dt;
     if (patience <= 0) {
       missed++;

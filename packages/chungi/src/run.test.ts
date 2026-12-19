@@ -8,7 +8,7 @@ import {
   MIN_FLIGHT_MS,
   PERFECT_BONUS,
   TOSS_MS,
-  WHIFF_LOCK_MS,
+  IGNORE_AFTER_LAUNCH_MS,
   apexMetres,
   multiplierFor,
   plainFlight,
@@ -68,20 +68,30 @@ describe("kicking", () => {
     expect(run.kick(TOSS_MS + 250, "kick")).toEqual([]);
   });
 
-  it("an early tap is a whiff that locks the foot, so spamming fails", () => {
+  it("an early tap is a whiff: one swing per contact, so the ball drops and mashing fails", () => {
     const run = new ChungiRun(1);
     const t = TOSS_MS - 500;
     expect(run.kick(t, "kick")).toEqual([{ type: "whiff", kind: "kick" }]);
-    expect(run.canKick(t + WHIFF_LOCK_MS - 1)).toBe(false);
-    expect(run.kick(t + 100, "kick")).toEqual([]);
-    // Free again in time for the real contact.
-    expect(run.kick(TOSS_MS, "kick")[0]).toMatchObject({ type: "kick", grade: "perfect" });
+    expect(run.canKick(TOSS_MS)).toBe(false);
+    expect(run.kick(TOSS_MS, "kick")).toEqual([]);
+    expect(run.update(TOSS_MS + 200)).toEqual([{ type: "end", reason: "whiffed" }]);
+    expect(run.result().reason).toBe("whiffed");
 
     // Tapping every 50 ms never keeps it up.
-    const spam = new ChungiRun(2);
-    for (let tt = 0; tt < 5000 && !spam.ended; tt += 50) spam.kick(tt, "kick");
-    expect(spam.ended).toBe("dropped");
-    expect(spam.kicks).toBeLessThan(3);
+    for (let start = 0; start < 50; start += 7) {
+      const spam = new ChungiRun(2);
+      for (let tt = start; tt < 5000 && !spam.ended; tt += 50) spam.kick(tt, "kick");
+      expect(spam.ended).toBe("whiffed");
+      expect(spam.kicks).toBe(0);
+    }
+  });
+
+  it("forgives a double tap right after a kick", () => {
+    const run = new ChungiRun(1);
+    run.kick(TOSS_MS, "kick");
+    expect(run.kick(TOSS_MS + IGNORE_AFTER_LAUNCH_MS - 10, "kick")).toEqual([]);
+    expect(run.whiffed).toBe(false);
+    expect(run.kick(TOSS_MS + IGNORE_AFTER_LAUNCH_MS + 10, "kick")).toEqual([{ type: "whiff", kind: "kick" }]);
   });
 
   it("trick windows are tighter than a plain kick", () => {
@@ -131,12 +141,12 @@ describe("called tricks", () => {
     expect(called).not.toBeNull();
     expect(run.called).toBe(called);
     const kind = called as "knee" | "heel";
-    const before = run.multiplier;
+    const streak = run.perfectStreak;
     const [ev] = run.kick(run.contactAt, kind);
     expect(ev).toMatchObject({
       type: "kick",
       called: true,
-      points: (KICKS[kind].points * CALLED_TRICK_FACTOR + PERFECT_BONUS) * multiplierFor(before + 1),
+      points: (KICKS[kind].points * CALLED_TRICK_FACTOR + PERFECT_BONUS) * multiplierFor(streak + 1),
     });
     expect(run.calledLanded).toBe(1);
     expect(run.tricks).toBe(1);

@@ -3,14 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   CHAT_MAX,
-  CODE_LENGTH,
   KIND_NAMES,
-  NAME_MAX,
   SPOTS,
-  cleanName,
   distance,
   kindsFor,
-  normalizeCode,
   type ChatLine,
   type ClientMessages,
   type GameView,
@@ -18,12 +14,14 @@ import {
   type TableView,
 } from "@khelghar/lukamari";
 import type { Theme } from "@khelghar/themes";
+import { PlayModes } from "@/components/lobby/play-modes";
+import { WaitingRoom } from "@/components/lobby/waiting-room";
 import { useTheme } from "@/components/theme/theme-provider";
+import { VoiceChat } from "@/components/voice/voice-chat";
 import { playSound } from "@/lib/sound";
 import type { CourtyardView, Mode, Scene } from "./courtyard-view";
 import { useLkTable } from "./use-lk-table";
 
-const NAME_KEY = "khelghar:name";
 /** Same as the rules' default; only used to show which places are in reach. */
 const SNEAK_RANGE = 260;
 
@@ -86,13 +84,18 @@ export function LukamariGame() {
         <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
           <div className="min-w-0 space-y-4">
             {table.stage === "lobby" || !table.game ? (
-              <Lobby table={table} send={t.send} />
+              t.lobby ? (
+                <WaitingRoom lobby={t.lobby} gameName="Lukamari" onStartWithBots={t.startWithBots} />
+              ) : (
+                <p className={ui.notice}>Getting the courtyard ready…</p>
+              )
             ) : (
               <Play table={table} game={table.game} send={t.send} />
             )}
           </div>
           <div className="space-y-4">
             <Scores table={table} />
+            {conn.mode === "online" && <VoiceChat grant={t.voice} onReport={t.report} />}
             <Chat lines={t.chat} send={t.send} online={conn.mode === "online"} />
             <button className={`${ui.quietButton} w-full`} onClick={t.leave}>
               Leave the courtyard
@@ -104,143 +107,18 @@ export function LukamariGame() {
   }
 
   return (
-    <Entry
-      busy={conn.status === "connecting"}
-      error={conn.status === "error" ? conn.message : null}
-      onLocal={t.playLocal}
-      onCreate={t.create}
-      onJoin={t.join}
-    />
-  );
-}
-
-// ---- before playing -------------------------------------------------------
-
-function Entry({
-  busy,
-  error,
-  onLocal,
-  onCreate,
-  onJoin,
-}: {
-  busy: boolean;
-  error: string | null;
-  onLocal: (name: string) => void;
-  onCreate: (name: string) => void;
-  onJoin: (name: string, code: string) => void;
-}) {
-  const [name, setName] = useState("");
-  const [code, setCode] = useState("");
-
-  useEffect(() => {
-    const saved = localStorage.getItem(NAME_KEY);
-    const fromLink = new URLSearchParams(window.location.search).get("room");
-    /* eslint-disable react-hooks/set-state-in-effect -- reading browser-only storage once */
-    if (saved) setName(saved);
-    if (fromLink) setCode(normalizeCode(fromLink));
-    /* eslint-enable react-hooks/set-state-in-effect */
-  }, []);
-
-  const clean = cleanName(name);
-  const submit = (fn: () => void) => (e: FormEvent) => {
-    e.preventDefault();
-    if (!clean) return;
-    localStorage.setItem(NAME_KEY, clean);
-    fn();
-  };
-
-  return (
-    <div className="mx-auto max-w-4xl space-y-4">
-      <div className={ui.panel}>
-        <label className={ui.label} htmlFor="lk-name">
-          Your name
-        </label>
-        <input
-          id="lk-name"
-          className={`${ui.input} mt-2 text-lg`}
-          placeholder="What should friends call you?"
-          maxLength={NAME_MAX}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          autoComplete="nickname"
-        />
-        <ul className="mt-4 space-y-1 text-sm text-muted">
-          <li>One seeker, everyone else hides as a pot, a pigeon, a sleeping dog and more.</li>
-          <li>The seeker taps what looks wrong. A wrong guess costs 10 seconds. Three minutes a round.</li>
-          <li>Hiders: stay still. Props that twitch or pop up give you away.</li>
-        </ul>
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-3">
-        <form className={`${ui.panel} flex flex-col gap-3`} onSubmit={submit(() => onLocal(clean))}>
-          <h2 className="font-heading text-lg font-semibold">Play with bots</h2>
-          <p className="text-sm text-muted">You and three bots, right here. No code needed.</p>
-          <button className={`${ui.button} mt-auto`} disabled={busy || !clean}>
-            Play now
-          </button>
-        </form>
-        <form className={`${ui.panel} flex flex-col gap-3`} onSubmit={submit(() => onCreate(clean))}>
-          <h2 className="font-heading text-lg font-semibold">Make a courtyard</h2>
-          <p className="text-sm text-muted">Get a code to share with friends. Bots fill any empty places.</p>
-          <button className={`${ui.button} mt-auto`} disabled={busy || !clean}>
-            Make one
-          </button>
-        </form>
-        <form
-          className={`${ui.panel} flex flex-col gap-3`}
-          onSubmit={submit(() => code.length === CODE_LENGTH && onJoin(clean, code))}
-        >
-          <h2 className="font-heading text-lg font-semibold">Join a friend</h2>
-          <input
-            aria-label="Courtyard code"
-            className={`${ui.input} text-center font-mono text-2xl tracking-[0.4em] uppercase`}
-            placeholder="ABCD"
-            value={code}
-            onChange={(e) => setCode(normalizeCode(e.target.value))}
-            autoCapitalize="characters"
-            autoComplete="off"
-          />
-          <button className={`${ui.button} mt-auto`} disabled={busy || !clean || code.length !== CODE_LENGTH}>
-            Join
-          </button>
-        </form>
-      </div>
-      {busy && <p className={ui.notice}>Connecting…</p>}
-      {error && <p className={ui.error}>{error}</p>}
-    </div>
-  );
-}
-
-function Lobby({ table, send }: { table: TableView; send: Send }) {
-  const me = table.mySeat === null ? null : table.seats[table.mySeat];
-  const [copied, setCopied] = useState(false);
-  const copy = () => {
-    const link = `${window.location.origin}/lukamari?room=${table.code}`;
-    void navigator.clipboard?.writeText(link).then(() => setCopied(true));
-  };
-  const people = table.seats.filter(Boolean).length;
-  return (
-    <div className={`${ui.panel} space-y-4`}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className={ui.label}>Courtyard code</p>
-          <p className="font-mono text-4xl font-bold tracking-[0.3em]">{table.code}</p>
-        </div>
-        <button className={ui.quietButton} onClick={copy}>
-          {copied ? "Link copied" : "Copy invite link"}
-        </button>
-      </div>
-      <p className="text-sm text-muted">
-        {people} of {table.seats.length} here. Bots take any empty places when the game starts. Everyone is the seeker
-        once.
-      </p>
-      {me?.isHost ? (
-        <button className={ui.button} onClick={() => send("start", {})}>
-          Start the game
-        </button>
-      ) : (
-        <p className={ui.notice}>Waiting for the host to start…</p>
-      )}
+    <div className="space-y-4">
+      <ul className="mx-auto max-w-5xl space-y-1 text-sm text-muted">
+        <li>One seeker, everyone else hides as a pot, a pigeon, a sleeping dog and more.</li>
+        <li>The seeker taps what looks wrong. A wrong guess costs 10 seconds. Three minutes a round.</li>
+        <li>Hiders: stay still. Props that twitch or pop up give you away.</li>
+      </ul>
+      <PlayModes
+        busy={conn.status === "connecting"}
+        error={conn.status === "error" ? conn.message : null}
+        soloText="You and three bots, right here in your browser."
+        onEnter={(req, name) => (req.mode === "solo" ? t.playLocal(name) : void t.enter(req, name))}
+      />
     </div>
   );
 }
@@ -357,7 +235,7 @@ function Play({ table, game, send }: { table: TableView; game: GameView; send: S
         </div>
       </div>
 
-      <div className="relative mx-auto aspect-square w-full max-w-[44rem] overflow-hidden rounded-2xl ring-1 ring-line">
+      <div className="relative mx-auto aspect-square w-full max-w-[40rem] overflow-hidden rounded-2xl ring-1 ring-line">
         <Courtyard theme={theme} scene={scene} onTap={onTap} />
         {blind && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-bg/85 p-6 text-center backdrop-blur-sm">
@@ -466,7 +344,7 @@ function Controls({
     return (
       <div className={ui.panel}>
         {game.phase === "hiding" ? (
-          <p>You're the seeker. Wait while the others hide.</p>
+          <p>You’re the seeker. Wait while the others hide.</p>
         ) : (
           <p>
             <b>Find them!</b> Tap anything that might be a person in disguise. Watch for props that twitch or appear
@@ -494,7 +372,7 @@ function Controls({
     return (
       <div className={`${ui.panel} space-y-3`}>
         <p>
-          <b>Hide!</b> Tap a free place (the light circles), then pick what to look like. Blend in with what's
+          <b>Hide!</b> Tap a free place (the light circles), then pick what to look like. Blend in with what’s
           around you.
         </p>
         {me.spot !== null && (
@@ -513,7 +391,7 @@ function Controls({
   return (
     <div className={`${ui.panel} space-y-3`}>
       <p>
-        <b>Stay still.</b> You're the {me.kind ? KIND_NAMES[me.kind].toLowerCase() : "prop"} with the ring. If the
+        <b>Stay still.</b> You’re the {me.kind ? KIND_NAMES[me.kind].toLowerCase() : "prop"} with the ring. If the
         seeker gets close, you can sneak to a free place nearby, but they may see you move.
       </p>
       <div className="flex flex-wrap items-center gap-2">

@@ -169,6 +169,21 @@ export class LukamariTable {
     this.clearTimers();
   }
 
+  /** People (not bots) seated now. */
+  get humanCount(): number {
+    return this.seats.filter((s) => s?.kind === "human").length;
+  }
+
+  /** A game is running (or showing its final scores). */
+  isPlaying(): boolean {
+    return this.game !== null;
+  }
+
+  /** Start now: bots take every empty place. For the shared lobby. */
+  startNow() {
+    if (!this.game && this.humanCount > 0) this.startGame();
+  }
+
   // ---- messages from players ------------------------------------------
 
   handle<K extends keyof ClientMessages>(clientId: string, type: K, msg: ClientMessages[K] | undefined) {

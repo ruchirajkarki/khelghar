@@ -10,8 +10,12 @@ export const START_RADIUS = 0.52;
 /** How quickly fingers move the clay (per second, at the brush centre). */
 export const PRESS_RATE = 7;
 export const PULL_RATE = 3.2;
-/** Brush size (height units). */
+/** Brush size (height units). Smaller on short pots, so a diyo can still get its slope. */
 export const BRUSH = 0.085;
+
+export function brushFor(clay: Clay): number {
+  return Math.min(BRUSH, clay.height * 0.11);
+}
 
 /**
  * The clay on the wheel: its height and the radius at each ring, evenly
@@ -83,14 +87,15 @@ export interface Touch {
 export function shapeClay(clay: Clay, touch: Touch): Clay {
   const { y, dt } = touch;
   const speed = clamp(touch.speed ?? 1, 0, 1);
-  if (dt <= 0 || speed <= 0) return clay;
-  if (y < -BRUSH * 2 || y > clay.height + BRUSH * 2) return clay;
+  if (!(dt > 0) || !(speed > 0) || !Number.isFinite(y) || !Number.isFinite(touch.r)) return clay;
+  const brush = brushFor(clay);
+  if (y < -brush * 2 || y > clay.height + brush * 2) return clay;
   const want = clamp(touch.r, MIN_R, MAX_R);
   const radii = clay.radii.slice();
   const weights: number[] = new Array(RINGS).fill(0);
   for (let i = 0; i < RINGS; i++) {
     const d = ringY(clay, i) - y;
-    const w = Math.exp(-(d * d) / (2 * BRUSH * BRUSH));
+    const w = Math.exp(-(d * d) / (2 * brush * brush));
     if (w < 0.02) continue;
     weights[i] = w;
     const cur = radii[i]!;
@@ -115,6 +120,7 @@ export function shapeClay(clay: Clay, touch: Touch): Clay {
  * the wheel allows).
  */
 export function setClayHeight(clay: Clay, height: number): Clay {
+  if (!Number.isFinite(height)) return clay;
   const h = clamp(height, MIN_H, MAX_H);
   if (Math.abs(h - clay.height) < 1e-9) return clay;
   const k = Math.sqrt(clay.height / h);

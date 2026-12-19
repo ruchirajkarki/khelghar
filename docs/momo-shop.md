@@ -1,37 +1,31 @@
 # Momo Shop Rush
 
-> Status: In progress · Route: none · Rules package: `packages/momo-shop` · Server room: none
+> Status: Playable · Route: `/momo-shop` · Rules package: `packages/momo-shop` · Server room: `apps/game-server/src/rooms/momo-shop`
 
 ## Overview
 
 Momo Shop Rush is a kitchen rush game. You run a momo shop: fold momo, cook them, add achar (and jhol for jhol momo), and serve customers before they lose patience. Momo are the dumplings sold everywhere in Nepal. The three shops are a tiny shop in Asan bazaar, a busy corner in Thamel, and catering a wedding in Bhaktapur. Surprises include load shedding (power cuts), a street dog that steals trays, tourist buses and impatient regulars.
 
-The README lists it as "Solo, then 2 to 4 online co-op" and "In progress (rules package)". What exists today is only the rules package. The rules already support 1 to 4 cooks sharing one kitchen, and the package has message types for an online room, but there is no web page and no server room yet.
+Play it solo in the browser, or open a kitchen for up to 4 friends by room code and share the work: one folds, one cooks, one adds achar and serves, passing trays on the shelf. It's an original game with its own drawn look (cooks wear Dhaka topis); it doesn't copy any other cooking game's characters, art, levels or screens. The site lists it under `coop`, `friends` and `solo`.
 
 ## Requirements
 
-Built (in `packages/momo-shop`):
+Built:
 
-- Three levels (Asan, Thamel, Wedding), each adding stations and harder customers.
-- Fillings buff, chicken, veg; styles steamed, fried, jhol.
-- Stations in a row: fold, steamer, fryer, jhol pot, achar, serve, bin. Each level uses some of them.
-- Walking between stations takes time. Actions at stations take time.
-- Cooking with ready and ruined times.
-- A shared pass shelf (4 slots) for handing trays between cooks.
-- Customers with patience, tips for quick service, walkouts.
-- Scheduled surprises: regular (VIP), load shedding, street dog, bus or wedding rush.
-- Coins, stats, and a 0 to 5 star rating against a perfect-shop score.
-- 1 to 4 players, joining or leaving mid-game.
-- Seeded randomness, so the same seed gives the same day.
-- Network message types for a future room (`protocol.ts`).
+- Rules (`packages/momo-shop`): three levels (Asan, Thamel, Wedding), each adding stations and harder customers; fillings buff, chicken, veg; styles steamed, fried, jhol; stations fold, steamer, fryer, jhol pot, achar, serve, bin; walking and jobs take time; cooking with ready and ruined times; a shared 4-slot pass shelf; customer patience, tips and walkouts; surprises (regular, load shedding, street dog, bus or wedding rush); coins and a 0 to 5 star rating; 1 to 4 cooks, joining or leaving mid-game; seeded randomness.
+- Web page `/momo-shop`: shop picker with best stars, solo games, online kitchens (open, join by code or invite link `/momo-shop?room=CODE`, lobby, host picks the shop), results with stars.
+- Level unlocking in solo: the next shop opens at `STARS_TO_UNLOCK` (1) stars on the one before; bests in localStorage (`khelghar:momo:best`). Online, the host can pick any shop.
+- PixiJS kitchen drawn in code (`kitchen-view.ts`): order tickets with customer faces and patience bars, the pass shelf, every station showing its state (fold taps, cooking rings that turn green when ready and flash before they spoil, steam, fryer bubbles, jhol pot level), cooks in seat colours, the dog, lights going down in load shedding, floating coins, arrows to the station that would help next.
+- Controls: tap or click a station to walk there and again to use it, tap a shelf slot, tap the dog; keys ← → (or A D) move, Space/Enter/E use, ↑/W shelf, ↓/S/X shoo, 1 2 3 filling, Esc/P pause (solo). Filling chips, shelf and shoo buttons under the picture for touch.
+- Sounds generated in code (`SOUNDS` in `look.ts`, played with `playSound`); kitchen colours from the current theme (`kitchenLook`).
+- Online room on the game server, the authority for orders, timers and coins.
 
 Planned / not built yet:
 
-- The web page (`apps/web/src/app/...`): not built. No route, no entry in `apps/web/src/lib/games.ts`.
-- The game server room: not built. `protocol.ts` names the room `"momo-shop"`, but nothing is registered in `apps/game-server/src/rooms/index.ts`.
-- Level unlocking: `STARS_TO_UNLOCK = 1` is defined in `levels.ts` but nothing uses it yet.
-- Bots: none in the package (see below).
-- Theme look and sounds: no `games` theme key for this game yet.
+- A `games.momoShop` key in the theme system (colours are worked out in `look.ts` for now).
+- More shops and unlocks (the plan mentions a second floor), coins and XP hooks, saving bests to an account.
+- Bots for empty seats online (the shared lobby's quick play isn't wired in; this room uses its own lobby).
+- Testing on real phones. Portrait phones get a small picture and a tip to turn the phone sideways.
 
 ## Rules
 
@@ -122,24 +116,25 @@ Surprise times: Asan has VIP 50 s, power 85 s, dog 130 s. Thamel has dog 40, bus
 - `addPlayer` / `removePlayer`: a cook joins or leaves; a leaving cook's tray goes on the pass shelf if there is room.
 - `results(state)`, `starsFor(coins, bestCoins)`, `matches`, `dishFor`, `orderName`, `cookOf`, `readyMs`, `burnMs`, `playerSpot` (position while walking, for drawing).
 
-**Randomness**: a seeded generator (mulberry32 style) stored in `state.rng`. It decides surprise timing, each customer's filling, style and face, and order gaps. Whoever runs `step` decides it: the browser for solo, the server for online (once built).
+**Randomness**: a seeded generator (mulberry32 style) stored in `state.rng`. It decides surprise timing, each customer's filling, style and face, and order gaps. Whoever runs `step` decides it: the browser for solo, the server for online.
 
 There is no lose condition. Every round ends at closing time with 0 to 5 stars.
 
 ## Bots and AI
 
-No bots in the package. Players in the state are just seats with names; `SeatView` in `protocol.ts` has no bot flag.
-
-The test file has a simple scripted cook (`botTurn` in `rules.test.ts`) used to check that each level is fair. It is test code only, not a game feature.
+No bots in the game. The test file has a simple scripted cook (`botTurn` in `rules.test.ts`) used to check that each level is fair; it is test code only.
 
 ## Online play
 
-Not online yet. Only the message types exist, in `packages/momo-shop/src/protocol.ts`:
+Room `apps/game-server/src/rooms/momo-shop/room.ts`, name `"momo-shop"`, registered in `apps/game-server/src/rooms/index.ts` with `defineRoom` (not the shared lobby).
 
-- Room name `"momo-shop"`. Browsers send `JoinOptions { name, level? }` (level only when creating).
-- Client to server: `setLevel { level }`, `start`, `act` (an `Action`), `again` (back to the lobby after a round).
-- Server to client: `room` (a `RoomView` with code, stage, level, 4 seats, your seat), `game` (the whole `GameState`, "about 10 times a second while playing"), `oops { text }`.
-- The comment says the server runs the kitchen and browsers only send actions and draw. No room code, reconnect or timeout handling exists yet.
+- The first browser creates the room (`JoinOptions { name, level }`) and gets a 4-letter code (`codes.ts`); friends join with `joinById(code, { name })`. Up to 4 cooks; names are made unique ("Subash 2").
+- The host (first cook; passes on if they leave) picks the shop (`setLevel`) and starts (`start`). Only the host can start, change the shop, cook again after a round, or send everyone back to the lobby (`again`).
+- The server runs the kitchen: `step` every 50 ms, and sends the whole `GameState` as `game` every 100 ms (and at the end). Browsers send `act` with an `Action`; anything that fails `isAction` is ignored.
+- Each browser draws the latest state and steps its own copy for up to 0.3 s between updates, so timers and walking look smooth. Sounds and messages come only from events in the server's updates.
+- A friend who joins mid-round goes straight into the kitchen (`addPlayer`). A dropped cook has 30 s to reconnect (a page reload brings them back); after that their tray goes on the shelf (`removePlayer`).
+- When a round ends, the room reports it to `onGameFinished` (`hooks.ts`) with the shared coins; everyone counts as winning if the kitchen earned a star.
+- `MOMO_ROUND_MS` shortens rounds (tests).
 
 There is no hidden information in this game; every player sees the whole kitchen.
 
@@ -149,23 +144,28 @@ There is no hidden information in this game; every player sees the whole kitchen
 - `packages/momo-shop/src/levels.ts`: the three levels, display names, `STARS_TO_UNLOCK`.
 - `packages/momo-shop/src/rules.ts`: `TUNING`, `createGame`, `step`, `act`, results and helpers.
 - `packages/momo-shop/src/protocol.ts`: room name, name cleaning, join options, room view and message types.
-- `packages/momo-shop/src/index.ts`: re-exports everything.
+- `apps/game-server/src/rooms/momo-shop/room.ts`: the online room.
+- `apps/web/src/app/momo-shop/page.tsx`: the route. `momo-game.tsx`: shop picker, solo game, online lobby and results.
+- `kitchen-stage.tsx`: the playing screen shared by solo and online (game loop, keyboard, sounds, messages, bar and buttons) behind a small `Driver` interface.
+- `kitchen-view.ts`: the PixiJS kitchen. `kitchen-layout.ts`: positions in a fixed 1000 x 640 picture, tap hit-testing, helpful-station arrows. `look.ts`: colours, sounds and page styles. `use-momo-room.ts`: the game server connection.
+- Screenshots: `screenshots/momo-*.png`.
 
 ## Tests
 
-`packages/momo-shop/src/rules.test.ts`:
+`packages/momo-shop/src/rules.test.ts` (26 tests):
 
 - A tray from fold to serve: countdown then doors open; fold, steam, achar, serve; a held key doesn't fold; walking takes time and blocks actions; trays nobody ordered are rejected and achar is asked for.
 - Cooking: momo left too long are ruined; the steamer fills up; frying on Thamel; Asan has no fryer; jhol needs steamed momo and the pot needs refilling; order matching by filling, cooking, achar and jhol.
 - Pass shelf: passing a tray between cooks; a cook who leaves drops their tray on the shelf; a new cook can join.
 - Surprises and customers: walkouts; load shedding pauses the steamer; the dog steals from the shelf unless shooed; the Thamel bus brings a rush; a regular waits less; the round ends with a star rating; same seed gives the same day; the given state is never changed; network actions are validated.
-- Fairness: a scripted steady cook gets 3 stars or more on every level (seeds 11, 12, 13).
+- Fairness: a scripted cook moving every 0.25 s gets 3 stars or more on every shop; one moving every 0.75 s (about a person's pace) gets 2 to 4 stars at the Wedding, never 5. Measured Dec 19: the slower cook got 5 stars at Asan, 4 at Thamel, 3 at the Wedding.
+
+`apps/game-server/src/rooms/momo-shop/room.test.ts` starts a real server: friends join by code, only the host starts, the server runs the kitchen, a tray goes from one cook to another over the shelf, junk actions are ignored, the round ends and the host goes back to the lobby; a late friend joins a running kitchen and the host passes on.
+
+Played by hand in a headless browser (Dec 19): a solo Asan order served, the Wedding with load shedding and the dog, and a laptop plus a phone in one online kitchen.
 
 ## Open questions and next steps
 
-- Build the web page (route, PixiJS kitchen, controls, entry in `apps/web/src/lib/games.ts`).
-- Build the game server room for 2 to 4 co-op using `protocol.ts`, and register it in `apps/game-server/src/rooms/index.ts`.
-- Use `STARS_TO_UNLOCK` for level unlocking (defined, not used).
-- Add a theme look and sounds for the kitchen.
-- The fairness test's second check ("not a walk in the park") uses `toBeDefined()`, so it always passes and does not really check difficulty.
-- The code does not require standing at a particular station to use the pass shelf or to shoo the dog. Unknown from the code whether that is intended.
+- The pass shelf and shooing the dog work from any station on purpose: the shelf runs along the whole kitchen and anyone can shout at the dog.
+- Balance is tuned with the scripted cook; real players may find it easier or harder. Change `TUNING` and `LEVELS`, then re-run the tests.
+- Add a `games.momoShop` theme key, more shops, and bots for empty seats online if wanted.

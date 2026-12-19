@@ -2,9 +2,10 @@
 
 /**
  * A lukamari courtyard, either:
- * - online: a room on the game server (friends join with a code), or
+ * - online: a room on the game server, through the shared lobby (private
+ *   room by code, or quick play with strangers and bots topping up), or
  * - local: the same table logic running in this browser, you against 3 bots,
- *   for a quick game with no server.
+ *   for a solo game with no server.
  * Both give the screens the same table view, chat and send().
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -17,22 +18,10 @@ import {
   type JoinOptions,
   type TableView,
 } from "@khelghar/lukamari";
+import type { JoinRequest } from "@/lib/game-server";
+import { useGameRoom } from "@/lib/use-game-room";
 
-const SAVED = "khelghar:lukamari:seat";
 const LOCAL_ID = "me";
-
-/** Game server address: NEXT_PUBLIC_GAME_SERVER_URL, or this host on port 2567. */
-function gameServerUrl() {
-  const fromEnv = process.env.NEXT_PUBLIC_GAME_SERVER_URL;
-  if (fromEnv) return fromEnv;
-  const secure = window.location.protocol === "https:";
-  return `${secure ? "wss" : "ws"}://${window.location.hostname}:2567`;
-}
-
-async function sdkClient() {
-  const { Client } = await import("@colyseus/sdk");
-  return new Client(gameServerUrl());
-}
 
 export type Connection =
   | { status: "idle" }
@@ -40,112 +29,38 @@ export type Connection =
   | { status: "in-room"; mode: "online" | "local"; dropped: boolean }
   | { status: "error"; message: string };
 
-function friendlyError(e: unknown, code?: string): string {
-  const text = e instanceof Error ? e.message : String(e ?? "");
-  if (/full/i.test(text)) return "That courtyard is full.";
-  if (code && /not found|invalid|no room|locked/i.test(text)) {
-    return `No open courtyard with the code ${code}. Check the code with your friend.`;
-  }
-  if (/fetch|network|ECONNREFUSED|failed|websocket/i.test(text)) {
-    return "Can't reach the game server right now. You can still play against bots on this device.";
-  }
-  return text || "Something went wrong. Try again.";
-}
-
 export function useLkTable() {
-  const [conn, setConn] = useState<Connection>({ status: "idle" });
   const [table, setTable] = useState<TableView | null>(null);
   const [chat, setChat] = useState<ChatLine[]>([]);
-  const [notice, setNotice] = useState<string | null>(null);
-  const roomRef = useRef<Room | null>(null);
+  const [localNotice, setLocalNotice] = useState<string | null>(null);
+  const [local, setLocal] = useState(false);
   const localRef = useRef<LukamariTable | null>(null);
 
-  const reset = useCallback(() => {
+  // ---- online, through the shared lobby ---------------------------------
+
+  const onAttach = useCallback((room: Room) => {
+    room.onMessage("table", (t: TableView) => setTable(t));
+    room.onMessage("chat", (line: ChatLine) => setChat((c) => [...c.slice(-49), line]));
+    room.onMessage("chatHistory", (lines: ChatLine[]) => setChat(lines));
+  }, []);
+  const onLeft = useCallback(() => {
     setTable(null);
     setChat([]);
-    setConn({ status: "idle" });
   }, []);
+  const room = useGameRoom(ROOM_NAME, { onAttach, onLeft });
+  const { enter: roomEnter, send: roomSend, leave: roomLeave } = room;
 
-  // ---- online --------------------------------------------------------
-
-  const attach = useCallback(
-    (room: Room) => {
-      roomRef.current = room;
-      sessionStorage.setItem(SAVED, room.reconnectionToken);
-      setConn({ status: "in-room", mode: "online", dropped: false });
-      room.onMessage("table", (t: TableView) => setTable(t));
-      room.onMessage("chat", (line: ChatLine) => setChat((c) => [...c.slice(-49), line]));
-      room.onMessage("chatHistory", (lines: ChatLine[]) => setChat(lines));
-      room.onMessage("oops", ({ text }: { text: string }) => setNotice(text));
-      room.onDrop(() => setConn({ status: "in-room", mode: "online", dropped: true }));
-      room.onReconnect(() => {
-        sessionStorage.setItem(SAVED, room.reconnectionToken);
-        setConn({ status: "in-room", mode: "online", dropped: false });
-      });
-      room.onLeave(() => {
-        if (roomRef.current !== room) return;
-        roomRef.current = null;
-        sessionStorage.removeItem(SAVED);
-        reset();
-      });
+  const enter = useCallback(
+    (req: JoinRequest, name: string) => {
+      const options: JoinOptions = { name };
+      return roomEnter(req, { ...options });
     },
-    [reset],
-  );
-
-  // After a reload, try to get our online seat back (once).
-  const triedRef = useRef(false);
-  useEffect(() => {
-    if (triedRef.current) return;
-    triedRef.current = true;
-    const token = sessionStorage.getItem(SAVED);
-    if (!token) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only storage, once
-    setConn({ status: "connecting" });
-    sdkClient()
-      .then((c) => c.reconnect(token))
-      .then(attach)
-      .catch(() => {
-        sessionStorage.removeItem(SAVED);
-        setConn({ status: "idle" });
-      });
-  }, [attach]);
-
-  // Leave cleanly when the page goes away inside the app.
-  useEffect(
-    () => () => {
-      void roomRef.current?.leave();
-      localRef.current?.dispose();
-    },
-    [],
-  );
-
-  const create = useCallback(
-    async (name: string) => {
-      setConn({ status: "connecting" });
-      try {
-        const options: JoinOptions = { name };
-        attach(await (await sdkClient()).create(ROOM_NAME, options));
-      } catch (e) {
-        setConn({ status: "error", message: friendlyError(e) });
-      }
-    },
-    [attach],
-  );
-
-  const join = useCallback(
-    async (name: string, code: string) => {
-      setConn({ status: "connecting" });
-      try {
-        const options: JoinOptions = { name };
-        attach(await (await sdkClient()).joinById(code, options));
-      } catch (e) {
-        setConn({ status: "error", message: friendlyError(e, code) });
-      }
-    },
-    [attach],
+    [roomEnter],
   );
 
   // ---- local ---------------------------------------------------------
+
+  useEffect(() => () => localRef.current?.dispose(), []);
 
   const playLocal = useCallback((name: string) => {
     localRef.current?.dispose();
@@ -161,36 +76,66 @@ export function useLkTable() {
         rng: Math.random,
         changed: push,
         chat: (line) => setChat((c) => [...c.slice(-49), line]),
-        oops: (_id, text) => setNotice(text),
+        oops: (_id, text) => setLocalNotice(text),
       },
       { code: "SOLO" },
     );
     localRef.current = t;
     setChat([]);
+    setLocal(true);
     t.join(LOCAL_ID, name);
-    setConn({ status: "in-room", mode: "local", dropped: false });
     t.handle(LOCAL_ID, "start", {});
     push();
   }, []);
 
   // ---- both ----------------------------------------------------------
 
-  const send = useCallback(<K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => {
-    if (localRef.current) localRef.current.handle(LOCAL_ID, type, payload);
-    else roomRef.current?.send(type, payload);
-  }, []);
+  const send = useCallback(
+    <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => {
+      if (localRef.current) localRef.current.handle(LOCAL_ID, type, payload);
+      else roomSend(type, payload);
+    },
+    [roomSend],
+  );
 
   const leave = useCallback(() => {
     if (localRef.current) {
       localRef.current.dispose();
       localRef.current = null;
-      reset();
+      setLocal(false);
+      setTable(null);
+      setChat([]);
       return;
     }
-    void roomRef.current?.leave();
-  }, [reset]);
+    roomLeave();
+  }, [roomLeave]);
 
-  const clearNotice = useCallback(() => setNotice(null), []);
+  const conn: Connection = local
+    ? { status: "in-room", mode: "local", dropped: false }
+    : room.conn.status === "in-room"
+      ? { status: "in-room", mode: "online", dropped: room.conn.dropped }
+      : room.conn;
 
-  return { conn, table, chat, notice, clearNotice, create, join, playLocal, send, leave };
+  const notice = localNotice ?? room.notice;
+  const { clearNotice: clearRoomNotice } = room;
+  const clearNotice = useCallback(() => {
+    setLocalNotice(null);
+    clearRoomNotice();
+  }, [clearRoomNotice]);
+
+  return {
+    conn,
+    table,
+    chat,
+    notice,
+    clearNotice,
+    lobby: room.lobby,
+    voice: room.voice,
+    enter,
+    playLocal,
+    send,
+    leave,
+    startWithBots: () => roomSend("startWithBots", {}),
+    report: (name: string, reason: string) => roomSend("report", { name, reason }),
+  };
 }

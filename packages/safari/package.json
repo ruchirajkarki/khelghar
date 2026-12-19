@@ -1,0 +1,19 @@
+{
+  "name": "@khelghar/safari",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Chitwan jungle safari photo game: Chitwan animals, seeded trails, photo judging (framing, timing, rarity), albums, bots and the online trip table. Pure TypeScript, shared by the web game and the game server.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}

@@ -1,6 +1,6 @@
 # Teahouse Trail
 
-> Status: In progress · Route: none · Rules package: `packages/teahouse-trail` · Server room: none
+> Status: Playable · Route: `/teahouse-trail` · Rules package: `packages/teahouse-trail` · Server room: none (solo, runs in the browser)
 
 ## Overview
 
@@ -12,9 +12,9 @@ festival.
 The code says the trail stops "are made-up but real-feeling; they are not real villages or lodges."
 
 The game is played day by day. The player makes choices (build, upgrade, set prices, hire and
-assign porters), then the day and night play out. The root README lists it as "Solo tycoon,
-In progress (rules package)". Only the rules package exists. There is no page on the site, no save
-API and no server room yet, and it is not in `apps/web/src/lib/games.ts`.
+assign porters) while the clock runs; each game day lasts 10 seconds at normal speed (pause, 2x
+and 4x too), then the night plays out. Progress saves in the browser and, when signed in, on the
+player's account. Category tags: `tycoon`, `solo`.
 
 All money is play rupees.
 
@@ -32,10 +32,15 @@ Built (in `packages/teahouse-trail`):
 - Catching up days that passed while the player was away.
 - A seeded, deterministic day-by-day simulation.
 
-Planned / not built yet:
-
-- The game page and renderer in `apps/web`. None exists yet.
-- Any save storage or API. Only a light shape check (`isGameState`) exists.
+- The page at `/teahouse-trail`: a PixiJS mountainside (trail, lodges that grow with their
+  upgrades, porters with doko baskets, trekkers, weather, seasons, Dashain kites, dusk and lit
+  windows), a top bar (season, weather and forecast, money, porter morale, speed), and tabs for
+  Lodges, Porters, Goals and Diary. Tap a lodge on the mountain to manage it.
+- Saving: localStorage at once, and the account a few seconds later when signed in, through the
+  shared save API (`/api/saves/teahouse-trail`, table `game_save`). Time passes while away (one
+  day per 5 minutes, up to 10) with a "While you were away" summary, including when the tab was
+  hidden.
+- Sounds: the theme's synth recipes (`place` for building, `move` for a delivery, `win` for a goal).
 
 ## Rules
 
@@ -189,11 +194,18 @@ changes.
 
 None.
 
-## Online play
+## Online play and saves
 
-Not online yet. There is no API route, database table or game-server room. `GameState` is plain
-data, so it can be saved as JSON. `isGameState` is a light load check ("not a full schema").
-Where saves will be kept is unknown from the code.
+Solo only; no game-server room. The whole `GameState` is saved as JSON:
+
+- In the browser under `khelghar-save:teahouse-trail` (`{ data, savedAt }`).
+- On the account through the shared save API in `apps/web`: `GET`, `PUT` and `DELETE
+  /api/saves/<game>` (signed-in only, 64 KB cap, the newer `savedAt` wins so an old tab can't
+  overwrite newer progress), table `game_save` (one row per user and game, migration
+  `drizzle/0002_game_saves.sql`). The client helper is `apps/web/src/lib/game-save.ts`
+  (`loadSave`, `createSaver`, `clearSave`); any solo game can use it.
+- On load the newer of the two copies wins. `isGameState` is a light shape check; the server does
+  not re-check saves (it's a solo game with play money).
 
 ## Code map
 
@@ -205,6 +217,15 @@ Where saves will be kept is unknown from the code.
   `pick`, `weighted`, `around`).
 - `packages/teahouse-trail/src/index.ts`: re-exports.
 - `packages/teahouse-trail/src/rules.test.ts`: Vitest tests.
+- `apps/web/src/app/teahouse-trail/page.tsx`: the route.
+- `apps/web/src/app/teahouse-trail/teahouse-game.tsx`: the clock, saving, away time and all panels.
+- `apps/web/src/app/teahouse-trail/trail-view.ts`: the PixiJS scene (redraws the background only
+  when season, weather, size or theme change; lodges when they change; moving things each frame).
+- `apps/web/src/app/teahouse-trail/look.ts`: colours worked out from the theme, plus season and
+  weather shifts. Only the Night theme gets a night sky; the others are daylight tinted to the
+  theme. No `games.teahouseTrail` theme key yet.
+- `apps/web/src/lib/game-save.ts`, `apps/web/src/app/api/saves/[game]/route.ts`,
+  `apps/web/src/db/game-save-schema.ts`: the shared solo-game save.
 
 ## Tests
 
@@ -223,8 +244,10 @@ Where saves will be kept is unknown from the code.
 
 ## Open questions and next steps
 
-- Build the game page in `apps/web` and add it to `apps/web/src/lib/games.ts` with its tags.
-- Decide where saves live and how they are checked. Only `isGameState` exists today.
-- `letGo` can push cash below zero, and there is no game over for debt. Unknown if that is intended.
-- How real time maps to game days while playing (not away) is up to the page; only `awayDays`
-  sets a pace (5 real minutes per day, at most 10 days).
+- Not yet checked in a real browser or on a phone: the workspace it was built in had no browser.
+  The scene was checked by drawing it to pictures (every theme, season and weather) and the page
+  builds and serves.
+- `letGo` always pays severance, even into debt, and there is no game over for debt: on purpose,
+  you can recover by raising prices and cutting costs.
+- Ideas: more trekker kinds (climbers, pilgrims), lodge staff, a yak caravan as an alternative to
+  porters, seasonal festivals beyond Dashain.

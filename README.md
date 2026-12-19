@@ -19,12 +19,21 @@ The first game is **Baghchal** (tigers and goats).
 | Everest Climb | `/everest` | Lead a team up the South Col: share oxygen, fix ropes, beat the weather. | Co-op: solo with bot climbers, or 2 to 4 online | Playable |
 | Lukamari | `/lukamari` | Hide and seek in a Newari courtyard, disguised as everyday objects. | 4 online, bots fill seats | Playable |
 | Tihar Lights | `/tihar-lights` | A calm logic puzzle: string lights between houses until every diyo glows. | Solo, daily | Playable |
-| Momo Shop Rush | | Run a momo shop's stations through rush-hour orders. | Solo, then 2 to 4 online co-op | In progress (rules package) |
-| Trishuli Rafting | | Share one raft and paddle together down the Trishuli. | 2 to 4 co-op, solo with bots | In progress |
-| Holi Colour Battle | | Team splash battle: cover the most ground in colour in 3 minutes. | Teams online | In progress |
-| Chiya Pasal | | Grow a tea stall into a café, with offline earnings. | Solo tycoon | In progress (rules package) |
-| Teahouse Trail | | Run trekking lodges through seasons, weather and guests. | Solo tycoon | In progress (rules package) |
-| Mato (pottery wheel) | | Shape clay on a Bhaktapur wheel to fill orders, plus a daily order. | Solo, daily | In progress (rules package) |
+| Chungi | `/chungi` | Keep the rubber-band ball in the air with kicks, knee juggles and heel kicks; it keeps speeding up. | Solo for high scores, or friends take turns on one device | Playable |
+| Momo Shop Rush | `/momo-shop` | Run a busy momo shop: fold, steam, fry, add achar and serve before customers walk out. | Solo (3 shops), or 2 to 4 co-op online | Playable |
+| Trishuli Rafting | `/rafting` | Share one raft and paddle together down the Trishuli. | Co-op: solo with bot paddlers, or 2 to 4 online | Playable |
+| Mokshapat | `/mokshapat` | Snakes and ladders as it began: virtues are ladders, vices are snakes. Host picks the house rules. | Solo against bots, quick play, or 2 to 4 online with a code | Playable |
+| Carrom | `/carrom` | Flick the striker, pot your coins, chase the queen. Classic or point carrom; the host picks and changes the rules. | Against bots, quick play, or 2 or 4 online with a code | Playable |
+| Holi Colour Battle | `/holi` | Two teams splash colour around a Kathmandu square; most ground covered in 3 minutes wins. | Solo with bots, quick play, or 2 vs 2 to 4 vs 4 online | Playable |
+| Chiya Pasal | `/chiya` | Grow a roadside tea stall into a café; the stoves keep brewing while you're away. | Solo idle tycoon, saves on your account | Playable |
+| Teahouse Trail | `/teahouse-trail` | Grow one teahouse into a chain of trekking lodges: rooms, dal bhat, hot showers, porters, seasons and snow. | Solo tycoon, saves on your account | Playable |
+| Mato | `/pottery` | A calm pottery wheel in Bhaktapur: shape clay to each order, fire it under straw, paint it. | Solo, daily | Playable |
+| Antakshari | `/antakshari` | Sing a song that starts with your letter over voice chat; friends vote, and its last letter goes on. | 2 to 8 friends online | Playable |
+| Pokhara Paragliding | `/paragliding` | Launch from Sarangkot, climb in thermals, dodge birds and clouds, and land on the target by Phewa Lake. Host sets course, breeze and birds. | Solo (today's sky or a new one) with optional bots, quick play, or up to 8 online with a code | Playable |
+| Dandi Biyo | `/dandi-biyo` | The village stick-and-peg game: flick the biyo out of the dulo, dodge the catch and the throw back, then whack it in the air for distance × hits. | Solo for distance or vs bots, quick play, or 2 to 4 online with a code | Playable |
+| Drop the Pin: Nepal | `/map-pin` | A district, peak, lake or temple: tap where it is on a blank map of Nepal. Closest pin wins. Host picks categories, count, time and borders. | Solo daily and practice, quick play, or 2 to 8 online with a code | Playable (map license to confirm before going public) |
+| Lakhe chase | `/lakhe-chase` | Festival tag in old Newari streets: one player is the masked Lakhe, everyone else runs, dodges and grabs sweets. Caught kids join the chase. Host picks streets, time, rounds, Lakhes and sweets. | Solo with bots, quick play, or 3 to 8 online with a code | Playable |
+| Chariot Pull | `/chariot-pull` | Pull the tall festival chariot through Patan as one team: pull on the beat, steer the corners, hold under low wires. Host sets route, difficulty, timer and team size. | Co-op: solo with bot pullers, quick play, or 2 to 8 online with a code | Playable |
 
 "Playable" means the game has a page on the site; most have not been tested on a real phone yet.
 
@@ -349,6 +358,74 @@ everyone, changes at midnight Kathmandu time, hardest on Saturday) and an
 endless level path that starts with 5x5 puzzles and ends at 13x13. Progress
 is kept in the browser for now. Colours and sounds come from
 `theme.games.tiharLights`.
+
+## Chiya Pasal
+
+A chill solo idle tycoon (`/chiya`): start with one kettle on a roadside cart,
+pour chiya for students, drivers, office folks and trekkers, then add stoves,
+samosa and sel roti and grow into a chiya pasal, a chiya ghar and a café. The
+stoves keep earning a little while you're away (2 hours, up to 8 with didi).
+
+Rules in `packages/chiya` (pure and seeded, with tests). Guests save in the
+browser; signed-in players save on their account (`/api/chiya`, table
+`chiya_save`, migration `0001_chiya_save.sql`), and the server checks every
+save so rupees can't grow faster than the game allows. Rupees are play money
+only. Full doc: [docs/chiya-pasal.md](docs/chiya-pasal.md).
+
+## Trishuli Rafting
+
+Route `/rafting`. A real-time co-op run down the Trishuli, from the Charaudi
+put-in to Kuringhat beach, in about two minutes.
+
+- **Four paddles, one raft.** Forward (Space, W, ↑) pushes and turns the raft
+  away from your side; Back (S, ↓) turns it toward your side. Both sides
+  together go straight; strokes within 0.3 s of the other side are in sync
+  and push harder. On a phone: big Forward and Back buttons.
+- **The river:** rock garden, a wave train of holes (hit them straight and
+  fast; paddling keeps you braced), a whirlpool bend, then the beach.
+  Grades II, III and IV.
+- **Falling in:** swim back by paddling, and anyone in the raft can pull you
+  in (E, two pulls). After 15 s the safety kayak brings you back, +6 s.
+- **The guide** calls what to do ("Forward!", "Left back!", "Paddle hard!").
+  Bots follow it, and each person's buttons light up with their side's call.
+- **Ways to play:** solo with 3 bot paddlers (runs in the browser), a private
+  raft for friends, or quick play; bots take empty paddles, and a bot paddles
+  for anyone whose connection drops.
+- **Code:** rules, course, physics, bots and the table in `packages/rafting`
+  (tests include all-bot runs on every grade); room
+  `apps/game-server/src/rooms/rafting`; page `apps/web/src/app/rafting`.
+
+## Holi Colour Battle
+
+Route `/holi`. A real-time team splash battle in a brick-paved Kathmandu
+square. Team Gulabi (pink) against Team Nilo (blue); after 3 minutes, the
+colour that covers more of the square wins.
+
+- **Controls:** WASD or arrows to move, mouse to aim, hold the left button to
+  spray the pichkari, right-click or Space to throw a balloon where the mouse
+  points. On a phone: left thumb moves, right thumb aims and sprays, a button
+  throws.
+- **Splashes:** spray paints a line and soaks rivals; a balloon flies over
+  everything and bursts in a big splash. Soaked through, or hit by a balloon:
+  dizzy for 2.5 s (slow, wobbly, can't throw). Tanks refill on your own colour
+  and fast at the stone water spouts.
+- **Ways to play:** solo with bots (runs in the browser), a private room with
+  a code (friends can join mid-match and take over a bot), or quick play.
+  2 vs 2, 3 vs 3 or 4 vs 4; bots fill empty slots.
+- **Code:** rules, bots and the table in `packages/holi`; room
+  `apps/game-server/src/rooms/holi` (the server runs every tick and sends
+  everyone a snapshot; browsers send controls and predict their own runner);
+  page `apps/web/src/app/holi`. Doc: `docs/holi.md`.
+
+## Teahouse Trail
+
+A solo trekking-lodge tycoon at `/teahouse-trail`. Start with a two-room teahouse by the river and
+grow it into a chain of lodges up to Glacier view (4,480 m): rooms, a better menu, solar or gas hot
+showers, warmer rooms. Porters carry food and gas up from the bazaar, so higher lodges need more of
+them, and they need warm gear above 3,500 m. Pay, loads and a Dashain bonus decide whether they
+stay. Spring and autumn are busy; the monsoon brings landslides and winter blizzards close the high
+trail. Saves in the browser and on your account (shared save API, `/api/saves/<game>`). Rules in
+`packages/teahouse-trail`; full doc in [docs/teahouse-trail.md](docs/teahouse-trail.md).
 
 ## Themes
 

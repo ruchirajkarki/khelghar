@@ -17,7 +17,7 @@ export const WINDOWS = { perfect: 45, good: 90, ok: 135 } as const;
 export const EARLY_MISS = 210;
 
 const POINTS: Record<Judgment, number> = { perfect: 300, good: 200, ok: 100, miss: 0 };
-const ACCURACY: Record<Judgment, number> = { perfect: 1, good: 0.7, ok: 0.4, miss: 0 };
+const ACCURACY: Record<Judgment, number> = { perfect: 1, good: 0.8, ok: 0.5, miss: 0 };
 const CROWD_STEP: Record<Judgment, number> = { perfect: 2.5, good: 1.5, ok: 0.3, miss: -6 };
 
 export const CROWD_START = 50;
@@ -190,9 +190,9 @@ export type Grade = "S" | "A" | "B" | "C" | "D";
 export function grade(run: Run): Grade {
   const a = accuracy(run);
   if (a >= 95 && run.counts.miss === 0) return "S";
-  if (a >= 88) return "A";
-  if (a >= 75) return "B";
-  if (a >= 60) return "C";
+  if (a >= 85) return "A";
+  if (a >= 70) return "B";
+  if (a >= 55) return "C";
   return "D";
 }
 

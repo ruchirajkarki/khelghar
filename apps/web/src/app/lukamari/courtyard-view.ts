@@ -53,6 +53,8 @@ interface PropSprite {
 }
 
 const TAP_RADIUS = 62;
+/** Props are drawn about 50 units across; shown a little bigger so they read on a phone. */
+const PROP_SCALE = 1.3;
 
 function seeded(seed: number) {
   let s = seed >>> 0;
@@ -287,7 +289,7 @@ export class CourtyardView {
     s.art.clear();
     drawProp(s.art, s.kind, this.look);
     // Mirror some props so the courtyard doesn't look stamped.
-    s.art.scale.x = s.spot % 3 === 0 ? -1 : 1;
+    s.art.scale.set(s.spot % 3 === 0 ? -PROP_SCALE : PROP_SCALE, PROP_SCALE);
   }
 
   // ---- marks, labels, hover ------------------------------------------------

@@ -4,6 +4,7 @@ import { ROOM_NAME, SPOTS, kindsFor, type TableView } from "@khelghar/lukamari";
 
 // Run this game's timers 40x faster. Set before the room module loads.
 process.env.LK_SPEED = "40";
+process.env.LOBBY_QUICK_WAIT_MS = "300";
 const { defineServer } = await import("@colyseus/core");
 const { WebSocketTransport } = await import("@colyseus/ws-transport");
 const { rooms } = await import("../index");
@@ -100,4 +101,11 @@ describe("online lukamari", () => {
     await host.room.leave();
     await friend.room.leave();
   }, 90_000);
+
+  it("quick play waits a moment, then bots fill the other places", async () => {
+    const p = new Player(await sdk().joinOrCreate(ROOM_NAME, { name: "Stranger", mode: "quick" }));
+    const t = await p.until((t) => t.stage === "playing", 5_000);
+    expect(t.seats.filter((s) => s?.kind === "bot")).toHaveLength(3);
+    await p.room.leave();
+  });
 });

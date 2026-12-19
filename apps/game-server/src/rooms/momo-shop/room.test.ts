@@ -12,7 +12,8 @@ const { rooms } = await import("../index");
 import type { Room } from "@colyseus/sdk";
 import type { GameState, RoomView } from "@khelghar/momo-shop";
 
-const PORT = 2950 + Math.floor(Math.random() * 40);
+// A port range no other room test uses.
+const PORT = 4300 + Math.floor(Math.random() * 200);
 const server = defineServer({ transport: new WebSocketTransport(), rooms });
 
 beforeAll(async () => {
@@ -66,7 +67,7 @@ describe("online kitchen", () => {
     // Doors open after the countdown; the friend folds and passes a tray.
     await friend.until((c) => c.game?.phase === "playing");
     friend.r.send("act", { type: "go", station: "fold" });
-    await new Promise((r) => setTimeout(r, 600));
+    await friend.until((c) => c.game?.players.find((p) => p.seat === 1)?.at === "fold");
     for (let i = 0; i < 6; i++) {
       friend.r.send("act", { type: "use" });
       await new Promise((r) => setTimeout(r, 150));

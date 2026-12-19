@@ -2,3 +2,5 @@
 // Better Auth's own tables are in auth-schema.ts. Game tables such as
 // points, badges and match history can be added below later.
 export * from "./auth-schema";
+export * from "./game-save-schema";
+export * from "./chiya-schema";

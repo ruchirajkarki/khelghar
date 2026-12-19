@@ -13,8 +13,9 @@
  *   windows are tighter.
  * - Now and then the game calls a trick ("Heel!"). Land the called trick
  *   on the next contact for a big bonus.
- * - Kicking too early is a whiff: the foot is busy for a moment and the
- *   multiplier streak of perfects resets. Spamming taps therefore fails.
+ * - One swing per contact. A tap outside the kick's window is a whiff and
+ *   the ball drops, so mashing fails. Taps just after a kick are ignored, so
+ *   an accidental double tap is forgiven.
  * - Off-centre ("good" but not perfect) kicks push the ball sideways; a
  *   perfect kick pulls it back. Drift too far and it flies out of reach.
  */
@@ -50,8 +51,8 @@ export const BASE_FLIGHT_MS = 1000;
 export const MIN_FLIGHT_MS = 460;
 /** Each kick multiplies the plain flight by this. */
 export const SPEEDUP = 0.988;
-/** After a whiff the foot can't kick again for this long, ms. */
-export const WHIFF_LOCK_MS = 280;
+/** Taps this soon after the ball leaves the foot are ignored (double taps), ms. */
+export const IGNORE_AFTER_LAUNCH_MS = 150;
 /** Extra points for a perfect kick (before the multiplier). */
 export const PERFECT_BONUS = 5;
 /** A called trick, landed, is worth this many times its points. */
@@ -80,7 +81,7 @@ export type RunEvent =
   | { type: "call"; kind: Exclude<KickKind, "kick"> }
   | { type: "end"; reason: EndReason };
 
-export type EndReason = "dropped" | "away";
+export type EndReason = "dropped" | "whiffed" | "away";
 
 export interface RunResult {
   score: number;
@@ -129,7 +130,8 @@ export class ChungiRun {
   called: Exclude<KickKind, "kick"> | null = null;
   /** Kicks left until the next call. */
   private untilCall: number;
-  private lockedUntil = -Infinity;
+  /** The player swung and missed at this contact. */
+  whiffed = false;
   private rand: () => number;
   ended: EndReason | null = null;
 
@@ -146,9 +148,9 @@ export class ChungiRun {
     return this.contactAt - this.launchAt;
   }
 
-  /** Is the foot free to kick at `t`? */
+  /** Would a tap at `t` be judged (not ignored)? */
   canKick(t: number) {
-    return !this.ended && t >= this.lockedUntil;
+    return !this.ended && !this.whiffed && t >= this.launchAt + IGNORE_AFTER_LAUNCH_MS;
   }
 
   /**
@@ -159,8 +161,8 @@ export class ChungiRun {
     if (this.ended) return [];
     const lateLimit = this.contactAt + this.goodWindow();
     if (t > lateLimit) {
-      this.ended = "dropped";
-      return [{ type: "end", reason: "dropped" }];
+      this.ended = this.whiffed ? "whiffed" : "dropped";
+      return [{ type: "end", reason: this.ended }];
     }
     return [];
   }
@@ -173,16 +175,16 @@ export class ChungiRun {
   /** The player kicks with `kind` at time `t`. */
   kick(t: number, kind: KickKind): RunEvent[] {
     const out = this.update(t);
-    if (this.ended || t < this.lockedUntil) return out;
+    if (!this.canKick(t)) return out;
     const spec = KICKS[kind];
     const offset = t - this.contactAt;
     if (offset < -spec.goodMs || offset > spec.goodMs) {
-      // Too early (or too late for this kick's tighter window): a whiff.
-      this.lockedUntil = t + WHIFF_LOCK_MS;
+      // Too early (or outside this kick's tighter window): a whiff. The
+      // foot has swung, so this contact is lost and the ball will drop.
+      this.whiffed = true;
       this.perfectStreak = 0;
       out.push({ type: "whiff", kind });
-      // A late whiff can't be saved by another tap if the window is gone.
-      return out.concat(this.update(t));
+      return out;
     }
 
     const grade: Grade = Math.abs(offset) <= spec.perfectMs ? "perfect" : "good";

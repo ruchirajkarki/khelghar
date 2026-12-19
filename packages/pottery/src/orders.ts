@@ -1,6 +1,6 @@
 import { dailyNumber, nepalDateKey } from "./daily";
 import type { Painting, PaintColor, Pattern, Zone } from "./paint";
-import { pick, seededRandom } from "./random";
+import { hashSeed, pick, seededRandom } from "./random";
 import { SHAPES, shapeProfile, type Profile, type ShapeId } from "./shapes";
 
 /** One customer's order: a form, its size, how to paint it, and who it is for. */
@@ -110,4 +110,9 @@ export function dailyShareText(dateKey: string, total: number, stars: number): s
   const order = dailyOrder(dateKey);
   const s = "★".repeat(stars) + "☆".repeat(3 - stars);
   return `Khelghar Mato #${dailyNumber(dateKey)}\n${SHAPES[order.shape].name} ${s} ${total}/100`;
+}
+
+/** The wind during firing is fixed per order, so everyone's daily firing is the same. */
+export function kilnPhaseFor(order: Pick<Order, "key">): number {
+  return (hashSeed(`kiln:${order.key}`) % 6283) / 1000;
 }
