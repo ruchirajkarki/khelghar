@@ -2,7 +2,8 @@
 Build packages/map-pin/data/nepal-map.ts from a district boundaries GeoJSON:
 77 features with either nameEn + provinceId ("P1".."P7"), as in the
 nepali-geo-pro-max package's districts GeoJSON, or the OCHA COD-AB columns
-DIST_EN + ADM1_PCODE ("NP01".."NP07"). See data/README.md for the source.
+DIST_EN + ADM1_PCODE ("NP01".."NP07"), or the 2024 COD-AB columns
+adm2_name + adm1_srcid (npl_admin2.geojson from HDX). See data/README.md for the source.
 
     python3 -m pip install shapely
     python3 packages/map-pin/scripts/build-map-data.py districts.geojson
@@ -39,11 +40,11 @@ RENAME = {
 
 
 def name_of(p):
-    return p.get("nameEn") or p["DIST_EN"]
+    return p.get("nameEn") or p.get("adm2_name") or p["DIST_EN"]
 
 
 def province_of(p):
-    code = p.get("provinceId") or p["ADM1_PCODE"]
+    code = p.get("provinceId") or p.get("adm1_srcid") or p["ADM1_PCODE"]
     return PROVINCES[code[-1]]
 
 

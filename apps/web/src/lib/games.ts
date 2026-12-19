@@ -11,6 +11,8 @@ export const CATEGORIES = [
   { id: "quiz", label: "Quiz & trivia" },
   { id: "arcade", label: "Skill & arcade" },
   { id: "tycoon", label: "Tycoon" },
+  { id: "strategy", label: "Strategy" },
+  { id: "casual", label: "Calm & casual" },
 ] as const;
 
 export type GameTag = (typeof CATEGORIES)[number]["id"];
@@ -266,6 +268,33 @@ export const GAMES: GameInfo[] = [
     players: "Co-op: solo with bot pullers, or 2 to 8 online",
     emoji: "🛕",
     tags: ["coop", "rhythm", "friends", "solo"],
+  },
+  {
+    slug: "safari",
+    name: "Chitwan Safari",
+    tagline: "Ride a jeep through Chitwan and photograph rhinos, gharials, peacocks and, if you're lucky, a tiger.",
+    status: "playable",
+    players: "Solo with a daily safari, or compare albums with friends",
+    emoji: "🦏",
+    tags: ["solo", "friends", "daily", "casual"],
+  },
+  {
+    slug: "yatra",
+    name: "Yatra",
+    tagline: "A 3D hill village like Bandipur: gather, grow your mud hut into a proud home, and get to know neighbours who remember you.",
+    status: "playable",
+    players: "1 player (first region: Bandipur)",
+    emoji: "🏡",
+    tags: ["solo"],
+  },
+  {
+    slug: "gadhi",
+    name: "Gadhi",
+    tagline: "A hill-fort strategy game. Grow a hill village, gather rice, timber, stone and salt, and hold the ridge against the Company.",
+    status: "playable",
+    players: "Solo: a mission, or a skirmish against the computer",
+    emoji: "🏯",
+    tags: ["strategy", "solo"],
   },
   {
     slug: "more",

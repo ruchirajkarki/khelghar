@@ -32,9 +32,12 @@ before changing the game, and update the doc in the same change.
 | Holi Colour Battle | [holi.md](holi.md) | Playable |
 | Antakshari | [antakshari.md](antakshari.md) | Playable |
 | Pokhara Paragliding | [paragliding.md](paragliding.md) | Playable |
+| Yatra (3D village adventure) | [yatra.md](yatra.md) | Playable (first region) |
 | Dandi Biyo | [dandi-biyo.md](dandi-biyo.md) | Playable |
-| Drop the Pin: Nepal | [map-pin.md](map-pin.md) | Playable (map license to confirm before going public) |
+| Drop the Pin: Nepal | [map-pin.md](map-pin.md) | Playable |
 | Chariot Pull | [chariot-pull.md](chariot-pull.md) | Playable |
+| Gadhi (hill-fort strategy) | [gadhi.md](gadhi.md) | First playable slice |
+| Chitwan Safari | [safari.md](safari.md) | Playable |
 
 New game? Copy the section layout from any doc above into `docs/<game>.md`
 and add a row here.

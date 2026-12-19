@@ -53,6 +53,14 @@ describe("map data", () => {
     expect(at([87.2718, 26.4525])).toEqual(["morang"]); // Biratnagar
   });
 
+  it("uses the official 2020 outline, with Lipulekh, Kalapani and Limpiyadhura in Darchula", () => {
+    const darchula = NEPAL_MAP.districts.find((d) => d.id === "darchula")!;
+    const northmost = Math.max(...darchula.polygons.flatMap((p) => p[0].filter((_, i) => i % 2 === 1)));
+    // The older map stops near 30.25°N here; the 2020 map reaches about 30.47°N.
+    expect(northmost).toBeGreaterThan(30.4);
+    expect(inPolygons([81.023, 30.222], darchula.polygons)).toBe(true); // Lipulekh pass area
+  });
+
   it("leaves places outside Nepal outside", () => {
     expect(inNepal([77.209, 28.6139])).toBe(false); // Delhi
     expect(inNepal([91.1172, 29.6469])).toBe(false); // Lhasa

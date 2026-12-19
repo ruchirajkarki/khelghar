@@ -8,35 +8,47 @@
   so shared borders stay shared (about 1 km tolerance), coordinates rounded to
   3 decimals (about 100 m).
 - 7 provinces (districts merged) and the country outline (all districts merged).
-- Province names are the official ones (Koshi, Madhesh, Bagmati, Gandaki,
-  Lumbini, Karnali, Sudurpashchim). Display names changed from the source:
-  Chitawan → Chitwan, Nawalparasi East → Nawalparasi East (Nawalpur),
-  Nawalparasi West → Nawalparasi West (Parasi).
 
-## Source (NOT yet cleared for the public site)
+## Source
 
-The district shapes are the Nepal administrative boundaries (COD-AB, admin
-level 2, `validOn` 2019-04-30) made by the Survey Department of Nepal and
-published by UN OCHA on the Humanitarian Data Exchange
-(https://data.humdata.org/dataset/cod-ab-npl). We read them from a copy in
-the MIT-licensed repo https://github.com/mesaugat/geoJSON-Nepal
-(`nepal-districts-new.geojson`), because data.humdata.org couldn't be reached
-from the build machine.
+The district shapes are Nepal's official map since May 2020 (with Lipulekh,
+Kalapani and Limpiyadhura in Darchula), from the districts GeoJSON in the
+npm package `nepali-geo-pro-max` 2.0.0 (MIT,
+https://github.com/l3lackcurtains/nepali-geo-pro-max). That package says its
+shapes come from the UN OCHA Nepal administrative boundaries on the
+Humanitarian Data Exchange (https://data.humdata.org/dataset/cod-ab-npl,
+made by the Survey Department of Nepal) under **CC BY 4.0**, simplified
+(Visvalingam-Whyatt, tolerance 0.00005).
 
-Two things are still open before the site goes public:
+Checked here: 77 districts in 7 provinces; compared with the 2019 COD-AB
+districts, the outline adds about 350 km² at 80.5–81.0°E, 30.2–30.5°N (the
+Kalapani–Lipulekh–Limpiyadhura area; Nepal's figure is 335 km²); the tests
+check Darchula reaches past 30.4°N and holds the Lipulekh pass area.
 
-1. **License.** The HDX page didn't show its license when we checked, and a
-   repo that redistributes the Survey Department's own shapefiles says those
-   come with a "free use license with restriction to redistribute". A copy in
-   an MIT repo isn't enough to rely on. Confirm the license on the HDX page
-   (or switch to a source with a clear open license) and record it on
-   `/credits` (entry `map-pin-boundaries`).
-2. **Outline.** This 2019 data does not include the Lipulekh, Kalapani and
-   Limpiyadhura area shown on Nepal's official map of May 2020. The game should
-   use the official 2020 outline. When a properly licensed copy of the 2020
-   boundaries is available, run the script on it (same COD column names) and
-   the game picks it up; the tests check every place still lands in its
-   district.
+**Checked on HDX on 19 Dec 2026** (data.humdata.org/dataset/cod-ab-npl,
+COD-AB version 01, valid from 14 Mar 2024, updated 18 Dec 2026): the license
+is **CC BY-IGO 3.0** (not CC BY 4.0 as the package says), source "Survey
+Department of Nepal, UN Resident Coordinator's Office in Nepal". But the HDX
+boundaries do **not** include the 2020 area: their Darchula stops at about
+30.22°N and the Lipulekh pass area is outside. So the 2020 area in the
+package's data comes from somewhere the package doesn't name, and its
+license is unknown. **Owner's decision (19 Dec 2026, on the call):** go public
+with this 2020 map, credited to the nepali-geo-pro-max package (MIT) and the
+sources it names, as on `/credits` (entry `map-pin-boundaries`). If a clearly
+licensed source for the 2020 area turns up (for example the Survey
+Department's own terms allowing it), switch to it and update the credit.
+
+The HDX data (CC BY-IGO, clear license, older outline) can be used instead by
+running the script on `npl_admin2.geojson` from the HDX GeoJSON download.
+
+Display names changed from the source: Nawalpur → Nawalpur (Nawalparasi
+East), Parasi → Parasi (Nawalparasi West). Province names are the official
+ones (Koshi, Madhesh, Bagmati, Gandaki, Lumbini, Karnali, Sudurpashchim).
+
+To rebuild: extract `NEPAL_DISTRICTS_GEO` from the package's
+`dist/geo/districts.js` to a GeoJSON file and run the script on it. The
+script also reads OCHA COD-AB files directly (DIST_EN, ADM1_PCODE), so the
+HDX download can be used once it's reachable.
 
 ## Places
 

@@ -18,7 +18,7 @@ export const SCROLL = 140;
 /** Vertical bands of the scene (animal centre y). */
 export const BANDS: Record<Habitat, [number, number]> = {
   trees: [140, 190],
-  grass: [285, 390],
+  grass: [290, 372],
   river: [470, 535],
 };
 

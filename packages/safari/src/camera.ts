@@ -17,8 +17,8 @@
 import { getSpecies, pointsFor, type SpeciesId } from "./species";
 import { visibleAt, VIEW_H, VIEW_W, type Trail } from "./trail";
 
-export const FRAME_W = 260;
-export const FRAME_H = 180;
+export const FRAME_W = 240;
+export const FRAME_H = 165;
 /** The shutter needs this long between photos (ms). */
 export const SHUTTER_MS = 350;
 /** At least this much of the animal must be in the frame. */

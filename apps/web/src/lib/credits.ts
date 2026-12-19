@@ -69,12 +69,13 @@ export const CREDITS: CreditSection[] = [
       },
       {
         id: "map-pin-boundaries",
-        name: "Nepal district boundaries (COD-AB, admin level 2)",
-        by: "Survey Department of Nepal; published by UN OCHA on the Humanitarian Data Exchange",
+        name: "Nepal district boundaries, official map since 2020 (COD-AB, admin level 2)",
+        by: "Survey Department of Nepal; published by UN OCHA on the Humanitarian Data Exchange; simplified GeoJSON from the nepali-geo-pro-max package by l3lackcurtains",
         usedIn: "Drop the Pin: Nepal (the map, its 77 districts and 7 provinces)",
-        license: "To be confirmed before the site goes public (see packages/map-pin/data/README.md)",
+        license: "MIT (the nepali-geo-pro-max package, which names HDX COD-AB as its source); HDX's own district data is CC BY-IGO 3.0",
+        licenseUrl: "https://github.com/l3lackcurtains/nepali-geo-pro-max/blob/main/LICENSE",
         sourceUrl: "https://data.humdata.org/dataset/cod-ab-npl",
-        note: "Read from the copy in github.com/mesaugat/geoJSON-Nepal. We simplified the shapes (about 1 km), rounded coordinates to about 100 m, merged districts into provinces and the outline, and changed a few display names (Chitawan to Chitwan; Nawalparasi East and West with Nawalpur and Parasi).",
+        note: "This is Nepal's official map since 2020, with Lipulekh, Kalapani and Limpiyadhura in Darchula. HDX's own data doesn't include that area, and the package doesn't name where it came from. We simplified the shapes further (about 1 km), rounded coordinates to about 100 m, merged districts into provinces and the outline, and added the old names to Nawalpur and Parasi (Nawalparasi East and West).",
       },
       {
         id: "map-pin-places",

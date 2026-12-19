@@ -30,7 +30,6 @@ export function botShots(trail: Trail, film: number, skill: number, seed: string
     const t = Math.round(
       Math.min(s.hideAt - 50, Math.max(s.showAt + 50, s.peakAt + wobble(rand) * late)),
     );
-    // Only while the ride is on: the camera refuses shots outside it.
     if (t < 0 || t > trail.lengthMs) continue;
     const at = placeAt(s, t);
     if (!at) continue;

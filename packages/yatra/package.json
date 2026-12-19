@@ -1,0 +1,19 @@
+{
+  "name": "@khelghar/yatra",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Yatra, the 3D village adventure: regions, the home village you build up, gathering, villagers who remember you, and the save format. Pure TypeScript, no rendering.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}
