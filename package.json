@@ -1,0 +1,15 @@
+{
+  "name": "khelghar",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "pnpm --filter @khelghar/web dev",
+    "dev:server": "pnpm --filter @khelghar/game-server dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "db:generate": "pnpm --filter @khelghar/web db:generate",
+    "db:migrate": "pnpm --filter @khelghar/web db:migrate"
+  }
+}

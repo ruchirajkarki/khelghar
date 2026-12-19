@@ -1,0 +1,19 @@
+{
+  "name": "@khelghar/everest",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Everest climb rules: a co-op climb up the South Col route. Pure TypeScript, shared by the web game, the game server and bots.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}

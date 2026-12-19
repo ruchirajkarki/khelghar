@@ -1,0 +1,38 @@
+import { maker, wiki } from "./make";
+
+const q = maker("culture", "cul");
+
+export const culture = [
+  q(1, "Nepal's flag is the only national flag that is what?", "Not rectangular", ["Only one colour", "Without a symbol", "Square"], wiki("Flag of Nepal")),
+  q(2, "Nepal's flag combines two of what?", "Pennants", ["Circles", "Stripes", "Stars"], wiki("Flag of Nepal")),
+  q(3, "Which two symbols are on Nepal's flag?", "Moon and sun", ["Star and moon", "Sun and mountain", "Trident and moon"], wiki("Flag of Nepal")),
+  q(4, "In which year was Nepal's current flag adopted?", "1962", ["1951", "1990", "2008"], wiki("Flag of Nepal")),
+  q(5, "The red of Nepal's flag stands for bravery and which national flower?", "The rhododendron", ["The lotus", "The marigold", "The jasmine"], wiki("Flag of Nepal")),
+  q(6, "What colour is the border of Nepal's flag?", "Blue", ["Gold", "Green", "White"], wiki("Flag of Nepal")),
+  q(7, "Nepal's anthem \"Sayaun Thunga Phulka\" was adopted in which year?", "2007", ["1962", "1990", "2015"], wiki("Sayaun Thunga Phulka")),
+  q(8, "What does \"Sayaun Thunga Phulka\" mean?", "Hundreds of flowers", ["Land of mountains", "Rising sun", "Our motherland"], wiki("Sayaun Thunga Phulka")),
+  q(9, "Who composed the music of Nepal's national anthem?", "Amber Gurung", ["Narayan Gopal", "Gopal Yonjan", "Bhakta Raj Acharya"], wiki("Sayaun Thunga Phulka")),
+  q(10, "What is Nepal's time zone?", "UTC+5:45", ["UTC+5:30", "UTC+6:00", "UTC+5:00"], wiki("Nepal Standard Time")),
+  q(11, "Nepal's standard meridian passes through which mountain?", "Gaurishankar", ["Everest", "Annapurna", "Machhapuchhre"], wiki("Nepal Standard Time")),
+  q(12, "Nepal's Bikram Sambat calendar is usually how many years ahead of the Gregorian?", "57", ["43", "78", "100"], wiki("Vikram Samvat")),
+  q(13, "What is the first month of the Nepali (Bikram Sambat) year?", "Baisakh", ["Magh", "Chaitra", "Asoj"], wiki("Vikram Samvat")),
+  q(14, "The Kumari is believed to embody which goddess?", "Taleju", ["Lakshmi", "Saraswati", "Sita"], wiki("Kumari (goddess)")),
+  q(15, "Where does the Royal Kumari of Kathmandu live?", "Kumari Ghar", ["Narayanhiti Palace", "Singha Durbar", "Swayambhunath"], wiki("Kumari (goddess)")),
+  q(16, "Which Kathmandu temple is nicknamed the Monkey Temple?", "Swayambhunath", ["Pashupatinath", "Boudhanath", "Changu Narayan"], wiki("Swayambhunath")),
+  q(17, "Pashupatinath Temple stands on the banks of which river?", "Bagmati", ["Bishnumati", "Trishuli", "Koshi"], wiki("Pashupatinath Temple")),
+  q(18, "Pashupati, worshipped at Pashupatinath, is a form of which god?", "Shiva", ["Vishnu", "Brahma", "Indra"], wiki("Pashupatinath Temple")),
+  q(19, "Which is the largest spherical stupa in Nepal?", "Boudhanath", ["Swayambhunath", "Namo Buddha", "Chabahil"], wiki("Boudhanath")),
+  q(20, "How many World Heritage monument zones are in the Kathmandu Valley?", "Seven", ["Three", "Five", "Ten"], wiki("Kathmandu Valley")),
+  q(21, "In legend, who drained the lake of the Kathmandu Valley by cutting the Chobhar gorge?", "Manjushri", ["Bhimsen", "Indra", "Hanuman"], wiki("Kathmandu Valley")),
+  q(22, "Which district, with its town Tansen, is a historic hub of dhaka cloth?", "Palpa", ["Ilam", "Jumla", "Bara"], wiki("Dhaka topi")),
+  q(23, "What is the black cousin of the Dhaka topi called?", "Bhaad-gaaule topi", ["Kathmandu topi", "Gurkha topi", "Palpali topi"], wiki("Dhaka topi")),
+  q(24, "The Dhaka topi is worn with which national dress?", "Daura-suruwal", ["Gunyu-cholo", "Bakhu", "Kurta-pajama"], wiki("Dhaka topi")),
+  q(25, "What is a madal?", "A hand drum", ["A flute", "A stringed fiddle", "A brass horn"], wiki("Madal")),
+  q(26, "Panche baja is a band of how many instruments?", "Five", ["Three", "Seven", "Nine"], wiki("Panche baja")),
+  q(27, "Panche baja is played above all at what?", "Weddings", ["Funerals", "Football matches", "School exams"], wiki("Panche baja")),
+  q(28, "A Nepali rupee is divided into 100 of what?", "Paisa", ["Mohar", "Cents", "Taka"], wiki("Nepalese rupee")),
+  q(29, "Who issues Nepal's rupee?", "Nepal Rastra Bank", ["Nepal Bank Limited", "Ministry of Finance", "Rastriya Banijya Bank"], wiki("Nepalese rupee")),
+  q(30, "What is Nepal's national weapon?", "The khukuri", ["The bow", "The trident", "The spear"], wiki("Kukri")),
+  q(31, "Mithila painting was traditionally done by whom?", "Women", ["Priests", "Kings", "Soldiers"], wiki("Mithila painting")),
+  q(32, "What is Nepal's official language?", "Nepali", ["Hindi", "Newar", "Sanskrit"], wiki("Nepal")),
+] as const;

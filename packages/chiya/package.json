@@ -1,0 +1,19 @@
+{
+  "name": "@khelghar/chiya",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Chiya Pasal rules: customers, menu, upgrades, stages, offline earnings and save checks. Pure TypeScript, shared by the web game and the save API.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}

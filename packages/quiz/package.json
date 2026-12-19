@@ -1,0 +1,19 @@
+{
+  "name": "@khelghar/quiz",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Nepal quiz battle: rules, scoring and the checked question bank. Pure TypeScript, shared by the game server and the web screens.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}

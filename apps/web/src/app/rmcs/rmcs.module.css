@@ -1,0 +1,22 @@
+/* The chit flips over when a new round is dealt. */
+.chit {
+  animation: flip 0.6s ease-out both;
+  transform-origin: center;
+}
+
+@keyframes flip {
+  from {
+    transform: perspective(600px) rotateY(90deg) scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: perspective(600px) rotateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chit {
+    animation: none;
+  }
+}

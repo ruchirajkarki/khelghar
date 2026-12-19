@@ -1,0 +1,93 @@
+/**
+ * Everything on Khelghar that came from outside: data, words, text, art,
+ * music, fonts and the main open-source software. Shown on /credits.
+ *
+ * Rule (see AGENTS.md): any game that adds an outside asset, data set, text
+ * or music adds an entry here, with its source and license, in the same change.
+ */
+
+export type Credit = {
+  /** Anchor on the page, e.g. /credits#akshar. */
+  id: string;
+  /** What it is. */
+  name: string;
+  /** Who made it. */
+  by: string;
+  /** Where it's used on the site. */
+  usedIn: string;
+  license: string;
+  licenseUrl?: string;
+  sourceUrl?: string;
+  /** Changes we made, or anything else worth saying. */
+  note?: string;
+};
+
+export type CreditSection = { title: string; intro?: string; items: Credit[] };
+
+export const CREDITS: CreditSection[] = [
+  {
+    title: "Words, text and data",
+    items: [
+      {
+        id: "akshar",
+        name: "Nepali SpellChecking Dictionary (Hunspell ne_NP 1.1)",
+        by: "Madan Puraskar Pustakalaya, Patan Dhoka, Lalitpur: Amar Gurung, Bal Krishna Bal, Basanta Karki, Basanta Shrestha, Ishwor Sharma, Laxmi Prasad Khatiwada, Paras Pradhan, Prajol Shrestha, Subir Pradhanang",
+        usedIn: "Akshar (answer words and the list of accepted guesses)",
+        license: "GNU LGPL 2.1",
+        licenseUrl: "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html",
+        sourceUrl: "https://github.com/LibreOffice/dictionaries/tree/master/ne_NP",
+        note: "We kept the dictionary's 3-akshara words and suffix forms and hand-picked the answers from its headwords. Our modified lists stay under the LGPL 2.1 and are kept separate in packages/word-puzzle/data, with the license text and a note of the changes.",
+      },
+      {
+        id: "quiz-omniglot",
+        name: "Omniglot phrase pages",
+        by: "Simon Ager, omniglot.com",
+        usedIn: "Nepal quiz battle, Guess the language (short phrases such as \"hello\" and \"thank you\")",
+        license: "Short phrases quoted with credit; the site's content is © Omniglot",
+        sourceUrl: "https://www.omniglot.com/",
+        note: "Each question names the Omniglot page its sample came from.",
+      },
+      {
+        id: "quiz-wikipedia",
+        name: "Wikipedia",
+        by: "Wikipedia contributors",
+        usedIn: "Nepal quiz battle (facts and some language samples, such as the start of Article 1 of the Universal Declaration of Human Rights); Baghchal rules",
+        license: "CC BY-SA 4.0 (text); facts and game rules aren't owned by anyone",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+        sourceUrl: "https://www.wikipedia.org/",
+        note: "Each quiz question names the page it was checked against.",
+      },
+    ],
+  },
+  {
+    title: "Art, music and fonts",
+    intro:
+      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. The site uses only the fonts already on your device.",
+    items: [
+      {
+        id: "favicon",
+        name: "Browser tab icon (favicon.ico)",
+        by: "Vercel, from the Next.js starter",
+        usedIn: "The tab icon, until Khelghar has its own",
+        license: "MIT",
+        licenseUrl: "https://github.com/vercel/next.js/blob/canary/license.md",
+      },
+    ],
+  },
+  {
+    title: "Open-source software",
+    intro: "Khelghar is built with these projects. Their full license texts ship with each package.",
+    items: [
+      { id: "nextjs", name: "Next.js", by: "Vercel", usedIn: "The website", license: "MIT", sourceUrl: "https://github.com/vercel/next.js" },
+      { id: "react", name: "React", by: "Meta Platforms", usedIn: "The website", license: "MIT", sourceUrl: "https://github.com/facebook/react" },
+      { id: "pixijs", name: "PixiJS", by: "PixiJS contributors", usedIn: "2D game boards", license: "MIT", sourceUrl: "https://github.com/pixijs/pixijs" },
+      { id: "colyseus", name: "Colyseus", by: "Endel Dreyer and contributors", usedIn: "Online game server", license: "MIT", sourceUrl: "https://github.com/colyseus/colyseus" },
+      { id: "better-auth", name: "Better Auth", by: "Better Auth contributors", usedIn: "Accounts and sign-in", license: "MIT", sourceUrl: "https://github.com/better-auth/better-auth" },
+      { id: "drizzle", name: "Drizzle ORM", by: "Drizzle Team", usedIn: "Database access", license: "Apache 2.0", sourceUrl: "https://github.com/drizzle-team/drizzle-orm" },
+      { id: "node-postgres", name: "node-postgres (pg)", by: "Brian Carlson and contributors", usedIn: "Database driver", license: "MIT", sourceUrl: "https://github.com/brianc/node-postgres" },
+      { id: "tailwind", name: "Tailwind CSS", by: "Tailwind Labs", usedIn: "Page styles", license: "MIT", sourceUrl: "https://github.com/tailwindlabs/tailwindcss" },
+      { id: "postgres", name: "PostgreSQL", by: "PostgreSQL Global Development Group", usedIn: "Database (Docker)", license: "PostgreSQL License", sourceUrl: "https://www.postgresql.org/" },
+      { id: "livekit", name: "LiveKit server", by: "LiveKit", usedIn: "Voice chat (Docker)", license: "Apache 2.0", sourceUrl: "https://github.com/livekit/livekit" },
+    ],
+  },
+];

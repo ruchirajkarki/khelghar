@@ -1,0 +1,36 @@
+import { maker, wiki } from "./make";
+
+const q = maker("history", "his");
+
+export const history = [
+  q(1, "Before unifying Nepal, Prithvi Narayan Shah was king of which kingdom?", "Gorkha", ["Palpa", "Lamjung", "Bhaktapur"], wiki("Prithvi Narayan Shah")),
+  q(2, "In which year did Prithvi Narayan Shah enter Kathmandu?", "1768", ["1743", "1816", "1846"], wiki("Prithvi Narayan Shah")),
+  q(3, "Prithvi Narayan Shah entered Kathmandu during which festival?", "Indra Jatra", ["Dashain", "Tihar", "Bisket Jatra"], wiki("Prithvi Narayan Shah")),
+  q(4, "Prithvi Narayan Shah's teachings were compiled into which text?", "Divyopadesh", ["Muluki Ain", "Bhanubhaktiya Ramayan", "Swasthani"], wiki("Prithvi Narayan Shah")),
+  q(5, "In which year was the Treaty of Sugauli signed?", "1816", ["1768", "1846", "1923"], wiki("Sugauli Treaty")),
+  q(6, "The Treaty of Sugauli ended which war?", "The Anglo-Nepalese War", ["The Sino-Nepalese War", "The Nepal–Tibet War", "The Kot massacre"], wiki("Sugauli Treaty")),
+  q(7, "Nepal signed the Treaty of Sugauli with whom?", "The East India Company", ["The Qing Empire", "The Mughal Empire", "The Kingdom of Sikkim"], wiki("Sugauli Treaty")),
+  q(8, "Who founded the Rana dynasty's rule in Nepal?", "Jung Bahadur Rana", ["Bhimsen Thapa", "Chandra Shumsher", "Prithvi Narayan Shah"], wiki("Rana dynasty")),
+  q(9, "Rana rule began in 1846 after which event?", "The Kot massacre", ["The Treaty of Sugauli", "The fall of Kathmandu", "The Gorkha earthquake"], wiki("Rana dynasty")),
+  q(10, "In which year did Rana rule end?", "1951", ["1846", "1990", "2008"], wiki("Rana dynasty")),
+  q(11, "Araniko, the Nepalese artist, worked at whose court?", "Kublai Khan's", ["Ashoka's", "Akbar's", "Genghis Khan's"], wiki("Araniko")),
+  q(12, "Araniko is known for building which structure in Beijing?", "The White Stupa of Miaoying Temple", ["The Temple of Heaven", "The Forbidden City gate", "The Great Wall at Badaling"], wiki("Araniko")),
+  q(13, "Who first built the Dharahara tower in Kathmandu?", "Bhimsen Thapa", ["Jung Bahadur Rana", "Pratap Malla", "King Tribhuvan"], wiki("Dharahara")),
+  q(14, "The rebuilt Dharahara officially opened in 2024 on which day?", "Constitution Day", ["Republic Day", "Nepali New Year", "Bhai Tika"], wiki("Dharahara")),
+  q(15, "On what date did the 2015 Gorkha earthquake strike?", "25 April 2015", ["12 May 2015", "15 January 2015", "20 September 2015"], wiki("April 2015 Nepal earthquake")),
+  q(16, "The April 2015 earthquake's epicentre was in which district?", "Gorkha", ["Sindhupalchok", "Kathmandu", "Dolakha"], wiki("April 2015 Nepal earthquake")),
+  q(17, "Nepal's seven provinces were formed on 20 September of which year?", "2015", ["2008", "2006", "2017"], wiki("Provinces of Nepal")),
+  q(18, "In which year was Nepal declared a federal republic?", "2008", ["1990", "2006", "2015"], wiki("Nepal")),
+  q(19, "In which year did Nepal join the United Nations?", "1955", ["1945", "1962", "1971"], wiki("Nepal")),
+  q(20, "Bhanubhakta Acharya is best known for translating which epic into Nepali?", "The Ramayana", ["The Mahabharata", "The Bhagavad Gita", "The Rigveda"], wiki("Bhanubhakta Acharya")),
+  q(21, "Bhanubhakta Acharya was born in which district?", "Tanahun", ["Gorkha", "Kaski", "Palpa"], wiki("Bhanubhakta Acharya")),
+  q(22, "Under the later Mallas, the Kathmandu Valley was split into Kantipur, Lalitpur and which kingdom?", "Bhaktapur", ["Gorkha", "Palpa", "Nuwakot"], wiki("Malla (Nepal)")),
+  q(23, "Which dynasty ruled the Kathmandu Valley from 1201 to 1769?", "The Malla dynasty", ["The Licchavi dynasty", "The Shah dynasty", "The Rana dynasty"], wiki("Malla (Nepal)")),
+  q(24, "Which dynasty came to power in Nepal around 400 AD?", "The Licchavis", ["The Mallas", "The Shahs", "The Ranas"], wiki("Nepal")),
+  q(25, "What was the lingua franca of the Malla kingdoms?", "Newar (Nepal Bhasa)", ["Sanskrit", "Maithili", "Persian"], wiki("Malla (Nepal)")),
+  q(26, "Gurkha soldiers take their name from which place?", "Gorkha", ["Gurung", "Gulmi", "Gaighat"], wiki("Gurkha")),
+  q(27, "Which emperor visited Lumbini in the 3rd century BCE and had a stone pillar set up?", "Ashoka", ["Kanishka", "Chandragupta", "Harsha"], wiki("Lumbini")),
+  q(28, "In which year was Lumbini made a UNESCO World Heritage Site?", "1997", ["1979", "1984", "2008"], wiki("Lumbini")),
+  q(29, "Which king is said to have started Gai Jatra to cheer his grieving queen?", "Pratap Malla", ["Prithvi Narayan Shah", "Yaksha Malla", "Jayasthiti Malla"], wiki("Gai Jatra")),
+  q(30, "In which year did Nepal introduce the rupee, replacing the silver mohar?", "1932", ["1816", "1956", "1962"], wiki("Nepalese rupee")),
+] as const;

@@ -1,0 +1,19 @@
+{
+  "name": "@khelghar/tihar-lights",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tihar lights puzzle rules: a connect-the-houses logic puzzle with a generator, a solver that proves one solution, a daily puzzle and a level path. Pure TypeScript.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}

@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+/* Colors and fonts come from the active theme (see @khelghar/themes). */
+@theme inline {
+  --color-bg: var(--k-bg);
+  --color-surface: var(--k-surface);
+  --color-surface-2: var(--k-surface-2);
+  --color-fg: var(--k-text);
+  --color-muted: var(--k-muted);
+  --color-accent: var(--k-accent);
+  --color-accent-fg: var(--k-accent-text);
+  --color-line: var(--k-border);
+  --color-danger: var(--k-danger);
+  --font-sans: var(--k-font-body);
+  --font-heading: var(--k-font-heading);
+}
+
+body {
+  font-family: var(--k-font-body);
+  transition: background-color 0.25s, color 0.25s;
+}
+
+h1, h2, h3 {
+  font-family: var(--k-font-heading);
+}

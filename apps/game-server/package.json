@@ -1,0 +1,31 @@
+{
+  "name": "@khelghar/game-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Realtime game server (Colyseus). Hosts online rooms; imports each game's rules package.",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@colyseus/core": "^0.18.30",
+    "@colyseus/ws-transport": "^0.18.5",
+    "@khelghar/everest": "workspace:*",
+    "@khelghar/draw-guess": "workspace:*",
+    "@khelghar/langur-burja": "workspace:*",
+    "@khelghar/mask-dance": "workspace:*",
+    "@khelghar/quiz": "workspace:*",
+    "@khelghar/rmcs": "workspace:*",
+    "tsx": "^4.23.16",
+    "@khelghar/ping": "workspace:*"
+  },
+  "devDependencies": {
+    "@colyseus/sdk": "^0.18.10",
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}

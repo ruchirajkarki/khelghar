@@ -1,0 +1,288 @@
+# Khelghar
+
+Khelghar ("house of games") is a home for small browser games. The site is Next.js; games are drawn with
+PixiJS (2D) for now, with room for Three.js / React Three Fiber games later.
+The first game is **Baghchal** (tigers and goats).
+
+## Status
+
+Work in progress. Baghchal (two players on one screen), Raja Mantri Chor
+Sipahi, Langur Burja and Akshar are playable. Several other games are still
+being built, so some packages and pages may be incomplete or not yet wired
+into the site. Nothing is deployed yet.
+
+## Layout
+
+```
+khelghar/
+├─ apps/
+│  └─ web/                 Next.js site (App Router, TypeScript, Tailwind)
+│     ├─ src/app/          pages: home, /baghchal, /sign-in, /sign-up, /api/auth
+│     ├─ src/app/baghchal/ the game page: React UI + PixiJS board (board-view.ts)
+│     ├─ src/db/           Drizzle schema (Better Auth tables, game tables later)
+│     ├─ src/lib/          auth (Better Auth), auth client, game list
+│     └─ drizzle/          SQL migrations
+└─ packages/
+   ├─ baghchal/            pure TypeScript rules engine + tests (no React/Pixi)
+   └─ themes/              shared themes: colours, board, pieces, sounds
+```
+
+Online games also use `apps/game-server` (a Colyseus server, see "Game
+server" below) and keep their rules in `packages/<game>`, which both the
+server and the browser import.
+
+## Setup
+
+Needs Node 20+ and pnpm, and a Postgres database.
+
+```bash
+pnpm install
+cp apps/web/.env.example apps/web/.env   # then fill in the values
+pnpm db:migrate                          # creates the auth tables
+pnpm dev                                 # http://localhost:3000
+```
+
+Quick local Postgres with Docker:
+
+```bash
+docker run -d --name khelghar-db -p 5432:5432 \
+  -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=khelghar postgres:16
+```
+
+### Environment variables (`apps/web/.env`)
+
+| Name | What it is |
+| --- | --- |
+| `DATABASE_URL` | Postgres connection string |
+| `BETTER_AUTH_SECRET` | Long random string (`npx auth secret` or `openssl rand -base64 32`) |
+| `BETTER_AUTH_URL` | Site URL, e.g. `http://localhost:3000` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional. When both are set, a "Continue with Google" button appears. Redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google` |
+
+## Scripts (from the repo root)
+
+| Command | Does |
+| --- | --- |
+| `pnpm dev` | Run the site in dev mode |
+| `pnpm build` | Build every package and the site |
+| `pnpm test` | Run the Baghchal rules tests (Vitest) |
+| `pnpm typecheck` | Type-check everything |
+| `pnpm db:generate` | Make a new migration after changing `src/db/schema.ts` |
+| `pnpm db:migrate` | Apply migrations |
+
+## Auth
+
+Better Auth with email + password (and optional Google). Tables live in our own
+Postgres via Drizzle. The schema in `apps/web/src/db/auth-schema.ts` was made
+with `npx auth generate`; regenerate it if you add Better Auth plugins. Points,
+badges and match history can go in `apps/web/src/db/schema.ts`.
+
+## Baghchal
+
+Rules (`packages/baghchal/src/rules.ts`), following the standard Nepali rules:
+
+- 5x5 points; diagonals on points where row + col is even. 4 tigers on the corners.
+- Goats move first and place one goat per turn (20 total); they can't move until all are placed.
+- Tigers move one step or jump over a goat to capture it (optional), including during placement.
+- Tigers win at 5 captures; goats win when no tiger can move.
+- After all goats are placed, no move may recreate an earlier position.
+- House rule where sources are silent: a side with no legal move loses.
+
+The engine is pure functions (`createInitialState`, `legalMoves`, `applyMove`),
+so the web game, a future game server and an AI can all share it.
+
+**Players are pluggable.** Each side has a controller: `{ kind: "human" }` or
+`{ kind: "bot", bot }`, where a `Bot` has `chooseMove(state)`. The game page
+uses two humans (`HOT_SEAT`). To add a computer opponent, write a Bot (a
+minimax/MCTS search, maybe in a Web Worker) and pass
+`players={{ goat: { kind: "human" }, tiger: { kind: "bot", bot: myBot } }}` to
+`<BaghchalGame>`. A `randomBot` exists as an example and is used in tests.
+
+## Game server
+
+`apps/game-server` is a separate Node server (Colyseus 0.18) for online
+games, because the Next.js host can't hold long-lived connections. Browsers
+connect to it over WebSocket.
+
+```bash
+pnpm install
+pnpm dev:server        # ws://localhost:2567 (reloads on change)
+pnpm dev               # the site, in another terminal
+```
+
+- `PORT` sets the port (default 2567). The site finds the server at
+  `NEXT_PUBLIC_GAME_SERVER_URL`, or else the same host on port 2567, so phones
+  on the same Wi-Fi can play against a laptop running both.
+- Rooms are registered in `apps/game-server/src/rooms/index.ts`, one line per
+  game; each game's room lives in `src/rooms/<game>/`.
+- `src/codes.ts` hands out 4-letter table codes; `src/hooks.ts`
+  (`onGameFinished`) is where scores will be saved to accounts later.
+- `pnpm --filter @khelghar/game-server test` starts a real server and plays
+  games against it with the client SDK.
+- In production run it with `pnpm --filter @khelghar/game-server start` behind
+  a TLS proxy (wss://) and set `NEXT_PUBLIC_GAME_SERVER_URL` on the site.
+
+## Raja Mantri Chor Sipahi
+
+Online at `/rmcs`. One friend makes a table and shares the 4-letter code or
+invite link (`/rmcs?room=CODE`); others join from their phones. Always 4
+seats: bots fill empty seats when the host starts, play for anyone who
+leaves mid-game, and hand their seat to a late friend.
+
+- Rules (`packages/rmcs`): Raja 1000, Mantri 800, Sipahi 500, Chor 0. The
+  Raja calls, the Mantri picks the Chor from the other two; a wrong pick gives
+  the Mantri's points to the Chor. Host picks 5, 10 or 15 rounds (default 10).
+- The server deals and keeps the chits; each player is sent only their own
+  view (`viewFor`), so nobody can read the Chor from the network.
+- Timers keep the game moving: a Raja who doesn't call and a Mantri who
+  doesn't pick (45 s) are played for. Dropped players have 60 s to come back
+  (a page reload brings them back to their seat).
+- Bots only see their own view. As Mantri they guess at random; as Chor or
+  Sipahi they chat the same bluffs.
+- Screens: `apps/web/src/app/rmcs/`; colours are in `look.ts` for now.
+  Screenshots: `screenshots/rmcs-*.png`.
+
+## Langur Burja
+
+The Dashain dice game, for play points only (never real money). Rules, bots
+and the table logic are in `packages/langur-burja`: six dice with crown, flag,
+heart, spade, diamond and club; each matching die pays your bet once more, no
+match loses it (`minMatches: 2` switches to the "two or more" family rule).
+Everyone starts on 1000 points; richest after 5, 10 or 15 rolls wins.
+`LbTable` runs a table (seats, betting timer, bots, chat) without any network,
+so the game server's room (`apps/game-server/src/rooms/langur-burja`) and the
+"Play with bots" mode on `/langur-burja` share it. The server rolls with
+`crypto.randomInt` when betting closes. Dice are drawn in PixiJS
+(`dice-view.ts`), colors worked out from the theme in `look.ts`. A finished
+game hands a `GameSummary` to `onGameFinished` for the later coins/XP system.
+
+## Docker
+
+Everything (site, game server, Postgres, LiveKit voice) runs with Docker Compose,
+which is how it will go on the server later:
+
+```bash
+cp .env.example .env      # fill in passwords, secrets and public URLs
+docker compose up -d --build
+```
+
+- Site: port 3000. Game server: port 2567. LiveKit: 7880, 7881/tcp and 50000-50100/udp (open these on the firewall).
+- Database migrations run automatically (the `migrate` service) before the site starts.
+- `PUBLIC_SITE_URL`, `PUBLIC_GAME_SERVER_URL` and `PUBLIC_LIVEKIT_URL` are baked into the site at build time; rebuild after changing them. On the server, put a reverse proxy (e.g. Caddy) in front for HTTPS and use `https://` / `wss://` URLs.
+- LiveKit finds the server's public IP itself (`use_external_ip` in `deploy/livekit.yaml`). On a machine with no internet access, set it to `false`.
+
+## Akshar (daily word puzzle)
+
+Solo at `/akshar`: guess the day's Nepali word in six tries. Everyone gets the
+same word, picked by the date in Kathmandu (puzzle #1 is 2026-12-19). Rules,
+word lists and the daily pick are in `packages/word-puzzle`.
+
+- **Letters are aksharas.** Comparing Unicode code points breaks Devanagari
+  ("कि" is क + ि, "स्ते" is four code points), so a tile is an akshara: a
+  consonant plus any consonants joined by a halant, then one vowel sign and
+  any of ँ ं ः; or an independent vowel. Text is NFC-normalized and
+  zero-width joiners are dropped, so phone keyboards that type the same word
+  differently still match. Words are 3 aksharas long.
+- **Four colours.** Green: right akshara, right place. Yellow: that exact
+  akshara is elsewhere (repeats count like the classic game). Orange,
+  "base": the right consonant (or conjunct) is in that place but with another
+  vowel sign or ँ ं, e.g. guess "कि" when the answer has "का". Long and short
+  independent vowels (अ/आ, इ/ई...) count as one base. Grey: none of these.
+  Without the orange hint, a near miss on a matra would look the same as a
+  wrong letter, which makes Devanagari far harder than it should be.
+- **Keyboard.** On-screen keys in the usual order; the vowel-sign keys show
+  the letter being typed (after क the ि key reads कि) and are disabled when
+  they can't go there. A text box takes a phone's Nepali keyboard or any
+  Devanagari input method.
+- **Words.** `answers.ts` holds 377 common, family-friendly words picked by
+  hand. Each is a headword in the Nepali Hunspell spell-check dictionary
+  (`ne_NP`, compiled by Madan Puraskar Pustakalaya, LGPL 2.1, from the
+  LibreOffice dictionaries repo), so spelling follows that dictionary.
+  `guesses.ts` (100,032 words, loaded only on this page and after the board
+  shows) is every 3-akshara form in that dictionary, stems plus one level of
+  its suffix rules. It is generated by `data/scripts/make-guesses.mjs`; regenerate it
+  rather than editing it. Both lists are derived from an LGPL 2.1 work, so
+  they live apart in `packages/word-puzzle/data/` with the license text and
+  a README of the source and our changes. The credit shows in the game's How
+  to play box and on the site's `/credits` page; keep both.
+- **Saved in the browser:** today's guesses (`khelghar-akshar-game`) and
+  stats with streaks (`khelghar-akshar-stats`). Accounts can take these later.
+- **Share** gives the puzzle number, score and coloured squares, no letters.
+- Tile colours are `theme.games.akshar` in every theme. Screenshots:
+  `screenshots/akshar-*.png`.
+
+## Mask Dance
+
+A Newari mask dance rhythm game. The dhime drums and cymbals play; tap
+**Dhime** on the drum notes and **Cymbals** on the gold ones as they reach the
+ring. Good timing makes your masked dancer step, toss the mask, spin and leap,
+and the crowd at Indra Jatra goes wild. Two songs (Indra Jatra Procession,
+Lakhey's Chase), each on Easy or Normal. Play solo, as a dance-off for two on
+one screen, or as an online dance-off with a room code (a bot dances an empty
+spot).
+
+- Rules and songs: `packages/mask-dance` (songs are bar patterns for dhime,
+  bhusya, taa and horn; the beat chart comes from the same patterns, so you tap
+  what you hear). Tests: `pnpm --filter @khelghar/mask-dance test`.
+- Screens: `apps/web/src/app/mask-dance` (`stage-view.ts` draws the square,
+  temple, crowd and dancer in PixiJS; `audio.ts` synthesises the band with Web
+  Audio; `session.ts` runs a song).
+- Online room: `apps/game-server/src/rooms/mask-dance`.
+- Keys: solo F (dhime) and J (cymbals); one-screen dance-off A/S and K/L. On
+  phones, use the pads under the stage.
+- All music and art are original, made in code for Khelghar.
+
+## Dashain Ping
+
+The Dashain bamboo swing. The ping swings to the music and reaches the end of
+its arc on every beat; tap (or press space) right on the beat to pump higher.
+Perfect taps lift you most, off-beat taps and missed beats bring you down.
+After 30 seconds your highest swing is your score (the top is 12 m).
+
+- Solo: beat your best (saved in the browser).
+- Race with friends: one friend makes a race and shares the code or the link
+  (`/ping?room=CODE`); up to 8 swing to the same beat at once and see each
+  other's heights live. Each tap is sent as it happens; the server judges the
+  taps itself and refuses taps whose time doesn't fit its own clock, so the
+  server's score is the one that counts.
+- Rules and scoring: `packages/ping` (`swing.ts`: beat timing, judging, swing
+  height; `race.ts`: the online race; `music.ts`: tracks). Tests:
+  `pnpm --filter @khelghar/ping test`.
+- Screens: `apps/web/src/app/ping` (`swing-view.ts` draws the ping, kites,
+  hills and marigolds in PixiJS; `audio.ts` plays the music and sounds).
+- Music: "Dashain Ping", an original tune made for Khelghar in a festive
+  Dashain style (bansuri-like flute, madal-style drum, cymbal on every beat,
+  harmonium drone), synthesised in the browser. It is not the traditional
+  Malshree dhun and no recording was used. A search for a Malshree dhun
+  recording with a clear free licence (public domain, CC0 or CC BY) on
+  Freesound, Wikimedia Commons and other archives found none (Dec 2026).
+- Swapping the music: put a recording you own, or one with a confirmed free
+  licence, in `apps/web/public/audio/ping/`, add it to `TRACKS` in
+  `packages/ping/src/music.ts` with its steady tempo (`bpm`) and where its
+  first count-in beat falls (`firstBeatSec`), and add its source, licence and
+  credit to `apps/web/src/lib/credits.ts`. The swing follows whatever tempo the
+  track says.
+- Screenshots: `screenshots/ping-*.png`.
+
+## Themes
+
+Five themes for now, picked from the header (saved in the browser):
+Temple Stone (default), Modern, Dhaka, Himalayan Snow and Night. Each theme
+sets the page colours and fonts, the board, the piece art, highlights and
+sounds (generated in the browser, no audio files). Theme data is in
+`packages/themes`; see AGENTS.md for how games use it. Screenshots are in
+`screenshots/theme-*.png`.
+
+## Credits and licenses
+
+`/credits` lists every outside source the site uses (data, text, art, music,
+fonts, main open-source software). Entries live in
+`apps/web/src/lib/credits.ts`; add one whenever a game uses something from
+outside (see AGENTS.md).
+
+## Adding a game
+
+1. Add an entry to `apps/web/src/lib/games.ts`.
+2. Create `apps/web/src/app/<slug>/page.tsx` with a client component that
+   imports PixiJS (or Three.js) inside `useEffect`, so the engine only
+   downloads on that page.
+3. Put the game's rules in `packages/<game>` if a server or AI will need them.

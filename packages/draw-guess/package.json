@@ -1,0 +1,19 @@
+{
+  "name": "@khelghar/draw-guess",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Draw and guess (Nepali style): rules, word list and canvas ops. Pure TypeScript, shared by the game server room and the web page.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}

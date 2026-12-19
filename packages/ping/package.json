@@ -1,0 +1,19 @@
+{
+  "name": "@khelghar/ping",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Dashain ping (bamboo swing) rhythm game: beat timing, swing physics, scoring, the race table and the original music as note data. Pure TypeScript, shared by the web game and the game server.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}
