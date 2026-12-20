@@ -16,7 +16,7 @@ export interface SaveEnvelope<T> {
 
 export type SaveSource = "local" | "account" | null;
 
-const key = (game: string) => `roila-save:${game}`;
+const key = (game: string) => `khelghar-save:${game}`;
 
 export function readLocal<T>(
   game: string,

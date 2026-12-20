@@ -19,8 +19,8 @@ import {
   standings,
   type TableView,
   totalBet,
-} from "@roila/langur-burja";
-import type { Theme } from "@roila/themes";
+} from "@khelghar/langur-burja";
+import type { Theme } from "@khelghar/themes";
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
@@ -30,7 +30,7 @@ import { FACE_NAMES, FACE_SHAPES } from "./faces";
 import { css, lbLook } from "./look";
 import { useLbTable } from "./use-lb-table";
 
-const NAME_KEY = "roila:name";
+const NAME_KEY = "khelghar:name";
 const CHIPS = [10, 50, 100, 250] as const;
 
 type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => void;

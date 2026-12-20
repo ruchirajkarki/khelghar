@@ -4,8 +4,8 @@
  * colours in every theme. Sounds are tiny synth recipes (no audio files).
  * If the theme system later gets a `games.momoShop` block, read it here.
  */
-import type { EventKind, Filling } from "@roila/momo-shop";
-import type { SoundRecipe, Theme } from "@roila/themes";
+import type { EventKind, Filling } from "@khelghar/momo-shop";
+import type { SoundRecipe, Theme } from "@khelghar/themes";
 
 export function mix(a: number, b: number, t: number) {
   const ch = (c: number, s: number) => (c >> s) & 255;

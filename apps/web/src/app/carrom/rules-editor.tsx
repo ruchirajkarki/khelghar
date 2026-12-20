@@ -17,7 +17,7 @@ import {
   presetOf,
   QUEEN_BONUS_CHOICES,
   TURN_SECONDS_CHOICES,
-} from "@roila/carrom";
+} from "@khelghar/carrom";
 import type { ReactNode } from "react";
 
 const chip = (on: boolean) =>

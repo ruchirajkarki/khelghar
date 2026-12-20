@@ -14,8 +14,8 @@ import {
   type Move,
   SIZE,
   type Timing,
-} from "@roila/mokshapat";
-import type { Theme } from "@roila/themes";
+} from "@khelghar/mokshapat";
+import type { Theme } from "@khelghar/themes";
 import { Application, Container, Graphics, Text, type Texture } from "pixi.js";
 import { carvedBand, lightAndVignette, luma, softShadow, woodGrain } from "@/lib/art";
 import { artSprite, stretchBetween } from "@/lib/art/actor";

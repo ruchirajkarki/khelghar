@@ -3,7 +3,7 @@
  * There is nothing secret in antakshari, so everyone gets the same table
  * (with their own seat marked).
  */
-import type { LobbyInfo, LobbyJoinOptions } from "@roila/lobby";
+import type { LobbyInfo, LobbyJoinOptions } from "@khelghar/lobby";
 import type { GameState, Settings } from "./rules";
 
 export const ROOM_NAME = "antakshari";

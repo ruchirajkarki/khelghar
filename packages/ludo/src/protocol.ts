@@ -3,7 +3,7 @@
  * screens. The board is public; only the die is decided by whoever runs the
  * table (the server, online), and only when the player rolls.
  */
-import type { LobbyInfo, LobbyJoinOptions } from "@roila/lobby";
+import type { LobbyInfo, LobbyJoinOptions } from "@khelghar/lobby";
 import type { GameState, LudoRules } from "./rules";
 
 export const ROOM_NAME = "ludo";

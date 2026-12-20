@@ -2,7 +2,7 @@
  * Messages between the game server and the browser for an online Baghchal
  * table. Nothing is hidden in Baghchal, so every player gets the same view.
  */
-import type { LobbyInfo, LobbyJoinOptions } from "@roila/lobby";
+import type { LobbyInfo, LobbyJoinOptions } from "@khelghar/lobby";
 import type { Level } from "./ai";
 import type { GameState, Move, Side } from "./rules";
 

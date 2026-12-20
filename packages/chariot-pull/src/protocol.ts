@@ -3,7 +3,7 @@
  * messages between the browser and whatever runs the table (the game
  * server online, or the page itself in solo).
  */
-import type { LobbyInfo, LobbyJoinOptions } from "@roila/lobby";
+import type { LobbyInfo, LobbyJoinOptions } from "@khelghar/lobby";
 
 export const ROOM_NAME = "chariot-pull";
 export const MAX_TEAM = 8;

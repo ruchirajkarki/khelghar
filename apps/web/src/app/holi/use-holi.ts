@@ -15,7 +15,7 @@ import {
   type Team,
   type TeamSize,
   TICK_MS,
-} from "@roila/holi";
+} from "@khelghar/holi";
 /**
  * A Holi table, either:
  * - online, through the shared lobby: a private room with a code, or quick

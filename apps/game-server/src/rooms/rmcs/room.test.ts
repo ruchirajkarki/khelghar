@@ -1,7 +1,7 @@
 import { defineServer } from "@colyseus/core";
 import { Client, type Room } from "@colyseus/sdk";
 import { WebSocketTransport } from "@colyseus/ws-transport";
-import { type ChatLine, ROOM_NAME, type TableView } from "@roila/rmcs";
+import { type ChatLine, ROOM_NAME, type TableView } from "@khelghar/rmcs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { rooms } from "../index";
 

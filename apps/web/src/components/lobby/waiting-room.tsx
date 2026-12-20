@@ -1,6 +1,6 @@
 "use client";
 
-import { type LobbyInfo, QUICK_PLAY_WAIT_MS } from "@roila/lobby";
+import { type LobbyInfo, QUICK_PLAY_WAIT_MS } from "@khelghar/lobby";
 /**
  * What a table shows before its game starts, for any game:
  * - quick play: who's here, and a countdown until bots fill the empty seats,

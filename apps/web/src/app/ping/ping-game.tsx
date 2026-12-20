@@ -16,7 +16,7 @@ import {
   START_DEG,
   SwingRun,
   type TrackInfo,
-} from "@roila/ping";
+} from "@khelghar/ping";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
@@ -24,8 +24,8 @@ import type { PingAudio } from "./audio";
 import type { FrameState, SwingView } from "./swing-view";
 import { usePingRoom } from "./use-ping-room";
 
-const BEST_KEY = "roila:ping:best";
-const NAME_KEY = "roila:name";
+const BEST_KEY = "khelghar:ping:best";
+const NAME_KEY = "khelghar:name";
 
 const ui = {
   panel: lobbyUi.panel,

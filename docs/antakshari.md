@@ -6,7 +6,7 @@
 
 Antakshari is the old singing game from family gatherings and bus trips: sing a song that starts with your letter, and your song's last letter goes to the next singer.
 
-On Roila it is played online with friends and family. One person makes a room and shares a 4-letter code or a `/antakshari?room=CODE` link. Everyone sings over the room's voice chat (LiveKit, from the shared lobby). The page shows the letter, the clock, the votes and the scores.
+On Khelghar it is played online with friends and family. One person makes a room and shares a 4-letter code or a `/antakshari?room=CODE` link. Everyone sings over the room's voice chat (LiveKit, from the shared lobby). The page shows the letter, the clock, the votes and the scores.
 
 ## Requirements
 
@@ -88,5 +88,5 @@ Votes needed out of n voters: half = ceil(n/2), most = floor(n/2)+1, everyone = 
 
 ## Tests
 
-- `pnpm --filter @roila/antakshari test`: letters (Devanagari by sound, clusters, nukta, Latin) and rules (turns, votes, lives, rounds, winners, leaving).
-- `pnpm --filter @roila/game-server test`: `rooms/antakshari/room.test.ts` plays real turns on a local server (always private, mics on, host settings, a counted song passing its letter, running out of time, a player leaving).
+- `pnpm --filter @khelghar/antakshari test`: letters (Devanagari by sound, clusters, nukta, Latin) and rules (turns, votes, lives, rounds, winners, leaving).
+- `pnpm --filter @khelghar/game-server test`: `rooms/antakshari/room.test.ts` plays real turns on a local server (always private, mics on, host settings, a counted song passing its letter, running out of time, a player leaving).

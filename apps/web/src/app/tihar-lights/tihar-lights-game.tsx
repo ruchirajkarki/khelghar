@@ -18,7 +18,7 @@ import {
   nepalDateKey,
   STAGES,
   setLink,
-} from "@roila/tihar-lights";
+} from "@khelghar/tihar-lights";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ThemeRow } from "@/components/theme/theme-picker";
 import { useTheme } from "@/components/theme/theme-provider";
@@ -289,7 +289,7 @@ export function TiharLightsGame() {
   const runStreak = streak(progress, today);
 
   const copyResult = async () => {
-    const text = `Roila Tihar Lights #${dailyNo} (${DIFFICULTY_NAME[diff]}): every house lit in ${formatTime(seconds)}${
+    const text = `Khelghar Tihar Lights #${dailyNo} (${DIFFICULTY_NAME[diff]}): every house lit in ${formatTime(seconds)}${
       hints ? `, ${hints} hint${hints === 1 ? "" : "s"}` : ", no hints"
     }`;
     try {

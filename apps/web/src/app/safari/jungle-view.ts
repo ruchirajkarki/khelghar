@@ -21,8 +21,8 @@ import {
   VIEW_H,
   VIEW_W,
   visibleAt,
-} from "@roila/safari";
-import type { Theme } from "@roila/themes";
+} from "@khelghar/safari";
+import type { Theme } from "@khelghar/themes";
 import { Application, Container, Graphics, Rectangle, Sprite, type Texture } from "pixi.js";
 import { loadArtAnims } from "@/lib/art/images";
 import { type SafariLook, safariLook } from "./look";

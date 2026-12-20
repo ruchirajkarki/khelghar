@@ -2,7 +2,7 @@
 // Stryker makes small changes ("mutants") to a package's source and checks that its tests fail.
 // A mutant that survives means a change to the rules that no test notices.
 //
-// Run one package:  pnpm --filter @roila/<game> mutate
+// Run one package:  pnpm --filter @khelghar/<game> mutate
 // Run them all:     pnpm mutate   (slow: one package after another)
 // Reports go to packages/<game>/reports/mutation/ (ignored by git).
 // Never run this inside the shared folder /mnt/project-files (see AGENTS.md).

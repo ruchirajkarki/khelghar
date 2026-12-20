@@ -11,7 +11,7 @@ import {
   type Results,
   STARS_TO_UNLOCK,
   step,
-} from "@roila/momo-shop";
+} from "@khelghar/momo-shop";
 /**
  * Momo Shop Rush: pick a shop and cook alone, or open a kitchen for up to 4
  * friends. Solo games run in this browser; online kitchens run on the game
@@ -22,8 +22,8 @@ import { type Driver, KitchenStage } from "./kitchen-stage";
 import { SEAT_CSS, ui } from "./look";
 import { useMomoRoom } from "./use-momo-room";
 
-const BEST_KEY = "roila:momo:best";
-const NAME_KEY = "roila:momo:name";
+const BEST_KEY = "khelghar:momo:best";
+const NAME_KEY = "khelghar:momo:name";
 
 type Best = Record<number, number>;
 
@@ -515,7 +515,7 @@ export function MomoShopGame() {
           .slice(0, 4),
       );
       setMode({ kind: "online" });
-    } else if (sessionStorage.getItem("roila:momo:seat")) {
+    } else if (sessionStorage.getItem("khelghar:momo:seat")) {
       setMode({ kind: "online" });
     }
     /* eslint-enable react-hooks/set-state-in-effect */

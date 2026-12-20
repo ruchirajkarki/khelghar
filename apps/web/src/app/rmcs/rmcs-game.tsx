@@ -12,7 +12,7 @@ import {
   standings,
   type TableView,
   winners,
-} from "@roila/rmcs";
+} from "@khelghar/rmcs";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { WaitingRoom } from "@/components/lobby/waiting-room";

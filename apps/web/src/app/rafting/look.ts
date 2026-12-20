@@ -3,7 +3,7 @@
  * theme gets a matching river with no colours of the game's own.
  * If the theme system later gets a `games.rafting` block, read it here.
  */
-import { type SoundRecipe, type Theme, toHex } from "@roila/themes";
+import { type SoundRecipe, type Theme, toHex } from "@khelghar/themes";
 
 export function luminance(c: number) {
   const r = (c >> 16) & 255,

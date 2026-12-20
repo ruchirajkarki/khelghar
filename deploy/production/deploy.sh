@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploys Roila to the ktm VPS from a dev machine.
+# Deploys Khelghar to the ktm VPS from a dev machine.
 #   deploy/production/deploy.sh            # the commit at origin/main
 #   deploy/production/deploy.sh <sha>      # a given build (rollback)
 #
@@ -8,8 +8,8 @@
 # makes .env there on the first run, pulls the images and restarts.
 # Ask the owner before running it: it changes the live site.
 set -euo pipefail
-host=${ROILA_HOST:-ktm}
-dir=${ROILA_DIR:-roila}
+host=${KHELGHAR_HOST:-ktm}
+dir=${KHELGHAR_DIR:-khelghar}
 here=$(cd "$(dirname "$0")" && pwd)
 
 git -C "$here" fetch -q origin main
@@ -25,8 +25,8 @@ cd ~/"$1"
 chmod +x init-env.sh backup.sh
 ./init-env.sh
 # Record which build runs, so a plain "docker compose up" keeps it.
-grep -v '^ROILA_TAG=' .env > .env.new || true
-echo "ROILA_TAG=$2" >> .env.new
+grep -v '^KHELGHAR_TAG=' .env > .env.new || true
+echo "KHELGHAR_TAG=$2" >> .env.new
 chmod 600 .env.new
 mv .env.new .env
 docker compose pull --quiet

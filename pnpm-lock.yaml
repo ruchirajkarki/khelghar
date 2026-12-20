@@ -41,73 +41,73 @@ importers:
       '@colyseus/ws-transport':
         specifier: ^0.18.5
         version: 0.18.5(@colyseus/core@0.18.30)(express@5.3.0)
-      '@roila/antakshari':
+      '@khelghar/antakshari':
         specifier: workspace:*
         version: link:../../packages/antakshari
-      '@roila/baghchal':
+      '@khelghar/baghchal':
         specifier: workspace:*
         version: link:../../packages/baghchal
-      '@roila/carrom':
+      '@khelghar/carrom':
         specifier: workspace:*
         version: link:../../packages/carrom
-      '@roila/chariot-pull':
+      '@khelghar/chariot-pull':
         specifier: workspace:*
         version: link:../../packages/chariot-pull
-      '@roila/dandi-biyo':
+      '@khelghar/dandi-biyo':
         specifier: workspace:*
         version: link:../../packages/dandi-biyo
-      '@roila/draw-guess':
+      '@khelghar/draw-guess':
         specifier: workspace:*
         version: link:../../packages/draw-guess
-      '@roila/everest':
+      '@khelghar/everest':
         specifier: workspace:*
         version: link:../../packages/everest
-      '@roila/holi':
+      '@khelghar/holi':
         specifier: workspace:*
         version: link:../../packages/holi
-      '@roila/lakhe-chase':
+      '@khelghar/lakhe-chase':
         specifier: workspace:*
         version: link:../../packages/lakhe-chase
-      '@roila/langur-burja':
+      '@khelghar/langur-burja':
         specifier: workspace:*
         version: link:../../packages/langur-burja
-      '@roila/lobby':
+      '@khelghar/lobby':
         specifier: workspace:*
         version: link:../../packages/lobby
-      '@roila/ludo':
+      '@khelghar/ludo':
         specifier: workspace:*
         version: link:../../packages/ludo
-      '@roila/lukamari':
+      '@khelghar/lukamari':
         specifier: workspace:*
         version: link:../../packages/lukamari
-      '@roila/map-pin':
+      '@khelghar/map-pin':
         specifier: workspace:*
         version: link:../../packages/map-pin
-      '@roila/mask-dance':
+      '@khelghar/mask-dance':
         specifier: workspace:*
         version: link:../../packages/mask-dance
-      '@roila/mokshapat':
+      '@khelghar/mokshapat':
         specifier: workspace:*
         version: link:../../packages/mokshapat
-      '@roila/momo-shop':
+      '@khelghar/momo-shop':
         specifier: workspace:*
         version: link:../../packages/momo-shop
-      '@roila/paragliding':
+      '@khelghar/paragliding':
         specifier: workspace:*
         version: link:../../packages/paragliding
-      '@roila/ping':
+      '@khelghar/ping':
         specifier: workspace:*
         version: link:../../packages/ping
-      '@roila/quiz':
+      '@khelghar/quiz':
         specifier: workspace:*
         version: link:../../packages/quiz
-      '@roila/rafting':
+      '@khelghar/rafting':
         specifier: workspace:*
         version: link:../../packages/rafting
-      '@roila/rmcs':
+      '@khelghar/rmcs':
         specifier: workspace:*
         version: link:../../packages/rmcs
-      '@roila/safari':
+      '@khelghar/safari':
         specifier: workspace:*
         version: link:../../packages/safari
       livekit-server-sdk:
@@ -138,100 +138,100 @@ importers:
       '@fontsource/noto-sans-limbu':
         specifier: ^5.3.1
         version: 5.3.1
-      '@roila/antakshari':
+      '@khelghar/antakshari':
         specifier: workspace:*
         version: link:../../packages/antakshari
-      '@roila/baghchal':
+      '@khelghar/baghchal':
         specifier: workspace:*
         version: link:../../packages/baghchal
-      '@roila/carrom':
+      '@khelghar/carrom':
         specifier: workspace:*
         version: link:../../packages/carrom
-      '@roila/chariot-pull':
+      '@khelghar/chariot-pull':
         specifier: workspace:*
         version: link:../../packages/chariot-pull
-      '@roila/chiya':
+      '@khelghar/chiya':
         specifier: workspace:*
         version: link:../../packages/chiya
-      '@roila/chungi':
+      '@khelghar/chungi':
         specifier: workspace:*
         version: link:../../packages/chungi
-      '@roila/dandi-biyo':
+      '@khelghar/dandi-biyo':
         specifier: workspace:*
         version: link:../../packages/dandi-biyo
-      '@roila/draw-guess':
+      '@khelghar/draw-guess':
         specifier: workspace:*
         version: link:../../packages/draw-guess
-      '@roila/everest':
+      '@khelghar/everest':
         specifier: workspace:*
         version: link:../../packages/everest
-      '@roila/holi':
+      '@khelghar/holi':
         specifier: workspace:*
         version: link:../../packages/holi
-      '@roila/khukuri-kingdoms':
+      '@khelghar/khukuri-kingdoms':
         specifier: workspace:*
         version: link:../../packages/khukuri-kingdoms
-      '@roila/lakhe-chase':
+      '@khelghar/lakhe-chase':
         specifier: workspace:*
         version: link:../../packages/lakhe-chase
-      '@roila/langur-burja':
+      '@khelghar/langur-burja':
         specifier: workspace:*
         version: link:../../packages/langur-burja
-      '@roila/lobby':
+      '@khelghar/lobby':
         specifier: workspace:*
         version: link:../../packages/lobby
-      '@roila/ludo':
+      '@khelghar/ludo':
         specifier: workspace:*
         version: link:../../packages/ludo
-      '@roila/lukamari':
+      '@khelghar/lukamari':
         specifier: workspace:*
         version: link:../../packages/lukamari
-      '@roila/map-pin':
+      '@khelghar/map-pin':
         specifier: workspace:*
         version: link:../../packages/map-pin
-      '@roila/mask-dance':
+      '@khelghar/mask-dance':
         specifier: workspace:*
         version: link:../../packages/mask-dance
-      '@roila/mokshapat':
+      '@khelghar/mokshapat':
         specifier: workspace:*
         version: link:../../packages/mokshapat
-      '@roila/momo-shop':
+      '@khelghar/momo-shop':
         specifier: workspace:*
         version: link:../../packages/momo-shop
-      '@roila/paragliding':
+      '@khelghar/paragliding':
         specifier: workspace:*
         version: link:../../packages/paragliding
-      '@roila/ping':
+      '@khelghar/ping':
         specifier: workspace:*
         version: link:../../packages/ping
-      '@roila/pottery':
+      '@khelghar/pottery':
         specifier: workspace:*
         version: link:../../packages/pottery
-      '@roila/quiz':
+      '@khelghar/quiz':
         specifier: workspace:*
         version: link:../../packages/quiz
-      '@roila/rafting':
+      '@khelghar/rafting':
         specifier: workspace:*
         version: link:../../packages/rafting
-      '@roila/rmcs':
+      '@khelghar/rmcs':
         specifier: workspace:*
         version: link:../../packages/rmcs
-      '@roila/safari':
+      '@khelghar/safari':
         specifier: workspace:*
         version: link:../../packages/safari
-      '@roila/teahouse-trail':
+      '@khelghar/teahouse-trail':
         specifier: workspace:*
         version: link:../../packages/teahouse-trail
-      '@roila/themes':
+      '@khelghar/themes':
         specifier: workspace:*
         version: link:../../packages/themes
-      '@roila/tihar-lights':
+      '@khelghar/tihar-lights':
         specifier: workspace:*
         version: link:../../packages/tihar-lights
-      '@roila/word-puzzle':
+      '@khelghar/word-puzzle':
         specifier: workspace:*
         version: link:../../packages/word-puzzle
-      '@roila/yatra':
+      '@khelghar/yatra':
         specifier: workspace:*
         version: link:../../packages/yatra
       better-auth:
@@ -298,7 +298,7 @@ importers:
 
   packages/antakshari:
     dependencies:
-      '@roila/lobby':
+      '@khelghar/lobby':
         specifier: workspace:*
         version: link:../lobby
     devDependencies:
@@ -314,7 +314,7 @@ importers:
 
   packages/baghchal:
     dependencies:
-      '@roila/lobby':
+      '@khelghar/lobby':
         specifier: workspace:*
         version: link:../lobby
     devDependencies:
@@ -330,7 +330,7 @@ importers:
 
   packages/carrom:
     dependencies:
-      '@roila/lobby':
+      '@khelghar/lobby':
         specifier: workspace:*
         version: link:../lobby
     devDependencies:
@@ -346,7 +346,7 @@ importers:
 
   packages/chariot-pull:
     dependencies:
-      '@roila/lobby':
+      '@khelghar/lobby':
         specifier: workspace:*
         version: link:../lobby
     devDependencies:
@@ -422,7 +422,7 @@ importers:
 
   packages/holi:
     dependencies:
-      '@roila/lobby':
+      '@khelghar/lobby':
         specifier: workspace:*
         version: link:../lobby
     devDependencies:
@@ -486,7 +486,7 @@ importers:
 
   packages/ludo:
     dependencies:
-      '@roila/lobby':
+      '@khelghar/lobby':
         specifier: workspace:*
         version: link:../lobby
     devDependencies:
@@ -514,7 +514,7 @@ importers:
 
   packages/map-pin:
     dependencies:
-      '@roila/lobby':
+      '@khelghar/lobby':
         specifier: workspace:*
         version: link:../lobby
     devDependencies:
@@ -542,7 +542,7 @@ importers:
 
   packages/mokshapat:
     dependencies:
-      '@roila/lobby':
+      '@khelghar/lobby':
         specifier: workspace:*
         version: link:../lobby
     devDependencies:
@@ -630,7 +630,7 @@ importers:
 
   packages/rmcs:
     dependencies:
-      '@roila/lobby':
+      '@khelghar/lobby':
         specifier: workspace:*
         version: link:../lobby
     devDependencies:

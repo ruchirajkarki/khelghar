@@ -1,6 +1,6 @@
 /** Puzzle progress kept on this device (localStorage). Saving it on the account comes later. */
 
-const KEY = "roila-tihar-lights";
+const KEY = "khelghar-tihar-lights";
 
 export interface Finish {
   seconds: number;

@@ -1,5 +1,5 @@
 import { Client, type Room } from "@colyseus/sdk";
-import { ROOM_NAME, type TableView } from "@roila/chariot-pull";
+import { ROOM_NAME, type TableView } from "@khelghar/chariot-pull";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const { defineServer } = await import("@colyseus/core");

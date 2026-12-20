@@ -23,7 +23,7 @@ import {
   VALLEY_FLOOR,
   VILLAGERS,
   type VillagerDef,
-} from "@roila/yatra";
+} from "@khelghar/yatra";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { loadAtlas } from "@/lib/art/dom";

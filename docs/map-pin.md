@@ -58,8 +58,8 @@ Ten places, every category, 20 seconds each, province borders. The set comes
 from the Kathmandu date (`nepalDateKey`, UTC+5:45), seeded
 `map-pin:daily:<date>`; daily #1 is 2026-12-19. One go: a daily you stop part
 way carries on where you left it. Results and the streak are saved on the
-device (`localStorage` key `roila-map-pin`); "Copy my result" gives a share
-line like `Roila Map Pin #3: 7,420 / 10,000` and one square per place
+device (`localStorage` key `khelghar-map-pin`); "Copy my result" gives a share
+line like `Khelghar Map Pin #3: 7,420 / 10,000` and one square per place
 (🟩 900+, 🟨 500+, 🟧 100+, ⬜ less).
 
 ## Game logic

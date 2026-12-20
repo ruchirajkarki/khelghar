@@ -1,7 +1,7 @@
 /**
  * A small line drawing of a Baghchal board: 5 by 5 points, with diagonals
  * through every other point, tigers on the corners and a few goats placed.
- * Original art for Roila; colours come from the theme.
+ * Original art for Khelghar; colours come from the theme.
  */
 const P = [10, 30, 50, 70, 90];
 

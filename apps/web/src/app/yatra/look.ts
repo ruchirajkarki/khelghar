@@ -5,7 +5,7 @@
  * (target ring) comes straight from the theme. If the theme system later
  * gets a `games.yatra` block, read it here.
  */
-import type { Theme } from "@roila/themes";
+import type { Theme } from "@khelghar/themes";
 
 export interface YatraLook {
   night: boolean;

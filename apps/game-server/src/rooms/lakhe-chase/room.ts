@@ -1,7 +1,7 @@
 /**
  * An online Lakhe chase table: up to 8 runners, a short join code, bots in
  * any empty place, and the shared lobby (solo, private room, quick play).
- * The table logic (rounds, the clock, bots) lives in @roila/lakhe-chase's
+ * The table logic (rounds, the clock, bots) lives in @khelghar/lakhe-chase's
  * LakheTable; this room only connects it to Colyseus.
  *
  * The server is the authority: browsers only send their stick and dash, and
@@ -18,7 +18,7 @@ import {
   makeTiming,
   SEATS,
   type ServerMessages,
-} from "@roila/lakhe-chase";
+} from "@khelghar/lakhe-chase";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 import { Lobby, type LobbyGame } from "../../lobby";

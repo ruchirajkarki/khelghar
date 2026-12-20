@@ -14,8 +14,8 @@
  * come from the theme via look.ts.
  */
 
-import type { Corner } from "@roila/ludo";
-import type { Theme } from "@roila/themes";
+import type { Corner } from "@khelghar/ludo";
+import type { Theme } from "@khelghar/themes";
 import {
   AmbientLight,
   CanvasTexture,

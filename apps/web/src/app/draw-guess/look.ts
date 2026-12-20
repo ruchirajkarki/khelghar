@@ -4,7 +4,7 @@
  * same red), so they stay the same in every theme; they can move under the
  * Theme type's games later. Slot 0 is the eraser and paints the paper colour.
  */
-import { COLOR_SLOTS } from "@roila/draw-guess";
+import { COLOR_SLOTS } from "@khelghar/draw-guess";
 
 export const PAPER = "#fbf6ea";
 

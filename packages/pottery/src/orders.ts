@@ -19,7 +19,7 @@ export function orderTarget(order: Order): Profile {
   return shapeProfile(order.shape, order.heightScale, order.radiusScale);
 }
 
-/** Why each customer wants the pot. Written for Roila. */
+/** Why each customer wants the pot. Written for Khelghar. */
 const NOTES: Record<ShapeId, string[]> = {
   katora: ["to set curd in", "for serving dal at the feast", "to keep spices by the stove"],
   gamala: [
@@ -224,7 +224,7 @@ export function dailyOrder(dateKey: string = nepalDateKey()): Order {
 export function dailyShareText(dateKey: string, total: number, stars: number): string {
   const order = dailyOrder(dateKey);
   const s = "★".repeat(stars) + "☆".repeat(3 - stars);
-  return `Roila Mato #${dailyNumber(dateKey)}\n${SHAPES[order.shape].name} ${s} ${total}/100`;
+  return `Khelghar Mato #${dailyNumber(dateKey)}\n${SHAPES[order.shape].name} ${s} ${total}/100`;
 }
 
 /** The wind during firing is fixed per order, so everyone's daily firing is the same. */

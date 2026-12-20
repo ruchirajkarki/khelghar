@@ -54,7 +54,7 @@ export interface Question {
   /** Where the fact was checked. Required, so every question can be traced. */
   source: string;
   /**
-   * Who wrote it. Built-in questions are "roila"; player-submitted ones
+   * Who wrote it. Built-in questions are "khelghar"; player-submitted ones
    * (planned) would carry the submitter and only appear once approved.
    */
   author?: string;

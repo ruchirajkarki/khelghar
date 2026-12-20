@@ -4,7 +4,7 @@
  * canopy colours are the same in every theme so friends know who's who.
  * Sounds are small synth recipes played with playSound(): no audio files.
  */
-import type { SoundRecipe } from "@roila/themes";
+import type { SoundRecipe } from "@khelghar/themes";
 
 export interface Palette {
   skyTop: number;

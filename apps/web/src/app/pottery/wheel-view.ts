@@ -18,8 +18,8 @@ import {
   shapeProfile,
   ZONES,
   type Zone,
-} from "@roila/pottery";
-import type { Theme } from "@roila/themes";
+} from "@khelghar/pottery";
+import type { Theme } from "@khelghar/themes";
 import { Application, Container, Graphics, type Texture } from "pixi.js";
 import { lightAndVignette } from "@/lib/art";
 import { artSprite } from "@/lib/art/actor";

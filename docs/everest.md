@@ -135,7 +135,7 @@ Bot names come from `BOT_NAMES` (Pemba, Dawa, Lhakpa and others). A new strategy
 
 **Messages sent:** `table` (`TableView`: `code`, `stage`, `seats`, `mySeat`, `game`, `deadline`, `continued`), `chat` (one `ChatLine`), `chatHistory` (on join and reconnect), `oops` (a refused action).
 
-**Leaving and reconnects:** a dropped player has 60 seconds (`60 / EVEREST_SPEED`) to reconnect. The browser keeps the token in `sessionStorage` (`roila:everest:seat`). A player who leaves mid-climb is replaced by a bot in the same role. If the host leaves, the next human becomes host. The table can hand a bot's seat to a new person mid-climb, but the room is locked during a climb.
+**Leaving and reconnects:** a dropped player has 60 seconds (`60 / EVEREST_SPEED`) to reconnect. The browser keeps the token in `sessionStorage` (`khelghar:everest:seat`). A player who leaves mid-climb is replaced by a bot in the same role. If the host leaves, the next human becomes host. The table can hand a bot's seat to a new person mid-climb, but the room is locked during a climb.
 
 **Test speed:** `EVEREST_SPEED=10` makes every timer 10 times faster.
 
@@ -159,7 +159,7 @@ Bot names come from `BOT_NAMES` (Pemba, Dawa, Lhakpa and others). A new strategy
 
 ## Tests
 
-Run with `pnpm --filter @roila/everest test`.
+Run with `pnpm --filter @khelghar/everest test`.
 
 `packages/everest/src/rules.test.ts`:
 

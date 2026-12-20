@@ -2,7 +2,7 @@
  * Talking to the game server (Colyseus) from the browser. Shared by every
  * online game, and by the shared lobby.
  */
-import type { PlayMode } from "@roila/lobby";
+import type { PlayMode } from "@khelghar/lobby";
 
 /** Game server address: NEXT_PUBLIC_GAME_SERVER_URL, or this host on port 2567. */
 export function gameServerUrl() {

@@ -9,7 +9,7 @@
  * same snapshot. Snapshots go out every tick; the paint grid goes out whole
  * only when someone arrives, and as splats after that.
  */
-import type { LobbyJoinOptions } from "@roila/lobby";
+import type { LobbyJoinOptions } from "@khelghar/lobby";
 import type { Input, MatchState, Projectile, Team } from "./rules";
 
 export const ROOM_NAME = "holi";

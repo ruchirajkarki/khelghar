@@ -1,12 +1,12 @@
-# Roila in production on the ktm VPS. Images come from GHCR (built by
+# Khelghar in production on the ktm VPS. Images come from GHCR (built by
 # .github/workflows/images.yml); this host never builds. Deploy with
 # deploy/production/deploy.sh from a dev machine, or on the server:
-#   cd ~/roila && docker compose pull && docker compose up -d
+#   cd ~/khelghar && docker compose pull && docker compose up -d
 #
 # Only Caddy (80/443) and LiveKit's media ports are published, and only on the
 # public IP: Docker-published ports skip UFW, and ktm's Tailscale address :443
 # belongs to another project's Caddy.
-name: roila
+name: khelghar
 
 services:
   caddy:
@@ -29,9 +29,9 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-roila}
+      POSTGRES_USER: ${POSTGRES_USER:-khelghar}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: ${POSTGRES_DB:-roila}
+      POSTGRES_DB: ${POSTGRES_DB:-khelghar}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -47,9 +47,9 @@ services:
     restart: unless-stopped
     environment:
       PGHOST: postgres
-      PGUSER: ${POSTGRES_USER:-roila}
+      PGUSER: ${POSTGRES_USER:-khelghar}
       PGPASSWORD: ${POSTGRES_PASSWORD}
-      PGDATABASE: ${POSTGRES_DB:-roila}
+      PGDATABASE: ${POSTGRES_DB:-khelghar}
     volumes:
       - ./backups:/backups
     entrypoint: ["/bin/sh", "/backup.sh"]
@@ -62,9 +62,9 @@ services:
     mem_limit: 256m
 
   migrate:
-    image: ghcr.io/ruchirajkarki/roila-migrate:${ROILA_TAG:-latest}
+    image: ghcr.io/ruchirajkarki/khelghar-migrate:${KHELGHAR_TAG:-latest}
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-roila}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-roila}
+      DATABASE_URL: postgres://${POSTGRES_USER:-khelghar}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-khelghar}
     depends_on:
       postgres:
         condition: service_healthy
@@ -72,10 +72,10 @@ services:
     mem_limit: 768m
 
   web:
-    image: ghcr.io/ruchirajkarki/roila-web:${ROILA_TAG:-latest}
+    image: ghcr.io/ruchirajkarki/khelghar-web:${KHELGHAR_TAG:-latest}
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-roila}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-roila}
+      DATABASE_URL: postgres://${POSTGRES_USER:-khelghar}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-khelghar}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in .env}
       BETTER_AUTH_URL: https://${SITE_DOMAIN}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
@@ -89,7 +89,7 @@ services:
     mem_limit: 768m
 
   game-server:
-    image: ghcr.io/ruchirajkarki/roila-game-server:${ROILA_TAG:-latest}
+    image: ghcr.io/ruchirajkarki/khelghar-game-server:${KHELGHAR_TAG:-latest}
     restart: unless-stopped
     environment:
       PORT: "2567"

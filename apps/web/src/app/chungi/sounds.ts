@@ -1,8 +1,8 @@
 /**
  * Chungi's own sounds: short synth recipes played with playSound(). Made for
- * Roila, no audio files.
+ * Khelghar, no audio files.
  */
-import type { SoundRecipe } from "@roila/themes";
+import type { SoundRecipe } from "@khelghar/themes";
 
 /** The soft thwap of a rubber-band ball on a foot. */
 export const KICK: SoundRecipe = {

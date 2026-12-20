@@ -1,8 +1,8 @@
 /**
  * Khukuri Kingdoms' sounds: short synth recipes played with playSound(). Made for
- * Roila, no audio files.
+ * Khelghar, no audio files.
  */
-import type { SoundRecipe } from "@roila/themes";
+import type { SoundRecipe } from "@khelghar/themes";
 
 /** A small wooden click when you pick someone. */
 export const SELECT: SoundRecipe = {

@@ -12,8 +12,8 @@ import {
   type Standing,
   TURN_CHOICES,
   TurnGame,
-} from "@roila/chungi";
-import type { SoundRecipe } from "@roila/themes";
+} from "@khelghar/chungi";
+import type { SoundRecipe } from "@khelghar/themes";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
@@ -21,8 +21,8 @@ import { playSound } from "@/lib/sound";
 import type { CourtyardView, FrameState } from "./courtyard-view";
 import * as S from "./sounds";
 
-const BEST_KEY = "roila:chungi:best";
-const NAMES_KEY = "roila:chungi:names";
+const BEST_KEY = "khelghar:chungi:best";
+const NAMES_KEY = "khelghar:chungi:names";
 
 const ui = {
   panel: lobbyUi.panel,

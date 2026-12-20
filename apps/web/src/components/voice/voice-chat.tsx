@@ -1,6 +1,6 @@
 "use client";
 
-import type { VoiceGrant } from "@roila/lobby";
+import type { VoiceGrant } from "@khelghar/lobby";
 import type { Room as LkRoom, RemoteParticipant } from "livekit-client";
 /**
  * Voice chat for any game's table, over LiveKit. The game server hands each
@@ -21,7 +21,7 @@ type Person = { id: string; name: string; speaking: boolean; micOn: boolean };
 type Status =
   { kind: "off" } | { kind: "connecting" } | { kind: "on" } | { kind: "error"; text: string };
 
-const BLOCKED_KEY = "roila:voice-blocked";
+const BLOCKED_KEY = "khelghar:voice-blocked";
 
 function blockedNames(): Set<string> {
   try {

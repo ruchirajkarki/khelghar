@@ -21,7 +21,7 @@ import {
   results,
   type ServerMessages,
   step,
-} from "@roila/momo-shop";
+} from "@khelghar/momo-shop";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 

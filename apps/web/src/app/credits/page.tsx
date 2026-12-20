@@ -4,7 +4,7 @@ import { CREDITS } from "@/lib/credits";
 
 export const metadata: Metadata = {
   title: "Credits and licenses",
-  description: "The people and projects whose work Roila uses, and their licenses.",
+  description: "The people and projects whose work Khelghar uses, and their licenses.",
 };
 
 export default function CreditsPage() {
@@ -15,7 +15,7 @@ export default function CreditsPage() {
       </Link>
       <h1 className="mt-2 text-3xl sm:text-4xl">Credits and licences</h1>
       <p className="mt-2 text-muted">
-        Roila is made for fun, with help from the people and projects below. Thank you.
+        Khelghar is made for fun, with help from the people and projects below. Thank you.
       </p>
 
       {CREDITS.map((section) => (

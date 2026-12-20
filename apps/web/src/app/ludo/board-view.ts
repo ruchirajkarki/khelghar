@@ -21,8 +21,8 @@ import {
   type Timing,
   TRACK_CELLS,
   YARD_SPOTS,
-} from "@roila/ludo";
-import type { Theme } from "@roila/themes";
+} from "@khelghar/ludo";
+import type { Theme } from "@khelghar/themes";
 import { Application, Container, type FederatedPointerEvent, Graphics, Text } from "pixi.js";
 import { carvedBand, gloss, lightAndVignette, luma, mix, softShadow, woodGrain } from "@/lib/art";
 import { type LudoLook, ludoLook } from "./look";

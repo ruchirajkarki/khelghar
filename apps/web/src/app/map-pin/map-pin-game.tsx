@@ -7,7 +7,7 @@ import {
   MAX_POINTS,
   nepalDateKey,
   type Settings,
-} from "@roila/map-pin";
+} from "@khelghar/map-pin";
 /**
  * Drop the Pin: Nepal. Three ways to play:
  * - the daily: ten places, the same for everyone on a Nepal date,

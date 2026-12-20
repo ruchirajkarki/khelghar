@@ -4,7 +4,7 @@
  * Temple Stone gives an old wooden board, Night a neon one, and so on.
  * If the theme system later gets a `games.carrom` block, read it here.
  */
-import { type Theme, toHex } from "@roila/themes";
+import { type Theme, toHex } from "@khelghar/themes";
 
 export function luminance(c: number) {
   const r = (c >> 16) & 255,

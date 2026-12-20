@@ -3,8 +3,8 @@
  * so every theme gets a matching courtyard with no colours of the game's own.
  * If the theme system later gets a `games.lukamari` block, read it here.
  */
-import type { Kind } from "@roila/lukamari";
-import { type Theme, toHex } from "@roila/themes";
+import type { Kind } from "@khelghar/lukamari";
+import { type Theme, toHex } from "@khelghar/themes";
 
 export function luminance(c: number) {
   const r = (c >> 16) & 255,

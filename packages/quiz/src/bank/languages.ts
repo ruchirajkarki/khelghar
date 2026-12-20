@@ -1,7 +1,7 @@
 /**
  * Guess the language.
  *
- * Every sample is a short, everyday word or phrase written for Roila and
+ * Every sample is a short, everyday word or phrase written for Khelghar and
  * checked against an openly licensed reference: English Wiktionary (read
  * through kaikki.org), Wikivoyage phrasebooks, or Wikipedia's language
  * articles, all CC BY-SA and credited on /credits. Nothing is copied from

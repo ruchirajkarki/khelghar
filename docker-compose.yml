@@ -1,17 +1,17 @@
-# Roila: the whole stack in Docker.
+# Khelghar: the whole stack in Docker.
 #   cp .env.example .env    # then fill in real values
 #   docker compose up -d --build
 # Site: http://<server>:3000   Game server: ws://<server>:2567   LiveKit: ws://<server>:7880
-name: roila
+name: khelghar
 
 services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-roila}
+      POSTGRES_USER: ${POSTGRES_USER:-khelghar}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: ${POSTGRES_DB:-roila}
+      POSTGRES_DB: ${POSTGRES_DB:-khelghar}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -27,7 +27,7 @@ services:
       dockerfile: apps/web/Dockerfile
       target: migrate
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-roila}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-roila}
+      DATABASE_URL: postgres://${POSTGRES_USER:-khelghar}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-khelghar}
     depends_on:
       postgres:
         condition: service_healthy
@@ -44,7 +44,7 @@ services:
         NEXT_PUBLIC_LIVEKIT_URL: ${PUBLIC_LIVEKIT_URL:-ws://localhost:7880}
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-roila}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-roila}
+      DATABASE_URL: postgres://${POSTGRES_USER:-khelghar}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-khelghar}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in .env}
       BETTER_AUTH_URL: ${PUBLIC_SITE_URL:-http://localhost:3000}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}

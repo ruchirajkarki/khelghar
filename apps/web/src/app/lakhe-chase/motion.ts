@@ -15,7 +15,7 @@ import {
   moveBody,
   type RunnerSnap,
   type Snapshot,
-} from "@roila/lakhe-chase";
+} from "@khelghar/lakhe-chase";
 
 const KEEP = 40;
 

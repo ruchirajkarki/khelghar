@@ -10,7 +10,7 @@ import {
   ROOM_NAME,
   type Snap,
   type TableView,
-} from "@roila/rafting";
+} from "@khelghar/rafting";
 /**
  * A raft, either:
  * - online: a table on the game server, through the shared lobby

@@ -25,6 +25,6 @@ export const BUILT_IN_QUESTIONS: readonly Question[] = [
 ];
 
 export const builtInSource: QuestionSource = {
-  name: "roila",
+  name: "khelghar",
   load: () => BUILT_IN_QUESTIONS,
 };

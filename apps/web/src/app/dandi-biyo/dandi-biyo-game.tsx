@@ -17,8 +17,8 @@ import {
   SEATS,
   toMetres,
   type Zone,
-} from "@roila/dandi-biyo";
-import type { SoundRecipe } from "@roila/themes";
+} from "@khelghar/dandi-biyo";
+import type { SoundRecipe } from "@khelghar/themes";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
@@ -33,8 +33,8 @@ import { type OnlineTable, useDandiTable } from "./use-dandi-table";
 
 type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => void;
 
-const RULES_KEY = "roila:dandi-biyo:rules";
-const RECORD_KEY = "roila:dandi-biyo:record";
+const RULES_KEY = "khelghar:dandi-biyo:rules";
+const RECORD_KEY = "khelghar:dandi-biyo:record";
 
 const LANE_LABEL: Record<Lane, string> = { left: "Left", centre: "Straight", right: "Right" };
 const DEPTH_LABEL = { near: "Near", mid: "Middle", far: "Deep" } as const;

@@ -7,7 +7,7 @@ import {
   ROOM_NAME,
   type Settings,
   type TableView,
-} from "@roila/map-pin";
+} from "@khelghar/map-pin";
 /**
  * Connection to an online map pin race on the game server. The shared
  * useGameRoom does the connecting, reconnecting and lobby messages; this

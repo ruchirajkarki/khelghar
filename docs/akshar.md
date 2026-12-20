@@ -105,7 +105,7 @@ Edge cases:
 Both lists live in `packages/word-puzzle/data/`, apart from the code, with the full licence text (`LICENSE-LGPL-2.1.txt`) and a README of the source and changes.
 
 - `answers.ts`: 377 common, family-friendly words of 3 aksharas, chosen by hand from the dictionary's headwords and spelled as the dictionary spells them. A test checks there are at least 365.
-- `guesses.ts`: generated, do not edit by hand. Every word in the dictionary plus the forms from one level of its suffix rules (and the न prefix), made by `data/scripts/expand.py`, normalized to NFC, and filtered by `data/scripts/make-guesses.mjs` to exactly 3 aksharas. The answers are added. 100,032 words, stored as one space-separated string. It is imported from `@roila/word-puzzle/guesses` so the browser loads it lazily.
+- `guesses.ts`: generated, do not edit by hand. Every word in the dictionary plus the forms from one level of its suffix rules (and the न prefix), made by `data/scripts/expand.py`, normalized to NFC, and filtered by `data/scripts/make-guesses.mjs` to exactly 3 aksharas. The answers are added. 100,032 words, stored as one space-separated string. It is imported from `@khelghar/word-puzzle/guesses` so the browser loads it lazily.
 - To rebuild: from `packages/word-puzzle`, with `ne_NP.aff` and `ne_NP.dic` downloaded, run `python3 data/scripts/expand.py ne_NP.aff ne_NP.dic > /tmp/expanded.txt`, then `node data/scripts/make-guesses.mjs /tmp/expanded.txt`, then `pnpm test`.
 
 Source, as `data/README.md` states it: the **Nepali SpellChecking Dictionary** (Hunspell `ne_NP`, release 1.1, 2006-10-17), compiled by **Madan Puraskar Pustakalaya**, Patan Dhoka, Lalitpur, Nepal, released under the **GNU Lesser General Public License, version 2.1**. Downloaded from the LibreOffice dictionaries repository (https://github.com/LibreOffice/dictionaries/tree/master/ne_NP) on 2026-12-19. Original contributors: Amar Gurung, Bal Krishna Bal, Basanta Karki, Basanta Shrestha, Ishwor Sharma, Laxmi Prasad Khatiwada, Paras Pradhan, Prajol Shrestha, Subir Pradhanang. Supported by NUCES (Pakistan) and the PAN programme of IDRC (Canada). Because these files are a modified copy of an LGPL work, they stay under the LGPL 2.1.
@@ -128,8 +128,8 @@ None. It is a solo puzzle.
 
 Not online yet. There is no server room. The answer is worked out in the browser from the date, and progress is saved in `localStorage`:
 
-- `roila-akshar-game`: today's guesses.
-- `roila-akshar-stats`: stats with streaks.
+- `khelghar-akshar-game`: today's guesses.
+- `khelghar-akshar-stats`: stats with streaks.
 
 ## Code map
 

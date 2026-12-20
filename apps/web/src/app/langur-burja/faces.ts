@@ -3,7 +3,7 @@
  * draw the betting mat (as SVG in React) and the dice (in PixiJS), so they
  * always match. Colors come from look.ts, which reads the theme.
  */
-import type { Face } from "@roila/langur-burja";
+import type { Face } from "@khelghar/langur-burja";
 
 export type Shape =
   { kind: "path"; d: string } | { kind: "circle"; cx: number; cy: number; r: number };

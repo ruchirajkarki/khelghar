@@ -12,7 +12,7 @@ import {
   type Players,
   ROOM_NAME,
   type Side,
-} from "@roila/baghchal";
+} from "@khelghar/baghchal";
 /**
  * Baghchal's way in, through the shared lobby:
  * - solo: you against the computer, right here on this device,

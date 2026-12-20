@@ -1,5 +1,5 @@
 import { Client, type Room } from "@colyseus/sdk";
-import { type GridSync, ROOM_NAME, type Snapshot, type TableView } from "@roila/holi";
+import { type GridSync, ROOM_NAME, type Snapshot, type TableView } from "@khelghar/holi";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // Short, fast matches. Set before the room module loads.

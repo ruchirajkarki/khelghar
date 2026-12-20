@@ -1,7 +1,7 @@
 /**
  * An online Ludo table: 2 to 4 sides, a short join code, bots in any seat
  * people don't take. The table logic (seats, house rules, turns, bots,
- * timers) lives in @roila/ludo's LudoTable; this room only connects it
+ * timers) lives in @khelghar/ludo's LudoTable; this room only connects it
  * to Colyseus.
  *
  * The server rolls the die with a secure random source, so nobody can fake
@@ -18,7 +18,7 @@ import {
   makeTiming,
   SEATS,
   type ServerMessages,
-} from "@roila/ludo";
+} from "@khelghar/ludo";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 import { Lobby, type LobbyGame } from "../../lobby";

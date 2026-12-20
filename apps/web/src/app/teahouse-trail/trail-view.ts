@@ -13,8 +13,8 @@ import {
   porterPosition,
   STOPS,
   seasonOf,
-} from "@roila/teahouse-trail";
-import type { Theme } from "@roila/themes";
+} from "@khelghar/teahouse-trail";
+import type { Theme } from "@khelghar/themes";
 import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { loadArtAnims } from "@/lib/art/images";
 import { luminance, mix, seasonal, type TrailLook, trailLook } from "./look";

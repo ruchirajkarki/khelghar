@@ -80,7 +80,7 @@ The chariot art (drawn in code): four big wooden wheels with a red sindoor mark,
 
 ## Tests
 
-- `packages/chariot-pull`: `route.test.ts` (stops, seeds, spacing), `pull.test.ts` (judging, speed, sway, steadying, holds, stars), `table.test.ts` (full runs with a fake clock, holds and jolts, bot teams arrive, time-out, tap rules, host rules, bots in and out, again). Run `pnpm --filter @roila/chariot-pull test`.
+- `packages/chariot-pull`: `route.test.ts` (stops, seeds, spacing), `pull.test.ts` (judging, speed, sway, steadying, holds, stars), `table.test.ts` (full runs with a fake clock, holds and jolts, bot teams arrive, time-out, tap rules, host rules, bots in and out, again). Run `pnpm --filter @khelghar/chariot-pull test`.
 - `apps/game-server/src/rooms/chariot-pull/room.test.ts`: private room by code with host-only rules, a judged pull, solo start, quick play filled by bots.
 
 ## Open questions and next steps

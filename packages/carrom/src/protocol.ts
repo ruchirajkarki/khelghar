@@ -2,7 +2,7 @@
  * Messages between the game server (or the in-browser table) and the
  * carrom screens. Nothing in carrom is hidden: everyone sees the board.
  */
-import type { LobbyInfo, LobbyJoinOptions } from "@roila/lobby";
+import type { LobbyInfo, LobbyJoinOptions } from "@khelghar/lobby";
 import type { GameState, Shot } from "./game";
 import type { CarromRules } from "./rules";
 

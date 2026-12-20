@@ -12,7 +12,7 @@ import {
   type SoundKind,
   songEvents,
   stepMs,
-} from "@roila/mask-dance";
+} from "@khelghar/mask-dance";
 
 const LOOKAHEAD_S = 0.2;
 const TICK_MS = 25;

@@ -1,5 +1,5 @@
 /** Messages between the browser and the game server for the map pin race. */
-import type { LobbyInfo, LobbyJoinOptions } from "@roila/lobby";
+import type { LobbyInfo, LobbyJoinOptions } from "@khelghar/lobby";
 import type { LonLat } from "./geo";
 import type { Settings } from "./rules";
 import type { RaceView } from "./table";

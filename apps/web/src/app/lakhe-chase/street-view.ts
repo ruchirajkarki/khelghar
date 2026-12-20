@@ -18,8 +18,8 @@ import {
   TILE,
   tileCol,
   tileRow,
-} from "@roila/lakhe-chase";
-import type { Theme } from "@roila/themes";
+} from "@khelghar/lakhe-chase";
+import type { Theme } from "@khelghar/themes";
 import { Application, Container, Graphics, Text, type Texture } from "pixi.js";
 import { lightAndVignette } from "@/lib/art";
 import type { ArtActor } from "@/lib/art/actor";

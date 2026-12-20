@@ -19,8 +19,8 @@ import {
   SPEED,
   STEP_MS,
   WORLD_DT,
-} from "@roila/paragliding";
-import type { Theme } from "@roila/themes";
+} from "@khelghar/paragliding";
+import type { Theme } from "@khelghar/themes";
 import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { loadArtAnims, loadArtSet } from "@/lib/art/images";
 import { CANOPIES, type Palette, paletteFor } from "./look";

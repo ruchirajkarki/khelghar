@@ -7,7 +7,7 @@ import {
   COUNT_CHOICES,
   SECONDS_CHOICES,
   type Settings,
-} from "@roila/map-pin";
+} from "@khelghar/map-pin";
 /** Pieces shared by the solo and online screens. */
 import { useEffect, useState } from "react";
 import { ChoiceRow } from "@/components/lobby/play-modes";

@@ -14,7 +14,7 @@ import {
   presetOf,
   sanitizeRules,
   TURN_SECONDS_CHOICES,
-} from "@roila/ludo";
+} from "@khelghar/ludo";
 import type { ReactNode } from "react";
 import { lobbyUi } from "@/components/lobby/ui";
 

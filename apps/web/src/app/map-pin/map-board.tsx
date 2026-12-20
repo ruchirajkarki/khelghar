@@ -11,10 +11,10 @@ import {
   svgPath,
   type Target,
   toBoard,
-} from "@roila/map-pin";
+} from "@khelghar/map-pin";
 /**
  * The blank map of Nepal you drop pins on. Plain SVG drawn from
- * @roila/map-pin's map data; every colour comes from the theme's CSS
+ * @khelghar/map-pin's map data; every colour comes from the theme's CSS
  * variables. Tap (or click) to place your pin; zoom with the buttons, the
  * mouse wheel or a pinch-free double tap, and drag to move around.
  */

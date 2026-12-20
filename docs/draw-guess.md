@@ -138,7 +138,7 @@ Server timing (`TIMING` in `room.ts`):
 - The room keeps the last 60 chat lines.
 - `DRAW_GUESS_SPEED=10` makes the waits shorter for tests.
 
-Client (`apps/web/src/app/draw-guess/use-draw-guess-room.ts`): it saves the reconnection token in `sessionStorage` (`roila:draw-guess:seat`) and reconnects after a reload or drop. The game server address is `NEXT_PUBLIC_GAME_SERVER_URL`, or the same host on port 2567. The shared picture is kept outside React state (`SharedDrawing`), because it changes many times a second.
+Client (`apps/web/src/app/draw-guess/use-draw-guess-room.ts`): it saves the reconnection token in `sessionStorage` (`khelghar:draw-guess:seat`) and reconnects after a reload or drop. The game server address is `NEXT_PUBLIC_GAME_SERVER_URL`, or the same host on port 2567. The shared picture is kept outside React state (`SharedDrawing`), because it changes many times a second.
 
 ## Code map
 

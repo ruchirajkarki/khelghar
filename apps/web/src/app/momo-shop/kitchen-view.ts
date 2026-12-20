@@ -19,8 +19,8 @@ import {
   type StationId,
   type Tray,
   TUNING,
-} from "@roila/momo-shop";
-import type { Theme } from "@roila/themes";
+} from "@khelghar/momo-shop";
+import type { Theme } from "@khelghar/themes";
 import { Application, Container, Graphics, Sprite, Text, TextStyle, type Texture } from "pixi.js";
 import { darken, lightAndVignette, lighten, luma, rng, woodGrain } from "@/lib/art";
 import { loadArtSet } from "@/lib/art/images";

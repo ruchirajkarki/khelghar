@@ -1,6 +1,6 @@
 /** Shared look for the map pin screens, from the theme's tokens (see AGENTS.md). */
 
-import { CATEGORIES, type Category } from "@roila/map-pin";
+import { CATEGORIES, type Category } from "@khelghar/map-pin";
 import { lobbyUi } from "@/components/lobby/ui";
 
 export const ui = {

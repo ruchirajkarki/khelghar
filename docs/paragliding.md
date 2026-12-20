@@ -8,7 +8,7 @@ You launch from Sarangkot above Pokhara and fly down the valley to a landing fie
 
 Ways to play (the shared lobby):
 
-- **Solo:** in the browser, no server. "Today's sky" is the same for everyone on a Kathmandu date; "New sky" is random. Add 0 to 3 bot pilots to race. Best scores (today and ever) are saved in `localStorage` (`roila:paragliding:best`).
+- **Solo:** in the browser, no server. "Today's sky" is the same for everyone on a Kathmandu date; "New sky" is random. Add 0 to 3 bot pilots to race. Best scores (today and ever) are saved in `localStorage` (`khelghar:paragliding:best`).
 - **Play with friends:** a private room with a 4-letter code, up to 8 pilots. The host sets the room rules and launches; bots are optional.
 - **Quick play:** matched with strangers; after the lobby's wait, bots fill the race to 4 pilots.
 
@@ -119,4 +119,4 @@ Re-run the package tests after changing any number in `flight.ts`, `sky.ts` or `
 ## Notes
 
 - Heights are rounded real ones: Sarangkot launch about 1,600 m, Phewa Lake about 742 m. Distances are shortened for a game.
-- All art, sounds and the variometer are made for Roila in code; nothing outside to credit.
+- All art, sounds and the variometer are made for Khelghar in code; nothing outside to credit.

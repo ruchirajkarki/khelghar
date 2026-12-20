@@ -1,6 +1,6 @@
-# Roila
+# Khelghar
 
-Roila (रोइला) is a home for small browser games. The site is Next.js; games are drawn with
+Khelghar (खेलघर) is a home for small browser games. The site is Next.js; games are drawn with
 PixiJS (2D) for now, with room for Three.js / React Three Fiber games later.
 The first game is **Baghchal** (tigers and goats).
 
@@ -51,7 +51,7 @@ incomplete or not yet wired into the site. Nothing is deployed yet.
 ## Layout
 
 ```
-roila/
+khelghar/
 ├─ apps/
 │  └─ web/                 Next.js site (App Router, TypeScript, Tailwind)
 │     ├─ src/app/          pages: home, /baghchal, /sign-in, /sign-up, /api/auth
@@ -82,8 +82,8 @@ pnpm dev                                 # http://localhost:3000
 Quick local Postgres with Docker:
 
 ```bash
-docker run -d --name roila-db -p 5432:5432 \
-  -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=roila postgres:16
+docker run -d --name khelghar-db -p 5432:5432 \
+  -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=khelghar postgres:16
 ```
 
 ### Environment variables (`apps/web/.env`)
@@ -153,9 +153,9 @@ pnpm dev               # the site, in another terminal
   game; each game's room lives in `src/rooms/<game>/`.
 - `src/codes.ts` hands out 4-letter table codes; `src/hooks.ts`
   (`onGameFinished`) is where scores will be saved to accounts later.
-- `pnpm --filter @roila/game-server test` starts a real server and plays
+- `pnpm --filter @khelghar/game-server test` starts a real server and plays
   games against it with the client SDK.
-- In production run it with `pnpm --filter @roila/game-server start` behind
+- In production run it with `pnpm --filter @khelghar/game-server start` behind
   a TLS proxy (wss://) and set `NEXT_PUBLIC_GAME_SERVER_URL` on the site.
 
 ## Raja Mantri Chor Sipahi
@@ -217,7 +217,7 @@ later coins/XP system. Screenshots: `screenshots/draw-guess-*.png`.
 questions in 8 categories, each with the page it was checked against) are in
 `packages/quiz`; the room is `apps/game-server/src/rooms/quiz`. To add
 questions, append to `packages/quiz/src/bank/<category>.ts` with the next free
-number and a source; `pnpm --filter @roila/quiz test` checks every question.
+number and a source; `pnpm --filter @khelghar/quiz test` checks every question.
 
 ## Docker
 
@@ -268,8 +268,8 @@ word lists and the daily pick are in `packages/word-puzzle`.
   they live apart in `packages/word-puzzle/data/` with the license text and
   a README of the source and our changes. The credit shows in the game's How
   to play box and on the site's `/credits` page; keep both.
-- **Saved in the browser:** today's guesses (`roila-akshar-game`) and
-  stats with streaks (`roila-akshar-stats`). Accounts can take these later.
+- **Saved in the browser:** today's guesses (`khelghar-akshar-game`) and
+  stats with streaks (`khelghar-akshar-stats`). Accounts can take these later.
 - **Share** gives the puzzle number, score and coloured squares, no letters.
 - Tile colours are `theme.games.akshar` in every theme. Screenshots:
   `screenshots/akshar-*.png`.
@@ -286,14 +286,14 @@ spot).
 
 - Rules and songs: `packages/mask-dance` (songs are bar patterns for dhime,
   bhusya, taa and horn; the beat chart comes from the same patterns, so you tap
-  what you hear). Tests: `pnpm --filter @roila/mask-dance test`.
+  what you hear). Tests: `pnpm --filter @khelghar/mask-dance test`.
 - Screens: `apps/web/src/app/mask-dance` (`stage-view.ts` draws the square,
   temple, crowd and dancer in PixiJS; `audio.ts` synthesises the band with Web
   Audio; `session.ts` runs a song).
 - Online room: `apps/game-server/src/rooms/mask-dance`.
 - Keys: solo F (dhime) and J (cymbals); one-screen dance-off A/S and K/L. On
   phones, use the pads under the stage.
-- All music and art are original, made in code for Roila.
+- All music and art are original, made in code for Khelghar.
 
 ## Dashain Ping
 
@@ -310,10 +310,10 @@ After 30 seconds your highest swing is your score (the top is 12 m).
   server's score is the one that counts.
 - Rules and scoring: `packages/ping` (`swing.ts`: beat timing, judging, swing
   height; `race.ts`: the online race; `music.ts`: tracks). Tests:
-  `pnpm --filter @roila/ping test`.
+  `pnpm --filter @khelghar/ping test`.
 - Screens: `apps/web/src/app/ping` (`swing-view.ts` draws the ping, kites,
   hills and marigolds in PixiJS; `audio.ts` plays the music and sounds).
-- Music: "Dashain Ping", an original tune made for Roila in a festive
+- Music: "Dashain Ping", an original tune made for Khelghar in a festive
   Dashain style (bansuri-like flute, madal-style drum, cymbal on every beat,
   harmonium drone), synthesised in the browser. It is not the traditional
   Malshree dhun and no recording was used. A search for a Malshree dhun

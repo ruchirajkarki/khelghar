@@ -1,5 +1,5 @@
 {
-  "name": "@roila/mokshapat",
+  "name": "@khelghar/mokshapat",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -13,7 +13,7 @@
     "mutate": "stryker run ../../stryker.config.mjs"
   },
   "dependencies": {
-    "@roila/lobby": "workspace:*"
+    "@khelghar/lobby": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22",

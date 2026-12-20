@@ -4,8 +4,8 @@
  * tiger is orange in every theme), softened toward the theme's light.
  * If the theme system later gets a `games.safari` block, read it here.
  */
-import type { SpeciesId } from "@roila/safari";
-import { type SoundRecipe, type Theme, toHex } from "@roila/themes";
+import type { SpeciesId } from "@khelghar/safari";
+import { type SoundRecipe, type Theme, toHex } from "@khelghar/themes";
 
 export function luminance(c: number) {
   const r = (c >> 16) & 255,

@@ -15,7 +15,7 @@ import {
   TEAM_SIZES,
   type Team,
   type TeamSize,
-} from "@roila/holi";
+} from "@khelghar/holi";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";

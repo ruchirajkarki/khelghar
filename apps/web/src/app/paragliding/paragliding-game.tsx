@@ -20,7 +20,7 @@ import {
   type Score,
   WINDS,
   type WindId,
-} from "@roila/paragliding";
+} from "@khelghar/paragliding";
 /**
  * Pokhara paragliding: launch from Sarangkot, climb in thermals, dodge birds
  * and clouds, and land on the target by Phewa Lake.
@@ -41,8 +41,8 @@ import { CANOPIES, SOUNDS } from "./look";
 import { FlightSession } from "./session";
 import { type GlideRoom, useGlideRoom } from "./use-glide-room";
 
-const NAME_KEY = "roila:name";
-const BEST_KEY = "roila:paragliding:best";
+const NAME_KEY = "khelghar:name";
+const BEST_KEY = "khelghar:paragliding:best";
 const GET_READY_MS = 3000;
 
 type SkyChoice = "today" | "new";

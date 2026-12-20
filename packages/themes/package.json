@@ -1,9 +1,9 @@
 {
-  "name": "@roila/themes",
+  "name": "@khelghar/themes",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Visual and sound themes shared by every Roila game and the site.",
+  "description": "Visual and sound themes shared by every Khelghar game and the site.",
   "exports": {
     ".": "./src/index.ts"
   },

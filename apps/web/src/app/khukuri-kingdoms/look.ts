@@ -4,7 +4,7 @@
  * theme's ui colours. If the theme system later gets a `games.khukuriKingdoms` block,
  * read it here. Everything is drawn in code, no image files.
  */
-import type { Theme } from "@roila/themes";
+import type { Theme } from "@khelghar/themes";
 
 export function mix(a: number, b: number, t: number) {
   const ch = (c: number, s: number) => (c >> s) & 255;

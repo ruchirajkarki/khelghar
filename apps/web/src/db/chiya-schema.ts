@@ -3,7 +3,7 @@ import { user } from "./auth-schema";
 
 /**
  * Chiya Pasal: one saved shop per account. `progress` is the game's
- * Progress object (see @roila/chiya); `saved_at` is the server's clock,
+ * Progress object (see @khelghar/chiya); `saved_at` is the server's clock,
  * used to work out what the shop earned while the player was away.
  */
 export const chiyaSave = pgTable("chiya_save", {

@@ -2,7 +2,7 @@
  * An online dandi biyo table: 2 to 4 players take turns to bat while the
  * others field. Solo, private rooms and quick play come from the shared
  * lobby; bots fill empty seats when asked. The table logic (turns, bots,
- * timers, catches, throws) lives in @roila/dandi-biyo's DandiTable, and
+ * timers, catches, throws) lives in @khelghar/dandi-biyo's DandiTable, and
  * the randomness is decided here on the server.
  */
 import { type Client, Room } from "@colyseus/core";
@@ -14,8 +14,8 @@ import {
   makeTiming,
   SEATS,
   type ServerMessages,
-} from "@roila/dandi-biyo";
-import type { LobbyInfo } from "@roila/lobby";
+} from "@khelghar/dandi-biyo";
+import type { LobbyInfo } from "@khelghar/lobby";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 import { Lobby, type LobbyGame } from "../../lobby";

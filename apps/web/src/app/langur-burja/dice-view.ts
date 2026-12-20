@@ -10,8 +10,8 @@
  * show. Every colour comes from the theme (via look.ts).
  */
 
-import { DICE_COUNT, FACES, type Face } from "@roila/langur-burja";
-import type { Theme } from "@roila/themes";
+import { DICE_COUNT, FACES, type Face } from "@khelghar/langur-burja";
+import type { Theme } from "@khelghar/themes";
 import { Application, Container, Graphics, Sprite, type Texture } from "pixi.js";
 import {
   AmbientLight,

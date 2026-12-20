@@ -1,5 +1,5 @@
 import { Client, type Room } from "@colyseus/sdk";
-import { kindsFor, ROOM_NAME, SPOTS, type TableView } from "@roila/lukamari";
+import { kindsFor, ROOM_NAME, SPOTS, type TableView } from "@khelghar/lukamari";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // Run this game's timers 40x faster. Set before the room module loads.

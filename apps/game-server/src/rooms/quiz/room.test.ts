@@ -1,5 +1,5 @@
 import { Client, type Room } from "@colyseus/sdk";
-import { BUILT_IN_QUESTIONS, ROOM_NAME, type RoomView } from "@roila/quiz";
+import { BUILT_IN_QUESTIONS, ROOM_NAME, type RoomView } from "@khelghar/quiz";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // Run this game's timers 20x faster. Set before the room module loads.

@@ -9,7 +9,7 @@ import {
   type PullOptions,
   ROOM_NAME,
   type TableView,
-} from "@roila/chariot-pull";
+} from "@khelghar/chariot-pull";
 /**
  * Two ways to run a Chariot Pull table, with the same shape for the page:
  * - useLocalTable: solo, the table runs right here in the browser with bots

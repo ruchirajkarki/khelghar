@@ -1,8 +1,8 @@
 import { defineServer } from "@colyseus/core";
 import { Client, type Room } from "@colyseus/sdk";
 import { WebSocketTransport } from "@colyseus/ws-transport";
-import { ROOM_NAME, type TableView } from "@roila/antakshari";
-import type { VoiceGrant } from "@roila/lobby";
+import { ROOM_NAME, type TableView } from "@khelghar/antakshari";
+import type { VoiceGrant } from "@khelghar/lobby";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { rooms } from "../index";
 

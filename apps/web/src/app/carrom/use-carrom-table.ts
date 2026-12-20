@@ -11,8 +11,8 @@ import {
   makeTiming,
   ROOM_NAME,
   type TableView,
-} from "@roila/carrom";
-import type { VoiceGrant } from "@roila/lobby";
+} from "@khelghar/carrom";
+import type { VoiceGrant } from "@khelghar/lobby";
 /**
  * A carrom table, either:
  * - online: a room on the game server (friends join with a code, or quick
@@ -22,7 +22,7 @@ import type { VoiceGrant } from "@roila/lobby";
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const SAVED = "roila:carrom:seat";
+const SAVED = "khelghar:carrom:seat";
 const LOCAL_ID = "me";
 
 function gameServerUrl() {

@@ -4,8 +4,8 @@
  * If the theme system later gets a `games.pottery` block, read it here.
  */
 
-import type { PaintColor } from "@roila/pottery";
-import type { SoundRecipe, Theme } from "@roila/themes";
+import type { PaintColor } from "@khelghar/pottery";
+import type { SoundRecipe, Theme } from "@khelghar/themes";
 
 export interface PotteryLook {
   /** Sky above the square, top to bottom. */

@@ -137,7 +137,7 @@ Bot names come from `BOT_NAMES`.
   - After a round ends, everyone sees where everyone hid.
 - **Client to server** (`ClientMessages` in `protocol.ts`): `start`, `hide { spot, kind }`, `guess { spot }`, `sneak { spot, kind }`, `chat { text }`, `playAgain`.
 - **Server to client** (`ServerMessages`): `table` (the full `TableView`, sent on every change, with `now` and `deadline` so screens can count down), `chat`, `chatHistory`, `oops { text }` for refused actions.
-- **Reconnects**: a dropped player has 60 s to reconnect (`allowReconnection`). The browser keeps the reconnection token in `sessionStorage` (`roila:lukamari:seat`). If they don't come back, `onLeave` hands the seat to a bot.
+- **Reconnects**: a dropped player has 60 s to reconnect (`allowReconnection`). The browser keeps the reconnection token in `sessionStorage` (`khelghar:lukamari:seat`). If they don't come back, `onLeave` hands the seat to a bot.
 - `LK_SPEED` env var speeds all timers up (used by tests).
 - When a game finishes, the room calls `onGameFinished` with standings and winners.
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { QUICK_PLAY_WAIT_MS } from "@roila/lobby";
+import { QUICK_PLAY_WAIT_MS } from "@khelghar/lobby";
 import {
   BOARDS,
   CHAT_MAX,
@@ -15,8 +15,8 @@ import {
   type Options,
   standings,
   type TableView,
-} from "@roila/mokshapat";
-import type { Theme } from "@roila/themes";
+} from "@khelghar/mokshapat";
+import type { Theme } from "@khelghar/themes";
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi } from "@/components/lobby/ui";
@@ -29,7 +29,7 @@ import type { BoardView } from "./board-view";
 import { css, mpLook, TOKEN_NAMES } from "./look";
 import { useMpTable } from "./use-mp-table";
 
-const RULES_KEY = "roila:mokshapat:rules";
+const RULES_KEY = "khelghar:mokshapat:rules";
 const TIMING = makeTiming();
 
 type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => void;
@@ -315,8 +315,8 @@ function About() {
         The game reached Britain in the 1890s and became the children&apos;s game most people know.
       </p>
       <p className="mt-2">
-        Our Mokshapat board is drawn fresh for Roila. Its layout and its virtues and vices are our
-        own, not a copy of a historic board.
+        Our Mokshapat board is drawn fresh for Khelghar. Its layout and its virtues and vices are
+        our own, not a copy of a historic board.
       </p>
     </div>
   );

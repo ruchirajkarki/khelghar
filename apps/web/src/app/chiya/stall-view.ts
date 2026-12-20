@@ -14,8 +14,8 @@ import {
   type Progress,
   type ShopEvent,
   STAGES,
-} from "@roila/chiya";
-import type { ChiyaLook, Theme } from "@roila/themes";
+} from "@khelghar/chiya";
+import type { ChiyaLook, Theme } from "@khelghar/themes";
 import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { woodGrain } from "@/lib/art";
 import { loadArtAnims } from "@/lib/art/images";

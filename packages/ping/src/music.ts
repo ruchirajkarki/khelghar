@@ -3,7 +3,7 @@
  * Web Audio API (apps/web/src/app/ping/audio.ts), so there are no audio
  * files and nothing copied from a recording.
  *
- * "Dashain Ping" is an original tune written for Roila in a festive
+ * "Dashain Ping" is an original tune written for Khelghar in a festive
  * Dashain style: a bansuri-like flute over a madal-style drum, cymbal on
  * every beat and a harmonium drone. It is not the traditional Malshree
  * dhun, and no recording was used.
@@ -155,7 +155,7 @@ export const TRACKS: TrackInfo[] = [
   {
     id: "dashain-ping",
     name: "Dashain Ping",
-    credit: "Original tune made for Roila, played by the browser.",
+    credit: "Original tune made for Khelghar, played by the browser.",
     bpm: 90,
     countIn: 4,
     source: { kind: "synth", song: DASHAIN_PING_SONG },

@@ -4,7 +4,7 @@
  * in a 100x100 box centred on 0,0 and scaled to the piece.
  */
 
-import type { PieceStyle, PiecesStyle } from "@roila/themes";
+import type { PieceStyle, PiecesStyle } from "@khelghar/themes";
 import type { Graphics } from "pixi.js";
 
 function mix(a: number, b: number, t: number) {

@@ -1,7 +1,7 @@
 /**
  * An online Langur Burja table: 4 seats, a short join code, bots in any
  * empty seat. The table logic (seats, rounds, bots, timers) lives in
- * @roila/langur-burja's LbTable; this room only connects it to Colyseus.
+ * @khelghar/langur-burja's LbTable; this room only connects it to Colyseus.
  *
  * The server rolls the dice, with a secure random source, only when
  * betting closes, so nobody can fake or foresee a roll.
@@ -17,7 +17,7 @@ import {
   makeTiming,
   SEATS,
   type ServerMessages,
-} from "@roila/langur-burja";
+} from "@khelghar/langur-burja";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 

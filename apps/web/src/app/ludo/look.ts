@@ -6,8 +6,8 @@
  * one per corner of the board, nudged a little toward the theme. If the
  * Theme type later gets `games.ludo`, read it here.
  */
-import type { Corner } from "@roila/ludo";
-import { type Theme, toHex } from "@roila/themes";
+import type { Corner } from "@khelghar/ludo";
+import { type Theme, toHex } from "@khelghar/themes";
 import { luma, mix } from "@/lib/art";
 
 /** By corner: top left, top right, bottom right, bottom left. */

@@ -19,8 +19,8 @@ Built:
 - One swing per contact: a tap outside the window is a whiff and the ball drops, so mashing never works. Taps in the first 150 ms after a kick are ignored, so a double tap is forgiven.
 - Drift: off-centre kicks push the ball sideways; perfect kicks pull it back; too much drift and it's gone.
 - Perfect streak multiplier, x1 to x4.
-- Solo: best score and most kicks saved in the browser (`roila:chungi:best`).
-- Take turns: 2 to 6 players on one device, 1 to 3 turns each, names remembered (`roila:chungi:names`), running scoreboard, "score to beat", final standings with shared first place on a full tie.
+- Solo: best score and most kicks saved in the browser (`khelghar:chungi:best`).
+- Take turns: 2 to 6 players on one device, 1 to 3 turns each, names remembered (`khelghar:chungi:names`), running scoreboard, "score to beat", final standings with shared first place on a full tie.
 - PixiJS courtyard scene (brick wall, carved window, stone paving, the kid, the rubber-band ball), colours from the current theme via `look.ts`.
 - Generated sounds only (`sounds.ts`, played with `playSound`); no audio files.
 - Phone: tap the picture to kick, or the three big buttons. Desktop: keys or click.
@@ -80,7 +80,7 @@ None yet. Take turns is pass-and-play on one device.
 
 ## Tests
 
-Run with `pnpm --filter @roila/chungi test`.
+Run with `pnpm --filter @khelghar/chungi test`.
 
 `packages/chungi/src/run.test.ts`:
 

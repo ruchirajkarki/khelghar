@@ -1,5 +1,5 @@
 /** Quiz timings. QUIZ_SPEED=10 makes every wait 10x shorter (tests). */
-import { ANSWER_MS } from "@roila/quiz";
+import { ANSWER_MS } from "@khelghar/quiz";
 
 const SPEED = Math.max(0.01, Number(process.env.QUIZ_SPEED ?? 1) || 1);
 const ms = (n: number) => Math.round(n / SPEED);

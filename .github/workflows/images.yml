@@ -4,7 +4,7 @@
 #
 # Public addresses are baked into the site's browser code at build time. They
 # come from the repo's Actions variables (Settings > Secrets and variables >
-# Actions > Variables) and fall back to the temporary domain games.ruchirajkarki.info.np.
+# Actions > Variables) and fall back to the temporary domain khelghar.ruchirajkarki.info.np.
 name: Images
 
 on:
@@ -22,8 +22,8 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io/${{ github.repository_owner }}
-  GAME_SERVER_URL: ${{ vars.PUBLIC_GAME_SERVER_URL || 'wss://play.games.ruchirajkarki.info.np' }}
-  LIVEKIT_URL: ${{ vars.PUBLIC_LIVEKIT_URL || 'wss://voice.games.ruchirajkarki.info.np' }}
+  GAME_SERVER_URL: ${{ vars.PUBLIC_GAME_SERVER_URL || 'wss://play.khelghar.ruchirajkarki.info.np' }}
+  LIVEKIT_URL: ${{ vars.PUBLIC_LIVEKIT_URL || 'wss://voice.khelghar.ruchirajkarki.info.np' }}
 
 jobs:
   build:
@@ -32,13 +32,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: roila-web
+          - name: khelghar-web
             file: apps/web/Dockerfile
             target: runner
-          - name: roila-migrate
+          - name: khelghar-migrate
             file: apps/web/Dockerfile
             target: migrate
-          - name: roila-game-server
+          - name: khelghar-game-server
             file: apps/game-server/Dockerfile
             target: runner
     steps:

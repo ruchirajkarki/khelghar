@@ -10,7 +10,7 @@ import {
   type PlayerState,
   readyMs,
   type StationId,
-} from "@roila/momo-shop";
+} from "@khelghar/momo-shop";
 
 export const W = 1000;
 export const H = 640;

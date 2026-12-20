@@ -8,7 +8,7 @@ import {
   type JoinOptions,
   ROOM_NAME,
   type RoomView,
-} from "@roila/momo-shop";
+} from "@khelghar/momo-shop";
 /**
  * Connection to an online momo kitchen on the game server. Keeps the room
  * (seats, level) in React state and the fast-changing kitchen in a ref, so
@@ -16,7 +16,7 @@ import {
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const SAVED = "roila:momo:seat";
+const SAVED = "khelghar:momo:seat";
 
 /** Game server address: NEXT_PUBLIC_GAME_SERVER_URL, or this host on port 2567. */
 function gameServerUrl() {

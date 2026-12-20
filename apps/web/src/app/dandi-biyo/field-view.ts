@@ -18,8 +18,8 @@ import {
   splitZone,
   ZONES,
   type Zone,
-} from "@roila/dandi-biyo";
-import type { Theme } from "@roila/themes";
+} from "@khelghar/dandi-biyo";
+import type { Theme } from "@khelghar/themes";
 import { Application, Container, Graphics, Text, type Texture } from "pixi.js";
 import { lightAndVignette } from "@/lib/art";
 import { artSprite } from "@/lib/art/actor";

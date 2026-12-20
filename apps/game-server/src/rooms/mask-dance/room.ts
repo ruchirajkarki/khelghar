@@ -1,7 +1,7 @@
 /**
  * An online mask dance-off: two dancers, a short join code, a bot in the
  * empty spot. The table logic (song, countdown, judging taps, bots) lives
- * in @roila/mask-dance's DanceOffTable; this room connects it to Colyseus.
+ * in @khelghar/mask-dance's DanceOffTable; this room connects it to Colyseus.
  */
 import { type Client, Room } from "@colyseus/core";
 import {
@@ -10,7 +10,7 @@ import {
   type JoinOptions,
   SEATS,
   type ServerMessages,
-} from "@roila/mask-dance";
+} from "@khelghar/mask-dance";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 

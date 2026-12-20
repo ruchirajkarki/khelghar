@@ -5,8 +5,8 @@
  * reports which board point was tapped.
  */
 
-import { colOf, LINES, type Piece, POINTS, rowOf } from "@roila/baghchal";
-import type { PieceStyle, Theme } from "@roila/themes";
+import { colOf, LINES, type Piece, POINTS, rowOf } from "@khelghar/baghchal";
+import type { PieceStyle, Theme } from "@khelghar/themes";
 import { Application, Container, Graphics, Sprite, type Texture } from "pixi.js";
 import {
   type BandMotif,

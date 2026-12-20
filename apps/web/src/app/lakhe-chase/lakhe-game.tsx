@@ -14,7 +14,7 @@ import {
   type Settings,
   TABLE_SIZES,
   type TableView,
-} from "@roila/lakhe-chase";
+} from "@khelghar/lakhe-chase";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
@@ -25,7 +25,7 @@ import { useLakheTable } from "./use-lakhe-table";
 
 type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => void;
 
-const SETTINGS_KEY = "roila:lakhe-chase:settings";
+const SETTINGS_KEY = "khelghar:lakhe-chase:settings";
 
 export function LakheChaseGame() {
   const t = useLakheTable();

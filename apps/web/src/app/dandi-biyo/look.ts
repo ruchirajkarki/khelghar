@@ -4,7 +4,7 @@
  * with a few earth tones (grass, dry mud) so it always reads as a field.
  * If the theme system later gets a `games.dandiBiyo` block, read it here.
  */
-import { type Theme, toHex } from "@roila/themes";
+import { type Theme, toHex } from "@khelghar/themes";
 
 export function luminance(c: number) {
   const r = (c >> 16) & 255,

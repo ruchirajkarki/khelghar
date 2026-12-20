@@ -9,7 +9,7 @@ import {
   type Options,
   ROOM_NAME,
   type TableView,
-} from "@roila/mokshapat";
+} from "@khelghar/mokshapat";
 /**
  * A Mokshapat table, either:
  * - online, through the shared lobby (useGameRoom): a private room with a

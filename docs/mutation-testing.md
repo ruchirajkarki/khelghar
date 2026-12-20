@@ -12,8 +12,8 @@ The mutation score is killed mutants out of all mutants that compile.
 ## How to run it
 
 ```
-pnpm --filter @roila/<game> mutate                       # one package
-pnpm --filter @roila/<game> mutate --mutate src/rules.ts  # one file
+pnpm --filter @khelghar/<game> mutate                       # one package
+pnpm --filter @khelghar/<game> mutate --mutate src/rules.ts  # one file
 pnpm mutate                                                 # every package, one after another (hours)
 ```
 

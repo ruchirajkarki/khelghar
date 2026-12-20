@@ -1,6 +1,12 @@
 "use client";
 
-import { BOARD_H, BOARD_W, type DrawOp, MAX_POINTS_PER_OP, type Stroke } from "@roila/draw-guess";
+import {
+  BOARD_H,
+  BOARD_W,
+  type DrawOp,
+  MAX_POINTS_PER_OP,
+  type Stroke,
+} from "@khelghar/draw-guess";
 /**
  * The drawing board: a plain 2D canvas (a sketch pad needs no game engine).
  * Everyone sees the shared strokes; only the drawer can add to them.

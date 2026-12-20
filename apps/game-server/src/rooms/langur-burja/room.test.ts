@@ -1,5 +1,5 @@
 import { Client, type Room } from "@colyseus/sdk";
-import { type ChatLine, ROOM_NAME, type TableView } from "@roila/langur-burja";
+import { type ChatLine, ROOM_NAME, type TableView } from "@khelghar/langur-burja";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // Run this game's timers 20x faster. Set before the room module loads.

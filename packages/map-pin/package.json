@@ -1,5 +1,5 @@
 {
-  "name": "@roila/map-pin",
+  "name": "@khelghar/map-pin",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -18,6 +18,6 @@
     "vitest": "^4"
   },
   "dependencies": {
-    "@roila/lobby": "workspace:*"
+    "@khelghar/lobby": "workspace:*"
   }
 }

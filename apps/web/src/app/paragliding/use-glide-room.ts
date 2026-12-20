@@ -7,7 +7,7 @@ import {
   type JoinOptions,
   type RaceView,
   ROOM_NAME,
-} from "@roila/paragliding";
+} from "@khelghar/paragliding";
 /**
  * Connection to an online paragliding race on the game server. The shared
  * useGameRoom does the connecting, reconnecting and lobby messages; this

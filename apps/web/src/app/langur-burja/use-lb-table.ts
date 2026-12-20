@@ -11,7 +11,7 @@ import {
   ROOM_NAME,
   type RoundChoice,
   type TableView,
-} from "@roila/langur-burja";
+} from "@khelghar/langur-burja";
 /**
  * A Langur Burja table, either:
  * - online: a room on the game server (friends join with a code), or
@@ -21,7 +21,7 @@ import {
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const SAVED = "roila:langur-burja:seat";
+const SAVED = "khelghar:langur-burja:seat";
 const LOCAL_ID = "me";
 
 /** Game server address: NEXT_PUBLIC_GAME_SERVER_URL, or this host on port 2567. */

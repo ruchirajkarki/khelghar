@@ -29,7 +29,7 @@ import {
   suggestPlan,
   type TableView,
   type Weather,
-} from "@roila/everest";
+} from "@khelghar/everest";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
@@ -38,8 +38,8 @@ import { css, everestLook } from "./look";
 import type { MountainView } from "./mountain-view";
 import { useEverestTable } from "./use-everest-table";
 
-const NAME_KEY = "roila:name";
-const ROLE_KEY = "roila:everest:role";
+const NAME_KEY = "khelghar:name";
+const ROLE_KEY = "khelghar:everest:role";
 
 type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => void;
 

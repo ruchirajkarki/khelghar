@@ -10,8 +10,8 @@
  * The shrine is drawn empty: the deity is not shown.
  */
 
-import type { Action, Cue, Judge, Route } from "@roila/chariot-pull";
-import type { Theme } from "@roila/themes";
+import type { Action, Cue, Judge, Route } from "@khelghar/chariot-pull";
+import type { Theme } from "@khelghar/themes";
 import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { lightAndVignette } from "@/lib/art";
 import { loadArtAnims, loadArtSet } from "@/lib/art/images";

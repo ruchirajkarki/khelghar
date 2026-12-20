@@ -1,7 +1,7 @@
 /**
  * An online ping race: up to 8 friends swing to the same beat for 30
  * seconds. The race logic (judging taps, scoring, the timers) lives in
- * @roila/ping's PingRace; this room only connects it to Colyseus.
+ * @khelghar/ping's PingRace; this room only connects it to Colyseus.
  */
 import { type Client, Room } from "@colyseus/core";
 import {
@@ -10,7 +10,7 @@ import {
   MAX_PLAYERS,
   PingRace,
   type ServerMessages,
-} from "@roila/ping";
+} from "@khelghar/ping";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 

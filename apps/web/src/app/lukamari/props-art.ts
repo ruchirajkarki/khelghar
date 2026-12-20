@@ -5,7 +5,7 @@
  * Colours come from the theme through look.ts.
  */
 
-import type { Kind } from "@roila/lukamari";
+import type { Kind } from "@khelghar/lukamari";
 import type { Graphics } from "pixi.js";
 import type { LkLook } from "./look";
 

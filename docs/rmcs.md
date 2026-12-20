@@ -6,7 +6,7 @@
 
 Raja Mantri Chor Sipahi is the chits game many Nepali kids play at school. Four players each draw a secret chit. The Raja calls the Mantri, and the Mantri must find the Chor among the other two players. The Chor and Sipahi can bluff in the chat.
 
-On Roila it is played online only. One friend makes a table and shares a 4-letter code or an invite link; others join from their own phones. There are always 4 seats, and bots fill any empty ones, so one person can play alone with 3 bots.
+On Khelghar it is played online only. One friend makes a table and shares a 4-letter code or an invite link; others join from their own phones. There are always 4 seats, and bots fill any empty ones, so one person can play alone with 3 bots.
 
 ## Requirements
 
@@ -115,7 +115,7 @@ Messages (`packages/rmcs/src/protocol.ts`):
 
 Reconnects and leaving:
 
-- On drop, the seat is marked not connected and held for 60 s (`allowReconnection`). The web client keeps the reconnection token in `sessionStorage` (`roila:rmcs:seat`), so a reload rejoins the seat.
+- On drop, the seat is marked not connected and held for 60 s (`allowReconnection`). The web client keeps the reconnection token in `sessionStorage` (`khelghar:rmcs:seat`), so a reload rejoins the seat.
 - If the player doesn't come back: in the lobby the seat is freed; mid-game a bot plays the seat under the same name.
 - While a human is only dropped (not yet left), the Raja and Mantri timeouts still move the game on.
 - If the host leaves, host passes to the next human.
