@@ -51,6 +51,21 @@ The rules below are our own wording, chosen for Khelghar. Credited on `/credits`
 - **Pages.** Every game page uses `<GamePage>` (`components/game-page.tsx`): back
   link, title, one-line blurb, and the full-screen button. Don't write your own header.
 
+## Home page
+
+- Split hero: headline (names real games and the count), one primary button
+  (Play Baghchal), a quiet text link to the index, and the shelf picture
+  (`public/art/home-shelf.webp`): game pieces from different games standing on
+  a ledge the page draws in theme colours, with a mask on the wall above.
+- Then "New every day" (games tagged `daily`) and the full index: rows on
+  hairline rules, each with the game's thumbnail, name, tagline and ways to play.
+- Thumbnails (`public/art/<game>/thumb.webp`, 320 x 240, transparent) are made
+  from the sprite atlases by `apps/web/scripts/art/thumbs.mjs` (also the shelf);
+  `<GameThumb>` (`components/game-thumb.tsx`) puts one on a theme tile with the
+  same ledge along its bottom. That ledge is the home page's one signature
+  detail: don't add it elsewhere. A new game gets a line in `PICKS` and a run of
+  the script. Keep sprites near their own size (the sheets are 1024 px).
+
 ## Full screen
 
 `GamePage` wraps the game in a stage with a Full screen button. Desktop, Android

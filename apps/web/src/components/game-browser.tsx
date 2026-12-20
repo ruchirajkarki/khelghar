@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Fragment, useState } from "react";
+import { GameThumb } from "@/components/game-thumb";
 import { CATEGORIES, type GameInfo, type GameTag, playsSolo } from "@/lib/games";
 
 const LABEL = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label])) as Record<GameTag, string>;
 
 /**
- * The game index on the home page: category tabs, then every game as a line of
- * text (name, what it is, how you can play). No icons or boxes; see docs/design.md.
+ * The game index on the home page: category tabs, then every game as a row on
+ * a hairline list: its thumbnail, name, what it is and how you can play. Rows,
+ * not boxed cards; see docs/design.md.
  */
 export function GameBrowser({ games }: { games: GameInfo[] }) {
   const [category, setCategory] = useState<GameTag | "all">("all");
@@ -21,7 +23,7 @@ export function GameBrowser({ games }: { games: GameInfo[] }) {
 
   return (
     <section aria-labelledby="all-games">
-      <h2 id="all-games" className="text-2xl">
+      <h2 id="all-games" className="scroll-mt-6 text-2xl">
         All games
       </h2>
       <div className="mt-2 border-b border-line">
@@ -45,7 +47,7 @@ export function GameBrowser({ games }: { games: GameInfo[] }) {
         </nav>
       </div>
 
-      <ul className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((game) => (
           <GameEntry key={game.slug} game={game} />
         ))}
@@ -73,6 +75,7 @@ function Tab({
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       aria-pressed={active}
       className={`border-b-2 py-3 transition-colors ${
@@ -80,7 +83,7 @@ function Tab({
       }`}
     >
       {children}
-      <span className="ml-1 tabular-nums opacity-60">{n}</span>
+      <span className="ml-1 text-muted tabular-nums">{n}</span>
     </button>
   );
 }
@@ -89,15 +92,25 @@ function GameEntry({ game }: { game: GameInfo }) {
   const ways = [
     playsSolo(game) ? "Plays solo" : null,
     ...(game.tags?.filter((t) => t !== "solo").map((t) => LABEL[t]) ?? []),
-  ].filter(Boolean);
+  ].filter((w): w is string => Boolean(w));
   return (
-    <li className="border-b border-line">
-      <Link href={`/${game.slug}`} className="group block py-5">
-        <h3 className="text-xl decoration-accent decoration-2 underline-offset-4 group-hover:underline">
-          {game.name}
-        </h3>
-        <p className="mt-1 text-muted">{game.tagline}</p>
-        <p className="mt-2 text-sm text-muted/80">{ways.join(" · ")}</p>
+    <li className="min-w-0 border-b border-line">
+      <Link href={`/${game.slug}`} className="group flex items-start gap-4 py-4">
+        <GameThumb game={game} />
+        <div className="min-w-0 pt-0.5">
+          <h3 className="text-xl decoration-accent decoration-2 underline-offset-4 group-hover:underline">
+            {game.name}
+          </h3>
+          <p className="mt-1 line-clamp-2 text-sm text-muted">{game.tagline}</p>
+          <p className="mt-1.5 text-sm text-muted">
+            {ways.map((w, i) => (
+              <Fragment key={w}>
+                {i > 0 && " · "}
+                <span className="whitespace-nowrap">{w}</span>
+              </Fragment>
+            ))}
+          </p>
+        </div>
       </Link>
     </li>
   );

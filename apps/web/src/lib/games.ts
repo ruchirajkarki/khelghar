@@ -33,6 +33,13 @@ export type GameInfo = {
 
 export const playsSolo = (g: GameInfo) => g.tags?.includes("solo") ?? false;
 
+/**
+ * The game's home page thumbnail (320 x 240, transparent, shown at half size).
+ * Made from its sprite atlas by apps/web/scripts/art/thumbs.mjs; a new game
+ * gets a line in PICKS there.
+ */
+export const gameThumb = (g: Pick<GameInfo, "slug">) => `/art/${g.slug}/thumb.webp`;
+
 /** The game catalogue shown on the home page. Add new games here. */
 export const GAMES: GameInfo[] = [
   {
