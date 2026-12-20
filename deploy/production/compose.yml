@@ -1,0 +1,123 @@
+# Khelghar in production on the ktm VPS. Images come from GHCR (built by
+# .github/workflows/images.yml); this host never builds. Deploy with
+# deploy/production/deploy.sh from a dev machine, or on the server:
+#   cd ~/khelghar && docker compose pull && docker compose up -d
+#
+# Only Caddy (80/443) and LiveKit's media ports are published, and only on the
+# public IP: Docker-published ports skip UFW, and ktm's Tailscale address :443
+# belongs to another project's Caddy.
+name: khelghar
+
+services:
+  caddy:
+    image: caddy:2.11.9
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    ports:
+      - "${PUBLIC_IP:?set PUBLIC_IP in .env}:80:80"
+      - "${PUBLIC_IP}:443:443"
+      - "${PUBLIC_IP}:443:443/udp"
+    mem_limit: 256m
+    depends_on: [web, game-server, livekit]
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-khelghar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-khelghar}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    mem_limit: 512m
+
+  # A dump of the database every day, kept for 14 days in ./backups.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:-khelghar}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-khelghar}
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["/bin/sh", "/backup.sh"]
+    configs:
+      - source: backup-script
+        target: /backup.sh
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 256m
+
+  migrate:
+    image: ghcr.io/ruchirajkarki/khelghar-migrate:${KHELGHAR_TAG:-latest}
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-khelghar}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-khelghar}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    mem_limit: 768m
+
+  web:
+    image: ghcr.io/ruchirajkarki/khelghar-web:${KHELGHAR_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-khelghar}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-khelghar}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in .env}
+      BETTER_AUTH_URL: https://${SITE_DOMAIN}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      LIVEKIT_URL: wss://voice.${SITE_DOMAIN}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    mem_limit: 768m
+
+  game-server:
+    image: ghcr.io/ruchirajkarki/khelghar-game-server:${KHELGHAR_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      PORT: "2567"
+      LIVEKIT_URL: wss://voice.${SITE_DOMAIN}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+    mem_limit: 768m
+
+  # Voice chat. Signalling goes through Caddy (wss://voice.<domain>); audio
+  # uses TCP 7881 and UDP 50000-50100 straight to the public IP.
+  livekit:
+    image: livekit/livekit-server:v1.9
+    restart: unless-stopped
+    command: ["--config", "/etc/livekit.yaml"]
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:?set LIVEKIT_API_KEY in .env}: ${LIVEKIT_API_SECRET:?set LIVEKIT_API_SECRET in .env}"
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+    ports:
+      - "${PUBLIC_IP}:7881:7881"
+      - "${PUBLIC_IP}:50000-50100:50000-50100/udp"
+    mem_limit: 512m
+
+configs:
+  backup-script:
+    file: ./backup.sh
+
+volumes:
+  pgdata:
+  caddy-data:
+  caddy-config:

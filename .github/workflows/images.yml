@@ -1,0 +1,72 @@
+# Builds the production images on every push to main and stores them in the
+# repo's private GitHub package registry (GHCR). The server only pulls them
+# (deploy/production/deploy.sh), so it never builds anything itself.
+#
+# Public addresses are baked into the site's browser code at build time. They
+# come from the repo's Actions variables (Settings > Secrets and variables >
+# Actions > Variables) and fall back to khelghar.me.
+name: Images
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io/${{ github.repository_owner }}
+  GAME_SERVER_URL: ${{ vars.PUBLIC_GAME_SERVER_URL || 'wss://play.khelghar.me' }}
+  LIVEKIT_URL: ${{ vars.PUBLIC_LIVEKIT_URL || 'wss://voice.khelghar.me' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: khelghar-web
+            file: apps/web/Dockerfile
+            target: runner
+          - name: khelghar-migrate
+            file: apps/web/Dockerfile
+            target: migrate
+          - name: khelghar-game-server
+            file: apps/game-server/Dockerfile
+            target: runner
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            NEXT_PUBLIC_GAME_SERVER_URL=${{ env.GAME_SERVER_URL }}
+            NEXT_PUBLIC_LIVEKIT_URL=${{ env.LIVEKIT_URL }}
+          tags: |
+            ${{ env.REGISTRY }}/${{ matrix.name }}:${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ matrix.name }}:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}

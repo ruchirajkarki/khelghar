@@ -1,0 +1,21 @@
+# Khelghar's front door on ktm. Caddy gets and renews the HTTPS certificates
+# itself (Let's Encrypt) once the domain's DNS points at the server.
+# The site.
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:3000
+}
+
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
+
+# Game server: Colyseus over websockets.
+play.{$SITE_DOMAIN} {
+	reverse_proxy game-server:2567
+}
+
+# Voice chat signalling (LiveKit). Audio itself goes straight to the public IP.
+voice.{$SITE_DOMAIN} {
+	reverse_proxy livekit:7880
+}

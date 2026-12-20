@@ -43,5 +43,5 @@ before changing the game, and update the doc in the same change.
 New game? Copy the section layout from any doc above into `docs/<game>.md`
 and add a row here.
 
-Site look and full screen: [design.md](design.md). Mutation testing (do the tests catch broken rules?): [mutation-testing.md](mutation-testing.md). Shared systems: themes and categories are described in `AGENTS.md`; Docker
+Site look and full screen: [design.md](design.md). Mutation testing (do the tests catch broken rules?): [mutation-testing.md](mutation-testing.md). Production hosting on ktm: [hosting.md](hosting.md). Shared systems: themes and categories are described in `AGENTS.md`; Docker
 and setup in the root `README.md`.

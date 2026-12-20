@@ -10,7 +10,7 @@ Full product plan (games, rules, progression): https://claude.ai/artifact/Rc5JDT
 - Accounts: Better Auth (email + password; Google when keys are set) on our own Postgres via Drizzle.
 - 2D games render with PixiJS; 3D games use plain Three.js (first one: Yatra, `apps/web/src/app/yatra/world-view.ts`).
 - Online play: a separate Node realtime server in `apps/game-server` (Colyseus). The Next.js app never holds long-lived connections.
-- Code lives in a private GitHub repo `khelghar`. Hosting comes later on the owner's VPS (`ktm`) for both the site and the game server. Domain not picked yet (the owner is leaning toward khelghar.app through the GitHub Student Pack; claiming it is the owner's job).
+- Code lives in a private GitHub repo `khelghar`. Hosting: the owner's VPS `ktm` for the site, game server and voice (see `docs/hosting.md`). Domain: `khelghar.me` (a `.me` from the GitHub Student Pack; claiming it is the owner's job).
 
 ## Layout
 
@@ -90,6 +90,7 @@ packages/themes/     shared theme system (board, pieces, colours, fonts, sounds)
 - Dockerfiles: `apps/web/Dockerfile` (targets `runner` and `migrate`) and `apps/game-server/Dockerfile`, both built from the repo root. LiveKit config: `deploy/livekit.yaml`.
 - Builds use `pnpm install --frozen-lockfile`: after changing any package.json, run `pnpm install` so `pnpm-lock.yaml` is current.
 - A new server-side app gets its own Dockerfile and compose service the same way. Don't deploy without the owner's go-ahead.
+- Production runs on ktm at `khelghar.me` (site), `play.khelghar.me` (game server) and `voice.khelghar.me` (LiveKit): GitHub Actions (`.github/workflows/images.yml`) builds the images into GHCR on every push to `main`; `deploy/production/` (compose with Caddy, daily Postgres backups, memory caps) runs them; `deploy/production/deploy.sh [sha]` deploys or rolls back. Full guide and the owner's one-time steps: `docs/hosting.md`.
 
 ## Shared lobby: solo, private room, quick play (every game)
 
