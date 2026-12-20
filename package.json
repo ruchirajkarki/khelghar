@@ -1,5 +1,6 @@
 {
   "name": "khelghar",
+  "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@10.28.0",
   "scripts": {
@@ -7,6 +8,7 @@
     "dev:server": "pnpm --filter @khelghar/game-server dev",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
+    "test:release": "node --test scripts/release.test.mjs",
     "typecheck": "pnpm -r typecheck",
     "lint": "biome lint .",
     "db:generate": "pnpm --filter @khelghar/web db:generate",
@@ -16,6 +18,11 @@
     "format:check": "biome format .",
     "check": "biome check --write .",
     "check:ci": "biome ci .",
+    "release:bump": "node scripts/release.mjs bump",
+    "release:extract-notes": "node scripts/release.mjs extract-notes",
+    "release:prepare": "node scripts/release.mjs prepare",
+    "release:preview": "node scripts/release.mjs preview",
+    "release:validate": "node scripts/release.mjs validate",
     "prepare": "husky || true",
     "mutate": "pnpm -r --workspace-concurrency=1 --filter \"./packages/*\" --if-present mutate"
   },

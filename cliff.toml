@@ -1,0 +1,82 @@
+# git-cliff configuration for Khelghar
+# https://git-cliff.org/docs/configuration
+
+[changelog]
+header_marker = "<!-- git-cliff: end of header -->"
+header = """
+# Changelog
+
+All notable changes to Khelghar will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+<!-- git-cliff: end of header -->
+"""
+body = """
+{%- if version %}
+## [{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d") }}
+{%- else %}
+## [Unreleased]
+{%- endif %}
+{%- for group, commits in commits | group_by(attribute="group") %}
+
+### {{ group | striptags | trim }}
+{% for commit in commits %}
+- {% if commit.scope %}**{{ commit.scope }}:** {% endif %}\
+{% if commit.breaking %}[**breaking**] {% endif %}\
+{{ commit.message | split(pat="\n") | first | upper_first | trim }}\
+{% if commit.remote.pr_number %} ([#{{ commit.remote.pr_number }}](https://github.com/{{ remote.github.owner }}/{{ remote.github.repo }}/pull/{{ commit.remote.pr_number }})){% endif -%}
+{% endfor %}
+{%- endfor %}
+{%- if version and previous.version %}
+
+[Compare `{{ previous.version }}` -> `{{ version }}`](https://github.com/{{ remote.github.owner }}/{{ remote.github.repo }}/compare/{{ previous.version }}...{{ version }})
+{%- endif %}
+"""
+trim = true
+render_always = false
+
+[remote.github]
+owner = "ruchirajkarki"
+repo = "khelghar"
+
+[git]
+conventional_commits = true
+filter_unconventional = false
+require_conventional = false
+split_commits = false
+protect_breaking_commits = true
+filter_commits = false
+topo_order = false
+sort_commits = "oldest"
+tag_pattern = "v[0-9].*"
+commit_preprocessors = [
+  { pattern = '\s*\(#([0-9]+)\)$', replace = "" },
+]
+commit_parsers = [
+  { message = "^Merge ", skip = true },
+  { message = "^chore\\(release\\):", skip = true },
+  { message = "^chore\\(sync\\):", skip = true },
+  { message = "^[a-z]+(?:\\([^)]+\\))?!:", group = "<!-- 0 -->Breaking Changes" },
+  { body = "BREAKING[ -]CHANGE:", group = "<!-- 0 -->Breaking Changes" },
+  { footer = "BREAKING[ -]CHANGE:", group = "<!-- 0 -->Breaking Changes" },
+  { message = "^feat", group = "<!-- 1 -->Added" },
+  { message = "^fix", group = "<!-- 2 -->Fixed" },
+  { message = "^security", group = "<!-- 3 -->Security" },
+  { message = "^perf", group = "<!-- 4 -->Performance" },
+  { message = "^refactor", group = "<!-- 5 -->Changed" },
+  { message = "^ui", group = "<!-- 5 -->Changed" },
+  { message = "^style", group = "<!-- 5 -->Changed" },
+  { message = "^revert", group = "<!-- 6 -->Removed" },
+  { message = "^docs", group = "<!-- 7 -->Documentation" },
+  { message = "^chore\\(deps.*\\)", group = "<!-- 8 -->Dependencies" },
+  { message = "^(chore|ci|test|build)", skip = true },
+  { message = ".*", group = "<!-- 5 -->Changed" },
+]
+
+[bump]
+initial_tag = "v0.1.0"
+features_always_bump_minor = true
+breaking_always_bump_major = false
+no_increment_regex = "^(chore|ci|docs|style|test|build)(\\([^)]+\\))?:"
