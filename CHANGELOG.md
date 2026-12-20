@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- git-cliff: end of header -->
 
+## [0.2.0] - 2026-12-20
+
+### Added
+
+- **web:** Add full-screen game stage with desktop sidebar and mobile floating dock
+
+[Compare changes](https://github.com/ruchirajkarki/khelghar/compare/production...v0.2.0)
+
 ## [0.1.0] - 2026-12-20
 
 ### Added
