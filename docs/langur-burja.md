@@ -26,7 +26,7 @@ Built:
 - Online: the server rolls with `crypto.randomInt` only when betting closes.
 - Local: the same table logic runs in the browser and rolls with `crypto.getRandomValues`.
 - Dropped players have 60 s to reconnect; a reload brings them back.
-- PixiJS dice with a tumbling roll; colours worked out from the current theme.
+- 3D dice (Three.js cubes, each with all six symbols) thrown onto a PixiJS mat: they fly in from one side, bounce, tumble and settle on the rolled faces, each turned 25 to 45 degrees so its top, front and one side show; colours worked out from the current theme.
 - A finished game produces a `GameSummary` and calls `onGameFinished`, for the later coins/XP system.
 
 Planned / not built yet:
@@ -140,8 +140,8 @@ Joining, leaving, reconnects:
 - `apps/web/src/app/langur-burja/page.tsx`: the `/langur-burja` page.
 - `apps/web/src/app/langur-burja/langur-burja-game.tsx`: screens: entry (bots / make table / join), lobby, betting mat, bet chips (10, 50, 100, 250), status, seats, finished, chat, "How to play".
 - `apps/web/src/app/langur-burja/use-lb-table.ts`: online connection and local bot table behind one `send()`.
-- `apps/web/src/app/langur-burja/dice-view.ts`: PixiJS dice and roll animation.
-- `apps/web/src/app/langur-burja/faces.ts`: face shapes shared by the SVG mat and the PixiJS dice.
+- `apps/web/src/app/langur-burja/dice-view.ts`: the mat (PixiJS) and the 3D dice and throw (Three.js, transparent canvas on top). The throw is worked backwards from each die's resting pose, so it always lands on the rolled face; with reduced motion the dice land at once.
+- `apps/web/src/app/langur-burja/faces.ts`: face shapes shared by the SVG betting mat and the dice faces.
 - `apps/web/src/app/langur-burja/look.ts`: dice and mat colours derived from the current theme.
 
 ## Tests
