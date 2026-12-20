@@ -2,7 +2,7 @@
 
 Roila (रोइला) is a fun side project: a website of Nepali-flavoured browser mini games, played alone, against bots, or online with friends. It may go public later.
 
-Formerly called Khelghar (renamed 2026-12-20: repo, packages `@roila/*`, images, domain `roila.me`). Browsers' saved data under the old `khelghar…` storage keys is moved to `roila…` once by `apps/web/src/components/theme/theme-script.tsx`; keep that until nobody has old saves.
+Formerly called Khelghar (renamed 2026-12-20: repo, packages `@roila/*`, images). Browsers' saved data under the old `khelghar…` storage keys is moved to `roila…` once by `apps/web/src/components/theme/theme-script.tsx`; keep that until nobody has old saves.
 
 Full product plan (games, rules, progression): https://claude.ai/artifact/Rc5JDT3qZC7Jgnry9r5EGx
 
@@ -12,7 +12,7 @@ Full product plan (games, rules, progression): https://claude.ai/artifact/Rc5JDT
 - Accounts: Better Auth (email + password; Google when keys are set) on our own Postgres via Drizzle.
 - 2D games render with PixiJS; 3D games use plain Three.js (first one: Yatra, `apps/web/src/app/yatra/world-view.ts`).
 - Online play: a separate Node realtime server in `apps/game-server` (Colyseus). The Next.js app never holds long-lived connections.
-- Code lives in a private GitHub repo `roila`. Hosting: the owner's VPS `ktm` for the site, game server and voice (see `docs/hosting.md`). Domain: `roila.me` (a `.me` from the GitHub Student Pack; claiming it is the owner's job).
+- Code lives in a private GitHub repo `roila`. Hosting: the owner's VPS `ktm` for the site, game server and voice (see `docs/hosting.md`). Domain for now: `games.ruchirajkarki.info.np` (temporary, on the owner's own domain; the final name and domain are still open).
 
 ## Layout
 
@@ -92,7 +92,7 @@ packages/themes/     shared theme system (board, pieces, colours, fonts, sounds)
 - Dockerfiles: `apps/web/Dockerfile` (targets `runner` and `migrate`) and `apps/game-server/Dockerfile`, both built from the repo root. LiveKit config: `deploy/livekit.yaml`.
 - Builds use `pnpm install --frozen-lockfile`: after changing any package.json, run `pnpm install` so `pnpm-lock.yaml` is current.
 - A new server-side app gets its own Dockerfile and compose service the same way. Don't deploy without the owner's go-ahead.
-- Production runs on ktm at `roila.me` (site), `play.roila.me` (game server) and `voice.roila.me` (LiveKit): GitHub Actions (`.github/workflows/images.yml`) builds the images into GHCR on every push to `main`; `deploy/production/` (compose with Caddy, daily Postgres backups, memory caps) runs them; `deploy/production/deploy.sh [sha]` deploys or rolls back. Full guide and the owner's one-time steps: `docs/hosting.md`.
+- Production runs on ktm at `games.ruchirajkarki.info.np` (site), `play.games.ruchirajkarki.info.np` (game server) and `voice.games.ruchirajkarki.info.np` (LiveKit): GitHub Actions (`.github/workflows/images.yml`) builds the images into GHCR on every push to `main`; `deploy/production/` (compose with Caddy, daily Postgres backups, memory caps) runs them; `deploy/production/deploy.sh [sha]` deploys or rolls back. Full guide and the owner's one-time steps: `docs/hosting.md`.
 
 ## Shared lobby: solo, private room, quick play (every game)
 

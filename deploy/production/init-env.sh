@@ -8,7 +8,7 @@ if [[ -f .env ]]; then
   echo ".env already exists; leaving it alone." >&2
   exit 0
 fi
-domain=${1:-roila.me}
+domain=${1:-games.ruchirajkarki.info.np}
 ip=${2:-198.44.18.204}
 umask 077
 cat > .env <<EOF

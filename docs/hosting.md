@@ -2,18 +2,18 @@
 
 Roila runs on the owner's RackNerd VPS `ktm` (Ubuntu 24.04, 6 GB RAM, public IP `198.44.18.204`, Tailscale `ktm`). The server only runs containers; it never builds them.
 
-Domain: `roila.me` (a `.me` from the GitHub Student Pack; picked 2026-12-20). Addresses:
+Domain for now: `games.ruchirajkarki.info.np`, a subdomain of the owner's own `ruchirajkarki.info.np` (DNS on Cloudflare), until the final name and domain are picked. Everything keys off one setting, so moving later means: new DNS records, `SITE_DOMAIN` in the server's `.env`, the two Actions variables, a rebuild and a deploy. Addresses:
 
 | Address                                   | What                                |
 | ----------------------------------------- | ----------------------------------- |
-| `https://roila.me`                        | the site (`www.` redirects here)    |
-| `wss://play.roila.me`                     | game server (Colyseus)              |
-| `wss://voice.roila.me`                    | voice chat signalling (LiveKit)     |
+| `https://games.ruchirajkarki.info.np`     | the site                            |
+| `wss://play.games.ruchirajkarki.info.np`  | game server (Colyseus)              |
+| `wss://voice.games.ruchirajkarki.info.np` | voice chat signalling (LiveKit)     |
 | `198.44.18.204` TCP 7881, UDP 50000-50100 | voice audio, straight to the server |
 
 ## How it fits together
 
-- **Images**: `.github/workflows/images.yml` builds `roila-web`, `roila-migrate` and `roila-game-server` on every push to `main` and pushes them to GHCR (`ghcr.io/ruchirajkarki/<name>:<commit sha>` and `:latest`, private). The public URLs are baked into the site's browser code there: Actions variables `PUBLIC_GAME_SERVER_URL` and `PUBLIC_LIVEKIT_URL`, defaulting to the `roila.me` addresses. Changing the domain means changing those and rebuilding.
+- **Images**: `.github/workflows/images.yml` builds `roila-web`, `roila-migrate` and `roila-game-server` on every push to `main` and pushes them to GHCR (`ghcr.io/ruchirajkarki/<name>:<commit sha>` and `:latest`, private). The public URLs are baked into the site's browser code there: Actions variables `PUBLIC_GAME_SERVER_URL` and `PUBLIC_LIVEKIT_URL`, defaulting to the addresses above. Changing the domain means changing those and rebuilding.
 - **Server files**: `deploy/production/` is copied to `~/roila` on ktm: `compose.yml` (Caddy, Postgres, daily backup, migrate, web, game-server, LiveKit, each with a memory cap), `Caddyfile`, `livekit.yaml`, `backup.sh`, `init-env.sh`. The local stack (`docker-compose.yml` at the root) is separate and unchanged.
 - **HTTPS**: Caddy gets Let's Encrypt certificates itself once DNS points at the server.
 - **Ports**: only Caddy (80, 443) and LiveKit (7881/tcp, 50000-50100/udp) are published, and only on the public IP. Docker-published ports skip UFW, so nothing else may be published. ktm's Tailscale IP `:443` belongs to MeroPasale staging's Caddy; the two never clash because each binds its own address.
@@ -34,11 +34,10 @@ It copies the files, makes `.env` on the first run, writes `ROILA_TAG=<sha>` int
 
 ## One-time setup (owner)
 
-1. Register `roila.me` (GitHub Student Pack, Namecheap).
-2. DNS A records to `198.44.18.204`: `roila.me`, `www`, `play`, `voice`. If the DNS is on Cloudflare, keep these "DNS only" (grey cloud): voice audio can't go through Cloudflare's proxy.
-3. Let ktm pull the private images once: `docker login ghcr.io -u ruchirajkarki` on ktm with a GitHub token that has `read:packages`.
-4. Optional: Google sign-in keys into `~/roila/.env`, then `docker compose up -d web`.
+1. Cloudflare DNS for `ruchirajkarki.info.np`: A records `games`, `play.games` and `voice.games` to `198.44.18.204`, **DNS only (grey cloud)**: Caddy makes its own certificates, Cloudflare's free certificate doesn't cover two-level names like `play.games`, and voice audio can't go through Cloudflare's proxy. (A proxied wildcard `*` record exists; these exact records take priority over it.)
+2. Let ktm pull the private images once: `docker login ghcr.io -u ruchirajkarki` on ktm with a GitHub token that has `read:packages`.
+3. Optional: Google sign-in keys into `~/roila/.env`, then `docker compose up -d web`.
 
 ## Status
 
-- 2026-12-20: setup written; domain not registered yet; nothing deployed.
+- 2026-12-20: setup written; temporary domain `games.ruchirajkarki.info.np` chosen (no new domain yet); DNS records and the GHCR login on ktm still to do; nothing deployed.
