@@ -29,6 +29,13 @@
       "when": 1797783412580,
       "tag": "0003_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797790362824,
+      "tag": "0004_game_access",
+      "breakpoints": true
     }
   ]
 }

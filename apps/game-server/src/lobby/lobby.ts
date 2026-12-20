@@ -8,13 +8,13 @@
  * - table talk (chat): `lobby.talk.say()` adds the game's notes and bot lines,
  * - player reports (saved on the site with the accounts involved),
  * - who is seated, for the admin area's live rooms list,
- * - seat tickets: unless the room writes its own onAuth, the lobby checks the
- *   browser's `seatTicket` so `client.auth.userId` is the account (or null).
+ *   (`client.auth.userId` comes from the seat ticket, checked for every room
+ *   in access.ts),
  *
  * A game's room implements LobbyGame (four small methods) and calls the
  * Lobby at a few points. See "Plugging a game into the lobby" in AGENTS.md.
  */
-import { type Client, type Delayed, Room } from "@colyseus/core";
+import type { Client, Delayed, Room } from "@colyseus/core";
 import {
   isPlayMode,
   type LobbyInfo,
@@ -23,7 +23,7 @@ import {
   type PlayMode,
   QUICK_PLAY_WAIT_MS,
 } from "@khelghar/lobby";
-import { userIdOf, verifySeatTicket } from "../seat-ticket";
+import { userIdOf } from "../seat-ticket";
 import { listenForReports } from "./reports";
 import { Talk } from "./talk";
 import { voiceGrant } from "./voice";
@@ -63,12 +63,6 @@ export class Lobby {
   ) {
     this.mode = isPlayMode(options?.mode) ? options.mode : "private";
     this.talk = new Talk(room);
-    // Built in onCreate, before anyone joins, so this covers every join.
-    // An instance property beats the base class's do-nothing onAuth.
-    if (!hasOwnAuth(room)) {
-      room.onAuth = (_client, joinOptions: { seatTicket?: unknown } | undefined) =>
-        verifySeatTicket(joinOptions?.seatTicket);
-    }
   }
 
   /** Call at the end of onCreate, after roomId is set to the room's code. */
@@ -193,14 +187,4 @@ export class Lobby {
     this.room.broadcast("lobby", this.info() satisfies LobbyServerMessages["lobby"]);
     this.game.changed();
   }
-}
-
-/** Did the game's own room class write an onAuth? Then leave it alone. */
-function hasOwnAuth(room: Room): boolean {
-  let proto = Object.getPrototypeOf(room);
-  while (proto && proto !== Room.prototype) {
-    if (Object.hasOwn(proto, "onAuth")) return true;
-    proto = Object.getPrototypeOf(proto);
-  }
-  return false;
 }

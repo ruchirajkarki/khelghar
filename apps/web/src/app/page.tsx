@@ -1,8 +1,12 @@
+import { headers } from "next/headers";
 import Link from "next/link";
-import { GameBrowser } from "@/components/game-browser";
+import { Suspense } from "react";
+import { GameBrowser, type StaffMarks } from "@/components/game-browser";
 import { GameThumb } from "@/components/game-thumb";
 import { lobbyUi } from "@/components/lobby/ui";
-import { GAMES } from "@/lib/games";
+import { auth } from "@/lib/auth";
+import { accessFor, gameModes } from "@/lib/game-access";
+import { GAMES, type GameInfo } from "@/lib/games";
 
 /**
  * Home: a split hero (headline and the one main action beside a shelf of game
@@ -10,7 +14,30 @@ import { GAMES } from "@/lib/games";
  * docs/design.md ("Home page").
  */
 export default function Home() {
-  const playable = GAMES.filter((g) => g.status === "playable");
+  return (
+    <Suspense fallback={<main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16" />}>
+      <HomeFor />
+    </Suspense>
+  );
+}
+
+/**
+ * The games this viewer may play: hidden games (beta groups, switched off,
+ * blocked for them) are left out. Staff see every game, marked.
+ * Rules: lib/game-access.ts.
+ */
+async function HomeFor() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  const access = await accessFor(session?.user ?? null);
+  const games: GameInfo[] = GAMES.filter((g) => access.check(g.slug).ok);
+  const marks: StaffMarks | undefined = access.staff
+    ? (Object.fromEntries((await gameModes()).entries()) as StaffMarks)
+    : undefined;
+  return <HomeView games={games} marks={marks} />;
+}
+
+function HomeView({ games, marks }: { games: GameInfo[]; marks?: StaffMarks }) {
+  const playable = games.filter((g) => g.status === "playable");
   const daily = playable.filter((g) => g.tags?.includes("daily"));
   const more = playable.length - 3;
 
@@ -85,7 +112,7 @@ export default function Home() {
       )}
 
       <div className="mt-16 sm:mt-20">
-        <GameBrowser games={GAMES} />
+        <GameBrowser games={games} marks={marks} />
       </div>
     </main>
   );

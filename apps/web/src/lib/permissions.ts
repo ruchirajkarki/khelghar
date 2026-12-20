@@ -4,7 +4,8 @@
 // Roles:
 // - admin: everything, including making other people admin or moderator.
 // - moderator: look up players, ban and unban, sign them out, handle reports,
-//   close live rooms. Cannot change roles and cannot act on admins.
+//   close live rooms, hide a game from one player. Cannot change roles, game
+//   modes or groups, and cannot act on admins.
 // - user: every player (the default).
 import { createAccessControl } from "better-auth/plugins/access";
 import { adminAc, defaultStatements, userAc } from "better-auth/plugins/admin/access";
@@ -14,6 +15,9 @@ const statement = {
   report: ["list", "resolve"],
   room: ["list", "close"],
   stats: ["view"],
+  /** manage: modes and group grants; block: hide one game from one player. */
+  game: ["manage", "block"],
+  group: ["manage"],
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -24,6 +28,8 @@ export const roles = {
     report: ["list", "resolve"],
     room: ["list", "close"],
     stats: ["view"],
+    game: ["manage", "block"],
+    group: ["manage"],
   }),
   moderator: ac.newRole({
     user: ["list", "get", "ban"],
@@ -31,6 +37,7 @@ export const roles = {
     report: ["list", "resolve"],
     room: ["list", "close"],
     stats: ["view"],
+    game: ["block"],
   }),
   user: ac.newRole({ ...userAc.statements }),
 };
