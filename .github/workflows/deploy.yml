@@ -175,6 +175,8 @@ jobs:
       - name: Open back-sync PR -> development when ahead
         env:
           GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
           TAG="v$VERSION"
@@ -189,11 +191,19 @@ jobs:
           OPEN_COUNT=$(gh pr list --base development --head "$SYNC_BRANCH" --state open --json number --jq 'length')
           if [ "$OPEN_COUNT" -eq 0 ]; then
             BODY=$(printf 'Back-syncs deployed production release `%s` (`%s`), including `package.json`, `CHANGELOG.md`, and tag ancestry, into `development`.\n\n> **Merge via "Create a merge commit"** (do not squash) so commit ancestry remains intact.\n' "$TAG" "$GITHUB_SHA")
-            gh pr create \
+            if ! gh pr create \
               --base development \
               --head "$SYNC_BRANCH" \
               --title "chore(sync): back-merge production ${TAG} into development" \
-              --body "$BODY"
+              --body "$BODY"; then
+              PR_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/development...${SYNC_BRANCH}?expand=1"
+              echo "::notice::Pushed ${SYNC_BRANCH}; enable 'Allow GitHub Actions to create and approve pull requests' or open the back-sync PR here: ${PR_URL}"
+              {
+                echo "### Back-sync \`${SYNC_BRANCH}\` -> \`development\`"
+                echo ""
+                echo "Branch \`${SYNC_BRANCH}\` was pushed, but GitHub Actions does not have permission to open PRs in this repo. [Open back-sync PR](${PR_URL})."
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
           else
             echo "Back-sync PR $SYNC_BRANCH -> development already open."
           fi
