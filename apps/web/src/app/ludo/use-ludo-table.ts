@@ -9,7 +9,7 @@ import {
   LudoTable,
   ROOM_NAME,
   type TableView,
-} from "@khelghar/ludo";
+} from "@roila/ludo";
 /**
  * A Ludo table, either:
  * - online, through the shared lobby (useGameRoom): a private room with a

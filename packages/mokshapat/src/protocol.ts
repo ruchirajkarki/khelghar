@@ -3,7 +3,7 @@
  * Mokshapat screens. Nothing here is secret: everyone sees the board.
  * Only the die is decided by whoever runs the table (the server online).
  */
-import type { LobbyInfo, LobbyJoinOptions } from "@khelghar/lobby";
+import type { LobbyInfo, LobbyJoinOptions } from "@roila/lobby";
 import type { GameState, Options } from "./rules";
 
 export const ROOM_NAME = "mokshapat";

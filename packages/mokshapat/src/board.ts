@@ -6,7 +6,7 @@
  * Mokshapat board: in the old Indian game (Moksha Patam, Mokshapat, Gyan
  * Chaupar) ladders stood for virtues and snakes for vices, and boards had
  * more snakes than ladders, because the good path is the harder one.
- * The layout and the words here are our own, written for Khelghar; they
+ * The layout and the words here are our own, written for Roila; they
  * are not copied from any historic board.
  *
  * Classic board: the same game with no labels, equal snakes and ladders.

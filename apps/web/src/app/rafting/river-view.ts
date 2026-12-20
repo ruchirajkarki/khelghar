@@ -20,8 +20,8 @@ import {
   type Snap,
   sectionAt,
   sideOf,
-} from "@khelghar/rafting";
-import type { Theme } from "@khelghar/themes";
+} from "@roila/rafting";
+import type { Theme } from "@roila/themes";
 import { Application, Container, Graphics } from "pixi.js";
 import { type RaftLook, raftLook } from "./look";
 import type { SnapStore } from "./snap-store";

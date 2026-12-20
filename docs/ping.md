@@ -20,7 +20,7 @@ Built:
 - A 30-second run, with a 4-beat count-in before it.
 - Taps judged against the beat: perfect, good, off-beat, and skipped beats.
 - Swing height from the swing angle, shown in metres.
-- Solo mode with a best score in `localStorage` (key `khelghar:ping:best`).
+- Solo mode with a best score in `localStorage` (key `roila:ping:best`).
 - Online race for up to 8 players, with a 4-letter room code and a share link.
 - The server re-judges every tap and refuses taps whose time doesn't fit its own clock.
 - Original music, made as note data and played by the browser (no audio files).
@@ -84,7 +84,7 @@ Everything is deterministic. There is no randomness in this game.
 - `DASHAIN_PING_SONG`: tonic D4 (MIDI 62), a 64-beat melody (16 bars of 4/4) that loops, a madal-style drum bar of 8 eighth-note steps (`dhin`, `ta`, `ge`), and a drone on Sa and Pa.
 - `leadInMs(track)` gives the count-in length. `getTrack(id)` falls back to the first track.
 
-**Music and licence.** The code and README say "Dashain Ping" is an original tune made for Khelghar in a festive Dashain style (bansuri-like flute, madal-style drum, cymbal on every beat, harmonium drone). It is synthesised in the browser. It is not the traditional Malshree dhun and no recording was used. The README says a search for a Malshree dhun recording with a clear free licence (public domain, CC0 or CC BY) on Freesound, Wikimedia Commons and other archives found none (Dec 2026). The credit line under the game comes from the track's `credit` field.
+**Music and licence.** The code and README say "Dashain Ping" is an original tune made for Roila in a festive Dashain style (bansuri-like flute, madal-style drum, cymbal on every beat, harmonium drone). It is synthesised in the browser. It is not the traditional Malshree dhun and no recording was used. The README says a search for a Malshree dhun recording with a clear free licence (public domain, CC0 or CC BY) on Freesound, Wikimedia Commons and other archives found none (Dec 2026). The credit line under the game comes from the track's `credit` field.
 
 To swap the music: put a recording you own, or one with a confirmed free licence, in `apps/web/public/audio/ping/`. Add it to `TRACKS` with its steady tempo (`bpm`) and where its first count-in beat falls (`firstBeatSec`). Add its source, licence and credit to `apps/web/src/lib/credits.ts`. The swing follows whatever tempo the track says.
 
@@ -116,7 +116,7 @@ None. Ping has no bots and no computer opponent. Solo play is you against your o
 
 **Joining late:** someone who joins mid-race has `racing: false`. They watch and race next time.
 
-**Leaving and reconnects:** a dropped player gets 30 seconds to reconnect (`RECONNECT_SECONDS`). The browser keeps the reconnection token in `sessionStorage` (`khelghar:ping:seat`). A racer who leaves mid-race keeps their run until the race ends. If the host leaves, the next connected player becomes host.
+**Leaving and reconnects:** a dropped player gets 30 seconds to reconnect (`RECONNECT_SECONDS`). The browser keeps the reconnection token in `sessionStorage` (`roila:ping:seat`). A racer who leaves mid-race keeps their run until the race ends. If the host leaves, the next connected player becomes host.
 
 **Finished games** go to `onGameFinished` with each racer's `peakCm` as the score. For now that only logs.
 
@@ -137,7 +137,7 @@ None. Ping has no bots and no computer opponent. Solo play is you against your o
 
 ## Tests
 
-Run with `pnpm --filter @khelghar/ping test`.
+Run with `pnpm --filter @roila/ping test`.
 
 `packages/ping/src/swing.test.ts`:
 

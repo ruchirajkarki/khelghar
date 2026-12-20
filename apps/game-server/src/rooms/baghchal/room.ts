@@ -1,6 +1,6 @@
 /**
  * An online Baghchal table: two seats (tigers and goats). The server is the
- * authority: it checks every move with @khelghar/baghchal's rules.
+ * authority: it checks every move with @roila/baghchal's rules.
  *
  * Ways in come from the shared lobby: solo (the computer takes the other
  * side at once), private (a friend joins with the code) and quick play
@@ -21,7 +21,7 @@ import {
   type ServerMessages,
   type Side,
   type SideView,
-} from "@khelghar/baghchal";
+} from "@roila/baghchal";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 import { Lobby, type LobbyGame } from "../../lobby";

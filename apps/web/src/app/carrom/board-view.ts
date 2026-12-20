@@ -29,8 +29,8 @@ import {
   strikerSpot,
   toLocalPoint,
   type Vec,
-} from "@khelghar/carrom";
-import type { Theme } from "@khelghar/themes";
+} from "@roila/carrom";
+import type { Theme } from "@roila/themes";
 import { Application, Container, Graphics, type Texture } from "pixi.js";
 import {
   carvedBand,

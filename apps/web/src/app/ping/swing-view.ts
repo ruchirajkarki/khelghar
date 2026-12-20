@@ -5,8 +5,8 @@
  * draws from that. Colours follow the current theme.
  */
 
-import { heightCm, MAX_DEG, ROPE_M } from "@khelghar/ping";
-import type { Theme } from "@khelghar/themes";
+import { heightCm, MAX_DEG, ROPE_M } from "@roila/ping";
+import type { Theme } from "@roila/themes";
 import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { loadArtAnims } from "@/lib/art/images";
 

@@ -1,5 +1,5 @@
 import { Client, type Room } from "@colyseus/sdk";
-import { beatTimes, getTrack, type RaceView, ROOM_NAME } from "@khelghar/ping";
+import { beatTimes, getTrack, type RaceView, ROOM_NAME } from "@roila/ping";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const { defineServer } = await import("@colyseus/core");

@@ -1,5 +1,5 @@
-# Khelghar web (Next.js). Build from the repo root:
-#   docker build -f apps/web/Dockerfile -t khelghar-web .
+# Roila web (Next.js). Build from the repo root:
+#   docker build -f apps/web/Dockerfile -t roila-web .
 FROM node:22-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH NEXT_TELEMETRY_DISABLED=1
 RUN corepack enable && corepack prepare pnpm@10.28.0 --activate
@@ -9,7 +9,7 @@ WORKDIR /app
 FROM base AS deps
 COPY . .
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm install --frozen-lockfile --filter "@khelghar/web..."
+    pnpm install --frozen-lockfile --filter "@roila/web..."
 
 # Build the standalone server. Public URLs are baked into the browser code.
 FROM deps AS build
@@ -20,7 +20,7 @@ ENV NEXT_PUBLIC_GAME_SERVER_URL=$NEXT_PUBLIC_GAME_SERVER_URL \
 # Placeholder values so the build can load the auth config; real ones come at runtime.
 RUN BETTER_AUTH_SECRET=build-only-placeholder-secret-0123456789 \
     DATABASE_URL=postgres://build:build@localhost:5432/build \
-    pnpm --filter @khelghar/web build
+    pnpm --filter @roila/web build
 
 # Runs database migrations (used by the "migrate" service in docker-compose).
 FROM deps AS migrate

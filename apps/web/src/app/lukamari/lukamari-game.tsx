@@ -11,8 +11,8 @@ import {
   kindsFor,
   SPOTS,
   type TableView,
-} from "@khelghar/lukamari";
-import type { Theme } from "@khelghar/themes";
+} from "@roila/lukamari";
+import type { Theme } from "@roila/themes";
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi } from "@/components/lobby/ui";

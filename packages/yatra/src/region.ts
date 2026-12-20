@@ -33,7 +33,7 @@ export interface Tree extends Vec2 {
   scale: number;
 }
 
-/** A doorway to one of Khelghar's mini games (the teahouse carrom board, ...). */
+/** A doorway to one of Roila's mini games (the teahouse carrom board, ...). */
 export interface GameSpot extends Vec2 {
   id: string;
   label: string;

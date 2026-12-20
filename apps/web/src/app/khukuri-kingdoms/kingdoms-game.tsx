@@ -24,8 +24,8 @@ import {
   UNITS,
   type Unit,
   type UnitKind,
-} from "@khelghar/khukuri-kingdoms";
-import type { SoundRecipe } from "@khelghar/themes";
+} from "@roila/khukuri-kingdoms";
+import type { SoundRecipe } from "@roila/themes";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChoiceRow } from "@/components/lobby/play-modes";
 import { lobbyUi } from "@/components/lobby/ui";

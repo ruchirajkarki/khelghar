@@ -1,6 +1,6 @@
 /**
  * Ludo's sounds, made in the browser with Web Audio (no audio files, made
- * for Khelghar): a bone die rattled in the hand and clacking on a wooden
+ * for Roila): a bone die rattled in the hand and clacking on a wooden
  * board, wooden tokens tapping along, a whoosh and thud for a capture, a
  * small temple bell for a token reaching home, and a short tune for the win.
  */

@@ -10,7 +10,7 @@ import {
   type Settings,
   type Snapshot,
   type TableView,
-} from "@khelghar/lakhe-chase";
+} from "@roila/lakhe-chase";
 /**
  * A Lakhe chase table, either:
  * - online: a room on the game server (private room by code, or quick play),

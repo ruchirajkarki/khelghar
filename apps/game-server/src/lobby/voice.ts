@@ -2,11 +2,11 @@
  * Voice chat tickets. The game server knows who sits at which table, so it
  * hands out the LiveKit tokens: only people in a room can talk in it.
  *
- * Needs LIVEKIT_URL (the address browsers use, e.g. wss://voice.khelghar.dev),
+ * Needs LIVEKIT_URL (the address browsers use, e.g. wss://voice.roila.dev),
  * LIVEKIT_API_KEY and LIVEKIT_API_SECRET. Without them voice is simply off.
  */
 
-import type { PlayMode, VoiceGrant } from "@khelghar/lobby";
+import type { PlayMode, VoiceGrant } from "@roila/lobby";
 import { AccessToken } from "livekit-server-sdk";
 
 const URL = process.env.LIVEKIT_URL ?? "";

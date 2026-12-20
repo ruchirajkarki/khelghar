@@ -6,7 +6,7 @@
 
 Langur Burja is the dice game played in Nepal around Dashain. Six dice show a crown, flag, heart, spade, diamond and club. Players bet on symbols, the dice are rolled, and bets pay out by how many dice match.
 
-On Khelghar it is played for **play points only**. Nothing is money, and nothing is sold or cashed out.
+On Roila it is played for **play points only**. Nothing is money, and nothing is sold or cashed out.
 
 Two ways to play:
 
@@ -123,7 +123,7 @@ Joining, leaving, reconnects:
 
 - Before the game, joiners take empty seats. During it, a joiner takes over a bot seat, points and all. Otherwise "This table is full."
 - Names are cleaned (max 16 chars) and made unique.
-- On drop, the seat shows as not connected and is held for 60 s (`RECONNECT_SECONDS`, scaled by `LB_SPEED`). The web client keeps the token in `sessionStorage` (`khelghar:langur-burja:seat`).
+- On drop, the seat shows as not connected and is held for 60 s (`RECONNECT_SECONDS`, scaled by `LB_SPEED`). The web client keeps the token in `sessionStorage` (`roila:langur-burja:seat`).
 - If they don't come back: in the lobby the seat is freed; mid-game a bot plays it under the same name.
 - Host passes to the next human when the host leaves.
 - On finish, the room maps the `GameSummary` to `onGameFinished({ game: "langur-burja", ... })`, which only logs today.

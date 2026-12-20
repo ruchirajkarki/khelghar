@@ -1,5 +1,5 @@
-# Khelghar game server (Colyseus). Build from the repo root:
-#   docker build -f apps/game-server/Dockerfile -t khelghar-game-server .
+# Roila game server (Colyseus). Build from the repo root:
+#   docker build -f apps/game-server/Dockerfile -t roila-game-server .
 FROM node:22-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
 RUN corepack enable && corepack prepare pnpm@10.28.0 --activate
@@ -9,7 +9,7 @@ FROM base AS deps
 COPY . .
 # Production dependencies only (tsx runs the TypeScript directly).
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm install --frozen-lockfile --prod --filter "@khelghar/game-server..."
+    pnpm install --frozen-lockfile --prod --filter "@roila/game-server..."
 
 FROM node:22-bookworm-slim AS runner
 ENV NODE_ENV=production PORT=2567

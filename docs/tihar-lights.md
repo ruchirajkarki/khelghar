@@ -117,7 +117,7 @@ The result is `Generated`: `{ puzzle, board, solution }`. The `solution` is the 
 **Page state** (`tihar-lights-game.tsx` and `progress.ts`):
 
 - A first visit starts on level 1. After that, the page opens today's daily.
-- Progress is stored under the localStorage key `khelghar-tihar-lights`: `levelsDone`, finished dailies by date, best finish per level, and `inProgress` strings for up to 12 unfinished puzzles.
+- Progress is stored under the localStorage key `roila-tihar-lights`: `levelsDone`, finished dailies by date, best finish per level, and `inProgress` strings for up to 12 unfinished puzzles.
 - A finished puzzle reopens showing the answer, its time and hints.
 - `streak()` counts days in a row with a finished daily.
 - The page renders only in the browser (`tihar-lights-loader.tsx`) because it reads the date and saved progress.

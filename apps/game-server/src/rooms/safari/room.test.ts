@@ -1,5 +1,5 @@
 import { Client, type Room } from "@colyseus/sdk";
-import { makeTrail, placeAt, ROOM_NAME, type TripView } from "@khelghar/safari";
+import { makeTrail, placeAt, ROOM_NAME, type TripView } from "@roila/safari";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const { defineServer } = await import("@colyseus/core");

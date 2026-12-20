@@ -4,7 +4,7 @@
  * sindoor-brown) tell the four roles apart and stay the same in every theme;
  * they can move under the Theme type's games.rmcs later. Chit art: chit-art.tsx.
  */
-import type { Role } from "@khelghar/rmcs";
+import type { Role } from "@roila/rmcs";
 import { lobbyUi } from "@/components/lobby/ui";
 
 export const ROLE_LOOK: Record<

@@ -1,5 +1,5 @@
 /**
- * Songs as plain data, composed for Khelghar (original, no recordings).
+ * Songs as plain data, composed for Roila (original, no recordings).
  *
  * A Newari dhime band is a dhime (a two-headed barrel drum), bhusya (big
  * cymbals) and taa (small hand cymbals keeping time), sometimes with a

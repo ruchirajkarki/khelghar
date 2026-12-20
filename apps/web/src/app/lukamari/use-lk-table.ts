@@ -8,7 +8,7 @@ import {
   LukamariTable,
   ROOM_NAME,
   type TableView,
-} from "@khelghar/lukamari";
+} from "@roila/lukamari";
 /**
  * A lukamari courtyard, either:
  * - online: a room on the game server, through the shared lobby (private

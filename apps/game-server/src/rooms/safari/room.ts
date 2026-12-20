@@ -1,7 +1,7 @@
 /**
  * An online Chitwan safari: friends ride the same trail and compare photo
  * albums at the end. The trip logic (judging photos, bots, timers) lives in
- * @khelghar/safari's SafariTrip; this room connects it to Colyseus and the
+ * @roila/safari's SafariTrip; this room connects it to Colyseus and the
  * shared lobby (private rooms by code, quick play with bots topping up).
  * Solo safaris run in the browser and never reach the server.
  */
@@ -14,7 +14,7 @@ import {
   SafariTrip,
   type ServerMessages,
   TABLE_SEATS,
-} from "@khelghar/safari";
+} from "@roila/safari";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 import { Lobby, type LobbyGame } from "../../lobby";

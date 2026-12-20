@@ -10,7 +10,7 @@ import {
   type RunSummary,
   SONGS,
   type TableView,
-} from "@khelghar/mask-dance";
+} from "@roila/mask-dance";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useTheme } from "@/components/theme/theme-provider";
 import type { DanceAudio } from "./audio";
@@ -47,10 +47,10 @@ const DUEL_KEYS: Record<string, [number, Lane]> = {
   l: [1, "cymbal"],
 };
 const LEAD_IN = 3000;
-const NAME_KEY = "khelghar:name";
+const NAME_KEY = "roila:name";
 
 function bestKey(song: string, difficulty: Difficulty) {
-  return `khelghar:mask-dance:best:${song}:${difficulty}`;
+  return `roila:mask-dance:best:${song}:${difficulty}`;
 }
 
 function readBest(song: string, difficulty: Difficulty): number {

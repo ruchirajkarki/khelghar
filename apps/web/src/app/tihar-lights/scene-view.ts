@@ -8,8 +8,8 @@
  * it reports taps and drags.
  */
 
-import type { Theme, TiharLightsLook } from "@khelghar/themes";
-import type { Board, HouseState } from "@khelghar/tihar-lights";
+import type { Theme, TiharLightsLook } from "@roila/themes";
+import type { Board, HouseState } from "@roila/tihar-lights";
 import { Application, Container, Graphics, Text, type Texture } from "pixi.js";
 import { darken, lightAndVignette, lighten } from "@/lib/art";
 import { artSprite } from "@/lib/art/actor";

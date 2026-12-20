@@ -9,8 +9,8 @@ import {
   makeTiming,
   ROOM_NAME,
   type TableView,
-} from "@khelghar/dandi-biyo";
-import type { LobbyInfo } from "@khelghar/lobby";
+} from "@roila/dandi-biyo";
+import type { LobbyInfo } from "@roila/lobby";
 /**
  * A dandi biyo table, either:
  * - online: a room on the game server through the shared lobby (friends

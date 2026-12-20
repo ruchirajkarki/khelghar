@@ -28,7 +28,7 @@ import {
   walk,
   type YatraEvent,
   type YatraState,
-} from "@khelghar/yatra";
+} from "@roila/yatra";
 import Link from "next/link";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme/theme-provider";
@@ -563,7 +563,7 @@ export function YatraGame() {
                 <div className="space-y-3">
                   <h2 className="font-heading text-lg font-semibold">{panel.label}?</h2>
                   <p className="text-sm text-muted">
-                    This opens another Khelghar game. Your village stays just as you left it.
+                    This opens another Roila game. Your village stays just as you left it.
                   </p>
                   <div className="flex justify-end gap-2">
                     <button

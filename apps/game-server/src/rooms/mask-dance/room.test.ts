@@ -1,5 +1,5 @@
 import { Client, type Room } from "@colyseus/sdk";
-import { buildChart, getSong, ROOM_NAME, type TableView } from "@khelghar/mask-dance";
+import { buildChart, getSong, ROOM_NAME, type TableView } from "@roila/mask-dance";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const { defineServer } = await import("@colyseus/core");

@@ -1,14 +1,14 @@
 /**
  * An online raft: 4 paddles, bots in any empty seat. Joined through the
  * shared lobby: a private raft with a code, or quick play with strangers.
- * The table (seats, fixed-step physics, bots) lives in @khelghar/rafting's
+ * The table (seats, fixed-step physics, bots) lives in @roila/rafting's
  * RaftTable; this room connects it to Colyseus and runs its 20 Hz loop.
  *
  * Players only send strokes and pulls; the raft's path is worked out here,
  * so everyone sees the same river and nobody can steer for someone else.
  */
 import { type Client, Room } from "@colyseus/core";
-import type { LobbyJoinOptions } from "@khelghar/lobby";
+import type { LobbyJoinOptions } from "@roila/lobby";
 import {
   type ClientMessages,
   type JoinOptions,
@@ -16,7 +16,7 @@ import {
   RaftTable,
   SEATS,
   type ServerMessages,
-} from "@khelghar/rafting";
+} from "@roila/rafting";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 import { Lobby, type LobbyGame } from "../../lobby";

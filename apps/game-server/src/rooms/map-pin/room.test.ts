@@ -1,5 +1,5 @@
 import { Client, type Room } from "@colyseus/sdk";
-import { type LonLat, ROOM_NAME, scorePin, type TableView } from "@khelghar/map-pin";
+import { type LonLat, ROOM_NAME, scorePin, type TableView } from "@roila/map-pin";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 process.env.MAP_PIN_SPEED = "10";

@@ -5,8 +5,8 @@
  * theme here so they read well on each ground. If the theme system later
  * gets a `games.holi` block, read it here instead.
  */
-import type { SoundRecipe, Theme } from "@khelghar/themes";
-import { toHex } from "@khelghar/themes";
+import type { SoundRecipe, Theme } from "@roila/themes";
+import { toHex } from "@roila/themes";
 
 export function mix(a: number, b: number, t: number) {
   const ch = (c: number, s: number) => (c >> s) & 255;

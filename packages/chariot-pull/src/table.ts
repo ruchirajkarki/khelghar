@@ -10,7 +10,7 @@
  * everyone's pulls for it have arrived, and only accepts a pull whose time
  * fits its own clock (basic anti-cheat). Bots pull inside the table.
  */
-import type { LobbyInfo } from "@khelghar/lobby";
+import type { LobbyInfo } from "@roila/lobby";
 import { botTap, pickBotNames } from "./bots";
 import {
   type Action,

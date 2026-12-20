@@ -198,7 +198,7 @@ None.
 
 Solo only; no game-server room. The whole `GameState` is saved as JSON:
 
-- In the browser under `khelghar-save:teahouse-trail` (`{ data, savedAt }`).
+- In the browser under `roila-save:teahouse-trail` (`{ data, savedAt }`).
 - On the account through the shared save API in `apps/web`: `GET`, `PUT` and `DELETE
   /api/saves/<game>` (signed-in only, 64 KB cap, the newer `savedAt` wins so an old tab can't
   overwrite newer progress), table `game_save` (one row per user and game, migration

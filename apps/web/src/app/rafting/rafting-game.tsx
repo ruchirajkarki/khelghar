@@ -17,8 +17,8 @@ import {
   sectionAt,
   sideOf,
   type TableView,
-} from "@khelghar/rafting";
-import type { Theme } from "@khelghar/themes";
+} from "@roila/rafting";
+import type { Theme } from "@roila/themes";
 import {
   type FormEvent,
   useCallback,

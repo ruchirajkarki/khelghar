@@ -1,11 +1,11 @@
 "use client";
 
-import { DEFAULT_THEME_ID, getTheme, type Theme, themeCssVars } from "@khelghar/themes";
+import { DEFAULT_THEME_ID, getTheme, type Theme, themeCssVars } from "@roila/themes";
 import type { ReactNode } from "react";
 import { createContext, use, useCallback, useEffect, useMemo, useState } from "react";
 
-export const THEME_STORAGE_KEY = "khelghar-theme";
-const SOUND_STORAGE_KEY = "khelghar-sound";
+export const THEME_STORAGE_KEY = "roila-theme";
+const SOUND_STORAGE_KEY = "roila-sound";
 
 type ThemeContextValue = {
   theme: Theme;

@@ -55,7 +55,7 @@ Question (`Question` in `packages/quiz/src/questions.ts`):
 - `options`: exactly 4. `answer`: index 0 to 3.
 - `note?`: one line shown after the reveal.
 - `source`: where the fact was checked. Required.
-- `author?`: `"khelghar"` for built-in questions.
+- `author?`: `"roila"` for built-in questions.
 
 `questionProblems(q)` lists what is wrong with a question: bad id format, unknown category, empty prompt, prompt over 160 characters, not 4 options, an empty option or one over 48 characters, duplicate options, a bad answer index, no source, or a "Which language is this?" question with no sample.
 
@@ -115,13 +115,13 @@ How a question is written (`bank/make.ts`): `maker(category, prefix)` returns a 
 Guess the language (`bank/languages.ts`):
 
 - Sections: East and Southeast Asia; South Asia and beyond; Languages of Nepal; facts about Nepal's languages and scripts.
-- Every sample is a short everyday word or phrase written for Khelghar and checked against an openly licensed reference: English Wiktionary (read through kaikki.org), Wikivoyage phrasebooks, or Wikipedia's language articles. Nothing is copied from sites that are not openly licensed.
+- Every sample is a short everyday word or phrase written for Roila and checked against an openly licensed reference: English Wiktionary (read through kaikki.org), Wikivoyage phrasebooks, or Wikipedia's language articles. Nothing is copied from sites that are not openly licensed.
 - Options leave out languages too close to call from the sample (for example Hindi next to Bhojpuri or Maithili).
 - The file lists languages dropped for now because no openly licensed source confirmed a written sample. Some of them still appear as fact questions.
 
 Content rules (from `AGENTS.md` and the tests): facts must be confirmed from a source you actually read; no song lyrics or finish-the-line questions; no contested political topics. Sources are credited on `/credits` (Wiktionary and Wikivoyage, Wikipedia, and the Noto Sans Limbu font) via `apps/web/src/lib/credits.ts`.
 
-To add questions: append to `packages/quiz/src/bank/<category>.ts` with the next free number and a source, then run `pnpm --filter @khelghar/quiz test`.
+To add questions: append to `packages/quiz/src/bank/<category>.ts` with the next free number and a source, then run `pnpm --filter @roila/quiz test`.
 
 ## Bots and AI
 

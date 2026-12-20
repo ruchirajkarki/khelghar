@@ -1,4 +1,4 @@
-import type { SoundRecipe } from "@khelghar/themes";
+import type { SoundRecipe } from "@roila/themes";
 
 let ctx: AudioContext | null = null;
 let noiseBuffer: AudioBuffer | null = null;

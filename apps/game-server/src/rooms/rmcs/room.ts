@@ -29,7 +29,7 @@ import {
   type TableView,
   viewFor,
   winners,
-} from "@khelghar/rmcs";
+} from "@roila/rmcs";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 import { Lobby, type LobbyGame } from "../../lobby";

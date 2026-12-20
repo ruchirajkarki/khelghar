@@ -1,6 +1,6 @@
 import { Client, type Room } from "@colyseus/sdk";
-import { METER_PERIOD, msForAccuracy, ROOM_NAME, type TableView } from "@khelghar/dandi-biyo";
-import type { LobbyInfo } from "@khelghar/lobby";
+import { METER_PERIOD, msForAccuracy, ROOM_NAME, type TableView } from "@roila/dandi-biyo";
+import type { LobbyInfo } from "@roila/lobby";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // Run this game's timers 20x faster. Set before the room module loads.

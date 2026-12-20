@@ -16,12 +16,12 @@ import {
   type QuizView,
   type RoomView,
   type ScoreLine,
-} from "@khelghar/quiz";
+} from "@roila/quiz";
 import { lobbyUi } from "@/components/lobby/ui";
 import { ArtPic } from "@/lib/art/pic";
 import { useQuizRoom } from "./use-quiz-room";
 
-const NAME_KEY = "khelghar:name";
+const NAME_KEY = "roila:name";
 const LETTERS = ["A", "B", "C", "D"];
 
 /** Colors come from the site theme (globals.css), never from the game. */

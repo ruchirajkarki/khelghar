@@ -20,7 +20,7 @@ import {
   THRESHOLDS,
   TURN_TIMING,
   tally,
-} from "@khelghar/antakshari";
+} from "@roila/antakshari";
 /**
  * Antakshari screens: make or join a room, the lobby (host sets the rules),
  * the turn (think, sing, vote, result) and the final scores. Singing happens

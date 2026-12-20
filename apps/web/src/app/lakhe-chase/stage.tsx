@@ -1,7 +1,7 @@
 "use client";
 
-import { getMap, type Snapshot, type TableView } from "@khelghar/lakhe-chase";
-import { getSong, songEvents } from "@khelghar/mask-dance";
+import { getMap, type Snapshot, type TableView } from "@roila/lakhe-chase";
+import { getSong, songEvents } from "@roila/mask-dance";
 /**
  * The running game: the street view, the controls and the bits of text on
  * top (clock, your role, kids left).
@@ -29,7 +29,7 @@ import { StreetView } from "./street-view";
 
 const SONG = "lakhey-chase";
 const STICK_MAX_PX = 46;
-const MUSIC_KEY = "khelghar:lakhe-chase:music";
+const MUSIC_KEY = "roila:lakhe-chase:music";
 
 type Send = (
   type: "stick" | "dash",

@@ -20,8 +20,8 @@ import {
   type Snapshot,
   SPOUTS,
   type Team,
-} from "@khelghar/holi";
-import type { Theme } from "@khelghar/themes";
+} from "@roila/holi";
+import type { Theme } from "@roila/themes";
 import { Application, Container, Graphics, Sprite, Text, Texture } from "pixi.js";
 import { lightAndVignette, luma } from "@/lib/art";
 import { hueOf, nearestByHue } from "@/lib/art/colour";

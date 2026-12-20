@@ -1,7 +1,7 @@
 /**
  * An online Holi colour battle: two teams of 2 to 4, bots in every empty
  * slot. The table logic (seats, bots, the fixed-tick match) lives in
- * @khelghar/holi's HoliTable; this room connects it to Colyseus and to the
+ * @roila/holi's HoliTable; this room connects it to Colyseus and to the
  * shared lobby (solo, private room with a code, quick play).
  *
  * The server is the authority: it runs every tick of the match (movement,
@@ -18,7 +18,7 @@ import {
   makeTiming,
   SEATS,
   type ServerMessages,
-} from "@khelghar/holi";
+} from "@roila/holi";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 import { Lobby, type LobbyGame } from "../../lobby";

@@ -16,8 +16,8 @@ import {
   tileAt,
   UNITS,
   type Unit,
-} from "@khelghar/khukuri-kingdoms";
-import type { Theme } from "@khelghar/themes";
+} from "@roila/khukuri-kingdoms";
+import type { Theme } from "@roila/themes";
 import { Application, Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { loadArtAnims, loadArtSet } from "@/lib/art/images";
 import { type KingdomsLook, kingdomsLook, mix } from "./look";

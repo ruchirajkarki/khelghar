@@ -6,7 +6,7 @@
  * room, and the web page wraps it for a game against bots in the browser.
  */
 
-import type { LobbyInfo } from "@khelghar/lobby";
+import type { LobbyInfo } from "@roila/lobby";
 import { BOT_NAMES, chooseShot } from "./bot";
 import {
   createGame,

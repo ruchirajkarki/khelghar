@@ -2,7 +2,7 @@
  * Snapshots arrive 20 times a second. They go here, not into React state:
  * the river view reads them every frame, and small HUD pieces subscribe.
  */
-import type { Snap } from "@khelghar/rafting";
+import type { Snap } from "@roila/rafting";
 
 export interface TimedSnap {
   snap: Snap;

@@ -21,7 +21,7 @@ This is the **first playable slice** of a much bigger plan (see "Next steps").
 - Solo, no server. Saved with the shared solo save (`lib/game-save.ts`,
   game id `yatra`): this browser at once, the account a few seconds later
   when signed in.
-- All art is made in code for Khelghar; no outside assets, so nothing on the
+- All art is made in code for Roila; no outside assets, so nothing on the
   credits page. No song lyrics. Places and people are made up; the region is
   "in the style of" Bandipur, not a map of it. Nothing pits towns or
   communities against each other.
@@ -87,7 +87,7 @@ People who still need something have a marker over their heads.
 
 ### Mini game doorways
 
-Three spots open other Khelghar games: the carrom board at the teahouse
+Three spots open other Roila games: the carrom board at the teahouse
 (`/carrom`), Bikash's chungi by the chautari (`/chungi`) and Sita's potter's
 wheel (`/pottery`, Mato). The village is saved before you go.
 
@@ -133,7 +133,7 @@ always shows through the haze.
 
 ## Tests
 
-`pnpm --filter @khelghar/yatra test`:
+`pnpm --filter @roila/yatra test`:
 
 - the street and the home plot are flat; the spawn point is free;
 - a flood fill from the spawn reaches every gathering spot, villager and

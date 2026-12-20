@@ -4,10 +4,10 @@
  * once) and quick play (strangers, bots fill to 4 if it's quiet).
  *
  * The race logic (inputs, the server's copy of every flight, scores) lives in
- * @khelghar/paragliding's GlideRace; this room only connects it to Colyseus.
+ * @roila/paragliding's GlideRace; this room only connects it to Colyseus.
  */
 import { type Client, Room } from "@colyseus/core";
-import type { LobbyJoinOptions } from "@khelghar/lobby";
+import type { LobbyJoinOptions } from "@roila/lobby";
 import {
   type ClientMessages,
   cleanOptions,
@@ -16,7 +16,7 @@ import {
   MAX_PLAYERS,
   QUICK_SEATS,
   type ServerMessages,
-} from "@khelghar/paragliding";
+} from "@roila/paragliding";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 import { Lobby, type LobbyGame } from "../../lobby";

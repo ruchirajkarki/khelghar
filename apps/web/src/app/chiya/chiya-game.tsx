@@ -24,8 +24,8 @@ import {
   UPGRADES,
   upgradeCost,
   withProgress,
-} from "@khelghar/chiya";
-import type { Theme } from "@khelghar/themes";
+} from "@roila/chiya";
+import type { Theme } from "@roila/themes";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTheme } from "@/components/theme/theme-provider";
@@ -33,7 +33,7 @@ import { useSession } from "@/lib/auth-client";
 import { playSound } from "@/lib/sound";
 import type { StallView } from "./stall-view";
 
-const LOCAL_KEY = "khelghar-chiya";
+const LOCAL_KEY = "roila-chiya";
 const LOCAL_SAVE_MS = 5_000;
 const SERVER_SAVE_MS = 20_000;
 /** A pause longer than this (tab hidden, phone locked) counts as time away. */

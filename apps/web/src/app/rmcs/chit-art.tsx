@@ -4,7 +4,7 @@
  * load; the SVG ones below stay as the fallback, sharp at any size. The seal colours tell the roles apart and are the same
  * in every theme (see look.ts).
  */
-import type { Role } from "@khelghar/rmcs";
+import type { Role } from "@roila/rmcs";
 import { fluidFrameStyle, useAtlas } from "@/lib/art/dom";
 import { ROLE_LOOK } from "./look";
 

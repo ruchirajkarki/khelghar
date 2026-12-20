@@ -36,7 +36,7 @@ import {
   WEATHER_INFO,
   type Weather,
   yearOf,
-} from "@khelghar/teahouse-trail";
+} from "@roila/teahouse-trail";
 import Link from "next/link";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useTheme } from "@/components/theme/theme-provider";

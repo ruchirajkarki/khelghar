@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "./fonts.css";
 
-/* Colors and fonts come from the active theme (see @khelghar/themes). Design rules: docs/design.md. */
+/* Colors and fonts come from the active theme (see @roila/themes). Design rules: docs/design.md. */
 @theme inline {
   --color-bg: var(--k-bg);
   --color-surface: var(--k-surface);

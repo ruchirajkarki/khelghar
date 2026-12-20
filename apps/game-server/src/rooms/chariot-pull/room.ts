@@ -1,6 +1,6 @@
 /**
  * An online Chariot Pull table. The run (judging pulls, moving the
- * chariot, bots, timers) lives in @khelghar/chariot-pull's ChariotTable;
+ * chariot, bots, timers) lives in @roila/chariot-pull's ChariotTable;
  * this room connects it to Colyseus and the shared lobby (solo, private
  * room by code, quick play with bots filling in).
  */
@@ -11,7 +11,7 @@ import {
   type JoinOptions,
   MAX_TEAM,
   type ServerMessages,
-} from "@khelghar/chariot-pull";
+} from "@roila/chariot-pull";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 import { Lobby, type LobbyGame } from "../../lobby";

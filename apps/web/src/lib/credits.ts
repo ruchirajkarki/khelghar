@@ -1,5 +1,5 @@
 /**
- * Everything on Khelghar that came from outside: data, words, text, art,
+ * Everything on Roila that came from outside: data, words, text, art,
  * music, fonts and the main open-source software. Shown on /credits.
  *
  * Rule (see AGENTS.md): any game that adds an outside asset, data set, text
@@ -47,7 +47,7 @@ export const CREDITS: CreditSection[] = [
         license: "CC BY-SA 4.0",
         licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
         sourceUrl: "https://en.wiktionary.org/",
-        note: "The samples are everyday words written for Khelghar and checked against these entries. Each question names the entry it was checked against.",
+        note: "The samples are everyday words written for Roila and checked against these entries. Each question names the entry it was checked against.",
       },
       {
         id: "quiz-wikipedia",
@@ -96,7 +96,7 @@ export const CREDITS: CreditSection[] = [
   {
     title: "Art, music and fonts",
     intro:
-      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. The site bundles the fonts below, so Nepali and English text look the same on every device.",
+      "Boards, pieces and tiles are drawn in code for Roila. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Roila, with no recordings. The site bundles the fonts below, so Nepali and English text look the same on every device.",
     items: [
       {
         id: "font-mukta",
@@ -152,24 +152,23 @@ export const CREDITS: CreditSection[] = [
         id: "favicon",
         name: "Browser tab icon (favicon.ico)",
         by: "Vercel, from the Next.js starter",
-        usedIn: "The tab icon, until Khelghar has its own",
+        usedIn: "The tab icon, until Roila has its own",
         license: "MIT",
         licenseUrl: "https://github.com/vercel/next.js/blob/canary/license.md",
       },
       {
         id: "gemini-art",
         name: "Game pictures and sprite sheets (characters, animals, pieces, props and textures)",
-        by: "Made with Google Gemini from Khelghar's own prompts (docs/sprite-prompts.md)",
+        by: "Made with Google Gemini from Roila's own prompts (docs/sprite-prompts.md)",
         usedIn: "In-game art in the games that have it, on top of the art drawn in code",
-        license: "Generated for Khelghar with Google Gemini; Google's generative AI terms apply",
+        license: "Generated for Roila with Google Gemini; Google's generative AI terms apply",
         note: "Cut out and packed into one sheet per game (apps/web/public/art). Each game falls back to its code-drawn art if the sheet doesn't load.",
       },
     ],
   },
   {
     title: "Open-source software",
-    intro:
-      "Khelghar is built with these projects. Their full license texts ship with each package.",
+    intro: "Roila is built with these projects. Their full license texts ship with each package.",
     items: [
       {
         id: "nextjs",

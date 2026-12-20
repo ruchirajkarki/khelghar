@@ -1,5 +1,5 @@
 /** Your safari bests on this device (localStorage). */
-const KEY = "khelghar-safari";
+const KEY = "roila-safari";
 
 export interface SafariProgress {
   /** Best album per daily safari, by Nepal date. */

@@ -1,7 +1,7 @@
 /**
  * An online "drop the pin on Nepal" race. Everyone gets the same places in
  * the same order with the same clock; the server keeps the answers, checks
- * every pin and scores it. The rules and the table are in @khelghar/map-pin.
+ * every pin and scores it. The rules and the table are in @roila/map-pin.
  *
  * Ways in come from the shared lobby: private (a room code for friends; the
  * host picks the rules), quick play (matched with strangers on the standard
@@ -20,7 +20,7 @@ import {
   MapPinRace,
   REVEAL_MS,
   type ServerMessages,
-} from "@khelghar/map-pin";
+} from "@roila/map-pin";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 import { Lobby, type LobbyGame } from "../../lobby";

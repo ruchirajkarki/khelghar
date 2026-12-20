@@ -37,7 +37,7 @@ import {
   submitAnswer,
   viewFor,
   winners,
-} from "@khelghar/quiz";
+} from "@roila/quiz";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 import { TIMING } from "./timing";

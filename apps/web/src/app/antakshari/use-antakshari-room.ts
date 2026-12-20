@@ -7,7 +7,7 @@ import {
   ROOM_NAME,
   type Settings,
   type TableView,
-} from "@khelghar/antakshari";
+} from "@roila/antakshari";
 /**
  * Connection to an online antakshari table. The shared useGameRoom does the
  * connecting, reconnecting and lobby messages (voice ticket included); this

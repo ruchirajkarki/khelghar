@@ -3,7 +3,7 @@
  * the theme's own ui and board colours, with a few scene colours per theme
  * id. If the theme system later gets a `games.chungi` block, read it here.
  */
-import type { Theme } from "@khelghar/themes";
+import type { Theme } from "@roila/themes";
 
 export function mix(a: number, b: number, t: number) {
   const ch = (c: number, s: number) => (c >> s) & 255;

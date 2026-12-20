@@ -1,4 +1,4 @@
-import { checkSave, parseProgress } from "@khelghar/chiya";
+import { checkSave, parseProgress } from "@roila/chiya";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { db } from "@/db";

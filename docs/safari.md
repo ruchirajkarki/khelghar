@@ -91,7 +91,7 @@ Adding an animal: add it to `SPECIES` with a source in the file header, a pose a
 
 - `packages/safari/src/`: `species.ts` (animals, facts, sources), `trail.ts` (scene, trail generator, positions), `camera.ts` (photo judging, album), `rules.ts` (host options), `daily.ts` (Nepal date), `bots.ts`, `protocol.ts`, `trip.ts`.
 - `apps/game-server/src/rooms/safari/room.ts`: the room (shared lobby, `lobbyRoom` in `rooms/index.ts`).
-- `apps/web/src/app/safari/`: `page.tsx`, `safari-loader.tsx` (browser only), `safari-game.tsx` (menu, solo, online, album), `jungle-view.ts` (PixiJS scene, animals, viewfinder, photo cut-outs), `look.ts` (colours from the theme, shutter sound), `use-safari-room.ts`, `progress.ts` (localStorage `khelghar-safari`).
+- `apps/web/src/app/safari/`: `page.tsx`, `safari-loader.tsx` (browser only), `safari-game.tsx` (menu, solo, online, album), `jungle-view.ts` (PixiJS scene, animals, viewfinder, photo cut-outs), `look.ts` (colours from the theme, shutter sound), `use-safari-room.ts`, `progress.ts` (localStorage `roila-safari`).
 
 ## Tests
 

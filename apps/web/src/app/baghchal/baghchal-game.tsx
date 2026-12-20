@@ -16,7 +16,7 @@ import {
   type Side,
   TOTAL_GOATS,
   trappedTigers,
-} from "@khelghar/baghchal";
+} from "@roila/baghchal";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { lobbyUi } from "@/components/lobby/ui";
 import { ThemeRow } from "@/components/theme/theme-picker";

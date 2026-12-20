@@ -7,7 +7,7 @@ import {
   ROOM_NAME,
   type TripRules,
   type TripView,
-} from "@khelghar/safari";
+} from "@roila/safari";
 /**
  * Connection to an online safari on the game server. The shared
  * useGameRoom does the connecting, reconnecting and lobby messages; this

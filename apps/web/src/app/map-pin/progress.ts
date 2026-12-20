@@ -1,7 +1,7 @@
 /** Daily results saved on this device (localStorage), and the share text. */
-import { dailyNumber, MAX_POINTS, resultEmoji } from "@khelghar/map-pin";
+import { dailyNumber, MAX_POINTS, resultEmoji } from "@roila/map-pin";
 
-const KEY = "khelghar-map-pin";
+const KEY = "roila-map-pin";
 
 export interface DailyResult {
   points: number[];
@@ -52,7 +52,7 @@ export function streak(today: string): number {
 
 export function shareText(dateKey: string, r: DailyResult) {
   const total = r.points.reduce((a, b) => a + b, 0);
-  return `Khelghar Map Pin #${dailyNumber(dateKey)}: ${total.toLocaleString("en")} / ${(
+  return `Roila Map Pin #${dailyNumber(dateKey)}: ${total.toLocaleString("en")} / ${(
     r.points.length * MAX_POINTS
   ).toLocaleString("en")}\n${r.points.map(resultEmoji).join("")}`;
 }

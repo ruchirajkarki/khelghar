@@ -34,7 +34,7 @@ import {
   TURN_TIMING,
   tooSlow,
   voteDecision,
-} from "@khelghar/antakshari";
+} from "@roila/antakshari";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 import { Lobby, type LobbyGame } from "../../lobby";

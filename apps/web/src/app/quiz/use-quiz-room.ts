@@ -7,7 +7,7 @@ import {
   type JoinOptions,
   ROOM_NAME,
   type RoomView,
-} from "@khelghar/quiz";
+} from "@roila/quiz";
 /**
  * Connection to a quiz room on the game server. Keeps the latest room view,
  * the gap between our clock and the server's (for the countdown), and brings
@@ -15,7 +15,7 @@ import {
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const SAVED = "khelghar:quiz:seat";
+const SAVED = "roila:quiz:seat";
 
 /** Game server address: NEXT_PUBLIC_GAME_SERVER_URL, or this host on port 2567. */
 function gameServerUrl() {

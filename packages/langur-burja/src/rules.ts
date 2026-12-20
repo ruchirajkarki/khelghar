@@ -25,7 +25,7 @@ export interface RulesConfig {
   /** Smallest bet on one face, and the step bets go up in. */
   minBet: number;
   /**
-   * How many matching dice a face needs before it pays. Khelghar uses the
+   * How many matching dice a face needs before it pays. Roila uses the
    * stricter family rule: 2 (the owner's pick, Dec 19). Set it to 1 for the
    * looser rule where a single match pays. Below this, the bet is lost.
    */

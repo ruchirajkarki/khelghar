@@ -1,6 +1,6 @@
 "use client";
 
-import { CIRCLE, type Control, GLIDE, groundAt, type Score, SPEED } from "@khelghar/paragliding";
+import { CIRCLE, type Control, GLIDE, groundAt, type Score, SPEED } from "@roila/paragliding";
 /**
  * The flying screen, for solo and online: the sky (SkyView), the numbers a
  * pilot needs (height, climb, distance, whether you can glide to the field),

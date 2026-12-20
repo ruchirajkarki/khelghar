@@ -22,7 +22,7 @@ export function maker(category: Category, prefix: string) {
     options: [right, ...wrong],
     answer: 0,
     source,
-    author: "khelghar",
+    author: "roila",
     ...extra,
   });
 }

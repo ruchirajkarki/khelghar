@@ -1,4 +1,4 @@
-# Khelghar design rules
+# Roila design rules
 
 The site should look like a person made it for Nepali players, not like a
 generated template. These rules apply to the shared layer (layout, home page,
@@ -6,7 +6,7 @@ lobby, game frame) and to every game's own screens. Read them before adding UI.
 
 Reference: the anti-patterns in [Impeccable](https://github.com/pbakaus/impeccable)
 by Paul Bakaus (Apache 2.0), which builds on Anthropic's frontend-design skill.
-The rules below are our own wording, chosen for Khelghar. Credited on `/credits`.
+The rules below are our own wording, chosen for Roila. Credited on `/credits`.
 
 ## What to avoid (it reads as AI-made)
 

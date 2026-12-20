@@ -100,13 +100,13 @@ café take a few hours of on-and-off play. There is no end screen; the café is 
 
 ## Saving
 
-- **Guests:** `localStorage["khelghar-chiya"]` = `{ progress, savedAt }`, written every 5 s and when the
+- **Guests:** `localStorage["roila-chiya"]` = `{ progress, savedAt }`, written every 5 s and when the
   tab hides. Offline time is the browser clock (can be faked, but only on that device).
 - **Signed in:** table `chiya_save` (`user_id` primary key, `progress` jsonb, `saved_at` server time;
   migration `apps/web/drizzle/0001_chiya_save.sql`). `GET /api/chiya` returns the shop and `awayMs`
   from the server's clock; the browser adds the offline earnings and shows "While you were away".
   `PUT /api/chiya` saves (every 20 s, on purchases and when the tab hides). `DELETE` is Start over.
-  A browser copy is kept as `khelghar-chiya:<userId>` in case the server can't be reached.
+  A browser copy is kept as `roila-chiya:<userId>` in case the server can't be reached.
 - **Server checks:** `parseProgress` refuses junk (bad version, locked items or upgrades, a stove that
   doesn't fit, non-whole totals, money below 0). `checkSave(prev, next, elapsed)` refuses a different
   shop (`startedAt`), anything going backwards, or more rupees/customers than 300 s of perfect play

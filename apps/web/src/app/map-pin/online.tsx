@@ -8,7 +8,7 @@ import {
   resultEmoji,
   type Settings,
   type TableView,
-} from "@khelghar/map-pin";
+} from "@roila/map-pin";
 /**
  * Online race: friends by room code (the host picks the rules) or quick play
  * with strangers (standard rules; bots top up to 4 after a short wait).

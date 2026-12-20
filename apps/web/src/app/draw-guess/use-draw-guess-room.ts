@@ -15,7 +15,7 @@ import {
   type ServerMessages,
   type Stroke,
   type TurnSecondsChoice,
-} from "@khelghar/draw-guess";
+} from "@roila/draw-guess";
 /**
  * Connection to an online draw and guess room on the game server. Keeps the
  * latest room view, chat and the shared drawing, and brings a player back
@@ -23,7 +23,7 @@ import {
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const SAVED = "khelghar:draw-guess:seat";
+const SAVED = "roila:draw-guess:seat";
 
 /** Game server address: NEXT_PUBLIC_GAME_SERVER_URL, or this host on port 2567. */
 function gameServerUrl() {

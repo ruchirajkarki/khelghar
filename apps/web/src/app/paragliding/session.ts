@@ -18,7 +18,7 @@ import {
   type Sky,
   STEP_MS,
   scoreFlight,
-} from "@khelghar/paragliding";
+} from "@roila/paragliding";
 
 export interface SessionPilot {
   id: string;

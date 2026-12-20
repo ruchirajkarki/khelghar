@@ -1,6 +1,6 @@
 "use client";
 
-import { MODE_LABELS, PLAY_MODES, type PlayMode, QUICK_PLAY_WAIT_MS } from "@khelghar/lobby";
+import { MODE_LABELS, PLAY_MODES, type PlayMode, QUICK_PLAY_WAIT_MS } from "@roila/lobby";
 /**
  * The shared lobby screen: three ways into any game.
  *
@@ -15,7 +15,7 @@ import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import type { JoinRequest } from "@/lib/game-server";
 import { lobbyUi as ui } from "./ui";
 
-const NAME_KEY = "khelghar:name";
+const NAME_KEY = "roila:name";
 const NAME_MAX = 16;
 const CODE_LENGTH = 4;
 const CODE_LETTERS = /[^A-HJ-NP-Z]/g;

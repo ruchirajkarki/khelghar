@@ -1,4 +1,4 @@
-import { CODE_LENGTH, CODE_LETTERS } from "@khelghar/rmcs";
+import { CODE_LENGTH, CODE_LETTERS } from "@roila/rmcs";
 
 /** Codes of rooms open in this process. One server process for now. */
 const inUse = new Set<string>();

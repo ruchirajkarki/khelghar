@@ -1,7 +1,7 @@
 /**
  * An online Everest expedition: 4 roles, a short join code, bots in any
  * empty role. The table logic (roles, days, bots, timers) lives in
- * @khelghar/everest's EverestTable; this room only connects it to Colyseus.
+ * @roila/everest's EverestTable; this room only connects it to Colyseus.
  *
  * The weather for the whole climb is decided here, with a secure random
  * source, and only the guide's view carries the coming days.
@@ -20,7 +20,7 @@ import {
   makeWeather,
   SEATS,
   type ServerMessages,
-} from "@khelghar/everest";
+} from "@roila/everest";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 

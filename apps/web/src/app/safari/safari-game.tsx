@@ -23,7 +23,7 @@ import {
   type TripView,
   VIEW_H,
   VIEW_W,
-} from "@khelghar/safari";
+} from "@roila/safari";
 /**
  * Chitwan Safari: ride through the jungle, photograph the animals.
  *

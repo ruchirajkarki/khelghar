@@ -1,6 +1,6 @@
 "use client";
 
-import { type AksharTiles, toHex } from "@khelghar/themes";
+import { type AksharTiles, toHex } from "@roila/themes";
 import {
   appendInput,
   backspace,
@@ -27,7 +27,7 @@ import {
   VOWEL_KEYS,
   WORD_LENGTH,
   wordChecker,
-} from "@khelghar/word-puzzle";
+} from "@roila/word-puzzle";
 import Link from "next/link";
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { lobbyUi } from "@/components/lobby/ui";
@@ -35,8 +35,8 @@ import { useTheme } from "@/components/theme/theme-provider";
 import { frameBackground, useAtlas } from "@/lib/art/dom";
 import { playSound } from "@/lib/sound";
 
-const GAME_KEY = "khelghar-akshar-game";
-const STATS_KEY = "khelghar-akshar-stats";
+const GAME_KEY = "roila-akshar-game";
+const STATS_KEY = "roila-akshar-stats";
 
 /** Kathmandu is UTC+5:45 all year. */
 function msToNextPuzzle(now = Date.now()) {
@@ -108,7 +108,7 @@ export function AksharGame() {
     setStats(parseStats(localStorage.getItem(STATS_KEY)));
     /* eslint-enable react-hooks/set-state-in-effect */
     // The big word list loads separately, so the board shows at once.
-    void import("@khelghar/word-puzzle/guesses").then((m) =>
+    void import("@roila/word-puzzle/guesses").then((m) =>
       setIsWord(() => wordChecker(m.GUESS_WORDS)),
     );
   }, []);

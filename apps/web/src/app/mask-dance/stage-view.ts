@@ -7,8 +7,8 @@
  * song time every animation frame and dance() when a note is judged.
  */
 
-import type { Judgment, Lane, Move, Note } from "@khelghar/mask-dance";
-import type { Theme } from "@khelghar/themes";
+import type { Judgment, Lane, Move, Note } from "@roila/mask-dance";
+import type { Theme } from "@roila/themes";
 import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { loadArtSet } from "@/lib/art/images";
 import { type DanceLook, danceLook, mix } from "./look";

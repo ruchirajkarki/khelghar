@@ -8,14 +8,14 @@ import {
   ROOM_NAME,
   type TableView,
   type TapMsg,
-} from "@khelghar/mask-dance";
+} from "@roila/mask-dance";
 /**
  * An online dance-off room on the game server: create one and share the
  * code, or join a friend's. Taps are batched and sent a few times a second.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const SAVED = "khelghar:mask-dance:seat";
+const SAVED = "roila:mask-dance:seat";
 const FLUSH_MS = 150;
 
 /** Game server address: NEXT_PUBLIC_GAME_SERVER_URL, or this host on port 2567. */

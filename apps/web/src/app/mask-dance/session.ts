@@ -2,7 +2,7 @@
  * One song being played in this browser: the music, one or two local
  * dancers' runs (solo, or a dance-off on one screen), and for an online
  * dance-off the other dancer's moves as the server reports them.
- * Rules come from @khelghar/mask-dance; drawing from StageView.
+ * Rules come from @roila/mask-dance; drawing from StageView.
  */
 import {
   accuracy,
@@ -22,7 +22,7 @@ import {
   stepMs,
   summarize,
   tap,
-} from "@khelghar/mask-dance";
+} from "@roila/mask-dance";
 import type { DanceAudio } from "./audio";
 import type { StageView } from "./stage-view";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { THEMES, type Theme, toHex } from "@khelghar/themes";
+import { THEMES, type Theme, toHex } from "@roila/themes";
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "./theme-provider";
 

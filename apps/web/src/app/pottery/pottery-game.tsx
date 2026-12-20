@@ -36,8 +36,8 @@ import {
   totalScore,
   ZONES,
   type Zone,
-} from "@khelghar/pottery";
-import { toHex } from "@khelghar/themes";
+} from "@roila/pottery";
+import { toHex } from "@roila/themes";
 import {
   type PointerEvent as ReactPointerEvent,
   useCallback,
@@ -53,7 +53,7 @@ import { WheelAudio } from "./audio";
 import { potteryLook, SOUNDS } from "./look";
 import type { PotFrame, Scene, WheelView } from "./wheel-view";
 
-const PROGRESS_KEY = "khelghar:mato:progress";
+const PROGRESS_KEY = "roila:mato:progress";
 
 const ui = {
   panel: lobbyUi.panel,

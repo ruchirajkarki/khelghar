@@ -14,7 +14,7 @@ import {
   type TableView,
   TEAM_CHOICES,
   TIMER_CHOICES,
-} from "@khelghar/chariot-pull";
+} from "@roila/chariot-pull";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
@@ -26,7 +26,7 @@ import { JUDGE_LOOK } from "./look";
 import type { FrameState, StageView } from "./stage-view";
 import { type Received, type Send, useLocalTable, useOnlineTable } from "./use-chariot";
 
-const OPTIONS_KEY = "khelghar:chariot-pull:options";
+const OPTIONS_KEY = "roila:chariot-pull:options";
 
 export function ChariotGame() {
   const local = useLocalTable();

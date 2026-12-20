@@ -1,7 +1,7 @@
 "use client";
 
 import type { Room } from "@colyseus/sdk";
-import type { LobbyInfo, VoiceGrant } from "@khelghar/lobby";
+import type { LobbyInfo, VoiceGrant } from "@roila/lobby";
 /**
  * One connection to a game's table on the game server, for any game.
  * Handles the shared lobby's messages (lobby status, voice ticket, refusals),
@@ -31,7 +31,7 @@ export function useGameRoom(
     onLeft?: () => void;
   } = {},
 ) {
-  const saved = `khelghar:${roomName}:seat`;
+  const saved = `roila:${roomName}:seat`;
   const [conn, setConn] = useState<Connection>({ status: "idle" });
   const [lobby, setLobby] = useState<LobbyInfo | null>(null);
   const [voice, setVoice] = useState<VoiceGrant | null>(null);

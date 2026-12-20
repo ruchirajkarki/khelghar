@@ -2,7 +2,7 @@
  * Messages between the game server and the browser for an online room.
  * Shared so both sides agree on the shapes.
  */
-import type { LobbyInfo, LobbyJoinOptions } from "@khelghar/lobby";
+import type { LobbyInfo, LobbyJoinOptions } from "@roila/lobby";
 import type { RoundChoice } from "./rules";
 import type { PlayerView } from "./view";
 

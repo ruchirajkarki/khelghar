@@ -493,7 +493,7 @@ export class HoliTable {
   }
 
   private note(text: string) {
-    this.say(null, "Khelghar", text);
+    this.say(null, "Roila", text);
   }
 
   private say(seat: number | null, name: string, text: string) {

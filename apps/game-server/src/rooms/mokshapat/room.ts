@@ -1,7 +1,7 @@
 /**
  * An online Mokshapat table: up to 4 tokens, a short join code, bots in any
  * seat people don't take. The table logic (seats, house rules, turns, bots,
- * timers) lives in @khelghar/mokshapat's MokshapatTable; this room only
+ * timers) lives in @roila/mokshapat's MokshapatTable; this room only
  * connects it to Colyseus.
  *
  * The server rolls the die with a secure random source, so nobody can fake
@@ -18,7 +18,7 @@ import {
   makeTiming,
   SEATS,
   type ServerMessages,
-} from "@khelghar/mokshapat";
+} from "@roila/mokshapat";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 import { Lobby, type LobbyGame } from "../../lobby";

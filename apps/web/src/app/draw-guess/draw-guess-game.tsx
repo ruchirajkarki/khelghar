@@ -18,7 +18,7 @@ import {
   SCORING,
   TURN_SECONDS_CHOICES,
   type TurnSecondsChoice,
-} from "@khelghar/draw-guess";
+} from "@roila/draw-guess";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { ArtPic } from "@/lib/art/pic";
 import { Board } from "./board";
@@ -35,7 +35,7 @@ const POT_FOR: Record<string, string> = {
   Eraser: "eraser",
 };
 
-const NAME_KEY = "khelghar:name";
+const NAME_KEY = "roila:name";
 const CODE_LENGTH = 4;
 const normalizeCode = (s: string) =>
   s

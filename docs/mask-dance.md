@@ -17,7 +17,7 @@ Ways to play:
 - **Dance-off on one screen:** two players share a keyboard.
 - **Online dance-off:** two players, joined by a room code. A bot dances any empty spot.
 
-All music and art are original, made in code for Khelghar. No recordings are used.
+All music and art are original, made in code for Roila. No recordings are used.
 
 ## Requirements
 
@@ -148,7 +148,7 @@ Bot names come from `BOT_NAMES` (for example "Old Lakhey", "Dhime Dai"). Bots on
 
 **Hidden information:** none.
 
-**Joining and leaving:** nobody can join mid-song (the table throws). A player who leaves mid-song stays on stage, and the notes they don't tap are missed. If the host leaves, another connected human becomes host. A dropped player has 30 seconds to reconnect; the browser keeps the token in `sessionStorage` (`khelghar:mask-dance:seat`).
+**Joining and leaving:** nobody can join mid-song (the table throws). A player who leaves mid-song stays on stage, and the notes they don't tap are missed. If the host leaves, another connected human becomes host. A dropped player has 30 seconds to reconnect; the browser keeps the token in `sessionStorage` (`roila:mask-dance:seat`).
 
 **Finished games** go to `onGameFinished` with each seat's score. On a draw both seats are listed as winners. For now that only logs.
 
@@ -171,7 +171,7 @@ Bot names come from `BOT_NAMES` (for example "Old Lakhey", "Dhime Dai"). Bots on
 
 ## Tests
 
-Run with `pnpm --filter @khelghar/mask-dance test`.
+Run with `pnpm --filter @roila/mask-dance test`.
 
 `packages/mask-dance/src/rules.test.ts`:
 

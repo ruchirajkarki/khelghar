@@ -9,7 +9,7 @@ import {
   type ServerMessages,
   type Stroke,
   WORDS,
-} from "@khelghar/draw-guess";
+} from "@roila/draw-guess";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { rooms } from "../index";
 

@@ -9,7 +9,7 @@ import {
   levelOf,
   type Results,
   results,
-} from "@khelghar/momo-shop";
+} from "@roila/momo-shop";
 /**
  * The playing screen, shared by solo and online games: the PixiJS kitchen,
  * the bar above it (time, coins), the buttons under it, keyboard and touch

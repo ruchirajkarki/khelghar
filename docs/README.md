@@ -1,4 +1,4 @@
-# Khelghar game docs
+# Roila game docs
 
 One file per game, written from the game's actual code. Each covers
 requirements, rules, game logic (state, turns, scoring, win conditions),

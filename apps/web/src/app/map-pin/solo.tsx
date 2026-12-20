@@ -13,7 +13,7 @@ import {
   type Settings,
   scorePin,
   type Target,
-} from "@khelghar/map-pin";
+} from "@roila/map-pin";
 /**
  * Solo games, played in the browser with no server: the daily (the same ten
  * places for everyone on a Nepal date) and practice (your own rules).

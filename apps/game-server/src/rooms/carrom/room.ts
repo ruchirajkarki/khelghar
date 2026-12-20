@@ -1,7 +1,7 @@
 /**
  * An online carrom table: 2 or 4 seats, a short join code, bots in any
  * empty seat. The host picks the rules in the lobby (they lock when the
- * match starts). Table logic lives in @khelghar/carrom's CarromTable; this
+ * match starts). Table logic lives in @roila/carrom's CarromTable; this
  * room only connects it to Colyseus.
  *
  * The server is the authority: it runs every shot through the same
@@ -22,7 +22,7 @@ import {
   matchWinners,
   type ServerMessages,
   seatsOfTeam,
-} from "@khelghar/carrom";
+} from "@roila/carrom";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 import { Lobby, type LobbyGame } from "../../lobby";

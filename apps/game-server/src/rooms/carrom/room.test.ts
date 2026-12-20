@@ -1,5 +1,5 @@
 import { Client, type Room } from "@colyseus/sdk";
-import { type AimView, ROOM_NAME, type TableView } from "@khelghar/carrom";
+import { type AimView, ROOM_NAME, type TableView } from "@roila/carrom";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 process.env.CARROM_SPEED = "20";

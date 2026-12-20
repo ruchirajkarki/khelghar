@@ -6,8 +6,8 @@
  * (via look.ts).
  */
 
-import { DEATH_ZONE_FROM, ROUTE, type Role, SUMMIT, type Weather } from "@khelghar/everest";
-import type { Theme } from "@khelghar/themes";
+import { DEATH_ZONE_FROM, ROUTE, type Role, SUMMIT, type Weather } from "@roila/everest";
+import type { Theme } from "@roila/themes";
 import { Application, Container, Graphics, Text, type Texture } from "pixi.js";
 import { rng } from "@/lib/art";
 import { ArtActor } from "@/lib/art/actor";

@@ -30,5 +30,5 @@ export function kathmanduDateKey(now: Date = new Date()): string {
 
 /** The same sky for everyone on a given Kathmandu day. */
 export function dailySeed(dateKey: string): number {
-  return hashString(`khelghar:paragliding:${dateKey}`);
+  return hashString(`roila:paragliding:${dateKey}`);
 }

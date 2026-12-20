@@ -8,7 +8,7 @@ import {
   ROOM_NAME,
   type RoundChoice,
   type TableView,
-} from "@khelghar/rmcs";
+} from "@roila/rmcs";
 /**
  * Connection to an online Raja Mantri Chor Sipahi table on the game server.
  * The shared useGameRoom does the connecting, reconnecting and lobby

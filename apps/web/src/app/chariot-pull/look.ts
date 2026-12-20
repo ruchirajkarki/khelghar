@@ -4,7 +4,7 @@
  * Dashain Ping's swing; the page around it uses the theme's tokens. If the
  * theme system later gets a `games.chariotPull` block, read it here.
  */
-import type { Judge } from "@khelghar/chariot-pull";
+import type { Judge } from "@roila/chariot-pull";
 
 export interface StreetLook {
   skyTop: number;

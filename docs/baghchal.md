@@ -126,7 +126,7 @@ Not online yet. The rules header says the same code can run on a game server, an
 - Repetition rule: a move that recreates an earlier position is illegal.
 - Random self-play: 200 seeded games with `randomBot` always end, and piece counts stay consistent.
 
-Run with `pnpm --filter @khelghar/baghchal test`.
+Run with `pnpm --filter @roila/baghchal test`.
 
 ## Open questions and next steps
 

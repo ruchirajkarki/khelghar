@@ -1,13 +1,13 @@
 /**
  * Sound for the ping: the music track and the effects, all made in the
  * browser with the Web Audio API. Nothing is downloaded unless a track is
- * an audio file (see TRACKS in @khelghar/ping).
+ * an audio file (see TRACKS in @roila/ping).
  *
  * The AudioContext clock is the game clock: the music is scheduled on it,
  * and taps are timed on it, so the beat you hear and the beat you're judged
  * on are the same.
  */
-import type { DrumHit, SynthSong, TrackInfo } from "@khelghar/ping";
+import type { DrumHit, SynthSong, TrackInfo } from "@roila/ping";
 
 export type Sfx = "whoosh" | "perfect" | "good" | "miss" | "cheer" | "tick" | "go";
 

@@ -4,7 +4,7 @@
 # Restore one with: pg_restore --clean --if-exists -d "$PGDATABASE" <file>
 set -u
 while true; do
-  f="/backups/khelghar-$(date -u +%Y%m%d-%H%M).dump"
+  f="/backups/roila-$(date -u +%Y%m%d-%H%M).dump"
   if pg_dump -Fc -f "$f.part"; then
     mv "$f.part" "$f"
     echo "saved $f"
@@ -12,6 +12,6 @@ while true; do
     echo "backup failed" >&2
   fi
   # Old dumps (older than 14 days) go.
-  find /backups -name 'khelghar-*.dump' -mtime +14 -exec rm -f {} +
+  find /backups -name 'roila-*.dump' -mtime +14 -exec rm -f {} +
   sleep 86400
 done

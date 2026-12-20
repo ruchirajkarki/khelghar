@@ -15,7 +15,7 @@ It is released under the **GNU Lesser General Public License, version 2.1**
   NUCES (Pakistan) and the PAN programme of IDRC (Canada).
 
 Because these files are a modified copy of an LGPL work, they stay under the
-LGPL 2.1. The rest of Khelghar is separate code that only reads these lists,
+LGPL 2.1. The rest of Roila is separate code that only reads these lists,
 and anyone can replace this folder with an updated or different dictionary.
 
 ## What we changed

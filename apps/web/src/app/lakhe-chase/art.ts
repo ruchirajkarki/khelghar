@@ -10,7 +10,7 @@
  * moves, bobs and sways them each frame.
  */
 
-import type { SweetKind } from "@khelghar/lakhe-chase";
+import type { SweetKind } from "@roila/lakhe-chase";
 import { Container, Graphics, type Texture } from "pixi.js";
 import { ArtActor } from "@/lib/art/actor";
 import { type LcLook, mix } from "./look";

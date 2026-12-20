@@ -5,8 +5,8 @@
  * Colours come from the theme via look.ts.
  */
 
-import { apexMetres, BASE_FLIGHT_MS, KICKS, type KickKind } from "@khelghar/chungi";
-import type { Theme } from "@khelghar/themes";
+import { apexMetres, BASE_FLIGHT_MS, KICKS, type KickKind } from "@roila/chungi";
+import type { Theme } from "@roila/themes";
 import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { lightAndVignette, rng } from "@/lib/art";
 import { artIcon } from "@/lib/art/actor";

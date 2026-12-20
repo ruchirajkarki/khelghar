@@ -7,7 +7,7 @@
  * same player, so these are fixed fabric colours, blended a little towards
  * the theme so they sit in every look.
  */
-import { type Theme, toHex } from "@khelghar/themes";
+import { type Theme, toHex } from "@roila/themes";
 
 export function luminance(c: number) {
   const r = (c >> 16) & 255,

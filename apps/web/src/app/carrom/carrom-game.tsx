@@ -23,7 +23,7 @@ import {
   sideOfSeat,
   strikerPlace,
   type TableView,
-} from "@khelghar/carrom";
+} from "@roila/carrom";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { lobbyUi } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
@@ -35,8 +35,8 @@ import { carromLook, css } from "./look";
 import { RulesEditor, RulesList } from "./rules-editor";
 import { useCarromTable } from "./use-carrom-table";
 
-const NAME_KEY = "khelghar:name";
-const RULES_KEY = "khelghar:carrom:rules";
+const NAME_KEY = "roila:name";
+const RULES_KEY = "roila:carrom:rules";
 
 type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => void;
 

@@ -1,7 +1,7 @@
 /**
  * An online lukamari courtyard: 4 places, a short join code, bots in any
  * empty place. The table logic (rounds, timers, bots) lives in
- * @khelghar/lukamari's LukamariTable; this room connects it to Colyseus and
+ * @roila/lukamari's LukamariTable; this room connects it to Colyseus and
  * the shared lobby (private rooms by code, quick play with bots topping up,
  * voice chat). Solo games run in the browser and never reach the server.
  *
@@ -16,7 +16,7 @@ import {
   makeTiming,
   SEATS,
   type ServerMessages,
-} from "@khelghar/lukamari";
+} from "@roila/lukamari";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 import { Lobby, type LobbyGame } from "../../lobby";

@@ -1,14 +1,14 @@
 "use client";
 
 import type { Room } from "@colyseus/sdk";
-import { type ClientMessages, type JoinOptions, type RaceView, ROOM_NAME } from "@khelghar/ping";
+import { type ClientMessages, type JoinOptions, type RaceView, ROOM_NAME } from "@roila/ping";
 /**
  * Connection to an online ping race on the game server. Keeps the latest
  * race view and brings a player back after a dropped connection or reload.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const SAVED = "khelghar:ping:seat";
+const SAVED = "roila:ping:seat";
 
 /** Game server address: NEXT_PUBLIC_GAME_SERVER_URL, or this host on port 2567. */
 function gameServerUrl() {

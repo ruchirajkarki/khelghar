@@ -1,5 +1,5 @@
 import { Client, type Room } from "@colyseus/sdk";
-import { ROOM_NAME, type Snap, type TableView } from "@khelghar/rafting";
+import { ROOM_NAME, type Snap, type TableView } from "@roila/rafting";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // Shorter countdown in tests. Set before the room module loads.

@@ -11,7 +11,7 @@ import {
   ROOM_NAME,
   type Role,
   type TableView,
-} from "@khelghar/everest";
+} from "@roila/everest";
 /**
  * An Everest expedition, either:
  * - online: a room on the game server (friends join with a code, or quick
@@ -22,7 +22,7 @@ import {
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const SAVED = "khelghar:everest:seat";
+const SAVED = "roila:everest:seat";
 const LOCAL_ID = "me";
 
 /** Game server address: NEXT_PUBLIC_GAME_SERVER_URL, or this host on port 2567. */

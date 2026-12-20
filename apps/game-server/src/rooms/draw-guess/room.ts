@@ -35,7 +35,7 @@ import {
   type TurnSecondsChoice,
   tick,
   viewFor,
-} from "@khelghar/draw-guess";
+} from "@roila/draw-guess";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 

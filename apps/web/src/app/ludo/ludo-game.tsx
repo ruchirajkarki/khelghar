@@ -1,6 +1,6 @@
 "use client";
 
-import { QUICK_PLAY_WAIT_MS } from "@khelghar/lobby";
+import { QUICK_PLAY_WAIT_MS } from "@roila/lobby";
 import {
   BASE,
   CHAT_MAX,
@@ -18,7 +18,7 @@ import {
   sanitizeRules,
   standings,
   type TableView,
-} from "@khelghar/ludo";
+} from "@roila/ludo";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
@@ -33,7 +33,7 @@ import { BOT_LABEL, RulesEditor, RulesList } from "./rules-editor";
 import { type LudoSounds, ludoSounds } from "./sounds";
 import { useLudoTable } from "./use-ludo-table";
 
-const RULES_KEY = "khelghar:ludo:rules";
+const RULES_KEY = "roila:ludo:rules";
 const TIMING = makeTiming();
 
 type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => void;
@@ -193,7 +193,7 @@ function About() {
       <p>
         Ludo is a cousin of Pachisi, the old cross-and-circle race game of India, and was sold in
         England under the name Ludo from 1896. Every family plays it a little differently, so the
-        house rules here are yours to set. Our board is drawn fresh for Khelghar.
+        house rules here are yours to set. Our board is drawn fresh for Roila.
       </p>
     </div>
   );

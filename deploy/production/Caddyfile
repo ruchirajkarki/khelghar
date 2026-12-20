@@ -1,4 +1,4 @@
-# Khelghar's front door on ktm. Caddy gets and renews the HTTPS certificates
+# Roila's front door on ktm. Caddy gets and renews the HTTPS certificates
 # itself (Let's Encrypt) once the domain's DNS points at the server.
 # The site.
 {$SITE_DOMAIN} {

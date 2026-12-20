@@ -4,8 +4,8 @@
  * If the theme system later gets a `games.teahouseTrail` block, read it here.
  */
 
-import type { Season, Weather } from "@khelghar/teahouse-trail";
-import { type Theme, toHex } from "@khelghar/themes";
+import type { Season, Weather } from "@roila/teahouse-trail";
+import { type Theme, toHex } from "@roila/themes";
 
 export function luminance(c: number) {
   const r = (c >> 16) & 255,

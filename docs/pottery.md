@@ -38,7 +38,7 @@ Built (in `apps/web/src/app/pottery`):
 - Touch and mouse input; Space or F also fans the fire. Buttons for every band, so painting works
   without tapping the pot.
 - Wheel hum, wet-clay hiss and fire crackle (Web Audio, no files).
-- Progress in localStorage (`khelghar:mato:progress`): best stars per level, best total per daily.
+- Progress in localStorage (`roila:mato:progress`): best stars per level, best total per daily.
 
 Planned / not built yet:
 
@@ -136,7 +136,7 @@ belly 0.34–0.46. `paintScore(painting, request)` and `describePainting` (for e
 **Daily** (`packages/pottery/src/daily.ts`). `nepalDateKey(now)` gives the date in Nepal (UTC+5:45,
 no daylight saving), so the daily changes at midnight in Kathmandu. `FIRST_DAILY` is 2026-12-19,
 which is daily #1. `dailyNumber(dateKey)` never goes below 1. `dailyShareText(dateKey, total,
-stars)` gives two lines, for example "Khelghar Mato #1" and "Kalash ★★☆ 87/100". It names only the
+stars)` gives two lines, for example "Roila Mato #1" and "Kalash ★★☆ 87/100". It names only the
 pot, not the paint.
 
 **Randomness** (`packages/pottery/src/random.ts`). `hashSeed` (FNV-1a with a final mix) turns a

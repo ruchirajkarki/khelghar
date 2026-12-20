@@ -6,11 +6,11 @@ process.env.MOMO_ROUND_MS = "4000";
 const { defineServer } = await import("@colyseus/core");
 const { WebSocketTransport } = await import("@colyseus/ws-transport");
 const { Client } = await import("@colyseus/sdk");
-const { ROOM_NAME } = await import("@khelghar/momo-shop");
+const { ROOM_NAME } = await import("@roila/momo-shop");
 const { rooms } = await import("../index");
 
 import type { Room } from "@colyseus/sdk";
-import type { GameState, RoomView } from "@khelghar/momo-shop";
+import type { GameState, RoomView } from "@roila/momo-shop";
 
 // A port range no other room test uses.
 const PORT = 4300 + Math.floor(Math.random() * 200);

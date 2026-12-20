@@ -24,7 +24,7 @@ import {
   type RunnerSnap,
   type Snapshot,
   type Team,
-} from "@khelghar/holi";
+} from "@roila/holi";
 
 export interface DisplayRunner extends RunnerSnap {
   /** Smoothed position for drawing. */

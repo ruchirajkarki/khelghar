@@ -20,7 +20,7 @@ import {
   QUICK_PLAY_WAIT_MS,
   REPORT_REASON_MAX,
   type ReportMessage,
-} from "@khelghar/lobby";
+} from "@roila/lobby";
 import { onPlayerReported } from "../hooks";
 import { voiceGrant } from "./voice";
 

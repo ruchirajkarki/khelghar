@@ -3,8 +3,8 @@
  * every theme gets a matching mountain with no colours of the game's own.
  * If the theme system later gets a `games.everest` block, read it here.
  */
-import type { Role, Weather } from "@khelghar/everest";
-import { type Theme, toHex } from "@khelghar/themes";
+import type { Role, Weather } from "@roila/everest";
+import { type Theme, toHex } from "@roila/themes";
 
 export function luminance(c: number) {
   const r = (c >> 16) & 255,

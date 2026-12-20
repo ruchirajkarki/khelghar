@@ -3,8 +3,8 @@
  * theme gets matching dice and mat with no colors of the game's own.
  * If the theme system later gets a `games.langurBurja` block, read it here.
  */
-import type { Face } from "@khelghar/langur-burja";
-import { type Theme, toHex } from "@khelghar/themes";
+import type { Face } from "@roila/langur-burja";
+import { type Theme, toHex } from "@roila/themes";
 
 function luminance(c: number) {
   const r = (c >> 16) & 255,

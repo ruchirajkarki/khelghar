@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 
-// Lets phones add Khelghar to the home screen with its own icon.
+// Lets phones add Roila to the home screen with its own icon.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Khelghar",
-    short_name: "Khelghar",
+    name: "Roila",
+    short_name: "Roila",
     description: "Mini games from Nepal to play in your browser.",
     start_url: "/",
     display: "standalone",

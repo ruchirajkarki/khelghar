@@ -1,6 +1,6 @@
 "use client";
 
-import { meterAccuracy, meterPos, type Quality, qualityOf } from "@khelghar/dandi-biyo";
+import { meterAccuracy, meterPos, type Quality, qualityOf } from "@roila/dandi-biyo";
 /**
  * The timing meter: a needle sweeps back and forth; tap (or press space)
  * when it's in the middle. Reports the tap as ms since the meter started,
