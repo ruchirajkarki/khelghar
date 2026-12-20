@@ -53,6 +53,10 @@ services:
       LIVEKIT_URL: ${PUBLIC_LIVEKIT_URL:-ws://localhost:7880}
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+      # Admin area: who is admin, and the private link to the game server.
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      KHELGHAR_INTERNAL_SECRET: ${KHELGHAR_INTERNAL_SECRET:-}
+      GAME_SERVER_INTERNAL_URL: http://game-server:2567
     ports:
       - "${WEB_PORT:-3000}:3000"
     depends_on:
@@ -70,6 +74,9 @@ services:
       LIVEKIT_URL: ${PUBLIC_LIVEKIT_URL:-ws://localhost:7880}
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+      # Seat tickets, saved reports and /admin/rooms (shared with web).
+      KHELGHAR_INTERNAL_SECRET: ${KHELGHAR_INTERNAL_SECRET:-}
+      SITE_INTERNAL_URL: http://web:3000
     ports:
       - "${GAME_SERVER_PORT:-2567}:2567"
 

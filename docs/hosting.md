@@ -48,6 +48,7 @@ It copies the files, makes `.env` on the first run, writes `KHELGHAR_TAG=<sha>` 
 1. Cloudflare DNS for `ruchirajkarki.info.np`: A records `khelghar`, `play.khelghar` and `voice.khelghar` to `198.44.18.204`, **DNS only (grey cloud)**: Caddy makes its own certificates, Cloudflare's free certificate doesn't cover two-level names like `play.khelghar`, and voice audio can't go through Cloudflare's proxy. (A proxied wildcard `*` record exists; these exact records take priority over it.)
 2. Let ktm pull the private images once: `docker login ghcr.io -u ruchirajkarki` on ktm with a GitHub token that has `read:packages`.
 3. Optional: Google sign-in keys into `~/khelghar/.env`, then `docker compose up -d web`.
+4. Admin area (`docs/admin.md`): in `~/khelghar/.env` set `ADMIN_EMAILS=<your sign-in email>` and `KHELGHAR_INTERNAL_SECRET=$(openssl rand -hex 32)` (new servers get the secret from `init-env.sh`; the existing ktm `.env` needs both added by hand), then deploy. Sign in with that email and `/admin` opens.
 
 ## Status
 
