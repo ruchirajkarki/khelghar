@@ -6,7 +6,8 @@ rtc:
   tcp_port: 7881
   port_range_start: 50000
   port_range_end: 50100
-  # Advertise the server's public IP (found with STUN) to players.
-  use_external_ip: true
+  # The public IP is given on the command line (--node-ip from PUBLIC_IP in
+  # .env) rather than looked up with STUN, which can time out at startup.
+  use_external_ip: false
 logging:
   level: info
