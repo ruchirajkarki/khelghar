@@ -1,10 +1,14 @@
 /**
  * Ludo's die: a real 3D cube in a transparent Three.js canvas laid over the
- * PixiJS board. A roll is a proper throw: the die flies in from the roller's
- * corner, bounces across the board, tumbles and settles in the middle with
- * the rolled number up, turned so you see its top and two sides. The number
- * is decided before the throw (by the server online), and the spin is worked
- * backwards from the resting pose, so it always lands on the rolled face.
+ * PixiJS board. On your turn it waits over your yard: grab it, shake it and
+ * let go, and it flies the way you flung it, bounces, tumbles and settles
+ * with the rolled number up, turned so you see its top and two sides. Other
+ * players' dice are thrown in from their corner.
+ *
+ * The number comes from the table (the server online), usually a moment
+ * after the die leaves your hand. From then on the spin is worked backwards
+ * from the resting pose, starting from the die's pose at that moment, so it
+ * keeps moving smoothly and always lands on the rolled face.
  *
  * It knows nothing about rules: the React side says what to show. Colours
  * come from the theme via look.ts.
@@ -32,8 +36,10 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { darken, lighten, mix } from "@/lib/art";
 import { css, type LudoLook, ludoLook } from "./look";
 
-/** How long a throw takes, from leaving the hand to resting. */
+/** How long a throw takes, from leaving the hand (or the corner) to resting. */
 export const ROLL_MS = 1150;
+/** A thrown die waits this long for the table's number before it gives up. */
+const WAIT_MS = 2500;
 /** Camera tilt from straight down: enough to see the die is a cube. */
 const TILT = 0.52;
 const COS = Math.cos(TILT);
@@ -121,7 +127,7 @@ export const HITS: [number, number][] = [
   [0.93, 0.16],
 ];
 
-function height(t: number, drop: number) {
+function height(t: number, drop: number, hop: number) {
   if (t < HOPS[0][0]) {
     const u = t / HOPS[0][0];
     return drop * (1 - u * u);
@@ -129,7 +135,7 @@ function height(t: number, drop: number) {
   for (const [a, b, h] of HOPS) {
     if (t < b) {
       const u = (t - a) / (b - a);
-      return drop * h * 0.5 * 4 * u * (1 - u);
+      return hop * h * 0.5 * 4 * u * (1 - u);
     }
   }
   return 0;
@@ -138,16 +144,41 @@ function height(t: number, drop: number) {
 const prefersLessMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const randomAxis = (r: () => number) => new Vector3(r() - 0.5, r() - 0.5, r() - 0.5).normalize();
+
+/** A point on the board in screen pixels: where the die's footprint is. */
+interface Spot {
+  x: number;
+  y: number;
+}
+
 interface Throw {
   start: number;
   value: number;
-  from: { x: number; z: number; y: number };
-  axis: [Vector3, Vector3];
-  turns: [number, number];
+  from: Spot;
+  to: Spot;
+  drop: number;
+  hop: number;
+  /** Pose = target * wobble(w2 (1-t)^3) * spin(a1 (1-t)^2). */
+  target: Quaternion;
+  axis1: Vector3;
+  turn1: number;
+  axis2: Vector3;
+  turn2: number;
   yaw: number;
   hit: number;
   onHit: (strength: number) => void;
   onDone: () => void;
+}
+
+/** What the die is doing. */
+type Mode = "hidden" | "rest" | "idle" | "held" | "flying" | "throw";
+
+export interface GrabHandlers {
+  /** The die left the player's hand: roll now. */
+  onThrow: () => void;
+  /** A shake while holding it (for the rattle). */
+  onShake: () => void;
 }
 
 export class DiceView {
@@ -165,20 +196,41 @@ export class DiceView {
   private observer: ResizeObserver | null = null;
   private el: HTMLElement | null = null;
   private frame = 0;
-  private dirty = true;
+  private last = 0;
 
   private look: LudoLook;
   private width = 0;
   private height = 0;
   private size = 40;
   private cell = 20;
+  private corner: Corner = 0;
+  private mode: Mode = "hidden";
+  private wantShown = false;
+  private grab: GrabHandlers | null = null;
+  /** 0 hidden .. 1 shown. */
+  private alpha = 0;
+
+  /** The die now: footprint, height above the board, turn. */
+  private at: Spot = { x: 0, y: 0 };
+  private lift = 0;
+  private q = new Quaternion();
   private value = 6;
   private yaw = 0.6;
-  private corner: Corner = 0;
-  /** 0 hidden .. 1 shown; eases toward `wantShown`. */
-  private alpha = 0;
-  private wantShown = false;
-  private landedAt = 0;
+  /** Where it last came to rest, in cells from the board's middle. */
+  private restOff = { u: 0, v: 0 };
+  private landedAt = -1e9;
+
+  /** Holding and flinging. */
+  private pointerId: number | null = null;
+  private pointer: Spot = { x: 0, y: 0 };
+  private trail: { t: number; x: number; y: number }[] = [];
+  private lastShake = 0;
+  private prevVel = { x: 0, y: 0 };
+  private vel = { x: 0, y: 0 };
+  private spinAxis = new Vector3(1, 0, 0);
+  private spin = 0;
+  private flyStart = 0;
+
   private anim: Throw | null = null;
   private destroyed = false;
 
@@ -203,9 +255,15 @@ export class DiceView {
     this.scene.add(new AmbientLight(0xffffff, 1.05));
     this.scene.add(this.sun);
     this.build();
+    this.q.copy(this.restTurn(this.value, this.yaw));
+    el.addEventListener("pointerdown", this.onDown);
+    el.addEventListener("pointermove", this.onMove);
+    el.addEventListener("pointerup", this.onUp);
+    el.addEventListener("pointercancel", this.onUp);
     this.observer = new ResizeObserver(() => this.layout());
     this.observer.observe(el);
     this.layout();
+    this.last = performance.now();
     this.frame = requestAnimationFrame(this.tick);
   }
 
@@ -213,6 +271,13 @@ export class DiceView {
     this.destroyed = true;
     cancelAnimationFrame(this.frame);
     this.observer?.disconnect();
+    const el = this.el;
+    if (el) {
+      el.removeEventListener("pointerdown", this.onDown);
+      el.removeEventListener("pointermove", this.onMove);
+      el.removeEventListener("pointerup", this.onUp);
+      el.removeEventListener("pointercancel", this.onUp);
+    }
     if (this.die) for (const m of this.die.material) m.dispose();
     this.shadow?.material.dispose();
     this.ring?.material.dispose();
@@ -231,65 +296,164 @@ export class DiceView {
     this.tintRing();
   }
 
-  /** The die at rest in the middle (no throw), or hidden. */
+  /** Whether the die shows (resting where it landed) when it isn't yours to throw. */
   show(value: number | null, corner: Corner, visible: boolean) {
-    this.corner = corner;
-    this.tintRing();
-    if (this.anim) {
-      // A throw is running: only hiding (a token starts to walk) waits for it.
-      this.wantShown = visible || this.wantShown;
-      return;
+    if (!this.busy) {
+      if (value) this.value = value;
+      this.corner = corner;
+      this.tintRing();
     }
-    if (value) this.value = value;
     this.wantShown = visible && value !== null;
-    this.placeAtRest();
+    this.settle();
   }
 
-  /** Throw the die from `corner`'s side of the board; it lands on `value`. */
+  /**
+   * Your turn: the die waits over your yard to be grabbed and thrown (null
+   * when it isn't your turn to roll).
+   */
+  setGrab(corner: Corner | null, handlers: GrabHandlers | null) {
+    if (corner === null || !handlers) {
+      this.grab = null;
+      if (this.mode === "held") this.release(false);
+    } else {
+      this.grab = handlers;
+      if (!this.busy) {
+        this.corner = corner;
+        this.tintRing();
+      }
+    }
+    this.settle();
+  }
+
+  /**
+   * The table rolled `value` for `corner`. A die in the player's hand (or
+   * already flying from it) carries on from where it is; anyone else's is
+   * thrown in from their corner.
+   */
   roll(value: number, corner: Corner, onHit: (strength: number) => void, onDone: () => void) {
-    if (!this.renderer) {
+    if (!this.renderer || !this.width) {
       onDone();
       return;
     }
+    if (this.mode === "held") this.release(false);
     this.corner = corner;
     this.tintRing();
-    this.wantShown = true;
-    this.alpha = 1;
+    const r = Math.random;
+    const s = this.size;
+    const mid = this.middle();
     if (prefersLessMotion()) {
+      this.anim = null;
       this.value = value;
-      this.placeAtRest();
+      this.yaw = restYaw(r);
+      this.land(mid, performance.now());
       onHit(0.6);
       onDone();
       return;
     }
-    const r = Math.random;
-    const s = this.size;
-    // Out of the roller's corner, just off the board's edge.
-    const dx = corner === 1 || corner === 2 ? 1 : -1;
-    const dy = corner === 2 || corner === 3 ? 1 : -1;
-    const reach = Math.min(this.width, this.height) * (0.5 + r() * 0.06);
-    const sx = this.width / 2 + dx * reach + (r() - 0.5) * this.cell * 2;
-    const sy = this.height / 2 + dy * reach + (r() - 0.5) * this.cell * 2;
-    const from = this.floorAt(sx, sy);
-    const randomAxis = () => new Vector3(r() - 0.5, r() - 0.5, r() - 0.5).normalize();
+    let from: Spot;
+    let to: Spot;
+    let drop: number;
+    let start: Quaternion;
+    let spinRate: number;
+    if (this.mode === "flying" || this.mode === "idle") {
+      // From the hand (or straight off the yard, with the Roll button).
+      from = { ...this.at };
+      drop = Math.max(this.lift, s * 0.6);
+      start = this.q.clone();
+      let v = this.vel;
+      let speed = Math.hypot(v.x, v.y);
+      if (this.mode === "idle" || speed < 0.2) {
+        const dx = mid.x - from.x;
+        const dy = mid.y - from.y;
+        const d = Math.hypot(dx, dy) || 1;
+        v = { x: (dx / d) * 0.9, y: (dy / d) * 0.9 };
+        speed = 0.9;
+      }
+      const reach = Math.min(4.5 * this.cell, Math.max(1.5 * this.cell, speed * 300));
+      to = this.clampToMiddle({
+        x: from.x + (v.x / speed) * reach,
+        y: from.y + (v.y / speed) * reach,
+      });
+      spinRate = Math.max(this.spin, 0.012);
+    } else {
+      // Out of the roller's corner, just off the board's edge.
+      const dx = corner === 1 || corner === 2 ? 1 : -1;
+      const dy = corner === 2 || corner === 3 ? 1 : -1;
+      const reach = Math.min(this.width, this.height) * (0.5 + r() * 0.06);
+      from = {
+        x: this.width / 2 + dx * reach + (r() - 0.5) * this.cell * 2,
+        y: this.height / 2 + dy * reach + (r() - 0.5) * this.cell * 2,
+      };
+      to = { x: mid.x + (r() - 0.5) * this.cell, y: mid.y + (r() - 0.5) * this.cell };
+      drop = s * (2.6 + r() * 1.2);
+      start = new Quaternion().setFromAxisAngle(randomAxis(r), r() * Math.PI * 2);
+      spinRate = 0.03;
+    }
+    const yaw = restYaw(r);
+    const target = this.restTurn(value, yaw);
+    // A second, smaller wobble on another axis, then solve the main spin so
+    // the pose at the start is exactly where the die is now.
+    const axis2 = randomAxis(r);
+    const turn2 = Math.PI * (0.5 + r());
+    const base = target.clone().multiply(new Quaternion().setFromAxisAngle(axis2, turn2));
+    const d = base.invert().multiply(start).normalize();
+    if (d.w < 0) d.set(-d.x, -d.y, -d.z, -d.w);
+    const angle = 2 * Math.acos(Math.min(1, d.w));
+    const sinHalf = Math.sqrt(Math.max(0, 1 - d.w * d.w));
+    const axis1 =
+      sinHalf > 1e-4 ? new Vector3(d.x, d.y, d.z).divideScalar(sinHalf) : Y_AXIS.clone();
+    // Whole extra turns keep the start pose and set how fast it tumbles.
+    const want = (spinRate * ROLL_MS) / 2;
+    const extra = Math.max(2, Math.min(5, Math.round((want - angle) / (Math.PI * 2))));
     this.anim = {
       start: performance.now(),
       value,
-      from: { ...from, y: s * (2.6 + r() * 1.2) },
-      axis: [randomAxis(), randomAxis()],
-      turns: [Math.PI * 2 * (2.2 + r() * 1.3), Math.PI * (1 + r() * 2)],
-      yaw: restYaw(r),
+      from,
+      to,
+      drop,
+      hop: Math.max(drop, s * 2),
+      target,
+      axis1,
+      turn1: angle + extra * Math.PI * 2,
+      axis2,
+      turn2,
+      yaw,
       hit: 0,
       onHit,
       onDone,
     };
+    this.mode = "throw";
+    this.alpha = 1;
+  }
+
+  /** The die is in the player's hand or on its way from it. */
+  get thrownByHand() {
+    return this.mode === "held" || this.mode === "flying";
   }
 
   get rolling() {
-    return this.anim !== null;
+    return this.mode === "throw";
   }
 
-  // ---- build and paint ------------------------------------------------
+  private get busy() {
+    return this.mode === "held" || this.mode === "flying" || this.mode === "throw";
+  }
+
+  /** Pick what the die does when nothing is moving it. */
+  private settle() {
+    if (this.busy) return;
+    const next: Mode = this.grab ? "idle" : this.wantShown ? "rest" : "hidden";
+    if (next === "idle" && this.mode !== "idle") {
+      if (this.alpha < 0.05) {
+        // Appear over the yard rather than glide from where it last was.
+        this.at = this.yardSpot();
+        this.lift = this.size * 0.4;
+      }
+      this.vel = { x: 0, y: 0 };
+    }
+    this.mode = next;
+    this.updateCursor(false);
+  }
 
   private build() {
     this.faceTextures = SIDES.map(() => {
@@ -377,16 +541,14 @@ export class DiceView {
       }
       tex.needsUpdate = true;
     });
-    this.dirty = true;
   }
 
   private tintRing() {
     if (!this.ring) return;
     this.ring.material.color.setHex(this.look.sides[this.corner] ?? this.look.turnRing);
-    this.dirty = true;
   }
 
-  // ---- layout and posing ----------------------------------------------
+  // ---- layout and places ------------------------------------------------
 
   private layout() {
     const el = this.el;
@@ -394,6 +556,7 @@ export class DiceView {
     const width = el.clientWidth;
     const height = el.clientHeight;
     if (!width || !height) return;
+    const first = this.width === 0;
     this.width = width;
     this.height = height;
     const S = Math.min(width, height);
@@ -415,80 +578,273 @@ export class DiceView {
     this.renderer.setSize(width, height, false);
     this.renderer.domElement.style.width = `${width}px`;
     this.renderer.domElement.style.height = `${height}px`;
-    if (!this.anim) this.placeAtRest();
-    this.dirty = true;
+    if (first || this.mode === "rest" || this.mode === "hidden") this.at = this.restSpot();
+    if (this.mode === "idle") this.at = this.yardSpot();
   }
 
-  /** Screen pixels to a point on the floor. */
-  private floorAt(x: number, y: number) {
-    return { x: x - this.width / 2, z: (y - this.height / 2) / COS };
+  /** Screen footprint to a point on the 3D floor. */
+  private floorAt(p: Spot) {
+    return { x: p.x - this.width / 2, z: (p.y - this.height / 2) / COS };
   }
 
-  /** Where the die rests: the middle, footprint a little low so the cube looks centred. */
-  private restSpot() {
-    return this.floorAt(this.width / 2, this.height / 2 + this.size * SIN * 0.3);
+  /** The board's middle, footprint a little low so the cube looks centred. */
+  private middle(): Spot {
+    return { x: this.width / 2, y: this.height / 2 + this.size * SIN * 0.3 };
+  }
+
+  private restSpot(): Spot {
+    const m = this.middle();
+    return { x: m.x + this.restOff.u * this.cell, y: m.y + this.restOff.v * this.cell };
+  }
+
+  /** Over the middle of the current player's yard. */
+  private yardSpot(): Spot {
+    const S = Math.min(this.width, this.height);
+    const margin = Math.max(6, S * 0.03);
+    const ox = (this.width - S) / 2 + margin;
+    const oy = (this.height - S) / 2 + margin;
+    const gx = this.corner === 1 || this.corner === 2 ? 12 : 3;
+    const gy = this.corner === 2 || this.corner === 3 ? 12 : 3;
+    return { x: ox + gx * this.cell, y: oy + gy * this.cell + this.size * SIN * 0.3 };
+  }
+
+  /** Keep a landing inside the board's middle, so it never hides the yards. */
+  private clampToMiddle(p: Spot): Spot {
+    const m = this.middle();
+    const max = this.cell * 1.7;
+    const dx = p.x - m.x;
+    const dy = p.y - m.y;
+    const d = Math.hypot(dx, dy);
+    if (d <= max) return p;
+    return { x: m.x + (dx / d) * max, y: m.y + (dy / d) * max };
+  }
+
+  /** Where the die's middle shows on screen. */
+  private screenCentre(): Spot {
+    return { x: this.at.x, y: this.at.y - (this.lift + this.size / 2) * SIN };
   }
 
   private restTurn(value: number, yaw: number) {
     return new Quaternion().setFromAxisAngle(Y_AXIS, yaw).multiply(FACE_UP[value]);
   }
 
-  private pose(x: number, z: number, lift: number, q: Quaternion) {
-    const { die, shadow } = this;
-    if (!die || !shadow) return;
+  private land(spot: Spot, now: number) {
+    const m = this.middle();
+    this.restOff = { u: (spot.x - m.x) / this.cell, v: (spot.y - m.y) / this.cell };
+    this.at = { ...spot };
+    this.lift = 0;
+    this.q.copy(this.restTurn(this.value, this.yaw));
+    this.landedAt = now;
+    this.mode = this.grab ? "idle" : "rest";
+    this.wantShown = true;
+  }
+
+  // ---- holding and throwing ------------------------------------------------
+
+  private local(e: PointerEvent): Spot {
+    const r = (this.el as HTMLElement).getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  private nearDie(p: Spot) {
+    const c = this.screenCentre();
+    return Math.hypot(p.x - c.x, p.y - c.y) < Math.max(this.size * 0.95, 26);
+  }
+
+  private updateCursor(holding: boolean, over = false) {
+    const el = this.el;
+    if (!el) return;
+    const can = this.mode === "idle" || this.mode === "held";
+    el.style.pointerEvents = can ? "auto" : "none";
+    el.style.touchAction = can ? "none" : "";
+    el.style.cursor = holding ? "grabbing" : can && over ? "grab" : "";
+  }
+
+  private onDown = (e: PointerEvent) => {
+    if (this.mode !== "idle" || !this.grab) return;
+    const p = this.local(e);
+    if (!this.nearDie(p)) return;
+    e.preventDefault();
+    this.el?.setPointerCapture(e.pointerId);
+    this.pointerId = e.pointerId;
+    this.pointer = p;
+    this.trail = [{ t: performance.now(), ...p }];
+    this.vel = { x: 0, y: 0 };
+    this.prevVel = { x: 0, y: 0 };
+    this.spin = 0;
+    this.mode = "held";
+    this.updateCursor(true);
+  };
+
+  private onMove = (e: PointerEvent) => {
+    const p = this.local(e);
+    if (this.mode !== "held" || e.pointerId !== this.pointerId) {
+      if (this.mode === "idle") this.updateCursor(false, this.nearDie(p));
+      return;
+    }
+    const now = performance.now();
+    this.pointer = p;
+    const prev = this.trail[this.trail.length - 1];
+    this.trail.push({ t: now, ...p });
+    this.trail = this.trail.filter((s) => now - s.t < 90);
+    if (prev && now > prev.t) {
+      const v = { x: (p.x - prev.x) / (now - prev.t), y: (p.y - prev.y) / (now - prev.t) };
+      // A shake: the hand turns back sharply.
+      const speed = Math.hypot(v.x, v.y);
+      if (
+        speed > 0.35 &&
+        v.x * this.prevVel.x + v.y * this.prevVel.y < 0 &&
+        now - this.lastShake > 90
+      ) {
+        this.lastShake = now;
+        this.grab?.onShake();
+      }
+      if (speed > 0.05) this.prevVel = v;
+    }
+  };
+
+  private onUp = (e: PointerEvent) => {
+    if (this.mode !== "held" || e.pointerId !== this.pointerId) return;
+    this.release(true);
+  };
+
+  /** Let go of the die; `thrown` false drops it back without rolling. */
+  private release(thrown: boolean) {
+    if (this.pointerId !== null && this.el?.hasPointerCapture(this.pointerId))
+      this.el.releasePointerCapture(this.pointerId);
+    this.pointerId = null;
+    const t = this.trail;
+    const a = t[0];
+    const b = t[t.length - 1];
+    const dt = a && b ? b.t - a.t : 0;
+    this.vel = dt > 8 ? { x: (b.x - a.x) / dt, y: (b.y - a.y) / dt } : { x: 0, y: 0 };
+    const speed = Math.hypot(this.vel.x, this.vel.y);
+    if (speed > 3) this.vel = { x: (this.vel.x / speed) * 3, y: (this.vel.y / speed) * 3 };
+    this.updateCursor(false);
+    if (!thrown) {
+      this.mode = "idle";
+      this.settle();
+      return;
+    }
+    this.mode = "flying";
+    this.flyStart = performance.now();
+    this.grab?.onThrow();
+  }
+
+  // ---- drawing ---------------------------------------------------------
+
+  private pose() {
+    const { die, shadow, ring } = this;
+    if (!die || !shadow || !ring) return;
     const s = this.size;
-    die.quaternion.copy(q);
+    const { x, z } = this.floorAt(this.at);
+    die.quaternion.copy(this.q);
     die.scale.setScalar(s);
     // Stand on the lowest corner, so a tilted die never sinks into the board.
-    const m = new Matrix4().makeRotationFromQuaternion(q).elements;
+    const m = new Matrix4().makeRotationFromQuaternion(this.q).elements;
     const half = (s / 2) * (Math.abs(m[1]) + Math.abs(m[5]) + Math.abs(m[9]));
-    die.position.set(x, lift + half, z);
+    die.position.set(x, this.lift + half, z);
+    const lift = this.lift;
     const k = Math.max(0, 1 - lift / (s * 3.5));
     shadow.position.set(x + lift * 0.3, 0.5, z + lift * 0.18);
     shadow.scale.setScalar(s * (1.6 + (1 - k) * 0.9));
     shadow.material.opacity = (0.4 * k + 0.08) * this.alpha;
-  }
+    for (const mat of die.material) mat.opacity = this.alpha;
+    die.visible = shadow.visible = this.alpha > 0.01;
 
-  private placeAtRest() {
-    const { x, z } = this.restSpot();
-    this.pose(x, z, 0, this.restTurn(this.value, this.yaw));
-    this.dirty = true;
-  }
-
-  private applyAlpha(now: number) {
-    const { die, ring } = this;
-    if (!die || !ring) return;
-    for (const m of die.material) m.opacity = this.alpha;
-    die.visible = this.alpha > 0.01;
-    // The roller's colour glows under the die at rest, with a pulse on landing.
+    // The roller's colour glows under the die: a pulse on landing, a slow
+    // breath while it waits to be thrown.
+    const now = performance.now();
     const since = now - this.landedAt;
     const pulse = since < 600 ? 1 - since / 600 : 0;
-    const resting = this.anim ? 0 : 1;
-    const { x, z } = this.restSpot();
+    let glow = 0;
+    if (this.mode === "rest") glow = 0.5 + pulse * 0.4;
+    else if (this.mode === "idle") glow = 0.45 + 0.25 * Math.sin(now / 260);
     ring.position.set(x, 0.2, z);
-    ring.scale.setScalar(this.size * (2.1 + (1 - pulse) * 0.15 + pulse * 0.9));
-    ring.material.opacity = this.alpha * resting * (0.5 + pulse * 0.4);
-    if (this.shadow) this.shadow.visible = die.visible;
+    ring.scale.setScalar(s * (2.1 + (1 - pulse) * 0.15 + pulse * 0.9));
+    ring.material.opacity = this.alpha * glow;
   }
 
   private tick = () => {
     if (this.destroyed) return;
     this.frame = requestAnimationFrame(this.tick);
     const now = performance.now();
-    const a = this.anim;
-    if (a) this.step(a, now);
-    const goal = this.wantShown ? 1 : 0;
-    if (this.alpha !== goal) {
-      this.alpha += (goal - this.alpha) * 0.2;
-      if (Math.abs(goal - this.alpha) < 0.01) this.alpha = goal;
-      if (!a) this.placeAtRest();
-      this.dirty = true;
+    const dt = Math.min(50, now - this.last);
+    this.last = now;
+    const s = this.size;
+    const ease = (k: number) => 1 - (1 - k) ** (dt / 16.7);
+
+    const shown = this.mode !== "hidden";
+    this.alpha += ((shown ? 1 : 0) - this.alpha) * ease(0.2);
+    if (Math.abs(this.alpha - (shown ? 1 : 0)) < 0.01) this.alpha = shown ? 1 : 0;
+
+    switch (this.mode) {
+      case "idle": {
+        // Floating over the yard, turning slowly: pick me up.
+        const goal = this.yardSpot();
+        this.at.x += (goal.x - this.at.x) * ease(0.15);
+        this.at.y += (goal.y - this.at.y) * ease(0.15);
+        const bob = s * (0.4 + 0.08 * Math.sin(now / 320));
+        this.lift += (bob - this.lift) * ease(0.15);
+        this.q.premultiply(new Quaternion().setFromAxisAngle(Y_AXIS, dt * 0.0009));
+        break;
+      }
+      case "held": {
+        // The die hangs under the finger, lifted, and tumbles as it's swung.
+        const lift = s * 1.2;
+        const goal = { x: this.pointer.x, y: this.pointer.y + (lift + s / 2) * SIN };
+        const px = this.at.x;
+        const py = this.at.y;
+        this.at.x += (goal.x - this.at.x) * ease(0.45);
+        this.at.y += (goal.y - this.at.y) * ease(0.45);
+        this.lift += (lift - this.lift) * ease(0.25);
+        const mx = (this.at.x - px) / Math.max(1, dt);
+        const mz = (this.at.y - py) / Math.max(1, dt) / COS;
+        const speed = Math.hypot(mx, mz);
+        if (speed > 0.01) {
+          // Rolling axis: across the direction of travel.
+          this.spinAxis.set(mz, 0, -mx).normalize();
+          this.spin = Math.min(0.05, speed / (s * 0.5));
+        } else this.spin *= 0.9;
+        this.q.premultiply(new Quaternion().setFromAxisAngle(this.spinAxis, this.spin * dt));
+        break;
+      }
+      case "flying": {
+        // Out of the hand, waiting for the table's number (a moment online).
+        this.at.x += this.vel.x * dt * 0.6;
+        this.at.y += this.vel.y * dt * 0.6;
+        const k = 0.993 ** dt;
+        this.vel.x *= k;
+        this.vel.y *= k;
+        this.lift += (s * 1.8 - this.lift) * ease(0.08);
+        const speed = Math.hypot(this.vel.x, this.vel.y);
+        if (speed > 0.02) {
+          this.spinAxis.set(this.vel.y / COS, 0, -this.vel.x).normalize();
+          this.spin = Math.max(this.spin, Math.min(0.05, speed / (s * 0.4)));
+        }
+        this.q.premultiply(new Quaternion().setFromAxisAngle(this.spinAxis, this.spin * dt));
+        if (now - this.flyStart > WAIT_MS) {
+          // No number came (the roll was refused): back to the yard.
+          this.mode = "idle";
+          this.settle();
+        }
+        break;
+      }
+      case "throw":
+        if (this.anim) this.step(this.anim, now);
+        break;
+      default: {
+        const spot = this.restSpot();
+        this.at = spot;
+        this.lift = 0;
+        this.q.copy(this.restTurn(this.value, this.yaw));
+      }
     }
-    if (now - this.landedAt < 650) this.dirty = true;
-    if (this.dirty && this.renderer) {
-      this.applyAlpha(now);
+
+    // Keep drawing while the die shows, and once more as it fades out.
+    if (this.renderer && (this.alpha > 0 || this.die?.visible)) {
+      this.pose();
       this.renderer.render(this.scene, this.camera);
-      this.dirty = false;
     }
   };
 
@@ -498,28 +854,25 @@ export class DiceView {
       a.onHit(HITS[a.hit][1]);
       a.hit++;
     }
-    const to = this.restSpot();
-    const target = this.restTurn(a.value, a.yaw);
     if (t < 1) {
       // Fast off the hand, slowing as the bounces die down.
       const p = 1 - (1 - t) ** 2.2;
-      const x = a.from.x + (to.x - a.from.x) * p;
-      const z = a.from.z + (to.z - a.from.z) * p;
-      const [ax1, ax2] = a.axis;
-      const [t1, t2] = a.turns;
-      const q = target
-        .clone()
-        .multiply(new Quaternion().setFromAxisAngle(ax1, t1 * (1 - t) ** 2))
-        .multiply(new Quaternion().setFromAxisAngle(ax2, t2 * (1 - t) ** 3));
-      this.pose(x, z, height(t, a.from.y), q);
-      this.dirty = true;
+      this.at = {
+        x: a.from.x + (a.to.x - a.from.x) * p,
+        y: a.from.y + (a.to.y - a.from.y) * p,
+      };
+      this.lift = height(t, a.drop, a.hop);
+      this.q
+        .copy(a.target)
+        .multiply(new Quaternion().setFromAxisAngle(a.axis2, a.turn2 * (1 - t) ** 3))
+        .multiply(new Quaternion().setFromAxisAngle(a.axis1, a.turn1 * (1 - t) ** 2));
       return;
     }
     this.anim = null;
     this.value = a.value;
     this.yaw = a.yaw;
-    this.landedAt = now;
-    this.placeAtRest();
+    this.land(a.to, now);
+    this.settle();
     a.onDone();
   }
 }

@@ -99,6 +99,8 @@ function tone(
 export interface LudoSounds {
   /** The die shaken in a cupped hand, just before the throw. */
   rattle(volume?: number): void;
+  /** One shake of the die in a closed hand. */
+  shake(volume?: number): void;
   /** The die strikes the board; strength 0..1. */
   clack(strength: number, volume?: number): void;
   /** A six came up. */
@@ -134,6 +136,23 @@ export const ludoSounds: LudoSounds = {
         decay: 0.025,
       });
     }
+  },
+
+  shake(v = 1) {
+    const ac = audio();
+    if (!ac) return;
+    const t = ac.currentTime + 0.003;
+    // The die knocks around the palm: two or three quick dry ticks.
+    const n = 2 + Math.round(Math.random());
+    for (let i = 0; i < n; i++) {
+      burst(ac, t + i * (0.018 + Math.random() * 0.014), {
+        freq: 2600 + Math.random() * 1800,
+        q: 5,
+        gain: (0.42 - i * 0.1) * v,
+        decay: 0.022,
+      });
+    }
+    tone(ac, t, { freq: 240, to: 160, wave: "sine", gain: 0.08 * v, decay: 0.04 });
   },
 
   clack(strength, v = 1) {

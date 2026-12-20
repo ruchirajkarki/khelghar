@@ -7,6 +7,7 @@ import {
   type ChatLine,
   type ClientMessages,
   COLUMN_START,
+  type Corner,
   controlledBy,
   DEFAULT_RULES,
   type GameState,
@@ -359,6 +360,8 @@ function Play({ table, game, send }: { table: TableView; game: GameState; send: 
         onPick={(token) => send("move", { token })}
         onShown={setShown}
         sfx={sfx}
+        canRoll={canRoll}
+        onRoll={() => send("roll", {})}
       />
       <div className="flex flex-wrap items-center gap-4 border-y border-line py-3">
         <div className="min-w-0 flex-1">
@@ -372,7 +375,7 @@ function Play({ table, game, send }: { table: TableView; game: GameState; send: 
           {game.phase !== "finished" && (
             <p className="mt-1 font-semibold">
               {canRoll
-                ? "Your turn: roll."
+                ? "Your turn: grab the die and throw it."
                 : choosing
                   ? "Pick a token to move."
                   : `${turnName}'s turn.`}
@@ -424,6 +427,8 @@ function BoardCanvas({
   onPick,
   onShown,
   sfx,
+  canRoll,
+  onRoll,
 }: {
   table: TableView;
   game: GameState;
@@ -431,6 +436,8 @@ function BoardCanvas({
   onPick: (token: number) => void;
   onShown: (key: number) => void;
   sfx: LudoSounds | null;
+  canRoll: boolean;
+  onRoll: () => void;
 }) {
   const { theme } = useTheme();
   const hostRef = useRef<HTMLDivElement>(null);
@@ -522,7 +529,12 @@ function BoardCanvas({
         aria-label="Ludo board"
         role="img"
       />
-      <DiceLayer game={game} sfx={sfx} />
+      <DiceLayer
+        game={game}
+        sfx={sfx}
+        grabCorner={canRoll && table.mySeat !== null ? game.players[table.mySeat].corner : null}
+        onThrow={onRoll}
+      />
     </div>
   );
 }
@@ -531,7 +543,18 @@ function BoardCanvas({
  * The 3D die, thrown onto the board for every roll (dice-view.ts). It rests in
  * the middle while the player picks a move and fades when a token walks.
  */
-function DiceLayer({ game, sfx }: { game: GameState; sfx: LudoSounds | null }) {
+function DiceLayer({
+  game,
+  sfx,
+  grabCorner,
+  onThrow,
+}: {
+  game: GameState;
+  sfx: LudoSounds | null;
+  /** Your corner while it's your turn to roll: the die waits there to be thrown. */
+  grabCorner: Corner | null;
+  onThrow: () => void;
+}) {
   const { theme } = useTheme();
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<DiceView | null>(null);
@@ -540,6 +563,8 @@ function DiceLayer({ game, sfx }: { game: GameState; sfx: LudoSounds | null }) {
   themeRef.current = theme;
   const sfxRef = useRef(sfx);
   sfxRef.current = sfx;
+  const throwRef = useRef(onThrow);
+  throwRef.current = onThrow;
 
   useEffect(() => {
     let view: DiceView | null = null;
@@ -575,7 +600,8 @@ function DiceLayer({ game, sfx }: { game: GameState; sfx: LudoSounds | null }) {
     seenRolls.current = game.rolls;
     if (fresh && game.dice !== null) {
       const value = game.dice;
-      sfxRef.current?.rattle(0.9);
+      // A die thrown by hand was already shaken; others rattle in the cup.
+      if (!view.thrownByHand) sfxRef.current?.rattle(0.9);
       view.roll(
         value,
         corner,
@@ -590,6 +616,19 @@ function DiceLayer({ game, sfx }: { game: GameState; sfx: LudoSounds | null }) {
   useEffect(() => {
     if (ready) viewRef.current?.show(game.dice, corner, visible);
   }, [ready, game.dice, corner, visible]);
+
+  useEffect(() => {
+    if (!ready) return;
+    viewRef.current?.setGrab(
+      grabCorner,
+      grabCorner === null
+        ? null
+        : {
+            onThrow: () => throwRef.current(),
+            onShake: () => sfxRef.current?.shake(0.8),
+          },
+    );
+  }, [ready, grabCorner]);
 
   return (
     <div
