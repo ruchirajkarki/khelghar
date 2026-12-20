@@ -54,6 +54,7 @@ export function useSafariRoom(onTrip: (view: TripView, receivedAt: number) => vo
     conn: room.conn,
     lobby: room.lobby,
     voice: room.voice,
+    talk: room.talk,
     trip,
     notice: room.notice,
     clearNotice: room.clearNotice,

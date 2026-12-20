@@ -122,6 +122,7 @@ export function useDandiTable() {
     local,
     table,
     voice: room.voice,
+    talk: room.talk,
     notice: localNotice ?? room.notice,
     clearNotice,
     enterOnline,

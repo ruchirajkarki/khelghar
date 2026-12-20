@@ -3,8 +3,6 @@
 import { QUICK_PLAY_WAIT_MS } from "@khelghar/lobby";
 import {
   BOARDS,
-  CHAT_MAX,
-  type ChatLine,
   type ClientMessages,
   cleanOptions,
   DEFAULT_OPTIONS,
@@ -17,12 +15,12 @@ import {
   type TableView,
 } from "@khelghar/mokshapat";
 import type { Theme } from "@khelghar/themes";
-import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
+import { fromSeatLines, TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
-import { VoiceChat } from "@/components/voice/voice-chat";
 import type { JoinRequest } from "@/lib/game-server";
 import { playSound } from "@/lib/sound";
 import type { BoardView } from "./board-view";
@@ -94,8 +92,12 @@ export function MokshapatGame() {
           </div>
           <div className="space-y-4">
             <Seats table={table} />
-            {!local && <VoiceChat grant={t.voice} onReport={t.report} />}
-            {local ? <Notes lines={t.chat} /> : <Chat lines={t.chat} send={t.send} />}
+            <TableTalk
+              lines={fromSeatLines(t.chat, table.mySeat)}
+              onSay={local ? undefined : (text) => t.send("chat", { text })}
+              voice={local ? null : t.voice}
+              onReport={t.report}
+            />
             <button className={`${ui.quietButton} w-full`} onClick={t.leave}>
               Leave the table
             </button>
@@ -762,65 +764,6 @@ function Seats({ table }: { table: TableView }) {
         );
       })}
       {game && <p className="pt-1 text-xs text-muted">{rulesSummary(game.options)}</p>}
-    </div>
-  );
-}
-
-function Notes({ lines }: { lines: ChatLine[] }) {
-  const listRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [lines]);
-  return (
-    <div className={`${ui.panel} space-y-2`}>
-      <p className={ui.label}>Table talk</p>
-      <div ref={listRef} className="max-h-40 space-y-1 overflow-y-auto text-sm">
-        {lines.map((l) => (
-          <p key={l.id} className={l.seat === null ? "text-muted italic" : ""}>
-            {l.seat !== null && <b>{l.name}: </b>}
-            {l.text}
-          </p>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function Chat({ lines, send }: { lines: ChatLine[]; send: Send }) {
-  const [text, setText] = useState("");
-  const listRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [lines]);
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const clean = text.trim();
-    if (!clean) return;
-    send("chat", { text: clean });
-    setText("");
-  };
-  return (
-    <div className={`${ui.panel} flex flex-col gap-2`}>
-      <p className={ui.label}>Chat</p>
-      <div ref={listRef} className="h-48 space-y-1 overflow-y-auto text-sm">
-        {lines.map((l) => (
-          <p key={l.id} className={l.seat === null ? "text-muted italic" : ""}>
-            {l.seat !== null && <b>{l.name}: </b>}
-            {l.text}
-          </p>
-        ))}
-      </div>
-      <form onSubmit={submit} className="flex gap-2">
-        <input
-          className={ui.input}
-          value={text}
-          maxLength={CHAT_MAX}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Say something…"
-          aria-label="Chat message"
-        />
-        <button className={ui.quietButton}>Send</button>
-      </form>
     </div>
   );
 }

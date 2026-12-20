@@ -58,3 +58,19 @@ html.k-stage-fill body {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Table talk: a new chat line pops up over the game on phones. */
+@keyframes k-talk-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.k-talk-bubble {
+  animation: k-talk-in 180ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-talk-bubble {
+    animation: none;
+  }
+}

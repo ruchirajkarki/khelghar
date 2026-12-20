@@ -24,7 +24,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
-import { VoiceChat } from "@/components/voice/voice-chat";
+import { TableTalk } from "@/components/talk/table-talk";
 import { useGameRoom } from "@/lib/use-game-room";
 import { BaghchalGame } from "./baghchal-game";
 
@@ -94,9 +94,12 @@ export function BaghchalPlay() {
           />
         )}
         <div className="mx-auto max-w-xl">
-          <VoiceChat
-            grant={room.voice}
-            onReport={(name, reason) => room.send("report", { name, reason })}
+          <TableTalk
+            lines={room.talk.lines}
+            meId={room.talk.meId}
+            onSay={room.talk.say}
+            voice={room.voice}
+            onReport={room.report}
           />
         </div>
       </div>

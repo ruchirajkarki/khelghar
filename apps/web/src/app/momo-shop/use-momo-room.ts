@@ -15,6 +15,7 @@ import {
  * the canvas can read it every frame without re-rendering the page.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTableExtras } from "@/lib/use-talk";
 
 const SAVED = "khelghar:momo:seat";
 
@@ -66,45 +67,51 @@ export function useMomoRoom() {
   const eventsRef = useRef<GameEvent[]>([]);
   const lastEventRef = useRef(0);
 
-  const attach = useCallback((r: Room) => {
-    roomRef.current = r;
-    sessionStorage.setItem(SAVED, r.reconnectionToken);
-    setConn({ status: "in-room", dropped: false });
-    r.onMessage("room", (v: RoomView) => {
-      setRoom(v);
-      if (v.stage === "lobby") {
-        snapRef.current = null;
-        setGameKey("none");
-      }
-    });
-    r.onMessage("game", (g: GameState) => {
-      const fresh = g.events.filter((e) => e.id > lastEventRef.current);
-      if (snapRef.current === null || g.nextId < (snapRef.current.game.nextId ?? 0)) {
-        // A new game: only sound what's new from here on.
-        lastEventRef.current = g.events.at(-1)?.id ?? 0;
-      } else if (fresh.length) {
-        eventsRef.current.push(...fresh);
-        lastEventRef.current = fresh.at(-1)!.id;
-      }
-      snapRef.current = { game: g, at: performance.now() };
-      setGameKey(`${g.level}-${g.phase}`);
-    });
-    r.onMessage("oops", ({ text }: { text: string }) => setNotice(text));
-    r.onDrop(() => setConn({ status: "in-room", dropped: true }));
-    r.onReconnect(() => {
+  const extras = useTableExtras();
+  const attach = useCallback(
+    (r: Room) => {
+      roomRef.current = r;
+      extras.attach(r);
       sessionStorage.setItem(SAVED, r.reconnectionToken);
       setConn({ status: "in-room", dropped: false });
-    });
-    r.onLeave(() => {
-      if (roomRef.current !== r) return;
-      roomRef.current = null;
-      sessionStorage.removeItem(SAVED);
-      snapRef.current = null;
-      setRoom(null);
-      setGameKey("none");
-      setConn({ status: "idle" });
-    });
-  }, []);
+      r.onMessage("room", (v: RoomView) => {
+        setRoom(v);
+        if (v.stage === "lobby") {
+          snapRef.current = null;
+          setGameKey("none");
+        }
+      });
+      r.onMessage("game", (g: GameState) => {
+        const fresh = g.events.filter((e) => e.id > lastEventRef.current);
+        if (snapRef.current === null || g.nextId < (snapRef.current.game.nextId ?? 0)) {
+          // A new game: only sound what's new from here on.
+          lastEventRef.current = g.events.at(-1)?.id ?? 0;
+        } else if (fresh.length) {
+          eventsRef.current.push(...fresh);
+          lastEventRef.current = fresh.at(-1)!.id;
+        }
+        snapRef.current = { game: g, at: performance.now() };
+        setGameKey(`${g.level}-${g.phase}`);
+      });
+      r.onMessage("oops", ({ text }: { text: string }) => setNotice(text));
+      r.onDrop(() => setConn({ status: "in-room", dropped: true }));
+      r.onReconnect(() => {
+        sessionStorage.setItem(SAVED, r.reconnectionToken);
+        setConn({ status: "in-room", dropped: false });
+      });
+      r.onLeave(() => {
+        if (roomRef.current !== r) return;
+        roomRef.current = null;
+        extras.detach();
+        sessionStorage.removeItem(SAVED);
+        snapRef.current = null;
+        setRoom(null);
+        setGameKey("none");
+        setConn({ status: "idle" });
+      });
+    },
+    [extras.attach, extras.detach],
+  );
 
   // After a reload, try to get our seat back (once, even under Strict Mode).
   const triedRef = useRef(false);
@@ -172,6 +179,9 @@ export function useMomoRoom() {
   }, []);
 
   return {
+    voice: extras.voice,
+    talk: extras.talk,
+    report: extras.report,
     conn,
     room,
     notice,

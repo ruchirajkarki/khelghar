@@ -18,6 +18,7 @@ import {
  * server and this page only sends what you do.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { TableTalk } from "@/components/talk/table-talk";
 import { type Driver, KitchenStage } from "./kitchen-stage";
 import { SEAT_CSS, ui } from "./look";
 import { useMomoRoom } from "./use-momo-room";
@@ -236,8 +237,36 @@ function SoloGame({
 
 // ---- online -----------------------------------------------------------------
 
+/** Online kitchen: one connection, with voice and table talk beside the game. */
 function OnlineGame({ onExit, initialCode }: { onExit: () => void; initialCode: string }) {
   const net = useMomoRoom();
+  return (
+    <>
+      <OnlineKitchen onExit={onExit} initialCode={initialCode} net={net} />
+      {net.conn.status === "in-room" && (
+        <div className="mx-auto mt-4 max-w-md">
+          <TableTalk
+            lines={net.talk.lines}
+            meId={net.talk.meId}
+            onSay={net.talk.say}
+            voice={net.voice}
+            onReport={net.report}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
+function OnlineKitchen({
+  onExit,
+  initialCode,
+  net,
+}: {
+  onExit: () => void;
+  initialCode: string;
+  net: ReturnType<typeof useMomoRoom>;
+}) {
   const [name, setName] = useState("");
   const [code, setCode] = useState(initialCode);
   const [level, setLevel] = useState(1);

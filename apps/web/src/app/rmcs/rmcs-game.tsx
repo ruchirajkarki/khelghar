@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  CHAT_MAX,
-  type ChatLine,
   type ClientMessages,
   DEFAULT_ROUNDS,
   type PlayerView,
@@ -13,10 +11,10 @@ import {
   type TableView,
   winners,
 } from "@khelghar/rmcs";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
-import { VoiceChat } from "@/components/voice/voice-chat";
+import { fromSeatLines, TableTalk } from "@/components/talk/table-talk";
 import type { JoinRequest } from "@/lib/game-server";
 import { ChitArt, RoleTag } from "./chit-art";
 import { ROLE_LOOK, ui } from "./look";
@@ -53,8 +51,12 @@ export function RmcsGame() {
             )}
           </div>
           <div className="space-y-4">
-            <VoiceChat grant={room.voice} onReport={room.report} />
-            <Chat lines={room.chat} table={table} send={room.send} />
+            <TableTalk
+              lines={fromSeatLines(room.chat, table.mySeat)}
+              onSay={(text) => room.send("chat", { text })}
+              voice={room.voice}
+              onReport={room.report}
+            />
             <button className={`${ui.quietButton} w-full`} onClick={room.leave}>
               Leave the table
             </button>
@@ -437,56 +439,3 @@ function Final({ table, send, isHost }: { table: TableView; send: Send; isHost: 
 }
 
 // ---- chat ----------------------------------------------------------------
-
-function Chat({ lines, table, send }: { lines: ChatLine[]; table: TableView; send: Send }) {
-  const [text, setText] = useState("");
-  const listRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [lines]);
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const t = text.trim();
-    if (!t) return;
-    send("chat", { text: t });
-    setText("");
-  };
-
-  return (
-    <div className={`${ui.panel} flex flex-col`}>
-      <p className={ui.label}>Chat</p>
-      <div ref={listRef} className="mt-2 h-64 space-y-1.5 overflow-y-auto pr-1 text-sm lg:h-80">
-        {lines.length === 0 && <p className="text-muted">Say hi</p>}
-        {lines.map((l) =>
-          l.seat === null ? (
-            <p key={l.id} className="text-xs italic text-muted">
-              {l.text}
-            </p>
-          ) : (
-            <p key={l.id}>
-              <span
-                className={`font-semibold ${l.seat === table.mySeat ? "text-accent" : "text-fg"}`}
-              >
-                {l.name}:
-              </span>{" "}
-              <span className="text-fg">{l.text}</span>
-            </p>
-          ),
-        )}
-      </div>
-      <form onSubmit={submit} className="mt-3 flex gap-2">
-        <input
-          aria-label="Chat message"
-          className={`${ui.input} py-2 text-sm`}
-          placeholder="Bluff away…"
-          maxLength={CHAT_MAX}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-        />
-        <button className={`${ui.quietButton} shrink-0`}>Send</button>
-      </form>
-    </div>
-  );
-}

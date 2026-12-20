@@ -57,6 +57,7 @@ export function useGlideRoom() {
     conn: room.conn,
     lobby: room.lobby,
     voice: room.voice,
+    talk: room.talk,
     view,
     launchAt: (race: number) => (launch.current?.race === race ? launch.current.at : null),
     notice: room.notice,

@@ -2,8 +2,6 @@
 
 import {
   availablePoints,
-  CHAT_MAX,
-  type ChatLine,
   type ClientMessages,
   CODE_LENGTH,
   cleanName,
@@ -23,6 +21,7 @@ import {
 import type { Theme } from "@khelghar/themes";
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { lobbyUi } from "@/components/lobby/ui";
+import { fromSeatLines, TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
 import type { DiceView } from "./dice-view";
@@ -91,8 +90,12 @@ export function LangurBurjaGame() {
           </div>
           <div className="space-y-4">
             <Seats table={table} revealing={revealing} />
-            {conn.mode === "online" && <Chat lines={t.chat} send={t.send} />}
-            {conn.mode === "local" && <Notes lines={t.chat} />}
+            <TableTalk
+              lines={fromSeatLines(t.chat, table.mySeat)}
+              onSay={conn.mode === "online" ? (text) => t.send("chat", { text }) : undefined}
+              voice={conn.mode === "online" ? t.voice : null}
+              onReport={t.report}
+            />
             <button className={`${ui.quietButton} w-full`} onClick={t.leave}>
               Leave the table
             </button>
@@ -777,61 +780,6 @@ function Seats({ table, revealing }: { table: TableView; revealing: boolean }) {
           </div>
         );
       })}
-    </div>
-  );
-}
-
-function Notes({ lines }: { lines: ChatLine[] }) {
-  const recent = lines.slice(-6);
-  if (recent.length === 0) return null;
-  return (
-    <div className={`${ui.panel} space-y-1 text-sm`}>
-      <p className={ui.label}>Table talk</p>
-      {recent.map((l) => (
-        <p key={l.id} className={l.seat === null ? "text-muted italic" : ""}>
-          {l.seat !== null && <b>{l.name}: </b>}
-          {l.text}
-        </p>
-      ))}
-    </div>
-  );
-}
-
-function Chat({ lines, send }: { lines: ChatLine[]; send: Send }) {
-  const [text, setText] = useState("");
-  const listRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [lines]);
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const clean = text.trim();
-    if (!clean) return;
-    send("chat", { text: clean });
-    setText("");
-  };
-  return (
-    <div className={`${ui.panel} flex flex-col gap-2`}>
-      <p className={ui.label}>Chat</p>
-      <div ref={listRef} className="h-48 space-y-1 overflow-y-auto text-sm">
-        {lines.map((l) => (
-          <p key={l.id} className={l.seat === null ? "text-muted italic" : ""}>
-            {l.seat !== null && <b>{l.name}: </b>}
-            {l.text}
-          </p>
-        ))}
-      </div>
-      <form onSubmit={submit} className="flex gap-2">
-        <input
-          className={ui.input}
-          value={text}
-          maxLength={CHAT_MAX}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Say something…"
-          aria-label="Chat message"
-        />
-        <button className={ui.quietButton}>Send</button>
-      </form>
     </div>
   );
 }

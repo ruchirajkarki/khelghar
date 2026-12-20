@@ -5,6 +5,7 @@
  *   matchmaking, joined by code only) and quick play (matched with strangers;
  *   after QUICK_PLAY_WAIT_MS bots fill the empty seats),
  * - voice chat tickets (LiveKit) for each person who joins,
+ * - table talk (chat): `lobby.talk.say()` adds the game's notes and bot lines,
  * - player reports.
  *
  * A game's room implements LobbyGame (four small methods) and calls the
@@ -18,10 +19,9 @@ import {
   type LobbyServerMessages,
   type PlayMode,
   QUICK_PLAY_WAIT_MS,
-  REPORT_REASON_MAX,
-  type ReportMessage,
 } from "@khelghar/lobby";
-import { onPlayerReported } from "../hooks";
+import { listenForReports } from "./reports";
+import { Talk } from "./talk";
 import { voiceGrant } from "./voice";
 
 /** What a game's room tells the lobby. */
@@ -44,6 +44,8 @@ const QUICK_WAIT =
 
 export class Lobby {
   readonly mode: PlayMode;
+  /** The table's chat. Games add notes and bot lines with talk.say(). */
+  readonly talk: Talk;
   private botsAt: number | null = null;
   private timer: Delayed | null = null;
 
@@ -54,6 +56,7 @@ export class Lobby {
     options: LobbyJoinOptions | undefined,
   ) {
     this.mode = isPlayMode(options?.mode) ? options.mode : "private";
+    this.talk = new Talk(room);
   }
 
   /** Call at the end of onCreate, after roomId is set to the room's code. */
@@ -63,19 +66,7 @@ export class Lobby {
     if (this.mode !== "quick") await this.room.setPrivate(true);
     await this.room.setMetadata({ mode: this.mode });
 
-    this.room.onMessage("report", (client, msg: Partial<ReportMessage>) => {
-      const name = typeof msg?.name === "string" ? msg.name.slice(0, 40) : "";
-      const reason = typeof msg?.reason === "string" ? msg.reason.slice(0, REPORT_REASON_MAX) : "";
-      if (!name) return;
-      void onPlayerReported({
-        game: this.gameName,
-        code: this.room.roomId,
-        mode: this.mode,
-        by: client.sessionId,
-        name,
-        reason,
-      }).catch((e) => console.error("saving report failed", e));
-    });
+    listenForReports(this.room, this.gameName, this.mode);
 
     this.room.onMessage("startWithBots", () => {
       if (this.mode === "solo" || this.game.isPlaying()) return;
@@ -85,6 +76,7 @@ export class Lobby {
 
   /** Call after a person has taken a seat. */
   async joined(client: Client, name: string) {
+    this.talk.seat(client, name);
     client.send(
       "voice",
       (await voiceGrant({

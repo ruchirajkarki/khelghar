@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  CHAT_MAX,
-  type ChatLine,
   type ClientMessages,
   DEFAULT_CONFIG,
   DEFAULT_SETTINGS,
@@ -15,11 +13,11 @@ import {
   TABLE_SIZES,
   type TableView,
 } from "@khelghar/lakhe-chase";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
-import { VoiceChat } from "@/components/voice/voice-chat";
+import { fromSeatLines, TableTalk } from "@/components/talk/table-talk";
 import { Stage } from "./stage";
 import { useLakheTable } from "./use-lakhe-table";
 
@@ -67,9 +65,13 @@ export function LakheChaseGame() {
             )}
           </div>
           <div className="space-y-4">
-            {!t.local && <VoiceChat grant={t.voice} onReport={t.report} />}
             <Scores table={table} />
-            <Chat lines={t.chat} table={table} send={t.send} />
+            <TableTalk
+              lines={fromSeatLines(t.chat, table.mySeat)}
+              onSay={(text) => t.send("chat", { text })}
+              voice={t.local ? null : t.voice}
+              onReport={t.report}
+            />
             <button className={`${ui.quietButton} w-full`} onClick={t.leave}>
               Leave the game
             </button>
@@ -406,46 +408,3 @@ function Scores({ table }: { table: TableView }) {
 }
 
 // ---- chat -----------------------------------------------------------------
-
-function Chat({ lines, table, send }: { lines: ChatLine[]; table: TableView; send: Send }) {
-  const [text, setText] = useState("");
-  const list = useRef<HTMLUListElement>(null);
-  useEffect(() => {
-    list.current?.scrollTo({ top: list.current.scrollHeight });
-  }, [lines]);
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const clean = text.trim();
-    if (!clean) return;
-    send("chat", { text: clean });
-    setText("");
-  };
-  return (
-    <div className={`${ui.panel} space-y-2`}>
-      <p className={ui.label}>Chat</p>
-      <ul ref={list} className="h-40 space-y-1 overflow-y-auto text-sm" aria-live="polite">
-        {lines.map((l) => (
-          <li key={l.id} className={l.seat === null ? "text-muted italic" : ""}>
-            {l.seat !== null && (
-              <span className="font-semibold">{l.seat === table.mySeat ? "You" : l.name}: </span>
-            )}
-            {l.text}
-          </li>
-        ))}
-      </ul>
-      <form onSubmit={submit} className="flex gap-2">
-        <input
-          className={ui.input}
-          value={text}
-          maxLength={CHAT_MAX}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Say something"
-          aria-label="Chat message"
-        />
-        <button className={ui.quietButton} type="submit">
-          Send
-        </button>
-      </form>
-    </div>
-  );
-}

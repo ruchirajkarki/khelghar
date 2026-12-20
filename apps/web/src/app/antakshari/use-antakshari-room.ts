@@ -44,6 +44,7 @@ export function useAntakshariRoom() {
   return {
     conn: room.conn,
     voice: room.voice,
+    talk: room.talk,
     table,
     notice: room.notice,
     clearNotice: room.clearNotice,

@@ -48,8 +48,8 @@ import {
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
+import { TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
-import { VoiceChat } from "@/components/voice/voice-chat";
 import type { JoinRequest } from "@/lib/game-server";
 import { playSound } from "@/lib/sound";
 import type { JungleView, ViewFrame } from "./jungle-view";
@@ -801,7 +801,13 @@ function OnlineSafari({ online }: { online: ReturnType<typeof useOnline> }) {
 
         <div className="space-y-4">
           <Scoreboard trip={trip} />
-          <VoiceChat grant={room.voice} onReport={room.report} />
+          <TableTalk
+            lines={room.talk.lines}
+            meId={room.talk.meId}
+            onSay={room.talk.say}
+            voice={room.voice}
+            onReport={room.report}
+          />
           <button className={`${ui.quietButton} w-full`} onClick={room.leave}>
             Leave the jeep
           </button>

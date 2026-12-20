@@ -47,3 +47,23 @@ export async function voiceGrant(opts: {
     startMuted: opts.mode === "quick",
   };
 }
+
+/**
+ * For rooms that don't use the shared Lobby: send this player their voice
+ * ticket (the "voice" message), like the Lobby does when someone sits down.
+ */
+export async function sendVoice(
+  client: { sessionId: string; send: (type: string, msg: unknown) => void },
+  opts: { game: string; code: string; name: string; mode?: PlayMode },
+) {
+  client.send(
+    "voice",
+    await voiceGrant({
+      game: opts.game,
+      code: opts.code,
+      identity: client.sessionId,
+      name: opts.name,
+      mode: opts.mode ?? "private",
+    }),
+  );
+}

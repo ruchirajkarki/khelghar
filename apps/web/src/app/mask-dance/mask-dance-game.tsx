@@ -12,6 +12,7 @@ import {
   type TableView,
 } from "@khelghar/mask-dance";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
 import type { DanceAudio } from "./audio";
 import { css, danceLook, luminance } from "./look";
@@ -346,6 +347,18 @@ export function MaskDanceGame() {
             backToMenu();
           }}
         />
+      )}
+
+      {room.conn.status === "in-room" && (
+        <div className="mx-auto max-w-md">
+          <TableTalk
+            lines={room.talk.lines}
+            meId={room.talk.meId}
+            onSay={room.talk.say}
+            voice={room.voice}
+            onReport={room.report}
+          />
+        </div>
       )}
     </div>
   );

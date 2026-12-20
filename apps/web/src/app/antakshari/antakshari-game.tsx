@@ -30,8 +30,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
+import { TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
-import { VoiceChat } from "@/components/voice/voice-chat";
 import { ArtPic } from "@/lib/art/pic";
 import type { JoinRequest } from "@/lib/game-server";
 import { playSound } from "@/lib/sound";
@@ -64,7 +64,13 @@ export function AntakshariGame() {
             )}
           </div>
           <div className="space-y-4">
-            <VoiceChat grant={room.voice} onReport={room.report} />
+            <TableTalk
+              lines={room.talk.lines}
+              meId={room.talk.meId}
+              onSay={room.talk.say}
+              voice={room.voice}
+              onReport={room.report}
+            />
             {room.voice && !room.voice.enabled && (
               <p className="px-1 text-xs text-muted">
                 No voice here? Start a phone or video call with your friends, or play in the same

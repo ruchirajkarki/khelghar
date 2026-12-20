@@ -13,16 +13,23 @@ import {
 } from "@khelghar/mask-dance";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
+import { listenForReports, sendVoice, Talk } from "../../lobby";
 
 const RECONNECT_SECONDS = 30;
 const MESSAGES: (keyof ClientMessages)[] = ["setSong", "start", "taps", "playAgain"];
 
 export class MaskDanceRoom extends Room {
+  /** Names by session, for voice tickets on reconnect. */
+  private talkNames = new Map<string, string>();
+  /** Table talk (chat), the same as in lobby games. */
+  private talk!: Talk;
   maxClients = SEATS;
 
   private table!: DanceOffTable;
 
   onCreate(options: Partial<JoinOptions>) {
+    listenForReports(this, "mask-dance");
+    this.talk = new Talk(this);
     const code = claimCode();
     this.roomId = code;
     this.table = new DanceOffTable(
@@ -65,6 +72,7 @@ export class MaskDanceRoom extends Room {
     // Nobody can join mid-song.
     if (this.table.stage === "playing") void this.lock();
     this.sendTables();
+    this.welcome(client, String(options?.name || "Player"));
   }
 
   async onDrop(client: Client) {
@@ -77,10 +85,13 @@ export class MaskDanceRoom extends Room {
   }
 
   onReconnect(client: Client) {
+    this.welcome(client, this.talkNames.get(client.sessionId) ?? "Player");
     this.table.reconnect(client.sessionId);
   }
 
   onLeave(client: Client) {
+    this.talkNames.delete(client.sessionId);
+    this.talk.unseat(client);
     this.table.leave(client.sessionId);
   }
 
@@ -93,5 +104,12 @@ export class MaskDanceRoom extends Room {
     for (const client of this.clients) {
       client.send("table", this.table.viewFor(client.sessionId) satisfies ServerMessages["table"]);
     }
+  }
+
+  /** Voice ticket (and table talk) for someone at the table, as lobby games get. */
+  private welcome(client: Client, name: string) {
+    this.talkNames.set(client.sessionId, name);
+    this.talk.seat(client, name);
+    void sendVoice(client, { game: "mask-dance", code: this.roomId, name, mode: "private" });
   }
 }

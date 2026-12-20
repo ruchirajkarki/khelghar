@@ -19,8 +19,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
+import { TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
-import { VoiceChat } from "@/components/voice/voice-chat";
 import type { ChariotAudio } from "./audio";
 import { JUDGE_LOOK } from "./look";
 import type { FrameState, StageView } from "./stage-view";
@@ -74,7 +74,13 @@ export function ChariotGame() {
         )}
         <PullTable got={online.got} send={online.send} onLeave={online.leave} />
         <div className="mx-auto max-w-md">
-          <VoiceChat grant={online.voice} onReport={online.report} />
+          <TableTalk
+            lines={online.talk.lines}
+            meId={online.talk.meId}
+            onSay={online.talk.say}
+            voice={online.voice}
+            onReport={online.report}
+          />
         </div>
       </div>
     );

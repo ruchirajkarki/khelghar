@@ -19,6 +19,7 @@ import {
 } from "@khelghar/ping";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { lobbyUi } from "@/components/lobby/ui";
+import { TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
 import type { PingAudio } from "./audio";
 import type { FrameState, SwingView } from "./swing-view";
@@ -431,6 +432,15 @@ export function PingGame() {
             result={result}
             phase={phase}
             ensureAudio={ensureAudio}
+          />
+        )}
+        {room.conn.status === "in-room" && (
+          <TableTalk
+            lines={room.talk.lines}
+            meId={room.talk.meId}
+            onSay={room.talk.say}
+            voice={room.voice}
+            onReport={room.report}
           />
         )}
         <HowToPlay />

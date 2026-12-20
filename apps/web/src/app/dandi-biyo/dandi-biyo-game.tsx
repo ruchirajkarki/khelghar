@@ -23,8 +23,8 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
+import { TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
-import { VoiceChat } from "@/components/voice/voice-chat";
 import type { JoinRequest } from "@/lib/game-server";
 import { playSound } from "@/lib/sound";
 import type { Cue, FieldView } from "./field-view";
@@ -121,7 +121,15 @@ export function DandiBiyoGame() {
               )}
             </div>
             <div className="space-y-4">
-              {!t.local && <VoiceChat grant={t.voice} onReport={t.report} />}
+              {!t.local && (
+                <TableTalk
+                  lines={t.talk.lines}
+                  meId={t.talk.meId}
+                  onSay={t.talk.say}
+                  voice={t.voice}
+                  onReport={t.report}
+                />
+              )}
               <button className={`${ui.quietButton} w-full`} onClick={t.leave}>
                 Leave the table
               </button>
@@ -134,7 +142,17 @@ export function DandiBiyoGame() {
             send={t.send}
             local={t.local}
             onLeave={t.leave}
-            voice={t.local ? null : <VoiceChat grant={t.voice} onReport={t.report} />}
+            voice={
+              t.local ? null : (
+                <TableTalk
+                  lines={t.talk.lines}
+                  meId={t.talk.meId}
+                  onSay={t.talk.say}
+                  voice={t.voice}
+                  onReport={t.report}
+                />
+              )
+            }
           />
         )}
       </div>

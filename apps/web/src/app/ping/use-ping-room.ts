@@ -7,6 +7,7 @@ import { type ClientMessages, type JoinOptions, type RaceView, ROOM_NAME } from 
  * race view and brings a player back after a dropped connection or reload.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTableExtras } from "@/lib/use-talk";
 
 const SAVED = "khelghar:ping:seat";
 
@@ -51,28 +52,34 @@ export function usePingRoom(onRace: (view: RaceView, receivedAt: number) => void
     onRaceRef.current = onRace;
   }, [onRace]);
 
-  const attach = useCallback((room: Room) => {
-    roomRef.current = room;
-    sessionStorage.setItem(SAVED, room.reconnectionToken);
-    setConn({ status: "in-room", dropped: false });
-    room.onMessage("race", (v: RaceView) => {
-      onRaceRef.current(v, performance.now());
-      setRace(v);
-    });
-    room.onMessage("oops", ({ text }: { text: string }) => setNotice(text));
-    room.onDrop(() => setConn({ status: "in-room", dropped: true }));
-    room.onReconnect(() => {
+  const extras = useTableExtras();
+  const attach = useCallback(
+    (room: Room) => {
+      roomRef.current = room;
+      extras.attach(room);
       sessionStorage.setItem(SAVED, room.reconnectionToken);
       setConn({ status: "in-room", dropped: false });
-    });
-    room.onLeave(() => {
-      if (roomRef.current !== room) return;
-      roomRef.current = null;
-      sessionStorage.removeItem(SAVED);
-      setRace(null);
-      setConn({ status: "idle" });
-    });
-  }, []);
+      room.onMessage("race", (v: RaceView) => {
+        onRaceRef.current(v, performance.now());
+        setRace(v);
+      });
+      room.onMessage("oops", ({ text }: { text: string }) => setNotice(text));
+      room.onDrop(() => setConn({ status: "in-room", dropped: true }));
+      room.onReconnect(() => {
+        sessionStorage.setItem(SAVED, room.reconnectionToken);
+        setConn({ status: "in-room", dropped: false });
+      });
+      room.onLeave(() => {
+        if (roomRef.current !== room) return;
+        roomRef.current = null;
+        extras.detach();
+        sessionStorage.removeItem(SAVED);
+        setRace(null);
+        setConn({ status: "idle" });
+      });
+    },
+    [extras.attach, extras.detach],
+  );
 
   const triedRef = useRef(false);
   useEffect(() => {
@@ -130,5 +137,17 @@ export function usePingRoom(onRace: (view: RaceView, receivedAt: number) => void
     void roomRef.current?.leave();
   }, []);
 
-  return { conn, race, notice, clearNotice: () => setNotice(null), create, join, send, leave };
+  return {
+    voice: extras.voice,
+    talk: extras.talk,
+    report: extras.report,
+    conn,
+    race,
+    notice,
+    clearNotice: () => setNotice(null),
+    create,
+    join,
+    send,
+    leave,
+  };
 }

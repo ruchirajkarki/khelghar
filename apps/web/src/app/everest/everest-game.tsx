@@ -2,8 +2,6 @@
 
 import {
   atCamp,
-  CHAT_MAX,
-  type ChatLine,
   type ClientMessages,
   type Climber,
   CODE_LENGTH,
@@ -32,6 +30,7 @@ import {
 } from "@khelghar/everest";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { lobbyUi } from "@/components/lobby/ui";
+import { fromSeatLines, TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
 import { css, everestLook } from "./look";
@@ -88,7 +87,12 @@ export function EverestGame() {
           <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
             <Lobby table={table} send={t.send} />
             <div className="space-y-4">
-              <Chat lines={t.chat} send={t.send} />
+              <TableTalk
+                lines={fromSeatLines(t.chat, table.mySeat)}
+                onSay={(text) => t.send("chat", { text })}
+                voice={t.voice}
+                onReport={t.report}
+              />
               <button className={`${ui.quietButton} w-full`} onClick={t.leave}>
                 Leave the expedition
               </button>
@@ -102,11 +106,12 @@ export function EverestGame() {
             <div className="space-y-4">
               <Team table={table} game={game} />
               <Supplies game={game} />
-              {conn.mode === "online" ? (
-                <Chat lines={t.chat} send={t.send} />
-              ) : (
-                <Notes lines={t.chat} />
-              )}
+              <TableTalk
+                lines={fromSeatLines(t.chat, table.mySeat)}
+                onSay={conn.mode === "online" ? (text) => t.send("chat", { text }) : undefined}
+                voice={conn.mode === "online" ? t.voice : null}
+                onReport={t.report}
+              />
               <HowToPlay />
               <button className={`${ui.quietButton} w-full`} onClick={t.leave}>
                 {conn.mode === "local" ? "Leave this climb" : "Leave the expedition"}
@@ -899,61 +904,6 @@ function HowToPlay() {
         <li>The medic treats frostbite and sickness. The guide sees two days of weather ahead.</li>
       </ul>
     </details>
-  );
-}
-
-function Notes({ lines }: { lines: ChatLine[] }) {
-  const recent = lines.slice(-6);
-  if (recent.length === 0) return null;
-  return (
-    <div className={`${ui.panel} space-y-1 text-sm`}>
-      <p className={ui.label}>Team talk</p>
-      {recent.map((l) => (
-        <p key={l.id} className={l.seat === null ? "text-muted italic" : ""}>
-          {l.seat !== null && <b>{l.name}: </b>}
-          {l.text}
-        </p>
-      ))}
-    </div>
-  );
-}
-
-function Chat({ lines, send }: { lines: ChatLine[]; send: Send }) {
-  const [text, setText] = useState("");
-  const listRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [lines]);
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const clean = text.trim();
-    if (!clean) return;
-    send("chat", { text: clean });
-    setText("");
-  };
-  return (
-    <div className={`${ui.panel} flex flex-col gap-2`}>
-      <p className={ui.label}>Team radio</p>
-      <div ref={listRef} className="h-40 space-y-1 overflow-y-auto text-sm">
-        {lines.map((l) => (
-          <p key={l.id} className={l.seat === null ? "text-muted italic" : ""}>
-            {l.seat !== null && <b>{l.name}: </b>}
-            {l.text}
-          </p>
-        ))}
-      </div>
-      <form onSubmit={submit} className="flex gap-2">
-        <input
-          className={ui.input}
-          value={text}
-          maxLength={CHAT_MAX}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Say something…"
-          aria-label="Chat message"
-        />
-        <button className={ui.quietButton}>Send</button>
-      </form>
-    </div>
   );
 }
 
