@@ -1,0 +1,43 @@
+# Checks every change: lint, typecheck, tests and a build. Runs on pushes to
+# development and on pull requests to development and production, and as the
+# first step of the production deploy (deploy.yml calls it).
+name: Checks
+
+on:
+  push:
+    branches: [development]
+  pull_request:
+    branches: [development, production]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint and format
+        run: pnpm check:ci
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Tests
+        run: pnpm test
+      - name: Build
+        run: pnpm build
+        env:
+          # Placeholders so the build can load the auth config.
+          BETTER_AUTH_SECRET: ci-build-only-placeholder-secret-0123456789
+          DATABASE_URL: postgres://ci:ci@localhost:5432/ci
