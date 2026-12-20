@@ -207,6 +207,8 @@ export class DiceView {
   private mode: Mode = "hidden";
   private wantShown = false;
   private grab: GrabHandlers | null = null;
+  /** The player's own corner: where the die waits to be grabbed. */
+  private yard: Corner = 0;
   /** 0 hidden .. 1 shown. */
   private alpha = 0;
 
@@ -317,10 +319,9 @@ export class DiceView {
       if (this.mode === "held") this.release(false);
     } else {
       this.grab = handlers;
-      if (!this.busy) {
-        this.corner = corner;
-        this.tintRing();
-      }
+      // Always kept, even mid-throw: a throw that finishes later (say the tab
+      // was hidden and the frames paused) must still come to rest over here.
+      this.yard = corner;
     }
     this.settle();
   }
@@ -341,12 +342,16 @@ export class DiceView {
     const r = Math.random;
     const s = this.size;
     const mid = this.middle();
-    if (prefersLessMotion()) {
+    // Nobody is watching (a hidden tab pauses frames) or motion is unwanted:
+    // put the die straight down, so no stale throws pile up for later.
+    const hidden = typeof document !== "undefined" && document.hidden;
+    if (hidden || prefersLessMotion()) {
       this.anim = null;
       this.value = value;
       this.yaw = restYaw(r);
       this.land(mid, performance.now());
-      onHit(0.6);
+      this.settle();
+      if (!hidden) onHit(0.6);
       onDone();
       return;
     }
@@ -545,7 +550,10 @@ export class DiceView {
 
   private tintRing() {
     if (!this.ring) return;
-    this.ring.material.color.setHex(this.look.sides[this.corner] ?? this.look.turnRing);
+    // Waiting for (or in) the player's hand: their colour; otherwise the roller's.
+    const mine = this.mode === "idle" || this.mode === "held" || this.mode === "flying";
+    const corner = mine ? this.yard : this.corner;
+    this.ring.material.color.setHex(this.look.sides[corner] ?? this.look.turnRing);
   }
 
   // ---- layout and places ------------------------------------------------
@@ -603,8 +611,8 @@ export class DiceView {
     const margin = Math.max(6, S * 0.03);
     const ox = (this.width - S) / 2 + margin;
     const oy = (this.height - S) / 2 + margin;
-    const gx = this.corner === 1 || this.corner === 2 ? 12 : 3;
-    const gy = this.corner === 2 || this.corner === 3 ? 12 : 3;
+    const gx = this.yard === 1 || this.yard === 2 ? 12 : 3;
+    const gy = this.yard === 2 || this.yard === 3 ? 12 : 3;
     return { x: ox + gx * this.cell, y: oy + gy * this.cell + this.size * SIN * 0.3 };
   }
 
@@ -736,6 +744,7 @@ export class DiceView {
   private pose() {
     const { die, shadow, ring } = this;
     if (!die || !shadow || !ring) return;
+    this.tintRing();
     const s = this.size;
     const { x, z } = this.floorAt(this.at);
     die.quaternion.copy(this.q);
