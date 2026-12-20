@@ -96,7 +96,8 @@ Details:
 
 - PixiJS board in `apps/web/src/app/ludo/board-view.ts`: a wooden frame with a carved band, yards with sunken courtyards and sockets, side-coloured start squares and columns, star squares as carved eight-point rosettes, an arrow on each start square, and a stone rosette over four coloured triangles at home. Names are written in each yard; the current side's yard gets a ring.
 - `look.ts` works every colour out from the theme. The four side colours are fixed pigments (sindoor, leaf, turmeric, indigo, by corner) nudged toward the theme so players can always tell them apart.
-- Sounds are the theme's synth recipes: `move` (each step, quietly, and the die), `capture`, `place` (home), `win`.
+- The die is a real 3D cube (`dice-view.ts`, Three.js in a transparent canvas over the board): ivory with carved pips and a red single pip. Every roll is thrown from the roller's corner, bounces and tumbles across the board and lands in the middle with the rolled number up, turned 25 to 45 degrees so its top and two sides show, on a ring in the roller's colour. Its spin is worked backwards from the resting pose, so it always lands on the number the table rolled. It rests there while the player picks a move and fades when a token starts walking. A throw takes `ROLL_MS` (1.15 s); the table's `die` timing (1.4 s) must stay longer. Reduced motion: the die appears at once.
+- Sounds are Ludo's own, made with Web Audio in `sounds.ts` (no files): the die rattled in the hand, a clack on each bounce (louder for the first), a ping for a 6, a wooden tok for each step, a pop when a token comes out, a whoosh and thud for a capture, a small bell when a token gets home, two knocks when it's your turn, and a short pentatonic tune ending on a bell for the win. The site's sound switch turns them off.
 
 ## Code map
 
@@ -104,7 +105,7 @@ Details:
 - `packages/ludo/src/rules.ts`: house rules, presets, moves, captures, finish, standings.
 - `packages/ludo/src/bots.ts`, `dice.ts`, `table.ts`, `protocol.ts`.
 - `apps/game-server/src/rooms/ludo/room.ts`: the Colyseus room.
-- `apps/web/src/app/ludo/`: `page.tsx`, `ludo-game.tsx` (screens), `rules-editor.tsx`, `use-ludo-table.ts` (online or local table), `board-view.ts`, `look.ts`.
+- `apps/web/src/app/ludo/`: `page.tsx`, `ludo-game.tsx` (screens), `rules-editor.tsx`, `use-ludo-table.ts` (online or local table), `board-view.ts`, `dice-view.ts` (the 3D die), `sounds.ts`, `look.ts`.
 
 ## Tests
 

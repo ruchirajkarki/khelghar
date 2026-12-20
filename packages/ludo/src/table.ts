@@ -37,7 +37,7 @@ export interface Timing {
   botMove: readonly [number, number];
   /** A dropped player's turn is played for them this soon. */
   droppedTurn: number;
-  /** Showing a roll: the die tumbling. */
+  /** Showing a roll: the die thrown onto the board (the browser's throw lasts ROLL_MS in dice-view.ts). */
   die: number;
   /** A roll with nothing to move: how long the message stays before play goes on. */
   noMove: number;
@@ -57,7 +57,7 @@ export function makeTiming(speed = 1): Timing {
     botRoll: [ms(500), ms(1_000)],
     botMove: [ms(350), ms(800)],
     droppedTurn: ms(4_000),
-    die: ms(700),
+    die: ms(1_400),
     noMove: ms(900),
     step: ms(170),
     capture: ms(550),

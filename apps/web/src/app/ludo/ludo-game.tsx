@@ -18,18 +18,18 @@ import {
   standings,
   type TableView,
 } from "@khelghar/ludo";
-import type { Theme } from "@khelghar/themes";
-import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
 import { useTheme } from "@/components/theme/theme-provider";
 import { VoiceChat } from "@/components/voice/voice-chat";
 import type { JoinRequest } from "@/lib/game-server";
-import { playSound } from "@/lib/sound";
 import type { BoardView, SideInfo } from "./board-view";
+import type { DiceView } from "./dice-view";
 import { css, type LudoLook, ludoLook, SIDE_NAMES } from "./look";
 import { BOT_LABEL, RulesEditor, RulesList } from "./rules-editor";
+import { type LudoSounds, ludoSounds } from "./sounds";
 import { useLudoTable } from "./use-ludo-table";
 
 const RULES_KEY = "khelghar:ludo:rules";
@@ -306,7 +306,7 @@ function rollText(game: GameState): string {
 }
 
 function Play({ table, game, send }: { table: TableView; game: GameState; send: Send }) {
-  const { theme, soundOn } = useTheme();
+  const { soundOn } = useTheme();
   const look = useLook();
   const mySeat = table.mySeat;
   const now = useNow(true);
@@ -317,12 +317,7 @@ function Play({ table, game, send }: { table: TableView; game: GameState; send: 
   const [shown, setShown] = useState(game.moves);
   const settled = !busy || shown === game.moves;
 
-  const sound = useCallback(
-    (kind: keyof Theme["sounds"], volume = 1) => {
-      if (soundOn) playSound(theme.sounds[kind], volume);
-    },
-    [soundOn, theme],
-  );
+  const sfx = soundOn ? ludoSounds : null;
 
   // Space or Enter rolls; 1-4 pick a move.
   useEffect(() => {
@@ -343,11 +338,12 @@ function Play({ table, game, send }: { table: TableView; game: GameState; send: 
     return () => window.removeEventListener("keydown", onKey);
   }, [canRoll, choosing, send, game.legal]);
 
-  // A roll: the die rattles.
-  const firstRoll = useRef(game.rolls);
+  // Your turn to roll: two soft knocks.
+  const sfxRef = useRef(sfx);
+  sfxRef.current = sfx;
   useEffect(() => {
-    if (game.rolls !== firstRoll.current) sound("move", 0.5);
-  }, [game.rolls, sound]);
+    if (canRoll) sfxRef.current?.yourTurn(0.8);
+  }, [canRoll]);
 
   const secondsLeft = table.deadline ? Math.max(0, Math.ceil((table.deadline - now) / 1000)) : null;
   const turnName = game.players[game.turn]?.name;
@@ -362,14 +358,9 @@ function Play({ table, game, send }: { table: TableView; game: GameState; send: 
         choosing={choosing}
         onPick={(token) => send("move", { token })}
         onShown={setShown}
-        sound={sound}
+        sfx={sfx}
       />
       <div className="flex flex-wrap items-center gap-4 border-y border-line py-3">
-        <Die
-          value={game.dice}
-          rollKey={game.rolls}
-          color={look.sides[game.players[roller].corner]}
-        />
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted" aria-live="polite">
             {rolling
@@ -432,14 +423,14 @@ function BoardCanvas({
   choosing,
   onPick,
   onShown,
-  sound,
+  sfx,
 }: {
   table: TableView;
   game: GameState;
   choosing: boolean;
   onPick: (token: number) => void;
   onShown: (key: number) => void;
-  sound: (kind: keyof Theme["sounds"], volume?: number) => void;
+  sfx: LudoSounds | null;
 }) {
   const { theme } = useTheme();
   const hostRef = useRef<HTMLDivElement>(null);
@@ -472,19 +463,26 @@ function BoardCanvas({
 
   const moves = game.moves;
   const won = game.phase === "finished";
+  const entering = game.lastMove?.entered ?? false;
+  const stepRef = useRef(0);
   // biome-ignore lint/correctness/useExhaustiveDependencies: `ready` re-sends the callbacks once the view exists
   useEffect(() => {
     viewRef.current?.setCallbacks({
-      onStep: () => sound("move", 0.22),
-      onCapture: () => sound("capture", 0.9),
-      onHome: () => sound("place", 0.8),
+      onStep: () => {
+        const i = stepRef.current++;
+        if (i === 0 && entering) sfx?.enter(0.8);
+        else sfx?.step(i, 0.55);
+      },
+      onCapture: () => sfx?.capture(0.9),
+      onHome: () => sfx?.home(0.8),
       onDone: () => {
+        stepRef.current = 0;
         onShown(moves);
-        if (won) sound("win");
+        if (won) sfx?.win();
       },
       onPick,
     });
-  }, [sound, onShown, onPick, moves, won, ready]);
+  }, [sfx, onShown, onPick, moves, won, entering, ready]);
 
   const sidesKey = JSON.stringify(game.players.map((p) => [p.corner, p.name, p.tokens]));
   // biome-ignore lint/correctness/useExhaustiveDependencies: sidesKey stands in for the players; lastMove changes with moves
@@ -517,90 +515,89 @@ function BoardCanvas({
   }, [ready, choosing, game, table.mySeat]);
 
   return (
-    <div className="mx-auto aspect-square w-full max-w-[min(100%,calc(100dvh-9rem))]">
+    <div className="relative mx-auto aspect-square w-full max-w-[min(100%,calc(100dvh-9rem))]">
       <div
         ref={hostRef}
         className="h-full w-full touch-manipulation"
         aria-label="Ludo board"
         role="img"
       />
+      <DiceLayer game={game} sfx={sfx} />
     </div>
   );
 }
 
-const PIPS: Record<number, [number, number][]> = {
-  1: [[1, 1]],
-  2: [
-    [0, 0],
-    [2, 2],
-  ],
-  3: [
-    [0, 0],
-    [1, 1],
-    [2, 2],
-  ],
-  4: [
-    [0, 0],
-    [0, 2],
-    [2, 0],
-    [2, 2],
-  ],
-  5: [
-    [0, 0],
-    [0, 2],
-    [1, 1],
-    [2, 0],
-    [2, 2],
-  ],
-  6: [
-    [0, 0],
-    [0, 2],
-    [1, 0],
-    [1, 2],
-    [2, 0],
-    [2, 2],
-  ],
-};
+/**
+ * The 3D die, thrown onto the board for every roll (dice-view.ts). It rests in
+ * the middle while the player picks a move and fades when a token walks.
+ */
+function DiceLayer({ game, sfx }: { game: GameState; sfx: LudoSounds | null }) {
+  const { theme } = useTheme();
+  const hostRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<DiceView | null>(null);
+  const [ready, setReady] = useState(false);
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
+  const sfxRef = useRef(sfx);
+  sfxRef.current = sfx;
 
-function Die({ value, rollKey, color }: { value: number | null; rollKey: number; color: number }) {
-  const [tumble, setTumble] = useState<number | null>(null);
-  const firstKey = useRef(rollKey);
   useEffect(() => {
-    if (rollKey === firstKey.current || value === null) return;
-    let n = 0;
-    setTumble(1 + Math.floor(Math.random() * 6));
-    const id = setInterval(() => {
-      n++;
-      setTumble(1 + Math.floor(Math.random() * 6));
-      if (n * 90 >= TIMING.die - 90) {
-        clearInterval(id);
-        setTumble(null);
-      }
-    }, 90);
-    return () => clearInterval(id);
-  }, [rollKey, value]);
-  const shown = tumble ?? value;
+    let view: DiceView | null = null;
+    let cancelled = false;
+    void import("./dice-view").then(({ DiceView }) => {
+      if (cancelled || !hostRef.current) return;
+      view = new DiceView(themeRef.current);
+      view.mount(hostRef.current);
+      viewRef.current = view;
+      setReady(true);
+    });
+    return () => {
+      cancelled = true;
+      view?.destroy();
+      viewRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (ready) viewRef.current?.setTheme(theme);
+  }, [theme, ready]);
+
+  const roller = game.lastRoll?.player ?? game.turn;
+  const corner = game.players[roller]?.corner ?? 0;
+  const visible = game.phase !== "finished" && game.lastRoll !== null && game.lastMove === null;
+
+  // A new roll: throw it. The first one seen (joining mid-game) just rests.
+  const seenRolls = useRef<number | null>(null);
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!ready || !view) return;
+    const fresh = seenRolls.current !== null && game.rolls !== seenRolls.current;
+    seenRolls.current = game.rolls;
+    if (fresh && game.dice !== null) {
+      const value = game.dice;
+      sfxRef.current?.rattle(0.9);
+      view.roll(
+        value,
+        corner,
+        (strength) => sfxRef.current?.clack(strength),
+        () => {
+          if (value === 6) sfxRef.current?.six(0.8);
+        },
+      );
+    }
+  }, [ready, game.rolls, game.dice, corner]);
+
+  useEffect(() => {
+    if (ready) viewRef.current?.show(game.dice, corner, visible);
+  }, [ready, game.dice, corner, visible]);
+
   return (
     <div
-      className={`grid h-14 w-14 shrink-0 grid-cols-3 grid-rows-3 gap-0.5 rounded-[5px] bg-bg p-2 shadow-md ring-2 transition-transform ${
-        tumble ? "rotate-12 scale-95" : ""
-      }`}
-      style={{ ["--tw-ring-color" as string]: css(color) }}
-      aria-label={shown ? `Die shows ${shown}` : "Die"}
+      ref={hostRef}
+      className="pointer-events-none absolute inset-0"
+      aria-label={game.dice ? `Die shows ${game.dice}` : "Die"}
       role="img"
-    >
-      {Array.from({ length: 9 }, (_, i) => {
-        const r = Math.floor(i / 3);
-        const c = i % 3;
-        const on = shown !== null && PIPS[shown].some(([pr, pc]) => pr === r && pc === c);
-        return (
-          // biome-ignore lint/suspicious/noArrayIndexKey: fixed 3 x 3 pip grid
-          <span key={i} className="flex items-center justify-center">
-            {on && <span className="h-2 w-2 rounded-full bg-fg" />}
-          </span>
-        );
-      })}
-    </div>
+    />
   );
 }
 
