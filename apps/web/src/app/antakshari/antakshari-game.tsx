@@ -28,6 +28,7 @@ import {
  * the votes. Nothing anyone sings is sent or stored.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { StageSplit } from "@/components/game-stage";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { TableTalk } from "@/components/talk/table-talk";
@@ -51,19 +52,18 @@ export function AntakshariGame() {
 
   if (conn.status === "in-room" && table) {
     const me = table.mySeat !== null ? table.seats[table.mySeat] : null;
-    return (
-      <div className="space-y-4">
+    const banners = (
+      <>
         {conn.dropped && <p className={ui.error}>Connection lost. Getting your seat back…</p>}
         {room.notice && <p className={ui.error}>{room.notice}</p>}
-        <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
-          <div className="min-w-0 space-y-4">
-            {table.game ? (
-              <Play table={table} game={table.game} send={room.send} />
-            ) : (
-              <Lobby table={table} send={room.send} />
-            )}
-          </div>
-          <div className="space-y-4">
+      </>
+    );
+    return (
+      <StageSplit
+        asideWidth="20rem"
+        top={conn.dropped || room.notice ? banners : undefined}
+        aside={
+          <>
             <TableTalk
               lines={room.talk.lines}
               meId={room.talk.meId}
@@ -91,9 +91,15 @@ export function AntakshariGame() {
             <button className={`${ui.quietButton} w-full`} onClick={room.leave}>
               Leave the room
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      >
+        {table.game ? (
+          <Play table={table} game={table.game} send={room.send} />
+        ) : (
+          <Lobby table={table} send={room.send} />
+        )}
+      </StageSplit>
     );
   }
 

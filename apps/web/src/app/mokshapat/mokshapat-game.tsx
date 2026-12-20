@@ -16,6 +16,7 @@ import {
 } from "@khelghar/mokshapat";
 import type { Theme } from "@khelghar/themes";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { StageFit, StageSplit, useGameStage } from "@/components/game-stage";
 import { PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
@@ -61,6 +62,7 @@ function useNow(active: boolean) {
 
 export function MokshapatGame() {
   const t = useMpTable();
+  const { full } = useGameStage();
   const { conn, table, notice, clearNotice } = t;
   const local = t.mode === "local";
 
@@ -72,25 +74,19 @@ export function MokshapatGame() {
 
   if (conn.status === "in-room" && table) {
     const waiting = table.stage === "lobby" || !table.game;
-    return (
-      <div className="space-y-4">
+    const banners = (
+      <>
         {conn.dropped && <p className={ui.notice}>Connection lost. Getting your seat back…</p>}
         {notice && <p className={ui.error}>{notice}</p>}
-        <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
-          <div className="min-w-0 space-y-4">
-            {waiting && table.lobby && table.lobby.mode === "quick" ? (
-              <WaitingRoom
-                lobby={table.lobby}
-                gameName="Mokshapat"
-                onStartWithBots={t.startWithBots}
-              />
-            ) : waiting ? (
-              <Lobby table={table} send={t.send} local={local} />
-            ) : (
-              <Play table={table} game={table.game!} send={t.send} />
-            )}
-          </div>
-          <div className="space-y-4">
+      </>
+    );
+    return (
+      <StageSplit
+        asideWidth="20rem"
+        top={conn.dropped || notice ? banners : undefined}
+        mainClassName={full ? "flex min-h-0 flex-1 flex-col gap-3" : "min-w-0 space-y-4"}
+        aside={
+          <>
             <Seats table={table} />
             <TableTalk
               lines={fromSeatLines(t.chat, table.mySeat)}
@@ -101,9 +97,17 @@ export function MokshapatGame() {
             <button className={`${ui.quietButton} w-full`} onClick={t.leave}>
               Leave the table
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      >
+        {waiting && table.lobby && table.lobby.mode === "quick" ? (
+          <WaitingRoom lobby={table.lobby} gameName="Mokshapat" onStartWithBots={t.startWithBots} />
+        ) : waiting ? (
+          <Lobby table={table} send={t.send} local={local} />
+        ) : (
+          <Play table={table} game={table.game!} send={t.send} />
+        )}
+      </StageSplit>
     );
   }
 
@@ -470,11 +474,12 @@ function Play({ table, game, send }: { table: TableView; game: GameState; send: 
     return () => window.removeEventListener("keydown", onKey);
   }, [myTurn, send]);
 
+  const { full } = useGameStage();
   const secondsLeft = table.deadline ? Math.max(0, Math.ceil((table.deadline - now) / 1000)) : null;
   const turnName = game.players[game.turn]?.name;
 
   return (
-    <div className="space-y-3">
+    <div className={full ? "flex min-h-0 flex-1 flex-col gap-3" : "space-y-3"}>
       <BoardCanvas table={table} game={game} onShown={setShownKey} sound={sound} />
       <div className={`${ui.panel} flex flex-wrap items-center gap-4`}>
         <Die
@@ -592,9 +597,13 @@ function BoardCanvas({
   }, [ready, posKey, rolls, game.turn, game.phase, game.options.mode, table.movingUntil]);
 
   return (
-    <div className="mx-auto aspect-square w-full max-w-[min(100%,78vh)]">
+    <StageFit
+      ratio={1}
+      reserve="10rem"
+      normalClassName="mx-auto aspect-square w-full max-w-[min(100%,78vh)]"
+    >
       <div ref={hostRef} className="h-full w-full" aria-label="Mokshapat board" role="img" />
-    </div>
+    </StageFit>
   );
 }
 

@@ -12,6 +12,7 @@ import {
   type TableView,
 } from "@khelghar/mask-dance";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { useGameStage } from "@/components/game-stage";
 import { TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
 import type { DanceAudio } from "./audio";
@@ -63,6 +64,7 @@ const DIFFICULTY_LABEL: Record<Difficulty, string> = { easy: "Easy", normal: "No
 
 export function MaskDanceGame() {
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const look = danceLook(theme);
   const boxRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<StageView | null>(null);
@@ -276,12 +278,16 @@ export function MaskDanceGame() {
         : [];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={full ? "flex min-h-0 flex-1 flex-col gap-3" : "flex flex-col gap-4"}>
       {playing && hud && <Hud stats={hud} names={hudNames} />}
 
       <div
         ref={boxRef}
-        className="relative h-[min(68vh,540px)] min-h-[340px] w-full touch-none overflow-hidden rounded-md bg-surface ring-1 ring-line select-none"
+        className={
+          full
+            ? "relative min-h-[240px] w-full flex-1 touch-none overflow-hidden rounded-md bg-surface ring-1 ring-line select-none"
+            : "relative h-[min(68vh,540px)] min-h-[340px] w-full touch-none overflow-hidden rounded-md bg-surface ring-1 ring-line select-none"
+        }
         aria-label="Mask dance stage"
       />
 
@@ -350,7 +356,7 @@ export function MaskDanceGame() {
       )}
 
       {room.conn.status === "in-room" && (
-        <div className="mx-auto max-w-md">
+        <div className={full ? "lg:hidden" : "mx-auto max-w-md"}>
           <TableTalk
             lines={room.talk.lines}
             meId={room.talk.meId}

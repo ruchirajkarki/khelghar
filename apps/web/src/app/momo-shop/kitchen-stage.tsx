@@ -17,6 +17,7 @@ import {
  * from (this browser, or the game server) is up to the Driver.
  */
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { StageFit, useGameStage } from "@/components/game-stage";
 import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
 import type { Hit } from "./kitchen-layout";
@@ -83,6 +84,7 @@ export function KitchenStage({
   const [banner, setBanner] = useState<{ text: string; id: number } | null>(null);
   const [mounted, setMounted] = useState(0);
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const themeRef = useRef(theme);
   const soundRef = useRef(soundOn);
 
@@ -216,7 +218,7 @@ export function KitchenStage({
     : "3:00";
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={full ? "flex min-h-0 flex-1 flex-col gap-2" : "flex flex-col gap-3"}>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl bg-surface px-4 py-2.5 ring-1 ring-line">
         <div className="font-heading text-lg font-bold">{level?.name ?? "Kitchen"}</div>
         <div className="tabular-nums" aria-label="Time left">
@@ -250,10 +252,14 @@ export function KitchenStage({
         <div className="ml-auto flex items-center gap-2">{extraHud}</div>
       </div>
 
-      <div className="relative">
+      <StageFit ratio={1000 / 640} reserve="12rem" normalClassName="relative" className="relative">
         <div
           ref={containerRef}
-          className="aspect-[1000/640] w-full select-none overflow-hidden rounded-2xl bg-surface ring-1 ring-line"
+          className={
+            full
+              ? "h-full w-full select-none overflow-hidden rounded-2xl bg-surface ring-1 ring-line"
+              : "aspect-[1000/640] w-full select-none overflow-hidden rounded-2xl bg-surface ring-1 ring-line"
+          }
         />
         {banner && (
           <div
@@ -268,7 +274,7 @@ export function KitchenStage({
             {overlay}
           </div>
         )}
-      </div>
+      </StageFit>
 
       <div className="flex flex-wrap items-center gap-2">
         {level && level.fillings.length > 1 && (

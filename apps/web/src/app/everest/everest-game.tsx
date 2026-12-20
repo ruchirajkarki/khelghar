@@ -29,6 +29,7 @@ import {
   type Weather,
 } from "@khelghar/everest";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { StageSplit, useGameStage } from "@/components/game-stage";
 import { lobbyUi } from "@/components/lobby/ui";
 import { fromSeatLines, TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
@@ -79,14 +80,19 @@ export function EverestGame() {
 
   if (conn.status === "in-room" && table) {
     const game = table.game;
-    return (
-      <div className="space-y-4">
+    const banners = (
+      <>
         {conn.dropped && <p className={ui.notice}>Connection lost. Getting your place back…</p>}
         {notice && <p className={ui.error}>{notice}</p>}
-        {table.stage === "lobby" || !game ? (
-          <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
-            <Lobby table={table} send={t.send} />
-            <div className="space-y-4">
+      </>
+    );
+    if (table.stage === "lobby" || !game) {
+      return (
+        <StageSplit
+          asideWidth="20rem"
+          top={conn.dropped || notice ? banners : undefined}
+          aside={
+            <>
               <TableTalk
                 lines={fromSeatLines(t.chat, table.mySeat)}
                 onSay={(text) => t.send("chat", { text })}
@@ -96,30 +102,36 @@ export function EverestGame() {
               <button className={`${ui.quietButton} w-full`} onClick={t.leave}>
                 Leave the expedition
               </button>
-            </div>
-          </div>
-        ) : (
-          <div className="grid gap-4 lg:grid-cols-[1fr_21rem]">
-            <div className="min-w-0 space-y-4">
-              <Play table={table} game={game} send={t.send} local={conn.mode === "local"} />
-            </div>
-            <div className="space-y-4">
-              <Team table={table} game={game} />
-              <Supplies game={game} />
-              <TableTalk
-                lines={fromSeatLines(t.chat, table.mySeat)}
-                onSay={conn.mode === "online" ? (text) => t.send("chat", { text }) : undefined}
-                voice={conn.mode === "online" ? t.voice : null}
-                onReport={t.report}
-              />
-              <HowToPlay />
-              <button className={`${ui.quietButton} w-full`} onClick={t.leave}>
-                {conn.mode === "local" ? "Leave this climb" : "Leave the expedition"}
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
+            </>
+          }
+        >
+          <Lobby table={table} send={t.send} />
+        </StageSplit>
+      );
+    }
+    return (
+      <StageSplit
+        asideWidth="21rem"
+        top={conn.dropped || notice ? banners : undefined}
+        aside={
+          <>
+            <Team table={table} game={game} />
+            <Supplies game={game} />
+            <TableTalk
+              lines={fromSeatLines(t.chat, table.mySeat)}
+              onSay={conn.mode === "online" ? (text) => t.send("chat", { text }) : undefined}
+              voice={conn.mode === "online" ? t.voice : null}
+              onReport={t.report}
+            />
+            <HowToPlay />
+            <button className={`${ui.quietButton} w-full`} onClick={t.leave}>
+              {conn.mode === "local" ? "Leave this climb" : "Leave the expedition"}
+            </button>
+          </>
+        }
+      >
+        <Play table={table} game={game} send={t.send} local={conn.mode === "local"} />
+      </StageSplit>
     );
   }
 
@@ -420,6 +432,7 @@ function Play({
 
 function Mountain({ game }: { game: GameView }) {
   const { theme } = useTheme();
+  const { full } = useGameStage();
   const boxRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<MountainView | null>(null);
   const themeRef = useRef(theme);
@@ -457,10 +470,18 @@ function Mountain({ game }: { game: GameView }) {
   }, [game, mounted]);
 
   return (
-    <div className="overflow-hidden rounded-md ring-1 ring-line">
+    <div
+      className={
+        full
+          ? "flex min-h-[40dvh] flex-1 flex-col overflow-hidden rounded-md ring-1 ring-line lg:min-h-[240px]"
+          : "overflow-hidden rounded-md ring-1 ring-line"
+      }
+    >
       <div
         ref={boxRef}
-        className="h-[300px] w-full sm:h-[400px]"
+        className={
+          full ? "min-h-[40dvh] w-full flex-1 lg:min-h-[240px]" : "h-[300px] w-full sm:h-[400px]"
+        }
         aria-label="The mountain and the team's position"
       />
     </div>

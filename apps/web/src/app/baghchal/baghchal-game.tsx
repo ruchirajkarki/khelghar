@@ -17,7 +17,8 @@ import {
   TOTAL_GOATS,
   trappedTigers,
 } from "@khelghar/baghchal";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { StageFit, StageSplit, useGameStage } from "@/components/game-stage";
 import { lobbyUi } from "@/components/lobby/ui";
 import { ThemeRow } from "@/components/theme/theme-picker";
 import { useTheme } from "@/components/theme/theme-provider";
@@ -35,6 +36,7 @@ export function BaghchalGame({
   players = HOT_SEAT,
   online,
   names,
+  talk,
 }: {
   /** Who plays each side on this device (hot-seat, or against the computer). */
   players?: Players;
@@ -42,6 +44,8 @@ export function BaghchalGame({
   online?: OnlineBaghchal;
   /** Names to show for each side, if any. */
   names?: Partial<Record<Side, string>>;
+  /** Optional chat & voice panel (rendered in the sidebar on desktop, floating on phones). */
+  talk?: ReactNode;
 }) {
   const [localState, setState] = useState<GameState>(createInitialState);
   const [selected, setSelected] = useState<number | null>(null);
@@ -58,6 +62,7 @@ export function BaghchalGame({
   const [mounted, setMounted] = useState(0);
 
   const { theme, soundOn, setSoundOn } = useTheme();
+  const { full } = useGameStage();
   const themeRef = useRef(theme);
   const controller = players[state.turn];
   const humanToMove =
@@ -226,9 +231,124 @@ export function BaghchalGame({
         : "Tigers: pick a tiger, then move or jump";
 
   return (
-    <div className="flex w-full flex-col items-center gap-6 lg:flex-row lg:items-start lg:justify-center">
-      <div className="relative w-full max-w-[600px]">
-        <div ref={containerRef} className="aspect-square w-full" aria-label="Baghchal board" />
+    <StageSplit
+      asideWidth="18rem"
+      className="flex w-full flex-col items-center gap-6 lg:flex-row lg:items-start lg:justify-center"
+      mainClassName={
+        full
+          ? "flex min-h-0 flex-1 flex-col items-center justify-center"
+          : "relative w-full max-w-[600px]"
+      }
+      asideClassName="w-full max-w-[600px] lg:w-72"
+      aside={
+        <>
+          <div className="border-b border-line pb-4">
+            <p className={lobbyUi.label}>{state.winner ? "Game over" : "Now playing"}</p>
+            <p className="mt-0.5 flex items-center gap-2">
+              {!state.winner && (
+                <span
+                  aria-hidden
+                  className={`inline-block h-3 w-3 rounded-[3px] ${state.turn === "tiger" ? "bg-accent" : "bg-fg"}`}
+                />
+              )}
+              <span className="font-heading text-2xl">
+                {state.winner ? statusText : state.turn === "tiger" ? "Tigers" : "Goats"}
+              </span>
+              {!state.winner && sideName(state.turn) && (
+                <span className="text-sm text-muted">{sideName(state.turn)}</span>
+              )}
+            </p>
+            {!state.winner && <p className="mt-1 text-sm text-muted">{statusText}</p>}
+          </div>
+
+          <dl className="grid grid-cols-3 border-b border-line py-4">
+            <Stat label="In hand" value={goatsInHand(state)} of={TOTAL_GOATS} />
+            <Stat label="On board" value={goatsOnBoard(state)} />
+            <Stat label="Captured" value={state.goatsCaptured} of={GOATS_TO_CAPTURE} danger />
+          </dl>
+
+          <div
+            className="flex gap-1 py-3"
+            aria-label={`Goats captured: ${state.goatsCaptured} of ${GOATS_TO_CAPTURE}`}
+          >
+            {Array.from({ length: GOATS_TO_CAPTURE }, (_, i) => (
+              <span
+                key={i}
+                className={`h-1.5 flex-1 rounded-[2px] transition-colors ${
+                  i < state.goatsCaptured ? "bg-danger" : "bg-surface-2"
+                }`}
+              />
+            ))}
+          </div>
+
+          {(online || names) && (
+            <ul className="divide-y divide-line border-y border-line text-sm">
+              {(["tiger", "goat"] as const).map((side) => {
+                const p = online?.table.players[side];
+                const you = online ? p?.isYou : names?.[side] === "You";
+                return (
+                  <li key={side} className="flex items-baseline justify-between gap-3 py-2.5">
+                    <span className="text-muted">{side === "tiger" ? "Tigers" : "Goats"}</span>
+                    <span className={`truncate font-semibold ${you ? "text-accent" : ""}`}>
+                      {sideName(side) ?? "Open seat"}
+                      {online && you && <span className="font-normal text-muted"> (you)</span>}
+                      {p && !p.connected && (
+                        <span className="font-normal text-muted"> reconnecting…</span>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          <div className="flex gap-2 py-4">
+            {!online && (
+              <button onClick={restart} className={`${lobbyUi.secondaryButton} flex-1`}>
+                Restart game
+              </button>
+            )}
+            <button
+              onClick={() => setSoundOn(!soundOn)}
+              aria-pressed={soundOn}
+              className={lobbyUi.quietButton}
+            >
+              {soundOn ? "Sound on" : "Sound off"}
+            </button>
+          </div>
+
+          <div className="space-y-2 border-t border-line py-4">
+            <p className={lobbyUi.label}>Theme</p>
+            <ThemeRow />
+          </div>
+
+          <details className="border-t border-line py-4 text-sm text-muted">
+            <summary className="cursor-pointer font-semibold text-fg">How to play</summary>
+            <ul className="mt-3 list-disc space-y-1.5 pl-4">
+              <li>Goats go first and place one goat per turn, 20 in all.</li>
+              <li>Goats can only move once all 20 are placed.</li>
+              <li>Pieces move one step along a line.</li>
+              <li>A tiger captures by jumping over a goat to an empty point straight behind it.</li>
+              <li>Tigers win by capturing {GOATS_TO_CAPTURE} goats.</li>
+              <li>Goats win when no tiger can move.</li>
+              <li>After all goats are placed, a move may not repeat an earlier position.</li>
+            </ul>
+          </details>
+          {talk}
+        </>
+      }
+    >
+      <StageFit
+        ratio={1}
+        reserve="9rem"
+        normalClassName="relative w-full max-w-[600px]"
+        className="relative"
+      >
+        <div
+          ref={containerRef}
+          className={full ? "h-full w-full" : "aspect-square w-full"}
+          aria-label="Baghchal board"
+        />
         {state.winner && (
           <div className="absolute inset-0 flex items-center justify-center rounded-md bg-bg/70">
             <div className="w-[min(20rem,90%)] rounded-md bg-surface px-6 py-5 shadow-2xl ring-1 ring-line">
@@ -247,103 +367,8 @@ export function BaghchalGame({
             </div>
           </div>
         )}
-      </div>
-
-      <aside className="w-full max-w-[600px] lg:w-72">
-        <div className="border-b border-line pb-4">
-          <p className={lobbyUi.label}>{state.winner ? "Game over" : "Now playing"}</p>
-          <p className="mt-0.5 flex items-center gap-2">
-            {!state.winner && (
-              <span
-                aria-hidden
-                className={`inline-block h-3 w-3 rounded-[3px] ${state.turn === "tiger" ? "bg-accent" : "bg-fg"}`}
-              />
-            )}
-            <span className="font-heading text-2xl">
-              {state.winner ? statusText : state.turn === "tiger" ? "Tigers" : "Goats"}
-            </span>
-            {!state.winner && sideName(state.turn) && (
-              <span className="text-sm text-muted">{sideName(state.turn)}</span>
-            )}
-          </p>
-          {!state.winner && <p className="mt-1 text-sm text-muted">{statusText}</p>}
-        </div>
-
-        <dl className="grid grid-cols-3 border-b border-line py-4">
-          <Stat label="In hand" value={goatsInHand(state)} of={TOTAL_GOATS} />
-          <Stat label="On board" value={goatsOnBoard(state)} />
-          <Stat label="Captured" value={state.goatsCaptured} of={GOATS_TO_CAPTURE} danger />
-        </dl>
-
-        <div
-          className="flex gap-1 py-3"
-          aria-label={`Goats captured: ${state.goatsCaptured} of ${GOATS_TO_CAPTURE}`}
-        >
-          {Array.from({ length: GOATS_TO_CAPTURE }, (_, i) => (
-            <span
-              key={i}
-              className={`h-1.5 flex-1 rounded-[2px] transition-colors ${
-                i < state.goatsCaptured ? "bg-danger" : "bg-surface-2"
-              }`}
-            />
-          ))}
-        </div>
-
-        {(online || names) && (
-          <ul className="divide-y divide-line border-y border-line text-sm">
-            {(["tiger", "goat"] as const).map((side) => {
-              const p = online?.table.players[side];
-              const you = online ? p?.isYou : names?.[side] === "You";
-              return (
-                <li key={side} className="flex items-baseline justify-between gap-3 py-2.5">
-                  <span className="text-muted">{side === "tiger" ? "Tigers" : "Goats"}</span>
-                  <span className={`truncate font-semibold ${you ? "text-accent" : ""}`}>
-                    {sideName(side) ?? "Open seat"}
-                    {online && you && <span className="font-normal text-muted"> (you)</span>}
-                    {p && !p.connected && (
-                      <span className="font-normal text-muted"> reconnecting…</span>
-                    )}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-
-        <div className="flex gap-2 py-4">
-          {!online && (
-            <button onClick={restart} className={`${lobbyUi.secondaryButton} flex-1`}>
-              Restart game
-            </button>
-          )}
-          <button
-            onClick={() => setSoundOn(!soundOn)}
-            aria-pressed={soundOn}
-            className={lobbyUi.quietButton}
-          >
-            {soundOn ? "Sound on" : "Sound off"}
-          </button>
-        </div>
-
-        <div className="space-y-2 border-t border-line py-4">
-          <p className={lobbyUi.label}>Theme</p>
-          <ThemeRow />
-        </div>
-
-        <details className="border-t border-line py-4 text-sm text-muted">
-          <summary className="cursor-pointer font-semibold text-fg">How to play</summary>
-          <ul className="mt-3 list-disc space-y-1.5 pl-4">
-            <li>Goats go first and place one goat per turn, 20 in all.</li>
-            <li>Goats can only move once all 20 are placed.</li>
-            <li>Pieces move one step along a line.</li>
-            <li>A tiger captures by jumping over a goat to an empty point straight behind it.</li>
-            <li>Tigers win by capturing {GOATS_TO_CAPTURE} goats.</li>
-            <li>Goats win when no tiger can move.</li>
-            <li>After all goats are placed, a move may not repeat an earlier position.</li>
-          </ul>
-        </details>
-      </aside>
-    </div>
+      </StageFit>
+    </StageSplit>
   );
 }
 

@@ -16,6 +16,7 @@ import {
   TIMER_CHOICES,
 } from "@khelghar/chariot-pull";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useGameStage } from "@/components/game-stage";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
@@ -29,6 +30,7 @@ import { type Received, type Send, useLocalTable, useOnlineTable } from "./use-c
 const OPTIONS_KEY = "khelghar:chariot-pull:options";
 
 export function ChariotGame() {
+  const { full } = useGameStage();
   const local = useLocalTable();
   const online = useOnlineTable();
   const [options, setOptions] = useState<PullOptions>(DEFAULT_OPTIONS);
@@ -60,7 +62,7 @@ export function ChariotGame() {
   if (online.conn.status === "in-room" && online.got) {
     const view = online.got.view;
     return (
-      <div className="space-y-4">
+      <div className={full ? "flex min-h-0 flex-1 flex-col gap-3" : "space-y-4"}>
         {online.conn.dropped && (
           <p className={ui.error}>Connection lost. Getting your spot back…</p>
         )}
@@ -73,7 +75,7 @@ export function ChariotGame() {
           />
         )}
         <PullTable got={online.got} send={online.send} onLeave={online.leave} />
-        <div className="mx-auto max-w-md">
+        <div className={full ? "lg:hidden" : "mx-auto max-w-md"}>
           <TableTalk
             lines={online.talk.lines}
             meId={online.talk.meId}
@@ -197,6 +199,7 @@ function PullTable({
 }) {
   const view = got.view;
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<StageView | null>(null);
   const audioRef = useRef<ChariotAudio | null>(null);
@@ -434,13 +437,24 @@ function PullTable({
   const pulse = 1 + Math.max(0, 1 - hud.beatPulse * 4) * 0.08;
 
   return (
-    <div className="space-y-3">
+    <div className={full ? "flex min-h-0 flex-1 flex-col gap-3" : "space-y-3"}>
       {view.phase === "lobby" && (
         <LobbyPanel view={view} isHost={isHost} send={send} onLeave={onLeave} />
       )}
 
-      <div className="relative overflow-hidden rounded-md ring-1 ring-line">
-        <div ref={containerRef} className="h-[min(110vw,30rem)] w-full sm:h-[30rem]" />
+      <div
+        className={
+          full
+            ? "relative flex min-h-[240px] flex-1 flex-col overflow-hidden rounded-md ring-1 ring-line"
+            : "relative overflow-hidden rounded-md ring-1 ring-line"
+        }
+      >
+        <div
+          ref={containerRef}
+          className={
+            full ? "min-h-[240px] w-full flex-1" : "h-[min(110vw,30rem)] w-full sm:h-[30rem]"
+          }
+        />
 
         {run && (
           <div className="pointer-events-none absolute inset-x-0 top-0 space-y-2 p-3">

@@ -17,6 +17,7 @@ import {
 } from "@khelghar/holi";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { StageSplit, useGameStage } from "@/components/game-stage";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
@@ -54,6 +55,7 @@ const clockText = (s: number) =>
 
 export function HoliGame() {
   const h = useHoli();
+  const { full } = useGameStage();
   const { conn, table, notice, clearNotice } = h;
 
   useEffect(() => {
@@ -86,50 +88,65 @@ export function HoliGame() {
     </div>
   );
 
-  return (
-    <div className="space-y-4">
-      {notice && <p className={ui.notice}>{notice}</p>}
-      {conn.dropped && <p className={ui.notice}>Connection lost. Getting your place back…</p>}
-      {table.stage === "lobby" ? (
-        <div className="mx-auto grid max-w-5xl gap-4 lg:grid-cols-[1fr_18rem]">
-          {h.lobby && h.lobby.mode === "quick" ? (
-            <div className="space-y-4">
-              <WaitingRoom
-                lobby={h.lobby}
-                gameName="Holi Colour Battle"
-                onStartWithBots={h.startWithBots}
-              />
-              <button className={ui.quietButton} onClick={h.leave}>
-                Leave
-              </button>
-            </div>
-          ) : (
-            <Lobby table={table} local={!online} send={h.send} onLeave={h.leave} />
-          )}
-          {side}
+  if (table.stage === "lobby") {
+    const lobbyBody =
+      h.lobby && h.lobby.mode === "quick" ? (
+        <div className="space-y-4">
+          <WaitingRoom
+            lobby={h.lobby}
+            gameName="Holi Colour Battle"
+            onStartWithBots={h.startWithBots}
+          />
+          <button className={ui.quietButton} onClick={h.leave}>
+            Leave
+          </button>
         </div>
       ) : (
-        <>
-          <Match
-            table={table}
-            world={h.world}
-            local={!online}
-            send={h.send}
-            setControls={h.setControls}
-            onLeave={h.leave}
-            chat={h.chat}
+        <Lobby table={table} local={!online} send={h.send} onLeave={h.leave} />
+      );
+    const notices = (
+      <>
+        {notice && <p className={ui.notice}>{notice}</p>}
+        {conn.dropped && <p className={ui.notice}>Connection lost. Getting your place back…</p>}
+      </>
+    );
+    if (online) {
+      return (
+        <StageSplit aside={side} asideWidth="18rem" top={notices}>
+          <div className={full ? "space-y-4" : "mx-auto w-full max-w-5xl"}>{lobbyBody}</div>
+        </StageSplit>
+      );
+    }
+    return (
+      <div className="space-y-4">
+        {notices}
+        <div className={full ? "space-y-4" : "mx-auto max-w-5xl"}>{lobbyBody}</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={full ? "flex min-h-0 flex-1 flex-col gap-2" : "space-y-4"}>
+      {notice && <p className={ui.notice}>{notice}</p>}
+      {conn.dropped && <p className={ui.notice}>Connection lost. Getting your place back…</p>}
+      <Match
+        table={table}
+        world={h.world}
+        local={!online}
+        send={h.send}
+        setControls={h.setControls}
+        onLeave={h.leave}
+        chat={h.chat}
+      />
+      {online && (
+        <div className={full ? "lg:hidden" : "mx-auto max-w-md"}>
+          <TableTalk
+            lines={fromSeatLines(h.chat, table.mySeat)}
+            onSay={(text) => h.send("chat", { text })}
+            voice={h.voice}
+            onReport={h.report}
           />
-          {online && (
-            <div className="mx-auto max-w-md">
-              <TableTalk
-                lines={fromSeatLines(h.chat, table.mySeat)}
-                onSay={(text) => h.send("chat", { text })}
-                voice={h.voice}
-                onReport={h.report}
-              />
-            </div>
-          )}
-        </>
+        </div>
       )}
     </div>
   );
@@ -382,6 +399,7 @@ function Match({
   chat: ChatLine[];
 }) {
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const look = holiLook(theme);
   const host = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
@@ -650,7 +668,10 @@ function Match({
   const share = hud?.share ?? [0, 0];
 
   return (
-    <div ref={top} className="scroll-mt-2 space-y-3">
+    <div
+      ref={top}
+      className={full ? "flex min-h-0 flex-1 flex-col gap-2" : "scroll-mt-2 space-y-3"}
+    >
       {/* Score bar: pink share, clock, blue share. */}
       <div className={`${ui.panel} p-3`}>
         <div className="flex items-center justify-between gap-3 text-sm font-semibold">
@@ -680,7 +701,11 @@ function Match({
       </div>
 
       <div
-        className="relative h-[calc(100svh-11rem)] max-h-[44rem] min-h-[22rem] w-full touch-none overflow-hidden rounded-md bg-bg ring-1 ring-line select-none"
+        className={
+          full
+            ? "relative min-h-[240px] w-full flex-1 touch-none overflow-hidden rounded-md bg-bg ring-1 ring-line select-none"
+            : "relative h-[calc(100svh-11rem)] max-h-[44rem] min-h-[22rem] w-full touch-none overflow-hidden rounded-md bg-bg ring-1 ring-line select-none"
+        }
         onContextMenu={(e) => e.preventDefault()}
       >
         <div

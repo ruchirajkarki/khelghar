@@ -14,6 +14,7 @@ import {
  * with strangers (standard rules; bots top up to 4 after a short wait).
  */
 import { useEffect, useState } from "react";
+import { StageSplit, useGameStage } from "@/components/game-stage";
 import { PlayModes } from "@/components/lobby/play-modes";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
 import { TableTalk } from "@/components/talk/table-talk";
@@ -33,6 +34,8 @@ export function OnlineGame() {
   const { conn, table } = room;
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
 
+  const { full } = useGameStage();
+
   useEffect(() => {
     if (!room.notice) return;
     const t = setTimeout(room.clearNotice, 3000);
@@ -40,27 +43,19 @@ export function OnlineGame() {
   }, [room.notice, room.clearNotice]);
 
   if (conn.status === "in-room" && table) {
-    return (
-      <div className="space-y-4">
+    const banners = (
+      <>
         {conn.dropped && <p className={ui.notice}>Connection lost. Getting your seat back…</p>}
         {room.notice && <p className={ui.error}>{room.notice}</p>}
-        <div className="grid gap-4 lg:grid-cols-[1fr_18rem]">
-          <div className="min-w-0 space-y-3">
-            {table.stage === "lobby" && table.lobby.mode !== "private" ? (
-              <WaitingRoom
-                lobby={table.lobby}
-                gameName={GAME_NAME}
-                onStartWithBots={room.startWithBots}
-              />
-            ) : table.stage === "lobby" ? (
-              <PrivateLobby table={table} send={room.send} onStartWithBots={room.startWithBots} />
-            ) : table.stage === "finished" ? (
-              <Finished table={table} send={room.send} />
-            ) : (
-              <Play table={table} send={room.send} />
-            )}
-          </div>
-          <div className="space-y-4">
+      </>
+    );
+    return (
+      <StageSplit
+        asideWidth="18rem"
+        top={conn.dropped || room.notice ? banners : undefined}
+        mainClassName={full ? "flex min-h-0 flex-1 flex-col gap-3" : "min-w-0 space-y-3"}
+        aside={
+          <>
             <Scoreboard table={table} />
             <TableTalk
               lines={room.talk.lines}
@@ -72,9 +67,23 @@ export function OnlineGame() {
             <button className={`${ui.quietButton} w-full`} onClick={room.leave}>
               Leave the table
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      >
+        {table.stage === "lobby" && table.lobby.mode !== "private" ? (
+          <WaitingRoom
+            lobby={table.lobby}
+            gameName={GAME_NAME}
+            onStartWithBots={room.startWithBots}
+          />
+        ) : table.stage === "lobby" ? (
+          <PrivateLobby table={table} send={room.send} onStartWithBots={room.startWithBots} />
+        ) : table.stage === "finished" ? (
+          <Finished table={table} send={room.send} />
+        ) : (
+          <Play table={table} send={room.send} />
+        )}
+      </StageSplit>
     );
   }
 
@@ -130,6 +139,7 @@ function PrivateLobby({
 
 function Play({ table, send }: { table: TableView; send: Send }) {
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const [pending, setPending] = useState<{ round: number; at: LonLat } | null>(null);
   const msLeft = useMsLeft(table.current?.endsAt ?? null);
   const reveal = table.stage === "reveal" ? table.history.at(-1) : undefined;
@@ -197,7 +207,7 @@ function Play({ table, send }: { table: TableView; send: Send }) {
           )}
         </div>
       ) : null}
-      <div className={`${ui.panel} p-2`}>
+      <div className={`${ui.panel} p-2 ${full ? "flex min-h-0 flex-1 flex-col" : ""}`}>
         <MapBoard
           borders={table.settings.borders}
           pending={table.yourPin ?? myPending}

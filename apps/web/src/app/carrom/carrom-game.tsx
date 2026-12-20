@@ -24,6 +24,7 @@ import {
   type TableView,
 } from "@khelghar/carrom";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { StageFit, StageSplit, useGameStage } from "@/components/game-stage";
 import { lobbyUi } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
 import { fromSeatLines, TableTalk } from "@/components/talk/table-talk";
@@ -63,22 +64,19 @@ export function CarromGame() {
   if (conn.status === "in-room" && table) {
     const game = table.game;
     const local = conn.mode === "local";
-    return (
-      <div className="space-y-4">
+    const banners = (
+      <>
         {conn.dropped && <p className={ui.notice}>Connection lost. Getting your seat back…</p>}
         {notice && <p className={ui.error}>{notice}</p>}
-        {table.stage === "lobby" || !game ? (
-          <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
-            {table.lobby?.mode === "quick" ? (
-              <WaitingRoom
-                lobby={table.lobby}
-                gameName="Carrom"
-                onStartWithBots={() => t.send("startWithBots", {})}
-              />
-            ) : (
-              <Lobby table={table} send={t.send} />
-            )}
-            <div className="space-y-4">
+      </>
+    );
+    if (table.stage === "lobby" || !game) {
+      return (
+        <StageSplit
+          asideWidth="20rem"
+          top={conn.dropped || notice ? banners : undefined}
+          aside={
+            <>
               <TableTalk
                 lines={fromSeatLines(t.chat, table.mySeat)}
                 onSay={(text) => t.send("chat", { text })}
@@ -88,31 +86,43 @@ export function CarromGame() {
               <button className={`${ui.quietButton} w-full`} onClick={t.leave}>
                 Leave the table
               </button>
-            </div>
-          </div>
-        ) : (
-          <Play
-            table={table}
-            game={game}
-            send={t.send}
-            aim={t.aim}
-            chat={t.chat}
-            local={local}
-            voice={
-              <TableTalk
-                lines={fromSeatLines(t.chat, table.mySeat)}
-                onSay={local ? undefined : (text) => t.send("chat", { text })}
-                voice={local ? null : t.voice}
-                onReport={t.report}
-              />
-            }
-            onLeave={t.leave}
-            onAgain={() =>
-              lastSolo.current && t.playSolo(lastSolo.current.name, lastSolo.current.rules)
-            }
+            </>
+          }
+        >
+          {table.lobby?.mode === "quick" ? (
+            <WaitingRoom
+              lobby={table.lobby}
+              gameName="Carrom"
+              onStartWithBots={() => t.send("startWithBots", {})}
+            />
+          ) : (
+            <Lobby table={table} send={t.send} />
+          )}
+        </StageSplit>
+      );
+    }
+    return (
+      <Play
+        table={table}
+        game={game}
+        send={t.send}
+        aim={t.aim}
+        chat={t.chat}
+        local={local}
+        banners={conn.dropped || notice ? banners : undefined}
+        voice={
+          <TableTalk
+            lines={fromSeatLines(t.chat, table.mySeat)}
+            onSay={local ? undefined : (text) => t.send("chat", { text })}
+            voice={local ? null : t.voice}
+            onReport={t.report}
           />
-        )}
-      </div>
+        }
+        onLeave={t.leave}
+        onAgain={() =>
+          lastSolo.current && t.playSolo(lastSolo.current.name, lastSolo.current.rules)
+        }
+      />
     );
   }
 
@@ -361,6 +371,7 @@ function Play({
   aim,
   chat,
   local,
+  banners,
   voice,
   onLeave,
   onAgain,
@@ -371,11 +382,13 @@ function Play({
   aim: AimView | null;
   chat: ChatLine[];
   local: boolean;
+  banners?: ReactNode;
   voice: ReactNode;
   onLeave: () => void;
   onAgain: () => void;
 }) {
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const boxRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<CarromView | null>(null);
   const [mounted, setMounted] = useState(0);
@@ -507,73 +520,81 @@ function Play({
   const boardOver = shown.phase === "boardOver" && !rolling;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_21rem]">
-      <div className="min-w-0 space-y-3">
-        <div className={`${ui.panel} p-2 sm:p-3`}>
-          <TurnLine
-            game={game}
-            myTurn={myTurn}
-            rolling={rolling || table.rollingUntil !== null}
-            turnName={turnName}
-            deadline={table.deadline}
-          />
-          <div
-            ref={boxRef}
-            className="-mx-2 aspect-square w-[calc(100%+1rem)] max-w-[min(42rem,78vh)] select-none sm:mx-auto sm:w-full"
-          />
-          {myTurn && (
-            <div className="mt-2 flex items-center gap-3 px-2">
-              <span className={ui.label}>Striker</span>
-              <input
-                type="range"
-                min={0}
-                max={1000}
-                value={Math.round(t * 1000)}
-                onChange={(e) => {
-                  const tt = Number(e.target.value) / 1000;
-                  setT(tt);
-                  if (!local) send("aim", { t: tt, dx: 0, dy: 0, pull: 0 });
-                }}
-                className="flex-1 accent-[var(--k-accent)]"
-                aria-label="Striker position on your base line"
-              />
-            </div>
-          )}
-        </div>
-        {(finished || boardOver) && (
-          <Result
+    <StageSplit
+      asideWidth="21rem"
+      top={banners}
+      mainClassName={full ? "flex min-h-0 flex-1 flex-col gap-3" : "min-w-0 space-y-3"}
+      aside={
+        <>
+          {voice}
+          <Score
             game={shown}
             table={table}
-            local={local}
-            send={send}
-            onAgain={onAgain}
-            onLeave={onLeave}
+            coinCss={{
+              white: css(look.white.face),
+              black: css(look.black.face),
+              queen: css(look.queen.face),
+            }}
           />
+          <details className={ui.panel}>
+            <summary className="cursor-pointer font-semibold">Rules for this match</summary>
+            <div className="mt-2">
+              <RulesList rules={game.rules} />
+            </div>
+          </details>
+          <HowToPlay />
+          <button className={`${ui.quietButton} w-full`} onClick={onLeave}>
+            Leave the table
+          </button>
+        </>
+      }
+    >
+      <div className={`${ui.panel} p-2 sm:p-3 ${full ? "flex min-h-0 flex-1 flex-col gap-2" : ""}`}>
+        <TurnLine
+          game={game}
+          myTurn={myTurn}
+          rolling={rolling || table.rollingUntil !== null}
+          turnName={turnName}
+          deadline={table.deadline}
+        />
+        <StageFit
+          ratio={1}
+          reserve="11rem"
+          normalClassName="-mx-2 aspect-square w-[calc(100%+1rem)] max-w-[min(42rem,78vh)] select-none sm:mx-auto sm:w-full"
+          className="select-none"
+        >
+          <div ref={boxRef} className="h-full w-full" />
+        </StageFit>
+        {myTurn && (
+          <div className="mt-2 flex items-center gap-3 px-2">
+            <span className={ui.label}>Striker</span>
+            <input
+              type="range"
+              min={0}
+              max={1000}
+              value={Math.round(t * 1000)}
+              onChange={(e) => {
+                const tt = Number(e.target.value) / 1000;
+                setT(tt);
+                if (!local) send("aim", { t: tt, dx: 0, dy: 0, pull: 0 });
+              }}
+              className="flex-1 accent-[var(--k-accent)]"
+              aria-label="Striker position on your base line"
+            />
+          </div>
         )}
       </div>
-      <div className="space-y-4">
-        {voice}
-        <Score
+      {(finished || boardOver) && (
+        <Result
           game={shown}
           table={table}
-          coinCss={{
-            white: css(look.white.face),
-            black: css(look.black.face),
-            queen: css(look.queen.face),
-          }}
+          local={local}
+          send={send}
+          onAgain={onAgain}
+          onLeave={onLeave}
         />
-        <details className={ui.panel}>
-          <summary className="cursor-pointer font-semibold">Rules for this match</summary>
-          <div className="mt-2">
-            <RulesList rules={game.rules} />
-          </div>
-        </details>
-        <HowToPlay />
-        <button className={`${ui.quietButton} w-full`} onClick={onLeave}>
-          Leave the table
-        </button>
-      </div>
-    </div>
+      )}
+    </StageSplit>
   );
 }
 

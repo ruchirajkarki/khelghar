@@ -46,6 +46,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { StageSplit, useGameStage } from "@/components/game-stage";
 import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
@@ -132,6 +133,7 @@ const fitFor = (target: Profile) => target.height * 1.12;
 
 export function PotteryGame() {
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const look = potteryLook(theme);
   const [phase, setPhase] = useState<Phase>("menu");
   const [play, setPlay] = useState<Play | null>(null);
@@ -509,305 +511,312 @@ export function PotteryGame() {
           : "";
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_21rem]">
-      <div className="space-y-3">
-        <div
-          ref={containerRef}
-          className="relative h-[min(62vh,520px)] min-h-[360px] w-full select-none overflow-hidden rounded-md ring-1 ring-line"
-          style={{ background: toHex(look.ground), touchAction: "none" }}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          onPointerLeave={onPointerLeave}
-          role="img"
-          aria-label={
-            phase === "menu"
-              ? "A potter's wheel in Bhaktapur's pottery square"
-              : order
-                ? `Potter's wheel: shaping a ${SHAPES[order.shape].name}`
-                : "Potter's wheel"
-          }
-        >
-          {phase === "shape" && (
-            <div className="pointer-events-none absolute left-3 top-3 rounded-[5px] bg-bg/80 px-3 py-1.5 text-sm font-semibold text-fg ring-1 ring-line">
-              Match: {liveScore}%
-            </div>
-          )}
-          {phase === "fire" && (
-            <div className="pointer-events-none absolute left-3 top-3 rounded-[5px] bg-bg/80 px-3 py-1.5 text-sm font-semibold text-fg ring-1 ring-line">
-              {heatWord}{" "}
-              {heatInfo.lit && <span className="text-muted">· {Math.ceil(heatInfo.left)}s</span>}
-            </div>
-          )}
+    <StageSplit
+      asideWidth="21rem"
+      mainClassName={full ? "flex min-h-0 flex-1 flex-col gap-3" : "space-y-3"}
+      asideClassName={`space-y-4 ${phase === "menu" ? "order-first lg:order-none" : ""}`}
+      aside={
+        <>
           {phase === "menu" && (
-            <div className="pointer-events-none absolute inset-x-0 top-3 text-center">
-              <span className="rounded-[5px] bg-bg/80 px-3 py-1.5 text-sm font-semibold text-fg ring-1 ring-line">
-                Pick an order to start throwing
-              </span>
+            <>
+              {todays && (
+                <div className={ui.panel}>
+                  <p className={ui.label}>Today&apos;s order · #{dailyNumber(today)}</p>
+                  <OrderCard order={todays} />
+                  {todaysBest && (
+                    <p className="mt-2 text-sm">
+                      Your best today:{" "}
+                      <span className="text-accent">{starText(todaysBest.stars)}</span>{" "}
+                      {todaysBest.total}/100
+                    </p>
+                  )}
+                  <button
+                    className={`${ui.button} mt-3 w-full`}
+                    onClick={() => startOrder({ kind: "daily", dateKey: today })}
+                  >
+                    {todaysBest ? "Throw it again" : "Throw today's pot"}
+                  </button>
+                  <p className="mt-2 text-xs text-muted">
+                    Everyone gets the same order each day. A new one comes at midnight in Nepal.
+                  </p>
+                </div>
+              )}
+              <div className={ui.panel}>
+                <p className={ui.label}>Orders from the square</p>
+                <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-5">
+                  {Array.from({ length: levelCount }, (_, i) => i + 1).map((n) => {
+                    const stars = progress.levels[n] ?? 0;
+                    const open = n <= unlocked;
+                    return (
+                      <button
+                        key={n}
+                        disabled={!open}
+                        onClick={() => startOrder({ kind: "level", n })}
+                        className={`flex flex-col items-center rounded-[5px] px-1 py-2 text-sm ring-1 transition ${
+                          open
+                            ? "bg-surface-2 ring-line hover:ring-accent"
+                            : "bg-surface-2/40 text-muted ring-line/50"
+                        }`}
+                        aria-label={open ? `Order ${n}, ${stars} stars` : `Order ${n}, locked`}
+                      >
+                        <span className="font-bold">{n}</span>
+                        <span className="text-xs text-accent">
+                          {open ? starText(stars) : "Locked"}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-2 text-xs text-muted">
+                  Earn a star on an order to open the next one.
+                </p>
+              </div>
+            </>
+          )}
+
+          {phase !== "menu" && order && (
+            <div className={ui.panel}>
+              <p className={ui.label}>
+                {play?.kind === "daily"
+                  ? `Today's order · #${dailyNumber(play.dateKey)}`
+                  : `Order ${play?.kind === "level" ? play.n : ""}`}
+              </p>
+              <OrderCard
+                order={order}
+                painting={phase === "paint" || phase === "result" ? painting : undefined}
+              />
+              {firing && phase === "paint" && (
+                <p className="mt-2 text-sm">
+                  Firing: <span className="font-semibold">{FIRING_TEXT[firing.label]}</span> (
+                  {firing.score}/100)
+                </p>
+              )}
+              {phase !== "result" && (
+                <button className={`${ui.quietButton} mt-3`} onClick={backToMenu}>
+                  Leave this order
+                </button>
+              )}
             </div>
           )}
-        </div>
-        {canvasHint && <p className="text-sm text-muted">{canvasHint}</p>}
 
+          {phase === "result" && result && order && (
+            <div className={ui.panel} aria-live="polite">
+              <p className="text-3xl text-accent">{starText(result.stars)}</p>
+              <p className="mt-1 text-2xl font-bold">{result.total}/100</p>
+              {result.newBest && <p className="text-sm text-accent">A new best!</p>}
+              <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm">
+                <dt className="text-muted">Shape</dt>
+                <dd className="text-right">{result.shape}</dd>
+                <dt className="text-muted">Firing ({FIRING_TEXT[result.firing].toLowerCase()})</dt>
+                <dd className="text-right">{result.fire}</dd>
+                <dt className="text-muted">Painting</dt>
+                <dd className="text-right">{result.paint}</dd>
+              </dl>
+              <p className="mt-3 text-sm">{reaction(order.customer, result.stars)}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {play?.kind === "level" && result.stars > 0 && (
+                  <button
+                    className={ui.button}
+                    onClick={() => startOrder({ kind: "level", n: play.n + 1 })}
+                  >
+                    Next order
+                  </button>
+                )}
+                {play && (
+                  <button
+                    className={
+                      result.stars === 0 || play.kind === "daily" ? ui.button : ui.quietButton
+                    }
+                    onClick={() => startOrder(play)}
+                  >
+                    Try again
+                  </button>
+                )}
+                {play?.kind === "daily" && (
+                  <button
+                    className={ui.quietButton}
+                    onClick={async () => {
+                      const best = loadProgress().daily[play.dateKey] ?? {
+                        total: result.total,
+                        stars: result.stars,
+                      };
+                      try {
+                        await navigator.clipboard.writeText(
+                          dailyShareText(play.dateKey, best.total, best.stars),
+                        );
+                        setCopied(true);
+                      } catch {}
+                    }}
+                  >
+                    {copied ? "Copied" : "Copy result"}
+                  </button>
+                )}
+                <button className={ui.quietButton} onClick={backToMenu}>
+                  All orders
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      }
+    >
+      <div
+        ref={containerRef}
+        className={
+          full
+            ? "relative min-h-[54dvh] w-full flex-1 select-none overflow-hidden rounded-md ring-1 ring-line lg:min-h-[280px]"
+            : "relative h-[min(62vh,520px)] min-h-[360px] w-full select-none overflow-hidden rounded-md ring-1 ring-line"
+        }
+        style={{ background: toHex(look.ground), touchAction: "none" }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onPointerLeave={onPointerLeave}
+        role="img"
+        aria-label={
+          phase === "menu"
+            ? "A potter's wheel in Bhaktapur's pottery square"
+            : order
+              ? `Potter's wheel: shaping a ${SHAPES[order.shape].name}`
+              : "Potter's wheel"
+        }
+      >
         {phase === "shape" && (
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              className={ui.chip(tool === "shape")}
-              onClick={() => chooseTool("shape")}
-              aria-pressed={tool === "shape"}
-            >
-              Shape the walls
-            </button>
-            <button
-              className={ui.chip(tool === "height")}
-              onClick={() => chooseTool("height")}
-              aria-pressed={tool === "height"}
-            >
-              Pull up / press down
-            </button>
-            <button className={ui.quietButton} onClick={restartClay}>
-              New lump
-            </button>
-            <button className={`${ui.button} ml-auto`} onClick={doneShaping}>
-              Done shaping
-            </button>
+          <div className="pointer-events-none absolute left-3 top-3 rounded-[5px] bg-bg/80 px-3 py-1.5 text-sm font-semibold text-fg ring-1 ring-line">
+            Match: {liveScore}%
           </div>
         )}
-
         {phase === "fire" && (
-          <div className="flex flex-wrap items-center gap-2">
-            {!heatInfo.lit ? (
-              <button className={ui.button} onClick={lightFire}>
-                Light the straw
-              </button>
-            ) : (
-              <button
-                className={`${ui.button} touch-none px-8 py-4 text-lg`}
-                onPointerDown={(e) => {
-                  e.currentTarget.setPointerCapture(e.pointerId);
-                  live.current.fanning = true;
-                }}
-                onPointerUp={() => (live.current.fanning = false)}
-                onPointerCancel={() => (live.current.fanning = false)}
-                onContextMenu={(e) => e.preventDefault()}
-              >
-                Hold to fan
-              </button>
-            )}
-            <span className="text-sm text-muted">
-              The firing lasts {KILN.duration} seconds once the straw is lit.
+          <div className="pointer-events-none absolute left-3 top-3 rounded-[5px] bg-bg/80 px-3 py-1.5 text-sm font-semibold text-fg ring-1 ring-line">
+            {heatWord}{" "}
+            {heatInfo.lit && <span className="text-muted">· {Math.ceil(heatInfo.left)}s</span>}
+          </div>
+        )}
+        {phase === "menu" && (
+          <div className="pointer-events-none absolute inset-x-0 top-3 text-center">
+            <span className="rounded-[5px] bg-bg/80 px-3 py-1.5 text-sm font-semibold text-fg ring-1 ring-line">
+              Pick an order to start throwing
             </span>
           </div>
         )}
-
-        {phase === "paint" && (
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={ui.label}>Pattern</span>
-              {PATTERNS.map((p) => (
-                <button
-                  key={p.id}
-                  className={ui.chip(brush.pattern === p.id)}
-                  aria-pressed={brush.pattern === p.id}
-                  onClick={() => setBrush((b) => ({ ...b, pattern: p.id as Pattern }))}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={ui.label}>Colour</span>
-              {PAINT_COLORS.map((c) => (
-                <button
-                  key={c.id}
-                  className={`${ui.chip(brush.color === c.id)} inline-flex items-center gap-2`}
-                  aria-pressed={brush.color === c.id}
-                  onClick={() => setBrush((b) => ({ ...b, color: c.id as PaintColor }))}
-                >
-                  <span
-                    className="inline-block h-3.5 w-3.5 rounded-full ring-1 ring-line"
-                    style={{ background: toHex(look.paint[c.id as PaintColor]) }}
-                  />
-                  {c.label}
-                </button>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={ui.label}>Bands</span>
-              {ZONES.map((z) => (
-                <span
-                  key={z.id}
-                  className="inline-flex overflow-hidden rounded-full ring-1 ring-line"
-                >
-                  <button
-                    className="bg-surface-2 px-3 py-1.5 text-sm font-semibold hover:opacity-80"
-                    onClick={() => applyBand(z.id)}
-                  >
-                    Paint {z.label.toLowerCase()}
-                  </button>
-                  {painting[z.id] && (
-                    <button
-                      className="border-l border-line bg-surface-2 px-2.5 text-sm text-muted hover:text-fg"
-                      onClick={() => clearZone(z.id)}
-                      aria-label={`Wipe the ${z.label.toLowerCase()} band`}
-                    >
-                      ✕
-                    </button>
-                  )}
-                </span>
-              ))}
-              <button className={`${ui.button} ml-auto`} onClick={finishPot}>
-                Hand it over
-              </button>
-            </div>
-          </div>
-        )}
       </div>
+      {canvasHint && <p className="text-sm text-muted">{canvasHint}</p>}
 
-      <aside className={`space-y-4 ${phase === "menu" ? "order-first lg:order-none" : ""}`}>
-        {phase === "menu" && (
-          <>
-            {todays && (
-              <div className={ui.panel}>
-                <p className={ui.label}>Today&apos;s order · #{dailyNumber(today)}</p>
-                <OrderCard order={todays} />
-                {todaysBest && (
-                  <p className="mt-2 text-sm">
-                    Your best today:{" "}
-                    <span className="text-accent">{starText(todaysBest.stars)}</span>{" "}
-                    {todaysBest.total}/100
-                  </p>
+      {phase === "shape" && (
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            className={ui.chip(tool === "shape")}
+            onClick={() => chooseTool("shape")}
+            aria-pressed={tool === "shape"}
+          >
+            Shape the walls
+          </button>
+          <button
+            className={ui.chip(tool === "height")}
+            onClick={() => chooseTool("height")}
+            aria-pressed={tool === "height"}
+          >
+            Pull up / press down
+          </button>
+          <button className={ui.quietButton} onClick={restartClay}>
+            New lump
+          </button>
+          <button className={`${ui.button} ml-auto`} onClick={doneShaping}>
+            Done shaping
+          </button>
+        </div>
+      )}
+
+      {phase === "fire" && (
+        <div className="flex flex-wrap items-center gap-2">
+          {!heatInfo.lit ? (
+            <button className={ui.button} onClick={lightFire}>
+              Light the straw
+            </button>
+          ) : (
+            <button
+              className={`${ui.button} touch-none px-8 py-4 text-lg`}
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
+                live.current.fanning = true;
+              }}
+              onPointerUp={() => (live.current.fanning = false)}
+              onPointerCancel={() => (live.current.fanning = false)}
+              onContextMenu={(e) => e.preventDefault()}
+            >
+              Hold to fan
+            </button>
+          )}
+          <span className="text-sm text-muted">
+            The firing lasts {KILN.duration} seconds once the straw is lit.
+          </span>
+        </div>
+      )}
+
+      {phase === "paint" && (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={ui.label}>Pattern</span>
+            {PATTERNS.map((p) => (
+              <button
+                key={p.id}
+                className={ui.chip(brush.pattern === p.id)}
+                aria-pressed={brush.pattern === p.id}
+                onClick={() => setBrush((b) => ({ ...b, pattern: p.id as Pattern }))}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={ui.label}>Colour</span>
+            {PAINT_COLORS.map((c) => (
+              <button
+                key={c.id}
+                className={`${ui.chip(brush.color === c.id)} inline-flex items-center gap-2`}
+                aria-pressed={brush.color === c.id}
+                onClick={() => setBrush((b) => ({ ...b, color: c.id as PaintColor }))}
+              >
+                <span
+                  className="inline-block h-3.5 w-3.5 rounded-full ring-1 ring-line"
+                  style={{ background: toHex(look.paint[c.id as PaintColor]) }}
+                />
+                {c.label}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={ui.label}>Bands</span>
+            {ZONES.map((z) => (
+              <span
+                key={z.id}
+                className="inline-flex overflow-hidden rounded-full ring-1 ring-line"
+              >
+                <button
+                  className="bg-surface-2 px-3 py-1.5 text-sm font-semibold hover:opacity-80"
+                  onClick={() => applyBand(z.id)}
+                >
+                  Paint {z.label.toLowerCase()}
+                </button>
+                {painting[z.id] && (
+                  <button
+                    className="border-l border-line bg-surface-2 px-2.5 text-sm text-muted hover:text-fg"
+                    onClick={() => clearZone(z.id)}
+                    aria-label={`Wipe the ${z.label.toLowerCase()} band`}
+                  >
+                    ✕
+                  </button>
                 )}
-                <button
-                  className={`${ui.button} mt-3 w-full`}
-                  onClick={() => startOrder({ kind: "daily", dateKey: today })}
-                >
-                  {todaysBest ? "Throw it again" : "Throw today's pot"}
-                </button>
-                <p className="mt-2 text-xs text-muted">
-                  Everyone gets the same order each day. A new one comes at midnight in Nepal.
-                </p>
-              </div>
-            )}
-            <div className={ui.panel}>
-              <p className={ui.label}>Orders from the square</p>
-              <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-5">
-                {Array.from({ length: levelCount }, (_, i) => i + 1).map((n) => {
-                  const stars = progress.levels[n] ?? 0;
-                  const open = n <= unlocked;
-                  return (
-                    <button
-                      key={n}
-                      disabled={!open}
-                      onClick={() => startOrder({ kind: "level", n })}
-                      className={`flex flex-col items-center rounded-[5px] px-1 py-2 text-sm ring-1 transition ${
-                        open
-                          ? "bg-surface-2 ring-line hover:ring-accent"
-                          : "bg-surface-2/40 text-muted ring-line/50"
-                      }`}
-                      aria-label={open ? `Order ${n}, ${stars} stars` : `Order ${n}, locked`}
-                    >
-                      <span className="font-bold">{n}</span>
-                      <span className="text-xs text-accent">
-                        {open ? starText(stars) : "Locked"}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="mt-2 text-xs text-muted">
-                Earn a star on an order to open the next one.
-              </p>
-            </div>
-          </>
-        )}
-
-        {phase !== "menu" && order && (
-          <div className={ui.panel}>
-            <p className={ui.label}>
-              {play?.kind === "daily"
-                ? `Today's order · #${dailyNumber(play.dateKey)}`
-                : `Order ${play?.kind === "level" ? play.n : ""}`}
-            </p>
-            <OrderCard
-              order={order}
-              painting={phase === "paint" || phase === "result" ? painting : undefined}
-            />
-            {firing && phase === "paint" && (
-              <p className="mt-2 text-sm">
-                Firing: <span className="font-semibold">{FIRING_TEXT[firing.label]}</span> (
-                {firing.score}/100)
-              </p>
-            )}
-            {phase !== "result" && (
-              <button className={`${ui.quietButton} mt-3`} onClick={backToMenu}>
-                Leave this order
-              </button>
-            )}
+              </span>
+            ))}
+            <button className={`${ui.button} ml-auto`} onClick={finishPot}>
+              Hand it over
+            </button>
           </div>
-        )}
-
-        {phase === "result" && result && order && (
-          <div className={ui.panel} aria-live="polite">
-            <p className="text-3xl text-accent">{starText(result.stars)}</p>
-            <p className="mt-1 text-2xl font-bold">{result.total}/100</p>
-            {result.newBest && <p className="text-sm text-accent">A new best!</p>}
-            <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm">
-              <dt className="text-muted">Shape</dt>
-              <dd className="text-right">{result.shape}</dd>
-              <dt className="text-muted">Firing ({FIRING_TEXT[result.firing].toLowerCase()})</dt>
-              <dd className="text-right">{result.fire}</dd>
-              <dt className="text-muted">Painting</dt>
-              <dd className="text-right">{result.paint}</dd>
-            </dl>
-            <p className="mt-3 text-sm">{reaction(order.customer, result.stars)}</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {play?.kind === "level" && result.stars > 0 && (
-                <button
-                  className={ui.button}
-                  onClick={() => startOrder({ kind: "level", n: play.n + 1 })}
-                >
-                  Next order
-                </button>
-              )}
-              {play && (
-                <button
-                  className={
-                    result.stars === 0 || play.kind === "daily" ? ui.button : ui.quietButton
-                  }
-                  onClick={() => startOrder(play)}
-                >
-                  Try again
-                </button>
-              )}
-              {play?.kind === "daily" && (
-                <button
-                  className={ui.quietButton}
-                  onClick={async () => {
-                    const best = loadProgress().daily[play.dateKey] ?? {
-                      total: result.total,
-                      stars: result.stars,
-                    };
-                    try {
-                      await navigator.clipboard.writeText(
-                        dailyShareText(play.dateKey, best.total, best.stars),
-                      );
-                      setCopied(true);
-                    } catch {}
-                  }}
-                >
-                  {copied ? "Copied" : "Copy result"}
-                </button>
-              )}
-              <button className={ui.quietButton} onClick={backToMenu}>
-                All orders
-              </button>
-            </div>
-          </div>
-        )}
-      </aside>
-    </div>
+        </div>
+      )}
+    </StageSplit>
   );
 }
 

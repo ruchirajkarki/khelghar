@@ -18,6 +18,7 @@ import {
 } from "@khelghar/rafting";
 import type { Theme } from "@khelghar/themes";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useGameStage } from "@/components/game-stage";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
@@ -52,6 +53,7 @@ const SEAT_NAMES = ["Front left", "Front right", "Back left", "Back right"];
 
 export function RaftingGame() {
   const t = useRaftTable();
+  const { full } = useGameStage();
   const { conn, table, notice, clearNotice } = t;
 
   useEffect(() => {
@@ -64,7 +66,7 @@ export function RaftingGame() {
     const online = conn.mode === "online";
     const quickWait = table.phase === "lobby" && t.lobby && t.lobby.mode !== "private";
     return (
-      <div className="space-y-4">
+      <div className={full ? "flex min-h-0 flex-1 flex-col gap-3" : "space-y-4"}>
         {notice && <p className={ui.notice}>{notice}</p>}
         {conn.dropped && (
           <p className={ui.notice}>Connection lost. Getting you back in the raft…</p>
@@ -81,7 +83,7 @@ export function RaftingGame() {
           <Run table={table} store={t.store} send={t.send} leave={t.leave} online={online} />
         )}
         {online && (
-          <div className="mx-auto max-w-md">
+          <div className={full ? "lg:hidden" : "mx-auto max-w-md"}>
             <TableTalk
               lines={fromSeatLines(t.chat, table.mySeat)}
               onSay={(text) => t.send("chat", { text })}
@@ -295,6 +297,7 @@ function Run({
   online: boolean;
 }) {
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const course = useMemo(
     () => (table.seed === null ? null : makeCourse(table.seed, table.grade)),
     [table.seed, table.grade],
@@ -302,8 +305,14 @@ function Run({
   useRunSounds(store, table.mySeat, soundOn, theme);
   const finished = table.phase === "finished";
   return (
-    <div className="space-y-3">
-      <div className="relative overflow-hidden rounded-md ring-1 ring-line">
+    <div className={full ? "flex min-h-0 flex-1 flex-col gap-2" : "space-y-3"}>
+      <div
+        className={
+          full
+            ? "relative flex min-h-[260px] flex-1 flex-col overflow-hidden rounded-md ring-1 ring-line"
+            : "relative overflow-hidden rounded-md ring-1 ring-line"
+        }
+      >
         <RiverCanvas theme={theme} store={store} course={course} mySeat={table.mySeat} />
         <Hud store={store} table={table} course={course} />
       </div>
@@ -360,10 +369,16 @@ function RiverCanvas({
     v.setSeat(mySeat);
   }, [store, course, mySeat, mounted]);
 
+  const { full } = useGameStage();
+
   return (
     <div
       ref={boxRef}
-      className="h-[58vh] max-h-[640px] min-h-[360px] w-full touch-none select-none"
+      className={
+        full
+          ? "min-h-[260px] w-full flex-1 touch-none select-none"
+          : "h-[58vh] max-h-[640px] min-h-[360px] w-full touch-none select-none"
+      }
     />
   );
 }

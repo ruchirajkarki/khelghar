@@ -20,6 +20,7 @@ import {
 } from "@khelghar/langur-burja";
 import type { Theme } from "@khelghar/themes";
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { StageSplit } from "@/components/game-stage";
 import { lobbyUi } from "@/components/lobby/ui";
 import { fromSeatLines, TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
@@ -70,25 +71,18 @@ export function LangurBurjaGame() {
   }, [notice, clearNotice]);
 
   if (conn.status === "in-room" && table) {
-    return (
-      <div className="space-y-4">
+    const banners = (
+      <>
         {conn.dropped && <p className={ui.notice}>Connection lost. Getting your seat back…</p>}
         {notice && <p className={ui.error}>{notice}</p>}
-        <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
-          <div className="min-w-0 space-y-4">
-            {table.stage === "lobby" || !table.game ? (
-              <Lobby table={table} send={t.send} local={conn.mode === "local"} />
-            ) : (
-              <Play
-                table={table}
-                game={table.game}
-                send={t.send}
-                shownRolls={shownRolls}
-                setShownRolls={setShownRolls}
-              />
-            )}
-          </div>
-          <div className="space-y-4">
+      </>
+    );
+    return (
+      <StageSplit
+        asideWidth="20rem"
+        top={conn.dropped || notice ? banners : undefined}
+        aside={
+          <>
             <Seats table={table} revealing={revealing} />
             <TableTalk
               lines={fromSeatLines(t.chat, table.mySeat)}
@@ -99,9 +93,21 @@ export function LangurBurjaGame() {
             <button className={`${ui.quietButton} w-full`} onClick={t.leave}>
               Leave the table
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      >
+        {table.stage === "lobby" || !table.game ? (
+          <Lobby table={table} send={t.send} local={conn.mode === "local"} />
+        ) : (
+          <Play
+            table={table}
+            game={table.game}
+            send={t.send}
+            shownRolls={shownRolls}
+            setShownRolls={setShownRolls}
+          />
+        )}
+      </StageSplit>
     );
   }
 

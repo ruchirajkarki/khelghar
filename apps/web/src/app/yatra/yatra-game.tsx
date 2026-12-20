@@ -31,6 +31,7 @@ import {
 } from "@khelghar/yatra";
 import Link from "next/link";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useGameStage } from "@/components/game-stage";
 import { useTheme } from "@/components/theme/theme-provider";
 import { clearSave, createSaver, loadSave } from "@/lib/game-save";
 import { playSound } from "@/lib/sound";
@@ -51,6 +52,7 @@ type Panel =
 
 export function YatraGame() {
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const [game, setGame] = useState<YatraState | null>(null);
   const [loading, setLoading] = useState(true);
   const [signedIn, setSignedIn] = useState(false);
@@ -431,9 +433,13 @@ export function YatraGame() {
   const cap = basketSize(game.home);
 
   return (
-    <div className="space-y-3">
+    <div className={full ? "flex min-h-0 flex-1 flex-col gap-2" : "space-y-3"}>
       <div
-        className="relative h-[72vh] min-h-[440px] max-h-[820px] w-full select-none overflow-hidden rounded-md border border-line bg-surface"
+        className={
+          full
+            ? "relative min-h-[260px] w-full flex-1 select-none overflow-hidden rounded-md border border-line bg-surface"
+            : "relative h-[72vh] min-h-[440px] max-h-[820px] w-full select-none overflow-hidden rounded-md border border-line bg-surface"
+        }
         style={{ touchAction: "none" }}
       >
         <div ref={hostRef} className="absolute inset-0" />

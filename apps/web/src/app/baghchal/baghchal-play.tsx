@@ -20,7 +20,8 @@ import {
  * - quick play: matched with another player, or the computer after a short wait.
  * Two people on one screen still works too.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { StageSplit, useGameStage } from "@/components/game-stage";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
@@ -63,46 +64,56 @@ export function BaghchalPlay() {
 
   // ---- online ------------------------------------------------------------
   if (room.conn.status === "in-room" && table) {
-    return (
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted">
-            {table.lobby.mode === "quick" ? "Quick play" : `Room ${table.code}`}
-            {room.conn.dropped && " · connection lost, getting your seat back…"}
-          </p>
-          <button className={ui.quietButton} onClick={room.leave}>
-            Leave the table
-          </button>
-        </div>
-        {notice && <p className={ui.error}>{notice}</p>}
-        {table.stage === "waiting" ? (
-          <div className="mx-auto max-w-xl">
-            <WaitingRoom
-              lobby={table.lobby}
-              gameName="Baghchal"
-              botWord="the computer"
-              onStartWithBots={() => room.send("startWithBots", {})}
-            />
-          </div>
-        ) : (
-          <BaghchalGame
-            online={{
-              table,
-              move: (move: Move) => room.send("move", { move }),
-              playAgain: () => room.send("playAgain", {}),
-            }}
-          />
-        )}
-        <div className="mx-auto max-w-xl">
-          <TableTalk
-            lines={room.talk.lines}
-            meId={room.talk.meId}
-            onSay={room.talk.say}
-            voice={room.voice}
-            onReport={room.report}
-          />
-        </div>
+    const talkNode = (
+      <TableTalk
+        lines={room.talk.lines}
+        meId={room.talk.meId}
+        onSay={room.talk.say}
+        voice={room.voice}
+        onReport={room.report}
+      />
+    );
+    const bar = (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted">
+          {table.lobby.mode === "quick" ? "Quick play" : `Room ${table.code}`}
+          {room.conn.dropped && " · connection lost, getting your seat back…"}
+        </p>
+        <button className={ui.quietButton} onClick={room.leave}>
+          Leave the table
+        </button>
       </div>
+    );
+    if (table.stage === "waiting") {
+      return (
+        <StageSplit
+          asideWidth="20rem"
+          top={
+            <div className="space-y-2">
+              {bar}
+              {notice && <p className={ui.error}>{notice}</p>}
+            </div>
+          }
+          aside={talkNode}
+        >
+          <WaitingRoom
+            lobby={table.lobby}
+            gameName="Baghchal"
+            botWord="the computer"
+            onStartWithBots={() => room.send("startWithBots", {})}
+          />
+        </StageSplit>
+      );
+    }
+    return (
+      <BaghchalOnlineView
+        bar={bar}
+        notice={notice}
+        table={table}
+        talk={talkNode}
+        onMove={(move: Move) => room.send("move", { move })}
+        onAgain={() => room.send("playAgain", {})}
+      />
     );
   }
 
@@ -152,6 +163,7 @@ export function BaghchalPlay() {
 }
 
 function LocalGame({ local, onExit }: { local: Local; onExit: () => void }) {
+  const { full } = useGameStage();
   const players: Players = useMemo(() => {
     if (local.kind === "hot-seat") return HOT_SEAT;
     const bot = { kind: "bot" as const, bot: computerBot(local.level) };
@@ -169,13 +181,38 @@ function LocalGame({ local, onExit }: { local: Local; onExit: () => void }) {
       : undefined;
 
   return (
-    <div className="space-y-4">
+    <div className={full ? "flex min-h-0 flex-1 flex-col gap-3" : "space-y-4"}>
       <div className="flex justify-end">
         <button className={ui.quietButton} onClick={onExit}>
           Back to the lobby
         </button>
       </div>
       <BaghchalGame players={players} names={names} />
+    </div>
+  );
+}
+
+function BaghchalOnlineView({
+  bar,
+  notice,
+  table,
+  talk,
+  onMove,
+  onAgain,
+}: {
+  bar: ReactNode;
+  notice: string | null;
+  table: BaghchalTable;
+  talk: ReactNode;
+  onMove: (move: Move) => void;
+  onAgain: () => void;
+}) {
+  const { full } = useGameStage();
+  return (
+    <div className={full ? "flex min-h-0 flex-1 flex-col gap-3" : "space-y-4"}>
+      {bar}
+      {notice && <p className={ui.error}>{notice}</p>}
+      <BaghchalGame online={{ table, move: onMove, playAgain: onAgain }} talk={talk} />
     </div>
   );
 }

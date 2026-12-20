@@ -28,6 +28,7 @@ import {
 import type { Theme } from "@khelghar/themes";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { StageSplit, useGameStage } from "@/components/game-stage";
 import { useTheme } from "@/components/theme/theme-provider";
 import { useSession } from "@/lib/auth-client";
 import { playSound } from "@/lib/sound";
@@ -76,6 +77,7 @@ function hoursText(seconds: number) {
 
 export function ChiyaGame() {
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const look = theme.games.chiya;
   const { data: session, isPending } = useSession();
   const userId = session?.user.id ?? null;
@@ -366,41 +368,49 @@ export function ChiyaGame() {
   const cash = progress ? money(progress) : 0;
   const stage = progress ? STAGES[progress.stage] : STAGES[0];
 
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-end justify-between gap-2 rounded-[5px] border border-line bg-surface px-4 py-3">
-        <div>
-          <div className="text-xs uppercase tracking-wide text-muted">Cash box</div>
-          <div
-            className="font-heading text-3xl font-bold tabular-nums"
-            style={{ color: `#${look.coin.toString(16).padStart(6, "0")}` }}
-          >
-            {rs(cash)}
-          </div>
-        </div>
-        <div className="text-right text-sm">
-          <div className="font-semibold">
-            {stage.name} <span className="font-normal text-muted">{stage.nepali}</span>
-          </div>
-          <div className="text-muted tabular-nums">
-            {rate > 0 ? `${rs(rate)} a second` : "Tap the stall to pour"} · {queueSize} waiting
-          </div>
+  const cashHeader = (
+    <div className="flex flex-wrap items-end justify-between gap-2 rounded-[5px] border border-line bg-surface px-4 py-3">
+      <div>
+        <div className="text-xs uppercase tracking-wide text-muted">Cash box</div>
+        <div
+          className="font-heading text-3xl font-bold tabular-nums"
+          style={{ color: `#${look.coin.toString(16).padStart(6, "0")}` }}
+        >
+          {rs(cash)}
         </div>
       </div>
-
-      <div
-        ref={containerRef}
-        role="button"
-        aria-label="The tea stall. Tap to pour chiya for the next customer."
-        className="relative aspect-[5/4] w-full sm:aspect-[16/10] select-none overflow-hidden rounded-[5px] border border-line bg-surface-2"
-      >
-        {progress && progress.served === 0 && (
-          <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-[4px] bg-surface/90 px-3 py-1 text-sm">
-            Tap the stall to pour chiya
-          </div>
-        )}
+      <div className="text-right text-sm">
+        <div className="font-semibold">
+          {stage.name} <span className="font-normal text-muted">{stage.nepali}</span>
+        </div>
+        <div className="text-muted tabular-nums">
+          {rate > 0 ? `${rs(rate)} a second` : "Tap the stall to pour"} · {queueSize} waiting
+        </div>
       </div>
+    </div>
+  );
 
+  const stallBox = (
+    <div
+      ref={containerRef}
+      role="button"
+      aria-label="The tea stall. Tap to pour chiya for the next customer."
+      className={
+        full
+          ? "relative min-h-[54dvh] w-full flex-1 select-none overflow-hidden rounded-[5px] border border-line bg-surface-2 lg:min-h-[240px]"
+          : "relative aspect-[5/4] w-full sm:aspect-[16/10] select-none overflow-hidden rounded-[5px] border border-line bg-surface-2"
+      }
+    >
+      {progress && progress.served === 0 && (
+        <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-[4px] bg-surface/90 px-3 py-1 text-sm">
+          Tap the stall to pour chiya
+        </div>
+      )}
+    </div>
+  );
+
+  const alerts = (
+    <>
       {away && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[5px] border border-line bg-surface px-4 py-3">
           <div className="text-sm">
@@ -431,145 +441,177 @@ export function ChiyaGame() {
           </button>
         </div>
       )}
+    </>
+  );
 
-      <div className="rounded-[5px] border border-line bg-surface">
-        <div className="flex border-b border-line" role="tablist">
-          {(
-            [
-              ["upgrades", "Upgrades"],
-              ["menu", "Menu"],
-              ["shop", "Grow"],
-            ] as [Tab, string][]
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              role="tab"
-              aria-selected={tab === id}
-              onClick={() => setTab(id)}
-              className={`flex-1 px-3 py-2 text-sm font-semibold ${tab === id ? "border-b-2 border-accent text-fg" : "text-muted hover:text-fg"}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        {progress && (
-          <ul className="divide-y divide-line">
-            {tab === "upgrades" &&
-              UPGRADES.map((u) => {
-                const level = progress.upgrades[u.id];
-                const check = checkPurchase(progress, { kind: "upgrade", id: u.id });
-                const cap = maxUpgradeLevel(progress, u.id);
-                const lockedText =
-                  u.stage > progress.stage
-                    ? `Opens at the ${STAGES[u.stage].name.toLowerCase()}`
-                    : u.id === "stove" && level >= cap && level < u.maxLevel
-                      ? `No room for another stove until the ${STAGES[progress.stage + 1]?.name.toLowerCase()}`
-                      : null;
-                return (
-                  <Row
-                    key={u.id}
-                    title={u.id === "stove" ? `${u.name} (${stoves(progress)} now)` : u.name}
-                    detail={u.effect}
-                    level={u.maxLevel > 1 ? `${level}/${u.maxLevel}` : level ? "Done" : undefined}
-                    cost={
-                      check.ok || check.reason === "money" ? upgradeCost(u.id, level) : undefined
-                    }
-                    status={
-                      check.ok
-                        ? "buy"
-                        : check.reason === "maxed"
-                          ? "done"
-                          : check.reason === "money"
-                            ? "short"
-                            : "locked"
-                    }
-                    lockedText={lockedText}
-                    onBuy={() => purchase({ kind: "upgrade", id: u.id })}
-                  />
-                );
-              })}
-            {tab === "menu" &&
-              ITEMS.map((item) => {
-                const owned = progress.menu.includes(item.id);
-                const check = checkPurchase(progress, { kind: "item", id: item.id });
-                return (
-                  <Row
-                    key={item.id}
-                    title={`${item.name} · ${item.nepali}`}
-                    detail={`Sells for ${rs(item.price)}${item.prep >= 3 ? ", takes a while to make" : ""}`}
-                    cost={owned ? undefined : item.unlock}
-                    status={
-                      owned
-                        ? "owned"
-                        : check.ok
-                          ? "buy"
-                          : check.reason === "money"
-                            ? "short"
-                            : "locked"
-                    }
-                    lockedText={
-                      !owned && item.stage > progress.stage
-                        ? `Opens at the ${STAGES[item.stage].name.toLowerCase()}`
-                        : null
-                    }
-                    onBuy={() => purchase({ kind: "item", id: item.id })}
-                  />
-                );
-              })}
-            {tab === "shop" &&
-              STAGES.map((s, i) => {
-                const check = checkPurchase(progress, { kind: "stage" });
-                const status =
-                  i <= progress.stage
-                    ? "owned"
-                    : i === progress.stage + 1
-                      ? check.ok
-                        ? "buy"
-                        : "short"
-                      : "locked";
-                return (
-                  <Row
-                    key={s.id}
-                    title={`${s.name} · ${s.nepali}`}
-                    detail={`${s.blurb} Room for ${s.maxStoves} stove${s.maxStoves > 1 ? "s" : ""}.`}
-                    cost={i > progress.stage ? s.cost : undefined}
-                    status={status}
-                    lockedText={
-                      status === "locked"
-                        ? `Grow into the ${STAGES[i - 1].name.toLowerCase()} first`
-                        : null
-                    }
-                    onBuy={() => purchase({ kind: "stage" })}
-                    buyLabel="Move up"
-                  />
-                );
-              })}
-          </ul>
-        )}
+  const shopTabs = (
+    <div
+      className={`rounded-[5px] border border-line bg-surface ${
+        full ? "flex min-h-0 flex-1 flex-col" : ""
+      }`}
+    >
+      <div className="flex shrink-0 border-b border-line" role="tablist">
+        {(
+          [
+            ["upgrades", "Upgrades"],
+            ["menu", "Menu"],
+            ["shop", "Grow"],
+          ] as [Tab, string][]
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={`flex-1 px-3 py-2 text-sm font-semibold ${tab === id ? "border-b-2 border-accent text-fg" : "text-muted hover:text-fg"}`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
-
       {progress && (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-          <span>
-            {progress.served.toLocaleString("en-IN")} served ·{" "}
-            {progress.missed.toLocaleString("en-IN")} walked off · keeps earning for{" "}
-            {offlineHours(progress)} hours while you&apos;re away
-          </span>
-          <span className="flex items-center gap-3">
-            {!userId && !isPending && (
-              <span>
-                <Link href="/sign-in" className="underline hover:text-fg">
-                  Log in
-                </Link>{" "}
-                to keep your shop on your account
-              </span>
-            )}
-            <button onClick={startOver} className="underline hover:text-fg">
-              Start over
-            </button>
-          </span>
-        </div>
+        <ul className={`divide-y divide-line ${full ? "min-h-0 flex-1 overflow-y-auto" : ""}`}>
+          {tab === "upgrades" &&
+            UPGRADES.map((u) => {
+              const level = progress.upgrades[u.id];
+              const check = checkPurchase(progress, { kind: "upgrade", id: u.id });
+              const cap = maxUpgradeLevel(progress, u.id);
+              const lockedText =
+                u.stage > progress.stage
+                  ? `Opens at the ${STAGES[u.stage].name.toLowerCase()}`
+                  : u.id === "stove" && level >= cap && level < u.maxLevel
+                    ? `No room for another stove until the ${STAGES[progress.stage + 1]?.name.toLowerCase()}`
+                    : null;
+              return (
+                <Row
+                  key={u.id}
+                  title={u.id === "stove" ? `${u.name} (${stoves(progress)} now)` : u.name}
+                  detail={u.effect}
+                  level={u.maxLevel > 1 ? `${level}/${u.maxLevel}` : level ? "Done" : undefined}
+                  cost={check.ok || check.reason === "money" ? upgradeCost(u.id, level) : undefined}
+                  status={
+                    check.ok
+                      ? "buy"
+                      : check.reason === "maxed"
+                        ? "done"
+                        : check.reason === "money"
+                          ? "short"
+                          : "locked"
+                  }
+                  lockedText={lockedText}
+                  onBuy={() => purchase({ kind: "upgrade", id: u.id })}
+                />
+              );
+            })}
+          {tab === "menu" &&
+            ITEMS.map((item) => {
+              const owned = progress.menu.includes(item.id);
+              const check = checkPurchase(progress, { kind: "item", id: item.id });
+              return (
+                <Row
+                  key={item.id}
+                  title={`${item.name} · ${item.nepali}`}
+                  detail={`Sells for ${rs(item.price)}${item.prep >= 3 ? ", takes a while to make" : ""}`}
+                  cost={owned ? undefined : item.unlock}
+                  status={
+                    owned
+                      ? "owned"
+                      : check.ok
+                        ? "buy"
+                        : check.reason === "money"
+                          ? "short"
+                          : "locked"
+                  }
+                  lockedText={
+                    !owned && item.stage > progress.stage
+                      ? `Opens at the ${STAGES[item.stage].name.toLowerCase()}`
+                      : null
+                  }
+                  onBuy={() => purchase({ kind: "item", id: item.id })}
+                />
+              );
+            })}
+          {tab === "shop" &&
+            STAGES.map((s, i) => {
+              const check = checkPurchase(progress, { kind: "stage" });
+              const status =
+                i <= progress.stage
+                  ? "owned"
+                  : i === progress.stage + 1
+                    ? check.ok
+                      ? "buy"
+                      : "short"
+                    : "locked";
+              return (
+                <Row
+                  key={s.id}
+                  title={`${s.name} · ${s.nepali}`}
+                  detail={`${s.blurb} Room for ${s.maxStoves} stove${s.maxStoves > 1 ? "s" : ""}.`}
+                  cost={i > progress.stage ? s.cost : undefined}
+                  status={status}
+                  lockedText={
+                    status === "locked"
+                      ? `Grow into the ${STAGES[i - 1].name.toLowerCase()} first`
+                      : null
+                  }
+                  onBuy={() => purchase({ kind: "stage" })}
+                  buyLabel="Move up"
+                />
+              );
+            })}
+        </ul>
       )}
+    </div>
+  );
+
+  const footer = progress && (
+    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+      <span>
+        {progress.served.toLocaleString("en-IN")} served · {progress.missed.toLocaleString("en-IN")}{" "}
+        walked off · keeps earning for {offlineHours(progress)} hours while you&apos;re away
+      </span>
+      <span className="flex items-center gap-3">
+        {!userId && !isPending && (
+          <span>
+            <Link href="/sign-in" className="underline hover:text-fg">
+              Log in
+            </Link>{" "}
+            to keep your shop on your account
+          </span>
+        )}
+        <button onClick={startOver} className="underline hover:text-fg">
+          Start over
+        </button>
+      </span>
+    </div>
+  );
+
+  if (full) {
+    return (
+      <StageSplit
+        asideWidth="22.5rem"
+        mainClassName="flex min-h-0 flex-1 flex-col gap-3"
+        aside={
+          <>
+            {shopTabs}
+            {footer}
+          </>
+        }
+      >
+        {cashHeader}
+        {stallBox}
+        {alerts}
+      </StageSplit>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      {cashHeader}
+      {stallBox}
+      {alerts}
+      {shopTabs}
+      {footer}
     </div>
   );
 }

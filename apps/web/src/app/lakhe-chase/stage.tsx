@@ -21,6 +21,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useGameStage } from "@/components/game-stage";
 import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
 import { DanceAudio } from "../mask-dance/audio";
@@ -47,6 +48,7 @@ function useTicker(ms: number) {
 
 export function Stage({ table, motion, send }: { table: TableView; motion: Motion; send: Send }) {
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const box = useRef<HTMLDivElement>(null);
   const viewRef = useRef<StreetView | null>(null);
   const [music, setMusic] = useState(true);
@@ -280,7 +282,7 @@ export function Stage({ table, motion, send }: { table: TableView; motion: Motio
   };
 
   return (
-    <div className="space-y-2">
+    <div className={full ? "flex min-h-0 flex-1 flex-col gap-2" : "space-y-2"}>
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <p className="font-semibold">
           Round {table.round + 1} of {table.settings.rounds} · {getMap(table.settings.map).name}
@@ -307,7 +309,11 @@ export function Stage({ table, motion, send }: { table: TableView; motion: Motio
         </div>
       </div>
       <div
-        className="relative h-[62vh] min-h-[320px] w-full touch-none select-none overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-line"
+        className={
+          full
+            ? "relative min-h-[60dvh] w-full flex-1 touch-none select-none overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-line lg:min-h-[260px]"
+            : "relative h-[62vh] min-h-[320px] w-full touch-none select-none overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-line"
+        }
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

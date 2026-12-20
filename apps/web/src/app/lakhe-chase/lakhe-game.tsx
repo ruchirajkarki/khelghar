@@ -14,6 +14,7 @@ import {
   type TableView,
 } from "@khelghar/lakhe-chase";
 import { useEffect, useState } from "react";
+import { StageSplit, useGameStage } from "@/components/game-stage";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
@@ -27,6 +28,7 @@ const SETTINGS_KEY = "khelghar:lakhe-chase:settings";
 
 export function LakheChaseGame() {
   const t = useLakheTable();
+  const { full } = useGameStage();
   const { conn, table } = t;
 
   useEffect(() => {
@@ -37,34 +39,19 @@ export function LakheChaseGame() {
 
   if (conn.status === "in-room" && table) {
     const mode = t.local ? "solo" : (t.lobby?.mode ?? "private");
-    return (
-      <div className="space-y-4">
+    const banners = (
+      <>
         {conn.dropped && <p className={ui.error}>Connection lost. Getting your place back…</p>}
         {t.notice && <p className={ui.error}>{t.notice}</p>}
-        <div className="grid gap-4 lg:grid-cols-[1fr_19rem]">
-          <div className="space-y-4">
-            {table.stage === "lobby" ? (
-              <>
-                {t.lobby && (
-                  <WaitingRoom
-                    lobby={t.lobby}
-                    gameName="Lakhe chase"
-                    onStartWithBots={t.startWithBots}
-                  />
-                )}
-                {mode === "private" && <Lobby table={table} send={t.send} />}
-              </>
-            ) : (
-              <>
-                <Stage table={table} motion={t.motion} send={t.send as never} />
-                {table.phase === "roundOver" && table.lastResult && <RoundResult table={table} />}
-                {table.phase === "finished" && (
-                  <Finished table={table} send={t.send} local={t.local} onLeave={t.leave} />
-                )}
-              </>
-            )}
-          </div>
-          <div className="space-y-4">
+      </>
+    );
+    return (
+      <StageSplit
+        asideWidth="19rem"
+        top={conn.dropped || t.notice ? banners : undefined}
+        mainClassName={full ? "flex min-h-0 flex-1 flex-col gap-3" : "space-y-4"}
+        aside={
+          <>
             <Scores table={table} />
             <TableTalk
               lines={fromSeatLines(t.chat, table.mySeat)}
@@ -75,9 +62,30 @@ export function LakheChaseGame() {
             <button className={`${ui.quietButton} w-full`} onClick={t.leave}>
               Leave the game
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      >
+        {table.stage === "lobby" ? (
+          <>
+            {t.lobby && (
+              <WaitingRoom
+                lobby={t.lobby}
+                gameName="Lakhe chase"
+                onStartWithBots={t.startWithBots}
+              />
+            )}
+            {mode === "private" && <Lobby table={table} send={t.send} />}
+          </>
+        ) : (
+          <>
+            <Stage table={table} motion={t.motion} send={t.send as never} />
+            {table.phase === "roundOver" && table.lastResult && <RoundResult table={table} />}
+            {table.phase === "finished" && (
+              <Finished table={table} send={t.send} local={t.local} onLeave={t.leave} />
+            )}
+          </>
+        )}
+      </StageSplit>
     );
   }
 
