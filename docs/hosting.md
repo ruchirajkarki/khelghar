@@ -40,4 +40,7 @@ It copies the files, makes `.env` on the first run, writes `KHELGHAR_TAG=<sha>` 
 
 ## Status
 
-- 2026-12-20: setup written; temporary domain `khelghar.ruchirajkarki.info.np` chosen (no new domain yet); DNS records and the GHCR login on ktm still to do; nothing deployed.
+- 2026-12-20: setup written; temporary domain `khelghar.ruchirajkarki.info.np` chosen.
+- 2026-12-20: DNS records made (DNS only), ktm logged in to GHCR, first deploy of `4021b26` to `~/khelghar` (all containers up, migrations done). Not reachable from the internet yet:
+  - ktm was using `gorkha` as its Tailscale exit node, which broke every Docker container's networking (no way out, and replies to visitors left through gorkha). Turned off with `sudo tailscale set --exit-node=` (owner's choice); containers reach the internet again.
+  - Something in front of ktm only lets TCP 22 in: packets to 80, 443, 8099 (a plain test server) never reach `eth0`, and Let's Encrypt's checks fail. UFW is inactive and the host accepts everything. The owner is opening TCP 80, 443, 7881 and UDP 443, 50000-50100 at RackNerd. After that Caddy gets the certificates by itself (or `docker compose restart caddy` in `~/khelghar` to retry at once).
