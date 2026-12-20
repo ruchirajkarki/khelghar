@@ -9,10 +9,11 @@
  * Every figure is a Container of parts drawn once; the street view only
  * moves, bobs and sways them each frame.
  */
+
+import type { SweetKind } from "@khelghar/lakhe-chase";
 import { Container, Graphics, type Texture } from "pixi.js";
 import { ArtActor } from "@/lib/art/actor";
-import type { SweetKind } from "@khelghar/lakhe-chase";
-import { mix, type LcLook } from "./look";
+import { type LcLook, mix } from "./look";
 
 export interface Figure {
   root: Container;
@@ -72,8 +73,12 @@ function drawMask(g: Graphics, look: LcLook, s: number) {
     g.circle(x * s, -1.5 * s, 1.5 * s).fill(look.ink);
   }
   // Thick brows.
-  g.poly([-6.5 * s, -5.6 * s, -1 * s, -4.4 * s, -1.2 * s, -3.6 * s, -6.5 * s, -4.4 * s]).fill(look.mane);
-  g.poly([6.5 * s, -5.6 * s, 1 * s, -4.4 * s, 1.2 * s, -3.6 * s, 6.5 * s, -4.4 * s]).fill(look.mane);
+  g.poly([-6.5 * s, -5.6 * s, -1 * s, -4.4 * s, -1.2 * s, -3.6 * s, -6.5 * s, -4.4 * s]).fill(
+    look.mane,
+  );
+  g.poly([6.5 * s, -5.6 * s, 1 * s, -4.4 * s, 1.2 * s, -3.6 * s, 6.5 * s, -4.4 * s]).fill(
+    look.mane,
+  );
   // Nose and a wide grin with two small fangs.
   g.circle(0, 1.2 * s, 1.3 * s).fill(look.maskShade);
   g.roundRect(-4.5 * s, 3.6 * s, 9 * s, 2.6 * s, 1.3 * s).fill(look.ink);
@@ -86,7 +91,9 @@ export function makeLakhe(look: LcLook): Figure {
   const f = base(look, 14, look.mane);
   const robe = new Graphics();
   // Arms out, holding the cloth wide: the Lakhe dance.
-  robe.poly([-15, -4, -6, -9, 6, -9, 15, -4, 13, 0, 6, -3, 8, 7, -8, 7, -6, -3, -13, 0]).fill(look.maskShade);
+  robe
+    .poly([-15, -4, -6, -9, 6, -9, 15, -4, 13, 0, 6, -3, 8, 7, -8, 7, -6, -3, -13, 0])
+    .fill(look.maskShade);
   robe.poly([-6, -9, 6, -9, 8, 7, -8, 7]).fill(look.mask);
   robe.rect(-8, 2, 16, 2.4).fill(look.gold);
   robe.circle(-15, -2, 2.4).fill(look.mask);
@@ -134,17 +141,32 @@ export function makeSweet(look: LcLook, kind: SweetKind): Container {
   plate.circle(0, 0, 9).stroke({ width: 1, color: mix(leaf, look.ink, 0.35) });
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
-    plate.moveTo(0, 0).lineTo(Math.cos(a) * 8, Math.sin(a) * 8).stroke({ width: 0.6, color: mix(leaf, look.light, 0.3) });
+    plate
+      .moveTo(0, 0)
+      .lineTo(Math.cos(a) * 8, Math.sin(a) * 8)
+      .stroke({ width: 0.6, color: mix(leaf, look.light, 0.3) });
   }
   const g = new Graphics();
   const col = look.sweet[kind];
   const dark = mix(col, look.ink, 0.35);
   if (kind === "laddu") {
     g.circle(0, -1, 5.5).fill(col);
-    for (const [x, y] of [[-2, -3], [1.5, -2.5], [-0.5, 0.5], [2.5, 0.5], [-2.8, 0]] as const) g.circle(x, y, 0.7).fill(dark);
+    for (const [x, y] of [
+      [-2, -3],
+      [1.5, -2.5],
+      [-0.5, 0.5],
+      [2.5, 0.5],
+      [-2.8, 0],
+    ] as const)
+      g.circle(x, y, 0.7).fill(dark);
     g.circle(-1.8, -2.8, 1.4).fill(mix(col, look.light, 0.4));
   } else if (kind === "jeri") {
-    for (const [x, y] of [[-2.5, -1.5], [2.5, -1.5], [0, 1.8]] as const) g.circle(x, y, 3.1).stroke({ width: 1.9, color: col });
+    for (const [x, y] of [
+      [-2.5, -1.5],
+      [2.5, -1.5],
+      [0, 1.8],
+    ] as const)
+      g.circle(x, y, 3.1).stroke({ width: 1.9, color: col });
   } else if (kind === "yomari") {
     g.poly([-6, 2, -2, -5, 2, -5.5, 6.5, -1, 3, 3]).fill(col);
     g.poly([4.5, -3, 8, -6, 6.8, -1]).fill(col);
@@ -163,11 +185,21 @@ export function makeSweet(look: LcLook, kind: SweetKind): Container {
  * view moves it the same way), with a running actor in place of the drawn body
  * and a seat-coloured disc under its feet so players stay apart.
  */
-export function makePictureRunner(look: LcLook, frames: Texture[], height: number, seatColour: number): Figure & { actor: ArtActor } {
+export function makePictureRunner(
+  look: LcLook,
+  frames: Texture[],
+  height: number,
+  seatColour: number,
+): Figure & { actor: ArtActor } {
   const f = base(look, 9, look.ink);
   f.legL.visible = false;
   f.legR.visible = false;
-  f.shadow.clear().ellipse(0, 0, 9.5, 4).fill({ color: seatColour, alpha: 0.85 }).ellipse(0, 0, 9.5, 4).stroke({ width: 1, color: look.ink, alpha: 0.6 });
+  f.shadow
+    .clear()
+    .ellipse(0, 0, 9.5, 4)
+    .fill({ color: seatColour, alpha: 0.85 })
+    .ellipse(0, 0, 9.5, 4)
+    .stroke({ width: 1, color: look.ink, alpha: 0.6 });
   const actor = new ArtActor(frames, { height, fps: 9, bob: 0.03 });
   actor.y = 3;
   f.body.addChild(actor);

@@ -1,4 +1,4 @@
-import { MAX_GUESSES, type GameState } from "./game";
+import { type GameState, MAX_GUESSES } from "./game";
 
 /** Saved in the browser for now; can move to the account later. */
 export interface Stats {
@@ -30,7 +30,12 @@ export function emptyStats(): Stats {
 export function recordGame(stats: Stats, game: GameState): Stats {
   if (game.status === "playing") return stats;
   if (stats.lastPuzzle !== null && game.puzzle <= stats.lastPuzzle) return stats;
-  const next: Stats = { ...stats, distribution: [...stats.distribution], played: stats.played + 1, lastPuzzle: game.puzzle };
+  const next: Stats = {
+    ...stats,
+    distribution: [...stats.distribution],
+    played: stats.played + 1,
+    lastPuzzle: game.puzzle,
+  };
   if (game.status === "won") {
     next.won += 1;
     const i = game.guesses.length - 1;
@@ -56,7 +61,9 @@ export function parseStats(json: string | null): Stats {
   if (!json) return base;
   try {
     const v = JSON.parse(json) as Partial<Stats>;
-    const dist = Array.isArray(v.distribution) ? v.distribution.slice(0, MAX_GUESSES).map(Number) : base.distribution;
+    const dist = Array.isArray(v.distribution)
+      ? v.distribution.slice(0, MAX_GUESSES).map(Number)
+      : base.distribution;
     while (dist.length < MAX_GUESSES) dist.push(0);
     return {
       played: Number(v.played) || 0,

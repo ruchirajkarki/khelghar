@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { LbTable, makeTiming, type TableHost } from "./table";
-import { rollDice, type Face, type GameSummary } from "./rules";
 import type { ChatLine } from "./protocol";
+import { type Face, type GameSummary, rollDice } from "./rules";
+import { LbTable, makeTiming, type TableHost } from "./table";
 
 /** A fake host with a hand-cranked clock. */
 function fakeHost(seed = 1) {

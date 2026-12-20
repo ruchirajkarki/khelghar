@@ -5,15 +5,15 @@
  * shared lobby (private rooms by code, quick play with bots topping up).
  * Solo safaris run in the browser and never reach the server.
  */
-import { Room, type Client } from "@colyseus/core";
+import { type Client, Room } from "@colyseus/core";
 import {
-  MAX_PLAYERS,
-  SafariTrip,
-  TABLE_SEATS,
-  nepalDateKey,
   type ClientMessages,
   type JoinOptions,
+  MAX_PLAYERS,
+  nepalDateKey,
+  SafariTrip,
   type ServerMessages,
+  TABLE_SEATS,
 } from "@khelghar/safari";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";

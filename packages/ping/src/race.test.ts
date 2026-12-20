@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { getTrack, leadInMs } from "./music";
 import { PingRace, type RaceHost, type RaceResult } from "./race";
 import { beatTimes, RUN_MS } from "./swing";
-import { getTrack, leadInMs } from "./music";
 
 /** A fake clock that runs timers in order. */
 function makeHost() {

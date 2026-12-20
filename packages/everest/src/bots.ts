@@ -8,19 +8,30 @@ import {
   activeClimbers,
   atCamp,
   canFixRope,
-  isActive,
-  roleHolder,
   type DayChoice,
   type GameView,
+  isActive,
   type Plan,
   type RoleAction,
+  roleHolder,
 } from "./rules";
 
 export interface Bot {
   chooseDay(view: GameView, myId: string, rng: () => number): DayChoice;
 }
 
-export const BOT_NAMES = ["Pemba", "Dawa", "Lhakpa", "Mingma", "Nima", "Pasang", "Tenzing", "Ang", "Dorje", "Phurba"];
+export const BOT_NAMES = [
+  "Pemba",
+  "Dawa",
+  "Lhakpa",
+  "Mingma",
+  "Nima",
+  "Pasang",
+  "Tenzing",
+  "Ang",
+  "Dorje",
+  "Phurba",
+];
 
 /** What a sensible team would do today, from what this climber knows. */
 export function suggestPlan(view: GameView): Plan {
@@ -37,7 +48,8 @@ export function suggestPlan(view: GameView): Plan {
   if (high) return weakest <= 2 && spare > 1 && atCamp(view.position) ? "camp" : "push";
   // The guide can see a storm coming and use the good day.
   if (view.forecast?.[0] === "storm" && weakest >= 3) return "push";
-  if (view.today === "windy" && view.forecast?.[0] === "clear" && weakest <= 3 && spare > 2) return restSpot;
+  if (view.today === "windy" && view.forecast?.[0] === "clear" && weakest <= 3 && spare > 2)
+    return restSpot;
   // Rest before the death zone: arrive at the South Col strong.
   if (view.position === DEATH_ZONE_FROM - 2 && weakest < 5 && spare > 3) return restSpot;
   if (weakest <= 2 && spare > 1) return restSpot;
@@ -54,7 +66,9 @@ function roleAction(view: GameView, myId: string): RoleAction | null {
       return canFixRope(view) && view.today !== "storm" ? { kind: "fixRope" } : null;
     case "medic": {
       if (view.supplies.medkit <= 0) return null;
-      const hurt = team.filter((c) => c.sick || c.frostbite).sort((a, b) => a.strength - b.strength)[0];
+      const hurt = team
+        .filter((c) => c.sick || c.frostbite)
+        .sort((a, b) => a.strength - b.strength)[0];
       if (hurt) return { kind: "treat", target: hurt.id };
       const weak = team.filter((c) => c.strength <= 2).sort((a, b) => a.strength - b.strength)[0];
       return weak && view.supplies.medkit > 1 ? { kind: "treat", target: weak.id } : null;
@@ -86,7 +100,8 @@ export function guideForecastLine(view: GameView): string | null {
   const tomorrow = word(f[0]);
   const after = f[1] ? word(f[1]) : null;
   const place = ROUTE[view.position].name;
-  if (f[0] === "storm") return `Storm coming tomorrow. Let's use today well and sit it out at a camp.`;
+  if (f[0] === "storm")
+    return `Storm coming tomorrow. Let's use today well and sit it out at a camp.`;
   if (after) return `Tomorrow looks ${tomorrow}, the day after ${after}. We're at ${place}.`;
   return `Tomorrow looks ${tomorrow}.`;
 }

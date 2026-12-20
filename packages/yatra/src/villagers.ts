@@ -54,7 +54,8 @@ export const VILLAGERS: Record<string, VillagerDef> = {
       want: { wood: 4 },
       ask: "My stove is nearly out. Could you bring me 4 wood? Fallen branches lie under the trees down the slopes.",
       reminder: "Still waiting on that wood for my stove, no hurry. 4 pieces will do.",
-      thanks: "Dry wood, wonderful! Sit, the first cup is on me. And the carrom board by the door is free whenever you like.",
+      thanks:
+        "Dry wood, wonderful! Sit, the first cup is on me. And the carrom board by the door is free whenever you like.",
       reward: "Maya Didi shares extra straw from the traders with friends.",
     },
     gift: { items: { straw: 2 }, line: "A trader left extra straw. Take some for your roof." },
@@ -78,11 +79,17 @@ export const VILLAGERS: Record<string, VillagerDef> = {
       want: { stone: 5 },
       ask: "Bring me 5 slate stones from the rocks on the hillside and I'll teach you to build with stone.",
       reminder: "5 slate stones, and we start your lessons.",
-      thanks: "Good flat slate. Watch: wide stones at the bottom, small ones to fill the gaps. Now you can build a stone house.",
+      thanks:
+        "Good flat slate. Watch: wide stones at the bottom, small ones to fill the gaps. Now you can build a stone house.",
       reward: "Bishnu Dai taught you stonework: you can build a stone house.",
     },
-    gift: { items: { stone: 2 }, line: "These were left over from the wall I fixed. They're yours." },
-    houseLines: { 3: "You built that stone house yourself? The walls are straight. I'm impressed." },
+    gift: {
+      items: { stone: 2 },
+      line: "These were left over from the wall I fixed. They're yours.",
+    },
+    houseLines: {
+      3: "You built that stone house yourself? The walls are straight. I'm impressed.",
+    },
   },
   ramesh: {
     id: "ramesh",
@@ -90,7 +97,10 @@ export const VILLAGERS: Record<string, VillagerDef> = {
     np: "रमेश काका",
     role: "carpenter",
     look: { cloth: 2, scarf: 2, height: 0.98, elder: true },
-    intro: ["Mind the shavings. I'm Ramesh, the carpenter.", "Doors, windows, beams. If it's wood and it's on this street, I've probably mended it."],
+    intro: [
+      "Mind the shavings. I'm Ramesh, the carpenter.",
+      "Doors, windows, beams. If it's wood and it's on this street, I've probably mended it.",
+    ],
     chat: [
       "The old carvers could make a window look like lace.",
       "Wood remembers the hand that shaped it.",
@@ -100,7 +110,8 @@ export const VILLAGERS: Record<string, VillagerDef> = {
       want: { wood: 6 },
       ask: "Bring me 6 good pieces of wood and I'll carve you a window frame of your own.",
       reminder: "6 pieces of wood and you'll have the finest window below the street.",
-      thanks: "Here, a carved frame. Leave a space for it in your next house and it will look like it was always there.",
+      thanks:
+        "Here, a carved frame. Leave a space for it in your next house and it will look like it was always there.",
       reward: "Ramesh Kaka carved you window frames: you can build a town house.",
     },
     gift: { items: { wood: 2 }, line: "Offcuts. Too short for me, fine for your fire." },
@@ -125,7 +136,8 @@ export const VILLAGERS: Record<string, VillagerDef> = {
       want: { straw: 4 },
       ask: "My cow needs fresh bedding. Bring me 4 straw from the stacks in the fields and I'll give you seeds.",
       reminder: "4 straw for my cow, then the seeds are yours.",
-      thanks: "Fresh straw, she'll sleep well tonight. Take these seeds: mustard greens, radish and beans. Plant them by your house.",
+      thanks:
+        "Fresh straw, she'll sleep well tonight. Take these seeds: mustard greens, radish and beans. Plant them by your house.",
       reward: "Kanchi Aama gave you seeds: you can plant a kitchen garden.",
     },
     gift: { items: { straw: 3 }, line: "We cut more than we need this year. Take some straw." },
@@ -162,7 +174,10 @@ export const VILLAGERS: Record<string, VillagerDef> = {
     np: "विकास",
     role: "plays chungi all day",
     look: { cloth: 5, scarf: 5, height: 0.7, child: true },
-    intro: ["Hey! Do you know how to play chungi?", "I'm Bikash. I can do twenty kicks without dropping it. Well, almost twenty."],
+    intro: [
+      "Hey! Do you know how to play chungi?",
+      "I'm Bikash. I can do twenty kicks without dropping it. Well, almost twenty.",
+    ],
     chat: [
       "My sister says I should study. I say chungi is also studying. Studying kicks.",
       "When the kites come out at Dashain, I'm flying mine right off the ridge!",
@@ -229,9 +244,22 @@ export interface TalkResult {
  * Talk to someone. Pure: give it what they remember (or nothing if you've
  * never met), your home and the time; get back their new memory and lines.
  */
-export function converse(def: VillagerDef, memory: Memory | undefined, home: HomeLevels, now: number): TalkResult {
+export function converse(
+  def: VillagerDef,
+  memory: Memory | undefined,
+  home: HomeLevels,
+  now: number,
+): TalkResult {
   if (!memory) {
-    const m: Memory = { talks: 1, firstAt: now, lastAt: now, friendship: 5, helped: false, sawHouse: home.house, sawHome: homeScore(home) };
+    const m: Memory = {
+      talks: 1,
+      firstAt: now,
+      lastAt: now,
+      friendship: 5,
+      helped: false,
+      sawHouse: home.house,
+      sawHome: homeScore(home),
+    };
     return { memory: m, lines: [...def.intro, def.request.ask], gift: null };
   }
   const lines: string[] = [];
@@ -239,14 +267,23 @@ export function converse(def: VillagerDef, memory: Memory | undefined, home: Hom
   const newVisit = gap > 6 * HOUR;
   // Calendar days on the player's clock, so "yesterday" means yesterday.
   const days = Math.round((Date.parse(dayKey(now)) - Date.parse(dayKey(memory.lastAt))) / DAY);
-  if (days >= 7) lines.push(`${def.look.child ? "Where did you go?" : "There you are!"} I haven't seen you for ${days} days. I was starting to wonder.`);
+  if (days >= 7)
+    lines.push(
+      `${def.look.child ? "Where did you go?" : "There you are!"} I haven't seen you for ${days} days. I was starting to wonder.`,
+    );
   else if (days >= 2) lines.push(`Namaste! I haven't seen you for ${days} days.`);
   else if (days === 1) lines.push("Namaste! You were here yesterday too, good to see you.");
   else if (newVisit) lines.push("Namaste again!");
 
   const score = homeScore(home);
-  if (home.house > memory.sawHouse) lines.push(def.houseLines?.[home.house] ?? GENERAL_HOUSE_LINES[home.house] ?? "Your house keeps growing!");
-  else if (score > memory.sawHome) lines.push("I hear you've been busy building down there. Good work.");
+  if (home.house > memory.sawHouse)
+    lines.push(
+      def.houseLines?.[home.house] ??
+        GENERAL_HOUSE_LINES[home.house] ??
+        "Your house keeps growing!",
+    );
+  else if (score > memory.sawHome)
+    lines.push("I hear you've been busy building down there. Good work.");
 
   let friendship = memory.friendship + (newVisit ? 4 : 1);
   let gift: Cost | null = null;
@@ -259,11 +296,20 @@ export function converse(def: VillagerDef, memory: Memory | undefined, home: Hom
   }
 
   if (!memory.helped) lines.push(def.request.reminder);
-  else if (lines.length < 2) lines.push(def.chat[hash(`${def.id}:${memory.talks}`) % def.chat.length]);
+  else if (lines.length < 2)
+    lines.push(def.chat[hash(`${def.id}:${memory.talks}`) % def.chat.length]);
 
   friendship = Math.min(100, friendship);
   return {
-    memory: { ...memory, talks: memory.talks + 1, lastAt: now, friendship, sawHouse: home.house, sawHome: score, giftDay },
+    memory: {
+      ...memory,
+      talks: memory.talks + 1,
+      lastAt: now,
+      friendship,
+      sawHouse: home.house,
+      sawHome: score,
+      giftDay,
+    },
     lines,
     gift,
   };

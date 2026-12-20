@@ -4,7 +4,8 @@ import { EverestGame } from "./everest-game";
 
 export const metadata: Metadata = {
   title: "Everest Climb",
-  description: "A co-op climb up the South Col route. Share oxygen, fix ropes, read the weather, reach the top together.",
+  description:
+    "A co-op climb up the South Col route. Share oxygen, fix ropes, read the weather, reach the top together.",
 };
 
 export default function EverestPage() {

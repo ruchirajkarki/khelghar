@@ -3,12 +3,12 @@
  * seconds. The race logic (judging taps, scoring, the timers) lives in
  * @khelghar/ping's PingRace; this room only connects it to Colyseus.
  */
-import { Room, type Client } from "@colyseus/core";
+import { type Client, Room } from "@colyseus/core";
 import {
-  MAX_PLAYERS,
-  PingRace,
   type ClientMessages,
   type JoinOptions,
+  MAX_PLAYERS,
+  PingRace,
   type ServerMessages,
 } from "@khelghar/ping";
 import { claimCode, releaseCode } from "../../codes";

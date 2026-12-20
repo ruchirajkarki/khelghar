@@ -40,33 +40,33 @@ Not built yet: saving the daily best to the account, coins and XP, a "spotter's 
 
 ### Options and defaults (host can change them)
 
-| Option | Choices | Default |
-| --- | --- | --- |
-| Ride length | 60, 90 or 120 seconds | 90 |
-| Film | 8, 12 or 16 shots | 12 |
-| Trail | a new trail each trip, or today's safari | new trail each trip |
+| Option      | Choices                                  | Default             |
+| ----------- | ---------------------------------------- | ------------------- |
+| Ride length | 60, 90 or 120 seconds                    | 90                  |
+| Film        | 8, 12 or 16 shots                        | 12                  |
+| Trail       | a new trail each trip, or today's safari | new trail each trip |
 
 Solo always uses the defaults (90 s, 12 shots), so daily scores are comparable.
 
 ## The animals
 
-| Animal | Rarity | Where | Best moment |
-| --- | --- | --- | --- |
-| Spotted deer (chital) | Common | grass | looks up, ears forward |
-| Wild boar | Common | grass | stops to sniff the air |
-| Rhesus macaque | Common | trees | sits up on the branch |
-| Grey langur | Common | trees | curls its long tail |
-| Peacock | Common | grass | fans its tail |
-| Kingfisher | Uncommon | river (flies past fast) | dives for a fish |
-| Mugger crocodile | Uncommon | river bank | opens its jaws to cool off |
-| Lesser adjutant | Uncommon | river | spreads its wings |
-| One-horned rhino | Uncommon | grass | lifts its head |
-| Gaur | Uncommon | grass | turns to face you |
-| Gharial | Rare | river (surfaces briefly) | lifts its long thin snout |
-| Sloth bear | Rare | grass (briefly) | stands up on its back legs |
-| Bengal florican | Rare | grass (briefly) | leaps up in its display |
-| Leopard | Rare | trees (briefly) | looks down at you |
-| Bengal tiger | Very rare | grass (about 3 s) | looks straight at the camera |
+| Animal                | Rarity    | Where                    | Best moment                  |
+| --------------------- | --------- | ------------------------ | ---------------------------- |
+| Spotted deer (chital) | Common    | grass                    | looks up, ears forward       |
+| Wild boar             | Common    | grass                    | stops to sniff the air       |
+| Rhesus macaque        | Common    | trees                    | sits up on the branch        |
+| Grey langur           | Common    | trees                    | curls its long tail          |
+| Peacock               | Common    | grass                    | fans its tail                |
+| Kingfisher            | Uncommon  | river (flies past fast)  | dives for a fish             |
+| Mugger crocodile      | Uncommon  | river bank               | opens its jaws to cool off   |
+| Lesser adjutant       | Uncommon  | river                    | spreads its wings            |
+| One-horned rhino      | Uncommon  | grass                    | lifts its head               |
+| Gaur                  | Uncommon  | grass                    | turns to face you            |
+| Gharial               | Rare      | river (surfaces briefly) | lifts its long thin snout    |
+| Sloth bear            | Rare      | grass (briefly)          | stands up on its back legs   |
+| Bengal florican       | Rare      | grass (briefly)          | leaps up in its display      |
+| Leopard               | Rare      | trees (briefly)          | looks down at you            |
+| Bengal tiger          | Very rare | grass (about 3 s)        | looks straight at the camera |
 
 Adding an animal: add it to `SPECIES` with a source in the file header, a pose and a fact; draw it in `drawAnimal` in `apps/web/src/app/safari/jungle-view.ts`; give it colours in `look.ts`. The species test checks every animal fits in the frame.
 

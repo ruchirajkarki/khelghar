@@ -1,5 +1,13 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import {
+  type ClientMessages,
+  type JoinOptions,
+  ROOM_NAME,
+  type TripRules,
+  type TripView,
+} from "@khelghar/safari";
 /**
  * Connection to an online safari on the game server. The shared
  * useGameRoom does the connecting, reconnecting and lobby messages; this
@@ -7,14 +15,6 @@
  * set its ride clock.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import {
-  ROOM_NAME,
-  type ClientMessages,
-  type JoinOptions,
-  type TripRules,
-  type TripView,
-} from "@khelghar/safari";
 import type { JoinRequest } from "@/lib/game-server";
 import { useGameRoom } from "@/lib/use-game-room";
 
@@ -45,7 +45,8 @@ export function useSafariRoom(onTrip: (view: TripView, receivedAt: number) => vo
   );
 
   const send = useCallback(
-    <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => roomSend(type, payload),
+    <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) =>
+      roomSend(type, payload),
     [roomSend],
   );
 

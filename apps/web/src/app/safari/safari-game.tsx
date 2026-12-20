@@ -1,5 +1,29 @@
 "use client";
 
+import {
+  CameraRoll,
+  clampShot,
+  DEFAULT_RULES,
+  dailyNumber,
+  dailySeed,
+  describePhoto,
+  FILM_CHOICES,
+  getSpecies,
+  LENGTH_CHOICES,
+  makeTrail,
+  nepalDateKey,
+  type Photo,
+  RARITY_LABEL,
+  type Shot,
+  SPECIES,
+  scoreAlbum,
+  TRAIL_CHOICES,
+  type Trail,
+  type TripRules,
+  type TripView,
+  VIEW_H,
+  VIEW_W,
+} from "@khelghar/safari";
 /**
  * Chitwan Safari: ride through the jungle, photograph the animals.
  *
@@ -12,41 +36,25 @@
  * Tap or click where you want the photo (or aim with the mouse or arrow
  * keys and press Space).
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import {
-  CameraRoll,
-  DEFAULT_RULES,
-  FILM_CHOICES,
-  LENGTH_CHOICES,
-  RARITY_LABEL,
-  SPECIES,
-  TRAIL_CHOICES,
-  VIEW_H,
-  VIEW_W,
-  clampShot,
-  dailyNumber,
-  dailySeed,
-  describePhoto,
-  getSpecies,
-  makeTrail,
-  nepalDateKey,
-  scoreAlbum,
-  type Photo,
-  type Shot,
-  type Trail,
-  type TripRules,
-  type TripView,
-} from "@khelghar/safari";
+  type ReactNode,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
 import { useTheme } from "@/components/theme/theme-provider";
 import { VoiceChat } from "@/components/voice/voice-chat";
-import { playSound } from "@/lib/sound";
 import type { JoinRequest } from "@/lib/game-server";
+import { playSound } from "@/lib/sound";
 import type { JungleView, ViewFrame } from "./jungle-view";
 import { GREAT, SHUTTER } from "./look";
-import { loadProgress, saveProgress, type SafariProgress } from "./progress";
+import { loadProgress, type SafariProgress, saveProgress } from "./progress";
 import { useSafariRoom } from "./use-safari-room";
 
 const COUNTDOWN_MS = 3000;
@@ -66,7 +74,14 @@ export function SafariGame() {
   if (conn.status === "in-room" && online.room.trip) return <OnlineSafari online={online} />;
 
   if (solo) {
-    return <SoloSafari daily={solo.daily} today={today} onDone={setProgress} onBack={() => setSolo(null)} />;
+    return (
+      <SoloSafari
+        daily={solo.daily}
+        today={today}
+        onDone={setProgress}
+        onBack={() => setSolo(null)}
+      />
+    );
   }
 
   const todayBest = progress.daily[today];
@@ -116,9 +131,24 @@ export function SafariGame() {
 function RulesPicker({ rules, onChange }: { rules: TripRules; onChange: (r: TripRules) => void }) {
   return (
     <div className="space-y-3">
-      <ChoiceRow label="Ride" value={rules.length} choices={LENGTH_CHOICES} onChange={(length) => onChange({ ...rules, length })} />
-      <ChoiceRow label="Film" value={rules.film} choices={FILM_CHOICES} onChange={(film) => onChange({ ...rules, film })} />
-      <ChoiceRow label="Trail" value={rules.trail} choices={TRAIL_CHOICES} onChange={(trail) => onChange({ ...rules, trail })} />
+      <ChoiceRow
+        label="Ride"
+        value={rules.length}
+        choices={LENGTH_CHOICES}
+        onChange={(length) => onChange({ ...rules, length })}
+      />
+      <ChoiceRow
+        label="Film"
+        value={rules.film}
+        choices={FILM_CHOICES}
+        onChange={(film) => onChange({ ...rules, film })}
+      />
+      <ChoiceRow
+        label="Trail"
+        value={rules.trail}
+        choices={TRAIL_CHOICES}
+        onChange={(trail) => onChange({ ...rules, trail })}
+      />
     </div>
   );
 }
@@ -128,12 +158,29 @@ function HowToPlay() {
     <details className={`${ui.panel} text-sm text-fg`}>
       <summary className="cursor-pointer font-semibold">How to play</summary>
       <ul className="mt-3 list-disc space-y-1.5 pl-5">
-        <li>Your jeep rolls through Chitwan National Park. Animals step out of the grass, sit in the trees and bask by the river.</li>
-        <li>Tap or click where you want the photo. On a computer you can also aim with the mouse or the arrow keys and press Space.</li>
-        <li>The frame turns green when an animal is in it. At least half the animal must be in the photo.</li>
-        <li>Each animal has a moment worth catching: the rhino lifts its head, the peacock fans its tail. Catch it for full points.</li>
-        <li>Rarer animals score more: common 100, uncommon 250, rare 500, a tiger 1000. Film is limited.</li>
-        <li>Your album score is your best photo of each different animal, added up. Variety wins.</li>
+        <li>
+          Your jeep rolls through Chitwan National Park. Animals step out of the grass, sit in the
+          trees and bask by the river.
+        </li>
+        <li>
+          Tap or click where you want the photo. On a computer you can also aim with the mouse or
+          the arrow keys and press Space.
+        </li>
+        <li>
+          The frame turns green when an animal is in it. At least half the animal must be in the
+          photo.
+        </li>
+        <li>
+          Each animal has a moment worth catching: the rhino lifts its head, the peacock fans its
+          tail. Catch it for full points.
+        </li>
+        <li>
+          Rarer animals score more: common 100, uncommon 250, rare 500, a tiger 1000. Film is
+          limited.
+        </li>
+        <li>
+          Your album score is your best photo of each different animal, added up. Variety wins.
+        </li>
       </ul>
     </details>
   );
@@ -205,7 +252,10 @@ function RideStage({ trail, startAt, canShoot, onShot, viewRef, overlay }: RideP
 
   const toScene = (e: { clientX: number; clientY: number }) => {
     const r = boxRef.current!.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) / r.width) * VIEW_W, y: ((e.clientY - r.top) / r.height) * VIEW_H };
+    return {
+      x: ((e.clientX - r.left) / r.width) * VIEW_W,
+      y: ((e.clientY - r.top) / r.height) * VIEW_H,
+    };
   };
 
   const shoot = useCallback(() => {
@@ -269,7 +319,11 @@ function RideStage({ trail, startAt, canShoot, onShot, viewRef, overlay }: RideP
           shoot();
         }}
       />
-      {overlay && <div className="pointer-events-none absolute inset-0 grid place-items-center p-4">{overlay}</div>}
+      {overlay && (
+        <div className="pointer-events-none absolute inset-0 grid place-items-center p-4">
+          {overlay}
+        </div>
+      )}
       <p className="hidden p-2 text-center text-xs text-muted portrait:block sm:portrait:hidden">
         Turn your phone sideways for a bigger jungle.
       </p>
@@ -277,10 +331,22 @@ function RideStage({ trail, startAt, canShoot, onShot, viewRef, overlay }: RideP
   );
 }
 
-function Hud({ timeLeft, film, score, toast }: { timeLeft: number; film: number; score: number; toast: string | null }) {
+function Hud({
+  timeLeft,
+  film,
+  score,
+  toast,
+}: {
+  timeLeft: number;
+  film: number;
+  score: number;
+  toast: string | null;
+}) {
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-      <span className="font-semibold tabular-nums">⏱ {Math.max(0, Math.ceil(timeLeft / 1000))} s</span>
+      <span className="font-semibold tabular-nums">
+        ⏱ {Math.max(0, Math.ceil(timeLeft / 1000))} s
+      </span>
       <span className="font-semibold tabular-nums">{film} shots left</span>
       <span className="font-semibold tabular-nums">Album {score}</span>
       <span className="min-h-5 text-muted" aria-live="polite">
@@ -318,7 +384,12 @@ function useShutter() {
 
 // ---- solo ------------------------------------------------------------------
 
-function SoloSafari(props: { daily: boolean; today: string; onDone: (p: SafariProgress) => void; onBack: () => void }) {
+function SoloSafari(props: {
+  daily: boolean;
+  today: string;
+  onDone: (p: SafariProgress) => void;
+  onBack: () => void;
+}) {
   const [ride, setRide] = useState(0);
   return <SoloRide key={ride} {...props} onAgain={() => setRide((r) => r + 1)} />;
 }
@@ -337,7 +408,10 @@ function SoloRide({
   onAgain: () => void;
 }) {
   const [trail] = useState(() =>
-    makeTrail(daily ? dailySeed(today) : `free:${Date.now().toString(36)}`, DEFAULT_RULES.length * 1000),
+    makeTrail(
+      daily ? dailySeed(today) : `free:${Date.now().toString(36)}`,
+      DEFAULT_RULES.length * 1000,
+    ),
   );
   const [roll] = useState(() => new CameraRoll(trail, DEFAULT_RULES.film));
   const [startAt] = useState(() => performance.now() + COUNTDOWN_MS);
@@ -353,26 +427,29 @@ function SoloRide({
   // When the ride ends, keep your best on this device.
   useEffect(() => {
     const wait = startAt + trail.lengthMs - performance.now();
-    const timer = setTimeout(() => {
-      const album = roll.album();
-      const p = loadProgress();
-      let best: number;
-      let isNew: boolean;
-      if (daily) {
-        const prev = p.daily[today];
-        isNew = !prev || album.total > prev.score;
-        if (isNew) p.daily[today] = { score: album.total, species: album.species };
-        best = p.daily[today].score;
-      } else {
-        isNew = album.total > p.bestFree;
-        p.bestFree = Math.max(p.bestFree, album.total);
-        best = p.bestFree;
-      }
-      p.spotted = [...new Set([...p.spotted, ...album.best.map((b) => b.species!)])];
-      saveProgress(p);
-      onDone(p);
-      setSaved({ best, isNew: isNew && album.total > 0 });
-    }, Math.max(0, wait));
+    const timer = setTimeout(
+      () => {
+        const album = roll.album();
+        const p = loadProgress();
+        let best: number;
+        let isNew: boolean;
+        if (daily) {
+          const prev = p.daily[today];
+          isNew = !prev || album.total > prev.score;
+          if (isNew) p.daily[today] = { score: album.total, species: album.species };
+          best = p.daily[today].score;
+        } else {
+          isNew = album.total > p.bestFree;
+          p.bestFree = Math.max(p.bestFree, album.total);
+          best = p.bestFree;
+        }
+        p.spotted = [...new Set([...p.spotted, ...album.best.map((b) => b.species!)])];
+        saveProgress(p);
+        onDone(p);
+        setSaved({ best, isNew: isNew && album.total > 0 });
+      },
+      Math.max(0, wait),
+    );
     return () => clearTimeout(timer);
   }, [startAt, trail, roll, daily, today, onDone]);
 
@@ -394,11 +471,14 @@ function SoloRide({
 
   const album = scoreAlbum(photos);
   const tigerMissed =
-    trail.sightings.some((s) => s.species === "tiger") && !album.best.some((b) => b.species === "tiger");
+    trail.sightings.some((s) => s.species === "tiger") &&
+    !album.best.some((b) => b.species === "tiger");
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-semibold">{daily ? `Today's safari #${dailyNumber(today)}` : "Free ride"}</p>
+        <p className="font-semibold">
+          {daily ? `Today's safari #${dailyNumber(today)}` : "Free ride"}
+        </p>
         <Hud
           timeLeft={phase === "album" ? 0 : trail.lengthMs - Math.max(0, t)}
           film={DEFAULT_RULES.film - photos.length}
@@ -453,7 +533,17 @@ function SoloRide({
 
 // ---- album -------------------------------------------------------------------
 
-function Album({ title, photos, trail, viewRef }: { title: string; photos: Photo[]; trail: Trail; viewRef: ViewRef }) {
+function Album({
+  title,
+  photos,
+  trail,
+  viewRef,
+}: {
+  title: string;
+  photos: Photo[];
+  trail: Trail;
+  viewRef: ViewRef;
+}) {
   const best = scoreAlbum(photos).best;
   const bestSet = new Set(best);
   const rest = photos.filter((p) => !bestSet.has(p));
@@ -463,7 +553,13 @@ function Album({ title, photos, trail, viewRef }: { title: string; photos: Photo
       {best.length === 0 && <p className="text-sm text-muted">No animals in this album.</p>}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {best.map((p) => (
-          <PhotoCard key={`${p.t}:${p.x}:${p.y}`} photo={p} trail={trail} viewRef={viewRef} counts />
+          <PhotoCard
+            key={`${p.t}:${p.x}:${p.y}`}
+            photo={p}
+            trail={trail}
+            viewRef={viewRef}
+            counts
+          />
         ))}
       </div>
       {rest.length > 0 && (
@@ -484,7 +580,17 @@ function Album({ title, photos, trail, viewRef }: { title: string; photos: Photo
 
 const photoCache = new Map<string, string>();
 
-function PhotoCard({ photo, trail, viewRef, counts }: { photo: Photo; trail: Trail; viewRef: ViewRef; counts?: boolean }) {
+function PhotoCard({
+  photo,
+  trail,
+  viewRef,
+  counts,
+}: {
+  photo: Photo;
+  trail: Trail;
+  viewRef: ViewRef;
+  counts?: boolean;
+}) {
   const key = `${trail.seed}:${photo.t}:${photo.x}:${photo.y}`;
   const [src, setSrc] = useState<string | null>(() => photoCache.get(key) ?? null);
   useEffect(() => {
@@ -570,11 +676,17 @@ function OnlineSafari({ online }: { online: ReturnType<typeof useOnline> }) {
   const lobby = room.lobby;
   const me = trip.players.find((p) => p.isYou);
   const isHost = !!me?.isHost;
-  const trail = useMemo(() => (trip.seed ? makeTrail(trip.seed, trip.lengthMs) : null), [trip.seed, trip.lengthMs]);
+  const trail = useMemo(
+    () => (trip.seed ? makeTrail(trip.seed, trip.lengthMs) : null),
+    [trip.seed, trip.lengthMs],
+  );
   const tripNo = trip.trip;
   const film = trip.rules.film;
   // A local roll for instant feedback; the server's judging is what counts.
-  const roll = useMemo(() => (trail && tripNo > 0 ? new CameraRoll(trail, film) : null), [trail, tripNo, film]);
+  const roll = useMemo(
+    () => (trail && tripNo > 0 ? new CameraRoll(trail, film) : null),
+    [trail, tripNo, film],
+  );
   const [toast, setToast] = useState<string | null>(null);
   const viewRef = useRef<JungleView | null>(null);
   const shutter = useShutter();
@@ -619,13 +731,20 @@ function OnlineSafari({ online }: { online: ReturnType<typeof useOnline> }) {
       <div className="grid gap-4 lg:grid-cols-[1fr_18rem]">
         <div className="space-y-4">
           {waiting && lobby && (lobby.mode === "quick" || isHost) && (
-            <WaitingRoom lobby={lobby} gameName="Chitwan Safari" onStartWithBots={room.startWithBots} />
+            <WaitingRoom
+              lobby={lobby}
+              gameName="Chitwan Safari"
+              onStartWithBots={room.startWithBots}
+            />
           )}
           {waiting && lobby?.mode !== "quick" && (
             <div className={`${ui.panel} space-y-3`}>
               {isHost ? (
                 <>
-                  <RulesPicker rules={trip.rules} onChange={(r) => send("setRules", { rules: r })} />
+                  <RulesPicker
+                    rules={trip.rules}
+                    onChange={(r) => send("setRules", { rules: r })}
+                  />
                   <button className={ui.button} onClick={() => send("start", {})}>
                     Start the safari
                   </button>
@@ -670,7 +789,13 @@ function OnlineSafari({ online }: { online: ReturnType<typeof useOnline> }) {
           )}
 
           {trip.phase === "results" && trail && (
-            <Results trip={trip} trail={trail} viewRef={viewRef} isHost={isHost} onAgain={() => send("start", {})} />
+            <Results
+              trip={trip}
+              trail={trail}
+              viewRef={viewRef}
+              isHost={isHost}
+              onAgain={() => send("start", {})}
+            />
           )}
         </div>
 
@@ -732,12 +857,16 @@ function Results({
   onAgain: () => void;
 }) {
   const winner = trip.players.find((p) => p.place === 1);
-  const [open, setOpen] = useState<string | null>(() => trip.players.find((p) => p.isYou)?.id ?? null);
+  const [open, setOpen] = useState<string | null>(
+    () => trip.players.find((p) => p.isYou)?.id ?? null,
+  );
   return (
     <div className="space-y-4">
       <div className={`${ui.panel} flex flex-wrap items-center justify-between gap-3`}>
         <p className="font-heading text-2xl font-bold">
-          {winner ? `${winner.isYou ? "You have" : `${winner.name} has`} the best album: ${winner.score}` : "Safari over"}
+          {winner
+            ? `${winner.isYou ? "You have" : `${winner.name} has`} the best album: ${winner.score}`
+            : "Safari over"}
         </p>
         {isHost ? (
           <button className={ui.button} onClick={onAgain}>

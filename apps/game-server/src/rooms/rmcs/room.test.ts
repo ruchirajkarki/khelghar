@@ -1,8 +1,8 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { defineServer } from "@colyseus/core";
-import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client, type Room } from "@colyseus/sdk";
-import { ROOM_NAME, type ChatLine, type TableView } from "@khelghar/rmcs";
+import { WebSocketTransport } from "@colyseus/ws-transport";
+import { type ChatLine, ROOM_NAME, type TableView } from "@khelghar/rmcs";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { rooms } from "../index";
 
 const PORT = 2700 + Math.floor(Math.random() * 200);
@@ -46,8 +46,7 @@ class Player {
 const sdk = () => new Client(`ws://localhost:${PORT}`);
 const create = async (name: string, rounds = 5) =>
   new Player(await sdk().create(ROOM_NAME, { name, rounds }));
-const join = async (code: string, name: string) =>
-  new Player(await sdk().joinById(code, { name }));
+const join = async (code: string, name: string) => new Player(await sdk().joinById(code, { name }));
 
 describe("online rooms", () => {
   it("makes a 4-letter code friends can join with", async () => {

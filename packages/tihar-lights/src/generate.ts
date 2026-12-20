@@ -1,6 +1,6 @@
-import { buildBoard, type Board, type Difficulty, type House, type Puzzle } from "./board";
-import { solve } from "./solver";
+import { type Board, buildBoard, type Difficulty, type House, type Puzzle } from "./board";
 import { randInt, seededRandom } from "./random";
+import { solve } from "./solver";
 
 export interface Recipe {
   width: number;
@@ -16,11 +16,51 @@ export interface Recipe {
 }
 
 export const RECIPES: Record<Difficulty, Recipe> = {
-  gentle: { width: 5, height: 5, minHouses: 5, maxHouses: 6, doubleChance: 0.3, loopChance: 0, guesses: [0, 0] },
-  easy: { width: 7, height: 7, minHouses: 8, maxHouses: 10, doubleChance: 0.35, loopChance: 0.1, guesses: [0, 0] },
-  medium: { width: 9, height: 9, minHouses: 14, maxHouses: 17, doubleChance: 0.4, loopChance: 0.25, guesses: [0, 2] },
-  hard: { width: 11, height: 11, minHouses: 22, maxHouses: 26, doubleChance: 0.4, loopChance: 0.35, guesses: [1, 12] },
-  expert: { width: 13, height: 13, minHouses: 32, maxHouses: 38, doubleChance: 0.4, loopChance: 0.4, guesses: [3, 60] },
+  gentle: {
+    width: 5,
+    height: 5,
+    minHouses: 5,
+    maxHouses: 6,
+    doubleChance: 0.3,
+    loopChance: 0,
+    guesses: [0, 0],
+  },
+  easy: {
+    width: 7,
+    height: 7,
+    minHouses: 8,
+    maxHouses: 10,
+    doubleChance: 0.35,
+    loopChance: 0.1,
+    guesses: [0, 0],
+  },
+  medium: {
+    width: 9,
+    height: 9,
+    minHouses: 14,
+    maxHouses: 17,
+    doubleChance: 0.4,
+    loopChance: 0.25,
+    guesses: [0, 2],
+  },
+  hard: {
+    width: 11,
+    height: 11,
+    minHouses: 22,
+    maxHouses: 26,
+    doubleChance: 0.4,
+    loopChance: 0.35,
+    guesses: [1, 12],
+  },
+  expert: {
+    width: 13,
+    height: 13,
+    minHouses: 32,
+    maxHouses: 38,
+    doubleChance: 0.4,
+    loopChance: 0.4,
+    guesses: [3, 60],
+  },
 };
 
 export interface Generated {
@@ -48,7 +88,13 @@ export function generate(seed: string, difficulty: Difficulty): Generated {
     const rand = seededRandom(`${seed}#${difficulty}#${attempt}`);
     const grown = grow(rand, recipe);
     if (!grown) continue;
-    const puzzle: Puzzle = { width: recipe.width, height: recipe.height, houses: grown, difficulty, seed };
+    const puzzle: Puzzle = {
+      width: recipe.width,
+      height: recipe.height,
+      houses: grown,
+      difficulty,
+      seed,
+    };
     const board = buildBoard(puzzle);
     const res = solve(board, 2);
     if (res.count !== 1 || res.gaveUp || !res.solution) continue;

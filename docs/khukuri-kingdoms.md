@@ -34,12 +34,12 @@ plus guaranteed patches near each village. Same seed, same map.
 
 ## Resources and units
 
-| Resource | From |
-| --- | --- |
-| Rice | Rice terraces (fields), one farmer each, never run out |
-| Timber | Forest tiles (100 each) |
-| Stone | Rock tiles (250 each) |
-| Salt | Salt market (trade town era), 0.4 a second, no villager needed |
+| Resource | From                                                           |
+| -------- | -------------------------------------------------------------- |
+| Rice     | Rice terraces (fields), one farmer each, never run out         |
+| Timber   | Forest tiles (100 each)                                        |
+| Stone    | Rock tiles (250 each)                                          |
+| Salt     | Salt market (trade town era), 0.4 a second, no villager needed |
 
 Villagers carry 10 at a time to the village hall (takes everything) or a
 storehouse (rice, timber, stone). Used-up forest and rock tiles turn to grass.
@@ -47,11 +47,11 @@ storehouse (rice, timber, stone). Used-up forest and rock tiles turn to grass.
 Units (stats in `UNITS`, `packages/khukuri-kingdoms/src/data.ts`); the Company side has
 the same stats under its own names (`UNIT_NAMES`):
 
-| Ours | Company | Notes |
-| --- | --- | --- |
-| Villager | Camp worker | gathers, farms, builds |
-| Khukuri soldier | Infantry | melee, fast, +50% against archers |
-| Archer (dhanu) | Musketeer | ranged (5 tiles), trade town era, +25% against khukuri soldiers, weak against buildings |
+| Ours            | Company     | Notes                                                                                   |
+| --------------- | ----------- | --------------------------------------------------------------------------------------- |
+| Villager        | Camp worker | gathers, farms, builds                                                                  |
+| Khukuri soldier | Infantry    | melee, fast, +50% against archers                                                       |
+| Archer (dhanu)  | Musketeer   | ranged (5 tiles), trade town era, +25% against khukuri soldiers, weak against buildings |
 
 Buildings (`BUILDINGS`): village hall (trains villagers, shoots arrows, room
 for 10), house (+5 room), rice terrace, storehouse, barracks, watchtower,

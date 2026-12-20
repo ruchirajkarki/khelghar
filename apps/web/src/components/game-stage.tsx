@@ -7,7 +7,7 @@
  * the whole viewport and the site header and footer are hidden behind it.
  * Esc or the exit button leaves either way.
  */
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 type Mode = "off" | "native" | "fill";
 
@@ -17,7 +17,10 @@ type WebkitDocument = Document & {
   webkitExitFullscreen?: () => Promise<void> | void;
 };
 type WebkitElement = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
-type LockableOrientation = ScreenOrientation & { lock?: (o: string) => Promise<void>; unlock?: () => void };
+type LockableOrientation = ScreenOrientation & {
+  lock?: (o: string) => Promise<void>;
+  unlock?: () => void;
+};
 
 const fullscreenElement = () => {
   const d = document as WebkitDocument;
@@ -64,7 +67,9 @@ export function GameStage({
         await request.call(el, { navigationUI: "hide" });
         setMode("native");
         if (landscape) {
-          await (screen.orientation as LockableOrientation | undefined)?.lock?.("landscape").catch(() => {});
+          await (screen.orientation as LockableOrientation | undefined)
+            ?.lock?.("landscape")
+            .catch(() => {});
         }
         return;
       } catch {
@@ -172,7 +177,15 @@ function CornersIcon({ out = false }: { out?: boolean }) {
     ? "M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"
     : "M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4";
   return (
-    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.6">
+    <svg
+      viewBox="0 0 16 16"
+      width="14"
+      height="14"
+      aria-hidden
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+    >
       <path d={d} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );

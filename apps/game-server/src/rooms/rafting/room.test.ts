@@ -1,6 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client, type Room } from "@colyseus/sdk";
 import { ROOM_NAME, type Snap, type TableView } from "@khelghar/rafting";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // Shorter countdown in tests. Set before the room module loads.
 process.env.RAFT_SPEED = "10";
@@ -46,7 +46,9 @@ const sdk = () => new Client(`ws://localhost:${PORT}`);
 
 describe("online rafting", () => {
   it("two friends share a raft, bots take the other paddles, and strokes reach the server", async () => {
-    const host = new Paddler(await sdk().create(ROOM_NAME, { name: "Subash", grade: "II", mode: "private" }));
+    const host = new Paddler(
+      await sdk().create(ROOM_NAME, { name: "Subash", grade: "II", mode: "private" }),
+    );
     await host.until(() => !!host.table?.code);
     const code = host.table!.code;
     expect(code).toMatch(/^[A-HJ-NP-Z]{4}$/);
@@ -59,7 +61,9 @@ describe("online rafting", () => {
     expect(friend.table!.seed).toBe(host.table!.seed);
 
     friend.room.send("stroke", { dir: 1 });
-    await friend.until(() => friend.snaps.some((s) => s.events.some((e) => e.kind === "stroke" && e.seat === 1)));
+    await friend.until(() =>
+      friend.snaps.some((s) => s.events.some((e) => e.kind === "stroke" && e.seat === 1)),
+    );
     // Both see the same raft.
     await new Promise((r) => setTimeout(r, 200));
     const a = host.snaps.at(-1)!;

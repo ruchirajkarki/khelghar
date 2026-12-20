@@ -120,38 +120,39 @@ export const CANOPIES = [
   { main: 0xe86fa8, edge: 0x3a1030, css: "#e86fa8" },
 ];
 
-export const SOUNDS: Record<"launch" | "bird" | "cloud" | "land" | "splash" | "win", SoundRecipe> = {
-  launch: {
-    notes: [
-      { wave: "noise", freq: 0, duration: 0.35, gain: 0.08 },
-      { wave: "triangle", freq: 392, toFreq: 523, duration: 0.18, gain: 0.12, at: 0.05 },
-    ],
-  },
-  bird: {
-    notes: [
-      { wave: "sawtooth", freq: 1400, toFreq: 900, duration: 0.09, gain: 0.08 },
-      { wave: "sawtooth", freq: 1500, toFreq: 1000, duration: 0.1, gain: 0.08 },
-      { wave: "noise", freq: 0, duration: 0.15, gain: 0.08, at: 0.02 },
-    ],
-  },
-  cloud: { notes: [{ wave: "noise", freq: 0, duration: 0.6, gain: 0.05 }] },
-  land: {
-    notes: [
-      { wave: "sine", freq: 140, toFreq: 70, duration: 0.18, gain: 0.25 },
-      { wave: "noise", freq: 0, duration: 0.12, gain: 0.06, at: 0 },
-    ],
-  },
-  splash: {
-    notes: [
-      { wave: "noise", freq: 0, duration: 0.5, gain: 0.14 },
-      { wave: "sine", freq: 320, toFreq: 120, duration: 0.3, gain: 0.08, at: 0.05 },
-    ],
-  },
-  win: {
-    notes: [
-      { wave: "triangle", freq: 523, duration: 0.12, gain: 0.14 },
-      { wave: "triangle", freq: 659, duration: 0.12, gain: 0.14 },
-      { wave: "triangle", freq: 784, duration: 0.24, gain: 0.14 },
-    ],
-  },
-};
+export const SOUNDS: Record<"launch" | "bird" | "cloud" | "land" | "splash" | "win", SoundRecipe> =
+  {
+    launch: {
+      notes: [
+        { wave: "noise", freq: 0, duration: 0.35, gain: 0.08 },
+        { wave: "triangle", freq: 392, toFreq: 523, duration: 0.18, gain: 0.12, at: 0.05 },
+      ],
+    },
+    bird: {
+      notes: [
+        { wave: "sawtooth", freq: 1400, toFreq: 900, duration: 0.09, gain: 0.08 },
+        { wave: "sawtooth", freq: 1500, toFreq: 1000, duration: 0.1, gain: 0.08 },
+        { wave: "noise", freq: 0, duration: 0.15, gain: 0.08, at: 0.02 },
+      ],
+    },
+    cloud: { notes: [{ wave: "noise", freq: 0, duration: 0.6, gain: 0.05 }] },
+    land: {
+      notes: [
+        { wave: "sine", freq: 140, toFreq: 70, duration: 0.18, gain: 0.25 },
+        { wave: "noise", freq: 0, duration: 0.12, gain: 0.06, at: 0 },
+      ],
+    },
+    splash: {
+      notes: [
+        { wave: "noise", freq: 0, duration: 0.5, gain: 0.14 },
+        { wave: "sine", freq: 320, toFreq: 120, duration: 0.3, gain: 0.08, at: 0.05 },
+      ],
+    },
+    win: {
+      notes: [
+        { wave: "triangle", freq: 523, duration: 0.12, gain: 0.14 },
+        { wave: "triangle", freq: 659, duration: 0.12, gain: 0.14 },
+        { wave: "triangle", freq: 784, duration: 0.24, gain: 0.14 },
+      ],
+    },
+  };

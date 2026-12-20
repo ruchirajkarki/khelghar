@@ -1,6 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client, type Room } from "@colyseus/sdk";
-import { ROOM_NAME, type ChatLine, type TableView } from "@khelghar/mokshapat";
+import { type ChatLine, ROOM_NAME, type TableView } from "@khelghar/mokshapat";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // Run this game's timers 20x faster, and quick play's wait short. Set before the room module loads.
 process.env.MOKSHAPAT_SPEED = "20";
@@ -44,7 +44,11 @@ const sdk = () => new Client(`ws://localhost:${PORT}`);
 describe("online Mokshapat", () => {
   it("makes a private code with house rules; a friend joins; the server rolls", async () => {
     const host = new Player(
-      await sdk().create(ROOM_NAME, { name: "Subash", mode: "private", options: { mode: "classic", players: 3 } }),
+      await sdk().create(ROOM_NAME, {
+        name: "Subash",
+        mode: "private",
+        options: { mode: "classic", players: 3 },
+      }),
     );
     const code = (await host.until((t) => !!t.code)).code;
     expect(code).toMatch(/^[A-HJ-NP-Z]{4}$/);
@@ -82,7 +86,9 @@ describe("online Mokshapat", () => {
   });
 
   it("solo starts at once with bots", async () => {
-    const p = new Player(await sdk().create(ROOM_NAME, { name: "Solo", mode: "solo", options: { players: 3 } }));
+    const p = new Player(
+      await sdk().create(ROOM_NAME, { name: "Solo", mode: "solo", options: { players: 3 } }),
+    );
     const t = await p.until((t) => t.stage === "playing");
     expect(t.game!.players.map((x) => x.isBot)).toEqual([false, true, true]);
     await p.room.leave();

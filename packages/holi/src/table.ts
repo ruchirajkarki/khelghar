@@ -7,36 +7,36 @@
  * bot rivals in the browser. Both give it a TableHost for time, randomness
  * and sending.
  */
-import { BOT_NAMES, botInput, newBotMemory, type BotMemory } from "./bots";
+import { BOT_NAMES, type BotMemory, botInput, newBotMemory } from "./bots";
 import {
   CHAT_MAX,
-  DEFAULT_TEAM_SIZE,
-  SEATS,
-  SEATS_PER_TEAM,
-  TEAM_SIZES,
-  cleanName,
-  teamOfSeat,
-  toSnapshot,
   type ChatLine,
   type ClientMessages,
+  cleanName,
+  DEFAULT_TEAM_SIZE,
   type GridSync,
   type MatchResult,
+  SEATS,
+  SEATS_PER_TEAM,
   type Snapshot,
   type TableView,
+  TEAM_SIZES,
   type TeamSize,
+  teamOfSeat,
+  toSnapshot,
 } from "./protocol";
 import {
-  IDLE,
-  TICK_MS,
   coverage,
   createMatch,
   encodeGrid,
-  sanitizeInput,
-  step,
-  winner,
+  IDLE,
   type Input,
   type MatchState,
+  sanitizeInput,
+  step,
   type Team,
+  TICK_MS,
+  winner,
 } from "./rules";
 
 export interface Timing {
@@ -116,7 +116,9 @@ export class HoliTable {
   ) {
     this.code = opts.code;
     this.timing = opts.timing ?? makeTiming();
-    this.teamSize = TEAM_SIZES.includes(opts.teamSize as TeamSize) ? (opts.teamSize as TeamSize) : DEFAULT_TEAM_SIZE;
+    this.teamSize = TEAM_SIZES.includes(opts.teamSize as TeamSize)
+      ? (opts.teamSize as TeamSize)
+      : DEFAULT_TEAM_SIZE;
     this.quick = !!opts.quick;
   }
 
@@ -212,7 +214,13 @@ export class HoliTable {
     this.lastInput.delete(seat);
     if (this.match) {
       const botName = this.botName();
-      this.seats[seat] = { name: botName, kind: "bot", clientId: null, connected: true, lastChat: -Infinity };
+      this.seats[seat] = {
+        name: botName,
+        kind: "bot",
+        clientId: null,
+        connected: true,
+        lastChat: -Infinity,
+      };
       this.bots.set(seat, newBotMemory());
       const runner = this.match.runners.find((r) => r.id === seat);
       if (runner) runner.name = botName;
@@ -261,7 +269,10 @@ export class HoliTable {
         // Anyone now outside the teams moves to a free seat.
         for (let i = 0; i < SEATS; i++) {
           if (this.usable(i) || !this.seats[i]) continue;
-          const to = this.freeSeat(teamOfSeat(i)) >= 0 ? this.freeSeat(teamOfSeat(i)) : this.freeSeat((1 - teamOfSeat(i)) as Team);
+          const to =
+            this.freeSeat(teamOfSeat(i)) >= 0
+              ? this.freeSeat(teamOfSeat(i))
+              : this.freeSeat((1 - teamOfSeat(i)) as Team);
           if (to < 0) {
             this.teamSize = old;
             return this.host.oops(clientId, "Too many players for teams that small.");
@@ -280,12 +291,16 @@ export class HoliTable {
       }
       case "playAgain": {
         if (this.stage !== "over") return;
-        if (!this.quick && seat !== this.hostSeat) return this.host.oops(clientId, "The host starts the next match.");
+        if (!this.quick && seat !== this.hostSeat)
+          return this.host.oops(clientId, "The host starts the next match.");
         this.backToLobby();
         return;
       }
       case "chat": {
-        const text = typeof msg.text === "string" ? msg.text.replace(/\s+/g, " ").trim().slice(0, CHAT_MAX) : "";
+        const text =
+          typeof msg.text === "string"
+            ? msg.text.replace(/\s+/g, " ").trim().slice(0, CHAT_MAX)
+            : "";
         const s = this.seats[seat]!;
         const now = this.host.now();
         if (!text || now - s.lastChat < this.timing.chatGap) return;
@@ -326,7 +341,9 @@ export class HoliTable {
       this.seats[i] = { name, kind: "bot", clientId: null, connected: true, lastChat: -Infinity };
       this.bots.set(i, newBotMemory());
     }
-    const entrants = this.seats.flatMap((s, i) => (s ? [{ id: i, team: teamOfSeat(i), name: s.name }] : []));
+    const entrants = this.seats.flatMap((s, i) =>
+      s ? [{ id: i, team: teamOfSeat(i), name: s.name }] : [],
+    );
     this.match = createMatch(entrants, { matchSeconds: this.timing.matchSeconds });
     this.result = null;
     this.queues.clear();
@@ -411,7 +428,8 @@ export class HoliTable {
     this.bots.clear();
     for (let i = 0; i < SEATS; i++) if (this.seats[i]?.kind === "bot") this.seats[i] = null;
     // Drop people who disconnected during the match.
-    for (let i = 0; i < SEATS; i++) if (this.seats[i] && !this.seats[i]!.connected) this.seats[i] = null;
+    for (let i = 0; i < SEATS; i++)
+      if (this.seats[i] && !this.seats[i]!.connected) this.seats[i] = null;
     if (this.seats[this.hostSeat]?.kind !== "human") {
       const next = this.seats.findIndex((s) => s?.kind === "human");
       this.hostSeat = Math.max(0, next);

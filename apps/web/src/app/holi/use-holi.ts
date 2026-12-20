@@ -1,5 +1,21 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import {
+  type ChatLine,
+  type ClientMessages,
+  type GridSync,
+  HoliTable,
+  type Input,
+  type JoinOptions,
+  makeTiming,
+  ROOM_NAME,
+  type Snapshot,
+  type TableView,
+  type Team,
+  type TeamSize,
+  TICK_MS,
+} from "@khelghar/holi";
 /**
  * A Holi table, either:
  * - online, through the shared lobby: a private room with a code, or quick
@@ -10,22 +26,6 @@
  * Both feed the same ClientWorld and table view, and take the same controls.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import {
-  HoliTable,
-  ROOM_NAME,
-  TICK_MS,
-  makeTiming,
-  type ChatLine,
-  type ClientMessages,
-  type GridSync,
-  type Input,
-  type JoinOptions,
-  type Snapshot,
-  type TableView,
-  type Team,
-  type TeamSize,
-} from "@khelghar/holi";
 import type { JoinRequest } from "@/lib/game-server";
 import { useGameRoom } from "@/lib/use-game-room";
 import { ClientWorld } from "./world";
@@ -179,7 +179,10 @@ export function useHoli() {
   }, [roomClearNotice]);
 
   const startWithBots = useCallback(() => roomSend("startWithBots", {}), [roomSend]);
-  const report = useCallback((name: string, reason: string) => roomSend("report", { name, reason }), [roomSend]);
+  const report = useCallback(
+    (name: string, reason: string) => roomSend("report", { name, reason }),
+    [roomSend],
+  );
 
   return {
     conn,

@@ -1,8 +1,25 @@
 import { describe, expect, it } from "vitest";
 import {
-  DAYS_PER_SEASON, DASHAIN_START, GOALS, STOPS,
-  act, advanceDay, awayDays, beds, catchUp, isDashain, isGameState, newGame, newLodge, planLoad,
-  porterBlocked, rupees, seasonOf, upgradeCost, type GameState, type Action,
+  type Action,
+  act,
+  advanceDay,
+  awayDays,
+  beds,
+  catchUp,
+  DASHAIN_START,
+  DAYS_PER_SEASON,
+  type GameState,
+  GOALS,
+  isDashain,
+  isGameState,
+  newGame,
+  newLodge,
+  planLoad,
+  porterBlocked,
+  rupees,
+  STOPS,
+  seasonOf,
+  upgradeCost,
 } from "./index";
 
 function must(s: GameState, a: Action): GameState {
@@ -201,7 +218,9 @@ describe("guests and lodges", () => {
       last = STOPS[i].lodgeCost;
     }
     expect(act(s, { type: "buildLodge" }).ok).toBe(false);
-    expect(upgradeCost(newLodge(4), "kitchen")!).toBeGreaterThan(upgradeCost(newLodge(0), "kitchen")!);
+    expect(upgradeCost(newLodge(4), "kitchen")!).toBeGreaterThan(
+      upgradeCost(newLodge(0), "kitchen")!,
+    );
   });
 
   it("won't let you spend money you don't have", () => {
@@ -217,7 +236,17 @@ describe("guests and lodges", () => {
     s = must(s, { type: "buildLodge" });
     s = must(s, { type: "buildLodge" });
     s = must(s, { type: "upgrade", lodge: 2, kind: "rooms" });
-    s.lodges[2].last = { backpackers: 3, comfort: 1, group: 0, turnedAway: 0, hungry: 0, hotShowers: 0, coldShowers: 0, income: 0, happiness: 3 };
+    s.lodges[2].last = {
+      backpackers: 3,
+      comfort: 1,
+      group: 0,
+      turnedAway: 0,
+      hungry: 0,
+      hotShowers: 0,
+      coldShowers: 0,
+      income: 0,
+      happiness: 3,
+    };
     s.lodges[2].food = 100;
     s.lodges[2].fuel = 100;
     s.snowClosed = { from: 2, days: 3 };
@@ -269,13 +298,18 @@ describe("a simple player over two years", () => {
       // Keep a buffer, then grow: rooms, then a lodge, then upgrades, porters, gear.
       const buffer = 15_000;
       for (const [i, l] of s.lodges.entries()) {
-        if (s.cash > buffer + (upgradeCost(l, "rooms") ?? Infinity) && (l.last?.turnedAway ?? 0) > 0) tryAct({ type: "upgrade", lodge: i, kind: "rooms" });
+        if (
+          s.cash > buffer + (upgradeCost(l, "rooms") ?? Infinity) &&
+          (l.last?.turnedAway ?? 0) > 0
+        )
+          tryAct({ type: "upgrade", lodge: i, kind: "rooms" });
         for (const kind of ["kitchen", "shower", "comfort"] as const) {
           const c = upgradeCost(l, kind);
           if (c !== null && s.cash > buffer * 2 + c) tryAct({ type: "upgrade", lodge: i, kind });
         }
       }
-      const lodgeCost = s.lodges.length < STOPS.length ? STOPS[s.lodges.length].lodgeCost : Infinity;
+      const lodgeCost =
+        s.lodges.length < STOPS.length ? STOPS[s.lodges.length].lodgeCost : Infinity;
       if (s.cash > buffer + lodgeCost) tryAct({ type: "buildLodge" });
       if (!s.policy.gear && s.lodges.length >= 3) tryAct({ type: "gear" });
       // One porter per lodge at least, more for high lodges.
@@ -300,6 +334,8 @@ describe("a simple player over two years", () => {
     expect(s.lodges.length).toBeGreaterThanOrEqual(3);
     expect(s.stats.guests).toBeGreaterThan(500);
     expect(s.goals.length).toBeGreaterThanOrEqual(5);
-    console.log(`after 2 years: cash ${s.cash}, lodges ${s.lodges.length}, porters ${s.porters.length}, guests ${s.stats.guests}, morale ${Math.round(s.morale)}, goals ${s.goals.join(",")}`);
+    console.log(
+      `after 2 years: cash ${s.cash}, lodges ${s.lodges.length}, porters ${s.porters.length}, guests ${s.stats.guests}, morale ${Math.round(s.morale)}, goals ${s.goals.join(",")}`,
+    );
   });
 });

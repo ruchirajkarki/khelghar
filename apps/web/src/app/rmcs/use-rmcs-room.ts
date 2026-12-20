@@ -1,20 +1,20 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import {
+  type ChatLine,
+  type ClientMessages,
+  type JoinOptions,
+  ROOM_NAME,
+  type RoundChoice,
+  type TableView,
+} from "@khelghar/rmcs";
 /**
  * Connection to an online Raja Mantri Chor Sipahi table on the game server.
  * The shared useGameRoom does the connecting, reconnecting and lobby
  * messages; this adds the table and the chat.
  */
 import { useCallback, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import {
-  ROOM_NAME,
-  type ChatLine,
-  type ClientMessages,
-  type JoinOptions,
-  type RoundChoice,
-  type TableView,
-} from "@khelghar/rmcs";
 import type { JoinRequest } from "@/lib/game-server";
 import { useGameRoom } from "@/lib/use-game-room";
 
@@ -45,7 +45,8 @@ export function useRmcsRoom() {
   );
 
   const send = useCallback(
-    <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => room.send(type, payload),
+    <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) =>
+      room.send(type, payload),
     [room],
   );
 

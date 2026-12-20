@@ -86,11 +86,11 @@ Achar and jhol can be added in either order.
 
 **Levels** (`LEVELS` in `levels.ts`)
 
-| Level | Stations | Fillings | Styles | Steamer / fryer slots | Order gap (s, start to end) | Patience | Rush size |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 Asan | fold, steamer, achar, serve, bin | buff, veg | steamed | 2 / 0 | 17 to 13 | 60 s | none |
-| 2 Thamel | adds fryer | buff, chicken, veg | 65% steamed, 35% fried | 3 / 1 | 15 to 11 | 55 s | 3 (tourist bus) |
-| 3 Wedding | adds jhol pot | buff, chicken, veg | 45% steamed, 25% fried, 30% jhol | 4 / 2 | 14 to 7 | 60 s | 4 (wedding guests) |
+| Level     | Stations                         | Fillings           | Styles                           | Steamer / fryer slots | Order gap (s, start to end) | Patience | Rush size          |
+| --------- | -------------------------------- | ------------------ | -------------------------------- | --------------------- | --------------------------- | -------- | ------------------ |
+| 1 Asan    | fold, steamer, achar, serve, bin | buff, veg          | steamed                          | 2 / 0                 | 17 to 13                    | 60 s     | none               |
+| 2 Thamel  | adds fryer                       | buff, chicken, veg | 65% steamed, 35% fried           | 3 / 1                 | 15 to 11                    | 55 s     | 3 (tourist bus)    |
+| 3 Wedding | adds jhol pot                    | buff, chicken, veg | 45% steamed, 25% fried, 30% jhol | 4 / 2                 | 14 to 7                     | 60 s     | 4 (wedding guests) |
 
 Surprise times: Asan has VIP 50 s, power 85 s, dog 130 s. Thamel has dog 40, bus 70, VIP 105, power 125. Wedding has VIP 35, power 55, bus 80, dog 110, bus 135, VIP 150.
 

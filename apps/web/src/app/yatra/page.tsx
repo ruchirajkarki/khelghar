@@ -4,7 +4,8 @@ import { YatraLoader } from "./yatra-loader";
 
 export const metadata: Metadata = {
   title: "Yatra",
-  description: "A low-poly 3D village adventure: make a home in a Bandipur-style hill village, gather, build and get to know your neighbours.",
+  description:
+    "A low-poly 3D village adventure: make a home in a Bandipur-style hill village, gather, build and get to know your neighbours.",
 };
 
 export default function YatraPage() {

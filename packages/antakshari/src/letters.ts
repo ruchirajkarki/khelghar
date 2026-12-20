@@ -30,9 +30,37 @@ const LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
 const DEV_VOWELS = ["अ", "आ", "इ", "उ", "ए", "ऐ", "ओ", "औ"];
 const DEV_CONSONANTS = [
-  "क", "ख", "ग", "घ", "च", "छ", "ज", "झ", "ट", "ठ", "ड", "ढ",
-  "त", "थ", "द", "ध", "न", "प", "फ", "ब", "भ", "म", "य", "र",
-  "ल", "व", "स", "ह", "क्ष", "त्र", "ज्ञ",
+  "क",
+  "ख",
+  "ग",
+  "घ",
+  "च",
+  "छ",
+  "ज",
+  "झ",
+  "ट",
+  "ठ",
+  "ड",
+  "ढ",
+  "त",
+  "थ",
+  "द",
+  "ध",
+  "न",
+  "प",
+  "फ",
+  "ब",
+  "भ",
+  "म",
+  "य",
+  "र",
+  "ल",
+  "व",
+  "स",
+  "ह",
+  "क्ष",
+  "त्र",
+  "ज्ञ",
 ];
 
 /** Every letter a song can end on (one per sound slot), in picker order. */
@@ -55,42 +83,48 @@ export const START_LETTERS: Record<Alphabet, readonly string[]> = {
 
 /** Same-sounding Devanagari letters, folded into one slot. */
 const DEV_SAME: Record<string, string> = {
-  "ई": "इ",
-  "ऊ": "उ",
-  "ऋ": "र",
-  "ॠ": "र",
-  "श": "स",
-  "ष": "स",
-  "ण": "न",
-  "ङ": "न",
-  "ञ": "न",
-  "ळ": "ल",
-  "ऑ": "ओ",
-  "ऍ": "ए",
+  ई: "इ",
+  ऊ: "उ",
+  ऋ: "र",
+  ॠ: "र",
+  श: "स",
+  ष: "स",
+  ण: "न",
+  ङ: "न",
+  ञ: "न",
+  ळ: "ल",
+  ऑ: "ओ",
+  ऍ: "ए",
 };
 
 /** What a slot accepts, for showing: "स / श / ष". */
 const DEV_GROUP: Record<string, string> = {
-  "इ": "इ / ई",
-  "उ": "उ / ऊ",
-  "स": "स / श / ष",
-  "न": "न / ण",
+  इ: "इ / ई",
+  उ: "उ / ऊ",
+  स: "स / श / ष",
+  न: "न / ण",
 };
 
 /** The next singer's choices after these endings. */
 const AFTER: Record<Alphabet, Record<string, string[]>> = {
   latin: { Q: ["Q", "K"], X: ["X", "S"], Z: ["Z", "J", "S"] },
-  devanagari: { "क्ष": ["क्ष", "क"], "त्र": ["त्र", "त"], "ज्ञ": ["ज्ञ", "ग", "ज"] },
+  devanagari: { क्ष: ["क्ष", "क"], त्र: ["त्र", "त"], ज्ञ: ["ज्ञ", "ग", "ज"] },
 };
 
 /** A letter as the player typed or tapped it, folded to its slot; null if it isn't one. */
 export function canonicalLetter(alphabet: Alphabet, input: unknown): string | null {
   if (typeof input !== "string") return null;
   if (alphabet === "latin") {
-    const l = input.normalize("NFD").replace(/[^A-Za-z]/g, "").toUpperCase();
+    const l = input
+      .normalize("NFD")
+      .replace(/[^A-Za-z]/g, "")
+      .toUpperCase();
     return l.length === 1 ? l : null;
   }
-  const s = input.normalize("NFD").replace(/\u093C/g, "").trim();
+  const s = input
+    .normalize("NFD")
+    .replace(/\u093C/g, "")
+    .trim();
   const folded = DEV_SAME[s] ?? s;
   return LETTERS.devanagari.includes(folded) ? folded : null;
 }
@@ -110,16 +144,26 @@ const isDevConsonant = (c: string) =>
 const isDevVowel = (c: string) => (c >= "\u0904" && c <= "\u0914") || c === "\u0960";
 /** Vowel signs (matras), including the rare vocalic ones. */
 const isMatra = (c: string) =>
-  (c >= "\u093E" && c <= "\u094C") || c === "\u0962" || c === "\u0963" || c === "\u0955" || c === "\u0956" || c === "\u0957";
+  (c >= "\u093E" && c <= "\u094C") ||
+  c === "\u0962" ||
+  c === "\u0963" ||
+  c === "\u0955" ||
+  c === "\u0956" ||
+  c === "\u0957";
 /** Marks after a syllable that don't change its letter: ँ ं ः ऽ, ZWJ/ZWNJ. */
 const isTrailingMark = (c: string) =>
-  c === "\u0901" || c === "\u0902" || c === "\u0903" || c === "\u093D" || c === "\u200C" || c === "\u200D";
+  c === "\u0901" ||
+  c === "\u0902" ||
+  c === "\u0903" ||
+  c === "\u093D" ||
+  c === "\u200C" ||
+  c === "\u200D";
 const HALANT = "\u094D";
 
 const CONJUNCTS: Record<string, string> = {
-  "क्ष": "क्ष",
-  "त्र": "त्र",
-  "ज्ञ": "ज्ञ",
+  क्ष: "क्ष",
+  त्र: "त्र",
+  ज्ञ: "ज्ञ",
 };
 
 /**
@@ -135,7 +179,14 @@ export function lastLetter(alphabet: Alphabet, word: string): string | null {
   const chars = [...word.normalize("NFD").replace(/\u093C/g, "")];
   let i = chars.length - 1;
   // Skip anything after the last Devanagari letter (spaces, ।, punctuation).
-  while (i >= 0 && !isDevConsonant(chars[i]) && !isDevVowel(chars[i]) && !isMatra(chars[i]) && chars[i] !== HALANT) i--;
+  while (
+    i >= 0 &&
+    !isDevConsonant(chars[i]) &&
+    !isDevVowel(chars[i]) &&
+    !isMatra(chars[i]) &&
+    chars[i] !== HALANT
+  )
+    i--;
   while (i >= 0 && (isTrailingMark(chars[i]) || isMatra(chars[i]) || chars[i] === HALANT)) i--;
   if (i < 0) return null;
   const c = chars[i];

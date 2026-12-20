@@ -1,6 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client, type Room } from "@colyseus/sdk";
-import { ROOM_NAME, buildChart, getSong, type TableView } from "@khelghar/mask-dance";
+import { buildChart, getSong, ROOM_NAME, type TableView } from "@khelghar/mask-dance";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const { defineServer } = await import("@colyseus/core");
 const { WebSocketTransport } = await import("@colyseus/ws-transport");
@@ -36,7 +36,9 @@ class Dancer {
 describe("mask dance room", () => {
   it("two friends join by code, the host starts, taps are judged on the server", async () => {
     const client = new Client(`ws://localhost:${PORT}`);
-    const host = new Dancer(await client.create(ROOM_NAME, { name: "Asha", song: "indra-jatra", difficulty: "easy" }));
+    const host = new Dancer(
+      await client.create(ROOM_NAME, { name: "Asha", song: "indra-jatra", difficulty: "easy" }),
+    );
     const code = (await host.until((t) => !!t.code)).code;
     expect(code).toMatch(/^[A-Z]{4}$/);
     const friend = new Dancer(await client.joinById(code, { name: "Bikash" }));

@@ -1,33 +1,33 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { QUICK_PLAY_WAIT_MS } from "@khelghar/lobby";
 import {
   BOARDS,
   CHAT_MAX,
-  DEFAULT_OPTIONS,
-  LAST,
-  cleanOptions,
-  makeTiming,
-  standings,
   type ChatLine,
   type ClientMessages,
+  cleanOptions,
+  DEFAULT_OPTIONS,
   type GameState,
+  LAST,
   type Move,
+  makeTiming,
   type Options,
+  standings,
   type TableView,
 } from "@khelghar/mokshapat";
-import { QUICK_PLAY_WAIT_MS } from "@khelghar/lobby";
 import type { Theme } from "@khelghar/themes";
+import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PlayModes } from "@/components/lobby/play-modes";
+import { lobbyUi } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
 import { useTheme } from "@/components/theme/theme-provider";
 import { VoiceChat } from "@/components/voice/voice-chat";
 import type { JoinRequest } from "@/lib/game-server";
 import { playSound } from "@/lib/sound";
 import type { BoardView } from "./board-view";
-import { TOKEN_NAMES, css, mpLook } from "./look";
+import { css, mpLook, TOKEN_NAMES } from "./look";
 import { useMpTable } from "./use-mp-table";
-import { lobbyUi } from "@/components/lobby/ui";
 
 const RULES_KEY = "khelghar:mokshapat:rules";
 const TIMING = makeTiming();
@@ -42,7 +42,9 @@ const ui = {
   input: lobbyUi.input,
   chip: (on: boolean) =>
     `rounded-[4px] px-3.5 py-1.5 text-sm font-semibold ring-1 transition disabled:cursor-default ${
-      on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line enabled:hover:ring-accent/60"
+      on
+        ? "bg-accent text-accent-fg ring-accent"
+        : "bg-surface text-fg ring-line enabled:hover:ring-accent/60"
     }`,
   label: lobbyUi.label,
   notice: "rounded-[5px] bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
@@ -79,7 +81,11 @@ export function MokshapatGame() {
         <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
           <div className="min-w-0 space-y-4">
             {waiting && table.lobby && table.lobby.mode === "quick" ? (
-              <WaitingRoom lobby={table.lobby} gameName="Mokshapat" onStartWithBots={t.startWithBots} />
+              <WaitingRoom
+                lobby={table.lobby}
+                gameName="Mokshapat"
+                onStartWithBots={t.startWithBots}
+              />
             ) : waiting ? (
               <Lobby table={table} send={t.send} local={local} />
             ) : (
@@ -197,7 +203,11 @@ function RulesPicker({
 function rulesSummary(o: Options) {
   return [
     o.mode === "mokshapat" ? "Mokshapat board" : "Classic board",
-    o.finish === "exact" ? "exact roll to finish" : o.finish === "bounce" ? "bounce back from 100" : "any roll finishes",
+    o.finish === "exact"
+      ? "exact roll to finish"
+      : o.finish === "bounce"
+        ? "bounce back from 100"
+        : "any roll finishes",
     o.sixAgain ? "a 6 rolls again" : "no extra roll on 6",
     o.enterOn === "six" ? "need a 6 to start" : "start on any roll",
   ].join(" · ");
@@ -241,7 +251,11 @@ function Entry({
         error={error}
         onEnter={(req, name) => onEnter(req, name, rules)}
         soloText={`You against ${bots} ${bots === 1 ? "bot" : "bots"}, with your house rules below. Works offline too.`}
-        friendsOptions={<p className="text-sm text-muted">New rooms use your house rules below; you can change them in the room.</p>}
+        friendsOptions={
+          <p className="text-sm text-muted">
+            New rooms use your house rules below; you can change them in the room.
+          </p>
+        }
         quickText={`Play with whoever is online, standard rules. If nobody joins within ${Math.round(
           QUICK_PLAY_WAIT_MS / 1000,
         )} seconds, bots fill the empty seats.`}
@@ -266,10 +280,21 @@ function HowToPlay() {
     <div className={`${ui.panel} text-sm text-muted`}>
       <h2 className="mb-2 font-heading text-base font-semibold text-fg">How to play</h2>
       <ul className="list-disc space-y-1 pl-5">
-        <li>Take turns rolling one die and moving your token that many squares, from 1 up to 100.</li>
-        <li>Land at the foot of a ladder and climb it. Land on a snake&apos;s head and slide down to its tail.</li>
-        <li>On the Mokshapat board, ladders are virtues like kindness and truth, and snakes are vices like anger and greed.</li>
-        <li>First to the last square wins. The house rules say whether you need the exact number to get there.</li>
+        <li>
+          Take turns rolling one die and moving your token that many squares, from 1 up to 100.
+        </li>
+        <li>
+          Land at the foot of a ladder and climb it. Land on a snake&apos;s head and slide down to
+          its tail.
+        </li>
+        <li>
+          On the Mokshapat board, ladders are virtues like kindness and truth, and snakes are vices
+          like anger and greed.
+        </li>
+        <li>
+          First to the last square wins. The house rules say whether you need the exact number to
+          get there.
+        </li>
         <li>If you don&apos;t roll in time, the die is rolled for you.</li>
       </ul>
     </div>
@@ -279,16 +304,19 @@ function HowToPlay() {
 function About() {
   return (
     <div className={`${ui.panel} text-sm text-muted`}>
-      <h2 className="mb-2 font-heading text-base font-semibold text-fg">Where the game comes from</h2>
+      <h2 className="mb-2 font-heading text-base font-semibold text-fg">
+        Where the game comes from
+      </h2>
       <p>
-        Snakes and ladders began in India as a game about good and bad deeds, known by names like Moksha Patam, Mokshapat
-        and Gyan Chaupar. Hindu, Jain and Sufi versions are known, and painted boards a few centuries old survive. Ladders
-        stood for virtues and snakes for vices, and the old boards had more snakes than ladders, because the good path is
-        the harder one. The game reached Britain in the 1890s and became the children&apos;s game most people know.
+        Snakes and ladders began in India as a game about good and bad deeds, known by names like
+        Moksha Patam, Mokshapat and Gyan Chaupar. Hindu, Jain and Sufi versions are known, and
+        painted boards a few centuries old survive. Ladders stood for virtues and snakes for vices,
+        and the old boards had more snakes than ladders, because the good path is the harder one.
+        The game reached Britain in the 1890s and became the children&apos;s game most people know.
       </p>
       <p className="mt-2">
-        Our Mokshapat board is drawn fresh for Khelghar. Its layout and its virtues and vices are our own, not a copy of a
-        historic board.
+        Our Mokshapat board is drawn fresh for Khelghar. Its layout and its virtues and vices are
+        our own, not a copy of a historic board.
       </p>
     </div>
   );
@@ -325,7 +353,10 @@ function QualityChip({ kind, en, dev }: { kind: "ladder" | "snake"; en: string; 
   return (
     <span
       className="rounded-[4px] px-2.5 py-0.5 text-xs font-semibold"
-      style={{ background: css(kind === "ladder" ? look.virtueCell : look.viceCell), color: css(look.text) }}
+      style={{
+        background: css(kind === "ladder" ? look.virtueCell : look.viceCell),
+        color: css(look.text),
+      }}
       title={kind === "ladder" ? "Virtue: a ladder" : "Vice: a snake"}
     >
       {kind === "ladder" ? "↑" : "↓"} {en} <span lang="ne">{dev}</span>
@@ -337,7 +368,8 @@ function Lobby({ table, send, local }: { table: TableView; send: Send; local: bo
   const me = table.mySeat === null ? null : table.seats[table.mySeat];
   const isHost = !!me?.isHost;
   const [copied, setCopied] = useState(false);
-  const link = typeof window === "undefined" ? "" : `${window.location.origin}/mokshapat?room=${table.code}`;
+  const link =
+    typeof window === "undefined" ? "" : `${window.location.origin}/mokshapat?room=${table.code}`;
   const copy = () => {
     void navigator.clipboard?.writeText(link).then(() => {
       setCopied(true);
@@ -358,7 +390,9 @@ function Lobby({ table, send, local }: { table: TableView; send: Send; local: bo
         </div>
       )}
       {table.quick ? (
-        <p className="text-center text-sm text-muted">Standard rules: {rulesSummary(table.options)}</p>
+        <p className="text-center text-sm text-muted">
+          Standard rules: {rulesSummary(table.options)}
+        </p>
       ) : (
         <RulesPicker
           options={table.options}
@@ -386,7 +420,8 @@ function moveText(game: GameState, move: Move): string {
   let text = `${name} rolled ${move.roll}.`;
   if (move.tooManySixes) return `${name} rolled a 6 again, one too many in a row. The turn passes.`;
   if (move.blocked === "needSix") text += " A 6 is needed to start.";
-  else if (move.blocked === "overshoot") text += ` Needs exactly ${LAST - move.from} to reach ${goal}.`;
+  else if (move.blocked === "overshoot")
+    text += ` Needs exactly ${LAST - move.from} to reach ${goal}.`;
   else if (move.jump) {
     const q = move.jump.quality;
     const up = move.jump.kind === "ladder";
@@ -440,7 +475,11 @@ function Play({ table, game, send }: { table: TableView; game: GameState; send: 
     <div className="space-y-3">
       <BoardCanvas table={table} game={game} onShown={setShownKey} sound={sound} />
       <div className={`${ui.panel} flex flex-wrap items-center gap-4`}>
-        <Die value={move?.roll ?? null} rollKey={game.rolls} color={look.tokens[move?.player ?? 0]} />
+        <Die
+          value={move?.roll ?? null}
+          rollKey={game.rolls}
+          color={look.tokens[move?.player ?? 0]}
+        />
         <div className="min-w-0 flex-1">
           {game.phase === "finished" && settled ? (
             <p className="font-semibold">{move ? moveText(game, move) : ""}</p>
@@ -454,20 +493,22 @@ function Play({ table, game, send }: { table: TableView; game: GameState; send: 
                     : "Roll to begin."}
               </p>
               <p className="mt-1 font-semibold">
-                {myTurn
-                  ? "Your turn."
-                  : game.phase === "playing"
-                    ? `${turnName}'s turn.`
-                    : ""}
+                {myTurn ? "Your turn." : game.phase === "playing" ? `${turnName}'s turn.` : ""}
                 {myTurn && secondsLeft !== null && secondsLeft <= 10 && (
-                  <span className="ml-2 text-sm font-normal text-muted">Rolls for you in {secondsLeft} s</span>
+                  <span className="ml-2 text-sm font-normal text-muted">
+                    Rolls for you in {secondsLeft} s
+                  </span>
                 )}
               </p>
             </>
           )}
         </div>
         {game.phase === "playing" && (
-          <button className={`${ui.button} min-w-32`} disabled={!myTurn} onClick={() => send("roll", {})}>
+          <button
+            className={`${ui.button} min-w-32`}
+            disabled={!myTurn}
+            onClick={() => send("roll", {})}
+          >
             Roll
           </button>
         )}
@@ -537,7 +578,14 @@ function BoardCanvas({
     if (!ready || !view) return;
     view.setBoard(BOARDS[game.options.mode]);
     const live = table.movingUntil !== null && Date.now() < table.movingUntil;
-    view.sync(posKey.split(",").map(Number), game.phase === "playing" ? game.turn : null, rolls, game.lastMove, TIMING, live);
+    view.sync(
+      posKey.split(",").map(Number),
+      game.phase === "playing" ? game.turn : null,
+      rolls,
+      game.lastMove,
+      TIMING,
+      live,
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- posKey stands in for positions
   }, [ready, posKey, rolls, game.turn, game.phase, game.options.mode, table.movingUntil]);
 
@@ -550,11 +598,36 @@ function BoardCanvas({
 
 const PIPS: Record<number, [number, number][]> = {
   1: [[1, 1]],
-  2: [[0, 0], [2, 2]],
-  3: [[0, 0], [1, 1], [2, 2]],
-  4: [[0, 0], [0, 2], [2, 0], [2, 2]],
-  5: [[0, 0], [0, 2], [1, 1], [2, 0], [2, 2]],
-  6: [[0, 0], [0, 2], [1, 0], [1, 2], [2, 0], [2, 2]],
+  2: [
+    [0, 0],
+    [2, 2],
+  ],
+  3: [
+    [0, 0],
+    [1, 1],
+    [2, 2],
+  ],
+  4: [
+    [0, 0],
+    [0, 2],
+    [2, 0],
+    [2, 2],
+  ],
+  5: [
+    [0, 0],
+    [0, 2],
+    [1, 1],
+    [2, 0],
+    [2, 2],
+  ],
+  6: [
+    [0, 0],
+    [0, 2],
+    [1, 0],
+    [1, 2],
+    [2, 0],
+    [2, 2],
+  ],
 };
 
 function Die({ value, rollKey, color }: { value: number | null; rollKey: number; color: number }) {
@@ -616,7 +689,10 @@ function Finished({ table, game, send }: { table: TableView; game: GameState; se
           return (
             <li key={s.playerId} className="flex flex-wrap items-center gap-2 text-sm">
               <span className="w-5 font-bold">{s.place}.</span>
-              <span className="h-3 w-3 rounded-full" style={{ background: css(look.tokens[seat]) }} />
+              <span
+                className="h-3 w-3 rounded-full"
+                style={{ background: css(look.tokens[seat]) }}
+              />
               <span className="font-semibold">{s.name}</span>
               <span className="text-muted">square {s.pos}</span>
               {game.options.mode === "mokshapat" && (
@@ -654,7 +730,10 @@ function Seats({ table }: { table: TableView }) {
           if (game || (table.stage === "lobby" && i >= table.options.players)) return null;
           return (
             <div key={i} className="flex items-center gap-2 text-sm text-muted">
-              <span className="h-4 w-4 rounded-full opacity-40" style={{ background: css(look.tokens[i]) }} />
+              <span
+                className="h-4 w-4 rounded-full opacity-40"
+                style={{ background: css(look.tokens[i]) }}
+              />
               Empty seat
             </div>
           );

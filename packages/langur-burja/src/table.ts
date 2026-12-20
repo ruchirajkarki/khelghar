@@ -6,35 +6,35 @@
  * game against bots in the browser. Both give it a TableHost for time,
  * randomness and sending.
  */
-import { BOT_NAMES, casualBot, type Bot } from "./bots";
+import { BOT_NAMES, type Bot, casualBot } from "./bots";
 import {
-  RuleError,
+  CHAT_MAX,
+  type ChatLine,
+  type ClientMessages,
+  cleanName,
+  DEFAULT_ROUNDS,
+  isRoundChoice,
+  type RoundChoice,
+  SEATS,
+  type TableView,
+} from "./protocol";
+import {
   addBet,
   allReady,
   canBet,
   clearBets,
   createGame,
+  type Face,
+  type GameState,
+  type GameSummary,
   isFace,
   nextRound,
+  RuleError,
   resolveRoll,
   setReady,
   summarize,
   winners,
-  type Face,
-  type GameState,
-  type GameSummary,
 } from "./rules";
-import {
-  CHAT_MAX,
-  DEFAULT_ROUNDS,
-  SEATS,
-  cleanName,
-  isRoundChoice,
-  type ChatLine,
-  type ClientMessages,
-  type RoundChoice,
-  type TableView,
-} from "./protocol";
 
 export interface Timing {
   /** How long betting stays open each round. */
@@ -92,7 +92,12 @@ export interface Seat {
   lastChat: number;
 }
 
-const BOT_LINES_WIN = ["Jai Langur! 🐒", "Ho ho, Dashain is here!", "Lucky dice today.", "Did you see that?"];
+const BOT_LINES_WIN = [
+  "Jai Langur! 🐒",
+  "Ho ho, Dashain is here!",
+  "Lucky dice today.",
+  "Did you see that?",
+];
 const BOT_LINES_LOSE = ["Aiya, my points…", "Next roll is mine.", "These dice don't like me."];
 
 export class LbTable {
@@ -185,7 +190,11 @@ export class LbTable {
 
   // ---- messages from players ------------------------------------------
 
-  handle<K extends keyof ClientMessages>(clientId: string, type: K, msg: ClientMessages[K] | undefined) {
+  handle<K extends keyof ClientMessages>(
+    clientId: string,
+    type: K,
+    msg: ClientMessages[K] | undefined,
+  ) {
     const seat = this.seatOf(clientId);
     if (seat === null) return;
     const m = (msg ?? {}) as Record<string, unknown>;
@@ -202,7 +211,8 @@ export class LbTable {
         if (!this.game) this.startGame();
         return;
       case "bet": {
-        if (this.game?.phase !== "betting") return this.host.oops(clientId, "Betting is closed for this roll.");
+        if (this.game?.phase !== "betting")
+          return this.host.oops(clientId, "Betting is closed for this roll.");
         const amount = Number(m.amount);
         if (!isFace(m.face) || !Number.isInteger(amount) || amount === 0) return;
         this.tryRule(clientId, () => addBet(this.game!, String(seat), m.face as Face, amount));
@@ -278,7 +288,9 @@ export class LbTable {
       this.seats.map((s, i) => ({ id: String(i), name: s!.name, isBot: s!.kind === "bot" })),
       { rounds: this.rounds },
     );
-    this.note(`Game on: ${this.rounds} rolls, ${this.game.config.startingPoints} play points each. Place your bets!`);
+    this.note(
+      `Game on: ${this.rounds} rolls, ${this.game.config.startingPoints} play points each. Place your bets!`,
+    );
     this.enterBetting();
   }
 
@@ -287,7 +299,8 @@ export class LbTable {
     this.deadline = this.host.now() + this.timing.betting;
     this.later(this.timing.betting, () => this.doRoll());
     this.seats.forEach((s, seat) => {
-      if (s?.kind === "bot") this.later(between(this.timing.botBet, this.host.rng), () => this.botBets(seat));
+      if (s?.kind === "bot")
+        this.later(between(this.timing.botBet, this.host.rng), () => this.botBets(seat));
     });
     this.host.changed();
     this.checkAllReady();

@@ -8,20 +8,21 @@
  * is the server's, and a shot is only accepted if its time fits the
  * server's own clock (you can't send a perfect roll afterwards).
  */
-import { CameraRoll, compareAlbums, type AlbumScore, type Shot } from "./camera";
-import { botShots, BOT_NAMES } from "./bots";
+
+import { BOT_NAMES, botShots } from "./bots";
+import { type AlbumScore, CameraRoll, compareAlbums, type Shot } from "./camera";
 import { dailySeed } from "./daily";
-import { cleanRules, DEFAULT_RULES, type TripRules } from "./rules";
-import { makeTrail, type Trail } from "./trail";
 import {
-  MAX_PLAYERS,
-  TABLE_SEATS,
-  cleanName,
   type ClientMessages,
+  cleanName,
+  MAX_PLAYERS,
   type Phase,
   type PhotographerView,
+  TABLE_SEATS,
   type TripView,
 } from "./protocol";
+import { cleanRules, DEFAULT_RULES, type TripRules } from "./rules";
+import { makeTrail, type Trail } from "./trail";
 
 export interface TripTiming {
   /** Countdown before the jeep sets off, so every phone is ready. */
@@ -214,7 +215,9 @@ export class SafariTrip {
     for (const p of this.players.values()) {
       p.roll = new CameraRoll(trail, this.rules.film);
       p.place = undefined;
-      p.plan = p.isBot ? botShots(trail, this.rules.film, p.skill, `${seed}:${p.id}:${this.trip}`) : [];
+      p.plan = p.isBot
+        ? botShots(trail, this.rules.film, p.skill, `${seed}:${p.id}:${this.trip}`)
+        : [];
     }
     this.clearTimers();
     this.at(this.startAt, () => {
@@ -279,7 +282,13 @@ export class SafariTrip {
   results(): TripResult[] {
     return [...this.players.values()]
       .filter((p) => p.roll)
-      .map((p) => ({ ...p.roll!.album(), id: p.id, name: p.name, isBot: p.isBot, place: p.place ?? 0 }))
+      .map((p) => ({
+        ...p.roll!.album(),
+        id: p.id,
+        name: p.name,
+        isBot: p.isBot,
+        place: p.place ?? 0,
+      }))
       .sort((a, b) => a.place - b.place);
   }
 
@@ -307,12 +316,14 @@ export class SafariTrip {
     riding.sort((a, b) => compareAlbums(albums.get(a.id)!, albums.get(b.id)!));
     let place = 0;
     riding.forEach((p, i) => {
-      if (i === 0 || compareAlbums(albums.get(riding[i - 1].id)!, albums.get(p.id)!) !== 0) place = i + 1;
+      if (i === 0 || compareAlbums(albums.get(riding[i - 1].id)!, albums.get(p.id)!) !== 0)
+        place = i + 1;
       p.place = place;
     });
     this.phase = "results";
     if (this.hostId && !this.players.get(this.hostId)?.connected) {
-      this.hostId = [...this.players.values()].find((x) => !x.isBot && x.connected)?.id ?? this.hostId;
+      this.hostId =
+        [...this.players.values()].find((x) => !x.isBot && x.connected)?.id ?? this.hostId;
     }
     this.host.finished?.(this.results(), this);
     this.host.changed();
@@ -332,4 +343,3 @@ export class SafariTrip {
     for (let i = 2; ; i++) if (!taken.has(`${name} ${i}`)) return `${name} ${i}`;
   }
 }
-

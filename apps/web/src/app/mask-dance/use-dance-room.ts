@@ -1,19 +1,19 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import {
+  type ClientMessages,
+  type Difficulty,
+  type JoinOptions,
+  ROOM_NAME,
+  type TableView,
+  type TapMsg,
+} from "@khelghar/mask-dance";
 /**
  * An online dance-off room on the game server: create one and share the
  * code, or join a friend's. Taps are batched and sent a few times a second.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import {
-  ROOM_NAME,
-  type ClientMessages,
-  type Difficulty,
-  type JoinOptions,
-  type TableView,
-  type TapMsg,
-} from "@khelghar/mask-dance";
 
 const SAVED = "khelghar:mask-dance:seat";
 const FLUSH_MS = 150;
@@ -145,9 +145,12 @@ export function useDanceRoom() {
     [attach],
   );
 
-  const send = useCallback(<K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => {
-    roomRef.current?.send(type, payload);
-  }, []);
+  const send = useCallback(
+    <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => {
+      roomRef.current?.send(type, payload);
+    },
+    [],
+  );
 
   const queueTap = useCallback((tap: TapMsg) => {
     queue.current.push(tap);

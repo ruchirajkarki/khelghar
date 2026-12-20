@@ -48,7 +48,13 @@ export interface Board {
   goal: { en: string; ne: string; dev: string };
 }
 
-const q = (id: string, en: string, ne: string, dev: string, line: string): Quality => ({ id, en, ne, dev, line });
+const q = (id: string, en: string, ne: string, dev: string, line: string): Quality => ({
+  id,
+  en,
+  ne,
+  dev,
+  line,
+});
 
 export const MOKSHAPAT_BOARD: Board = {
   id: "mokshapat",
@@ -56,26 +62,121 @@ export const MOKSHAPAT_BOARD: Board = {
   goal: { en: "Moksha", ne: "Moksha", dev: "मोक्ष" },
   jumps: [
     // Ladders: virtues lift you up.
-    { kind: "ladder", from: 3, to: 22, quality: q("generosity", "Generosity", "Daan", "दान", "Giving lifts you up.") },
-    { kind: "ladder", from: 8, to: 30, quality: q("kindness", "Kindness", "Daya", "दया", "Kindness carries you higher.") },
-    { kind: "ladder", from: 20, to: 41, quality: q("truth", "Truth", "Satya", "सत्य", "Speaking the truth lifts you.") },
-    { kind: "ladder", from: 28, to: 55, quality: q("knowledge", "Knowledge", "Gyan", "ज्ञान", "Learning takes you a long way.") },
-    { kind: "ladder", from: 36, to: 57, quality: q("hard-work", "Hard work", "Parishram", "परिश्रम", "Hard work pays off.") },
-    { kind: "ladder", from: 51, to: 67, quality: q("humility", "Humility", "Namrata", "नम्रता", "Humility raises you.") },
-    { kind: "ladder", from: 63, to: 81, quality: q("service", "Service", "Seva", "सेवा", "Serving others lifts you.") },
-    { kind: "ladder", from: 71, to: 92, quality: q("faith", "Faith", "Shraddha", "श्रद्धा", "Faith carries you near the top.") },
-    { kind: "ladder", from: 78, to: 96, quality: q("patience", "Patience", "Dhairya", "धैर्य", "Patience brings you close.") },
+    {
+      kind: "ladder",
+      from: 3,
+      to: 22,
+      quality: q("generosity", "Generosity", "Daan", "दान", "Giving lifts you up."),
+    },
+    {
+      kind: "ladder",
+      from: 8,
+      to: 30,
+      quality: q("kindness", "Kindness", "Daya", "दया", "Kindness carries you higher."),
+    },
+    {
+      kind: "ladder",
+      from: 20,
+      to: 41,
+      quality: q("truth", "Truth", "Satya", "सत्य", "Speaking the truth lifts you."),
+    },
+    {
+      kind: "ladder",
+      from: 28,
+      to: 55,
+      quality: q("knowledge", "Knowledge", "Gyan", "ज्ञान", "Learning takes you a long way."),
+    },
+    {
+      kind: "ladder",
+      from: 36,
+      to: 57,
+      quality: q("hard-work", "Hard work", "Parishram", "परिश्रम", "Hard work pays off."),
+    },
+    {
+      kind: "ladder",
+      from: 51,
+      to: 67,
+      quality: q("humility", "Humility", "Namrata", "नम्रता", "Humility raises you."),
+    },
+    {
+      kind: "ladder",
+      from: 63,
+      to: 81,
+      quality: q("service", "Service", "Seva", "सेवा", "Serving others lifts you."),
+    },
+    {
+      kind: "ladder",
+      from: 71,
+      to: 92,
+      quality: q("faith", "Faith", "Shraddha", "श्रद्धा", "Faith carries you near the top."),
+    },
+    {
+      kind: "ladder",
+      from: 78,
+      to: 96,
+      quality: q("patience", "Patience", "Dhairya", "धैर्य", "Patience brings you close."),
+    },
     // Snakes: vices pull you down.
-    { kind: "snake", from: 17, to: 7, quality: q("laziness", "Laziness", "Aalasya", "आलस्य", "Laziness lets you slip.") },
-    { kind: "snake", from: 32, to: 10, quality: q("lying", "Lying", "Jhut", "झुट", "A lie pulls you down.") },
-    { kind: "snake", from: 48, to: 26, quality: q("jealousy", "Jealousy", "Irshya", "ईर्ष्या", "Jealousy drags you back.") },
-    { kind: "snake", from: 54, to: 34, quality: q("theft", "Theft", "Chori", "चोरी", "Theft costs you.") },
-    { kind: "snake", from: 62, to: 19, quality: q("greed", "Greed", "Lobh", "लोभ", "Greed swallows your progress.") },
-    { kind: "snake", from: 64, to: 43, quality: q("attachment", "Attachment", "Moh", "मोह", "Clinging holds you back.") },
-    { kind: "snake", from: 87, to: 24, quality: q("anger", "Anger", "Krodh", "क्रोध", "Anger throws it all away.") },
-    { kind: "snake", from: 93, to: 73, quality: q("pride", "Pride", "Ahankar", "अहंकार", "Pride comes before a fall.") },
-    { kind: "snake", from: 95, to: 75, quality: q("gossip", "Gossip", "Ninda", "निन्दा", "Gossip drags you down.") },
-    { kind: "snake", from: 98, to: 79, quality: q("hatred", "Hatred", "Ghrina", "घृणा", "Hatred, so close to the end.") },
+    {
+      kind: "snake",
+      from: 17,
+      to: 7,
+      quality: q("laziness", "Laziness", "Aalasya", "आलस्य", "Laziness lets you slip."),
+    },
+    {
+      kind: "snake",
+      from: 32,
+      to: 10,
+      quality: q("lying", "Lying", "Jhut", "झुट", "A lie pulls you down."),
+    },
+    {
+      kind: "snake",
+      from: 48,
+      to: 26,
+      quality: q("jealousy", "Jealousy", "Irshya", "ईर्ष्या", "Jealousy drags you back."),
+    },
+    {
+      kind: "snake",
+      from: 54,
+      to: 34,
+      quality: q("theft", "Theft", "Chori", "चोरी", "Theft costs you."),
+    },
+    {
+      kind: "snake",
+      from: 62,
+      to: 19,
+      quality: q("greed", "Greed", "Lobh", "लोभ", "Greed swallows your progress."),
+    },
+    {
+      kind: "snake",
+      from: 64,
+      to: 43,
+      quality: q("attachment", "Attachment", "Moh", "मोह", "Clinging holds you back."),
+    },
+    {
+      kind: "snake",
+      from: 87,
+      to: 24,
+      quality: q("anger", "Anger", "Krodh", "क्रोध", "Anger throws it all away."),
+    },
+    {
+      kind: "snake",
+      from: 93,
+      to: 73,
+      quality: q("pride", "Pride", "Ahankar", "अहंकार", "Pride comes before a fall."),
+    },
+    {
+      kind: "snake",
+      from: 95,
+      to: 75,
+      quality: q("gossip", "Gossip", "Ninda", "निन्दा", "Gossip drags you down."),
+    },
+    {
+      kind: "snake",
+      from: 98,
+      to: 79,
+      quality: q("hatred", "Hatred", "Ghrina", "घृणा", "Hatred, so close to the end."),
+    },
   ],
 };
 
@@ -123,13 +224,15 @@ export function boardProblems(board: Board): string[] {
   const out: string[] = [];
   const froms = new Set<number>();
   for (const j of board.jumps) {
-    if (j.from < 2 || j.from > LAST - 1 || j.to < 1 || j.to > LAST) out.push(`${j.from}->${j.to} off the board`);
+    if (j.from < 2 || j.from > LAST - 1 || j.to < 1 || j.to > LAST)
+      out.push(`${j.from}->${j.to} off the board`);
     if (j.kind === "ladder" && j.to <= j.from) out.push(`ladder ${j.from} does not go up`);
     if (j.kind === "snake" && j.to >= j.from) out.push(`snake ${j.from} does not go down`);
     if (froms.has(j.from)) out.push(`two jumps start on ${j.from}`);
     froms.add(j.from);
   }
   // No chains: a jump never ends where another one starts.
-  for (const j of board.jumps) if (froms.has(j.to)) out.push(`${j.from}->${j.to} ends on another jump`);
+  for (const j of board.jumps)
+    if (froms.has(j.to)) out.push(`${j.from}->${j.to} ends on another jump`);
   return out;
 }

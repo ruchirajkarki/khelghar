@@ -8,23 +8,24 @@
  * It knows nothing about the rules or the network. Each frame it asks the
  * Motion for poses. Every colour comes from the theme (via look.ts).
  */
-import { lightAndVignette } from "@/lib/art";
-import { Application, Container, Graphics, Text, type Texture } from "pixi.js";
+
 import {
-  TILE,
   blocksOf,
-  getGrid,
-  tileCol,
-  tileRow,
   type Grid,
+  getGrid,
   type MapId,
   type Snapshot,
+  TILE,
+  tileCol,
+  tileRow,
 } from "@khelghar/lakhe-chase";
 import type { Theme } from "@khelghar/themes";
-import { makeKid, makeLakhe, makePictureRunner, makeSweet, type Figure } from "./art";
-import { loadArtAnims } from "@/lib/art/images";
+import { Application, Container, Graphics, Text, type Texture } from "pixi.js";
+import { lightAndVignette } from "@/lib/art";
 import type { ArtActor } from "@/lib/art/actor";
-import { lcLook, mix, type LcLook } from "./look";
+import { loadArtAnims } from "@/lib/art/images";
+import { type Figure, makeKid, makeLakhe, makePictureRunner, makeSweet } from "./art";
+import { type LcLook, lcLook, mix } from "./look";
 import type { Motion } from "./motion";
 
 function seeded(seed: number) {
@@ -98,7 +99,14 @@ export class StreetView {
     }
     el.appendChild(this.app.canvas);
     this.app.canvas.style.touchAction = "none";
-    this.world.addChild(this.ground, this.sweetLayer, this.runnerLayer, this.bunting, this.fxLayer, this.labelLayer);
+    this.world.addChild(
+      this.ground,
+      this.sweetLayer,
+      this.runnerLayer,
+      this.bunting,
+      this.fxLayer,
+      this.labelLayer,
+    );
     this.app.stage.addChild(this.world, this.vignette, this.screenUi);
     this.ready = true;
     void loadArtAnims("lakhe-chase", ["kid", "lakhe"] as const).then((a) => {
@@ -160,27 +168,38 @@ export class StreetView {
     // Floors.
     for (let r = 0; r < grid.rows; r++) {
       for (let c = 0; c < grid.cols; c++) {
-        const x = c * TILE, y = r * TILE;
+        const x = c * TILE,
+          y = r * TILE;
         const ch = floorOf(c, r);
         if (ch === ".") {
           g.rect(x, y, TILE, TILE).fill(L.brick);
           // Bricks in running rows.
           for (let row = 0; row < 4; row++) {
             const by = y + row * 8;
-            g.moveTo(x, by).lineTo(x + TILE, by).stroke({ width: 1, color: L.brickJoint, alpha: 0.55 });
+            g.moveTo(x, by)
+              .lineTo(x + TILE, by)
+              .stroke({ width: 1, color: L.brickJoint, alpha: 0.55 });
             const off = (row + r) % 2 ? 0 : 8;
             for (let bx = x + off; bx < x + TILE; bx += 16) {
-              g.moveTo(bx, by).lineTo(bx, by + 8).stroke({ width: 1, color: L.brickJoint, alpha: 0.55 });
+              g.moveTo(bx, by)
+                .lineTo(bx, by + 8)
+                .stroke({ width: 1, color: L.brickJoint, alpha: 0.55 });
             }
           }
-          if (rnd() < 0.25) g.rect(x + rnd() * 24, y + rnd() * 24, 7, 3).fill({ color: L.brickJoint, alpha: 0.25 });
+          if (rnd() < 0.25)
+            g.rect(x + rnd() * 24, y + rnd() * 24, 7, 3).fill({ color: L.brickJoint, alpha: 0.25 });
         } else if (ch === ",") {
           g.rect(x, y, TILE, TILE).fill(L.stone);
           g.rect(x, y, TILE, TILE).stroke({ width: 1, color: L.stoneJoint, alpha: 0.6 });
-          g.moveTo(x + 16, y).lineTo(x + 16, y + TILE).stroke({ width: 0.8, color: L.stoneJoint, alpha: 0.35 });
+          g.moveTo(x + 16, y)
+            .lineTo(x + 16, y + TILE)
+            .stroke({ width: 0.8, color: L.stoneJoint, alpha: 0.35 });
           for (let i = 0; i < 3; i++) {
             const col = L.stoneSpeckles[Math.floor(rnd() * L.stoneSpeckles.length)] ?? L.stoneJoint;
-            g.circle(x + rnd() * TILE, y + rnd() * TILE, 0.8 + rnd()).fill({ color: col, alpha: 0.5 });
+            g.circle(x + rnd() * TILE, y + rnd() * TILE, 0.8 + rnd()).fill({
+              color: col,
+              alpha: 0.5,
+            });
           }
         } else if (ch === "a") {
           g.rect(x, y, TILE, TILE).fill(mix(L.wall, L.ink, 0.45));
@@ -195,8 +214,14 @@ export class StreetView {
     for (let r = 0; r < grid.rows; r++) {
       for (let c = 0; c < grid.cols; c++) {
         if (grid.solid[r * grid.cols + c]) continue;
-        const x = c * TILE, y = r * TILE;
-        if (at(c, r - 1) !== "." && at(c, r - 1) !== "," && at(c, r - 1) !== "a" && at(c, r - 1) !== "L") {
+        const x = c * TILE,
+          y = r * TILE;
+        if (
+          at(c, r - 1) !== "." &&
+          at(c, r - 1) !== "," &&
+          at(c, r - 1) !== "a" &&
+          at(c, r - 1) !== "L"
+        ) {
           g.rect(x, y, TILE, 7).fill({ color: L.shadow.color, alpha: L.shadow.alpha * 0.55 });
         }
         if (grid.solid[r * grid.cols + c - 1] && c > 0) {
@@ -209,10 +234,14 @@ export class StreetView {
     for (let r = 0; r < grid.rows; r++) {
       for (let c = 0; c < grid.cols; c++) {
         if (at(c, r) !== "#") continue;
-        const x = c * TILE, y = r * TILE;
+        const x = c * TILE,
+          y = r * TILE;
         g.rect(x, y, TILE, TILE).fill(L.roof);
         for (let i = 0; i < 6; i++) {
-          g.rect(x, y + i * 5.4, TILE, 2.2).fill({ color: i % 2 ? L.roofShade : L.roofLight, alpha: 0.5 });
+          g.rect(x, y + i * 5.4, TILE, 2.2).fill({
+            color: i % 2 ? L.roofShade : L.roofLight,
+            alpha: 0.5,
+          });
         }
         if (at(c, r + 1) !== "#") g.rect(x, y + TILE - 4, TILE, 4).fill(L.roofShade);
         if (at(c, r - 1) !== "#") g.rect(x, y, TILE, 2.5).fill(L.roofLight);
@@ -225,7 +254,9 @@ export class StreetView {
         }
         // Ridge line where a block runs on.
         if (at(c, r - 1) === "#" && at(c, r + 1) === "#" && rnd() < 0.3) {
-          g.moveTo(x, y + 16).lineTo(x + TILE, y + 16).stroke({ width: 2, color: L.roofShade });
+          g.moveTo(x, y + 16)
+            .lineTo(x + TILE, y + 16)
+            .stroke({ width: 2, color: L.roofShade });
         }
       }
     }
@@ -233,8 +264,10 @@ export class StreetView {
     // Passages: wooden lintels at both ends.
     grid.cells.forEach((ch, i) => {
       if (ch !== "a") return;
-      const x = tileCol(grid, i) * TILE, y = tileRow(grid, i) * TILE;
-      const c = tileCol(grid, i), r = tileRow(grid, i);
+      const x = tileCol(grid, i) * TILE,
+        y = tileRow(grid, i) * TILE;
+      const c = tileCol(grid, i),
+        r = tileRow(grid, i);
       const vertical = at(c, r - 1) !== "#" || at(c, r + 1) !== "#";
       if (vertical) {
         g.rect(x + 2, y, TILE - 4, 4).fill(L.wood);
@@ -247,12 +280,21 @@ export class StreetView {
 
     // Temples: a stepped plinth and a three-roofed pagoda.
     for (const b of blocksOf(grid, "T")) {
-      const x = b.c * TILE, y = b.r * TILE, w = b.w * TILE, h = b.h * TILE;
-      const cx = x + w / 2, cy = y + h / 2;
+      const x = b.c * TILE,
+        y = b.r * TILE,
+        w = b.w * TILE,
+        h = b.h * TILE;
+      const cx = x + w / 2,
+        cy = y + h / 2;
       for (let s = 0; s < 3; s++) {
         const inset = s * Math.min(w, h) * 0.07;
-        g.rect(x + inset, y + inset, w - inset * 2, h - inset * 2).fill(mix(L.stone, L.ink, 0.08 + s * 0.08));
-        g.rect(x + inset, y + inset, w - inset * 2, h - inset * 2).stroke({ width: 1, color: L.stoneJoint });
+        g.rect(x + inset, y + inset, w - inset * 2, h - inset * 2).fill(
+          mix(L.stone, L.ink, 0.08 + s * 0.08),
+        );
+        g.rect(x + inset, y + inset, w - inset * 2, h - inset * 2).stroke({
+          width: 1,
+          color: L.stoneJoint,
+        });
       }
       const size = Math.min(w, h);
       for (let t = 0; t < 3; t++) {
@@ -260,8 +302,15 @@ export class StreetView {
         g.rect(cx - half, cy - half, half * 2, half * 2).fill(t % 2 ? L.roofLight : L.roof);
         g.rect(cx - half, cy - half, half * 2, half * 2).stroke({ width: 2, color: L.gold });
         // Hip lines to the corners.
-        for (const [dx, dy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
-          g.moveTo(cx, cy).lineTo(cx + dx * half, cy + dy * half).stroke({ width: 1, color: L.roofShade, alpha: 0.7 });
+        for (const [dx, dy] of [
+          [-1, -1],
+          [1, -1],
+          [1, 1],
+          [-1, 1],
+        ] as const) {
+          g.moveTo(cx, cy)
+            .lineTo(cx + dx * half, cy + dy * half)
+            .stroke({ width: 1, color: L.roofShade, alpha: 0.7 });
         }
       }
       g.circle(cx, cy, size * 0.07).fill(L.gold);
@@ -275,13 +324,21 @@ export class StreetView {
 
     // Rest houses, water spouts, stupas.
     grid.cells.forEach((ch, i) => {
-      const x = tileCol(grid, i) * TILE, y = tileRow(grid, i) * TILE;
-      const cx = x + TILE / 2, cy = y + TILE / 2;
+      const x = tileCol(grid, i) * TILE,
+        y = tileRow(grid, i) * TILE;
+      const cx = x + TILE / 2,
+        cy = y + TILE / 2;
       if (ch === "P") {
         g.rect(x + 1, y + 1, TILE - 2, TILE - 2).fill(mix(L.stone, L.ink, 0.12));
         g.rect(x + 3, y + 3, TILE - 6, TILE - 6).fill(L.roofLight);
-        for (let k = 0; k < 4; k++) g.rect(x + 3, y + 5 + k * 6, TILE - 6, 2).fill({ color: L.roofShade, alpha: 0.6 });
-        for (const [px, py] of [[5, 5], [TILE - 5, 5], [5, TILE - 5], [TILE - 5, TILE - 5]] as const) {
+        for (let k = 0; k < 4; k++)
+          g.rect(x + 3, y + 5 + k * 6, TILE - 6, 2).fill({ color: L.roofShade, alpha: 0.6 });
+        for (const [px, py] of [
+          [5, 5],
+          [TILE - 5, 5],
+          [5, TILE - 5],
+          [TILE - 5, TILE - 5],
+        ] as const) {
           g.circle(x + px, y + py, 2).fill(L.wood);
         }
       } else if (ch === "H") {
@@ -316,8 +373,11 @@ export class StreetView {
     const picked = runs.filter(() => rnd() < 0.3).slice(0, 6);
     for (const [r, c0, c1] of picked) {
       const y = r * TILE + 4;
-      const x0 = c0 * TILE, x1 = (c1 + 1) * TILE;
-      b.moveTo(x0, y).quadraticCurveTo((x0 + x1) / 2, y + 8, x1, y).stroke({ width: 1, color: L.ink, alpha: 0.5 });
+      const x0 = c0 * TILE,
+        x1 = (c1 + 1) * TILE;
+      b.moveTo(x0, y)
+        .quadraticCurveTo((x0 + x1) / 2, y + 8, x1, y)
+        .stroke({ width: 1, color: L.ink, alpha: 0.5 });
       const n = Math.floor((x1 - x0) / 10);
       for (let k = 1; k < n; k++) {
         const t = k / n;
@@ -361,7 +421,8 @@ export class StreetView {
           : makePictureRunner(this.look, this.runArt.lakhe, kind === "lakhe" ? 42 : 34, cloth);
       actor = pic.actor;
       fig = pic;
-    } else fig = kind === "lakhe" ? makeLakhe(this.look) : makeKid(this.look, cloth, kind === "masked");
+    } else
+      fig = kind === "lakhe" ? makeLakhe(this.look) : makeKid(this.look, cloth, kind === "masked");
     if (have) {
       have.fig.root.destroy({ children: true });
       have.fig = fig;
@@ -397,7 +458,12 @@ export class StreetView {
     const vs = `${this.app.screen.width}x${this.app.screen.height}`;
     if (vs !== this.vignetteSize) {
       this.vignetteSize = vs;
-      lightAndVignette(this.vignette.clear(), { x: 0, y: 0, w: this.app.screen.width, h: this.app.screen.height }, 0, { light: 0, shade: 0.28 });
+      lightAndVignette(
+        this.vignette.clear(),
+        { x: 0, y: 0, w: this.app.screen.width, h: this.app.screen.height },
+        0,
+        { light: 0, shade: 0.28 },
+      );
     }
     if (!this.grid) return;
     const now = performance.now();
@@ -445,7 +511,11 @@ export class StreetView {
       const lakhe = p.snap.l === 1;
       if (sp.actor) sp.actor.moving = p.moving;
       // The Lakhe sways in a dance even standing still; kids bob as they run.
-      f.body.rotation = lakhe ? Math.sin(now / 260 + p.snap.i) * 0.12 : p.moving ? Math.sin(sp.walk) * 0.06 : 0;
+      f.body.rotation = lakhe
+        ? Math.sin(now / 260 + p.snap.i) * 0.12
+        : p.moving
+          ? Math.sin(sp.walk) * 0.06
+          : 0;
       f.body.y = p.moving ? -Math.abs(Math.sin(sp.walk)) * 1.5 : 0;
       f.body.scale.x = Math.cos(p.face) < -0.2 ? -1 : 1;
       // Frozen (mask going on, or the Lakhe waiting): a gentle pulse.
@@ -457,7 +527,10 @@ export class StreetView {
           const off = (k - 1) * 5;
           const sx = Math.cos(back) * 8 - Math.sin(back) * off;
           const sy = Math.sin(back) * 8 + Math.cos(back) * off - 4;
-          f.dash.moveTo(sx, sy).lineTo(sx + Math.cos(back) * 10, sy + Math.sin(back) * 10).stroke({ width: 1.5, color: L.light, alpha: 0.7 });
+          f.dash
+            .moveTo(sx, sy)
+            .lineTo(sx + Math.cos(back) * 10, sy + Math.sin(back) * 10)
+            .stroke({ width: 1.5, color: L.light, alpha: 0.7 });
         }
       }
       f.ring.clear();
@@ -486,11 +559,15 @@ export class StreetView {
       }
       b.g.clear();
       const col = b.kind === "catch" ? L.danger : L.gold;
-      b.g.circle(b.x, b.y - 6, 8 + t * (b.kind === "catch" ? 34 : 18)).stroke({ width: 3 * (1 - t), color: col, alpha: 1 - t });
+      b.g
+        .circle(b.x, b.y - 6, 8 + t * (b.kind === "catch" ? 34 : 18))
+        .stroke({ width: 3 * (1 - t), color: col, alpha: 1 - t });
       for (let k = 0; k < 8; k++) {
         const a = (k / 8) * Math.PI * 2;
         const r = 6 + t * (b.kind === "catch" ? 28 : 14);
-        b.g.circle(b.x + Math.cos(a) * r, b.y - 6 + Math.sin(a) * r, 2 * (1 - t)).fill({ color: col, alpha: 1 - t });
+        b.g
+          .circle(b.x + Math.cos(a) * r, b.y - 6 + Math.sin(a) * r, 2 * (1 - t))
+          .fill({ color: col, alpha: 1 - t });
       }
       return true;
     });
@@ -501,7 +578,8 @@ export class StreetView {
 
   private camera(me: { x: number; y: number } | null) {
     const grid = this.grid!;
-    const w = this.app.screen.width, h = this.app.screen.height;
+    const w = this.app.screen.width,
+      h = this.app.screen.height;
     const fit = Math.min(w / grid.width, h / grid.height);
     const close = Math.min(w, h) / (11 * TILE);
     const scale = Math.max(fit, Math.min(close, 1.7));
@@ -528,20 +606,31 @@ export class StreetView {
     g.clear();
     const mine = poses.find((p) => p.snap.i === this.motion.mySeat);
     if (!me || !mine) return;
-    const w = this.app.screen.width, h = this.app.screen.height;
+    const w = this.app.screen.width,
+      h = this.app.screen.height;
     const s = this.cam.scale;
     const wantLakhe = mine.snap.l === 0;
     for (const p of poses) {
       if (p === mine || (p.snap.l === 1) !== wantLakhe) continue;
-      const sx = this.cam.x + p.x * s, sy = this.cam.y + p.y * s;
+      const sx = this.cam.x + p.x * s,
+        sy = this.cam.y + p.y * s;
       if (sx > 0 && sy > 0 && sx < w && sy < h) continue;
-      const mx = this.cam.x + me.x * s, my = this.cam.y + me.y * s;
+      const mx = this.cam.x + me.x * s,
+        my = this.cam.y + me.y * s;
       const a = Math.atan2(sy - my, sx - mx);
-      const ex = Math.max(18, Math.min(w - 18, sx)), ey = Math.max(18, Math.min(h - 18, sy));
+      const ex = Math.max(18, Math.min(w - 18, sx)),
+        ey = Math.max(18, Math.min(h - 18, sy));
       const col = wantLakhe ? this.look.danger : this.look.me;
-      const tip = (d: number, side: number) => [ex + Math.cos(a + side) * d, ey + Math.sin(a + side) * d];
+      const tip = (d: number, side: number) => [
+        ex + Math.cos(a + side) * d,
+        ey + Math.sin(a + side) * d,
+      ];
       g.poly([...tip(11, 0), ...tip(8, 2.5), ...tip(8, -2.5)]).fill({ color: col, alpha: 0.85 });
-      g.poly([...tip(11, 0), ...tip(8, 2.5), ...tip(8, -2.5)]).stroke({ width: 1.5, color: this.look.ink, alpha: 0.6 });
+      g.poly([...tip(11, 0), ...tip(8, 2.5), ...tip(8, -2.5)]).stroke({
+        width: 1.5,
+        color: this.look.ink,
+        alpha: 0.6,
+      });
     }
   }
 }

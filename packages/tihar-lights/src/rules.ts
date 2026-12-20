@@ -1,4 +1,4 @@
-import { MAX_STRINGS, type Board, type Strings } from "./board";
+import { type Board, MAX_STRINGS, type Strings } from "./board";
 
 export type HouseState = "dark" | "short" | "lit" | "over";
 
@@ -28,8 +28,7 @@ export function blockedBy(board: Board, strings: Strings, link: number): number 
 }
 
 export type CycleResult =
-  | { ok: true; strings: number[]; count: number }
-  | { ok: false; reason: "blocked"; by: number };
+  { ok: true; strings: number[]; count: number } | { ok: false; reason: "blocked"; by: number };
 
 /**
  * Tap on a link: 0 → 1 → 2 → 0. Adding a string where another string
@@ -76,7 +75,8 @@ export function connectedHouses(board: Board, strings: Strings): Set<number> {
 
 export function litCount(board: Board, strings: Strings): number {
   let n = 0;
-  for (let h = 0; h < board.puzzle.houses.length; h++) if (houseState(board, strings, h) === "lit") n++;
+  for (let h = 0; h < board.puzzle.houses.length; h++)
+    if (houseState(board, strings, h) === "lit") n++;
   return n;
 }
 
@@ -121,7 +121,9 @@ export function hint(board: Board, strings: Strings, solution: Strings): Hint | 
     if (strings[l] >= solution[l]) continue;
     const link = board.links[l];
     const score =
-      stringsAt(board, strings, link.a) + stringsAt(board, strings, link.b) + (solution[l] === 2 ? 0.5 : 0);
+      stringsAt(board, strings, link.a) +
+      stringsAt(board, strings, link.b) +
+      (solution[l] === 2 ? 0.5 : 0);
     if (score > bestScore) {
       bestScore = score;
       best = { link: l, count: solution[l], kind: "missing" };

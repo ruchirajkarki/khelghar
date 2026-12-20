@@ -7,8 +7,9 @@
  * from a seed, so the same seed gives the same trail on every phone and on
  * the server, which judges photos with the same functions.
  */
-import { SPECIES, getSpecies, type Habitat, type Rarity, type SpeciesId } from "./species";
+
 import { between, seededRandom } from "./random";
+import { getSpecies, type Habitat, type Rarity, SPECIES, type SpeciesId } from "./species";
 
 export const VIEW_W = 1000;
 export const VIEW_H = 600;
@@ -134,9 +135,7 @@ export function makeTrail(seed: string, lengthMs: number): Trail {
   const lastEnter = lengthMs - 3500;
   let t = 1200;
   while (t < lastEnter) {
-    const avoid = new Set(
-      (Object.keys(busyUntil) as Habitat[]).filter((h) => busyUntil[h] > t),
-    );
+    const avoid = new Set((Object.keys(busyUntil) as Habitat[]).filter((h) => busyUntil[h] > t));
     const species = pick(rand, avoid);
     const s = makeSighting(rand, sightings.length, species, t);
     sightings.push(s);

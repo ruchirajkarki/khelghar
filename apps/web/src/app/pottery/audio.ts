@@ -12,7 +12,9 @@ export class WheelAudio {
 
   private ensure() {
     if (this.ctx || typeof window === "undefined") return this.ctx;
-    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const AC =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return null;
     const ctx = new AC();
     const out = ctx.createGain();
@@ -23,7 +25,10 @@ export class WheelAudio {
     this.hum = ctx.createGain();
     this.hum.gain.value = 0;
     this.hum.connect(out);
-    for (const [freq, g] of [[62, 0.5], [124.6, 0.18]] as const) {
+    for (const [freq, g] of [
+      [62, 0.5],
+      [124.6, 0.18],
+    ] as const) {
       const o = ctx.createOscillator();
       o.type = "sine";
       o.frequency.value = freq;

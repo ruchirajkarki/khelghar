@@ -5,20 +5,28 @@
  * room, and the web page wraps it for a solo game against bots. Both give
  * it a TableHost for time, randomness, the die and sending.
  */
+
 import {
-  DEFAULT_OPTIONS,
-  RuleError,
+  CHAT_MAX,
+  type ChatLine,
+  type ClientMessages,
+  cleanName,
+  SEATS,
+  type TableView,
+} from "./protocol";
+import {
   applyRoll,
   cleanOptions,
   createGame,
-  summarize,
+  DEFAULT_OPTIONS,
   type GameState,
   type GameSummary,
   type Move,
   type Options,
   type PlayerCount,
+  RuleError,
+  summarize,
 } from "./rules";
-import { CHAT_MAX, SEATS, cleanName, type ChatLine, type ClientMessages, type TableView } from "./protocol";
 
 export interface Timing {
   /** A bot rolls after a pause in this range. */
@@ -82,7 +90,14 @@ export interface Seat {
   lastChat: number;
 }
 
-export const BOT_NAMES = ["Hari Bot", "Sita Bot", "Ram Bot", "Gita Bot", "Bikash Bot", "Maya Bot"] as const;
+export const BOT_NAMES = [
+  "Hari Bot",
+  "Sita Bot",
+  "Ram Bot",
+  "Gita Bot",
+  "Bikash Bot",
+  "Maya Bot",
+] as const;
 const BOT_LADDER = ["Up I go!", "Ramro!", "Look at that ladder.", "Hehe."];
 const BOT_SNAKE = ["Aiya, that snake…", "Not again!", "Back down I go.", "Hmm."];
 
@@ -132,7 +147,8 @@ export class MokshapatTable {
     } else {
       this.note(`${name} joined.`);
       const humans = this.humanCount();
-      if (humans > this.options.players) this.options = { ...this.options, players: humans as PlayerCount };
+      if (humans > this.options.players)
+        this.options = { ...this.options, players: humans as PlayerCount };
     }
     this.host.changed();
     return seat;
@@ -165,7 +181,8 @@ export class MokshapatTable {
       this.seats[seat] = { ...s, kind: "bot", clientId: null, connected: true };
       this.game = rename(this.game, seat, s.name, true);
       this.note(`${s.name} left. A bot is rolling for them.`);
-      if (this.game.phase === "playing" && this.game.turn === seat && this.movingUntil === null) this.armTurn();
+      if (this.game.phase === "playing" && this.game.turn === seat && this.movingUntil === null)
+        this.armTurn();
     }
     if (seat === this.hostSeat) this.passHost();
     this.host.changed();
@@ -182,7 +199,11 @@ export class MokshapatTable {
 
   // ---- messages from players ------------------------------------------
 
-  handle<K extends keyof ClientMessages>(clientId: string, type: K, msg: ClientMessages[K] | undefined) {
+  handle<K extends keyof ClientMessages>(
+    clientId: string,
+    type: K,
+    msg: ClientMessages[K] | undefined,
+  ) {
     const seat = this.seatOf(clientId);
     if (seat === null) return;
     const m = (msg ?? {}) as Record<string, unknown>;
@@ -191,7 +212,10 @@ export class MokshapatTable {
         if (seat !== this.hostSeat || this.game || this.quick) return;
         const next = cleanOptions(m.options, this.options);
         if (next.players < this.humanCount()) {
-          this.host.oops(clientId, `${this.humanCount()} people are here, so the game needs at least ${this.humanCount()} tokens.`);
+          this.host.oops(
+            clientId,
+            `${this.humanCount()} people are here, so the game needs at least ${this.humanCount()} tokens.`,
+          );
           next.players = this.options.players;
         }
         this.options = next;
@@ -287,7 +311,11 @@ export class MokshapatTable {
     const o = this.options;
     const rules = [
       o.mode === "mokshapat" ? "Mokshapat board" : "Classic board",
-      o.finish === "exact" ? "exact roll to finish" : o.finish === "bounce" ? "bounce back from 100" : "any roll finishes",
+      o.finish === "exact"
+        ? "exact roll to finish"
+        : o.finish === "bounce"
+          ? "bounce back from 100"
+          : "any roll finishes",
       o.sixAgain ? "a 6 rolls again" : null,
       o.enterOn === "six" ? "a 6 to start" : null,
     ].filter(Boolean);
@@ -350,7 +378,9 @@ export class MokshapatTable {
       this.clearTimers();
       this.deadline = null;
       const winner = g.players[g.winner!];
-      this.note(`${winner.name} reached ${g.options.mode === "mokshapat" ? "Moksha" : "100"} and wins!`);
+      this.note(
+        `${winner.name} reached ${g.options.mode === "mokshapat" ? "Moksha" : "100"} and wins!`,
+      );
       try {
         this.host.finished?.(summarize(g), {
           code: this.code,
@@ -401,7 +431,9 @@ export class MokshapatTable {
   }
 
   private uniqueName(name: string) {
-    const taken = new Set(this.seats.filter((s) => s?.kind === "human").map((s) => s!.name.toLowerCase()));
+    const taken = new Set(
+      this.seats.filter((s) => s?.kind === "human").map((s) => s!.name.toLowerCase()),
+    );
     if (!taken.has(name.toLowerCase())) return name;
     for (let n = 2; ; n++) {
       const candidate = `${name.slice(0, 13)} ${n}`;
@@ -410,7 +442,12 @@ export class MokshapatTable {
   }
 
   private say(seat: number | null, text: string) {
-    const line: ChatLine = { id: ++this.chatId, seat, name: seat === null ? "" : this.seats[seat]!.name, text };
+    const line: ChatLine = {
+      id: ++this.chatId,
+      seat,
+      name: seat === null ? "" : this.seats[seat]!.name,
+      text,
+    };
     this.chatLines = [...this.chatLines.slice(-29), line];
     this.host.chat(line);
   }
@@ -427,4 +464,3 @@ function between([lo, hi]: readonly [number, number], rng: () => number) {
 function rename(g: GameState, seat: number, name: string, isBot: boolean): GameState {
   return { ...g, players: g.players.map((p, i) => (i === seat ? { ...p, name, isBot } : p)) };
 }
-

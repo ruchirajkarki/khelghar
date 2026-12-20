@@ -1,6 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client, type Room } from "@colyseus/sdk";
 import { ROOM_NAME, type TableView } from "@khelghar/everest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // Run this game's timers 20x faster. Set before the room module loads.
 process.env.EVEREST_SPEED = "20";

@@ -65,7 +65,8 @@ function valueNoise(seed: number, scale: number) {
 }
 
 /** Where the ridge line runs at row y. */
-export const ridgeX = (y: number, seed: number) => 22 + Math.round(1.6 * Math.sin(y / 4.5 + (seed % 7)));
+export const ridgeX = (y: number, seed: number) =>
+  22 + Math.round(1.6 * Math.sin(y / 4.5 + (seed % 7)));
 const riverX = (y: number, seed: number) => 34 + Math.round(1.5 * Math.sin(y / 6 + (seed % 5)));
 
 export function makeMap(seed: number): GameMap {
@@ -76,7 +77,11 @@ export function makeMap(seed: number): GameMap {
   const n3 = valueNoise(seed * 31 + 9, 5);
   const rnd = mulberry32(seed * 101 + 3);
   const passY = 16 + Math.floor(rnd() * 5);
-  const fordYs = [6 + Math.floor(rnd() * 4), passY + Math.floor(rnd() * 3) - 1, 27 + Math.floor(rnd() * 4)];
+  const fordYs = [
+    6 + Math.floor(rnd() * 4),
+    passY + Math.floor(rnd() * 3) - 1,
+    27 + Math.floor(rnd() * 4),
+  ];
 
   const tiles: Tile[] = [];
   for (let y = 0; y < h; y++) {
@@ -90,7 +95,8 @@ export function makeMap(seed: number): GameMap {
       if (x < 14 && y < 7 && n2(x, y) > 0.62) elev = 2;
       let terrain: Terrain = "grass";
       const rv = riverX(y, seed);
-      if ((x === rv || x === rv + 1) && !fordYs.some((fy) => Math.abs(y - fy) <= 1)) terrain = "water";
+      if ((x === rv || x === rv + 1) && !fordYs.some((fy) => Math.abs(y - fy) <= 1))
+        terrain = "water";
       else if (n3(x, y) > 0.64) terrain = "forest";
       else if (n2(x + 50, y + 50) > (elev >= 1 ? 0.74 : 0.8)) terrain = "rock";
       tiles.push({ elev, terrain, amount: 0 });
@@ -122,7 +128,9 @@ export function makeMap(seed: number): GameMap {
     patch(map, s.x + 1 + dir * 5, s.y + 5, "rock", 2, 2);
     patch(map, s.x + 1 + dir * 6, s.y - 3, "rock", 2, 2);
   }
-  for (const t of map.tiles) t.amount = t.terrain === "forest" ? TILE_AMOUNT.forest : t.terrain === "rock" ? TILE_AMOUNT.rock : 0;
+  for (const t of map.tiles)
+    t.amount =
+      t.terrain === "forest" ? TILE_AMOUNT.forest : t.terrain === "rock" ? TILE_AMOUNT.rock : 0;
   return map;
 }
 

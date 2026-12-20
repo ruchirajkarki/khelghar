@@ -56,11 +56,11 @@ From `packages/mask-dance/src/rules.ts` and `songs.ts`:
 **Timing windows** (`WINDOWS`), either side of the note:
 
 | Judgment | Window | Points | Accuracy weight | Crowd |
-| --- | --- | --- | --- | --- |
-| Perfect | 45 ms | 300 | 1 | +2.5 |
-| Good | 90 ms | 200 | 0.7 | +1.5 |
-| OK | 135 ms | 100 | 0.4 | +0.3 |
-| Miss | beyond | 0 | 0 | -6 |
+| -------- | ------ | ------ | --------------- | ----- |
+| Perfect  | 45 ms  | 300    | 1               | +2.5  |
+| Good     | 90 ms  | 200    | 0.7             | +1.5  |
+| OK       | 135 ms | 100    | 0.4             | +0.3  |
+| Miss     | beyond | 0      | 0               | -6    |
 
 - A tap only hits the next unjudged note **in its own lane**.
 - A tap up to 210 ms early (`EARLY_MISS`), beyond the ok window, counts as a miss on that note, so mashing doesn't pay.

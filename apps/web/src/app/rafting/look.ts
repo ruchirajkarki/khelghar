@@ -3,7 +3,7 @@
  * theme gets a matching river with no colours of the game's own.
  * If the theme system later gets a `games.rafting` block, read it here.
  */
-import { toHex, type SoundRecipe, type Theme } from "@khelghar/themes";
+import { type SoundRecipe, type Theme, toHex } from "@khelghar/themes";
 
 export function luminance(c: number) {
   const r = (c >> 16) & 255,
@@ -21,7 +21,8 @@ export function mix(a: number, b: number, t: number) {
 /** Move `c` toward `ink` until it stands out on `bg`. */
 function readable(c: number, bg: number, ink: number, gap = 60) {
   let out = c;
-  for (let t = 0.15; Math.abs(luminance(out) - luminance(bg)) < gap && t <= 1; t += 0.15) out = mix(c, ink, t);
+  for (let t = 0.15; Math.abs(luminance(out) - luminance(bg)) < gap && t <= 1; t += 0.15)
+    out = mix(c, ink, t);
   return out;
 }
 
@@ -94,7 +95,10 @@ export function raftLook(theme: Theme): RaftLook {
 export const css = (c: number) => toHex(c);
 
 /** Game sounds, synthesised. The finish uses the theme's own win sound. */
-export const SOUNDS: Record<"stroke" | "synced" | "bump" | "wave" | "overboard" | "rescued" | "beep" | "go", SoundRecipe> = {
+export const SOUNDS: Record<
+  "stroke" | "synced" | "bump" | "wave" | "overboard" | "rescued" | "beep" | "go",
+  SoundRecipe
+> = {
   stroke: { notes: [{ wave: "noise", freq: 0, duration: 0.12, gain: 0.18 }] },
   synced: {
     notes: [

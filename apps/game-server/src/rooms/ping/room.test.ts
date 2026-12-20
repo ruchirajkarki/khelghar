@@ -1,6 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client, type Room } from "@colyseus/sdk";
-import { ROOM_NAME, beatTimes, getTrack, type RaceView } from "@khelghar/ping";
+import { beatTimes, getTrack, type RaceView, ROOM_NAME } from "@khelghar/ping";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const { defineServer } = await import("@colyseus/core");
 const { WebSocketTransport } = await import("@colyseus/ws-transport");
@@ -24,7 +24,8 @@ class Player {
   constructor(public room: Room) {
     room.onMessage("race", (v: RaceView) => {
       this.view = v;
-      if (v.phase === "countdown" && v.startsInMs !== undefined) this.t0 = Date.now() + v.startsInMs;
+      if (v.phase === "countdown" && v.startsInMs !== undefined)
+        this.t0 = Date.now() + v.startsInMs;
     });
     room.onMessage("oops", (o: { text: string }) => this.oops.push(o.text));
   }
@@ -41,41 +42,37 @@ class Player {
 const sdk = () => new Client(`ws://localhost:${PORT}`);
 
 describe("online ping race", () => {
-  it(
-    "races two friends to the same beat and the server scores their taps",
-    async () => {
-      const host = new Player(await sdk().create(ROOM_NAME, { name: "Subash" }));
-      const code = (await host.until((v) => !!v.code)).code;
-      expect(code).toMatch(/^[A-HJ-NP-Z]{4}$/);
-      const friend = new Player(await sdk().joinById(code, { name: "Asha" }));
-      await host.until((v) => v.racers.length === 2);
+  it("races two friends to the same beat and the server scores their taps", async () => {
+    const host = new Player(await sdk().create(ROOM_NAME, { name: "Subash" }));
+    const code = (await host.until((v) => !!v.code)).code;
+    expect(code).toMatch(/^[A-HJ-NP-Z]{4}$/);
+    const friend = new Player(await sdk().joinById(code, { name: "Asha" }));
+    await host.until((v) => v.racers.length === 2);
 
-      friend.room.send("start", {});
-      await new Promise((r) => setTimeout(r, 100));
-      expect(friend.oops).toContain("Only the host can start.");
+    friend.room.send("start", {});
+    await new Promise((r) => setTimeout(r, 100));
+    expect(friend.oops).toContain("Only the host can start.");
 
-      host.room.send("start", {});
-      await host.until((v) => v.phase === "countdown");
-      await friend.until((v) => v.phase === "countdown");
+    host.room.send("start", {});
+    await host.until((v) => v.phase === "countdown");
+    await friend.until((v) => v.phase === "countdown");
 
-      // Both tap along with their own clocks: Subash on every beat, Asha every other beat.
-      const beats = beatTimes(getTrack(undefined).bpm);
-      const play = async (p: Player, every: number) => {
-        for (const [i, b] of beats.entries()) {
-          const wait = p.t0 + b - Date.now();
-          if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-          if (i % every === 0) p.room.send("tap", { t: Date.now() - p.t0 });
-        }
-      };
-      await Promise.all([play(host, 1), play(friend, 2)]);
-      const done = await host.until((v) => v.phase === "results");
-      expect(done.racers.map((r) => [r.name, r.place])).toEqual([
-        ["Subash", 1],
-        ["Asha", 2],
-      ]);
-      expect(done.racers[0].perfect + done.racers[0].good).toBeGreaterThanOrEqual(beats.length - 2);
-      expect(done.racers[0].peakCm).toBeGreaterThan(done.racers[1].peakCm);
-    },
-    60_000,
-  );
+    // Both tap along with their own clocks: Subash on every beat, Asha every other beat.
+    const beats = beatTimes(getTrack(undefined).bpm);
+    const play = async (p: Player, every: number) => {
+      for (const [i, b] of beats.entries()) {
+        const wait = p.t0 + b - Date.now();
+        if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+        if (i % every === 0) p.room.send("tap", { t: Date.now() - p.t0 });
+      }
+    };
+    await Promise.all([play(host, 1), play(friend, 2)]);
+    const done = await host.until((v) => v.phase === "results");
+    expect(done.racers.map((r) => [r.name, r.place])).toEqual([
+      ["Subash", 1],
+      ["Asha", 2],
+    ]);
+    expect(done.racers[0].perfect + done.racers[0].good).toBeGreaterThanOrEqual(beats.length - 2);
+    expect(done.racers[0].peakCm).toBeGreaterThan(done.racers[1].peakCm);
+  }, 60_000);
 });

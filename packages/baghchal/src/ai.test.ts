@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { bestMove, computerBot } from "./ai";
 import { randomBot } from "./players";
-import { applyMove, createInitialState, isLegal, type GameState } from "./rules";
+import { applyMove, createInitialState, type GameState, isLegal } from "./rules";
 
 function seeded(seed: number) {
   let s = seed >>> 0;
-  return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+  return () => (s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32;
 }
 
-async function playOut(tiger: ReturnType<typeof randomBot>, goat: ReturnType<typeof randomBot>, cap = 300) {
+async function playOut(
+  tiger: ReturnType<typeof randomBot>,
+  goat: ReturnType<typeof randomBot>,
+  cap = 300,
+) {
   let s: GameState = createInitialState();
   for (let i = 0; i < cap && !s.winner; i++) {
     const bot = s.turn === "tiger" ? tiger : goat;
@@ -34,7 +38,8 @@ describe("computer opponent", () => {
   it("tigers beat a random goat player most of the time", async () => {
     let wins = 0;
     for (let g = 0; g < 6; g++) {
-      if ((await playOut(computerBot("medium", seeded(g)), randomBot(seeded(100 + g)))) === "tiger") wins++;
+      if ((await playOut(computerBot("medium", seeded(g)), randomBot(seeded(100 + g)))) === "tiger")
+        wins++;
     }
     expect(wins).toBeGreaterThanOrEqual(5);
   });
@@ -42,7 +47,8 @@ describe("computer opponent", () => {
   it("goats beat a random tiger player most of the time", async () => {
     let wins = 0;
     for (let g = 0; g < 6; g++) {
-      if ((await playOut(randomBot(seeded(200 + g)), computerBot("medium", seeded(g)))) === "goat") wins++;
+      if ((await playOut(randomBot(seeded(200 + g)), computerBot("medium", seeded(g)))) === "goat")
+        wins++;
     }
     expect(wins).toBeGreaterThanOrEqual(4);
   });

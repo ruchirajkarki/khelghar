@@ -1,25 +1,25 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 // Few computers ship a Limbu (Sirijonga) font; this one is only loaded on this page.
 import "@fontsource/noto-sans-limbu/400.css";
 import {
   CATEGORIES,
   CATEGORY_INFO,
+  type CategoryChoice,
+  type ClientMessages,
+  cleanName,
   MAX_PLAYERS,
   MIN_PLAYERS,
   NAME_MAX,
-  cleanName,
   normalizeCode,
-  type CategoryChoice,
-  type ClientMessages,
   type QuizView,
   type RoomView,
   type ScoreLine,
 } from "@khelghar/quiz";
-import { useQuizRoom } from "./use-quiz-room";
 import { lobbyUi } from "@/components/lobby/ui";
 import { ArtPic } from "@/lib/art/pic";
+import { useQuizRoom } from "./use-quiz-room";
 
 const NAME_KEY = "khelghar:name";
 const LETTERS = ["A", "B", "C", "D"];
@@ -32,7 +32,9 @@ const ui = {
   input: lobbyUi.input,
   chip: (on: boolean) =>
     `rounded-[4px] px-3.5 py-1.5 text-sm font-semibold ring-1 transition disabled:opacity-40 ${
-      on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
+      on
+        ? "bg-accent text-accent-fg ring-accent"
+        : "bg-surface text-fg ring-line hover:ring-accent/60"
     }`,
   label: lobbyUi.label,
   notice: "rounded-[5px] bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
@@ -41,8 +43,7 @@ const ui = {
 
 const CHOICES: CategoryChoice[] = ["mixed", ...CATEGORIES];
 
-const choiceLabel = (c: CategoryChoice) =>
-  c === "mixed" ? "Mixed" : CATEGORY_INFO[c].name;
+const choiceLabel = (c: CategoryChoice) => (c === "mixed" ? "Mixed" : CATEGORY_INFO[c].name);
 
 /** Fonts for samples whose script most computers don't have. */
 const sampleFont = (lang?: string) =>
@@ -145,10 +146,17 @@ function Entry({
       <div className="grid gap-4 md:grid-cols-2">
         <form onSubmit={create} className={`${ui.panel} space-y-3`}>
           <h2 className="text-lg font-bold">Start a quiz</h2>
-          <p className="text-sm text-muted">Pick a category, then share the code with up to 7 friends.</p>
+          <p className="text-sm text-muted">
+            Pick a category, then share the code with up to 7 friends.
+          </p>
           <div className="flex flex-wrap gap-2">
             {CHOICES.map((c) => (
-              <button type="button" key={c} className={ui.chip(c === category)} onClick={() => setCategory(c)}>
+              <button
+                type="button"
+                key={c}
+                className={ui.chip(c === category)}
+                onClick={() => setCategory(c)}
+              >
                 {choiceLabel(c)}
               </button>
             ))}
@@ -230,14 +238,20 @@ function Lobby({ view, send, onLeave }: { view: RoomView; send: Send; onLeave: (
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {isHost ? (
-            <button className={ui.button} disabled={here < MIN_PLAYERS} onClick={() => send("start", {})}>
+            <button
+              className={ui.button}
+              disabled={here < MIN_PLAYERS}
+              onClick={() => send("start", {})}
+            >
               Start the quiz
             </button>
           ) : (
             <p className="text-muted">Waiting for the host to start…</p>
           )}
           {isHost && here < MIN_PLAYERS && (
-            <p className="text-sm text-muted">Share the code: you need at least {MIN_PLAYERS} players.</p>
+            <p className="text-sm text-muted">
+              Share the code: you need at least {MIN_PLAYERS} players.
+            </p>
           )}
         </div>
       </div>
@@ -279,7 +293,17 @@ function useNow(active: boolean) {
   return now;
 }
 
-function Play({ view, skew, send, onLeave }: { view: RoomView; skew: number; send: Send; onLeave: () => void }) {
+function Play({
+  view,
+  skew,
+  send,
+  onLeave,
+}: {
+  view: RoomView;
+  skew: number;
+  send: Send;
+  onLeave: () => void;
+}) {
   const g = view.game!;
   const now = useNow(view.deadline !== null) + skew;
   const left = view.deadline ? Math.max(0, view.deadline - now) : 0;
@@ -294,13 +318,18 @@ function Play({ view, skew, send, onLeave }: { view: RoomView; skew: number; sen
           <>
             <div className="flex items-center justify-between gap-3 text-sm">
               <span className={ui.label}>
-                Question {g.index + 1} of {g.total} ·{" "}
-                {CATEGORY_INFO[g.category].name}
+                Question {g.index + 1} of {g.total} · {CATEGORY_INFO[g.category].name}
               </span>
-              {g.phase === "question" && <span className="text-lg font-bold tabular-nums">{Math.ceil(left / 1000)}</span>}
+              {g.phase === "question" && (
+                <span className="text-lg font-bold tabular-nums">{Math.ceil(left / 1000)}</span>
+              )}
             </div>
             {g.phase === "question" && <TimeBar left={left} />}
-            {g.phase === "ready" ? <GetReady game={g} /> : <QuestionCard game={g} you={view.you} send={send} />}
+            {g.phase === "ready" ? (
+              <GetReady game={g} />
+            ) : (
+              <QuestionCard game={g} you={view.you} send={send} />
+            )}
           </>
         )}
       </div>
@@ -317,7 +346,11 @@ function Play({ view, skew, send, onLeave }: { view: RoomView; skew: number; sen
 function TimeBar({ left }: { left: number }) {
   const pct = Math.min(100, (left / 15_000) * 100);
   return (
-    <div className="h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={Math.round(pct)}>
+    <div
+      className="h-2 overflow-hidden rounded-full bg-surface-2"
+      role="progressbar"
+      aria-valuenow={Math.round(pct)}
+    >
       <div
         className={`h-full rounded-full transition-[width] duration-100 ease-linear ${pct < 25 ? "bg-danger" : "bg-accent"}`}
         style={{ width: `${pct}%` }}
@@ -343,7 +376,8 @@ function QuestionCard({ game, you, send }: { game: QuizView; you: string; send: 
   const answered = game.scoreboard.filter((r) => r.answered).length;
 
   const style = (i: number) => {
-    const base = "flex w-full items-center gap-3 rounded-md px-4 py-3.5 text-left font-semibold ring-1 transition";
+    const base =
+      "flex w-full items-center gap-3 rounded-md px-4 py-3.5 text-left font-semibold ring-1 transition";
     if (revealed) {
       if (i === game.answer) return `${base} bg-accent text-accent-fg ring-accent`;
       if (i === game.myChoice) return `${base} bg-danger/15 text-danger ring-danger/60`;
@@ -376,7 +410,9 @@ function QuestionCard({ game, you, send }: { game: QuizView; you: string; send: 
             disabled={revealed || game.myChoice !== null}
             onClick={() => send("answer", { index: game.index, choice: i })}
           >
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[4px] bg-bg/40 text-sm font-semibold">{LETTERS[i]}</span>
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[4px] bg-bg/40 text-sm font-semibold">
+              {LETTERS[i]}
+            </span>
             <span>{opt}</span>
           </button>
         ))}
@@ -384,7 +420,9 @@ function QuestionCard({ game, you, send }: { game: QuizView; you: string; send: 
       {revealed ? (
         <div className={`${ui.panel} space-y-1`}>
           <p className="flex items-center gap-2 text-lg font-bold">
-            {mine?.last && <ArtPic game="quiz" name={mine.last.correct ? "right" : "wrong"} size={32} />}
+            {mine?.last && (
+              <ArtPic game="quiz" name={mine.last.correct ? "right" : "wrong"} size={32} />
+            )}
             {mine?.last?.correct
               ? `Right! +${mine.last.points}`
               : mine?.last
@@ -416,10 +454,14 @@ function Scoreboard({ game, you }: { game: QuizView; you: string }) {
           >
             <span className="truncate">
               <span className="text-muted">{r.rank}.</span> {r.name}
-              {game.phase === "question" && r.answered && <span className="ml-1 text-xs text-muted">✓</span>}
+              {game.phase === "question" && r.answered && (
+                <span className="ml-1 text-xs text-muted">✓</span>
+              )}
             </span>
             <span className="font-semibold">
-              {revealed && r.last?.points ? <span className="mr-1 text-xs text-accent">+{r.last.points}</span> : null}
+              {revealed && r.last?.points ? (
+                <span className="mr-1 text-xs text-accent">+{r.last.points}</span>
+              ) : null}
               {r.score}
             </span>
           </li>
@@ -456,7 +498,9 @@ function Final({ game, isHost, send }: { game: QuizView; isHost: boolean; send: 
           Back to the room
         </button>
       ) : (
-        <p className="text-sm text-muted">The host can take everyone back to the room for another round.</p>
+        <p className="text-sm text-muted">
+          The host can take everyone back to the room for another round.
+        </p>
       )}
     </div>
   );

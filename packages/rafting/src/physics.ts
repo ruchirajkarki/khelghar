@@ -7,7 +7,7 @@
  * is the angle of its nose from straight downstream: positive turns the nose
  * toward +x (river right).
  */
-import { banksAt, flowAt, type Course } from "./course";
+import { banksAt, type Course, flowAt } from "./course";
 
 export const SEATS = 4;
 /** Seats 0 and 2 paddle on the left, 1 and 3 on the right. 0 and 1 sit at the front. */
@@ -345,7 +345,12 @@ function hitRocks(w: World, rng: () => number): number {
     if (impact < 0.6 || w.t - w.lastBump < 0.6) continue;
     w.bumps++;
     w.lastBump = w.t;
-    w.events.push({ kind: "bump", power: impact, x: rock.x + nx * rock.r, y: rock.y + ny * rock.r });
+    w.events.push({
+      kind: "bump",
+      power: impact,
+      x: rock.x + nx * rock.r,
+      y: rock.y + ny * rock.r,
+    });
     if (impact < PHYS.hardHit) continue;
     // The side that hit the rock may lose someone.
     const r = rightOf(raft.heading);

@@ -48,7 +48,7 @@ export const DEFAULT_OPTIONS: FlightOptions = {
 };
 
 const pick = <T extends string>(table: Record<T, unknown>, v: unknown, fallback: T): T =>
-  typeof v === "string" && Object.prototype.hasOwnProperty.call(table, v) ? (v as T) : fallback;
+  typeof v === "string" && Object.hasOwn(table, v) ? (v as T) : fallback;
 
 /** Anything (from the network) into valid options, keeping `base` for what's missing or wrong. */
 export function cleanOptions(input: unknown, base: FlightOptions = DEFAULT_OPTIONS): FlightOptions {

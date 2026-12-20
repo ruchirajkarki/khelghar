@@ -1,10 +1,10 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { defineServer } from "@colyseus/core";
-import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client, type Room } from "@colyseus/sdk";
+import { WebSocketTransport } from "@colyseus/ws-transport";
 import { ROOM_NAME as BAGHCHAL, type BaghchalTable } from "@khelghar/baghchal";
-import { ROOM_NAME as RMCS, type TableView } from "@khelghar/rmcs";
 import type { VoiceGrant } from "@khelghar/lobby";
+import { ROOM_NAME as RMCS, type TableView } from "@khelghar/rmcs";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { rooms } from "../rooms";
 
 const PORT = 3100 + Math.floor(Math.random() * 200);
@@ -114,7 +114,9 @@ describe("shared lobby", () => {
   it("works for Raja Mantri Chor Sipahi: two strangers, bots in the other two seats", async () => {
     const a = new Seat<TableView>(await sdk().joinOrCreate(RMCS, { name: "Asha", mode: "quick" }));
     await a.until((t) => t.seats.some((s) => s?.isYou));
-    const b = new Seat<TableView>(await sdk().joinOrCreate(RMCS, { name: "Bikash", mode: "quick" }));
+    const b = new Seat<TableView>(
+      await sdk().joinOrCreate(RMCS, { name: "Bikash", mode: "quick" }),
+    );
     const bt = await b.until((t) => t.stage === "playing", 5000);
     expect(bt.code).toBe(a.table!.code);
     expect(bt.seats.filter((s) => s?.kind === "human")).toHaveLength(2);

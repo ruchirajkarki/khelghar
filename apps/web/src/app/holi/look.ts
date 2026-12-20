@@ -15,7 +15,9 @@ export function mix(a: number, b: number, t: number) {
 }
 
 export function luminance(c: number) {
-  const r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+  const r = (c >> 16) & 255,
+    g = (c >> 8) & 255,
+    b = c & 255;
   return 0.299 * r + 0.587 * g + 0.114 * b;
 }
 
@@ -91,7 +93,10 @@ export function holiLook(theme: Theme): HoliLook {
 export const css = (c: number) => toHex(c);
 
 /** Splashy sound recipes for this game (no audio files). */
-export const HOLI_SOUNDS: Record<"squirt" | "throw" | "pop" | "soaked" | "dizzy" | "count" | "go", SoundRecipe> = {
+export const HOLI_SOUNDS: Record<
+  "squirt" | "throw" | "pop" | "soaked" | "dizzy" | "count" | "go",
+  SoundRecipe
+> = {
   squirt: { notes: [{ wave: "noise", freq: 0, duration: 0.07, gain: 0.07 }] },
   throw: { notes: [{ wave: "sine", freq: 260, toFreq: 520, duration: 0.14, gain: 0.08 }] },
   pop: {

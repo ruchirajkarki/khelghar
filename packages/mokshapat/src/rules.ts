@@ -8,7 +8,7 @@
  * climb it; land on a snake's head and you slide down. First to square 100
  * wins.
  */
-import { BOARDS, LAST, jumpAt, type Board, type Jump } from "./board";
+import { BOARDS, type Board, type Jump, jumpAt, LAST } from "./board";
 
 export type Mode = "mokshapat" | "classic";
 /**
@@ -56,7 +56,9 @@ export function cleanOptions(raw: unknown, base: Options = DEFAULT_OPTIONS): Opt
     finish: FINISHES.includes(r.finish as Finish) ? (r.finish as Finish) : base.finish,
     sixAgain: typeof r.sixAgain === "boolean" ? r.sixAgain : base.sixAgain,
     enterOn: ENTERS.includes(r.enterOn as Enter) ? (r.enterOn as Enter) : base.enterOn,
-    players: PLAYER_COUNTS.includes(r.players as PlayerCount) ? (r.players as PlayerCount) : base.players,
+    players: PLAYER_COUNTS.includes(r.players as PlayerCount)
+      ? (r.players as PlayerCount)
+      : base.players,
   };
 }
 
@@ -118,7 +120,8 @@ export function createGame(
   players: { id: string; name: string; isBot: boolean }[],
   options: Partial<Options> = {},
 ): GameState {
-  if (players.length < 2 || players.length > 4) throw new RuleError("Mokshapat needs 2 to 4 players.");
+  if (players.length < 2 || players.length > 4)
+    throw new RuleError("Mokshapat needs 2 to 4 players.");
   const opts = cleanOptions(options);
   return {
     options: { ...opts, players: players.length as PlayerCount },

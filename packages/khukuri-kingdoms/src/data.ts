@@ -41,7 +41,18 @@ export interface UnitStats {
 }
 
 export const UNITS: Record<UnitKind, UnitStats> = {
-  villager: { cost: { rice: 50 }, hp: 25, speed: 1.5, attack: 3, range: 0.9, cooldown: 1.5, sight: 5, trainS: 12, era: 1, ranged: false },
+  villager: {
+    cost: { rice: 50 },
+    hp: 25,
+    speed: 1.5,
+    attack: 3,
+    range: 0.9,
+    cooldown: 1.5,
+    sight: 5,
+    trainS: 12,
+    era: 1,
+    ranged: false,
+  },
   khukuri: {
     cost: { rice: 60, timber: 20 },
     hp: 60,
@@ -76,8 +87,18 @@ export const UNIT_NAMES: Record<Faction, Record<UnitKind, string>> = {
   company: { villager: "Camp worker", khukuri: "Infantry", archer: "Musketeer" },
 };
 
-export type BuildingKind = "hall" | "house" | "field" | "store" | "barracks" | "tower" | "fort" | "market" | "temple";
-export const BUILD_MENU: BuildingKind[] = ["house", "field", "store", "barracks", "tower", "fort", "market", "temple"];
+export type BuildingKind =
+  "hall" | "house" | "field" | "store" | "barracks" | "tower" | "fort" | "market" | "temple";
+export const BUILD_MENU: BuildingKind[] = [
+  "house",
+  "field",
+  "store",
+  "barracks",
+  "tower",
+  "fort",
+  "market",
+  "temple",
+];
 
 export interface BuildingStats {
   name: string;
@@ -115,9 +136,19 @@ export const BUILDINGS: Record<BuildingKind, BuildingStats> = {
     dropoff: ["rice", "timber", "stone", "salt"],
     trains: ["villager"],
     shoots: { attack: 4, range: 5, cooldown: 2 },
-    blurb: "Trains villagers, takes every resource, and leads the village into the next era. Lose it and you lose.",
+    blurb:
+      "Trains villagers, takes every resource, and leads the village into the next era. Lose it and you lose.",
   },
-  house: { name: "House", size: 2, hp: 250, cost: { timber: 30 }, buildS: 15, era: 1, pop: 5, blurb: "Room for 5 more people." },
+  house: {
+    name: "House",
+    size: 2,
+    hp: 250,
+    cost: { timber: 30 },
+    buildS: 15,
+    era: 1,
+    pop: 5,
+    blurb: "Room for 5 more people.",
+  },
   field: {
     name: "Rice terrace",
     size: 2,
@@ -199,7 +230,13 @@ export interface EraInfo {
 }
 
 export const ERAS: Record<Era, EraInfo> = {
-  1: { name: "Hill settlement", nepali: "Gaun", cost: {}, researchS: 0, blurb: "Farms, houses and a few khukuri soldiers." },
+  1: {
+    name: "Hill settlement",
+    nepali: "Gaun",
+    cost: {},
+    researchS: 0,
+    blurb: "Farms, houses and a few khukuri soldiers.",
+  },
   2: {
     name: "Trade town",
     nepali: "Bazaar",
@@ -225,7 +262,11 @@ export const CARRY = 10;
 export const QUEUE_MAX = 5;
 
 /** Gather speed per second for a villager. */
-export const GATHER: Record<"rice" | "timber" | "stone", number> = { rice: 0.55, timber: 0.6, stone: 0.45 };
+export const GATHER: Record<"rice" | "timber" | "stone", number> = {
+  rice: 0.55,
+  timber: 0.6,
+  stone: 0.45,
+};
 /** What one forest or rock tile holds. */
 export const TILE_AMOUNT = { forest: 100, rock: 250 } as const;
 

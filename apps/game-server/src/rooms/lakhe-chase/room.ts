@@ -9,14 +9,14 @@
  * a second ("snap"). Nothing in this game is secret, so everyone gets the
  * same snapshot.
  */
-import { Room, type Client } from "@colyseus/core";
+import { type Client, Room } from "@colyseus/core";
 import {
-  LakheTable,
-  SEATS,
-  cleanName,
-  makeTiming,
   type ClientMessages,
+  cleanName,
   type JoinOptions,
+  LakheTable,
+  makeTiming,
+  SEATS,
   type ServerMessages,
 } from "@khelghar/lakhe-chase";
 import { claimCode, releaseCode } from "../../codes";
@@ -27,7 +27,14 @@ import { Lobby, type LobbyGame } from "../../lobby";
 const SPEED = Number(process.env.LC_SPEED ?? 1) || 1;
 const RECONNECT_SECONDS = Math.max(1, Math.round(60 / SPEED));
 
-const MESSAGES: (keyof ClientMessages)[] = ["start", "settings", "stick", "dash", "chat", "playAgain"];
+const MESSAGES: (keyof ClientMessages)[] = [
+  "start",
+  "settings",
+  "stick",
+  "dash",
+  "chat",
+  "playAgain",
+];
 
 export class LakheChaseRoom extends Room {
   maxClients = SEATS;

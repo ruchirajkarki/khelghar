@@ -1,29 +1,29 @@
 import { describe, expect, it } from "vitest";
 import {
   ANSWER_MS,
-  BUILT_IN_QUESTIONS,
-  CATEGORIES,
-  MAX_POINTS,
-  MIN_POINTS,
-  QUESTIONS_PER_GAME,
-  RuleError,
   addPlayer,
   allAnswered,
+  BUILT_IN_QUESTIONS,
+  CATEGORIES,
   countFor,
   createGame,
   isCategoryChoice,
+  MAX_POINTS,
+  MIN_POINTS,
   nextQuestion,
   openQuestion,
   pickQuestions,
   pointsFor,
   prepareQuestion,
+  QUESTIONS_PER_GAME,
+  type QuizState,
   questionProblems,
+  RuleError,
   revealAnswer,
   standings,
   submitAnswer,
   viewFor,
   winners,
-  type QuizState,
 } from "./index";
 
 function seededRng(seed: number) {
@@ -40,7 +40,10 @@ const two = [
 ];
 
 function game(seed = 1): QuizState {
-  return createGame(two, pickQuestions(BUILT_IN_QUESTIONS, "mixed", QUESTIONS_PER_GAME, seededRng(seed)));
+  return createGame(
+    two,
+    pickQuestions(BUILT_IN_QUESTIONS, "mixed", QUESTIONS_PER_GAME, seededRng(seed)),
+  );
 }
 
 describe("question bank", () => {
@@ -57,12 +60,15 @@ describe("question bank", () => {
 
   it("has well over 150 questions and enough in every category for a game", () => {
     expect(BUILT_IN_QUESTIONS.length).toBeGreaterThanOrEqual(150);
-    for (const c of CATEGORIES) expect(countFor(BUILT_IN_QUESTIONS, c), c).toBeGreaterThanOrEqual(20);
+    for (const c of CATEGORIES)
+      expect(countFor(BUILT_IN_QUESTIONS, c), c).toBeGreaterThanOrEqual(20);
   });
 
   it("no song lyrics or finish-the-line questions", () => {
     for (const q of BUILT_IN_QUESTIONS) {
-      expect(q.prompt.toLowerCase()).not.toMatch(/lyric|finish the line|complete the line|next line/);
+      expect(q.prompt.toLowerCase()).not.toMatch(
+        /lyric|finish the line|complete the line|next line/,
+      );
     }
   });
 });
@@ -82,7 +88,13 @@ describe("picking questions", () => {
 
   it("avoids recently played questions when it can", () => {
     const first = pickQuestions(BUILT_IN_QUESTIONS, "food", 10, seededRng(5));
-    const again = pickQuestions(BUILT_IN_QUESTIONS, "food", 10, seededRng(6), new Set(first.map((q) => q.id)));
+    const again = pickQuestions(
+      BUILT_IN_QUESTIONS,
+      "food",
+      10,
+      seededRng(6),
+      new Set(first.map((q) => q.id)),
+    );
     expect(again.filter((q) => first.some((f) => f.id === q.id))).toHaveLength(0);
   });
 

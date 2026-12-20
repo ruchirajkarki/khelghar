@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  ITEMS,
-  STAGES,
-  UPGRADES,
   addOffline,
   autoWork,
   buy,
@@ -10,20 +7,23 @@ import {
   checkSave,
   fastestEarning,
   IMPORT_LIMIT,
+  ITEMS,
   money,
   newProgress,
   offlineEarnings,
   offlineHours,
   openShop,
+  type Progress,
   parseProgress,
+  type Shop,
+  STAGES,
   seats,
   spent,
   step,
   stoves,
   tap,
+  UPGRADES,
   upgradeCost,
-  type Progress,
-  type Shop,
 } from "./index";
 
 const T0 = 1_700_000_000_000;
@@ -50,7 +50,11 @@ describe("money", () => {
     expect(money(p)).toBe(20);
     const again = buy(p, { kind: "upgrade", id: "kettle" });
     expect(again).toBe(p);
-    expect(checkPurchase(p, { kind: "upgrade", id: "kettle" })).toEqual({ ok: false, reason: "money", cost: upgradeCost("kettle", 1) });
+    expect(checkPurchase(p, { kind: "upgrade", id: "kettle" })).toEqual({
+      ok: false,
+      reason: "money",
+      cost: upgradeCost("kettle", 1),
+    });
   });
 
   it("upgrade costs grow each level", () => {
@@ -64,8 +68,14 @@ describe("money", () => {
 describe("stages and unlocks", () => {
   it("items and upgrades wait for their stage", () => {
     const p = rich(newProgress(T0));
-    expect(checkPurchase(p, { kind: "item", id: "samosa" })).toMatchObject({ ok: false, reason: "locked" });
-    expect(checkPurchase(p, { kind: "upgrade", id: "bench" })).toMatchObject({ ok: false, reason: "locked" });
+    expect(checkPurchase(p, { kind: "item", id: "samosa" })).toMatchObject({
+      ok: false,
+      reason: "locked",
+    });
+    expect(checkPurchase(p, { kind: "upgrade", id: "bench" })).toMatchObject({
+      ok: false,
+      reason: "locked",
+    });
     const pasal = buy(p, { kind: "stage" });
     expect(pasal.stage).toBe(1);
     expect(checkPurchase(pasal, { kind: "item", id: "samosa" }).ok).toBe(true);
@@ -73,11 +83,17 @@ describe("stages and unlocks", () => {
 
   it("a thela has room for one stove; the next stage makes room for a second", () => {
     const p = rich(newProgress(T0));
-    expect(checkPurchase(p, { kind: "upgrade", id: "stove" })).toMatchObject({ ok: false, reason: "locked" });
+    expect(checkPurchase(p, { kind: "upgrade", id: "stove" })).toMatchObject({
+      ok: false,
+      reason: "locked",
+    });
     let pasal = buy(p, { kind: "stage" });
     pasal = buy(pasal, { kind: "upgrade", id: "stove" });
     expect(stoves(pasal)).toBe(2);
-    expect(checkPurchase(pasal, { kind: "upgrade", id: "stove" })).toMatchObject({ ok: false, reason: "locked" });
+    expect(checkPurchase(pasal, { kind: "upgrade", id: "stove" })).toMatchObject({
+      ok: false,
+      reason: "locked",
+    });
   });
 
   it("the café is the last stage and everything can be bought there", () => {
@@ -87,7 +103,8 @@ describe("stages and unlocks", () => {
     expect(checkPurchase(p, { kind: "stage" })).toEqual({ ok: false, reason: "maxed" });
     for (const item of ITEMS) p = buy(p, { kind: "item", id: item.id });
     expect(p.menu).toHaveLength(ITEMS.length);
-    for (const u of UPGRADES) for (let l = 0; l < u.maxLevel + 2; l++) p = buy(p, { kind: "upgrade", id: u.id });
+    for (const u of UPGRADES)
+      for (let l = 0; l < u.maxLevel + 2; l++) p = buy(p, { kind: "upgrade", id: u.id });
     for (const u of UPGRADES) expect(p.upgrades[u.id]).toBe(u.maxLevel);
     expect(money(p)).toBeGreaterThanOrEqual(0);
     expect(parseProgress(JSON.parse(JSON.stringify(p)))).toEqual(p);
@@ -231,7 +248,9 @@ describe("checking saves", () => {
     const tooRich = { ...prev, earned: prev.earned + 50_000 };
     expect(checkSave(prev, tooRich, 10_000).ok).toBe(false);
     // Claiming a week away does not help: the stoves stop at the cap.
-    expect(checkSave(prev, { ...prev, earned: prev.earned + 500_000 }, 7 * 24 * 3600_000).ok).toBe(false);
+    expect(checkSave(prev, { ...prev, earned: prev.earned + 500_000 }, 7 * 24 * 3600_000).ok).toBe(
+      false,
+    );
     expect(checkSave(prev, { ...prev, served: prev.served - 1 }, 10_000).ok).toBe(false);
     expect(checkSave(prev, { ...prev, startedAt: T0 + 1 }, 10_000).ok).toBe(false);
   });

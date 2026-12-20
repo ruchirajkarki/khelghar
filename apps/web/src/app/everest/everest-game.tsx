@@ -1,42 +1,42 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
+  atCamp,
   CHAT_MAX,
+  type ChatLine,
+  type ClientMessages,
+  type Climber,
   CODE_LENGTH,
+  canFixRope,
+  cleanName,
+  type DayChoice,
   DEATH_ZONE_FROM,
+  type GameView,
+  isActive,
   MAX_DAYS,
   MAX_STRENGTH,
   NAME_MAX,
-  ROLES,
-  ROLE_INFO,
-  ROUTE,
-  SUMMIT,
-  START_SUPPLIES,
-  atCamp,
-  canFixRope,
-  cleanName,
-  isActive,
   normalizeCode,
-  scoreClimb,
-  suggestPlan,
-  type ChatLine,
-  type Climber,
-  type ClientMessages,
-  type DayChoice,
-  type GameView,
   type Plan,
+  ROLE_INFO,
+  ROLES,
+  ROUTE,
   type Role,
   type RoleAction,
+  START_SUPPLIES,
+  SUMMIT,
+  scoreClimb,
+  suggestPlan,
   type TableView,
   type Weather,
 } from "@khelghar/everest";
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
-import type { MountainView } from "./mountain-view";
 import { css, everestLook } from "./look";
+import type { MountainView } from "./mountain-view";
 import { useEverestTable } from "./use-everest-table";
-import { lobbyUi } from "@/components/lobby/ui";
 
 const NAME_KEY = "khelghar:name";
 const ROLE_KEY = "khelghar:everest:role";
@@ -51,7 +51,9 @@ const ui = {
   input: lobbyUi.input,
   chip: (on: boolean) =>
     `rounded-[4px] px-3.5 py-1.5 text-sm font-semibold ring-1 transition disabled:cursor-not-allowed disabled:opacity-40 ${
-      on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
+      on
+        ? "bg-accent text-accent-fg ring-accent"
+        : "bg-surface text-fg ring-line hover:ring-accent/60"
     }`,
   label: lobbyUi.label,
   notice: "rounded-[5px] bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
@@ -100,7 +102,11 @@ export function EverestGame() {
             <div className="space-y-4">
               <Team table={table} game={game} />
               <Supplies game={game} />
-              {conn.mode === "online" ? <Chat lines={t.chat} send={t.send} /> : <Notes lines={t.chat} />}
+              {conn.mode === "online" ? (
+                <Chat lines={t.chat} send={t.send} />
+              ) : (
+                <Notes lines={t.chat} />
+              )}
               <HowToPlay />
               <button className={`${ui.quietButton} w-full`} onClick={t.leave}>
                 {conn.mode === "local" ? "Leave this climb" : "Leave the expedition"}
@@ -210,8 +216,14 @@ function Entry({
       <div className="grid gap-4 md:grid-cols-2">
         <div className={`${ui.panel} flex flex-col gap-3`}>
           <h2 className="text-lg font-bold">Climb solo</h2>
-          <p className="flex-1 text-sm text-muted">Bot climbers take the other three roles. About ten minutes a climb.</p>
-          <button className={ui.button} disabled={!clean || busy} onClick={() => go(() => onSolo(clean, role))}>
+          <p className="flex-1 text-sm text-muted">
+            Bot climbers take the other three roles. About ten minutes a climb.
+          </p>
+          <button
+            className={ui.button}
+            disabled={!clean || busy}
+            onClick={() => go(() => onSolo(clean, role))}
+          >
             Start climbing
           </button>
         </div>
@@ -220,14 +232,24 @@ function Entry({
           <p className="flex-1 text-sm text-muted">
             Join other climbers looking for a team. Bots fill any role nobody takes.
           </p>
-          <button className={ui.button} disabled={!clean || busy} onClick={() => go(() => onQuick(clean, role))}>
+          <button
+            className={ui.button}
+            disabled={!clean || busy}
+            onClick={() => go(() => onQuick(clean, role))}
+          >
             {busy ? "Connecting…" : "Find a team"}
           </button>
         </div>
         <div className={`${ui.panel} flex flex-col gap-3`}>
           <h2 className="text-lg font-bold">Climb with friends</h2>
-          <p className="flex-1 text-sm text-muted">Get a code and share it. You start when your team is ready.</p>
-          <button className={ui.button} disabled={!clean || busy} onClick={() => go(() => onCreate(clean, role))}>
+          <p className="flex-1 text-sm text-muted">
+            Get a code and share it. You start when your team is ready.
+          </p>
+          <button
+            className={ui.button}
+            disabled={!clean || busy}
+            onClick={() => go(() => onCreate(clean, role))}
+          >
             Make a private expedition
           </button>
         </div>
@@ -253,7 +275,8 @@ function Lobby({ table, send }: { table: TableView; send: Send }) {
   const me = table.mySeat === null ? null : table.seats[table.mySeat];
   const isHost = !!me?.isHost;
   const [copied, setCopied] = useState(false);
-  const link = typeof window === "undefined" ? "" : `${window.location.origin}/everest?room=${table.code}`;
+  const link =
+    typeof window === "undefined" ? "" : `${window.location.origin}/everest?room=${table.code}`;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);
@@ -277,7 +300,10 @@ function Lobby({ table, send }: { table: TableView; send: Send }) {
         {ROLES.map((r, i) => {
           const s = table.seats[i];
           return (
-            <div key={r} className="flex items-center gap-3 rounded-[5px] bg-bg p-3 ring-1 ring-line">
+            <div
+              key={r}
+              className="flex items-center gap-3 rounded-[5px] bg-bg p-3 ring-1 ring-line"
+            >
               <RoleDot role={r} />
               <div className="min-w-0 flex-1">
                 <p className={ui.label}>{ROLE_INFO[r].name}</p>
@@ -308,7 +334,9 @@ function Lobby({ table, send }: { table: TableView; send: Send }) {
             Start the climb{humans < 4 ? " (bots fill the rest)" : ""}
           </button>
         ) : (
-          <p className="text-sm text-muted">The expedition leader starts the climb when everyone is in.</p>
+          <p className="text-sm text-muted">
+            The expedition leader starts the climb when everyone is in.
+          </p>
         )}
       </div>
     </div>
@@ -317,9 +345,19 @@ function Lobby({ table, send }: { table: TableView; send: Send }) {
 
 // ---- the climb ------------------------------------------------------------------
 
-function Play({ table, game, send, local }: { table: TableView; game: GameView; send: Send; local: boolean }) {
+function Play({
+  table,
+  game,
+  send,
+  local,
+}: {
+  table: TableView;
+  game: GameView;
+  send: Send;
+  local: boolean;
+}) {
   const myId = table.mySeat === null ? null : String(table.mySeat);
-  const me = myId === null ? null : game.climbers.find((c) => c.id === myId) ?? null;
+  const me = myId === null ? null : (game.climbers.find((c) => c.id === myId) ?? null);
   useClimbSounds(game);
   const here = ROUTE[game.position];
   const over = game.phase === "won" || game.phase === "lost";
@@ -343,7 +381,10 @@ function Play({ table, game, send, local }: { table: TableView; game: GameView; 
         <div className="min-w-0">
           <p className={ui.label}>Team is at</p>
           <p className="truncate text-xl font-bold">
-            {here.name} <span className="text-base font-normal text-muted">{here.altitude.toLocaleString("en")} m</span>
+            {here.name}{" "}
+            <span className="text-base font-normal text-muted">
+              {here.altitude.toLocaleString("en")} m
+            </span>
           </p>
         </div>
         {deathZone && !over && (
@@ -355,11 +396,15 @@ function Play({ table, game, send, local }: { table: TableView; game: GameView; 
 
       <Mountain game={game} />
 
-      {game.phase === "planning" && me && isActive(me) && <PlanPanel table={table} game={game} me={me} send={send} />}
+      {game.phase === "planning" && me && isActive(me) && (
+        <PlanPanel table={table} game={game} me={me} send={send} />
+      )}
       {game.phase === "planning" && me && !isActive(me) && (
         <div className={ui.panel}>
           <p className="font-semibold">You turned back on day {me.turnedBack}.</p>
-          <p className="text-sm text-muted">You&apos;re safe at Base Camp. Cheer your team on from here.</p>
+          <p className="text-sm text-muted">
+            You&apos;re safe at Base Camp. Cheer your team on from here.
+          </p>
         </div>
       )}
       {game.phase === "report" && <Report table={table} game={game} send={send} local={local} />}
@@ -408,18 +453,35 @@ function Mountain({ game }: { game: GameView }) {
 
   return (
     <div className="overflow-hidden rounded-md ring-1 ring-line">
-      <div ref={boxRef} className="h-[300px] w-full sm:h-[400px]" aria-label="The mountain and the team's position" />
+      <div
+        ref={boxRef}
+        className="h-[300px] w-full sm:h-[400px]"
+        aria-label="The mountain and the team's position"
+      />
     </div>
   );
 }
 
-function PlanPanel({ table, game, me, send }: { table: TableView; game: GameView; me: Climber; send: Send }) {
+function PlanPanel({
+  table,
+  game,
+  me,
+  send,
+}: {
+  table: TableView;
+  game: GameView;
+  me: Climber;
+  send: Send;
+}) {
   const mine = game.choices[me.id];
   const ready = !!game.ready[me.id];
   const plan = mine?.plan;
   const action = mine?.action ?? null;
   const choose = (next: Partial<DayChoice>) =>
-    send("choose", { plan: next.plan ?? plan ?? suggestPlan(game), action: "action" in next ? next.action! : action });
+    send("choose", {
+      plan: next.plan ?? plan ?? suggestPlan(game),
+      action: "action" in next ? next.action! : action,
+    });
   const left = useCountdown(table.deadline);
   const team = game.climbers.filter(isActive);
 
@@ -441,12 +503,16 @@ function PlanPanel({ table, game, me, send }: { table: TableView; game: GameView
                 disabled={disabled}
                 onClick={() => choose({ plan: p })}
                 className={`rounded-[5px] p-3 text-left ring-1 transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                  plan === p ? "bg-accent text-accent-fg ring-accent" : "bg-bg ring-line hover:ring-accent/60"
+                  plan === p
+                    ? "bg-accent text-accent-fg ring-accent"
+                    : "bg-bg ring-line hover:ring-accent/60"
                 }`}
               >
                 <span className="block font-semibold">{PLAN_LABEL[p]}</span>
                 <span className={`block text-xs ${plan === p ? "opacity-85" : "text-muted"}`}>
-                  {p === "push" && game.position < SUMMIT ? `To ${ROUTE[game.position + 1].name}. ` : ""}
+                  {p === "push" && game.position < SUMMIT
+                    ? `To ${ROUTE[game.position + 1].name}. `
+                    : ""}
                   {PLAN_HINT[p]}
                 </span>
               </button>
@@ -455,7 +521,13 @@ function PlanPanel({ table, game, me, send }: { table: TableView; game: GameView
         </div>
       </div>
 
-      <RoleActions game={game} me={me} action={action} disabled={ready} onAction={(a) => choose({ action: a })} />
+      <RoleActions
+        game={game}
+        me={me}
+        action={action}
+        disabled={ready}
+        onAction={(a) => choose({ action: a })}
+      />
 
       <div className="flex flex-wrap items-center gap-3">
         {ready ? (
@@ -463,7 +535,11 @@ function PlanPanel({ table, game, me, send }: { table: TableView; game: GameView
             Change my mind
           </button>
         ) : (
-          <button className={ui.button} disabled={!plan} onClick={() => send("ready", { ready: true })}>
+          <button
+            className={ui.button}
+            disabled={!plan}
+            onClick={() => send("ready", { ready: true })}
+          >
             {plan ? `Lock in: ${PLAN_LABEL[plan]}` : "Vote first"}
           </button>
         )}
@@ -530,7 +606,8 @@ function RoleActions({
           ))}
         </div>
         <p className="mt-2 text-xs text-muted">
-          From the South Col up, everyone needs a bottle a day. A spare stays with that climber even if you have to turn back.
+          From the South Col up, everyone needs a bottle a day. A spare stays with that climber even
+          if you have to turn back.
         </p>
       </>,
     );
@@ -545,7 +622,11 @@ function RoleActions({
       can ? (
         <>
           <div className="flex flex-wrap gap-2">
-            <button className={ui.chip(on)} disabled={disabled} onClick={() => onAction({ kind: "fixRope" })}>
+            <button
+              className={ui.chip(on)}
+              disabled={disabled}
+              onClick={() => onAction({ kind: "fixRope" })}
+            >
               Fix the {next!.name}
             </button>
             <button className={ui.chip(!on)} disabled={disabled} onClick={() => onAction(null)}>
@@ -589,7 +670,9 @@ function RoleActions({
             </button>
           ))}
         </div>
-        <p className="mt-2 text-xs text-muted">Treatment clears frostbite and sickness and gives back a little strength.</p>
+        <p className="mt-2 text-xs text-muted">
+          Treatment clears frostbite and sickness and gives back a little strength.
+        </p>
       </>,
     );
   }
@@ -598,20 +681,36 @@ function RoleActions({
     <>
       <div className="flex flex-wrap gap-3">
         {(game.forecast ?? []).map((w, i) => (
-          <span key={i} className="flex items-center gap-1.5 rounded-[4px] bg-surface px-3 py-1 text-sm ring-1 ring-line">
+          <span
+            key={i}
+            className="flex items-center gap-1.5 rounded-[4px] bg-surface px-3 py-1 text-sm ring-1 ring-line"
+          >
             <WeatherIcon w={w} /> Day {game.day + i + 1}: {WEATHER_LABEL[w]}
           </span>
         ))}
-        {(game.forecast ?? []).length === 0 && <span className="text-sm text-muted">The season ends after today.</span>}
+        {(game.forecast ?? []).length === 0 && (
+          <span className="text-sm text-muted">The season ends after today.</span>
+        )}
       </div>
       <p className="mt-2 text-xs text-muted">
-        Only you can see this. Tell your team in the chat. Your vote breaks ties, and you make accidents less likely.
+        Only you can see this. Tell your team in the chat. Your vote breaks ties, and you make
+        accidents less likely.
       </p>
     </>,
   );
 }
 
-function Report({ table, game, send, local }: { table: TableView; game: GameView; send: Send; local: boolean }) {
+function Report({
+  table,
+  game,
+  send,
+  local,
+}: {
+  table: TableView;
+  game: GameView;
+  send: Send;
+  local: boolean;
+}) {
   const r = game.reports.at(-1);
   const left = useCountdown(table.deadline);
   const pressed = table.mySeat !== null && table.continued.includes(table.mySeat);
@@ -620,7 +719,8 @@ function Report({ table, game, send, local }: { table: TableView; game: GameView
     <div className={`${ui.panel} space-y-3`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-bold">
-          Day {r.day}: {r.to > r.from ? `up to ${ROUTE[r.to].name}` : PLAN_LABEL[r.plan].toLowerCase()}
+          Day {r.day}:{" "}
+          {r.to > r.from ? `up to ${ROUTE[r.to].name}` : PLAN_LABEL[r.plan].toLowerCase()}
         </h2>
         <span className="flex items-center gap-1.5 text-sm text-muted">
           <WeatherIcon w={r.weather} /> {WEATHER_LABEL[r.weather]}
@@ -643,7 +743,17 @@ function Report({ table, game, send, local }: { table: TableView; game: GameView
   );
 }
 
-function End({ table, game, send, local }: { table: TableView; game: GameView; send: Send; local: boolean }) {
+function End({
+  table,
+  game,
+  send,
+  local,
+}: {
+  table: TableView;
+  game: GameView;
+  send: Send;
+  local: boolean;
+}) {
   const score = scoreClimb(game);
   const r = game.reports.at(-1);
   const isHost = table.mySeat !== null && table.seats[table.mySeat]?.isHost;
@@ -651,7 +761,11 @@ function End({ table, game, send, local }: { table: TableView; game: GameView; s
   return (
     <div className={`${ui.panel} space-y-3`}>
       <h2 className="text-2xl font-bold">
-        {won ? "Summit!" : game.lostReason === "days" ? "The season is over" : "The team turned back"}
+        {won
+          ? "Summit!"
+          : game.lostReason === "days"
+            ? "The season is over"
+            : "The team turned back"}
       </h2>
       {won ? (
         <p>
@@ -659,11 +773,14 @@ function End({ table, game, send, local }: { table: TableView; game: GameView; s
             {"★".repeat(score.stars)}
             <span className="text-muted">{"★".repeat(3 - score.stars)}</span>
           </span>{" "}
-          {score.summited} of 4 climbers on top, with {score.daysLeft} {score.daysLeft === 1 ? "day" : "days"} to spare. {score.points} points.
+          {score.summited} of 4 climbers on top, with {score.daysLeft}{" "}
+          {score.daysLeft === 1 ? "day" : "days"} to spare. {score.points} points.
         </p>
       ) : (
         <p className="text-muted">
-          The team reached {ROUTE[game.position].name} ({ROUTE[game.position].altitude.toLocaleString("en")} m). Every climb is different: try another.
+          The team reached {ROUTE[game.position].name} (
+          {ROUTE[game.position].altitude.toLocaleString("en")} m). Every climb is different: try
+          another.
         </p>
       )}
       {r && (
@@ -727,7 +844,12 @@ function Team({ table, game }: { table: TableView; game: GameView }) {
 function Supplies({ game }: { game: GameView }) {
   const holder = (role: Role) => game.climbers.find((c) => c.role === role);
   const rows: { role: Role; label: string; value: number; of: number }[] = [
-    { role: "oxygen", label: "Oxygen bottles", value: game.supplies.oxygen, of: START_SUPPLIES.oxygen },
+    {
+      role: "oxygen",
+      label: "Oxygen bottles",
+      value: game.supplies.oxygen,
+      of: START_SUPPLIES.oxygen,
+    },
     { role: "rope", label: "Rope coils", value: game.supplies.rope, of: START_SUPPLIES.rope },
     { role: "medic", label: "Medical kit", value: game.supplies.medkit, of: START_SUPPLIES.medkit },
   ];
@@ -757,11 +879,23 @@ function HowToPlay() {
     <details className={`${ui.panel} text-sm`}>
       <summary className="cursor-pointer font-semibold">How to play</summary>
       <ul className="mt-2 list-disc space-y-1.5 pl-5 text-muted">
-        <li>Reach the summit within {MAX_DAYS} days, before the monsoon. One climber on top wins it for the team.</li>
-        <li>Each day everyone votes: push on, rest, or set up camp (camps only). Most votes wins; the guide breaks ties.</li>
+        <li>
+          Reach the summit within {MAX_DAYS} days, before the monsoon. One climber on top wins it
+          for the team.
+        </li>
+        <li>
+          Each day everyone votes: push on, rest, or set up camp (camps only). Most votes wins; the
+          guide breaks ties.
+        </li>
         <li>Climbers who run out of strength turn back, and take what they carry with them.</li>
-        <li>From the South Col up, everyone needs a bottle of oxygen a day. Without one, strength drops fast.</li>
-        <li>The Icefall, Lhotse Face, Yellow Band and Hillary Step are risky until the rope fixer fixes them.</li>
+        <li>
+          From the South Col up, everyone needs a bottle of oxygen a day. Without one, strength
+          drops fast.
+        </li>
+        <li>
+          The Icefall, Lhotse Face, Yellow Band and Hillary Step are risky until the rope fixer
+          fixes them.
+        </li>
         <li>The medic treats frostbite and sickness. The guide sees two days of weather ahead.</li>
       </ul>
     </details>
@@ -829,7 +963,13 @@ function RoleDot({ role, small }: { role: Role; small?: boolean }) {
   const { theme } = useTheme();
   const color = css(everestLook(theme).roles[role]);
   const size = small ? "h-3 w-3" : "mt-1 h-4 w-4";
-  return <span className={`${size} shrink-0 rounded-full ring-2 ring-fg/70`} style={{ background: color }} aria-hidden />;
+  return (
+    <span
+      className={`${size} shrink-0 rounded-full ring-2 ring-fg/70`}
+      style={{ background: color }}
+      aria-hidden
+    />
+  );
 }
 
 function Strength({ value }: { value: number }) {
@@ -857,7 +997,15 @@ function Tag({ children, tone }: { children: ReactNode; tone?: "danger" | "accen
 
 function WeatherIcon({ w }: { w: Weather }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+    <svg
+      viewBox="0 0 24 24"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      aria-hidden
+    >
       {w === "clear" && (
         <>
           <circle cx="12" cy="12" r="4" />

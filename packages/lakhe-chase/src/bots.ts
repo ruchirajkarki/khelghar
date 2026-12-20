@@ -12,9 +12,18 @@
  *
  * They think a few times a second, with a little wobble, so they can be beaten.
  */
-import { TILE, distanceField, exits, getGrid, neighbours, tileAt, tileCentre, type Grid } from "./map";
+import {
+  distanceField,
+  exits,
+  type Grid,
+  getGrid,
+  neighbours,
+  TILE,
+  tileAt,
+  tileCentre,
+} from "./map";
 import { dist, type Point } from "./physics";
-import { canMove, dash, dashProblem, runnerOf, type GameState, type Runner } from "./rules";
+import { canMove, dash, dashProblem, type GameState, type Runner, runnerOf } from "./rules";
 
 export interface BotBrain {
   nextThinkAt: number;
@@ -26,17 +35,46 @@ export interface BotBrain {
   seen: Map<string, Point>;
 }
 
-export const newBrain = (): BotBrain => ({ nextThinkAt: 0, target: null, wander: null, seen: new Map() });
+export const newBrain = (): BotBrain => ({
+  nextThinkAt: 0,
+  target: null,
+  wander: null,
+  seen: new Map(),
+});
 
-export const BOT_NAMES = ["Sanu", "Kanchha", "Maiya", "Bhai", "Nani", "Babu", "Chhori", "Dai", "Didi", "Kancchi", "Raju", "Sita"];
+export const BOT_NAMES = [
+  "Sanu",
+  "Kanchha",
+  "Maiya",
+  "Bhai",
+  "Nani",
+  "Babu",
+  "Chhori",
+  "Dai",
+  "Didi",
+  "Kancchi",
+  "Raju",
+  "Sita",
+];
 
-export const BOT_LINES_CAUGHT = ["Aaah! Mask on.", "Got me!", "Now I'm coming for you.", "Ha, my turn to chase."];
-export const BOT_LINES_START = ["Run!", "Here comes the Lakhe!", "Stay out of sight!", "To the lanes!"];
+export const BOT_LINES_CAUGHT = [
+  "Aaah! Mask on.",
+  "Got me!",
+  "Now I'm coming for you.",
+  "Ha, my turn to chase.",
+];
+export const BOT_LINES_START = [
+  "Run!",
+  "Here comes the Lakhe!",
+  "Stay out of sight!",
+  "To the lanes!",
+];
 
 const THINK_MS: readonly [number, number] = [170, 300];
 
 function towards(from: Point, to: Point): Point {
-  const dx = to.x - from.x, dy = to.y - from.y;
+  const dx = to.x - from.x,
+    dy = to.y - from.y;
   const len = Math.hypot(dx, dy);
   return len < 0.5 ? { x: 0, y: 0 } : { x: dx / len, y: dy / len };
 }
@@ -75,7 +113,14 @@ function wobble(p: Point, rng: () => number, amount: number): Point {
   return { x: Math.cos(a), y: Math.sin(a) };
 }
 
-function thinkLakhe(g: GameState, grid: Grid, me: Runner, brain: BotBrain, now: number, rng: () => number) {
+function thinkLakhe(
+  g: GameState,
+  grid: Grid,
+  me: Runner,
+  brain: BotBrain,
+  now: number,
+  rng: () => number,
+) {
   const kids = g.runners.filter((r) => r.role === "kid");
   if (!kids.length) return { x: 0, y: 0 };
   const here = tileAt(grid, me.x, me.y);
@@ -85,7 +130,9 @@ function thinkLakhe(g: GameState, grid: Grid, me: Runner, brain: BotBrain, now: 
   const score = (k: Runner) => {
     const d = fromMe[tileAt(grid, k.x, k.y)] ?? Infinity;
     // Spread out a little: avoid a kid another Lakhe is right on top of.
-    const crowd = g.runners.filter((l) => l.role === "lakhe" && l !== me && dist(l, k) < TILE * 2).length;
+    const crowd = g.runners.filter(
+      (l) => l.role === "lakhe" && l !== me && dist(l, k) < TILE * 2,
+    ).length;
     return d + crowd * 4;
   };
   const best = kids.reduce((a, b) => (score(b) < score(a) ? b : a));
@@ -111,7 +158,14 @@ function thinkLakhe(g: GameState, grid: Grid, me: Runner, brain: BotBrain, now: 
   return wobble(dir, rng, 0.25);
 }
 
-function thinkKid(g: GameState, grid: Grid, me: Runner, brain: BotBrain, now: number, rng: () => number) {
+function thinkKid(
+  g: GameState,
+  grid: Grid,
+  me: Runner,
+  brain: BotBrain,
+  now: number,
+  rng: () => number,
+) {
   const lakhes = g.runners.filter((r) => r.role === "lakhe");
   const here = tileAt(grid, me.x, me.y);
   if (here < 0) return { x: 0, y: 0 };
@@ -134,10 +188,13 @@ function thinkKid(g: GameState, grid: Grid, me: Runner, brain: BotBrain, now: nu
       return steer(grid, me, distanceField(grid, [t]));
     }
     if (brain.wander === null || brain.wander === here || rng() < 0.05) {
-      const choices = grid.open.filter((t) => danger[t]! >= 8 && fromMe[t]! <= 10 && fromMe[t]! >= 3);
+      const choices = grid.open.filter(
+        (t) => danger[t]! >= 8 && fromMe[t]! <= 10 && fromMe[t]! >= 3,
+      );
       brain.wander = choices.length ? choices[Math.floor(rng() * choices.length)]! : null;
     }
-    if (brain.wander !== null) return wobble(steer(grid, me, distanceField(grid, [brain.wander])), rng, 0.2);
+    if (brain.wander !== null)
+      return wobble(steer(grid, me, distanceField(grid, [brain.wander])), rng, 0.2);
     return { x: 0, y: 0 };
   }
   brain.wander = null;
@@ -196,7 +253,10 @@ export function botsThink(
       me.stickX = me.stickY = 0;
       continue;
     }
-    const dir = me.role === "lakhe" ? thinkLakhe(g, grid, me, brain, now, rng) : thinkKid(g, grid, me, brain, now, rng);
+    const dir =
+      me.role === "lakhe"
+        ? thinkLakhe(g, grid, me, brain, now, rng)
+        : thinkKid(g, grid, me, brain, now, rng);
     me.stickX = dir.x;
     me.stickY = dir.y;
     for (const r of g.runners) brain.seen.set(r.id, { x: r.x, y: r.y });

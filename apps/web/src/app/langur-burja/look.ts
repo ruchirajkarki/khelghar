@@ -4,10 +4,12 @@
  * If the theme system later gets a `games.langurBurja` block, read it here.
  */
 import type { Face } from "@khelghar/langur-burja";
-import { toHex, type Theme } from "@khelghar/themes";
+import { type Theme, toHex } from "@khelghar/themes";
 
 function luminance(c: number) {
-  const r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+  const r = (c >> 16) & 255,
+    g = (c >> 8) & 255,
+    b = c & 255;
   return 0.299 * r + 0.587 * g + 0.114 * b;
 }
 
@@ -20,7 +22,8 @@ export function mix(a: number, b: number, t: number) {
 /** Move `c` toward `ink` until it stands out on `bg`. */
 function readable(c: number, bg: number, ink: number) {
   let out = c;
-  for (let t = 0.15; Math.abs(luminance(out) - luminance(bg)) < 70 && t <= 1; t += 0.15) out = mix(c, ink, t);
+  for (let t = 0.15; Math.abs(luminance(out) - luminance(bg)) < 70 && t <= 1; t += 0.15)
+    out = mix(c, ink, t);
   return out;
 }
 

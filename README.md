@@ -6,37 +6,37 @@ The first game is **Baghchal** (tigers and goats).
 
 ## Games
 
-| Game | Route | What it is | How it plays | Status |
-| --- | --- | --- | --- | --- |
-| Baghchal | `/baghchal` | Tigers and goats, the classic board game from Nepal. | 2 players on one screen (computer opponent planned) | Playable |
-| Raja Mantri Chor Sipahi | `/rmcs` | The chits game from school: find the Chor, or bluff your way out. | 4 online, bots fill empty seats | Playable |
-| Langur Burja | `/langur-burja` | The Dashain dice game, with play points only. | Solo against bots or online with friends | Playable |
-| Draw and guess | `/draw-guess` | One player draws a Nepali word, everyone else races to guess. | 3 to 8 online | Playable |
-| Nepal Quiz Battle | `/quiz` | Ten quick questions about Nepal, plus guess the language. | 2 to 8 online | Playable |
-| Akshar | `/akshar` | The daily Nepali word puzzle: one word a day, six tries. | Solo, daily | Playable |
-| Dashain Ping | `/ping` | Swing the bamboo ping to the beat; highest swing in 30 seconds wins. | Solo, or race up to 8 online | Playable |
-| Mask Dance | `/mask-dance` | Tap in time to dhime drums so your Indra Jatra dancer spins and leaps. | Solo, or a dance-off with a friend | Playable |
-| Everest Climb | `/everest` | Lead a team up the South Col: share oxygen, fix ropes, beat the weather. | Co-op: solo with bot climbers, or 2 to 4 online | Playable |
-| Lukamari | `/lukamari` | Hide and seek in a Newari courtyard, disguised as everyday objects. | 4 online, bots fill seats | Playable |
-| Tihar Lights | `/tihar-lights` | A calm logic puzzle: string lights between houses until every diyo glows. | Solo, daily | Playable |
-| Chungi | `/chungi` | Keep the rubber-band ball in the air with kicks, knee juggles and heel kicks; it keeps speeding up. | Solo for high scores, or friends take turns on one device | Playable |
-| Momo Shop Rush | `/momo-shop` | Run a busy momo shop: fold, steam, fry, add achar and serve before customers walk out. | Solo (3 shops), or 2 to 4 co-op online | Playable |
-| Trishuli Rafting | `/rafting` | Share one raft and paddle together down the Trishuli. | Co-op: solo with bot paddlers, or 2 to 4 online | Playable |
-| Mokshapat | `/mokshapat` | Snakes and ladders as it began: virtues are ladders, vices are snakes. Host picks the house rules. | Solo against bots, quick play, or 2 to 4 online with a code | Playable |
-| Carrom | `/carrom` | Flick the striker, pot your coins, chase the queen. Classic or point carrom; the host picks and changes the rules. | Against bots, quick play, or 2 or 4 online with a code | Playable |
-| Holi Colour Battle | `/holi` | Two teams splash colour around a Kathmandu square; most ground covered in 3 minutes wins. | Solo with bots, quick play, or 2 vs 2 to 4 vs 4 online | Playable |
-| Chiya Pasal | `/chiya` | Grow a roadside tea stall into a café; the stoves keep brewing while you're away. | Solo idle tycoon, saves on your account | Playable |
-| Teahouse Trail | `/teahouse-trail` | Grow one teahouse into a chain of trekking lodges: rooms, dal bhat, hot showers, porters, seasons and snow. | Solo tycoon, saves on your account | Playable |
-| Mato | `/pottery` | A calm pottery wheel in Bhaktapur: shape clay to each order, fire it under straw, paint it. | Solo, daily | Playable |
-| Antakshari | `/antakshari` | Sing a song that starts with your letter over voice chat; friends vote, and its last letter goes on. | 2 to 8 friends online | Playable |
-| Pokhara Paragliding | `/paragliding` | Launch from Sarangkot, climb in thermals, dodge birds and clouds, and land on the target by Phewa Lake. Host sets course, breeze and birds. | Solo (today's sky or a new one) with optional bots, quick play, or up to 8 online with a code | Playable |
-| Dandi Biyo | `/dandi-biyo` | The village stick-and-peg game: flick the biyo out of the dulo, dodge the catch and the throw back, then whack it in the air for distance × hits. | Solo for distance or vs bots, quick play, or 2 to 4 online with a code | Playable |
-| Yatra | `/yatra` | A low-poly 3D hill village like Bandipur: gather wood, stone, clay and straw, grow your mud hut into a town house, and get to know neighbours who remember you. First region of a bigger Nepal adventure. | Solo, saves on your account | Playable |
-| Drop the Pin: Nepal | `/map-pin` | A district, peak, lake or temple: tap where it is on a blank map of Nepal. Closest pin wins. Host picks categories, count, time and borders. | Solo daily and practice, quick play, or 2 to 8 online with a code | Playable |
-| Lakhe chase | `/lakhe-chase` | Festival tag in old Newari streets: one player is the masked Lakhe, everyone else runs, dodges and grabs sweets. Caught kids join the chase. Host picks streets, time, rounds, Lakhes and sweets. | Solo with bots, quick play, or 3 to 8 online with a code | Playable |
-| Chariot Pull | `/chariot-pull` | Pull the tall festival chariot through Patan as one team: pull on the beat, steer the corners, hold under low wires. Host sets route, difficulty, timer and team size. | Co-op: solo with bot pullers, quick play, or 2 to 8 online with a code | Playable |
-| Chitwan Safari | `/safari` | Ride a jeep through Chitwan National Park and photograph rhinos, gharials, peacocks and, with luck, a tiger. Catch each animal at its best moment. | Solo daily safari or free ride; friends ride the same trail and compare albums; quick play with bots | Playable |
-| Khukuri Kingdoms | `/khukuri-kingdoms` | A hill-fort strategy game: grow a hill village, gather rice, timber, stone and salt, move up three eras and hold the ridge; forts and archers on high ground shoot further. | Solo: the "Hold the ridge" mission or a skirmish against the computer | First playable slice |
+| Game                    | Route               | What it is                                                                                                                                                                                                | How it plays                                                                                         | Status               |
+| ----------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------- |
+| Baghchal                | `/baghchal`         | Tigers and goats, the classic board game from Nepal.                                                                                                                                                      | 2 players on one screen (computer opponent planned)                                                  | Playable             |
+| Raja Mantri Chor Sipahi | `/rmcs`             | The chits game from school: find the Chor, or bluff your way out.                                                                                                                                         | 4 online, bots fill empty seats                                                                      | Playable             |
+| Langur Burja            | `/langur-burja`     | The Dashain dice game, with play points only.                                                                                                                                                             | Solo against bots or online with friends                                                             | Playable             |
+| Draw and guess          | `/draw-guess`       | One player draws a Nepali word, everyone else races to guess.                                                                                                                                             | 3 to 8 online                                                                                        | Playable             |
+| Nepal Quiz Battle       | `/quiz`             | Ten quick questions about Nepal, plus guess the language.                                                                                                                                                 | 2 to 8 online                                                                                        | Playable             |
+| Akshar                  | `/akshar`           | The daily Nepali word puzzle: one word a day, six tries.                                                                                                                                                  | Solo, daily                                                                                          | Playable             |
+| Dashain Ping            | `/ping`             | Swing the bamboo ping to the beat; highest swing in 30 seconds wins.                                                                                                                                      | Solo, or race up to 8 online                                                                         | Playable             |
+| Mask Dance              | `/mask-dance`       | Tap in time to dhime drums so your Indra Jatra dancer spins and leaps.                                                                                                                                    | Solo, or a dance-off with a friend                                                                   | Playable             |
+| Everest Climb           | `/everest`          | Lead a team up the South Col: share oxygen, fix ropes, beat the weather.                                                                                                                                  | Co-op: solo with bot climbers, or 2 to 4 online                                                      | Playable             |
+| Lukamari                | `/lukamari`         | Hide and seek in a Newari courtyard, disguised as everyday objects.                                                                                                                                       | 4 online, bots fill seats                                                                            | Playable             |
+| Tihar Lights            | `/tihar-lights`     | A calm logic puzzle: string lights between houses until every diyo glows.                                                                                                                                 | Solo, daily                                                                                          | Playable             |
+| Chungi                  | `/chungi`           | Keep the rubber-band ball in the air with kicks, knee juggles and heel kicks; it keeps speeding up.                                                                                                       | Solo for high scores, or friends take turns on one device                                            | Playable             |
+| Momo Shop Rush          | `/momo-shop`        | Run a busy momo shop: fold, steam, fry, add achar and serve before customers walk out.                                                                                                                    | Solo (3 shops), or 2 to 4 co-op online                                                               | Playable             |
+| Trishuli Rafting        | `/rafting`          | Share one raft and paddle together down the Trishuli.                                                                                                                                                     | Co-op: solo with bot paddlers, or 2 to 4 online                                                      | Playable             |
+| Mokshapat               | `/mokshapat`        | Snakes and ladders as it began: virtues are ladders, vices are snakes. Host picks the house rules.                                                                                                        | Solo against bots, quick play, or 2 to 4 online with a code                                          | Playable             |
+| Carrom                  | `/carrom`           | Flick the striker, pot your coins, chase the queen. Classic or point carrom; the host picks and changes the rules.                                                                                        | Against bots, quick play, or 2 or 4 online with a code                                               | Playable             |
+| Holi Colour Battle      | `/holi`             | Two teams splash colour around a Kathmandu square; most ground covered in 3 minutes wins.                                                                                                                 | Solo with bots, quick play, or 2 vs 2 to 4 vs 4 online                                               | Playable             |
+| Chiya Pasal             | `/chiya`            | Grow a roadside tea stall into a café; the stoves keep brewing while you're away.                                                                                                                         | Solo idle tycoon, saves on your account                                                              | Playable             |
+| Teahouse Trail          | `/teahouse-trail`   | Grow one teahouse into a chain of trekking lodges: rooms, dal bhat, hot showers, porters, seasons and snow.                                                                                               | Solo tycoon, saves on your account                                                                   | Playable             |
+| Mato                    | `/pottery`          | A calm pottery wheel in Bhaktapur: shape clay to each order, fire it under straw, paint it.                                                                                                               | Solo, daily                                                                                          | Playable             |
+| Antakshari              | `/antakshari`       | Sing a song that starts with your letter over voice chat; friends vote, and its last letter goes on.                                                                                                      | 2 to 8 friends online                                                                                | Playable             |
+| Pokhara Paragliding     | `/paragliding`      | Launch from Sarangkot, climb in thermals, dodge birds and clouds, and land on the target by Phewa Lake. Host sets course, breeze and birds.                                                               | Solo (today's sky or a new one) with optional bots, quick play, or up to 8 online with a code        | Playable             |
+| Dandi Biyo              | `/dandi-biyo`       | The village stick-and-peg game: flick the biyo out of the dulo, dodge the catch and the throw back, then whack it in the air for distance × hits.                                                         | Solo for distance or vs bots, quick play, or 2 to 4 online with a code                               | Playable             |
+| Yatra                   | `/yatra`            | A low-poly 3D hill village like Bandipur: gather wood, stone, clay and straw, grow your mud hut into a town house, and get to know neighbours who remember you. First region of a bigger Nepal adventure. | Solo, saves on your account                                                                          | Playable             |
+| Drop the Pin: Nepal     | `/map-pin`          | A district, peak, lake or temple: tap where it is on a blank map of Nepal. Closest pin wins. Host picks categories, count, time and borders.                                                              | Solo daily and practice, quick play, or 2 to 8 online with a code                                    | Playable             |
+| Lakhe chase             | `/lakhe-chase`      | Festival tag in old Newari streets: one player is the masked Lakhe, everyone else runs, dodges and grabs sweets. Caught kids join the chase. Host picks streets, time, rounds, Lakhes and sweets.         | Solo with bots, quick play, or 3 to 8 online with a code                                             | Playable             |
+| Chariot Pull            | `/chariot-pull`     | Pull the tall festival chariot through Patan as one team: pull on the beat, steer the corners, hold under low wires. Host sets route, difficulty, timer and team size.                                    | Co-op: solo with bot pullers, quick play, or 2 to 8 online with a code                               | Playable             |
+| Chitwan Safari          | `/safari`           | Ride a jeep through Chitwan National Park and photograph rhinos, gharials, peacocks and, with luck, a tiger. Catch each animal at its best moment.                                                        | Solo daily safari or free ride; friends ride the same trail and compare albums; quick play with bots | Playable             |
+| Khukuri Kingdoms        | `/khukuri-kingdoms` | A hill-fort strategy game: grow a hill village, gather rice, timber, stone and salt, move up three eras and hold the ridge; forts and archers on high ground shoot further.                               | Solo: the "Hold the ridge" mission or a skirmish against the computer                                | First playable slice |
 
 "Playable" means the game has a page on the site; most have not been tested on a real phone yet.
 
@@ -88,23 +88,23 @@ docker run -d --name khelghar-db -p 5432:5432 \
 
 ### Environment variables (`apps/web/.env`)
 
-| Name | What it is |
-| --- | --- |
-| `DATABASE_URL` | Postgres connection string |
-| `BETTER_AUTH_SECRET` | Long random string (`npx auth secret` or `openssl rand -base64 32`) |
-| `BETTER_AUTH_URL` | Site URL, e.g. `http://localhost:3000` |
+| Name                                        | What it is                                                                                                                       |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                              | Postgres connection string                                                                                                       |
+| `BETTER_AUTH_SECRET`                        | Long random string (`npx auth secret` or `openssl rand -base64 32`)                                                              |
+| `BETTER_AUTH_URL`                           | Site URL, e.g. `http://localhost:3000`                                                                                           |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional. When both are set, a "Continue with Google" button appears. Redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google` |
 
 ## Scripts (from the repo root)
 
-| Command | Does |
-| --- | --- |
-| `pnpm dev` | Run the site in dev mode |
-| `pnpm build` | Build every package and the site |
-| `pnpm test` | Run every package's tests (Vitest) |
-| `pnpm typecheck` | Type-check everything |
+| Command            | Does                                                   |
+| ------------------ | ------------------------------------------------------ |
+| `pnpm dev`         | Run the site in dev mode                               |
+| `pnpm build`       | Build every package and the site                       |
+| `pnpm test`        | Run every package's tests (Vitest)                     |
+| `pnpm typecheck`   | Type-check everything                                  |
 | `pnpm db:generate` | Make a new migration after changing `src/db/schema.ts` |
-| `pnpm db:migrate` | Apply migrations |
+| `pnpm db:migrate`  | Apply migrations                                       |
 
 ## Auth
 

@@ -1,33 +1,33 @@
 "use client";
 
-import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ITEMS,
-  STAGES,
-  UPGRADES,
   addOffline,
   buy,
   checkPurchase,
   drainEvents,
+  ITEMS,
   maxUpgradeLevel,
   money,
   newProgress,
+  type OfflineEarnings,
   offlineEarnings,
   offlineHours,
   openShop,
+  type Progress,
+  type Purchase,
   parseProgress,
+  type Shop,
+  STAGES,
   step,
   stoves,
   tap,
+  UPGRADES,
   upgradeCost,
   withProgress,
-  type OfflineEarnings,
-  type Progress,
-  type Purchase,
-  type Shop,
 } from "@khelghar/chiya";
 import type { Theme } from "@khelghar/themes";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTheme } from "@/components/theme/theme-provider";
 import { useSession } from "@/lib/auth-client";
 import { playSound } from "@/lib/sound";
@@ -170,7 +170,9 @@ export function ChiyaGame() {
     async function load(): Promise<{ progress: Progress; awayMs: number }> {
       const local = readLocal(uid);
       if (!uid) {
-        return local ? { progress: local.progress, awayMs: Date.now() - local.savedAt } : { progress: newProgress(Date.now()), awayMs: 0 };
+        return local
+          ? { progress: local.progress, awayMs: Date.now() - local.savedAt }
+          : { progress: newProgress(Date.now()), awayMs: 0 };
       }
       try {
         const res = await fetch("/api/chiya", { cache: "no-store" });
@@ -190,13 +192,17 @@ export function ChiyaGame() {
               setNote("Your shop from this browser is now saved on your account.");
               return { progress: guest.progress, awayMs: Date.now() - guest.savedAt };
             }
-            setNote("Your guest shop was too far along to move to a new account, so this one starts fresh.");
+            setNote(
+              "Your guest shop was too far along to move to a new account, so this one starts fresh.",
+            );
           }
           return { progress: newProgress(Date.now()), awayMs: 0 };
         }
       } catch {}
       // Server unreachable: play from this browser's copy and sync later.
-      return local ? { progress: local.progress, awayMs: 0 } : { progress: newProgress(Date.now()), awayMs: 0 };
+      return local
+        ? { progress: local.progress, awayMs: 0 }
+        : { progress: newProgress(Date.now()), awayMs: 0 };
     }
 
     void load().then(({ progress: p, awayMs }) => {
@@ -298,7 +304,8 @@ export function ChiyaGame() {
         lastLocal = Date.now();
         writeLocal(userRef.current, next.progress);
       }
-      if (userRef.current && Date.now() - lastServerSave.current > SERVER_SAVE_MS) void saveToServer();
+      if (userRef.current && Date.now() - lastServerSave.current > SERVER_SAVE_MS)
+        void saveToServer();
     };
     raf = requestAnimationFrame(loop);
     const onHide = () => {
@@ -340,7 +347,8 @@ export function ChiyaGame() {
   };
 
   const startOver = () => {
-    if (!window.confirm("Start a new tea stall from scratch? This shop's progress will be lost.")) return;
+    if (!window.confirm("Start a new tea stall from scratch? This shop's progress will be lost."))
+      return;
     const p = newProgress(Date.now());
     shopRef.current = openShop(p);
     viewRef.current?.setProgress(p);
@@ -363,7 +371,10 @@ export function ChiyaGame() {
       <div className="flex flex-wrap items-end justify-between gap-2 rounded-[5px] border border-line bg-surface px-4 py-3">
         <div>
           <div className="text-xs uppercase tracking-wide text-muted">Cash box</div>
-          <div className="font-heading text-3xl font-bold tabular-nums" style={{ color: `#${look.coin.toString(16).padStart(6, "0")}` }}>
+          <div
+            className="font-heading text-3xl font-bold tabular-nums"
+            style={{ color: `#${look.coin.toString(16).padStart(6, "0")}` }}
+          >
             {rs(cash)}
           </div>
         </div>
@@ -395,11 +406,15 @@ export function ChiyaGame() {
           <div className="text-sm">
             <div className="font-semibold">While you were away</div>
             <div className="text-muted">
-              Your stoves served {away.customers.toLocaleString("en-IN")} customers in {hoursText(away.seconds)} and made {rs(away.amount)}.
+              Your stoves served {away.customers.toLocaleString("en-IN")} customers in{" "}
+              {hoursText(away.seconds)} and made {rs(away.amount)}.
               {away.capped && " The stall closed after that. Didi can keep it open longer."}
             </div>
           </div>
-          <button onClick={() => setAway(null)} className="rounded-[4px] bg-accent px-4 py-1.5 font-semibold text-accent-fg hover:brightness-110">
+          <button
+            onClick={() => setAway(null)}
+            className="rounded-[4px] bg-accent px-4 py-1.5 font-semibold text-accent-fg hover:brightness-110"
+          >
             Collect {rs(away.amount)}
           </button>
         </div>
@@ -407,7 +422,11 @@ export function ChiyaGame() {
       {note && (
         <div className="flex items-center justify-between gap-3 rounded-[5px] border border-line bg-surface px-4 py-2 text-sm">
           <span>{note}</span>
-          <button onClick={() => setNote(null)} className="text-muted hover:text-fg" aria-label="Dismiss">
+          <button
+            onClick={() => setNote(null)}
+            className="text-muted hover:text-fg"
+            aria-label="Dismiss"
+          >
             ✕
           </button>
         </div>
@@ -452,8 +471,18 @@ export function ChiyaGame() {
                     title={u.id === "stove" ? `${u.name} (${stoves(progress)} now)` : u.name}
                     detail={u.effect}
                     level={u.maxLevel > 1 ? `${level}/${u.maxLevel}` : level ? "Done" : undefined}
-                    cost={check.ok || check.reason === "money" ? upgradeCost(u.id, level) : undefined}
-                    status={check.ok ? "buy" : check.reason === "maxed" ? "done" : check.reason === "money" ? "short" : "locked"}
+                    cost={
+                      check.ok || check.reason === "money" ? upgradeCost(u.id, level) : undefined
+                    }
+                    status={
+                      check.ok
+                        ? "buy"
+                        : check.reason === "maxed"
+                          ? "done"
+                          : check.reason === "money"
+                            ? "short"
+                            : "locked"
+                    }
                     lockedText={lockedText}
                     onBuy={() => purchase({ kind: "upgrade", id: u.id })}
                   />
@@ -469,8 +498,20 @@ export function ChiyaGame() {
                     title={`${item.name} · ${item.nepali}`}
                     detail={`Sells for ${rs(item.price)}${item.prep >= 3 ? ", takes a while to make" : ""}`}
                     cost={owned ? undefined : item.unlock}
-                    status={owned ? "owned" : check.ok ? "buy" : check.reason === "money" ? "short" : "locked"}
-                    lockedText={!owned && item.stage > progress.stage ? `Opens at the ${STAGES[item.stage].name.toLowerCase()}` : null}
+                    status={
+                      owned
+                        ? "owned"
+                        : check.ok
+                          ? "buy"
+                          : check.reason === "money"
+                            ? "short"
+                            : "locked"
+                    }
+                    lockedText={
+                      !owned && item.stage > progress.stage
+                        ? `Opens at the ${STAGES[item.stage].name.toLowerCase()}`
+                        : null
+                    }
                     onBuy={() => purchase({ kind: "item", id: item.id })}
                   />
                 );
@@ -478,7 +519,14 @@ export function ChiyaGame() {
             {tab === "shop" &&
               STAGES.map((s, i) => {
                 const check = checkPurchase(progress, { kind: "stage" });
-                const status = i <= progress.stage ? "owned" : i === progress.stage + 1 ? (check.ok ? "buy" : "short") : "locked";
+                const status =
+                  i <= progress.stage
+                    ? "owned"
+                    : i === progress.stage + 1
+                      ? check.ok
+                        ? "buy"
+                        : "short"
+                      : "locked";
                 return (
                   <Row
                     key={s.id}
@@ -486,7 +534,11 @@ export function ChiyaGame() {
                     detail={`${s.blurb} Room for ${s.maxStoves} stove${s.maxStoves > 1 ? "s" : ""}.`}
                     cost={i > progress.stage ? s.cost : undefined}
                     status={status}
-                    lockedText={status === "locked" ? `Grow into the ${STAGES[i - 1].name.toLowerCase()} first` : null}
+                    lockedText={
+                      status === "locked"
+                        ? `Grow into the ${STAGES[i - 1].name.toLowerCase()} first`
+                        : null
+                    }
                     onBuy={() => purchase({ kind: "stage" })}
                     buyLabel="Move up"
                   />
@@ -499,7 +551,8 @@ export function ChiyaGame() {
       {progress && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
           <span>
-            {progress.served.toLocaleString("en-IN")} served · {progress.missed.toLocaleString("en-IN")} walked off · keeps earning for{" "}
+            {progress.served.toLocaleString("en-IN")} served ·{" "}
+            {progress.missed.toLocaleString("en-IN")} walked off · keeps earning for{" "}
             {offlineHours(progress)} hours while you&apos;re away
           </span>
           <span className="flex items-center gap-3">
@@ -536,12 +589,19 @@ function Row(props: {
     <li className="flex items-center gap-3 px-4 py-2.5">
       <div className="min-w-0 flex-1">
         <div className="text-sm font-semibold">
-          {title} {level && <span className="ml-1 rounded bg-surface-2 px-1.5 py-0.5 text-xs font-normal text-muted">{level}</span>}
+          {title}{" "}
+          {level && (
+            <span className="ml-1 rounded bg-surface-2 px-1.5 py-0.5 text-xs font-normal text-muted">
+              {level}
+            </span>
+          )}
         </div>
         <div className="text-xs text-muted">{lockedText ?? detail}</div>
       </div>
       {status === "owned" || status === "done" ? (
-        <span className="text-xs font-semibold text-muted">{status === "owned" ? "Yours" : "All done"}</span>
+        <span className="text-xs font-semibold text-muted">
+          {status === "owned" ? "Yours" : "All done"}
+        </span>
       ) : status === "locked" ? (
         <span className="text-xs text-muted">{cost !== undefined ? rs(cost) : "Locked"}</span>
       ) : (

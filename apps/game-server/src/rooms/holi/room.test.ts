@@ -1,6 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client, type Room } from "@colyseus/sdk";
-import { ROOM_NAME, type GridSync, type Snapshot, type TableView } from "@khelghar/holi";
+import { type GridSync, ROOM_NAME, type Snapshot, type TableView } from "@khelghar/holi";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // Short, fast matches. Set before the room module loads.
 process.env.HOLI_SPEED = "4";
@@ -50,7 +50,9 @@ const sdk = () => new Client(`ws://localhost:${PORT}`);
 
 describe("online Holi", () => {
   it("friends join by code on opposite teams, bots fill the rest, the server runs the match to the end", async () => {
-    const host = new Player(await sdk().create(ROOM_NAME, { name: "Subash", team: 0, teamSize: 2 }));
+    const host = new Player(
+      await sdk().create(ROOM_NAME, { name: "Subash", team: 0, teamSize: 2 }),
+    );
     const code = (await host.until(() => host.table?.code))!;
     expect(code).toMatch(/^[A-HJ-NP-Z]{4}$/);
     const friend = new Player(await sdk().joinById(code, { name: "Asha", team: 1 }));
@@ -58,13 +60,30 @@ describe("online Holi", () => {
 
     host.room.send("start", {});
     await host.until(() => host.table?.stage === "playing");
-    expect(host.table!.seats.map((s) => s?.kind ?? null)).toEqual(["human", "bot", null, null, "human", "bot", null, null]);
+    expect(host.table!.seats.map((s) => s?.kind ?? null)).toEqual([
+      "human",
+      "bot",
+      null,
+      null,
+      "human",
+      "bot",
+      null,
+      null,
+    ]);
     expect(friend.grids.length).toBeGreaterThan(0);
 
     // Run right, spraying, and see the server move us.
     let seq = 0;
     const timer = setInterval(() => {
-      host.room.send("input", { seq: ++seq, mx: 1, my: 0, ax: 1, ay: 0, fire: true, throwAt: null });
+      host.room.send("input", {
+        seq: ++seq,
+        mx: 1,
+        my: 0,
+        ax: 1,
+        ay: 0,
+        fire: true,
+        throwAt: null,
+      });
     }, 50);
     const moved = await host.until(() => {
       const me = host.snap?.runners.find((r) => r.id === 0);
@@ -120,7 +139,9 @@ describe("online Holi", () => {
   });
 
   it("solo on the server starts at once with bots", async () => {
-    const solo = new Player(await sdk().create(ROOM_NAME, { name: "Solo", mode: "solo", teamSize: 2 }));
+    const solo = new Player(
+      await sdk().create(ROOM_NAME, { name: "Solo", mode: "solo", teamSize: 2 }),
+    );
     const t = await solo.until(() => solo.table?.stage === "playing" && solo.table);
     expect(t.seats.filter((s) => s?.kind === "bot").length).toBe(3);
     await solo.room.leave();

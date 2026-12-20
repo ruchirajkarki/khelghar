@@ -7,34 +7,34 @@
  * and guesses are checked here, so the answer never reaches a guesser's
  * browser before they get it right or the turn ends.
  */
-import { Room, type Client, type Delayed } from "@colyseus/core";
+import { type Client, type Delayed, Room } from "@colyseus/core";
 import {
-  DEFAULT_ROUNDS,
-  DEFAULT_TURN_SECONDS,
-  MAX_PLAYERS,
-  MIN_PLAYERS,
   addPlayer,
   applyOp,
+  type ChatLine,
   cleanChat,
   cleanName,
   cleanOp,
   createGame,
+  DEFAULT_ROUNDS,
+  DEFAULT_TURN_SECONDS,
+  type Drawing,
   emptyDrawing,
+  type GameState,
   isRoundChoice,
   isTurnSecondsChoice,
-  removePlayer,
-  standings,
-  submitGuess,
-  tick,
-  viewFor,
-  type ChatLine,
-  type Drawing,
-  type GameState,
   type JoinOptions,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
   type RoomView,
   type RoundChoice,
+  removePlayer,
   type ServerMessages,
+  standings,
+  submitGuess,
   type TurnSecondsChoice,
+  tick,
+  viewFor,
 } from "@khelghar/draw-guess";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
@@ -157,7 +157,8 @@ export class DrawGuessRoom extends Room {
   }
 
   onJoin(client: Client, options: Partial<JoinOptions>) {
-    if (this.game?.phase === "finished") throw new Error("This game just ended. Ask for a new code.");
+    if (this.game?.phase === "finished")
+      throw new Error("This game just ended. Ask for a new code.");
     const name = this.uniqueName(cleanName(options?.name) || "Player");
     const person: Person = {
       id: client.sessionId,
@@ -174,7 +175,9 @@ export class DrawGuessRoom extends Room {
 
     this.sendHistory(client, person.id);
     client.send("drawing", { strokes: this.drawing.strokes } satisfies ServerMessages["drawing"]);
-    this.note(this.game ? `${name} joined the game. They'll draw later this round.` : `${name} joined.`);
+    this.note(
+      this.game ? `${name} joined the game. They'll draw later this round.` : `${name} joined.`,
+    );
     this.sendRooms();
   }
 
@@ -265,7 +268,8 @@ export class DrawGuessRoom extends Room {
     const g = this.game!;
     const table = standings(g);
     const best = table.filter((p) => p.place === 1).map((p) => p.name);
-    if (best.length) this.note(`Game over! ${best.join(" and ")} ${best.length > 1 ? "win" : "wins"}.`);
+    if (best.length)
+      this.note(`Game over! ${best.join(" and ")} ${best.length > 1 ? "win" : "wins"}.`);
     // Hook for coins and XP later (see hooks.ts). Draw and guess has no bots.
     void onGameFinished({
       game: "draw-guess",
@@ -344,7 +348,9 @@ export class DrawGuessRoom extends Room {
   }
 
   private sendDrawing() {
-    this.broadcast("drawing", { strokes: this.drawing.strokes } satisfies ServerMessages["drawing"]);
+    this.broadcast("drawing", {
+      strokes: this.drawing.strokes,
+    } satisfies ServerMessages["drawing"]);
   }
 
   private say(from: Person | null, text: string, kind: ChatLine["kind"], to: string[] | null) {

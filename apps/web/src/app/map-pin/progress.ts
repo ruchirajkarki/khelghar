@@ -1,5 +1,5 @@
 /** Daily results saved on this device (localStorage), and the share text. */
-import { dailyNumber, resultEmoji, MAX_POINTS } from "@khelghar/map-pin";
+import { dailyNumber, MAX_POINTS, resultEmoji } from "@khelghar/map-pin";
 
 const KEY = "khelghar-map-pin";
 

@@ -1,36 +1,47 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   BRUSH_SIZES,
   CHAT_MAX,
+  type ChatLine,
+  type ClientMessages,
+  cleanName,
   DEFAULT_ROUNDS,
   DEFAULT_TURN_SECONDS,
+  type GameView,
   MAX_PLAYERS,
   MIN_PLAYERS,
   NAME_MAX,
   ROUND_CHOICES,
-  SCORING,
-  TURN_SECONDS_CHOICES,
-  cleanName,
-  type ChatLine,
-  type ClientMessages,
-  type GameView,
   type RoomView,
   type RoundChoice,
+  SCORING,
+  TURN_SECONDS_CHOICES,
   type TurnSecondsChoice,
 } from "@khelghar/draw-guess";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { ArtPic } from "@/lib/art/pic";
 import { Board } from "./board";
 import { PEN_COLORS, ui } from "./look";
 import { useDrawGuessRoom, type Whisper } from "./use-draw-guess-room";
-import { ArtPic } from "@/lib/art/pic";
 
 /** Painted paint pots (lib/art) for the pen colours that have one. */
-const POT_FOR: Record<string, string> = { Red: "pot-red", Orange: "pot-orange", Yellow: "pot-yellow", Green: "pot-green", Blue: "pot-blue", Eraser: "eraser" };
+const POT_FOR: Record<string, string> = {
+  Red: "pot-red",
+  Orange: "pot-orange",
+  Yellow: "pot-yellow",
+  Green: "pot-green",
+  Blue: "pot-blue",
+  Eraser: "eraser",
+};
 
 const NAME_KEY = "khelghar:name";
 const CODE_LENGTH = 4;
-const normalizeCode = (s: string) => s.toUpperCase().replace(/[^A-Z]/g, "").slice(0, CODE_LENGTH);
+const normalizeCode = (s: string) =>
+  s
+    .toUpperCase()
+    .replace(/[^A-Z]/g, "")
+    .slice(0, CODE_LENGTH);
 
 type Room = ReturnType<typeof useDrawGuessRoom>;
 type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => void;
@@ -172,7 +183,10 @@ function Entry({
             autoCapitalize="characters"
             autoComplete="off"
           />
-          <button className={`${ui.button} mt-auto`} disabled={busy || !clean || code.length !== CODE_LENGTH}>
+          <button
+            className={`${ui.button} mt-auto`}
+            disabled={busy || !clean || code.length !== CODE_LENGTH}
+          >
             Join
           </button>
         </form>
@@ -226,8 +240,8 @@ function HowToPlay() {
       <ul className="mt-3 list-disc space-y-1.5 pl-5">
         <li>Players take turns to draw. Everyone draws once each round.</li>
         <li>
-          The drawer gets a word from Nepal: food, places, festivals, everyday things. No letters
-          or numbers in the drawing!
+          The drawer gets a word from Nepal: food, places, festivals, everyday things. No letters or
+          numbers in the drawing!
         </li>
         <li>
           Everyone else types guesses in the chat. English or Nepali both count, so “Kera” and
@@ -311,7 +325,11 @@ function Lobby({ view, send }: { view: RoomView; send: Send }) {
           />
         </div>
         {isHost ? (
-          <button className={ui.button} disabled={here < MIN_PLAYERS} onClick={() => send("start", {})}>
+          <button
+            className={ui.button}
+            disabled={here < MIN_PLAYERS}
+            onClick={() => send("start", {})}
+          >
             {here < MIN_PLAYERS ? `Need ${MIN_PLAYERS - here} more to start` : "Start the game"}
           </button>
         ) : (
@@ -442,7 +460,9 @@ function WordLine({ game }: { game: GameView }) {
   const letters = turn.mask.replace(/[^_\p{L}\p{N}]/gu, "").length;
   return (
     <p className="text-center" aria-label={`Word with ${letters} letters`}>
-      <span className="font-mono text-2xl font-bold tracking-[0.35em] whitespace-pre">{turn.mask}</span>
+      <span className="font-mono text-2xl font-bold tracking-[0.35em] whitespace-pre">
+        {turn.mask}
+      </span>
       <span className="ml-2 text-xs text-muted">{letters} letters</span>
     </p>
   );
@@ -499,7 +519,10 @@ function Tools({
               size === s ? "ring-accent" : "ring-transparent"
             }`}
           >
-            <span className="rounded-full bg-fg" style={{ width: 4 + s / 2.5, height: 4 + s / 2.5 }} />
+            <span
+              className="rounded-full bg-fg"
+              style={{ width: 4 + s / 2.5, height: 4 + s / 2.5 }}
+            />
           </button>
         ))}
       </div>
@@ -542,14 +565,24 @@ function TurnResult({ game }: { game: GameView }) {
               <span className="font-semibold">+{turn.drawerPoints}</span>
             </li>
           )}
-          {turn.guessed.length === 0 && <li className="text-center text-muted">Nobody guessed it.</li>}
+          {turn.guessed.length === 0 && (
+            <li className="text-center text-muted">Nobody guessed it.</li>
+          )}
         </ul>
       </div>
     </div>
   );
 }
 
-function FinalScores({ game, isHost, onAgain }: { game: GameView; isHost: boolean; onAgain: () => void }) {
+function FinalScores({
+  game,
+  isHost,
+  onAgain,
+}: {
+  game: GameView;
+  isHost: boolean;
+  onAgain: () => void;
+}) {
   const sorted = [...game.players].sort((a, b) => b.score - a.score);
   const top = sorted[0]?.score ?? 0;
   return (

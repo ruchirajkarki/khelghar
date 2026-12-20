@@ -1,5 +1,15 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import {
+  ChariotTable,
+  type ClientMessages,
+  type JoinOptions,
+  LEVELS,
+  type PullOptions,
+  ROOM_NAME,
+  type TableView,
+} from "@khelghar/chariot-pull";
 /**
  * Two ways to run a Chariot Pull table, with the same shape for the page:
  * - useLocalTable: solo, the table runs right here in the browser with bots
@@ -7,16 +17,6 @@
  * - useOnlineTable: a private room or quick play on the game server.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import {
-  ChariotTable,
-  LEVELS,
-  ROOM_NAME,
-  type ClientMessages,
-  type JoinOptions,
-  type PullOptions,
-  type TableView,
-} from "@khelghar/chariot-pull";
 import type { JoinRequest } from "@/lib/game-server";
 import { useGameRoom } from "@/lib/use-game-room";
 

@@ -1,20 +1,20 @@
 import { describe, expect, it } from "vitest";
+import { getLevel, LEVELS } from "./levels";
 import {
-  TUNING,
+  type Action,
   act,
+  addPlayer,
+  burnMs,
   createGame,
   isAction,
   matches,
   readyMs,
-  burnMs,
+  removePlayer,
   results,
   starsFor,
   step,
-  addPlayer,
-  removePlayer,
-  type Action,
+  TUNING,
 } from "./rules";
-import { LEVELS, getLevel } from "./levels";
 import type { Filling, GameState, StationId, Style, Tray } from "./types";
 
 const solo = (level = 1, seed = 7) =>
@@ -204,7 +204,14 @@ describe("cooking", () => {
   it("matches orders by filling, cooking, achar and jhol", () => {
     const tray: Tray = { id: 1, filling: "buff", cook: "steamed", achar: true, jhol: true };
     const order = (style: Style) => ({
-      id: 2, filling: "buff" as Filling, style, patienceMs: 1, leftMs: 1, vip: false, rush: false, face: 0,
+      id: 2,
+      filling: "buff" as Filling,
+      style,
+      patienceMs: 1,
+      leftMs: 1,
+      vip: false,
+      rush: false,
+      face: 0,
     });
     expect(matches(tray, order("jhol"))).toBe(true);
     expect(matches(tray, order("steamed"))).toBe(false);
@@ -216,7 +223,16 @@ describe("cooking", () => {
 
 describe("pass shelf", () => {
   it("passes a tray from one cook to another", () => {
-    let s = open(createGame({ level: 1, players: [{ seat: 0, name: "A" }, { seat: 1, name: "B" }], seed: 1 }));
+    let s = open(
+      createGame({
+        level: 1,
+        players: [
+          { seat: 0, name: "A" },
+          { seat: 1, name: "B" },
+        ],
+        seed: 1,
+      }),
+    );
     s = foldTray(s, "veg", 0);
     s = doing(s, { type: "pass" }, 0);
     expect(me(s, 0).hand).toBeNull();
@@ -226,7 +242,16 @@ describe("pass shelf", () => {
   });
 
   it("a cook who leaves drops their tray on the shelf", () => {
-    let s = open(createGame({ level: 1, players: [{ seat: 0, name: "A" }, { seat: 2, name: "C" }], seed: 1 }));
+    let s = open(
+      createGame({
+        level: 1,
+        players: [
+          { seat: 0, name: "A" },
+          { seat: 2, name: "C" },
+        ],
+        seed: 1,
+      }),
+    );
     s = foldTray(s, "buff", 2);
     s = removePlayer(s, 2);
     expect(s.players.length).toBe(1);
@@ -299,7 +324,9 @@ describe("surprises and customers", () => {
   });
 
   it("ends at closing time with a star rating", () => {
-    let s = open(createGame({ level: 1, players: [{ seat: 0, name: "A" }], seed: 1, roundMs: 20_000 }));
+    let s = open(
+      createGame({ level: 1, players: [{ seat: 0, name: "A" }], seed: 1, roundMs: 20_000 }),
+    );
     s = run(s, 20_100);
     expect(s.phase).toBe("done");
     expect(results(s).stars).toBe(0);
@@ -339,16 +366,24 @@ function botTurn(s: GameState): Action | null {
   const p = me(s);
   if (p.walk || p.busy) return null;
   const level = getLevel(s.level);
-  const go = (station: StationId): Action => (p.at === station ? { type: "use" } : { type: "go", station });
+  const go = (station: StationId): Action =>
+    p.at === station ? { type: "use" } : { type: "go", station };
   if (s.dog?.phase === "coming") return { type: "shoo" };
 
   // Which orders don't have a tray on the way yet?
   const pipeline: { filling: Filling; fried: boolean; tray: Tray | null }[] = [];
-  s.steamer.forEach((x) => x.tray && pipeline.push({ filling: x.tray.filling, fried: false, tray: x.tray }));
-  s.fryer.forEach((x) => x.tray && pipeline.push({ filling: x.tray.filling, fried: true, tray: x.tray }));
-  if (p.hand && p.hand.cook !== "burnt") pipeline.push({ filling: p.hand.filling, fried: p.hand.cook === "fried", tray: p.hand });
+  s.steamer.forEach(
+    (x) => x.tray && pipeline.push({ filling: x.tray.filling, fried: false, tray: x.tray }),
+  );
+  s.fryer.forEach(
+    (x) => x.tray && pipeline.push({ filling: x.tray.filling, fried: true, tray: x.tray }),
+  );
+  if (p.hand && p.hand.cook !== "burnt")
+    pipeline.push({ filling: p.hand.filling, fried: p.hand.cook === "fried", tray: p.hand });
   const open = s.orders.filter((o) => {
-    const i = pipeline.findIndex((x) => x.filling === o.filling && x.fried === (o.style === "fried"));
+    const i = pipeline.findIndex(
+      (x) => x.filling === o.filling && x.fried === (o.style === "fried"),
+    );
     if (i < 0) return true;
     pipeline.splice(i, 1);
     return false;
@@ -358,15 +393,22 @@ function botTurn(s: GameState): Action | null {
     const h = p.hand;
     if (h.cook === "burnt") return go("bin");
     if (h.cook === "raw") {
-      const wantsFried = open.some((o) => o.filling === h.filling && o.style === "fried") ||
-        s.orders.some((o) => o.filling === h.filling && o.style === "fried" && !s.steamer.some(() => false));
+      const wantsFried =
+        open.some((o) => o.filling === h.filling && o.style === "fried") ||
+        s.orders.some(
+          (o) => o.filling === h.filling && o.style === "fried" && !s.steamer.some(() => false),
+        );
       const fryFree = s.fryer.some((x) => !x.tray);
       if (wantsFried && fryFree && level.stations.includes("fryer")) return go("fryer");
       if (s.steamer.some((x) => !x.tray)) return go("steamer");
       return go("bin");
     }
-    const target = s.orders.find((o) => o.filling === h.filling && (o.style === "fried") === (h.cook === "fried") &&
-      (o.style !== "jhol" || h.cook === "steamed"));
+    const target = s.orders.find(
+      (o) =>
+        o.filling === h.filling &&
+        (o.style === "fried") === (h.cook === "fried") &&
+        (o.style !== "jhol" || h.cook === "steamed"),
+    );
     if (!target) return go("bin");
     if (target.style === "jhol" && !h.jhol) {
       if (s.pot.servings > 0) return go("jhol");

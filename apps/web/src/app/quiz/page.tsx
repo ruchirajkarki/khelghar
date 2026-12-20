@@ -4,7 +4,8 @@ import { QuizGame } from "./quiz-game";
 
 export const metadata: Metadata = {
   title: "Nepal Quiz Battle",
-  description: "Ten quick questions about Nepal. Play with 2 to 8 friends: faster right answers score more.",
+  description:
+    "Ten quick questions about Nepal. Play with 2 to 8 friends: faster right answers score more.",
 };
 
 export default function QuizPage() {

@@ -1,5 +1,14 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import {
+  type ChatLine,
+  type ClientMessages,
+  type JoinOptions,
+  LukamariTable,
+  ROOM_NAME,
+  type TableView,
+} from "@khelghar/lukamari";
 /**
  * A lukamari courtyard, either:
  * - online: a room on the game server, through the shared lobby (private
@@ -9,15 +18,6 @@
  * Both give the screens the same table view, chat and send().
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import {
-  LukamariTable,
-  ROOM_NAME,
-  type ChatLine,
-  type ClientMessages,
-  type JoinOptions,
-  type TableView,
-} from "@khelghar/lukamari";
 import type { JoinRequest } from "@/lib/game-server";
 import { useGameRoom } from "@/lib/use-game-room";
 

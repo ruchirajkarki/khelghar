@@ -3,13 +3,14 @@
  * tumbling roll. It knows nothing about bets or rules: the React component
  * tells it what to show. Every color comes from the theme (via look.ts).
  */
-import { Application, Container, Graphics, GraphicsContext, Sprite, type Texture } from "pixi.js";
+
 import { DICE_COUNT, FACES, type Face } from "@khelghar/langur-burja";
 import type { Theme } from "@khelghar/themes";
-import { faceSvg } from "./faces";
-import { css, lbLook, mix, type LbLook } from "./look";
-import { darken, dhakaStrip, lighten, lightAndVignette, luma, softShadow } from "@/lib/art";
+import { Application, Container, Graphics, GraphicsContext, Sprite, type Texture } from "pixi.js";
+import { darken, dhakaStrip, lightAndVignette, lighten, luma, softShadow } from "@/lib/art";
 import { boardPictureFits, loadArtSet } from "@/lib/art/images";
+import { faceSvg } from "./faces";
+import { css, type LbLook, lbLook, mix } from "./look";
 
 interface Die {
   root: Container;
@@ -50,7 +51,7 @@ function seeded(seed: number) {
 const easeOutBack = (t: number) => {
   const c1 = 1.4;
   const c3 = c1 + 1;
-  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2;
 };
 
 export class DiceView {
@@ -74,7 +75,13 @@ export class DiceView {
   private dieSize = 60;
   private slots: { x: number; y: number }[] = [];
   /** Each die's resting tilt (kept from the last roll so nothing jumps). */
-  private restAngles: number[] = Array.from({ length: DICE_COUNT }, ((r) => () => (r() - 0.5) * 0.2)(seeded(11)));
+  private restAngles: number[] = Array.from(
+    { length: DICE_COUNT },
+    (
+      (r) => () =>
+        (r() - 0.5) * 0.2
+    )(seeded(11)),
+  );
   private anim: RollAnim | null = null;
   private hits = new Set<Face>();
   private dim = false;
@@ -193,7 +200,10 @@ export class DiceView {
     for (const ctx of this.icons.values()) ctx.destroy();
     this.icons.clear();
     for (const face of FACES) {
-      this.icons.set(face, new GraphicsContext().svg(faceSvg(face, css(this.look.faceColor[face]))));
+      this.icons.set(
+        face,
+        new GraphicsContext().svg(faceSvg(face, css(this.look.faceColor[face]))),
+      );
     }
     for (const d of this.dice) this.setFace(d, d.face, true);
   }
@@ -257,11 +267,20 @@ export class DiceView {
     // Rim: a low wooden tray edge.
     mat.roundRect(box.x, box.y + m * 0.012, box.w, box.h, r).fill(look.rimShadow);
     mat.roundRect(box.x, box.y, box.w, box.h, r).fill(look.rim);
-    mat.roundRect(box.x + 1, box.y + 1, box.w - 2, box.h - 2, r).stroke({ width: Math.max(1, m * 0.006), color: 0xffffff, alpha: 0.18 });
+    mat
+      .roundRect(box.x + 1, box.y + 1, box.w - 2, box.h - 2, r)
+      .stroke({ width: Math.max(1, m * 0.006), color: 0xffffff, alpha: 0.18 });
     const inset = Math.max(6, m * 0.04);
-    const cloth = { x: box.x + inset, y: box.y + inset, w: box.w - inset * 2, h: box.h - inset * 2 };
+    const cloth = {
+      x: box.x + inset,
+      y: box.y + inset,
+      w: box.w - inset * 2,
+      h: box.h - inset * 2,
+    };
     const cr = r * 0.6;
-    mat.roundRect(cloth.x - 1, cloth.y - 1, cloth.w + 2, cloth.h + 2, cr + 1).fill(darken(look.rim, 0.4));
+    mat
+      .roundRect(cloth.x - 1, cloth.y - 1, cloth.w + 2, cloth.h + 2, cr + 1)
+      .fill(darken(look.rim, 0.4));
     mat.roundRect(cloth.x, cloth.y, cloth.w, cloth.h, cr).fill(look.mat);
 
     for (const c of this.matArt.removeChildren()) c.destroy();
@@ -277,15 +296,19 @@ export class DiceView {
       // Woven cloth: fine threads both ways, then a soft speckle.
       const thread = luma(look.mat) > 0.5 ? darken(look.mat, 0.12) : lighten(look.mat, 0.08);
       const step = Math.max(3, m * 0.012);
-      for (let x = cloth.x + step; x < cloth.x + cloth.w; x += step) mat.moveTo(x, cloth.y).lineTo(x, cloth.y + cloth.h);
+      for (let x = cloth.x + step; x < cloth.x + cloth.w; x += step)
+        mat.moveTo(x, cloth.y).lineTo(x, cloth.y + cloth.h);
       mat.stroke({ width: 1, color: thread, alpha: 0.35 });
-      for (let y = cloth.y + step; y < cloth.y + cloth.h; y += step) mat.moveTo(cloth.x, y).lineTo(cloth.x + cloth.w, y);
+      for (let y = cloth.y + step; y < cloth.y + cloth.h; y += step)
+        mat.moveTo(cloth.x, y).lineTo(cloth.x + cloth.w, y);
       mat.stroke({ width: 1, color: thread, alpha: 0.22 });
       const rand = seeded(42);
       const n = Math.round((w * h) / 1400);
       for (let i = 0; i < n; i++) {
         const c = look.matTexture[i % Math.max(1, look.matTexture.length)] ?? look.mat;
-        mat.circle(cloth.x + rand() * cloth.w, cloth.y + rand() * cloth.h, 0.6 + rand() * 1.4).fill({ color: c, alpha: 0.35 });
+        mat
+          .circle(cloth.x + rand() * cloth.w, cloth.y + rand() * cloth.h, 0.6 + rand() * 1.4)
+          .fill({ color: c, alpha: 0.35 });
       }
       // Dhaka border woven into the cloth, top and bottom.
       const band = Math.max(8, m * 0.05);
@@ -300,8 +323,12 @@ export class DiceView {
       const bw = cloth.w - cr * 1.2;
       dhakaStrip(mat, { x: bx, y: cloth.y + band * 0.35, w: bw, h: band }, dk, cells);
       dhakaStrip(mat, { x: bx, y: cloth.y + cloth.h - band * 1.35, w: bw, h: band }, dk, cells);
-      mat.rect(bx, cloth.y + band * 0.35, bw, band).stroke({ width: 1, color: darken(look.mat, 0.5), alpha: 0.5 });
-      mat.rect(bx, cloth.y + cloth.h - band * 1.35, bw, band).stroke({ width: 1, color: darken(look.mat, 0.5), alpha: 0.5 });
+      mat
+        .rect(bx, cloth.y + band * 0.35, bw, band)
+        .stroke({ width: 1, color: darken(look.mat, 0.5), alpha: 0.5 });
+      mat
+        .rect(bx, cloth.y + cloth.h - band * 1.35, bw, band)
+        .stroke({ width: 1, color: darken(look.mat, 0.5), alpha: 0.5 });
     }
     lightAndVignette(top, cloth, cr, { light: 0.1, shade: luma(look.mat) > 0.7 ? 0.12 : 0.3 });
   }
@@ -313,15 +340,25 @@ export class DiceView {
     const depth = s * 0.09;
     // Soft two-layer shadow, offset down-right.
     d.shadow.clear();
-    d.shadow.roundRect(-s / 2 + s * 0.02, -s / 2 + s * 0.1, s * 1.04, s * 1.02, r * 1.1).fill({ color: 0x000000, alpha: 0.18 });
-    d.shadow.roundRect(-s / 2 + s * 0.05, -s / 2 + s * 0.08, s, s, r).fill({ color: 0x000000, alpha: 0.28 });
+    d.shadow
+      .roundRect(-s / 2 + s * 0.02, -s / 2 + s * 0.1, s * 1.04, s * 1.02, r * 1.1)
+      .fill({ color: 0x000000, alpha: 0.18 });
+    d.shadow
+      .roundRect(-s / 2 + s * 0.05, -s / 2 + s * 0.08, s, s, r)
+      .fill({ color: 0x000000, alpha: 0.28 });
     d.body.clear();
     // The cube's lower side shows below its top face (seen a little from above).
-    d.body.roundRect(-s / 2, -s / 2 + depth, s, s - depth * 0.2, r).fill(darken(look.dieEdge, 0.25));
+    d.body
+      .roundRect(-s / 2, -s / 2 + depth, s, s - depth * 0.2, r)
+      .fill(darken(look.dieEdge, 0.25));
     d.body.roundRect(-s / 2, -s / 2, s, s - depth, r).fill(look.dieEdge);
     // Top face with a bevel: light top-left edge, then the face.
-    d.body.roundRect(-s / 2 + s * 0.035, -s / 2 + s * 0.03, s * 0.93, s * 0.86 - depth, r * 0.85).fill(lighten(look.die, 0.12));
-    d.body.roundRect(-s / 2 + s * 0.06, -s / 2 + s * 0.06, s * 0.88, s * 0.8 - depth, r * 0.75).fill(look.die);
+    d.body
+      .roundRect(-s / 2 + s * 0.035, -s / 2 + s * 0.03, s * 0.93, s * 0.86 - depth, r * 0.85)
+      .fill(lighten(look.die, 0.12));
+    d.body
+      .roundRect(-s / 2 + s * 0.06, -s / 2 + s * 0.06, s * 0.88, s * 0.8 - depth, r * 0.75)
+      .fill(look.die);
     d.body
       .roundRect(-s / 2 + s * 0.12, -s / 2 + s * 0.08, s * 0.62, s * 0.12, r * 0.4)
       .fill({ color: 0xffffff, alpha: 0.16 });
@@ -329,13 +366,18 @@ export class DiceView {
     // Paid out: a warm halo and a firm outline.
     for (let k = 3; k >= 1; k--) {
       const e = k * s * 0.035;
-      d.glow.roundRect(-s / 2 - e, -s / 2 - e, s + 2 * e, s + 2 * e, r + e).fill({ color: look.hit, alpha: 0.1 });
+      d.glow
+        .roundRect(-s / 2 - e, -s / 2 - e, s + 2 * e, s + 2 * e, r + e)
+        .fill({ color: look.hit, alpha: 0.1 });
     }
-    d.glow.roundRect(-s / 2 - s * 0.05, -s / 2 - s * 0.05, s * 1.1, s * 1.1, r * 1.15).stroke({ color: look.hit, width: Math.max(2, s * 0.05) });
+    d.glow
+      .roundRect(-s / 2 - s * 0.05, -s / 2 - s * 0.05, s * 1.1, s * 1.1, r * 1.15)
+      .stroke({ color: look.hit, width: Math.max(2, s * 0.05) });
     const iconSize = s * 0.56;
     d.icon.scale.set(iconSize / 100);
     d.icon.position.set(-iconSize / 2, -iconSize / 2 - depth * 0.55);
-    if (d.pic.texture && d.pic.visible) d.pic.scale.set((s * 1.12) / Math.max(d.pic.texture.width, d.pic.texture.height));
+    if (d.pic.texture && d.pic.visible)
+      d.pic.scale.set((s * 1.12) / Math.max(d.pic.texture.width, d.pic.texture.height));
   }
 
   private drawPuffs(now: number) {
@@ -344,7 +386,7 @@ export class DiceView {
     this.puffList = this.puffList.filter((p) => now - p.t0 < 420);
     for (const p of this.puffList) {
       const t = (now - p.t0) / 420;
-      const e = 1 - Math.pow(1 - t, 3);
+      const e = 1 - (1 - t) ** 3;
       g.ellipse(p.x, p.y + s * 0.45, s * (0.5 + 0.5 * e), s * (0.14 + 0.12 * e)).stroke({
         width: Math.max(1, s * 0.04 * (1 - t)),
         color: this.look.die,
@@ -380,8 +422,11 @@ export class DiceView {
         allDone = false;
         // Tumble: fall in from above, spin, and flicker through faces.
         const e = easeOutBack(t);
-        d.root.position.set(slot.x + a.fromX[i] * (1 - e), slot.y + a.fromY[i] * (1 - e) - Math.sin(t * Math.PI) * this.dieSize * 0.5 * (1 - t));
-        d.root.rotation = a.spin[i] * Math.pow(1 - t, 2) + a.settle[i] * t;
+        d.root.position.set(
+          slot.x + a.fromX[i] * (1 - e),
+          slot.y + a.fromY[i] * (1 - e) - Math.sin(t * Math.PI) * this.dieSize * 0.5 * (1 - t),
+        );
+        d.root.rotation = a.spin[i] * (1 - t) ** 2 + a.settle[i] * t;
         d.root.scale.set(1 + 0.35 * Math.sin(t * Math.PI) * (1 - t));
         d.root.alpha = 1;
         d.glow.visible = false;

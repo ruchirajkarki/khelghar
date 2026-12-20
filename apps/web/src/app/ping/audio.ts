@@ -197,7 +197,10 @@ export class PingAudio {
     vibAmt.gain.setValueAtTime(0, t);
     vibAmt.gain.linearRampToValueAtTime(hz * 0.006, t + Math.min(0.35, len * 0.6));
     vib.connect(vibAmt);
-    for (const [type, level] of [["sine", 1], ["triangle", 0.35]] as const) {
+    for (const [type, level] of [
+      ["sine", 1],
+      ["triangle", 0.35],
+    ] as const) {
       const osc = ac.createOscillator();
       osc.type = type;
       osc.frequency.setValueAtTime(hz * 0.965, t);

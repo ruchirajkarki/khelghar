@@ -7,18 +7,18 @@
  * host picks the rules), quick play (matched with strangers on the standard
  * rules; bots top up to 4 after a short wait) and solo (you and 3 bots).
  */
-import { Room, type Client, type Delayed } from "@colyseus/core";
+import { type Client, type Delayed, Room } from "@colyseus/core";
 import {
   BOT_NAMES,
+  botPin,
+  type ClientMessages,
+  cleanSettings,
   DEFAULT_SETTINGS,
+  type JoinOptions,
+  type LonLat,
   MAX_SEATS,
   MapPinRace,
   REVEAL_MS,
-  botPin,
-  cleanSettings,
-  type ClientMessages,
-  type JoinOptions,
-  type LonLat,
   type ServerMessages,
 } from "@khelghar/map-pin";
 import { claimCode, releaseCode } from "../../codes";
@@ -219,7 +219,12 @@ export class MapPinRoom extends Room {
       game: "map-pin",
       code: this.roomId,
       rounds: this.race.targets.length,
-      players: this.race.players.map((p) => ({ seat: p.seat, name: p.name, kind: p.kind, score: p.total })),
+      players: this.race.players.map((p) => ({
+        seat: p.seat,
+        name: p.name,
+        kind: p.kind,
+        score: p.total,
+      })),
       winners,
     });
     this.sendTables();
@@ -229,7 +234,8 @@ export class MapPinRoom extends Room {
     this.clearTimers();
     // People who left for good, and bots, give their seats back.
     for (const p of [...this.race.players]) {
-      if (p.kind === "bot" || ![...this.seatOf.values()].includes(p.seat)) this.race.removePlayer(p.seat);
+      if (p.kind === "bot" || ![...this.seatOf.values()].includes(p.seat))
+        this.race.removePlayer(p.seat);
     }
     this.race.reset();
     this.lobby.backToWaiting();
@@ -250,7 +256,8 @@ export class MapPinRoom extends Room {
   private uniqueName(name: string) {
     const taken = new Set(this.race.players.map((p) => p.name));
     if (!taken.has(name)) return name;
-    for (let i = 2; ; i++) if (!taken.has(`${name} ${i}`)) return `${name} ${i}`.slice(0, NAME_MAX + 3);
+    for (let i = 2; ; i++)
+      if (!taken.has(`${name} ${i}`)) return `${name} ${i}`.slice(0, NAME_MAX + 3);
   }
 
   private later(ms: number, fn: () => void) {
@@ -272,7 +279,11 @@ export class MapPinRoom extends Room {
     for (const client of this.clients) {
       const seat = this.seatOf.get(client.sessionId);
       if (seat === undefined) continue;
-      client.send("table", { ...this.race.viewFor(seat), lobby, sentAt: Date.now() } satisfies ServerMessages["table"]);
+      client.send("table", {
+        ...this.race.viewFor(seat),
+        lobby,
+        sentAt: Date.now(),
+      } satisfies ServerMessages["table"]);
     }
   }
 }

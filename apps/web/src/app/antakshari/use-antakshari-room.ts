@@ -1,19 +1,19 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import {
+  type ClientMessages,
+  type JoinOptions,
+  ROOM_NAME,
+  type Settings,
+  type TableView,
+} from "@khelghar/antakshari";
 /**
  * Connection to an online antakshari table. The shared useGameRoom does the
  * connecting, reconnecting and lobby messages (voice ticket included); this
  * adds the table.
  */
 import { useCallback, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import {
-  ROOM_NAME,
-  type ClientMessages,
-  type JoinOptions,
-  type Settings,
-  type TableView,
-} from "@khelghar/antakshari";
 import type { JoinRequest } from "@/lib/game-server";
 import { useGameRoom } from "@/lib/use-game-room";
 
@@ -36,7 +36,8 @@ export function useAntakshariRoom() {
   );
 
   const send = useCallback(
-    <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => room.send(type, payload),
+    <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) =>
+      room.send(type, payload),
     [room],
   );
 

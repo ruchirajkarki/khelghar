@@ -6,8 +6,8 @@
  * when the army is big enough. Difficulty changes how big its village gets
  * and how soon and how hard it attacks; it never gets free resources.
  */
-import { BUILDINGS, ERAS, type BuildingKind, type Difficulty, type Era } from "./data";
-import { Game, type Building, type PlayerId, type Unit } from "./game";
+import { BUILDINGS, type BuildingKind, type Difficulty, ERAS, type Era } from "./data";
+import type { Building, Game, PlayerId, Unit } from "./game";
 import type { Pt } from "./map";
 
 interface Plan {
@@ -59,40 +59,64 @@ export class Ai {
 
     // Era first once the village is big enough, then villagers.
     const nextEra = (pl.era + 1) as Era;
-    const eraReady = pl.era < 3 && villagers.length >= Math.min(this.plan.villagers, pl.era === 1 ? 12 : 16);
+    const eraReady =
+      pl.era < 3 && villagers.length >= Math.min(this.plan.villagers, pl.era === 1 ? 12 : 16);
     const eraNow = eraReady && !hall.queue.length;
-    if (eraNow && !hall.queue.length && g.canAfford(this.me, ERAS[nextEra].cost)) g.command(this.me, { type: "advance", building: hall.id });
-    else if (villagers.length < this.plan.villagers && hall.queue.length < 2 && !hall.queue.includes("era")) {
+    if (eraNow && !hall.queue.length && g.canAfford(this.me, ERAS[nextEra].cost))
+      g.command(this.me, { type: "advance", building: hall.id });
+    else if (
+      villagers.length < this.plan.villagers &&
+      hall.queue.length < 2 &&
+      !hall.queue.includes("era")
+    ) {
       const saving = eraReady && pl.stock.rice < ERAS[nextEra].cost.rice! + 50;
-      if (!saving || villagers.length < 8) g.command(this.me, { type: "train", building: hall.id, kind: "villager" });
+      if (!saving || villagers.length < 8)
+        g.command(this.me, { type: "train", building: hall.id, kind: "villager" });
     }
 
     // Buildings.
     const builder = () => this.pickBuilder(villagers);
     const room = g.popCap(this.me) - g.popUsed(this.me);
-    if (room <= 3 && g.popCap(this.me) < 60 && !unfinished("house")) this.build("house", builder(), center, 3, 9);
+    if (room <= 3 && g.popCap(this.me) < 60 && !unfinished("house"))
+      this.build("house", builder(), center, 3, 9);
     const wantFields = Math.max(2, Math.ceil(villagers.length * 0.5));
-    if (count("field") < wantFields && !unfinished("field") && pl.stock.timber >= 60) this.build("field", builder(), center, 3, 8);
+    if (count("field") < wantFields && !unfinished("field") && pl.stock.timber >= 60)
+      this.build("field", builder(), center, 3, 8);
     if (villagers.length >= 7 && !count("store")) {
       const wood = g.nearestTile(center.x, center.y, "forest", 16);
       if (wood) this.build("store", builder(), { x: wood.x + 0.5, y: wood.y + 0.5 }, 2, 6);
     }
-    if (villagers.length >= 8 && !count("barracks")) this.build("barracks", builder(), center, 4, 10);
-    if (pl.era >= 2 && count("barracks") < 2 && pl.stock.rice > 500) this.build("barracks", builder(), center, 4, 11);
-    if (pl.era >= 2 && !count("market") && villagers.length >= 12) this.build("market", builder(), center, 4, 11);
-    if (pl.era >= 2 && count("tower") < 2 && pl.stock.stone >= 120 && villagers.length >= 14) this.build("tower", builder(), center, 3, 6);
+    if (villagers.length >= 8 && !count("barracks"))
+      this.build("barracks", builder(), center, 4, 10);
+    if (pl.era >= 2 && count("barracks") < 2 && pl.stock.rice > 500)
+      this.build("barracks", builder(), center, 4, 11);
+    if (pl.era >= 2 && !count("market") && villagers.length >= 12)
+      this.build("market", builder(), center, 4, 11);
+    if (pl.era >= 2 && count("tower") < 2 && pl.stock.stone >= 120 && villagers.length >= 14)
+      this.build("tower", builder(), center, 3, 6);
     if (this.holdAt) {
       if (pl.era >= 2 && !count("fort")) this.build("fort", builder(), this.holdAt, 1, 5);
-      else if (count("tower") < 3 && villagers.length >= 9) this.build("tower", builder(), this.holdAt, 1, 5);
+      else if (count("tower") < 3 && villagers.length >= 9)
+        this.build("tower", builder(), this.holdAt, 1, 5);
     }
     if (pl.era >= 3 && !count("temple")) this.build("temple", builder(), center, 3, 9);
 
     // Army.
     for (const b of myB) {
-      if (b.kind !== "barracks" || !b.done || b.queue.length >= 2 || army.length >= this.plan.maxArmy) continue;
+      if (
+        b.kind !== "barracks" ||
+        !b.done ||
+        b.queue.length >= 2 ||
+        army.length >= this.plan.maxArmy
+      )
+        continue;
       const kind = pl.era >= 2 && (army.length + b.queue.length) % 2 === 1 ? "archer" : "khukuri";
-      const savingForEra = eraReady && army.length >= Math.min(this.waveSize, 8) && !g.canAfford(this.me, ERAS[nextEra].cost);
-      if (!savingForEra && (villagers.length >= 8 || pl.stock.rice > 300)) g.command(this.me, { type: "train", building: b.id, kind });
+      const savingForEra =
+        eraReady &&
+        army.length >= Math.min(this.waveSize, 8) &&
+        !g.canAfford(this.me, ERAS[nextEra].cost);
+      if (!savingForEra && (villagers.length >= 8 || pl.stock.rice > 300))
+        g.command(this.me, { type: "train", building: b.id, kind });
     }
 
     this.assignWorkers(villagers, center);
@@ -109,7 +133,12 @@ export class Ai {
 
   private build(kind: BuildingKind, who: Unit | undefined, near: Pt, minD: number, maxD: number) {
     const g = this.game;
-    if (!who || BUILDINGS[kind].era > g.players[this.me].era || !g.canAfford(this.me, BUILDINGS[kind].cost)) return;
+    if (
+      !who ||
+      BUILDINGS[kind].era > g.players[this.me].era ||
+      !g.canAfford(this.me, BUILDINGS[kind].cost)
+    )
+      return;
     const spot = findSpot(g, kind, near, minD, maxD);
     if (spot) g.command(this.me, { type: "build", units: [who.id], kind, tx: spot.x, ty: spot.y });
   }
@@ -119,15 +148,21 @@ export class Ai {
     const idle = villagers.filter((u) => u.order.kind === "idle");
     if (!idle.length) return;
     const stoneWant = villagers.length < 10 ? 0 : g.players[this.me].era >= 2 ? 4 : 1;
-    let stone = villagers.filter((u) => u.order.kind === "gather" && u.order.res === "stone").length;
+    let stone = villagers.filter(
+      (u) => u.order.kind === "gather" && u.order.res === "stone",
+    ).length;
     for (const u of idle) {
-      const field = [...g.buildings.values()].find((b) => b.owner === this.me && b.kind === "field" && b.done && !g.farmerOf(b));
+      const field = [...g.buildings.values()].find(
+        (b) => b.owner === this.me && b.kind === "field" && b.done && !g.farmerOf(b),
+      );
       if (field) {
         g.command(this.me, { type: "target", units: [u.id], x: field.tx + 1, y: field.ty + 1 });
         continue;
       }
       const res = stone < stoneWant ? "rock" : "forest";
-      const t = g.nearestTile(center.x, center.y, res, 18) ?? g.nearestTile(center.x, center.y, res === "rock" ? "forest" : "rock", 24);
+      const t =
+        g.nearestTile(center.x, center.y, res, 18) ??
+        g.nearestTile(center.x, center.y, res === "rock" ? "forest" : "rock", 24);
       if (!t) continue;
       if (res === "rock") stone++;
       g.command(this.me, { type: "target", units: [u.id], x: t.x + 0.5, y: t.y + 0.5 });
@@ -140,19 +175,39 @@ export class Ai {
     // Defend: enemies near the hall pull the whole army home.
     const near = (u: Unit, p: Pt, r: number) => Math.hypot(u.x - p.x, u.y - p.y) < r;
     const threat = [...g.units.values()].find(
-      (u) => u.owner === foe && (near(u, center, 12) || (this.holdAt !== null && near(u, this.holdAt, 9))),
+      (u) =>
+        u.owner === foe &&
+        (near(u, center, 12) || (this.holdAt !== null && near(u, this.holdAt, 9))),
     );
     if (threat) {
       const home = army.filter((u) => u.order.kind !== "attack");
-      if (home.length) g.command(this.me, { type: "move", units: home.map((u) => u.id), x: threat.x, y: threat.y, attackMove: true });
+      if (home.length)
+        g.command(this.me, {
+          type: "move",
+          units: home.map((u) => u.id),
+          x: threat.x,
+          y: threat.y,
+          attackMove: true,
+        });
       // Few soldiers at home: villagers close to the hall take up khukuris too.
-      const foes = [...g.units.values()].filter((u) => u.owner === foe && near(u, center, 10)).length;
+      const foes = [...g.units.values()].filter(
+        (u) => u.owner === foe && near(u, center, 10),
+      ).length;
       const defenders = army.filter((u) => near(u, center, 12)).length;
       if (foes > defenders) {
         const helpers = [...g.units.values()].filter(
-          (u) => u.owner === this.me && u.kind === "villager" && u.order.kind !== "attack" && near(u, center, 10),
+          (u) =>
+            u.owner === this.me &&
+            u.kind === "villager" &&
+            u.order.kind !== "attack" &&
+            near(u, center, 10),
         );
-        if (helpers.length) g.command(this.me, { type: "attack", units: helpers.map((u) => u.id), target: threat.id });
+        if (helpers.length)
+          g.command(this.me, {
+            type: "attack",
+            units: helpers.map((u) => u.id),
+            target: threat.id,
+          });
       }
       return;
     }
@@ -160,7 +215,8 @@ export class Ai {
     if (this.holdAt) {
       const spot = { x: this.holdAt.x - 2, y: this.holdAt.y + 0.5 };
       const away = idleArmy.filter((u) => !near(u, spot, 3));
-      if (away.length) g.command(this.me, { type: "move", units: away.map((u) => u.id), x: spot.x, y: spot.y });
+      if (away.length)
+        g.command(this.me, { type: "move", units: away.map((u) => u.id), x: spot.x, y: spot.y });
       return;
     }
     const target = g.hall(foe) ?? [...g.buildings.values()].find((b) => b.owner === foe);
@@ -171,7 +227,11 @@ export class Ai {
       if (army.length <= 2) this.attacking = false;
       return;
     }
-    if (g.time >= this.plan.firstAttack && army.length >= this.waveSize && g.time - this.lastAttack > 60) {
+    if (
+      g.time >= this.plan.firstAttack &&
+      army.length >= this.waveSize &&
+      g.time - this.lastAttack > 60
+    ) {
       this.attacking = true;
       this.lastAttack = g.time;
       this.waveSize = Math.min(this.plan.maxArmy - 2, this.waveSize + this.plan.waveGrow);
@@ -183,7 +243,8 @@ export class Ai {
       const d = Math.hypot(fx, fy) || 1;
       const rally = { x: center.x + (fx / d) * 5, y: center.y + (fy / d) * 5 };
       const away = idleArmy.filter((u) => Math.hypot(u.x - rally.x, u.y - rally.y) > 3);
-      if (away.length) g.command(this.me, { type: "move", units: away.map((u) => u.id), x: rally.x, y: rally.y });
+      if (away.length)
+        g.command(this.me, { type: "move", units: away.map((u) => u.id), x: rally.x, y: rally.y });
     }
   }
 
@@ -202,7 +263,13 @@ export class Ai {
  * A free spot for a building between minD and maxD tiles from `near`, with a
  * tile of space around it so paths stay open.
  */
-export function findSpot(g: Game, kind: BuildingKind, near: Pt, minD: number, maxD: number): Pt | null {
+export function findSpot(
+  g: Game,
+  kind: BuildingKind,
+  near: Pt,
+  minD: number,
+  maxD: number,
+): Pt | null {
   const size = BUILDINGS[kind].size;
   let best: Pt | null = null;
   let bd = Infinity;
@@ -225,4 +292,3 @@ export function findSpot(g: Game, kind: BuildingKind, near: Pt, minD: number, ma
     }
   return best;
 }
-

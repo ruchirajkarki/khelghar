@@ -1,27 +1,27 @@
 "use client";
 
-/**
- * Connection to an online draw and guess room on the game server. Keeps the
- * latest room view, chat and the shared drawing, and brings a player back
- * after a page reload or a dropped connection.
- */
-import { useCallback, useEffect, useRef, useState } from "react";
 import type { Room } from "@colyseus/sdk";
 import {
-  ROOM_NAME,
   applyOp,
-  emptyDrawing,
   type ChatLine,
   type ClientMessages,
-  type DrawOp,
   type Drawing,
+  type DrawOp,
+  emptyDrawing,
   type JoinOptions,
+  ROOM_NAME,
   type RoomView,
   type RoundChoice,
   type ServerMessages,
   type Stroke,
   type TurnSecondsChoice,
 } from "@khelghar/draw-guess";
+/**
+ * Connection to an online draw and guess room on the game server. Keeps the
+ * latest room view, chat and the shared drawing, and brings a player back
+ * after a page reload or a dropped connection.
+ */
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const SAVED = "khelghar:draw-guess:seat";
 
@@ -198,5 +198,18 @@ export function useDrawGuessRoom() {
 
   const clearNotice = useCallback(() => setNotice(null), []);
 
-  return { conn, view, chat, whisper, notice, clearNotice, drawing, create, join, send, draw, leave };
+  return {
+    conn,
+    view,
+    chat,
+    whisper,
+    notice,
+    clearNotice,
+    drawing,
+    create,
+    join,
+    send,
+    draw,
+    leave,
+  };
 }

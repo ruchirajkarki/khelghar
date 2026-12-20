@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ChariotTable, type TableHost } from "./table";
 import type { Action, Cue, PullOptions, RunResult } from "./protocol";
+import { ChariotTable, type TableHost } from "./table";
 
 /** A fake clock and host, so a whole run takes no real time. */
 function setup(options: Partial<PullOptions> = {}, seed = 1) {
@@ -34,7 +34,15 @@ function setup(options: Partial<PullOptions> = {}, seed = 1) {
     }
     now = Math.max(now, t);
   };
-  return { table, oops, results, advanceTo, get now() { return now; } };
+  return {
+    table,
+    oops,
+    results,
+    advanceTo,
+    get now() {
+      return now;
+    },
+  };
 }
 
 /** When beat 0 is, on the fake clock, from the table's own view. */
@@ -92,7 +100,9 @@ describe("a run", () => {
     const cues: Cue[] = [];
     play(s, (cue) => {
       cues.push(cue);
-      return cue === "steady" ? null : { action: cue === "hold" ? "pull" : (cue as Action), offset: 0 };
+      return cue === "steady"
+        ? null
+        : { action: cue === "hold" ? "pull" : (cue as Action), offset: 0 };
     });
     expect(cues).toContain("hold");
     const me = s.table.viewFor("you").seats[0]!;

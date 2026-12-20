@@ -8,13 +8,7 @@
  *
  * Keep it family-friendly.
  */
-export type WordCategory =
-  | "food"
-  | "places"
-  | "festivals"
-  | "culture"
-  | "everyday"
-  | "nature";
+export type WordCategory = "food" | "places" | "festivals" | "culture" | "everyday" | "nature";
 
 export interface Word {
   /** Stable id (the text, lower-case, dashes). */

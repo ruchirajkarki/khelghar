@@ -5,22 +5,22 @@
  * same rules package the solo game uses. Browsers only send actions and draw
  * the state they get back, about 10 times a second.
  */
-import { Room, type Client } from "@colyseus/core";
+import { type Client, Room } from "@colyseus/core";
 import {
-  MAX_PLAYERS,
   act,
   addPlayer,
   cleanName,
   createGame,
+  type GameState,
   isAction,
   isLevelId,
+  type JoinOptions,
+  MAX_PLAYERS,
+  type RoomView,
   removePlayer,
   results,
-  step,
-  type GameState,
-  type JoinOptions,
-  type RoomView,
   type ServerMessages,
+  step,
 } from "@khelghar/momo-shop";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
@@ -154,7 +154,12 @@ export class MomoShopRoom extends Room {
         game: "momo-shop",
         code: this.code,
         rounds: 1,
-        players: g.players.map((p) => ({ seat: p.seat, name: p.name, kind: "human", score: r.coins })),
+        players: g.players.map((p) => ({
+          seat: p.seat,
+          name: p.name,
+          kind: "human",
+          score: r.coins,
+        })),
         // A shared kitchen: everyone wins together if they earned a star.
         winners: r.stars > 0 ? g.players.map((p) => p.seat) : [],
       }).catch((e) => console.error("saving scores failed", e));
@@ -189,7 +194,9 @@ export class MomoShopRoom extends Room {
       stage: this.game ? "playing" : "lobby",
       level: this.level,
       seats: this.seats.map((s, i) =>
-        s ? { name: s.name, connected: s.connected, isHost: i === this.hostSeat, isYou: i === seat } : null,
+        s
+          ? { name: s.name, connected: s.connected, isHost: i === this.hostSeat, isYou: i === seat }
+          : null,
       ),
       mySeat: seat,
     };

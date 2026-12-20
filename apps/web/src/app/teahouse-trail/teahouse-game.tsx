@@ -1,13 +1,44 @@
 "use client";
 
-import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  DASHAIN_BONUS_DAYS, GEAR_COST, GOALS, LOADS, MAX_ROOMS, SEASON_INFO, SEVERANCE_DAYS, STOPS, UPGRADES, WAGES, WEATHER_INFO,
-  act, advanceDay, awayDays, beds, catchUp, dayOfSeason, isGameState, newGame, planLoad, porterBlocked, porterNeedsGear,
-  rupees, seasonOf, stockTarget, upgradeCost, yearOf,
-  type Action, type AwaySummary, type GameState, type Lodge, type Porter, type PriceLevel, type UpgradeKind, type Weather,
+  type Action,
+  type AwaySummary,
+  act,
+  advanceDay,
+  awayDays,
+  beds,
+  catchUp,
+  DASHAIN_BONUS_DAYS,
+  dayOfSeason,
+  type GameState,
+  GEAR_COST,
+  GOALS,
+  isGameState,
+  LOADS,
+  type Lodge,
+  MAX_ROOMS,
+  newGame,
+  type Porter,
+  type PriceLevel,
+  planLoad,
+  porterBlocked,
+  porterNeedsGear,
+  rupees,
+  SEASON_INFO,
+  SEVERANCE_DAYS,
+  STOPS,
+  seasonOf,
+  stockTarget,
+  UPGRADES,
+  type UpgradeKind,
+  upgradeCost,
+  WAGES,
+  WEATHER_INFO,
+  type Weather,
+  yearOf,
 } from "@khelghar/teahouse-trail";
+import Link from "next/link";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useTheme } from "@/components/theme/theme-provider";
 import { clearSave, createSaver, loadSave } from "@/lib/game-save";
 import { playSound } from "@/lib/sound";
@@ -24,8 +55,20 @@ const SPEEDS = [
 ] as const;
 
 /** Small drawn weather marks (no emoji), in the text colour. */
-function WeatherIcon({ w, className = "inline-block size-4 align-[-2px]" }: { w: Weather; className?: string }) {
-  const cloud = <path d="M6 15a4 4 0 0 1 .6-7.95A5 5 0 0 1 16 8.5a3.3 3.3 0 0 1 .5 6.5Z" fill="currentColor" opacity="0.85" />;
+function WeatherIcon({
+  w,
+  className = "inline-block size-4 align-[-2px]",
+}: {
+  w: Weather;
+  className?: string;
+}) {
+  const cloud = (
+    <path
+      d="M6 15a4 4 0 0 1 .6-7.95A5 5 0 0 1 16 8.5a3.3 3.3 0 0 1 .5 6.5Z"
+      fill="currentColor"
+      opacity="0.85"
+    />
+  );
   return (
     <svg viewBox="0 0 24 24" className={className} aria-label={WEATHER_INFO[w].name} role="img">
       {w === "clear" && (
@@ -45,7 +88,12 @@ function WeatherIcon({ w, className = "inline-block size-4 align-[-2px]" }: { w:
       {w === "rain" && (
         <>
           {cloud}
-          <path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <path
+            d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
         </>
       )}
       {w === "snow" && (
@@ -59,7 +107,13 @@ function WeatherIcon({ w, className = "inline-block size-4 align-[-2px]" }: { w:
       {w === "storm" && (
         <>
           {cloud}
-          <path d="M12.5 15.5l-2.5 4h2.5l-1.5 3.5" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinejoin="round" />
+          <path
+            d="M12.5 15.5l-2.5 4h2.5l-1.5 3.5"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            fill="none"
+            strokeLinejoin="round"
+          />
         </>
       )}
     </svg>
@@ -236,7 +290,10 @@ export function TeahouseGame() {
         return false;
       }
       commit(r.state, g);
-      if (soundRef.current && (a.type === "upgrade" || a.type === "buildLodge" || a.type === "hire" || a.type === "gear")) {
+      if (
+        soundRef.current &&
+        (a.type === "upgrade" || a.type === "buildLodge" || a.type === "hire" || a.type === "gear")
+      ) {
         playSound(themeRef.current.sounds.place, 0.5);
       }
       return true;
@@ -262,7 +319,11 @@ export function TeahouseGame() {
   };
 
   if (loading) {
-    return <div className="rounded-[5px] border border-line bg-surface p-8 text-center text-muted">Walking up to your teahouse…</div>;
+    return (
+      <div className="rounded-[5px] border border-line bg-surface p-8 text-center text-muted">
+        Walking up to your teahouse…
+      </div>
+    );
   }
 
   return (
@@ -280,7 +341,11 @@ export function TeahouseGame() {
           )}
           {modal && (
             <div className="absolute inset-0 flex items-center justify-center bg-bg/70 p-4 backdrop-blur-[2px]">
-              {modal.kind === "intro" ? <Intro onStart={start} /> : <Away summary={modal.summary} onClose={() => setModal(null)} />}
+              {modal.kind === "intro" ? (
+                <Intro onStart={start} />
+              ) : (
+                <Away summary={modal.summary} onClose={() => setModal(null)} />
+              )}
             </div>
           )}
         </div>
@@ -294,12 +359,25 @@ export function TeahouseGame() {
                   onClick={() => setTab(t)}
                   className={`flex-1 px-2 py-2.5 font-semibold capitalize ${tab === t ? "border-b-2 border-accent text-fg" : "text-muted hover:text-fg"}`}
                 >
-                  {t === "lodge" ? "Lodges" : t === "porters" ? `Porters (${game.porters.length})` : t === "goals" ? `Goals ${game.goals.length}/${GOALS.length}` : "Diary"}
+                  {t === "lodge"
+                    ? "Lodges"
+                    : t === "porters"
+                      ? `Porters (${game.porters.length})`
+                      : t === "goals"
+                        ? `Goals ${game.goals.length}/${GOALS.length}`
+                        : "Diary"}
                 </button>
               ))}
             </div>
             <div className="max-h-[560px] overflow-y-auto p-3">
-              {tab === "lodge" && <LodgesTab game={game} selected={selected} setSelected={setSelected} doAct={doAct} />}
+              {tab === "lodge" && (
+                <LodgesTab
+                  game={game}
+                  selected={selected}
+                  setSelected={setSelected}
+                  doAct={doAct}
+                />
+              )}
               {tab === "porters" && <PortersTab game={game} doAct={doAct} />}
               {tab === "goals" && <GoalsTab game={game} />}
               {tab === "diary" && <DiaryTab game={game} />}
@@ -324,7 +402,11 @@ export function TeahouseGame() {
             )}{" "}
             Rupees here are play money only.
           </span>
-          <ConfirmButton label="Start over" confirm="Sure? This wipes your lodges" onConfirm={() => void startOver()} />
+          <ConfirmButton
+            label="Start over"
+            confirm="Sure? This wipes your lodges"
+            onConfirm={() => void startOver()}
+          />
         </div>
       )}
       <HowToPlay />
@@ -334,7 +416,15 @@ export function TeahouseGame() {
 
 // ------------------------------------------------------------------ top bar
 
-function TopBar({ game, speed, setSpeed }: { game: GameState; speed: number; setSpeed: (n: number) => void }) {
+function TopBar({
+  game,
+  speed,
+  setSpeed,
+}: {
+  game: GameState;
+  speed: number;
+  setSpeed: (n: number) => void;
+}) {
   const season = seasonOf(game.day);
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[5px] border border-line bg-surface px-3 py-2">
@@ -355,7 +445,9 @@ function TopBar({ game, speed, setSpeed }: { game: GameState; speed: number; set
       </div>
       <div className="text-sm">
         <div className="text-xs text-muted">Money</div>
-        <div className={`font-bold tabular-nums ${game.cash < 0 ? "text-danger" : ""}`}>{rupees(game.cash)}</div>
+        <div className={`font-bold tabular-nums ${game.cash < 0 ? "text-danger" : ""}`}>
+          {rupees(game.cash)}
+        </div>
       </div>
       <div className="text-sm">
         <div className="text-xs text-muted">Porter morale</div>
@@ -396,8 +488,16 @@ function NightStrip({ game }: { game: GameState }) {
 // ------------------------------------------------------------------ lodges
 
 function LodgesTab({
-  game, selected, setSelected, doAct,
-}: { game: GameState; selected: number; setSelected: (n: number) => void; doAct: (a: Action) => boolean }) {
+  game,
+  selected,
+  setSelected,
+  doAct,
+}: {
+  game: GameState;
+  selected: number;
+  setSelected: (n: number) => void;
+  doAct: (a: Action) => boolean;
+}) {
   const lodge = game.lodges[selected];
   return (
     <div className="space-y-3">
@@ -408,17 +508,34 @@ function LodgesTab({
           </Chip>
         ))}
         {game.lodges.length < STOPS.length && (
-          <Chip on={selected === game.lodges.length} onClick={() => setSelected(game.lodges.length)}>
+          <Chip
+            on={selected === game.lodges.length}
+            onClick={() => setSelected(game.lodges.length)}
+          >
             + Next stop
           </Chip>
         )}
       </div>
-      {lodge ? <LodgePanel game={game} lodge={lodge} index={selected} doAct={doAct} /> : <BuildPanel game={game} doAct={doAct} />}
+      {lodge ? (
+        <LodgePanel game={game} lodge={lodge} index={selected} doAct={doAct} />
+      ) : (
+        <BuildPanel game={game} doAct={doAct} />
+      )}
     </div>
   );
 }
 
-function LodgePanel({ game, lodge, index, doAct }: { game: GameState; lodge: Lodge; index: number; doAct: (a: Action) => boolean }) {
+function LodgePanel({
+  game,
+  lodge,
+  index,
+  doAct,
+}: {
+  game: GameState;
+  lodge: Lodge;
+  index: number;
+  doAct: (a: Action) => boolean;
+}) {
   const stop = STOPS[lodge.stop];
   const t = stockTarget(lodge);
   const porters = game.porters.filter((p) => p.lodge === index);
@@ -431,28 +548,39 @@ function LodgePanel({ game, lodge, index, doAct }: { game: GameState; lodge: Lod
           <Stars value={lodge.rating} />
         </div>
         <div className="text-muted">
-          {stop.name}, {stop.altitude.toLocaleString("en-US")} m · {beds(lodge)} beds · {stop.daysUp} day{stop.daysUp > 1 ? "s" : ""} walk from the bazaar
+          {stop.name}, {stop.altitude.toLocaleString("en-US")} m · {beds(lodge)} beds ·{" "}
+          {stop.daysUp} day{stop.daysUp > 1 ? "s" : ""} walk from the bazaar
         </div>
       </div>
 
       {last ? (
         <div className="rounded-lg bg-surface-2 p-2.5">
           <div className="font-semibold">
-            Last night: {last.backpackers + last.comfort + last.group} of {beds(lodge)} beds, {rupees(last.income)}
+            Last night: {last.backpackers + last.comfort + last.group} of {beds(lodge)} beds,{" "}
+            {rupees(last.income)}
           </div>
           <ul className="mt-1 space-y-0.5 text-xs text-muted">
             <li>
-              {last.backpackers} backpacker{last.backpackers === 1 ? "" : "s"}, {last.comfort} comfort trekker{last.comfort === 1 ? "" : "s"}
+              {last.backpackers} backpacker{last.backpackers === 1 ? "" : "s"}, {last.comfort}{" "}
+              comfort trekker{last.comfort === 1 ? "" : "s"}
               {last.group > 0 && `, a group of ${last.group}`}
             </li>
-            {last.turnedAway > 0 && <li>{last.turnedAway} more wanted a bed. More rooms would help.</li>}
-            {last.coldShowers > 0 && <li>{last.coldShowers} wanted a hot shower and didn&apos;t get one.</li>}
+            {last.turnedAway > 0 && (
+              <li>{last.turnedAway} more wanted a bed. More rooms would help.</li>
+            )}
+            {last.coldShowers > 0 && (
+              <li>{last.coldShowers} wanted a hot shower and didn&apos;t get one.</li>
+            )}
             {last.hungry > 0 && <li className="text-danger">{last.hungry} went to bed hungry.</li>}
-            {last.backpackers + last.comfort + last.group > 0 && <li>Guests rated their stay {last.happiness.toFixed(1)} out of 5.</li>}
+            {last.backpackers + last.comfort + last.group > 0 && (
+              <li>Guests rated their stay {last.happiness.toFixed(1)} out of 5.</li>
+            )}
           </ul>
         </div>
       ) : (
-        <div className="rounded-lg bg-surface-2 p-2.5 text-xs text-muted">No guests yet. The first trekkers arrive tonight.</div>
+        <div className="rounded-lg bg-surface-2 p-2.5 text-xs text-muted">
+          No guests yet. The first trekkers arrive tonight.
+        </div>
       )}
 
       <div className="space-y-1.5">
@@ -460,7 +588,9 @@ function LodgePanel({ game, lodge, index, doAct }: { game: GameState; lodge: Lod
         <Stock label="Gas for cooking and showers" value={lodge.fuel} target={t.fuel} />
         <div className="text-xs text-muted">
           {porters.length === 0 ? (
-            <span className="text-danger">No porter brings supplies here. Assign one on the Porters tab.</span>
+            <span className="text-danger">
+              No porter brings supplies here. Assign one on the Porters tab.
+            </span>
           ) : (
             <>Supplied by {porters.map((p) => p.name).join(", ")}.</>
           )}
@@ -468,14 +598,42 @@ function LodgePanel({ game, lodge, index, doAct }: { game: GameState; lodge: Lod
       </div>
 
       <div className="space-y-1.5">
-        <UpgradeRow game={game} lodge={lodge} index={index} kind="rooms" doAct={doAct}
-          now={`${lodge.rooms} rooms`} next={lodge.rooms < MAX_ROOMS ? `Add room ${lodge.rooms + 1}` : "Full size"} />
-        <UpgradeRow game={game} lodge={lodge} index={index} kind="kitchen" doAct={doAct}
-          now={UPGRADES.kitchen.names[lodge.kitchen]} next={UPGRADES.kitchen.names[lodge.kitchen + 1]} />
-        <UpgradeRow game={game} lodge={lodge} index={index} kind="shower" doAct={doAct}
-          now={UPGRADES.shower.names[lodge.shower]} next={UPGRADES.shower.names[lodge.shower + 1]} />
-        <UpgradeRow game={game} lodge={lodge} index={index} kind="comfort" doAct={doAct}
-          now={UPGRADES.comfort.names[lodge.comfort]} next={UPGRADES.comfort.names[lodge.comfort + 1]} />
+        <UpgradeRow
+          game={game}
+          lodge={lodge}
+          index={index}
+          kind="rooms"
+          doAct={doAct}
+          now={`${lodge.rooms} rooms`}
+          next={lodge.rooms < MAX_ROOMS ? `Add room ${lodge.rooms + 1}` : "Full size"}
+        />
+        <UpgradeRow
+          game={game}
+          lodge={lodge}
+          index={index}
+          kind="kitchen"
+          doAct={doAct}
+          now={UPGRADES.kitchen.names[lodge.kitchen]}
+          next={UPGRADES.kitchen.names[lodge.kitchen + 1]}
+        />
+        <UpgradeRow
+          game={game}
+          lodge={lodge}
+          index={index}
+          kind="shower"
+          doAct={doAct}
+          now={UPGRADES.shower.names[lodge.shower]}
+          next={UPGRADES.shower.names[lodge.shower + 1]}
+        />
+        <UpgradeRow
+          game={game}
+          lodge={lodge}
+          index={index}
+          kind="comfort"
+          doAct={doAct}
+          now={UPGRADES.comfort.names[lodge.comfort]}
+          next={UPGRADES.comfort.names[lodge.comfort + 1]}
+        />
       </div>
 
       <div>
@@ -495,10 +653,31 @@ function LodgePanel({ game, lodge, index, doAct }: { game: GameState; lodge: Lod
 }
 
 function UpgradeRow({
-  game, lodge, index, kind, now, next, doAct,
-}: { game: GameState; lodge: Lodge; index: number; kind: UpgradeKind; now: string; next?: string; doAct: (a: Action) => boolean }) {
+  game,
+  lodge,
+  index,
+  kind,
+  now,
+  next,
+  doAct,
+}: {
+  game: GameState;
+  lodge: Lodge;
+  index: number;
+  kind: UpgradeKind;
+  now: string;
+  next?: string;
+  doAct: (a: Action) => boolean;
+}) {
   const cost = upgradeCost(lodge, kind);
-  const label = kind === "rooms" ? "Rooms" : kind === "kitchen" ? "Menu" : kind === "shower" ? "Shower" : "Comfort";
+  const label =
+    kind === "rooms"
+      ? "Rooms"
+      : kind === "kitchen"
+        ? "Menu"
+        : kind === "shower"
+          ? "Shower"
+          : "Comfort";
   return (
     <div className="flex items-center gap-2 rounded-lg border border-line px-2.5 py-1.5">
       <div className="min-w-0 flex-1">
@@ -525,18 +704,25 @@ function UpgradeRow({
 function BuildPanel({ game, doAct }: { game: GameState; doAct: (a: Action) => boolean }) {
   const stopIdx = game.lodges.length;
   const stop = STOPS[stopIdx];
-  if (!stop) return <p className="text-sm text-muted">You have a lodge at every stop on the trail.</p>;
+  if (!stop)
+    return <p className="text-sm text-muted">You have a lodge at every stop on the trail.</p>;
   return (
     <div className="space-y-2 text-sm">
       <h3 className="font-heading text-lg font-bold">{stop.name}</h3>
       <p className="text-muted">
-        {stop.altitude.toLocaleString("en-US")} m, a {stop.daysUp}-day walk up from the bazaar. Fewer trekkers get this high,
-        but each one spends more, and a hot shower means a lot up here.
+        {stop.altitude.toLocaleString("en-US")} m, a {stop.daysUp}-day walk up from the bazaar.
+        Fewer trekkers get this high, but each one spends more, and a hot shower means a lot up
+        here.
       </p>
       {porterNeedsGear(stopIdx) && (
-        <p className="rounded-lg bg-surface-2 p-2 text-xs">Porters need warm gear to carry this high. You can buy it on the Porters tab.</p>
+        <p className="rounded-lg bg-surface-2 p-2 text-xs">
+          Porters need warm gear to carry this high. You can buy it on the Porters tab.
+        </p>
       )}
-      <p className="text-xs text-muted">A new lodge starts with 2 rooms and a little food. Send a porter with supplies straight away.</p>
+      <p className="text-xs text-muted">
+        A new lodge starts with 2 rooms and a little food. Send a porter with supplies straight
+        away.
+      </p>
       <button
         onClick={() => doAct({ type: "buildLodge" })}
         disabled={game.cash < stop.lodgeCost}
@@ -557,7 +743,9 @@ function porterStatus(game: GameState, p: Porter): { text: string; warn?: boolea
     case "home":
       return { text: `Home for Dashain, back in ${days(p.daysLeft)}` };
     case "up":
-      return { text: `Carrying ${p.load.food} kg food and ${p.load.fuel} kg gas up to ${where}, ${days(p.daysLeft)} to go` };
+      return {
+        text: `Carrying ${p.load.food} kg food and ${p.load.fuel} kg gas up to ${where}, ${days(p.daysLeft)} to go`,
+      };
     case "down":
       return { text: `Walking back down to the bazaar, ${days(p.daysLeft)}` };
     default: {
@@ -565,7 +753,8 @@ function porterStatus(game: GameState, p: Porter): { text: string; warn?: boolea
       const blocked = porterBlocked(game, p);
       if (blocked) return { text: blocked, warn: true };
       const load = planLoad(game, p.lodge);
-      if (load.food + load.fuel === 0) return { text: `Waiting: the store room at ${where} is full` };
+      if (load.food + load.fuel === 0)
+        return { text: `Waiting: the store room at ${where} is full` };
       return { text: `At the bazaar, loading up for ${where}` };
     }
   }
@@ -577,7 +766,8 @@ function PortersTab({ game, doAct }: { game: GameState; doAct: (a: Action) => bo
   return (
     <div className="space-y-4 text-sm">
       <p className="text-xs text-muted">
-        Porters carry everything up the trail. Fair pay, fair loads and warm gear keep them with you. Unhappy porters find other work.
+        Porters carry everything up the trail. Fair pay, fair loads and warm gear keep them with
+        you. Unhappy porters find other work.
       </p>
       <div>
         <div className="mb-1 flex items-center justify-between text-xs text-muted">
@@ -596,7 +786,9 @@ function PortersTab({ game, doAct }: { game: GameState; doAct: (a: Action) => bo
         />
       </div>
       <div>
-        <div className="mb-1 text-xs text-muted">Load per porter (we never ask more than 30 kg)</div>
+        <div className="mb-1 text-xs text-muted">
+          Load per porter (we never ask more than 30 kg)
+        </div>
         <Segmented<number>
           value={policy.load}
           options={LOADS.map((l) => ({ v: l, label: `${l} kg` }))}
@@ -606,7 +798,9 @@ function PortersTab({ game, doAct }: { game: GameState; doAct: (a: Action) => bo
       <div className="flex items-center gap-2 rounded-lg border border-line px-2.5 py-2">
         <div className="flex-1">
           <div className="font-semibold">Warm gear</div>
-          <div className="text-xs text-muted">Jackets, boots and sunglasses. Needed above 3,500 m.</div>
+          <div className="text-xs text-muted">
+            Jackets, boots and sunglasses. Needed above 3,500 m.
+          </div>
         </div>
         {policy.gear ? (
           <span className="text-xs font-semibold text-muted">Everyone has it</span>
@@ -629,7 +823,9 @@ function PortersTab({ game, doAct }: { game: GameState; doAct: (a: Action) => bo
         />
         <span className="flex-1">
           <span className="font-semibold">Dashain bonus</span>
-          <span className="block text-xs text-muted">{DASHAIN_BONUS_DAYS} days&apos; pay each when they go home for the festival in autumn.</span>
+          <span className="block text-xs text-muted">
+            {DASHAIN_BONUS_DAYS} days&apos; pay each when they go home for the festival in autumn.
+          </span>
         </span>
       </label>
 
@@ -644,7 +840,9 @@ function PortersTab({ game, doAct }: { game: GameState; doAct: (a: Action) => bo
             Hire ({game.hireable} looking for work)
           </button>
         </div>
-        {game.porters.length === 0 && <p className="text-xs text-danger">You have no porters. Nothing reaches your lodges.</p>}
+        {game.porters.length === 0 && (
+          <p className="text-xs text-danger">You have no porters. Nothing reaches your lodges.</p>
+        )}
         {game.porters.map((p) => {
           const st = porterStatus(game, p);
           return (
@@ -654,7 +852,13 @@ function PortersTab({ game, doAct }: { game: GameState; doAct: (a: Action) => bo
                 <span className="text-xs text-muted">{p.trips} trips</span>
                 <select
                   value={p.lodge ?? ""}
-                  onChange={(e) => doAct({ type: "assign", porter: p.id, lodge: e.target.value === "" ? null : Number(e.target.value) })}
+                  onChange={(e) =>
+                    doAct({
+                      type: "assign",
+                      porter: p.id,
+                      lodge: e.target.value === "" ? null : Number(e.target.value),
+                    })
+                  }
                   disabled={p.phase === "up"}
                   className="ml-auto max-w-[11rem] rounded-md border border-line bg-surface-2 px-1.5 py-1 text-xs disabled:opacity-60"
                   aria-label={`Where ${p.name} carries supplies`}
@@ -667,7 +871,9 @@ function PortersTab({ game, doAct }: { game: GameState; doAct: (a: Action) => bo
                   ))}
                 </select>
               </div>
-              <div className={`mt-1 text-xs ${st.warn ? "text-danger" : "text-muted"}`}>{st.text}</div>
+              <div className={`mt-1 text-xs ${st.warn ? "text-danger" : "text-muted"}`}>
+                {st.text}
+              </div>
               {p.phase !== "up" && (
                 <div className="mt-1 text-right">
                   <ConfirmButton
@@ -693,7 +899,10 @@ function GoalsTab({ game }: { game: GameState }) {
       {GOALS.map((g) => {
         const done = game.goals.includes(g.id);
         return (
-          <li key={g.id} className={`flex gap-2 rounded-lg border border-line px-2.5 py-1.5 ${done ? "bg-surface-2" : ""}`}>
+          <li
+            key={g.id}
+            className={`flex gap-2 rounded-lg border border-line px-2.5 py-1.5 ${done ? "bg-surface-2" : ""}`}
+          >
             <span className={done ? "text-accent" : "text-muted"}>{done ? "✓" : "○"}</span>
             <span>
               <span className="font-semibold">{g.name}</span>
@@ -703,7 +912,8 @@ function GoalsTab({ game }: { game: GameState }) {
         );
       })}
       <li className="pt-2 text-xs text-muted">
-        So far: {game.stats.guests.toLocaleString("en-US")} guests, {rupees(game.stats.income)} taken in, {game.stats.porterTrips} porter trips.
+        So far: {game.stats.guests.toLocaleString("en-US")} guests, {rupees(game.stats.income)}{" "}
+        taken in, {game.stats.porterTrips} porter trips.
       </li>
     </ul>
   );
@@ -715,7 +925,11 @@ function DiaryTab({ game }: { game: GameState }) {
       {[...game.log].reverse().map((e, i) => (
         <li key={i} className="flex gap-2">
           <span className="w-12 shrink-0 text-xs text-muted">Day {e.day + 1}</span>
-          <span className={e.tone === "bad" ? "text-danger" : e.tone === "good" ? "" : "text-muted"}>{e.text}</span>
+          <span
+            className={e.tone === "bad" ? "text-danger" : e.tone === "good" ? "" : "text-muted"}
+          >
+            {e.text}
+          </span>
         </li>
       ))}
     </ul>
@@ -729,8 +943,8 @@ function Intro({ onStart }: { onStart: () => void }) {
     <div className="max-w-md rounded-[5px] bg-surface p-5 text-sm shadow-lg ring-1 ring-line">
       <h2 className="font-heading text-xl font-bold">Your teahouse on the trail</h2>
       <p className="mt-2 text-muted">
-        You have a two-room teahouse by the river, one porter and {rupees(25_000)}. Trekkers walk past every day wanting a bed,
-        a plate of dal bhat and, if you can manage it, a hot shower.
+        You have a two-room teahouse by the river, one porter and {rupees(25_000)}. Trekkers walk
+        past every day wanting a bed, a plate of dal bhat and, if you can manage it, a hot shower.
       </p>
       <ul className="mt-3 list-disc space-y-1 pl-5 text-muted">
         <li>Add rooms, a better menu and hot water.</li>
@@ -738,7 +952,10 @@ function Intro({ onStart }: { onStart: () => void }) {
         <li>Open lodges higher up, all the way to the glacier.</li>
         <li>Spring and autumn are busy. Plan for the monsoon and the winter snow.</li>
       </ul>
-      <button onClick={onStart} className="mt-4 w-full rounded-lg bg-accent px-3 py-2 font-semibold text-accent-fg">
+      <button
+        onClick={onStart}
+        className="mt-4 w-full rounded-lg bg-accent px-3 py-2 font-semibold text-accent-fg"
+      >
         Open the teahouse
       </button>
     </div>
@@ -750,11 +967,15 @@ function Away({ summary, onClose }: { summary: AwaySummary; onClose: () => void 
     <div className="max-w-sm rounded-[5px] bg-surface p-5 text-sm shadow-lg ring-1 ring-line">
       <h2 className="font-heading text-xl font-bold">While you were away</h2>
       <p className="mt-2 text-muted">
-        {summary.days} day{summary.days === 1 ? "" : "s"} passed on the trail. Your lodges hosted {summary.guests} guests and took in {rupees(summary.income)}.
-        After wages and supplies, your money changed by {summary.cashChange >= 0 ? "+" : ""}
+        {summary.days} day{summary.days === 1 ? "" : "s"} passed on the trail. Your lodges hosted{" "}
+        {summary.guests} guests and took in {rupees(summary.income)}. After wages and supplies, your
+        money changed by {summary.cashChange >= 0 ? "+" : ""}
         {rupees(summary.cashChange)}.
       </p>
-      <button onClick={onClose} className="mt-4 w-full rounded-lg bg-accent px-3 py-2 font-semibold text-accent-fg">
+      <button
+        onClick={onClose}
+        className="mt-4 w-full rounded-lg bg-accent px-3 py-2 font-semibold text-accent-fg"
+      >
         Back to the trail
       </button>
     </div>
@@ -766,19 +987,45 @@ function HowToPlay() {
     <details className="rounded-[5px] border border-line bg-surface p-3 text-sm">
       <summary className="cursor-pointer font-semibold">How to play</summary>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">
-        <li>Each day trekkers set off up the trail. Each night some sleep at your lodges, if you have beds free.</li>
-        <li>Guests eat food and you cook with gas. Porters buy both at the bazaar and carry them up. Higher lodges are days away, so keep stock.</li>
+        <li>
+          Each day trekkers set off up the trail. Each night some sleep at your lodges, if you have
+          beds free.
+        </li>
+        <li>
+          Guests eat food and you cook with gas. Porters buy both at the bazaar and carry them up.
+          Higher lodges are days away, so keep stock.
+        </li>
         <li>Solar showers only work on sunny days. Gas showers always work but burn gas.</li>
-        <li>Guests rate their stay. Good food, hot water and warm rooms bring more of them; high prices put backpackers off.</li>
-        <li>Porters won&apos;t carry above 3,500 m without warm gear. They go home for Dashain in autumn.</li>
-        <li>Blizzards close the high trail and landslides slow the porters. Stock up before winter and the monsoon.</li>
-        <li>Tap a lodge on the mountain to manage it. Time keeps moving while you&apos;re away (one day every 5 minutes, up to 10).</li>
+        <li>
+          Guests rate their stay. Good food, hot water and warm rooms bring more of them; high
+          prices put backpackers off.
+        </li>
+        <li>
+          Porters won&apos;t carry above 3,500 m without warm gear. They go home for Dashain in
+          autumn.
+        </li>
+        <li>
+          Blizzards close the high trail and landslides slow the porters. Stock up before winter and
+          the monsoon.
+        </li>
+        <li>
+          Tap a lodge on the mountain to manage it. Time keeps moving while you&apos;re away (one
+          day every 5 minutes, up to 10).
+        </li>
       </ul>
     </details>
   );
 }
 
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+function Chip({
+  on,
+  onClick,
+  children,
+}: {
+  on: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
   return (
     <button
       onClick={onClick}
@@ -790,8 +1037,14 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 }
 
 function Segmented<T extends string | number>({
-  value, options, onChange,
-}: { value: T; options: { v: T; label: string; hint?: string }[]; onChange: (v: T) => void }) {
+  value,
+  options,
+  onChange,
+}: {
+  value: T;
+  options: { v: T; label: string; hint?: string }[];
+  onChange: (v: T) => void;
+}) {
   return (
     <div className="flex overflow-hidden rounded-lg ring-1 ring-line">
       {options.map((o) => (
@@ -808,10 +1061,22 @@ function Segmented<T extends string | number>({
   );
 }
 
-function Bar({ value, max, warn, wide }: { value: number; max: number; warn?: boolean; wide?: boolean }) {
+function Bar({
+  value,
+  max,
+  warn,
+  wide,
+}: {
+  value: number;
+  max: number;
+  warn?: boolean;
+  wide?: boolean;
+}) {
   const pct = Math.max(0, Math.min(100, (value / max) * 100));
   return (
-    <div className={`h-2 overflow-hidden rounded-full bg-surface-2 ring-1 ring-line ${wide ? "w-full" : "w-24"}`}>
+    <div
+      className={`h-2 overflow-hidden rounded-full bg-surface-2 ring-1 ring-line ${wide ? "w-full" : "w-24"}`}
+    >
       <div className={`h-full ${warn ? "bg-danger" : "bg-accent"}`} style={{ width: `${pct}%` }} />
     </div>
   );
@@ -823,7 +1088,9 @@ function Stock({ label, value, target }: { label: string; value: number; target:
     <div>
       <div className="flex justify-between text-xs">
         <span className="text-muted">{label}</span>
-        <span className={low ? "font-semibold text-danger" : "text-muted"}>{Math.round(value)} kg</span>
+        <span className={low ? "font-semibold text-danger" : "text-muted"}>
+          {Math.round(value)} kg
+        </span>
       </div>
       <Bar value={value} max={target * 2} warn={low} wide />
     </div>
@@ -833,9 +1100,22 @@ function Stock({ label, value, target }: { label: string; value: number; target:
 function Stars({ value }: { value: number }) {
   const full = Math.round(value * 2) / 2;
   return (
-    <span className="whitespace-nowrap text-sm" aria-label={`${value.toFixed(1)} stars`} title={`${value.toFixed(1)} of 5`}>
+    <span
+      className="whitespace-nowrap text-sm"
+      aria-label={`${value.toFixed(1)} stars`}
+      title={`${value.toFixed(1)} of 5`}
+    >
       {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className={i <= full ? "text-accent" : i - 0.5 === full ? "text-accent opacity-60" : "text-muted opacity-40"}>
+        <span
+          key={i}
+          className={
+            i <= full
+              ? "text-accent"
+              : i - 0.5 === full
+                ? "text-accent opacity-60"
+                : "text-muted opacity-40"
+          }
+        >
           ★
         </span>
       ))}
@@ -844,7 +1124,15 @@ function Stars({ value }: { value: number }) {
   );
 }
 
-function ConfirmButton({ label, confirm, onConfirm }: { label: string; confirm: string; onConfirm: () => void }) {
+function ConfirmButton({
+  label,
+  confirm,
+  onConfirm,
+}: {
+  label: string;
+  confirm: string;
+  onConfirm: () => void;
+}) {
   const [asking, setAsking] = useState(false);
   useEffect(() => {
     if (!asking) return;
@@ -854,15 +1142,27 @@ function ConfirmButton({ label, confirm, onConfirm }: { label: string; confirm: 
   return asking ? (
     <span className="inline-flex items-center gap-2 text-xs">
       <span className="text-muted">{confirm}</span>
-      <button onClick={() => { setAsking(false); onConfirm(); }} className="rounded-md bg-danger px-2 py-1 font-semibold text-white">
+      <button
+        onClick={() => {
+          setAsking(false);
+          onConfirm();
+        }}
+        className="rounded-md bg-danger px-2 py-1 font-semibold text-white"
+      >
         Yes
       </button>
-      <button onClick={() => setAsking(false)} className="rounded-md px-2 py-1 text-muted ring-1 ring-line">
+      <button
+        onClick={() => setAsking(false)}
+        className="rounded-md px-2 py-1 text-muted ring-1 ring-line"
+      >
         No
       </button>
     </span>
   ) : (
-    <button onClick={() => setAsking(true)} className="rounded-md px-2 py-1 text-xs text-muted ring-1 ring-line hover:text-fg">
+    <button
+      onClick={() => setAsking(true)}
+      className="rounded-md px-2 py-1 text-xs text-muted ring-1 ring-line hover:text-fg"
+    >
       {label}
     </button>
   );

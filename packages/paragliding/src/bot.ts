@@ -8,9 +8,9 @@
  * thermals until it's near the cloud, then glides on. Better bots look
  * further ahead for birds, aim closer to the target and climb higher.
  */
-import { CIRCLE, GLIDE, POLAR, SPEED, type Control, type Flight } from "./flight";
+import { CIRCLE, type Control, type Flight, GLIDE, POLAR, SPEED } from "./flight";
 import { seeded } from "./random";
-import { FIELD_ALT, airAt, birdAt, groundAt, thermalAt, windAt } from "./sky";
+import { airAt, birdAt, FIELD_ALT, groundAt, thermalAt, windAt } from "./sky";
 
 export interface BotBrain {
   /** 0 (beginner) to 1 (expert). */

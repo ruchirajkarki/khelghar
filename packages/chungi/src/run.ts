@@ -95,7 +95,7 @@ export interface RunResult {
 
 /** Plain-kick flight after `kicks` kicks, ms. */
 export function plainFlight(kicks: number) {
-  return Math.max(MIN_FLIGHT_MS, BASE_FLIGHT_MS * Math.pow(SPEEDUP, kicks));
+  return Math.max(MIN_FLIGHT_MS, BASE_FLIGHT_MS * SPEEDUP ** kicks);
 }
 
 /** Score multiplier for a perfect streak. */

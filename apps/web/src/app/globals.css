@@ -19,10 +19,15 @@
 body {
   font-family: var(--k-font-body);
   line-height: 1.55;
-  transition: background-color 0.25s, color 0.25s;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
 }
 
-h1, h2, h3, .font-heading {
+h1,
+h2,
+h3,
+.font-heading {
   font-family: var(--k-font-heading);
   /* Rozha One has one weight: never fake a bold version of it. */
   font-synthesis: none;

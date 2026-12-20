@@ -1,38 +1,41 @@
 "use client";
 
+import {
+  DAILY_SETTINGS,
+  dailyNumber,
+  dailyTargets,
+  inNepal,
+  type LonLat,
+  MAX_POINTS,
+  type PinResult,
+  pickTargets,
+  resultEmoji,
+  type Settings,
+  scorePin,
+  type Target,
+} from "@khelghar/map-pin";
 /**
  * Solo games, played in the browser with no server: the daily (the same ten
  * places for everyone on a Nepal date) and practice (your own rules).
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  DAILY_SETTINGS,
-  MAX_POINTS,
-  dailyNumber,
-  dailyTargets,
-  inNepal,
-  pickTargets,
-  resultEmoji,
-  scorePin,
-  type LonLat,
-  type PinResult,
-  type Settings,
-  type Target,
-} from "@khelghar/map-pin";
 import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
 import { kmText, ui } from "./look";
 import { MapBoard } from "./map-board";
 import { PlacePrompt, useMsLeft } from "./parts";
-import { dailyResult, saveDaily, shareText, streak, type DailyResult } from "./progress";
+import { type DailyResult, dailyResult, saveDaily, shareText, streak } from "./progress";
 
-export type SoloKind = { kind: "daily"; dateKey: string } | { kind: "practice"; settings: Settings };
+export type SoloKind =
+  { kind: "daily"; dateKey: string } | { kind: "practice"; settings: Settings };
 
 export function SoloGame({ game, onExit }: { game: SoloKind; onExit: () => void }) {
   const { theme, soundOn } = useTheme();
   const settings = game.kind === "daily" ? DAILY_SETTINGS : game.settings;
   const [targets] = useState<Target[]>(() =>
-    game.kind === "daily" ? dailyTargets(game.dateKey) : pickTargets(`practice:${Math.random()}`, settings.count, settings.categories),
+    game.kind === "daily"
+      ? dailyTargets(game.dateKey)
+      : pickTargets(`practice:${Math.random()}`, settings.count, settings.categories),
   );
   // A daily you stopped part way carries on where you left it (no second tries).
   const [saved] = useState<PinResult[]>(() => {
@@ -133,11 +136,18 @@ export function SoloGame({ game, onExit }: { game: SoloKind; onExit: () => void 
               Drop pin
             </button>
             <p className="text-sm text-muted">
-              {outside ? "That's outside Nepal. Tap on the map." : pending ? "Happy with it? Drop it." : "Tap the map to place your pin."}
+              {outside
+                ? "That's outside Nepal. Tap on the map."
+                : pending
+                  ? "Happy with it? Drop it."
+                  : "Tap the map to place your pin."}
             </p>
           </div>
         ) : (
-          <div className={`${ui.panel} flex flex-wrap items-center justify-between gap-3`} role="status">
+          <div
+            className={`${ui.panel} flex flex-wrap items-center justify-between gap-3`}
+            role="status"
+          >
             <p className="text-lg">
               <span className="mr-2">{resultEmoji(last.points)}</span>
               <strong>{target.name}</strong>: {kmText(last.km)} ·{" "}
@@ -150,10 +160,15 @@ export function SoloGame({ game, onExit }: { game: SoloKind; onExit: () => void 
         )}
       </div>
       <aside className={`${ui.panel} h-fit space-y-3`}>
-        <p className={ui.label}>{game.kind === "daily" ? `Daily #${dailyNumber(game.dateKey)}` : "Practice"}</p>
+        <p className={ui.label}>
+          {game.kind === "daily" ? `Daily #${dailyNumber(game.dateKey)}` : "Practice"}
+        </p>
         <p className="text-3xl font-bold">
           {total.toLocaleString("en")}
-          <span className="text-base font-normal text-muted"> / {(targets.length * MAX_POINTS).toLocaleString("en")}</span>
+          <span className="text-base font-normal text-muted">
+            {" "}
+            / {(targets.length * MAX_POINTS).toLocaleString("en")}
+          </span>
         </p>
         <ol className="space-y-1 text-sm">
           {results.map((r, i) => (
@@ -199,10 +214,15 @@ function Summary({
   };
   return (
     <div className={`${ui.panel} mx-auto max-w-xl space-y-4`}>
-      <p className={ui.label}>{game.kind === "daily" ? `Daily #${dailyNumber(game.dateKey)} done` : "Practice done"}</p>
+      <p className={ui.label}>
+        {game.kind === "daily" ? `Daily #${dailyNumber(game.dateKey)} done` : "Practice done"}
+      </p>
       <p className="text-4xl font-bold">
         {total.toLocaleString("en")}
-        <span className="text-lg font-normal text-muted"> / {(targets.length * MAX_POINTS).toLocaleString("en")}</span>
+        <span className="text-lg font-normal text-muted">
+          {" "}
+          / {(targets.length * MAX_POINTS).toLocaleString("en")}
+        </span>
       </p>
       <p className="text-2xl tracking-widest" aria-hidden>
         {result.points.map(resultEmoji).join("")}
@@ -230,7 +250,9 @@ function Summary({
           Back
         </button>
       </div>
-      {game.kind === "daily" && <p className="text-sm text-muted">A new set of places comes at midnight, Nepal time.</p>}
+      {game.kind === "daily" && (
+        <p className="text-sm text-muted">A new set of places comes at midnight, Nepal time.</p>
+      )}
     </div>
   );
 }

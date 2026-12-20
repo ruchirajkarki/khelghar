@@ -28,4 +28,3 @@ export function maker(category: Category, prefix: string) {
 }
 
 export const wiki = (page: string) => `Wikipedia: ${page}`;
-

@@ -1,5 +1,26 @@
 "use client";
 
+import {
+  ALPHABETS,
+  type Alphabet,
+  type ClientMessages,
+  DEFAULT_SETTINGS,
+  type GameState,
+  LETTERS,
+  LIVES_CHOICES,
+  lastLetter,
+  letterLabel,
+  MIN_PLAYERS,
+  ROUND_CHOICES,
+  type Settings,
+  singerSeat,
+  standings,
+  type TableView,
+  THINK_CHOICES,
+  THRESHOLDS,
+  TURN_TIMING,
+  tally,
+} from "@khelghar/antakshari";
 /**
  * Antakshari screens: make or join a room, the lobby (host sets the rules),
  * the turn (think, sing, vote, result) and the final scores. Singing happens
@@ -11,31 +32,10 @@ import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
 import { VoiceChat } from "@/components/voice/voice-chat";
+import { ArtPic } from "@/lib/art/pic";
 import type { JoinRequest } from "@/lib/game-server";
 import { playSound } from "@/lib/sound";
-import {
-  ALPHABETS,
-  DEFAULT_SETTINGS,
-  LETTERS,
-  LIVES_CHOICES,
-  MIN_PLAYERS,
-  ROUND_CHOICES,
-  THINK_CHOICES,
-  THRESHOLDS,
-  TURN_TIMING,
-  lastLetter,
-  letterLabel,
-  singerSeat,
-  standings,
-  tally,
-  type Alphabet,
-  type ClientMessages,
-  type GameState,
-  type Settings,
-  type TableView,
-} from "@khelghar/antakshari";
 import { useAntakshariRoom } from "./use-antakshari-room";
-import { ArtPic } from "@/lib/art/pic";
 
 type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => void;
 
@@ -137,9 +137,11 @@ function SettingsForm({
   onChange: (s: Settings) => void;
   readOnly?: boolean;
 }) {
-  const set = <K extends keyof Settings>(key: K) => (v: Settings[K]) => {
-    if (!readOnly) onChange({ ...settings, [key]: v });
-  };
+  const set =
+    <K extends keyof Settings>(key: K) =>
+    (v: Settings[K]) => {
+      if (!readOnly) onChange({ ...settings, [key]: v });
+    };
   return (
     <fieldset className="space-y-3" disabled={readOnly}>
       <ChoiceRow<Alphabet>
@@ -174,8 +176,8 @@ function SettingsForm({
           onChange={set("threshold")}
         />
         <p className="mt-1 text-xs text-muted">
-          {THRESHOLDS.find((t) => t.id === settings.threshold)?.blurb}. Anyone who doesn&apos;t
-          vote in time counts as a yes.
+          {THRESHOLDS.find((t) => t.id === settings.threshold)?.blurb}. Anyone who doesn&apos;t vote
+          in time counts as a yes.
         </p>
       </div>
     </fieldset>
@@ -197,16 +199,16 @@ function HowToPlay() {
           thumbs down. Repeats and made-up songs can be voted down.
         </li>
         <li>
-          A song that counts scores 1, and its last letter goes to the next singer. No song in
-          time, or voted down, costs a life, and the next singer gets the same letter.
+          A song that counts scores 1, and its last letter goes to the next singer. No song in time,
+          or voted down, costs a life, and the next singer gets the same letter.
         </li>
         <li>
           Out of lives, you&apos;re out. The last singer in wins; otherwise most songs after the
           last round, then most lives left.
         </li>
         <li>
-          With देवनागरी letters it goes by sound: मा ends on म, मेरो on र, and स, श and ष count
-          as one letter.
+          With देवनागरी letters it goes by sound: मा ends on म, मेरो on र, and स, श and ष count as one
+          letter.
         </li>
         <li>Nothing you sing is recorded or saved. Voice only goes to the people in the room.</li>
       </ul>
@@ -267,7 +269,9 @@ function Lobby({ table, send }: { table: TableView; send: Send }) {
       </div>
 
       <div className={ui.panel}>
-        <p className={`${ui.label} mb-3`}>{isHost ? "Rules (you're the host)" : "Rules (the host picks)"}</p>
+        <p className={`${ui.label} mb-3`}>
+          {isHost ? "Rules (you're the host)" : "Rules (the host picks)"}
+        </p>
         <SettingsForm
           settings={table.settings}
           readOnly={!isHost}
@@ -346,7 +350,8 @@ function Play({ table, game, send }: { table: TableView; game: GameState; send: 
     <div className="space-y-4">
       <div className={`${ui.panel} space-y-4 text-center`}>
         <p className={ui.label}>
-          Round {game.round} of {game.settings.rounds} · {mine ? "Your turn" : `${name(singer)}'s turn`}
+          Round {game.round} of {game.settings.rounds} ·{" "}
+          {mine ? "Your turn" : `${name(singer)}'s turn`}
         </p>
         <LetterCard alphabet={a} letters={letter ? [letter] : game.choices} />
         {left !== null && game.phase !== "result" && (
@@ -391,7 +396,9 @@ function Clock({ left, total, urgent }: { left: number; total: number; urgent: b
           style={{ width: `${pct}%` }}
         />
       </div>
-      <p className={`mt-1 text-sm tabular-nums ${hot ? "font-semibold text-danger" : "text-muted"}`}>
+      <p
+        className={`mt-1 text-sm tabular-nums ${hot ? "font-semibold text-danger" : "text-muted"}`}
+      >
         {Math.ceil(left)} s
       </p>
     </div>
@@ -417,12 +424,18 @@ function Step({
   if (game.phase === "think") {
     if (!mine) return <p className="text-lg">{singer} is thinking of a song…</p>;
     const many = game.choices.length > 1;
-    const choice = many ? picked && game.choices.includes(picked) ? picked : null : game.choices[0];
+    const choice = many
+      ? picked && game.choices.includes(picked)
+        ? picked
+        : null
+      : game.choices[0];
     return (
       <div className="space-y-3">
         {many && (
           <div className="space-y-2">
-            <p className="text-sm text-muted">That ending can start a few ways. Pick your letter:</p>
+            <p className="text-sm text-muted">
+              That ending can start a few ways. Pick your letter:
+            </p>
             <div className="flex flex-wrap justify-center gap-2">
               {game.choices.map((l) => (
                 <button key={l} className={ui.chip(choice === l)} onClick={() => setPicked(l)}>
@@ -449,13 +462,11 @@ function Step({
 
   if (game.phase === "sing") {
     if (!mine) {
-      return (
-        <p className="text-lg">
-          {singer} is singing. Listen in, then vote.
-        </p>
-      );
+      return <p className="text-lg">{singer} is singing. Listen in, then vote.</p>;
     }
-    return <EndLetterPad alphabet={game.settings.alphabet} onDone={(l) => send("done", { letter: l })} />;
+    return (
+      <EndLetterPad alphabet={game.settings.alphabet} onDone={(l) => send("done", { letter: l })} />
+    );
   }
 
   if (game.phase === "vote") {
@@ -522,10 +533,19 @@ function Step({
  * The singer says which letter their song ended on: tap it, or type the
  * last word and let the page work it out. The word never leaves this page.
  */
-function EndLetterPad({ alphabet, onDone }: { alphabet: Alphabet; onDone: (letter: string | null) => void }) {
+function EndLetterPad({
+  alphabet,
+  onDone,
+}: {
+  alphabet: Alphabet;
+  onDone: (letter: string | null) => void;
+}) {
   const [word, setWord] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
-  const fromWord = useMemo(() => (word.trim() ? lastLetter(alphabet, word) : null), [alphabet, word]);
+  const fromWord = useMemo(
+    () => (word.trim() ? lastLetter(alphabet, word) : null),
+    [alphabet, word],
+  );
   const letter = picked ?? fromWord;
 
   return (
@@ -554,7 +574,9 @@ function EndLetterPad({ alphabet, onDone }: { alphabet: Alphabet; onDone: (lette
           <button
             key={l}
             className={`min-w-10 rounded-lg px-2 py-1.5 text-lg font-semibold ring-1 transition ${
-              letter === l ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
+              letter === l
+                ? "bg-accent text-accent-fg ring-accent"
+                : "bg-surface text-fg ring-line hover:ring-accent/60"
             }`}
             aria-pressed={letter === l}
             onClick={() => setPicked(l)}
@@ -564,7 +586,11 @@ function EndLetterPad({ alphabet, onDone }: { alphabet: Alphabet; onDone: (lette
         ))}
       </div>
       <div className="flex flex-col items-center gap-2">
-        <button className={`${ui.button} w-full max-w-sm py-3 text-lg`} disabled={!letter} onClick={() => onDone(letter)}>
+        <button
+          className={`${ui.button} w-full max-w-sm py-3 text-lg`}
+          disabled={!letter}
+          onClick={() => onDone(letter)}
+        >
           Done{letter ? `: ended on ${letterLabel(alphabet, letter)}` : ""}
         </button>
         <button className="text-sm text-muted hover:text-fg" onClick={() => onDone(null)}>
@@ -598,9 +624,18 @@ function Scores({ table, game }: { table: TableView; game: GameState }) {
           const s = table.seats[p.seat];
           const voted = p.seat in game.votes;
           return (
-            <li key={p.seat} className={`flex items-center gap-2 py-2 ${p.out ? "opacity-50" : ""}`}>
+            <li
+              key={p.seat}
+              className={`flex items-center gap-2 py-2 ${p.out ? "opacity-50" : ""}`}
+            >
               <span className="w-5 text-center" aria-hidden>
-                {p.seat === singer ? "singing" : game.phase === "vote" && voters.has(p.seat) ? (voted ? "✓" : "…") : ""}
+                {p.seat === singer
+                  ? "singing"
+                  : game.phase === "vote" && voters.has(p.seat)
+                    ? voted
+                      ? "✓"
+                      : "…"
+                    : ""}
               </span>
               <span className="min-w-0 flex-1 truncate">
                 {s?.name ?? "A singer"}
@@ -648,7 +683,9 @@ function Finished({ table, game, send }: { table: TableView; game: GameState; se
         )}
         <p className={ui.label}>Game over</p>
         <p className="font-heading text-3xl font-bold">
-          {won.length ? `${won.join(" and ")} ${won.length > 1 ? "win" : "wins"}!` : "Nobody's left singing."}
+          {won.length
+            ? `${won.join(" and ")} ${won.length > 1 ? "win" : "wins"}!`
+            : "Nobody's left singing."}
         </p>
         <ol className="mx-auto max-w-sm space-y-1 text-left">
           {standings(game).map((p, i) => (

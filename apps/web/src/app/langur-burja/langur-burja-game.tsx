@@ -1,34 +1,34 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
-  CHAT_MAX,
-  CODE_LENGTH,
-  DEFAULT_ROUNDS,
-  FACES,
-  NAME_MAX,
-  ROUND_CHOICES,
   availablePoints,
-  cleanName,
-  countMatches,
-  normalizeCode,
-  standings,
-  totalBet,
+  CHAT_MAX,
   type ChatLine,
   type ClientMessages,
+  CODE_LENGTH,
+  cleanName,
+  countMatches,
+  DEFAULT_ROUNDS,
+  FACES,
   type Face,
   type GameState,
+  NAME_MAX,
+  normalizeCode,
+  ROUND_CHOICES,
   type RoundChoice,
+  standings,
   type TableView,
+  totalBet,
 } from "@khelghar/langur-burja";
 import type { Theme } from "@khelghar/themes";
+import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
 import type { DiceView } from "./dice-view";
 import { FACE_NAMES, FACE_SHAPES } from "./faces";
 import { css, lbLook } from "./look";
 import { useLbTable } from "./use-lb-table";
-import { lobbyUi } from "@/components/lobby/ui";
 
 const NAME_KEY = "khelghar:name";
 const CHIPS = [10, 50, 100, 250] as const;
@@ -168,7 +168,12 @@ function Entry({
         <p className={`${ui.label} mt-4`}>Rolls in a game</p>
         <div className="mt-2 flex gap-2">
           {ROUND_CHOICES.map((n) => (
-            <button type="button" key={n} className={ui.chip(rounds === n)} onClick={() => setRounds(n)}>
+            <button
+              type="button"
+              key={n}
+              className={ui.chip(rounds === n)}
+              onClick={() => setRounds(n)}
+            >
               {n}
             </button>
           ))}
@@ -176,16 +181,24 @@ function Entry({
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <form className={`${ui.panel} flex flex-col gap-3`} onSubmit={submit(() => onLocal(clean, rounds))}>
+        <form
+          className={`${ui.panel} flex flex-col gap-3`}
+          onSubmit={submit(() => onLocal(clean, rounds))}
+        >
           <h2 className="font-heading text-lg font-semibold">Play with bots</h2>
           <p className="text-sm text-muted">You and three bots, right here. No code needed.</p>
           <button className={`${ui.button} mt-auto`} disabled={busy || !clean}>
             Play now
           </button>
         </form>
-        <form className={`${ui.panel} flex flex-col gap-3`} onSubmit={submit(() => onCreate(clean, rounds))}>
+        <form
+          className={`${ui.panel} flex flex-col gap-3`}
+          onSubmit={submit(() => onCreate(clean, rounds))}
+        >
           <h2 className="font-heading text-lg font-semibold">Make a table</h2>
-          <p className="text-sm text-muted">Get a code to share with friends. Bots fill any empty seats.</p>
+          <p className="text-sm text-muted">
+            Get a code to share with friends. Bots fill any empty seats.
+          </p>
           <button className={`${ui.button} mt-auto`} disabled={busy || !clean}>
             Make a table
           </button>
@@ -204,7 +217,10 @@ function Entry({
             autoCapitalize="characters"
             autoComplete="off"
           />
-          <button className={`${ui.button} mt-auto`} disabled={busy || !clean || code.length !== CODE_LENGTH}>
+          <button
+            className={`${ui.button} mt-auto`}
+            disabled={busy || !clean || code.length !== CODE_LENGTH}
+          >
             Join
           </button>
         </form>
@@ -224,7 +240,10 @@ function HowToPlay() {
       <ul className="list-disc space-y-1 pl-5">
         <li>Six dice, each with a crown, flag, heart, spade, diamond and club.</li>
         <li>Put play points on one or more symbols, then lock in.</li>
-        <li>If two or more dice show your symbol, you win your bet once for each of those dice. One or none, and you lose that bet.</li>
+        <li>
+          If two or more dice show your symbol, you win your bet once for each of those dice. One or
+          none, and you lose that bet.
+        </li>
         <li>Everyone starts with 1000 points. Richest after the last roll wins.</li>
         <li>Play points only. They are never real money.</li>
       </ul>
@@ -236,7 +255,10 @@ function Lobby({ table, send, local }: { table: TableView; send: Send; local: bo
   const me = table.mySeat === null ? null : table.seats[table.mySeat];
   const isHost = !!me?.isHost;
   const [copied, setCopied] = useState(false);
-  const link = typeof window === "undefined" ? "" : `${window.location.origin}/langur-burja?room=${table.code}`;
+  const link =
+    typeof window === "undefined"
+      ? ""
+      : `${window.location.origin}/langur-burja?room=${table.code}`;
   const copy = () => {
     void navigator.clipboard?.writeText(link).then(() => {
       setCopied(true);
@@ -355,7 +377,10 @@ function Play({
             revealed={game.phase === "result" && !revealing}
             onTap={(face, sign) => {
               if (!me || game.phase !== "betting" || me.ready) return;
-              const amount = sign > 0 ? Math.min(chip, Math.floor(availablePoints(me) / 10) * 10) : -Math.min(chip, me.bets[face] ?? 0);
+              const amount =
+                sign > 0
+                  ? Math.min(chip, Math.floor(availablePoints(me) / 10) * 10)
+                  : -Math.min(chip, me.bets[face] ?? 0);
               if (amount === 0) return;
               send("bet", { face, amount });
               sound("place", 0.6);
@@ -379,7 +404,17 @@ function Play({
   );
 }
 
-function Status({ table, game, now, revealing }: { table: TableView; game: GameState; now: number; revealing: boolean }) {
+function Status({
+  table,
+  game,
+  now,
+  revealing,
+}: {
+  table: TableView;
+  game: GameState;
+  now: number;
+  revealing: boolean;
+}) {
   const left = table.deadline ? Math.max(0, Math.ceil((table.deadline - now) / 1000)) : null;
   const text =
     game.phase === "finished"
@@ -470,7 +505,9 @@ function DiceTray({
     view.show(game.lastRoll, {
       dim: game.phase === "betting",
       hits: showingResult
-        ? betFaces.filter((f) => game.lastRoll && countMatches(game.lastRoll, f) >= game.config.minMatches)
+        ? betFaces.filter(
+            (f) => game.lastRoll && countMatches(game.lastRoll, f) >= game.config.minMatches,
+          )
         : [],
     });
   }, [game.phase, game.lastRoll, game.config.minMatches, rolls, shownRolls, betFaces, mounted]);
@@ -479,7 +516,9 @@ function DiceTray({
     <div
       ref={boxRef}
       className="relative h-56 w-full overflow-hidden rounded-md sm:h-64"
-      aria-label={game.lastRoll ? `Dice: ${game.lastRoll.map((f) => FACE_NAMES[f]).join(", ")}` : "Dice"}
+      aria-label={
+        game.lastRoll ? `Dice: ${game.lastRoll.map((f) => FACE_NAMES[f]).join(", ")}` : "Dice"
+      }
       role="img"
     />
   );
@@ -538,9 +577,16 @@ function BetMat({
             >
               <span
                 className="grid size-14 place-items-center rounded-[5px] shadow-md sm:size-16"
-                style={{ background: css(look.die), boxShadow: `inset 0 -4px 0 ${css(look.dieEdge)}` }}
+                style={{
+                  background: css(look.die),
+                  boxShadow: `inset 0 -4px 0 ${css(look.dieEdge)}`,
+                }}
               >
-                <FaceIcon face={face} color={css(look.faceColor[face])} className="size-9 sm:size-10" />
+                <FaceIcon
+                  face={face}
+                  color={css(look.faceColor[face])}
+                  className="size-9 sm:size-10"
+                />
               </span>
               <span className="text-xs text-muted">{FACE_NAMES[face]}</span>
               <span className={`text-lg font-semibold tabular-nums ${mine ? "" : "text-muted/50"}`}>
@@ -569,7 +615,10 @@ function BetMat({
               {others.map((p) => {
                 const seat = game.players.indexOf(p);
                 return (
-                  <span key={p.id} className="rounded-[3px] bg-surface-2 px-1.5 text-[10px] leading-4 text-muted ring-1 ring-line">
+                  <span
+                    key={p.id}
+                    className="rounded-[3px] bg-surface-2 px-1.5 text-[10px] leading-4 text-muted ring-1 ring-line"
+                  >
                     {names[seat]?.split(" ")[0]} {p.bets[face]}
                   </span>
                 );
@@ -598,14 +647,21 @@ function BetControls({
   const me = game.players[seat];
   const down = totalBet(me.bets);
   if (me.points < game.config.minBet) {
-    return <p className="text-center text-muted">You&apos;re out of points, so you sit this roll out.</p>;
+    return (
+      <p className="text-center text-muted">You&apos;re out of points, so you sit this roll out.</p>
+    );
   }
   return (
     <div className={`${ui.panel} flex flex-wrap items-center justify-between gap-3`}>
       <div className="flex items-center gap-2">
         <span className={ui.label}>Chip</span>
         {CHIPS.map((c) => (
-          <button key={c} className={ui.chip(chip === c)} disabled={me.ready} onClick={() => setChip(c)}>
+          <button
+            key={c}
+            className={ui.chip(chip === c)}
+            disabled={me.ready}
+            onClick={() => setChip(c)}
+          >
             {c}
           </button>
         ))}
@@ -620,7 +676,11 @@ function BetControls({
           </button>
         ) : (
           <>
-            <button className={ui.quietButton} disabled={down === 0} onClick={() => send("clearBets", {})}>
+            <button
+              className={ui.quietButton}
+              disabled={down === 0}
+              onClick={() => send("clearBets", {})}
+            >
               Clear
             </button>
             <button className={ui.button} onClick={() => send("ready", { ready: true })}>
@@ -654,7 +714,10 @@ function Finished({ table, game, send }: { table: TableView; game: GameState; se
               {Number(s.playerId) === table.mySeat && <span className="text-muted"> (you)</span>}
             </span>
             <span className="tabular-nums">
-              {s.points} <span className="text-xs text-muted">({signed(s.points - game.config.startingPoints)})</span>
+              {s.points}{" "}
+              <span className="text-xs text-muted">
+                ({signed(s.points - game.config.startingPoints)})
+              </span>
             </span>
           </li>
         ))}
@@ -675,7 +738,8 @@ function Finished({ table, game, send }: { table: TableView; game: GameState; se
 function Seats({ table, revealing }: { table: TableView; revealing: boolean }) {
   const game = table.game;
   const last = game?.history.at(-1);
-  const deltaOf = (seat: number) => last?.results.find((r) => r.playerId === String(seat))?.delta ?? 0;
+  const deltaOf = (seat: number) =>
+    last?.results.find((r) => r.playerId === String(seat))?.delta ?? 0;
   return (
     <div className={`${ui.panel} space-y-2`}>
       <p className={ui.label}>Players</p>
@@ -699,7 +763,11 @@ function Seats({ table, revealing }: { table: TableView; revealing: boolean }) {
             {p && (
               <span className="flex shrink-0 items-center gap-2 text-sm tabular-nums">
                 {game?.phase === "betting" &&
-                  (p.ready ? <span title="Locked in">✓</span> : <span className="text-muted">…</span>)}
+                  (p.ready ? (
+                    <span title="Locked in">✓</span>
+                  ) : (
+                    <span className="text-muted">…</span>
+                  ))}
                 {game?.phase === "result" && !revealing && delta !== 0 && (
                   <span className={delta > 0 ? "text-accent" : "text-danger"}>{signed(delta)}</span>
                 )}

@@ -1,6 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client, type Room } from "@colyseus/sdk";
-import { ROOM_NAME, type ChatLine, type TableView } from "@khelghar/langur-burja";
+import { type ChatLine, ROOM_NAME, type TableView } from "@khelghar/langur-burja";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // Run this game's timers 20x faster. Set before the room module loads.
 process.env.LB_SPEED = "20";
@@ -41,8 +41,7 @@ class Player {
 const sdk = () => new Client(`ws://localhost:${PORT}`);
 const create = async (name: string, rounds = 5) =>
   new Player(await sdk().create(ROOM_NAME, { name, rounds }));
-const join = async (code: string, name: string) =>
-  new Player(await sdk().joinById(code, { name }));
+const join = async (code: string, name: string) => new Player(await sdk().joinById(code, { name }));
 
 describe("online Langur Burja", () => {
   it("makes a code a friend can join, and bots fill the other seats", async () => {
@@ -91,7 +90,9 @@ describe("online Langur Burja", () => {
     let lastRound = 0;
     for (;;) {
       const t = await me.until(
-        (t) => t.game?.phase === "finished" || (t.game?.phase === "betting" && t.game.round !== lastRound),
+        (t) =>
+          t.game?.phase === "finished" ||
+          (t.game?.phase === "betting" && t.game.round !== lastRound),
         20_000,
       );
       if (t.game!.phase === "finished") break;

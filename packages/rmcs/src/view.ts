@@ -2,14 +2,7 @@
  * What one seat is allowed to see. The server sends each player only their
  * own view, so nobody can find the Chor by reading the game data.
  */
-import {
-  seatOf,
-  suspects,
-  type GameState,
-  type Phase,
-  type Role,
-  type RoundResult,
-} from "./rules";
+import { type GameState, type Phase, type Role, type RoundResult, seatOf, suspects } from "./rules";
 
 export interface PlayerView {
   totalRounds: number;

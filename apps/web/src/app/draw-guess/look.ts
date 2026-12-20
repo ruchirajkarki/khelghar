@@ -36,7 +36,9 @@ export const ui = {
     "w-full rounded-xl bg-bg px-3 py-2.5 text-fg ring-1 ring-line outline-none placeholder:text-muted/60 focus:ring-accent",
   chip: (on: boolean) =>
     `rounded-full px-4 py-1.5 text-sm font-semibold ring-1 transition ${
-      on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
+      on
+        ? "bg-accent text-accent-fg ring-accent"
+        : "bg-surface text-fg ring-line hover:ring-accent/60"
     }`,
   label: "text-xs font-semibold uppercase tracking-wider text-muted",
   notice: "rounded-xl bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",

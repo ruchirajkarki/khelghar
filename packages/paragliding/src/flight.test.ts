@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { CIRCLE, Flight, GLIDE, POLAR, SPEED, WORLD_DT, maxSteps } from "./flight";
 import { BOT_SKILLS, botControl, makeBrain } from "./bot";
-import { compareScores, scoreFlight, SCORING } from "./score";
+import { CIRCLE, Flight, GLIDE, maxSteps, POLAR, SPEED, WORLD_DT } from "./flight";
+import { compareScores, SCORING, scoreFlight } from "./score";
 import { makeSky, type Sky } from "./sky";
 
 /** A sky with nothing in it but the ground. */
 function stillSky(over: Partial<Sky> = {}): Sky {
-  return { ...makeSky(1, { wind: "calm" }), thermals: [], clouds: [], sinks: [], birds: [], ridges: [], ...over };
+  return {
+    ...makeSky(1, { wind: "calm" }),
+    thermals: [],
+    clouds: [],
+    sinks: [],
+    birds: [],
+    ridges: [],
+    ...over,
+  };
 }
 
 const fly = (f: Flight, c: (f: Flight) => number, max = 100_000) => {
@@ -53,8 +61,9 @@ describe("flight", () => {
     const short = fly(new Flight(sky), () => SPEED);
     expect(short.landing?.kind).toBe("short");
     // Circle down above the target: lands in the field near it.
-    const exact = fly(new Flight({ ...sky, targetX: 2000, fieldStart: 1700, lakeStart: 2090 }), (f) =>
-      f.x >= 2000 ? CIRCLE : GLIDE,
+    const exact = fly(
+      new Flight({ ...sky, targetX: 2000, fieldStart: 1700, lakeStart: 2090 }),
+      (f) => (f.x >= 2000 ? CIRCLE : GLIDE),
     );
     expect(exact.landing?.kind).toBe("field");
     // It takes a moment to slow into the circle, so it lands just past.
@@ -117,9 +126,19 @@ describe("scoring", () => {
   });
 
   it("scores short landings by distance and ranks them below the field", () => {
-    const short = scoreFlight(sky, { kind: "short", x: sky.targetX / 2, step: 1, t: 100, hard: false }, 0, 0);
+    const short = scoreFlight(
+      sky,
+      { kind: "short", x: sky.targetX / 2, step: 1, t: 100, hard: false },
+      0,
+      0,
+    );
     expect(short.distance).toBe(SCORING.distanceMax / 2);
-    const field = scoreFlight(sky, { kind: "field", x: sky.targetX - 200, step: 1, t: 2000, hard: false }, 0, 0);
+    const field = scoreFlight(
+      sky,
+      { kind: "field", x: sky.targetX - 200, step: 1, t: 2000, hard: false },
+      0,
+      0,
+    );
     expect(compareScores(field, short)).toBeLessThan(0);
   });
 

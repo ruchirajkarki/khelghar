@@ -2,7 +2,7 @@
  * Walking around: what you bump into and what you can reach. Pure, so a
  * future server can check movement the same way the browser does.
  */
-import { HOUSE_SIZES, PART_INFO, PARTS, type HomeLevels, type Part } from "./home";
+import { HOUSE_SIZES, type HomeLevels, PART_INFO, PARTS, type Part } from "./home";
 import { clamp } from "./math";
 import type { Region } from "./region";
 import type { Vec2 } from "./types";
@@ -27,7 +27,8 @@ export function obstacles(region: Region, home: HomeLevels): Obstacle[] {
     if (b.kind === "chautari") out.push({ kind: "circle", x: b.x, z: b.z, r: b.w / 2 });
     else out.push({ kind: "box", x: b.x, z: b.z, w: b.w, d: b.d, rot: b.rot });
   }
-  for (const t of region.trees) out.push({ kind: "circle", x: t.x, z: t.z, r: t.kind === "pipal" ? 2.2 : 0.3 * t.scale });
+  for (const t of region.trees)
+    out.push({ kind: "circle", x: t.x, z: t.z, r: t.kind === "pipal" ? 2.2 : 0.3 * t.scale });
   for (const n of region.nodes) out.push({ kind: "circle", x: n.x, z: n.z, r: 0.55 });
   for (const v of region.villagers) out.push({ kind: "circle", x: v.x, z: v.z, r: 0.35 });
   for (const w of region.water) out.push({ kind: "circle", x: w.x, z: w.z, r: w.radius - 0.2 });
@@ -36,7 +37,15 @@ export function obstacles(region: Region, home: HomeLevels): Obstacle[] {
     const pos = partPosition(region, p);
     const s = PART_INFO[p].slot;
     if (s.round) out.push({ kind: "circle", x: pos.x, z: pos.z, r: s.w / 2 });
-    else if (p === "house") out.push({ kind: "box", x: pos.x, z: pos.z, w: houseFootprint(home.house).w, d: houseFootprint(home.house).d, rot: 0 });
+    else if (p === "house")
+      out.push({
+        kind: "box",
+        x: pos.x,
+        z: pos.z,
+        w: houseFootprint(home.house).w,
+        d: houseFootprint(home.house).d,
+        rot: 0,
+      });
     else out.push({ kind: "box", x: pos.x, z: pos.z, w: s.w, d: s.d, rot: 0 });
   }
   return out;
@@ -47,7 +56,8 @@ export const houseFootprint = (level: number) => HOUSE_SIZES[clamp(Math.round(le
 /** Push a circle out of one obstacle. */
 function pushOut(p: Vec2, o: Obstacle, r: number): Vec2 {
   if (o.kind === "circle") {
-    const dx = p.x - o.x, dz = p.z - o.z;
+    const dx = p.x - o.x,
+      dz = p.z - o.z;
     const d = Math.hypot(dx, dz);
     const min = o.r + r;
     if (d >= min) return p;
@@ -55,14 +65,20 @@ function pushOut(p: Vec2, o: Obstacle, r: number): Vec2 {
     return { x: o.x + (dx / d) * min, z: o.z + (dz / d) * min };
   }
   // Into the box's own frame: width along local x, depth along local z.
-  const c = Math.cos(o.rot), s = Math.sin(o.rot);
-  const rx = p.x - o.x, rz = p.z - o.z;
+  const c = Math.cos(o.rot),
+    s = Math.sin(o.rot);
+  const rx = p.x - o.x,
+    rz = p.z - o.z;
   const lx = rx * c - rz * s;
   const lz = rx * s + rz * c;
-  const hw = o.w / 2, hd = o.d / 2;
-  const cx = clamp(lx, -hw, hw), cz = clamp(lz, -hd, hd);
-  let nx = lx, nz = lz;
-  const ddx = lx - cx, ddz = lz - cz;
+  const hw = o.w / 2,
+    hd = o.d / 2;
+  const cx = clamp(lx, -hw, hw),
+    cz = clamp(lz, -hd, hd);
+  let nx = lx,
+    nz = lz;
+  const ddx = lx - cx,
+    ddz = lz - cz;
   const d = Math.hypot(ddx, ddz);
   if (d > 0) {
     if (d >= r) return p;
@@ -82,7 +98,14 @@ function pushOut(p: Vec2, o: Obstacle, r: number): Vec2 {
 }
 
 /** Move from `from` by (dx, dz), sliding around obstacles and staying inside the region. */
-export function walk(region: Region, obs: Obstacle[], from: Vec2, dx: number, dz: number, r = PLAYER_RADIUS): Vec2 {
+export function walk(
+  region: Region,
+  obs: Obstacle[],
+  from: Vec2,
+  dx: number,
+  dz: number,
+  r = PLAYER_RADIUS,
+): Vec2 {
   const lim = region.half - 1.5;
   let p = { x: clamp(from.x + dx, -lim, lim), z: clamp(from.z + dz, -lim, lim) };
   for (let pass = 0; pass < 3; pass++) {

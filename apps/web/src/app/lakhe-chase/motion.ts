@@ -11,8 +11,8 @@
 import {
   DEFAULT_CONFIG,
   getGrid,
-  moveBody,
   type MapId,
+  moveBody,
   type RunnerSnap,
   type Snapshot,
 } from "@khelghar/lakhe-chase";
@@ -98,7 +98,8 @@ export class Motion {
   /** You pressed dash: start the speed-up locally too. */
   dashed() {
     const mine = this.mineSnap();
-    if (mine && mine.r === 0 && mine.z === 0) this.localDashUntil = performance.now() + DEFAULT_CONFIG.dashMs;
+    if (mine && mine.r === 0 && mine.z === 0)
+      this.localDashUntil = performance.now() + DEFAULT_CONFIG.dashMs;
   }
 
   private mineSnap(): RunnerSnap | null {
@@ -152,7 +153,14 @@ export class Motion {
     let speed = mine.l === 0 ? c.kidSpeed : mine.s ? c.lakheSpeed : c.joinedSpeed;
     if (mine.d > 0 || now < this.localDashUntil) speed *= c.dashBoost;
     const r = mine.l ? c.lakheRadius : c.kidRadius;
-    const p = moveBody(getGrid(this.map), this.me, this.stick.x * speed, this.stick.y * speed, dt, r);
+    const p = moveBody(
+      getGrid(this.map),
+      this.me,
+      this.stick.x * speed,
+      this.stick.y * speed,
+      dt,
+      r,
+    );
     this.me.x = p.x;
     this.me.y = p.y;
     this.me.face = Math.atan2(this.stick.y, this.stick.x);
@@ -188,7 +196,7 @@ export class Motion {
       const pb = b.run.find((r) => r.i === cur.i) ?? cur;
       const x = pa.x + (pb.x - pa.x) * k;
       const y = pa.y + (pb.y - pa.y) * k;
-      const moving = Math.hypot(pb.x - pa.x, pb.y - pa.y) > 0.5 || (cur.sx !== 0 || cur.sy !== 0);
+      const moving = Math.hypot(pb.x - pa.x, pb.y - pa.y) > 0.5 || cur.sx !== 0 || cur.sy !== 0;
       return { x, y, face: pb.f, moving, snap: cur };
     });
   }

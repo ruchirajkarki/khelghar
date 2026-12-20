@@ -1,27 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   CHAT_MAX,
-  KIND_NAMES,
-  SPOTS,
-  distance,
-  kindsFor,
   type ChatLine,
   type ClientMessages,
+  distance,
   type GameView,
+  KIND_NAMES,
   type Kind,
+  kindsFor,
+  SPOTS,
   type TableView,
 } from "@khelghar/lukamari";
 import type { Theme } from "@khelghar/themes";
+import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PlayModes } from "@/components/lobby/play-modes";
+import { lobbyUi } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
 import { useTheme } from "@/components/theme/theme-provider";
 import { VoiceChat } from "@/components/voice/voice-chat";
 import { playSound } from "@/lib/sound";
 import type { CourtyardView, Mode, Scene } from "./courtyard-view";
 import { useLkTable } from "./use-lk-table";
-import { lobbyUi } from "@/components/lobby/ui";
 
 /** Same as the rules' default; only used to show which places are in reach. */
 const SNEAK_RANGE = 260;
@@ -36,7 +36,9 @@ const ui = {
   input: lobbyUi.input,
   chip: (on: boolean) =>
     `rounded-[4px] px-3.5 py-1.5 text-sm font-semibold ring-1 transition ${
-      on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
+      on
+        ? "bg-accent text-accent-fg ring-accent"
+        : "bg-surface text-fg ring-line hover:ring-accent/60"
     }`,
   label: lobbyUi.label,
   notice: "rounded-[5px] bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
@@ -83,7 +85,11 @@ export function LukamariGame() {
           <div className="min-w-0 space-y-4">
             {table.stage === "lobby" || !table.game ? (
               t.lobby ? (
-                <WaitingRoom lobby={t.lobby} gameName="Lukamari" onStartWithBots={t.startWithBots} />
+                <WaitingRoom
+                  lobby={t.lobby}
+                  gameName="Lukamari"
+                  onStartWithBots={t.startWithBots}
+                />
               ) : (
                 <p className={ui.notice}>Getting the courtyard ready…</p>
               )
@@ -108,7 +114,9 @@ export function LukamariGame() {
     <div className="space-y-4">
       <ul className="mx-auto max-w-5xl space-y-1 text-sm text-muted">
         <li>One seeker, everyone else hides as a pot, a pigeon, a sleeping dog and more.</li>
-        <li>The seeker taps what looks wrong. A wrong guess costs 10 seconds. Three minutes a round.</li>
+        <li>
+          The seeker taps what looks wrong. A wrong guess costs 10 seconds. Three minutes a round.
+        </li>
         <li>Hiders: stay still. Props that twitch or pop up give you away.</li>
       </ul>
       <PlayModes
@@ -148,7 +156,8 @@ function Play({ table, game, send }: { table: TableView; game: GameView; send: S
     const p = prev.current;
     if (finds > p.finds) sound("capture");
     else if (misses > p.misses) sound("move", 0.6);
-    if (game.phase !== p.phase && (game.phase === "seeking" || game.phase === "finished")) sound("win", 0.5);
+    if (game.phase !== p.phase && (game.phase === "seeking" || game.phase === "finished"))
+      sound("win", 0.5);
     prev.current = { finds, misses, phase: game.phase };
   }, [finds, misses, game.phase, sound]);
 
@@ -216,7 +225,9 @@ function Play({ table, game, send }: { table: TableView; game: GameView; send: S
 
   return (
     <div className="space-y-3">
-      <div className={`${ui.panel} flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3`}>
+      <div
+        className={`${ui.panel} flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3`}
+      >
         <p className="font-heading text-lg font-semibold">
           Round {game.round + 1} of {game.totalRounds}
           <span className="ml-2 text-sm font-normal text-muted">Seeker: {seekerName}</span>
@@ -228,7 +239,9 @@ function Play({ table, game, send }: { table: TableView; game: GameView; send: S
             </p>
           )}
           {left !== null && game.phase !== "finished" && (
-            <p className={`text-2xl font-bold tabular-nums ${urgent ? "text-danger" : ""}`}>{mmss(left)}</p>
+            <p className={`text-2xl font-bold tabular-nums ${urgent ? "text-danger" : ""}`}>
+              {mmss(left)}
+            </p>
           )}
         </div>
       </div>
@@ -287,13 +300,21 @@ function Controls({
   const isHost = table.mySeat !== null && table.seats[table.mySeat]?.isHost;
 
   if (game.phase === "finished") {
-    const order = game.scores.map((score, seat) => ({ seat, score })).sort((a, b) => b.score - a.score);
+    const order = game.scores
+      .map((score, seat) => ({ seat, score }))
+      .sort((a, b) => b.score - a.score);
     const best = order[0]?.score ?? 0;
     return (
       <div className={`${ui.panel} space-y-3`}>
         <h2 className="font-heading text-2xl font-bold">
-          {order.filter((o) => o.score === best).map((o) => (o.seat === table.mySeat ? "You" : names[o.seat])).join(" and ")}{" "}
-          {order.filter((o) => o.score === best).length > 1 || order[0]?.seat === table.mySeat ? "win" : "wins"}!
+          {order
+            .filter((o) => o.score === best)
+            .map((o) => (o.seat === table.mySeat ? "You" : names[o.seat]))
+            .join(" and ")}{" "}
+          {order.filter((o) => o.score === best).length > 1 || order[0]?.seat === table.mySeat
+            ? "win"
+            : "wins"}
+          !
         </h2>
         <ol className="space-y-1">
           {order.map((o, i) => (
@@ -323,7 +344,9 @@ function Controls({
     return (
       <div className={`${ui.panel} space-y-2`}>
         <h2 className="font-heading text-xl font-bold">
-          {r.allFound ? `${seeker} found everyone!` : `Time's up! ${seeker} found ${found} of ${r.hiders.length}.`}
+          {r.allFound
+            ? `${seeker} found everyone!`
+            : `Time's up! ${seeker} found ${found} of ${r.hiders.length}.`}
         </h2>
         <p className="text-sm text-muted">The rings show where everyone was hiding.</p>
         <ul className="grid grid-cols-2 gap-x-4 text-sm">
@@ -345,8 +368,8 @@ function Controls({
           <p>You’re the seeker. Wait while the others hide.</p>
         ) : (
           <p>
-            <b>Find them!</b> Tap anything that might be a person in disguise. Watch for props that twitch or appear
-            out of nowhere. A wrong guess costs 10 seconds.
+            <b>Find them!</b> Tap anything that might be a person in disguise. Watch for props that
+            twitch or appear out of nowhere. A wrong guess costs 10 seconds.
           </p>
         )}
       </div>
@@ -370,13 +393,17 @@ function Controls({
     return (
       <div className={`${ui.panel} space-y-3`}>
         <p>
-          <b>Hide!</b> Tap a free place (the light circles), then pick what to look like. Blend in with what’s
-          around you.
+          <b>Hide!</b> Tap a free place (the light circles), then pick what to look like. Blend in
+          with what’s around you.
         </p>
         {me.spot !== null && (
           <div className="flex flex-wrap gap-2">
             {fits.map((k) => (
-              <button key={k} className={ui.chip(me.kind === k)} onClick={() => send("hide", { spot: me.spot!, kind: k })}>
+              <button
+                key={k}
+                className={ui.chip(me.kind === k)}
+                onClick={() => send("hide", { spot: me.spot!, kind: k })}
+              >
                 {KIND_NAMES[k]}
               </button>
             ))}
@@ -389,8 +416,9 @@ function Controls({
   return (
     <div className={`${ui.panel} space-y-3`}>
       <p>
-        <b>Stay still.</b> You’re the {me.kind ? KIND_NAMES[me.kind].toLowerCase() : "prop"} with the ring. If the
-        seeker gets close, you can sneak to a free place nearby, but they may see you move.
+        <b>Stay still.</b> You’re the {me.kind ? KIND_NAMES[me.kind].toLowerCase() : "prop"} with
+        the ring. If the seeker gets close, you can sneak to a free place nearby, but they may see
+        you move.
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <button className={ui.button} disabled={!sneakReady} onClick={onSneak}>
@@ -402,7 +430,11 @@ function Controls({
         <div className="flex flex-wrap gap-2">
           <span className={`${ui.label} self-center`}>Arrive as</span>
           {(["pot", "pigeon", "dog", "basket", "cat", "lamp"] as Kind[]).map((k) => (
-            <button key={k} className={ui.chip((nextKind ?? me.kind) === k)} onClick={() => setNextKind(k)}>
+            <button
+              key={k}
+              className={ui.chip((nextKind ?? me.kind) === k)}
+              onClick={() => setNextKind(k)}
+            >
               {KIND_NAMES[k]}
             </button>
           ))}
@@ -413,7 +445,15 @@ function Controls({
 }
 
 /** The PixiJS courtyard. pixi.js only downloads on this page. */
-function Courtyard({ theme, scene, onTap }: { theme: Theme; scene: Scene; onTap: (spot: number) => void }) {
+function Courtyard({
+  theme,
+  scene,
+  onTap,
+}: {
+  theme: Theme;
+  scene: Scene;
+  onTap: (spot: number) => void;
+}) {
   const boxRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<CourtyardView | null>(null);
   const [mounted, setMounted] = useState(0);
@@ -448,7 +488,9 @@ function Courtyard({ theme, scene, onTap }: { theme: Theme; scene: Scene; onTap:
     viewRef.current?.update(scene);
   });
 
-  return <div ref={boxRef} className="absolute inset-0 touch-manipulation" data-testid="courtyard" />;
+  return (
+    <div ref={boxRef} className="absolute inset-0 touch-manipulation" data-testid="courtyard" />
+  );
 }
 
 // ---- side panel ------------------------------------------------------------
@@ -467,7 +509,9 @@ function Scores({ table }: { table: TableView }) {
               {s?.isHost && <span className="ml-1 text-xs text-muted">host</span>}
               {s && !s.connected && <span className="ml-1 text-xs text-danger">away</span>}
               {g && g.seekerSeat === seat && g.phase !== "finished" && (
-                <span className="ml-1 rounded-[4px] bg-accent px-2 text-xs font-semibold text-accent-fg">seeker</span>
+                <span className="ml-1 rounded-[4px] bg-accent px-2 text-xs font-semibold text-accent-fg">
+                  seeker
+                </span>
               )}
               {g?.finds.some((f) => f.seat === seat) && g.phase === "seeking" && (
                 <span className="ml-1 text-xs text-muted">found</span>

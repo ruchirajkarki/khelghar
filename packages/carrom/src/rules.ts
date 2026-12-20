@@ -137,7 +137,9 @@ export function sanitizeRules(input: unknown, base: CarromRules = DEFAULT_RULES)
 /** Which preset these rules are, if any (for the lobby's chips). */
 export function presetOf(rules: CarromRules): string | null {
   const same = (a: CarromRules, b: CarromRules) =>
-    (Object.keys(a) as (keyof CarromRules)[]).every((k) => k === "seats" || k === "botLevel" || a[k] === b[k]);
+    (Object.keys(a) as (keyof CarromRules)[]).every(
+      (k) => k === "seats" || k === "botLevel" || a[k] === b[k],
+    );
   return PRESETS.find((p) => same(p.rules, rules))?.id ?? null;
 }
 
@@ -150,21 +152,33 @@ export function describeRules(r: CarromRules): string[] {
         ? "Doubles: partners sit opposite. Whites against blacks."
         : "Singles: whites against blacks.",
     );
-    lines.push(r.pointsToWin === 0 ? "One board decides it." : `First to ${r.pointsToWin} points wins.`);
+    lines.push(
+      r.pointsToWin === 0 ? "One board decides it." : `First to ${r.pointsToWin} points wins.`,
+    );
     lines.push("The board winner scores 1 for each opponent coin still on the board.");
-    if (r.queenBonus > 0) lines.push(`Queen bonus: ${r.queenBonus} for the board winner if their side covered it.`);
+    if (r.queenBonus > 0)
+      lines.push(`Queen bonus: ${r.queenBonus} for the board winner if their side covered it.`);
   } else {
     lines.push(`Point carrom, everyone for themselves (${r.seats} players).`);
-    lines.push(`White ${r.whitePoints}, black ${r.blackPoints}, queen ${r.queenPoints}. Most points when the board is clear wins.`);
+    lines.push(
+      `White ${r.whitePoints}, black ${r.blackPoints}, queen ${r.queenPoints}. Most points when the board is clear wins.`,
+    );
   }
-  lines.push(r.queenCover ? "Cover the queen: pocket another coin on your next shot, or it goes back." : "No cover needed for the queen.");
-  if (r.variant === "classic" && r.queenAfterOwnCoin) lines.push("Pocket one of your own coins before the queen.");
+  lines.push(
+    r.queenCover
+      ? "Cover the queen: pocket another coin on your next shot, or it goes back."
+      : "No cover needed for the queen.",
+  );
+  if (r.variant === "classic" && r.queenAfterOwnCoin)
+    lines.push("Pocket one of your own coins before the queen.");
   lines.push(
     r.foulPenalty === 0
       ? "Striker in a pocket: your turn ends, no coins given back."
       : `Striker in a pocket: foul, give back ${r.foulPenalty} coin${r.foulPenalty > 1 ? "s" : ""}.`,
   );
-  lines.push(r.forwardOnly ? "Shots must go forward, not back at your own edge." : "Shoot in any direction.");
+  lines.push(
+    r.forwardOnly ? "Shots must go forward, not back at your own edge." : "Shoot in any direction.",
+  );
   lines.push(r.turnSeconds > 0 ? `${r.turnSeconds} seconds per shot.` : "No shot clock.");
   return lines;
 }

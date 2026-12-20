@@ -4,7 +4,7 @@
  * question text never leaves it before the question opens.
  */
 import type { Category } from "./questions";
-import { currentQuestion, standings, type Answer, type Phase, type QuizState } from "./rules";
+import { type Answer, currentQuestion, type Phase, type QuizState, standings } from "./rules";
 
 export interface ScoreLine {
   id: string;

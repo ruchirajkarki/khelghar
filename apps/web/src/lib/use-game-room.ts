@@ -1,5 +1,7 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import type { LobbyInfo, VoiceGrant } from "@khelghar/lobby";
 /**
  * One connection to a game's table on the game server, for any game.
  * Handles the shared lobby's messages (lobby status, voice ticket, refusals),
@@ -9,9 +11,7 @@
  * The game listens for its own messages in `onAttach`.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import type { LobbyInfo, VoiceGrant } from "@khelghar/lobby";
-import { friendlyError, joinTable, sdkClient, type JoinRequest } from "./game-server";
+import { friendlyError, type JoinRequest, joinTable, sdkClient } from "./game-server";
 
 export type Connection =
   | { status: "idle" }

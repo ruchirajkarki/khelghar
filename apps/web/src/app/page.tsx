@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { GameBrowser } from "@/components/game-browser";
 import { BaghchalBoardArt } from "@/components/baghchal-board-art";
+import { GameBrowser } from "@/components/game-browser";
 import { GAMES } from "@/lib/games";
 
 export default function Home() {
@@ -16,11 +16,14 @@ export default function Home() {
             Baghchal, carrom, chungi and {more} more Nepali games.
           </h1>
           <p className="mt-5 max-w-[52ch] text-lg text-muted">
-            Play the computer, friends with a room code, or whoever is online. Nothing to install. An account only
-            keeps your progress.
+            Play the computer, friends with a room code, or whoever is online. Nothing to install.
+            An account only keeps your progress.
           </p>
 
-          <Link href="/baghchal" className="group mt-10 flex max-w-xl items-center gap-6 border-y border-line py-5">
+          <Link
+            href="/baghchal"
+            className="group mt-10 flex max-w-xl items-center gap-6 border-y border-line py-5"
+          >
             <BaghchalBoardArt className="h-24 w-24 shrink-0 sm:h-28 sm:w-28" />
             <span>
               <span className="block text-sm text-muted">New here? Start with the classic</span>
@@ -42,7 +45,10 @@ export default function Home() {
             <ol className="mt-4 border-t border-line">
               {daily.map((g) => (
                 <li key={g.slug} className="border-b border-line">
-                  <Link href={`/${g.slug}`} className="flex items-baseline justify-between gap-4 py-3 hover:text-accent">
+                  <Link
+                    href={`/${g.slug}`}
+                    className="flex items-baseline justify-between gap-4 py-3 hover:text-accent"
+                  >
                     <span className="font-medium">{g.name}</span>
                     <span aria-hidden className="text-muted">
                       →

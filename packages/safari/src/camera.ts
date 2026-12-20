@@ -15,7 +15,7 @@
  * so a varied album beats ten photos of the same deer.
  */
 import { getSpecies, pointsFor, type SpeciesId } from "./species";
-import { visibleAt, VIEW_H, VIEW_W, type Trail } from "./trail";
+import { type Trail, VIEW_H, VIEW_W, visibleAt } from "./trail";
 
 export const FRAME_W = 240;
 export const FRAME_H = 165;
@@ -62,8 +62,10 @@ function overlap(a0: number, a1: number, b0: number, b1: number) {
 /** Score a shot against the trail. */
 export function judgeShot(trail: Trail, raw: Shot): Photo {
   const shot = clampShot(raw);
-  const fx0 = shot.x - FRAME_W / 2, fx1 = shot.x + FRAME_W / 2;
-  const fy0 = shot.y - FRAME_H / 2, fy1 = shot.y + FRAME_H / 2;
+  const fx0 = shot.x - FRAME_W / 2,
+    fx1 = shot.x + FRAME_W / 2;
+  const fy0 = shot.y - FRAME_H / 2,
+    fy1 = shot.y + FRAME_H / 2;
   let best: Photo = {
     ...shot,
     sighting: null,

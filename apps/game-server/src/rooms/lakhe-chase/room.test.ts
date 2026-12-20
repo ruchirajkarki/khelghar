@@ -1,8 +1,8 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { defineServer } from "@colyseus/core";
-import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client, type Room } from "@colyseus/sdk";
+import { WebSocketTransport } from "@colyseus/ws-transport";
 import { ROOM_NAME, type Snapshot, type TableView } from "@khelghar/lakhe-chase";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { rooms } from "../index";
 
 const PORT = 3100 + Math.floor(Math.random() * 200);
@@ -42,7 +42,12 @@ const sdk = () => new Client(`ws://localhost:${PORT}`);
 
 describe("Lakhe chase online", () => {
   it("a host and a friend play a game against bots, moved by the server", async () => {
-    const host = new Player(await sdk().create(ROOM_NAME, { name: "Asha", settings: { size: 4, rounds: 1, roundSecs: 60 } }));
+    const host = new Player(
+      await sdk().create(ROOM_NAME, {
+        name: "Asha",
+        settings: { size: 4, rounds: 1, roundSecs: 60 },
+      }),
+    );
     const t = await host.until((t) => t.mySeat !== null);
     expect(t.code).toMatch(/^[A-HJ-NP-Z]{4}$/);
     expect(t.settings).toMatchObject({ size: 4, rounds: 1 });
@@ -52,13 +57,25 @@ describe("Lakhe chase online", () => {
     friend.room.send("settings", { map: "bazaar" });
     friend.room.send("start", {});
     await new Promise((r) => setTimeout(r, 150));
-    expect(friend.oops).toEqual(["Only the host can change the rules.", "Only the host can start."]);
+    expect(friend.oops).toEqual([
+      "Only the host can change the rules.",
+      "Only the host can start.",
+    ]);
 
     host.room.send("settings", { map: "courtyards" });
     await friend.until((t) => t.settings.map === "courtyards");
     host.room.send("start", {});
     const playing = await friend.until((t) => t.stage === "playing");
-    expect(playing.seats.map((s) => s?.kind ?? null)).toEqual(["human", "human", "bot", "bot", null, null, null, null]);
+    expect(playing.seats.map((s) => s?.kind ?? null)).toEqual([
+      "human",
+      "human",
+      "bot",
+      "bot",
+      null,
+      null,
+      null,
+      null,
+    ]);
 
     // Run right for a while: the server moves us.
     const me = 1;

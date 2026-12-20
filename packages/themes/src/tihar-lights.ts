@@ -19,7 +19,14 @@ export interface TiharLightsLook {
     windowLit: Color;
   };
   /** The number plaque over the door. */
-  plaque: { fill: Color; text: Color; litFill: Color; litText: Color; overFill: Color; overText: Color };
+  plaque: {
+    fill: Color;
+    text: Color;
+    litFill: Color;
+    litText: Color;
+    overFill: Color;
+    overText: Color;
+  };
   /** The wire of a light string, and its bulbs (cycled along the string). */
   wire: Color;
   bulbs: Color[];
@@ -176,7 +183,12 @@ export const TIHAR_LIGHTS: Record<
     diyo: { clay: 0xb06a3a, flame: 0xffe08a, glow: 0xffb04a },
     select: 0x1f6fb2,
     blocked: 0xd2553c,
-    sounds: { lay: pluck(1046, "sine", 0.12), remove: unpluck(784, 0.1), lit: bell(1318, 0.12), solved: bells(659, 0.1) },
+    sounds: {
+      lay: pluck(1046, "sine", 0.12),
+      remove: unpluck(784, 0.1),
+      lit: bell(1318, 0.12),
+      solved: bells(659, 0.1),
+    },
   },
   night: {
     // Deep night, lit only by diyos: warm gold on dark, no neon.

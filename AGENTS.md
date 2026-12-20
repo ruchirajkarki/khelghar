@@ -4,18 +4,6 @@ Khelghar ("house of games") is a fun side project: a website of Nepali-flavoured
 
 Full product plan (games, rules, progression): https://claude.ai/artifact/Rc5JDT3qZC7Jgnry9r5EGx
 
-## Remaining tasks (Dec 20, 2026)
-
-Work still open. If you pick this up from another agent or after a usage limit stopped the last one, start here, tick items off, and keep this list current. Build, test and mutate in your own copy, never in the shared folder.
-
-1. **Mutation testing on the rest of the packages.** 10 of 24 remaining packages done (scores in `docs/mutation-testing.md`); about 14 left. Run each, add tests where survivors show real gaps (never change game rules), then check tests and typecheck and update `docs/mutation-testing.md`.
-2. **Screenshot check of the new art.** All 29 games, phone and desktop, Temple Stone and Night themes (116 shots; 13 were taken before the last stop). Look for pink sprite edges, missing or stretched sprites, and freezes. Also the Everest shots (start, partway up, summit) in `docs/screenshots/everest`. Report problems; don't fix them in the same pass.
-3. **Repo-wide Biome reformat.** `pnpm check` across the repo (about 450 files), then `pnpm check:ci` must pass. Re-run it after items 1 and 2 copy changes back, so their files are formatted too.
-4. **Drop the Pin map terms.** Check the Survey Department (dos.gov.np) terms for the 2020 map; waits on the owner allowing that site.
-5. **Push to GitHub (`ruchirajkarki/khelghar`, main).** Only after the owner says to push. Not pushed yet: Khukuri Kingdoms rename and minimap fix, Chungi scale, Everest/paragliding/carrom fixes, redesign and full-screen button, Biome and Husky, drawn art for all 29 games, Gemini sprites in 26 games plus credit, Stryker setup and new tests. Push from a fresh copy that is green (install, typecheck, tests, build).
-
-Kept as drawn art on purpose (the Gemini sheet didn't match the game's view): rafting, Lukamari's hiding spots, the carrom board and the chariot.
-
 ## Stack
 
 - pnpm monorepo. Next.js (App Router, TypeScript) site in `apps/web`.

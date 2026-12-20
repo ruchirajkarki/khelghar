@@ -4,7 +4,8 @@
  */
 
 export type StageId = "thela" | "pasal" | "chiya-ghar" | "cafe";
-export type ItemId = "dudh-chiya" | "biskut" | "kalo-chiya" | "samosa" | "sel-roti" | "masala-chiya" | "coffee";
+export type ItemId =
+  "dudh-chiya" | "biskut" | "kalo-chiya" | "samosa" | "sel-roti" | "masala-chiya" | "coffee";
 export type CustomerType = "student" | "driver" | "office" | "trekker";
 export type UpgradeId = "stove" | "kettle" | "bench" | "sign" | "radio" | "didi" | "wifi";
 
@@ -80,12 +81,44 @@ export interface ItemInfo {
 }
 
 export const ITEMS: ItemInfo[] = [
-  { id: "dudh-chiya", name: "Dudh chiya", nepali: "दुध चिया", price: 20, prep: 2, stage: 0, unlock: 0 },
+  {
+    id: "dudh-chiya",
+    name: "Dudh chiya",
+    nepali: "दुध चिया",
+    price: 20,
+    prep: 2,
+    stage: 0,
+    unlock: 0,
+  },
   { id: "biskut", name: "Biskut", nepali: "बिस्कुट", price: 10, prep: 0.8, stage: 0, unlock: 60 },
-  { id: "kalo-chiya", name: "Kalo chiya", nepali: "कालो चिया", price: 15, prep: 1.4, stage: 0, unlock: 150 },
+  {
+    id: "kalo-chiya",
+    name: "Kalo chiya",
+    nepali: "कालो चिया",
+    price: 15,
+    prep: 1.4,
+    stage: 0,
+    unlock: 150,
+  },
   { id: "samosa", name: "Samosa", nepali: "समोसा", price: 30, prep: 3, stage: 1, unlock: 900 },
-  { id: "sel-roti", name: "Sel roti", nepali: "सेल रोटी", price: 40, prep: 4, stage: 1, unlock: 2_500 },
-  { id: "masala-chiya", name: "Masala chiya", nepali: "मसला चिया", price: 45, prep: 3, stage: 2, unlock: 9_000 },
+  {
+    id: "sel-roti",
+    name: "Sel roti",
+    nepali: "सेल रोटी",
+    price: 40,
+    prep: 4,
+    stage: 1,
+    unlock: 2_500,
+  },
+  {
+    id: "masala-chiya",
+    name: "Masala chiya",
+    nepali: "मसला चिया",
+    price: 45,
+    prep: 3,
+    stage: 2,
+    unlock: 9_000,
+  },
   { id: "coffee", name: "Coffee", nepali: "कफी", price: 120, prep: 4.5, stage: 3, unlock: 40_000 },
 ];
 
@@ -150,13 +183,69 @@ export interface UpgradeInfo {
 }
 
 export const UPGRADES: UpgradeInfo[] = [
-  { id: "stove", name: "Another stove", effect: "brews on its own, even while you're away", base: 120, growth: 4, maxLevel: 3, stage: 0 },
-  { id: "kettle", name: "Bigger kettle", effect: "+25% brewing speed", base: 80, growth: 1.75, maxLevel: 10, stage: 0 },
-  { id: "sign", name: "Painted signboard", effect: "+15% customers", base: 200, growth: 1.9, maxLevel: 6, stage: 0 },
-  { id: "bench", name: "Wooden bench", effect: "+2 waiting spots", base: 300, growth: 2.2, maxLevel: 4, stage: 1 },
-  { id: "radio", name: "FM radio", effect: "+20% patience", base: 600, growth: 2.4, maxLevel: 3, stage: 1 },
-  { id: "didi", name: "Didi minds the shop", effect: "+2 hours of earnings while you're away", base: 1_000, growth: 3, maxLevel: 3, stage: 1 },
-  { id: "wifi", name: "Wi-Fi", effect: "more office folks, who tip better", base: 6_000, growth: 1, maxLevel: 1, stage: 2 },
+  {
+    id: "stove",
+    name: "Another stove",
+    effect: "brews on its own, even while you're away",
+    base: 120,
+    growth: 4,
+    maxLevel: 3,
+    stage: 0,
+  },
+  {
+    id: "kettle",
+    name: "Bigger kettle",
+    effect: "+25% brewing speed",
+    base: 80,
+    growth: 1.75,
+    maxLevel: 10,
+    stage: 0,
+  },
+  {
+    id: "sign",
+    name: "Painted signboard",
+    effect: "+15% customers",
+    base: 200,
+    growth: 1.9,
+    maxLevel: 6,
+    stage: 0,
+  },
+  {
+    id: "bench",
+    name: "Wooden bench",
+    effect: "+2 waiting spots",
+    base: 300,
+    growth: 2.2,
+    maxLevel: 4,
+    stage: 1,
+  },
+  {
+    id: "radio",
+    name: "FM radio",
+    effect: "+20% patience",
+    base: 600,
+    growth: 2.4,
+    maxLevel: 3,
+    stage: 1,
+  },
+  {
+    id: "didi",
+    name: "Didi minds the shop",
+    effect: "+2 hours of earnings while you're away",
+    base: 1_000,
+    growth: 3,
+    maxLevel: 3,
+    stage: 1,
+  },
+  {
+    id: "wifi",
+    name: "Wi-Fi",
+    effect: "more office folks, who tip better",
+    base: 6_000,
+    growth: 1,
+    maxLevel: 1,
+    stage: 2,
+  },
 ];
 
 export const itemInfo = (id: ItemId) => ITEMS.find((i) => i.id === id)!;

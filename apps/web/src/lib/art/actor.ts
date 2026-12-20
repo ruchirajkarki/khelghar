@@ -121,7 +121,9 @@ export class ArtActor extends Container {
     this.b.texture = this.frames[nxt];
     this.b.alpha = f;
     const h = this.opts.height;
-    const y = moving ? -Math.abs(Math.sin(t * fps * Math.PI)) * bob * h : Math.sin(t * 2) * bob * 0.25 * h;
+    const y = moving
+      ? -Math.abs(Math.sin(t * fps * Math.PI)) * bob * h
+      : Math.sin(t * 2) * bob * 0.25 * h;
     this.a.y = this.b.y = y;
     const breathe = moving ? 0 : Math.sin(t * 2) * 0.012;
     this.a.scale.y = this.b.scale.y = this.scaleK * (1 + breathe);

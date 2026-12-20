@@ -3,8 +3,9 @@
  * flat or glowing) with a tiger or goat emblem on it. Emblems are designed
  * in a 100x100 box centred on 0,0 and scaled to the piece.
  */
+
+import type { PieceStyle, PiecesStyle } from "@khelghar/themes";
 import type { Graphics } from "pixi.js";
-import type { PiecesStyle, PieceStyle } from "@khelghar/themes";
 
 function mix(a: number, b: number, t: number) {
   const ch = (c: number, s: number) => (c >> s) & 0xff;
@@ -16,11 +17,18 @@ export function drawToken(g: Graphics, r: number, s: PieceStyle, finish: PiecesS
   const [edge, middle, center] = s.token;
 
   if (finish.shadow.alpha > 0) {
-    g.ellipse(0, r * 0.14, r * 1.02, r * 0.98).fill({ color: finish.shadow.color, alpha: finish.shadow.alpha });
+    g.ellipse(0, r * 0.14, r * 1.02, r * 0.98).fill({
+      color: finish.shadow.color,
+      alpha: finish.shadow.alpha,
+    });
   }
 
   if (finish.finish === "glow") {
-    for (const [k, alpha] of [[1.55, 0.06], [1.35, 0.12], [1.18, 0.22]] as const) {
+    for (const [k, alpha] of [
+      [1.55, 0.06],
+      [1.35, 0.12],
+      [1.18, 0.22],
+    ] as const) {
       g.circle(0, 0, r * k).fill({ color: s.ring, alpha });
     }
     g.circle(0, 0, r).fill(middle);
@@ -53,8 +61,18 @@ export function drawToken(g: Graphics, r: number, s: PieceStyle, finish: PiecesS
     g.stroke({ width: Math.max(1, r * 0.025), color: s.grain, alpha: 0.35 });
   }
   // Bevel: light top-left, dark bottom-right, and a fine ring.
-  g.arc(0, 0, r * 0.94, Math.PI * 1.05, Math.PI * 1.65).stroke({ width: r * 0.06, color: 0xffffff, alpha: 0.28, cap: "round" });
-  g.arc(0, 0, r * 0.94, Math.PI * 0.05, Math.PI * 0.65).stroke({ width: r * 0.06, color: 0x000000, alpha: 0.22, cap: "round" });
+  g.arc(0, 0, r * 0.94, Math.PI * 1.05, Math.PI * 1.65).stroke({
+    width: r * 0.06,
+    color: 0xffffff,
+    alpha: 0.28,
+    cap: "round",
+  });
+  g.arc(0, 0, r * 0.94, Math.PI * 0.05, Math.PI * 0.65).stroke({
+    width: r * 0.06,
+    color: 0x000000,
+    alpha: 0.22,
+    cap: "round",
+  });
   g.circle(0, 0, r).stroke({ width: Math.max(1.2, r * 0.05), color: s.ring });
   g.circle(0, 0, r * 0.8).stroke({ width: Math.max(1, r * 0.025), color: s.ring, alpha: 0.45 });
 }
@@ -79,9 +97,8 @@ export function drawEmblem(
     // Head with cheek ruffs.
     g.poly(
       P([
-        0, -34, 18, -31, 30, -20, 34, -6, 42, 2, 34, 6, 40, 14, 30, 16, 32, 24,
-        18, 30, 0, 36, -18, 30, -32, 24, -30, 16, -40, 14, -34, 6, -42, 2, -34, -6,
-        -30, -20, -18, -31,
+        0, -34, 18, -31, 30, -20, 34, -6, 42, 2, 34, 6, 40, 14, 30, 16, 32, 24, 18, 30, 0, 36, -18,
+        30, -32, 24, -30, 16, -40, 14, -34, 6, -42, 2, -34, -6, -30, -20, -18, -31,
       ]),
     ).fill(s.emblem);
     // Forehead marks.
@@ -117,7 +134,9 @@ export function drawEmblem(
       g.poly(P([d * 18, -13, d * 36, -12, d * 38, -9, d * 19, -9])).fill(s.emblemDetail);
     }
     // Long face.
-    g.poly(P([0, -26, 14, -21, 16, -8, 12, 12, 8, 24, 0, 28, -8, 24, -12, 12, -16, -8, -14, -21])).fill(s.emblem);
+    g.poly(
+      P([0, -26, 14, -21, 16, -8, 12, 12, 8, 24, 0, 28, -8, 24, -12, 12, -16, -8, -14, -21]),
+    ).fill(s.emblem);
     // Beard.
     g.poly(P([-6, 24, 6, 24, 2, 42, 0, 44, -2, 42])).fill(s.emblem);
     // Eyes and nostrils.
@@ -125,7 +144,8 @@ export function drawEmblem(
       g.poly(P([d * 4, -7, d * 13, -9, d * 12, -4])).fill(s.emblemDetail);
       g.circle(d * 4 * k, 18 * k, 1.8 * k).fill(s.emblemDetail);
     }
-    g.moveTo(-5 * k, 24 * k).quadraticCurveTo(0, 26 * k, 5 * k, 24 * k)
+    g.moveTo(-5 * k, 24 * k)
+      .quadraticCurveTo(0, 26 * k, 5 * k, 24 * k)
       .stroke({ width: Math.max(1, 1.6 * k), color: s.emblemDetail, cap: "round" });
   }
 

@@ -7,23 +7,24 @@
  * events to animate (play), and hears back taps on the field (onPick) and
  * moments worth a sound (onCue).
  */
-import { lightAndVignette } from "@/lib/art";
-import { Application, Container, Graphics, Text, type Texture } from "pixi.js";
-import { loadArtAnims } from "@/lib/art/images";
-import { artSprite } from "@/lib/art/actor";
-import type { Theme } from "@khelghar/themes";
+
 import {
   DEPTHS,
   LANES,
+  type Lane,
   MID_MAX,
   NEAR_MAX,
-  ZONES,
-  splitZone,
-  type Lane,
   type PlayEvent,
+  splitZone,
+  ZONES,
   type Zone,
 } from "@khelghar/dandi-biyo";
-import { fieldLook, mix, type FieldLook } from "./look";
+import type { Theme } from "@khelghar/themes";
+import { Application, Container, Graphics, Text, type Texture } from "pixi.js";
+import { lightAndVignette } from "@/lib/art";
+import { artSprite } from "@/lib/art/actor";
+import { loadArtAnims } from "@/lib/art/images";
+import { type FieldLook, fieldLook, mix } from "./look";
 
 /** How far up the field we draw, in dandi lengths. Further shots pin to the top. */
 const VIS = 42;
@@ -98,7 +99,16 @@ export class FieldView {
     }
     el.appendChild(this.app.canvas);
     this.app.canvas.style.touchAction = "manipulation";
-    this.app.stage.addChild(this.sky, this.ground, this.zones, this.marks, this.shadow, this.people, this.ball, this.popups);
+    this.app.stage.addChild(
+      this.sky,
+      this.ground,
+      this.zones,
+      this.marks,
+      this.shadow,
+      this.people,
+      this.ball,
+      this.popups,
+    );
     this.app.renderer.on("resize", () => this.layout());
     this.app.ticker.add((tk) => this.tick(tk.deltaMS));
     this.ready = true;
@@ -136,7 +146,7 @@ export class FieldView {
 
   /** Animate a turn's new events. name(seat) gives a player's name. */
   play(events: PlayEvent[], name: (seat: number) => string) {
-    let lane = this.busy ? this.queue.at(-1)?.to.lane ?? this.pos.lane : this.pos.lane;
+    let lane = this.busy ? (this.queue.at(-1)?.to.lane ?? this.pos.lane) : this.pos.lane;
     for (const e of events) {
       if (e.kind === "launch") {
         const to = laneNum(e.lane);
@@ -274,14 +284,26 @@ export class FieldView {
     const L = this.look;
     const g = this.sky.clear();
     const bands = 24;
-    for (let i = 0; i < bands; i++) g.rect(0, (i * top) / bands, w, top / bands + 1).fill(mix(L.skyTop, L.skyBottom, i / (bands - 1)));
+    for (let i = 0; i < bands; i++)
+      g.rect(0, (i * top) / bands, w, top / bands + 1).fill(
+        mix(L.skyTop, L.skyBottom, i / (bands - 1)),
+      );
     // Summer sun.
     g.circle(w * 0.82, top * 0.32, Math.max(12, top * 0.12)).fill({ color: L.hay, alpha: 0.85 });
     // Far hills and the near ridge with terraces.
     const hill = (yBase: number, amp: number, seed: number, color: number) => {
       g.moveTo(0, yBase);
-      for (let x = 0; x <= w; x += w / 24) g.lineTo(x, yBase - amp * (0.5 + 0.5 * Math.sin(x / (w / 5) + seed)) - amp * 0.3 * Math.sin(x / (w / 13) + seed * 2));
-      g.lineTo(w, top + 2).lineTo(0, top + 2).closePath().fill(color);
+      for (let x = 0; x <= w; x += w / 24)
+        g.lineTo(
+          x,
+          yBase -
+            amp * (0.5 + 0.5 * Math.sin(x / (w / 5) + seed)) -
+            amp * 0.3 * Math.sin(x / (w / 13) + seed * 2),
+        );
+      g.lineTo(w, top + 2)
+        .lineTo(0, top + 2)
+        .closePath()
+        .fill(color);
     };
     hill(top * 0.85, top * 0.45, 1.3, L.hillFar);
     hill(top + 1, top * 0.22, 4.1, L.hillNear);
@@ -310,27 +332,49 @@ export class FieldView {
     g.poly(edge.flatMap((p) => [p.x, p.y])).fill({ color: mix(L.grass, L.mud, 0.35), alpha: 1 });
     // Grass tufts.
     let seed = 11;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 70; i++) {
       const x = rnd() * w;
       const y = top + 6 + rnd() * (h - top - 6);
       const s = 2 + ((y - top) / (h - top)) * 4;
-      g.moveTo(x - s, y).lineTo(x, y - s * 1.6).lineTo(x + s, y).stroke({ width: 1.2, color: L.grassDark, alpha: 0.7 });
+      g.moveTo(x - s, y)
+        .lineTo(x, y - s * 1.6)
+        .lineTo(x + s, y)
+        .stroke({ width: 1.2, color: L.grassDark, alpha: 0.7 });
     }
     // A house with a tin roof, a haystack and trees at the edge of the field.
-    const hx = w * 0.1, hy = top + 4;
+    const hx = w * 0.1,
+      hy = top + 4;
     const hw = Math.max(36, w * 0.08);
     g.rect(hx, hy - hw * 0.55, hw, hw * 0.55).fill(L.house);
-    g.poly([hx - hw * 0.1, hy - hw * 0.55, hx + hw * 0.5, hy - hw * 0.95, hx + hw * 1.1, hy - hw * 0.55]).fill(L.roof);
+    g.poly([
+      hx - hw * 0.1,
+      hy - hw * 0.55,
+      hx + hw * 0.5,
+      hy - hw * 0.95,
+      hx + hw * 1.1,
+      hy - hw * 0.55,
+    ]).fill(L.roof);
     g.rect(hx + hw * 0.4, hy - hw * 0.3, hw * 0.2, hw * 0.3).fill(L.shadow);
-    const sx = w * 0.88, sy = top + 10;
+    const sx = w * 0.88,
+      sy = top + 10;
     g.ellipse(sx, sy - hw * 0.35, hw * 0.35, hw * 0.4).fill(L.hay);
     g.rect(sx - 1.5, sy - hw * 0.95, 3, hw * 0.3).fill(L.dandi);
-    for (const [tx, ts] of [[w * 0.26, 0.6], [w * 0.7, 0.8], [w * 0.95, 0.5]] as const) {
+    for (const [tx, ts] of [
+      [w * 0.26, 0.6],
+      [w * 0.7, 0.8],
+      [w * 0.95, 0.5],
+    ] as const) {
       g.rect(tx - 2, top - hw * 0.1 * ts, 4, hw * 0.4 * ts).fill(L.dandi);
-      g.ellipse(tx + hw * 0.1 * ts, top + 2, hw * 0.3 * ts, hw * 0.06 * ts).fill({ color: L.shadow, alpha: 0.35 });
+      g.ellipse(tx + hw * 0.1 * ts, top + 2, hw * 0.3 * ts, hw * 0.06 * ts).fill({
+        color: L.shadow,
+        alpha: 0.35,
+      });
       g.circle(tx, top - hw * 0.35 * ts, hw * 0.35 * ts).fill(L.tree);
-      g.circle(tx - hw * 0.1 * ts, top - hw * 0.45 * ts, hw * 0.18 * ts).fill({ color: 0xffffff, alpha: 0.1 });
+      g.circle(tx - hw * 0.1 * ts, top - hw * 0.45 * ts, hw * 0.18 * ts).fill({
+        color: 0xffffff,
+        alpha: 0.1,
+      });
     }
     lightAndVignette(g, { x: 0, y: top, w, h: h - top }, 0, { light: 0, shade: 0.22 });
     // Distance marks every 5 dandi.
@@ -338,10 +382,17 @@ export class FieldView {
     const lines = new Graphics();
     this.marks.addChild(lines);
     for (let d = 5; d <= VIS; d += 5) {
-      const a = this.at(-1.5, d), b = this.at(1.5, d);
-      lines.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: d % 10 === 0 ? 1.5 : 1, color: L.line, alpha: d % 10 === 0 ? 0.5 : 0.25 });
+      const a = this.at(-1.5, d),
+        b = this.at(1.5, d);
+      lines
+        .moveTo(a.x, a.y)
+        .lineTo(b.x, b.y)
+        .stroke({ width: d % 10 === 0 ? 1.5 : 1, color: L.line, alpha: d % 10 === 0 ? 0.5 : 0.25 });
       if (d % 10 === 0) {
-        const t = new Text({ text: `${d}`, style: { fontFamily: this.theme.fonts.body, fontSize: 11 * b.s + 3, fill: L.text } });
+        const t = new Text({
+          text: `${d}`,
+          style: { fontFamily: this.theme.fonts.body, fontSize: 11 * b.s + 3, fill: L.text },
+        });
         t.alpha = 0.7;
         t.anchor.set(0, 0.5);
         t.position.set(b.x + 6, b.y);
@@ -349,7 +400,8 @@ export class FieldView {
       }
     }
     for (const l of [-0.5, 0.5]) {
-      const a = this.at(l, 1.5), b = this.at(l, VIS);
+      const a = this.at(l, 1.5),
+        b = this.at(l, VIS);
       lines.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 1, color: L.line, alpha: 0.3 });
     }
     // The dulo with the biyo across it.
@@ -385,7 +437,10 @@ export class FieldView {
       const g = new Graphics();
       const pts = this.zonePoly(z);
       const mine = s.myZone === z;
-      g.poly(pts).fill({ color: mine ? L.mine : L.pick, alpha: mine ? 0.28 : s.pickable ? 0.08 : 0 });
+      g.poly(pts).fill({
+        color: mine ? L.mine : L.pick,
+        alpha: mine ? 0.28 : s.pickable ? 0.08 : 0,
+      });
       if (s.pickable) g.poly(pts).stroke({ width: 1, color: L.pick, alpha: 0.35 });
       if (s.pickable) {
         g.eventMode = "static";
@@ -424,17 +479,33 @@ export class FieldView {
     void DEPTHS;
   }
 
-  private token(p: { x: number; y: number; s: number }, label: string, color: number, mine: boolean, alpha: number, tick: boolean) {
+  private token(
+    p: { x: number; y: number; s: number },
+    label: string,
+    color: number,
+    mine: boolean,
+    alpha: number,
+    tick: boolean,
+  ) {
     const L = this.look;
     const r = Math.max(9, 17 * p.s);
     const g = new Graphics();
     g.ellipse(p.x, p.y + r * 0.9, r * 0.9, r * 0.3).fill({ color: L.shadow, alpha: 0.25 });
     g.circle(p.x, p.y, r).fill({ color, alpha });
-    g.circle(p.x, p.y, r).stroke({ width: mine ? 3 : 1.5, color: mine ? L.text : mix(color, L.shadow, 0.4), alpha });
+    g.circle(p.x, p.y, r).stroke({
+      width: mine ? 3 : 1.5,
+      color: mine ? L.text : mix(color, L.shadow, 0.4),
+      alpha,
+    });
     this.people.addChild(g);
     const t = new Text({
       text: tick ? "✓" : label.slice(0, 1).toUpperCase(),
-      style: { fontFamily: this.theme.fonts.heading, fontSize: r * 1.05, fontWeight: "700", fill: luminanceText(color) },
+      style: {
+        fontFamily: this.theme.fonts.heading,
+        fontSize: r * 1.05,
+        fontWeight: "700",
+        fill: luminanceText(color),
+      },
     });
     t.anchor.set(0.5);
     t.position.set(p.x, p.y);
@@ -450,7 +521,9 @@ export class FieldView {
       // with the striker's seat colour as a small tag at their feet.
       const g = new Graphics();
       g.ellipse(x, y + 2, 14 * k, 4.5 * k).fill({ color: L.shadow, alpha: 0.25 });
-      g.circle(x - 13 * k, y + 1, 3.5 * k).fill(color).stroke({ width: 1, color: L.shadow });
+      g.circle(x - 13 * k, y + 1, 3.5 * k)
+        .fill(color)
+        .stroke({ width: 1, color: L.shadow });
       this.people.addChild(g);
       const b = artSprite(this.batter[this.busy ? 2 : 0], 52 * k);
       b.position.set(x, y + 3);
@@ -459,12 +532,18 @@ export class FieldView {
     }
     const g = new Graphics();
     g.ellipse(x, y + 2, 12 * k, 4 * k).fill({ color: L.shadow, alpha: 0.25 });
-    g.moveTo(x, y).lineTo(x - 5 * k, y - 16 * k).stroke({ width: 3 * k, color: L.shadow });
-    g.moveTo(x, y).lineTo(x + 5 * k, y - 16 * k).stroke({ width: 3 * k, color: L.shadow });
+    g.moveTo(x, y)
+      .lineTo(x - 5 * k, y - 16 * k)
+      .stroke({ width: 3 * k, color: L.shadow });
+    g.moveTo(x, y)
+      .lineTo(x + 5 * k, y - 16 * k)
+      .stroke({ width: 3 * k, color: L.shadow });
     g.roundRect(x - 6 * k, y - 32 * k, 12 * k, 17 * k, 4 * k).fill(color);
     g.circle(x, y - 37 * k, 5.5 * k).fill(L.shadow);
     // The dandi, held low.
-    g.moveTo(x + 4 * k, y - 22 * k).lineTo(x + 22 * k, y - 2 * k).stroke({ width: 3 * k, color: L.dandi, cap: "round" });
+    g.moveTo(x + 4 * k, y - 22 * k)
+      .lineTo(x + 22 * k, y - 2 * k)
+      .stroke({ width: 3 * k, color: L.dandi, cap: "round" });
     this.people.addChild(g);
   }
 
@@ -513,7 +592,8 @@ export class FieldView {
         this.step = null;
         st.s.end?.();
         if (!this.queue.length) {
-          if (this.state) this.pos = { lane: laneNum(this.state.ball.lane), d: this.state.ball.dist, height: 0 };
+          if (this.state)
+            this.pos = { lane: laneNum(this.state.ball.lane), d: this.state.ball.dist, height: 0 };
           this.drawPeople();
         }
       }
@@ -534,20 +614,40 @@ export class FieldView {
     const k = Math.max(0.5, p.s);
     const sh = this.shadow.clear();
     const lift = this.pos.height * k;
-    sh.ellipse(p.x, p.y, 9 * k * (1 - Math.min(0.5, lift / 300)), 3 * k).fill({ color: L.shadow, alpha: 0.3 });
+    sh.ellipse(p.x, p.y, 9 * k * (1 - Math.min(0.5, lift / 300)), 3 * k).fill({
+      color: L.shadow,
+      alpha: 0.3,
+    });
     const g = this.ball.clear();
-    const len = 13 * k, wid = 4 * k;
+    const len = 13 * k,
+      wid = 4 * k;
     const a = this.pos.height > 0 ? this.spin : 0.15;
-    const dx = Math.cos(a) * len, dy = Math.sin(a) * len * 0.5;
+    const dx = Math.cos(a) * len,
+      dy = Math.sin(a) * len * 0.5;
     const y = p.y - 2 - lift;
     // A peg sharpened at both ends.
-    g.poly([p.x - dx, y - dy, p.x - dx * 0.6 - dy * 0.3, y - dy * 0.6 - wid, p.x + dx * 0.6 - dy * 0.3, y + dy * 0.6 - wid, p.x + dx, y + dy, p.x + dx * 0.6 + dy * 0.3, y + dy * 0.6 + wid * 0.6, p.x - dx * 0.6 + dy * 0.3, y - dy * 0.6 + wid * 0.6])
+    g.poly([
+      p.x - dx,
+      y - dy,
+      p.x - dx * 0.6 - dy * 0.3,
+      y - dy * 0.6 - wid,
+      p.x + dx * 0.6 - dy * 0.3,
+      y + dy * 0.6 - wid,
+      p.x + dx,
+      y + dy,
+      p.x + dx * 0.6 + dy * 0.3,
+      y + dy * 0.6 + wid * 0.6,
+      p.x - dx * 0.6 + dy * 0.3,
+      y - dy * 0.6 + wid * 0.6,
+    ])
       .fill(L.biyo)
       .stroke({ width: 1, color: L.dandi });
   }
 }
 
 function luminanceText(c: number) {
-  const r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+  const r = (c >> 16) & 255,
+    g = (c >> 8) & 255,
+    b = c & 255;
   return 0.299 * r + 0.587 * g + 0.114 * b > 140 ? 0x1a1410 : 0xfaf5ec;
 }

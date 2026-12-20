@@ -60,13 +60,13 @@ Built (in `packages/teahouse-trail`):
 
 Trail stops (`STOPS` in `packages/teahouse-trail/src/data.ts`):
 
-| Stop | Altitude | Days up | Days down | Reach | Lodge cost |
-| --- | --- | --- | --- | --- | --- |
-| Riverside village | 1,820 m | 1 | 1 | 100% | start |
-| Rhododendron ridge | 2,640 m | 2 | 1 | 85% | 45,000 |
-| Pine forest | 3,210 m | 3 | 2 | 62% | 90,000 |
-| Yak pastures | 3,870 m | 4 | 2 | 42% | 160,000 |
-| Glacier view | 4,480 m | 5 | 3 | 28% | 260,000 |
+| Stop               | Altitude | Days up | Days down | Reach | Lodge cost |
+| ------------------ | -------- | ------- | --------- | ----- | ---------- |
+| Riverside village  | 1,820 m  | 1       | 1         | 100%  | start      |
+| Rhododendron ridge | 2,640 m  | 2       | 1         | 85%   | 45,000     |
+| Pine forest        | 3,210 m  | 3       | 2         | 62%   | 90,000     |
+| Yak pastures       | 3,870 m  | 4       | 2         | 42%   | 160,000    |
+| Glacier view       | 4,480 m  | 5       | 3         | 28%   | 260,000    |
 
 Calendar: 20 days per season, 80 per year, in the order spring, monsoon, autumn, winter.
 Trekker multipliers: spring 1, monsoon 0.3, autumn 1.35, winter 0.4.
@@ -74,12 +74,12 @@ Trekker multipliers: spring 1, monsoon 0.3, autumn 1.35, winter 0.4.
 Weather odds by season (`WEATHER_ODDS`), and trekker multipliers: clear 1.05, cloudy 1, rain 0.75,
 snow 0.7, storm 0.4.
 
-| Season | Clear | Cloudy | Rain | Snow | Storm |
-| --- | --- | --- | --- | --- | --- |
-| Spring | 50 | 30 | 14 | 4 | 2 |
-| Monsoon | 10 | 30 | 52 | 0 | 8 |
-| Autumn | 70 | 20 | 5 | 3 | 2 |
-| Winter | 45 | 22 | 0 | 26 | 7 |
+| Season  | Clear | Cloudy | Rain | Snow | Storm |
+| ------- | ----- | ------ | ---- | ---- | ----- |
+| Spring  | 50    | 30     | 14   | 4    | 2     |
+| Monsoon | 10    | 30     | 52   | 0    | 8     |
+| Autumn  | 70    | 20     | 5    | 3    | 2     |
+| Winter  | 45    | 22     | 0    | 26   | 7     |
 
 Prices per guest per night, before the price level (low ×0.8, fair ×1, high ×1.3), where `stop` is
 0 to 4:

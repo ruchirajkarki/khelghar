@@ -1,6 +1,6 @@
-export * from "./protocol";
-export * from "./route";
-export * from "./pull";
 export * from "./bots";
+export * from "./protocol";
+export * from "./pull";
+export { gaussian, makeRng, type Rng, randomSeed } from "./random";
+export * from "./route";
 export * from "./table";
-export { makeRng, gaussian, randomSeed, type Rng } from "./random";

@@ -1,6 +1,6 @@
 import {
-  HALANT,
   cleanInput,
+  HALANT,
   isConsonant,
   isIndependentVowel,
   isModifier,
@@ -8,7 +8,7 @@ import {
   isWellFormed,
   splitAksharas,
 } from "./akshara";
-import { WORD_LENGTH, type Guess } from "./game";
+import { type Guess, WORD_LENGTH } from "./game";
 
 /** Independent vowels, used at the start of an akshara. */
 export const VOWEL_KEYS = ["अ", "आ", "इ", "ई", "उ", "ऊ", "ऋ", "ए", "ऐ", "ओ", "औ"];

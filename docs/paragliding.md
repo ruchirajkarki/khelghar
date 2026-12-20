@@ -39,12 +39,12 @@ Planned / not built yet:
 
 ### Room rules (host picks; defaults in bold)
 
-| Option | Choices |
-| --- | --- |
-| Course | Short (4 km), **Standard (6 km)**, Long (9 km) |
-| Lake breeze (headwind) | Calm (0 m/s), **Light breeze (1.5 m/s)**, Strong breeze (3 m/s) |
-| Birds | Few, **Normal**, Many |
-| Bot pilots | **None** (private rooms), 1, 2, 3. Solo defaults to 3. Quick play fills to 4 pilots. |
+| Option                 | Choices                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------ |
+| Course                 | Short (4 km), **Standard (6 km)**, Long (9 km)                                       |
+| Lake breeze (headwind) | Calm (0 m/s), **Light breeze (1.5 m/s)**, Strong breeze (3 m/s)                      |
+| Birds                  | Few, **Normal**, Many                                                                |
+| Bot pilots             | **None** (private rooms), 1, 2, 3. Solo defaults to 3. Quick play fills to 4 pilots. |
 
 ### Flying
 
@@ -95,19 +95,19 @@ Balance (from the package tests and a 60-sky run): bots make the field on almost
 
 ## Code map
 
-| What | Where |
-| --- | --- |
-| Options and defaults | `packages/paragliding/src/options.ts` |
-| Sky, terrain, air, birds | `packages/paragliding/src/sky.ts` |
-| Flight physics | `packages/paragliding/src/flight.ts` |
-| Scores | `packages/paragliding/src/score.ts` |
-| Bots | `packages/paragliding/src/bot.ts` |
-| Race table and messages | `packages/paragliding/src/race.ts`, `protocol.ts` |
-| Room | `apps/game-server/src/rooms/paragliding/room.ts` |
-| Page and screens | `apps/web/src/app/paragliding/` (`paragliding-game.tsx`, `flight-screen.tsx`) |
-| Drawing (PixiJS) | `apps/web/src/app/paragliding/sky-view.ts` |
-| Browser flight session | `apps/web/src/app/paragliding/session.ts` |
-| Colours and sounds | `apps/web/src/app/paragliding/look.ts`, variometer `vario.ts` |
+| What                     | Where                                                                         |
+| ------------------------ | ----------------------------------------------------------------------------- |
+| Options and defaults     | `packages/paragliding/src/options.ts`                                         |
+| Sky, terrain, air, birds | `packages/paragliding/src/sky.ts`                                             |
+| Flight physics           | `packages/paragliding/src/flight.ts`                                          |
+| Scores                   | `packages/paragliding/src/score.ts`                                           |
+| Bots                     | `packages/paragliding/src/bot.ts`                                             |
+| Race table and messages  | `packages/paragliding/src/race.ts`, `protocol.ts`                             |
+| Room                     | `apps/game-server/src/rooms/paragliding/room.ts`                              |
+| Page and screens         | `apps/web/src/app/paragliding/` (`paragliding-game.tsx`, `flight-screen.tsx`) |
+| Drawing (PixiJS)         | `apps/web/src/app/paragliding/sky-view.ts`                                    |
+| Browser flight session   | `apps/web/src/app/paragliding/session.ts`                                     |
+| Colours and sounds       | `apps/web/src/app/paragliding/look.ts`, variometer `vario.ts`                 |
 
 ## Tests
 

@@ -79,5 +79,8 @@ export type LobbyClientMessages = {
 export const MODE_LABELS: Record<PlayMode, { title: string; blurb: string }> = {
   solo: { title: "Play solo", blurb: "Just you against the computer. No waiting." },
   private: { title: "Play with friends", blurb: "Make a room and share the code, or join theirs." },
-  quick: { title: "Quick play", blurb: "Get matched with other players. Bots fill in if it's quiet." },
+  quick: {
+    title: "Quick play",
+    blurb: "Get matched with other players. Bots fill in if it's quiet.",
+  },
 };

@@ -6,11 +6,12 @@
  * It knows nothing about rules or timing: the game calls frame() with the
  * song time every animation frame and dance() when a note is judged.
  */
+
+import type { Judgment, Lane, Move, Note } from "@khelghar/mask-dance";
+import type { Theme } from "@khelghar/themes";
 import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { loadArtSet } from "@/lib/art/images";
-import type { Theme } from "@khelghar/themes";
-import type { Judgment, Lane, Move, Note } from "@khelghar/mask-dance";
-import { danceLook, mix, type DanceLook } from "./look";
+import { type DanceLook, danceLook, mix } from "./look";
 
 export interface TrackInfo {
   name: string;
@@ -264,22 +265,38 @@ export class StageView {
     // Sky: soft bands from top to horizon.
     const bands = 14;
     for (let i = 0; i < bands; i++) {
-      g.rect(0, (groundY * i) / bands, w, groundY / bands + 1).fill(mix(L.skyTop, L.skyLow, i / (bands - 1)));
+      g.rect(0, (groundY * i) / bands, w, groundY / bands + 1).fill(
+        mix(L.skyTop, L.skyLow, i / (bands - 1)),
+      );
     }
     const rnd = seeded(42);
     if (L.decor === "stars") {
       for (let i = 0; i < 70; i++) {
-        g.circle(rnd() * w, rnd() * groundY * 0.8, rnd() * 1.4 + 0.4).fill({ color: L.text, alpha: 0.35 + rnd() * 0.5 });
+        g.circle(rnd() * w, rnd() * groundY * 0.8, rnd() * 1.4 + 0.4).fill({
+          color: L.text,
+          alpha: 0.35 + rnd() * 0.5,
+        });
       }
-      g.circle(w * 0.82, groundY * 0.18, Math.min(w, sh) * 0.05).fill({ color: L.crown, alpha: 0.85 });
+      g.circle(w * 0.82, groundY * 0.18, Math.min(w, sh) * 0.05).fill({
+        color: L.crown,
+        alpha: 0.85,
+      });
     } else if (L.decor === "mountains") {
       const base = groundY * 0.82;
-      const peaks = [0, 0.12, 0.25, 0.4, 0.55, 0.7, 0.86, 1].map((f, i) => [f * w, base - (i % 2 ? sh * 0.22 : sh * 0.1) * (0.7 + rnd() * 0.5)]);
+      const peaks = [0, 0.12, 0.25, 0.4, 0.55, 0.7, 0.86, 1].map((f, i) => [
+        f * w,
+        base - (i % 2 ? sh * 0.22 : sh * 0.1) * (0.7 + rnd() * 0.5),
+      ]);
       g.moveTo(0, base);
       for (const [x, y] of peaks) g.lineTo(x, y);
-      g.lineTo(w, base).closePath().fill({ color: mix(L.skyLow, L.temple, 0.35) });
+      g.lineTo(w, base)
+        .closePath()
+        .fill({ color: mix(L.skyLow, L.temple, 0.35) });
       for (const [x, y] of peaks.filter((_, i) => i % 2)) {
-        g.poly([x, y, x - sh * 0.04, y + sh * 0.05, x + sh * 0.04, y + sh * 0.05]).fill({ color: L.maskEyes, alpha: 0.9 });
+        g.poly([x, y, x - sh * 0.04, y + sh * 0.05, x + sh * 0.04, y + sh * 0.05]).fill({
+          color: L.maskEyes,
+          alpha: 0.9,
+        });
       }
     }
     // The temple: a three-roofed pagoda on a stepped plinth.
@@ -296,11 +313,18 @@ export class StageView {
       g.moveTo(0, y).lineTo(w, y).stroke({ width: 1, color: L.groundLine, alpha: 0.6 });
     }
     for (let i = -8; i <= 8; i++) {
-      g.moveTo(w / 2 + i * w * 0.04, groundY).lineTo(w / 2 + i * w * 0.16, sh).stroke({ width: 1, color: L.groundLine, alpha: 0.4 });
+      g.moveTo(w / 2 + i * w * 0.04, groundY)
+        .lineTo(w / 2 + i * w * 0.16, sh)
+        .stroke({ width: 1, color: L.groundLine, alpha: 0.4 });
     }
     // Warm pool of lamp light where the dancer stands, darker towards the sides.
     for (let i = 6; i >= 1; i--) {
-      g.ellipse(w / 2, groundY + (sh - groundY) * 0.42, w * 0.06 * i, (sh - groundY) * 0.09 * i).fill({ color: L.crown, alpha: 0.018 });
+      g.ellipse(
+        w / 2,
+        groundY + (sh - groundY) * 0.42,
+        w * 0.06 * i,
+        (sh - groundY) * 0.09 * i,
+      ).fill({ color: L.crown, alpha: 0.018 });
     }
     for (let i = 0; i < 6; i++) {
       const k = (w * 0.14 * (6 - i)) / 6;
@@ -309,7 +333,10 @@ export class StageView {
     }
     // Strings of prayer flags across the top.
     if (L.decor === "flags") {
-      for (const [y0, sag] of [[groundY * 0.08, groundY * 0.1], [groundY * 0.2, groundY * 0.08]] as const) {
+      for (const [y0, sag] of [
+        [groundY * 0.08, groundY * 0.1],
+        [groundY * 0.2, groundY * 0.08],
+      ] as const) {
         const n = Math.max(8, Math.round(w / 34));
         g.moveTo(0, y0);
         for (let i = 0; i <= n; i++) {
@@ -321,7 +348,16 @@ export class StageView {
           const x = ((i + 0.5) / n) * w;
           const y = y0 + Math.sin(((i + 0.5) / n) * Math.PI) * sag;
           const fw = Math.min(16, w / n - 6);
-          g.poly([x - fw / 2, y, x + fw / 2, y, x + fw / 2, y + fw * 1.1, x - fw / 2, y + fw * 1.1]).fill({
+          g.poly([
+            x - fw / 2,
+            y,
+            x + fw / 2,
+            y,
+            x + fw / 2,
+            y + fw * 1.1,
+            x - fw / 2,
+            y + fw * 1.1,
+          ]).fill({
             color: L.decorColors[i % L.decorColors.length],
             alpha: 0.85,
           });
@@ -342,8 +378,12 @@ export class StageView {
     for (let i = 0; i < 4; i++) {
       const pw = size * (0.95 - i * 0.12);
       const ph = plinthH / 4;
-      g.rect(cx - pw / 2, groundY - ph * (i + 1), pw, ph).fill(mix(L.temple, L.templeEdge, i * 0.05));
-      g.moveTo(cx - pw / 2, groundY - ph * (i + 1)).lineTo(cx + pw / 2, groundY - ph * (i + 1)).stroke({ width: 1, color: L.templeEdge, alpha: 0.7 });
+      g.rect(cx - pw / 2, groundY - ph * (i + 1), pw, ph).fill(
+        mix(L.temple, L.templeEdge, i * 0.05),
+      );
+      g.moveTo(cx - pw / 2, groundY - ph * (i + 1))
+        .lineTo(cx + pw / 2, groundY - ph * (i + 1))
+        .stroke({ width: 1, color: L.templeEdge, alpha: 0.7 });
     }
     let y = groundY - plinthH;
     let bodyW = size * 0.42;
@@ -352,14 +392,33 @@ export class StageView {
       g.rect(cx - bodyW / 2, y - bodyH, bodyW, bodyH).fill(mix(L.temple, 0x000000, 0.15));
       if (r === 0) {
         // Door and carved windows.
-        g.rect(cx - bodyW * 0.1, y - bodyH * 0.75, bodyW * 0.2, bodyH * 0.75).fill(mix(L.temple, 0x000000, 0.45));
-        for (const s of [-1, 1]) g.rect(cx + s * bodyW * 0.28 - bodyW * 0.07, y - bodyH * 0.7, bodyW * 0.14, bodyH * 0.35).fill(mix(L.templeEdge, L.temple, 0.4));
+        g.rect(cx - bodyW * 0.1, y - bodyH * 0.75, bodyW * 0.2, bodyH * 0.75).fill(
+          mix(L.temple, 0x000000, 0.45),
+        );
+        for (const s of [-1, 1])
+          g.rect(
+            cx + s * bodyW * 0.28 - bodyW * 0.07,
+            y - bodyH * 0.7,
+            bodyW * 0.14,
+            bodyH * 0.35,
+          ).fill(mix(L.templeEdge, L.temple, 0.4));
       }
       y -= bodyH;
       const roofW = bodyW * 1.9;
       const roofH = size * 0.09;
-      g.poly([cx - roofW / 2, y + roofH * 0.15, cx + roofW / 2, y + roofH * 0.15, cx + bodyW * 0.45, y - roofH, cx - bodyW * 0.45, y - roofH]).fill(L.temple);
-      g.moveTo(cx - roofW / 2, y + roofH * 0.15).lineTo(cx + roofW / 2, y + roofH * 0.15).stroke({ width: 2, color: L.templeEdge });
+      g.poly([
+        cx - roofW / 2,
+        y + roofH * 0.15,
+        cx + roofW / 2,
+        y + roofH * 0.15,
+        cx + bodyW * 0.45,
+        y - roofH,
+        cx - bodyW * 0.45,
+        y - roofH,
+      ]).fill(L.temple);
+      g.moveTo(cx - roofW / 2, y + roofH * 0.15)
+        .lineTo(cx + roofW / 2, y + roofH * 0.15)
+        .stroke({ width: 2, color: L.templeEdge });
       // Little bells under the roof edge.
       for (let b = 0; b < 5; b++) {
         const bx = cx - roofW * 0.4 + (roofW * 0.8 * b) / 4;
@@ -400,15 +459,25 @@ export class StageView {
         g.circle(0, -size * 0.75, size * 0.55).fill(skin);
         if (rnd() < 0.45) {
           // A Dhaka topi.
-          g.poly([-size * 0.48, -size * 1.0, size * 0.48, -size * 1.0, size * 0.38, -size * 1.45, -size * 0.5, -size * 1.35]).fill(
-            L.decorColors[i % L.decorColors.length],
-          );
+          g.poly([
+            -size * 0.48,
+            -size * 1.0,
+            size * 0.48,
+            -size * 1.0,
+            size * 0.38,
+            -size * 1.45,
+            -size * 0.5,
+            -size * 1.35,
+          ]).fill(L.decorColors[i % L.decorColors.length]);
         } else {
           g.ellipse(0, -size * 1.05, size * 0.56, size * 0.3).fill(mix(body, 0x000000, 0.5));
         }
         const arms = new Graphics();
         for (const s of [-1, 1]) {
-          arms.moveTo(s * size * 0.8, -size * 0.05).lineTo(s * size * 1.15, -size * 1.4).stroke({ width: size * 0.32, color: body, cap: "round" });
+          arms
+            .moveTo(s * size * 0.8, -size * 0.05)
+            .lineTo(s * size * 1.15, -size * 1.4)
+            .stroke({ width: size * 0.32, color: body, cap: "round" });
           arms.circle(s * size * 1.15, -size * 1.45, size * 0.2).fill(skin);
         }
         arms.visible = false;
@@ -416,7 +485,14 @@ export class StageView {
         holder.addChild(arms, g);
         holder.position.set(x, row.y);
         row.layer.addChild(holder);
-        this.crowd.push({ g, arms, x, y: row.y, phase: rnd() * Math.PI * 2, side: x < w / 2 ? 0 : 1 });
+        this.crowd.push({
+          g,
+          arms,
+          x,
+          y: row.y,
+          phase: rnd() * Math.PI * 2,
+          side: x < w / 2 ? 0 : 1,
+        });
       }
     });
   }
@@ -462,13 +538,28 @@ export class StageView {
       if (n === 2 && this.names[i]) {
         const tag = new Text({
           text: this.names[i],
-          style: { fontFamily: this.theme.fonts.body, fontSize: Math.round(Math.max(11, sh * 0.034)), fill: this.look.muted },
+          style: {
+            fontFamily: this.theme.fonts.body,
+            fontSize: Math.round(Math.max(11, sh * 0.034)),
+            fill: this.look.muted,
+          },
         });
         tag.anchor.set(0.5, 0);
         tag.position.set(homeX, sh * 0.03);
         this.dancerLayer.addChild(tag);
       }
-      this.dancers.push({ part, move: null, moveStart: 0, popup, popupStart: -1e9, comboText, homeX, baseY, scale, rival });
+      this.dancers.push({
+        part,
+        move: null,
+        moveStart: 0,
+        popup,
+        popupStart: -1e9,
+        comboText,
+        homeX,
+        baseY,
+        scale,
+        rival,
+      });
     }
   }
 
@@ -497,7 +588,10 @@ export class StageView {
     skirt.poly([-28, -33, 28, -33, 32, -26, -32, -26]).fill(c.skirtBand);
     skirt.poly([-22, -44, 22, -44, 24, -41, -24, -41]).fill({ color: c.skirtBand, alpha: 0.7 });
     for (let i = -3; i <= 3; i++) {
-      skirt.moveTo(i * 3.5, -60).lineTo(i * 9, -27).stroke({ width: 0.8, color: mix(c.skirt, 0x000000, 0.25), alpha: 0.7 });
+      skirt
+        .moveTo(i * 3.5, -60)
+        .lineTo(i * 9, -27)
+        .stroke({ width: 0.8, color: mix(c.skirt, 0x000000, 0.25), alpha: 0.7 });
     }
     skirt.y = 0;
 
@@ -546,11 +640,18 @@ export class StageView {
     for (const s of [-1, 1]) {
       face.circle(s * 5.5, -13, 4.4).fill(c.maskEyes);
       face.circle(s * 5.5, -12.6, 2.1).fill(c.pupil);
-      face.moveTo(s * 1.5, -18.5).quadraticCurveTo(s * 6, -21.5, s * 11, -17).stroke({ width: 2.4, color: c.hair, cap: "round" });
+      face
+        .moveTo(s * 1.5, -18.5)
+        .quadraticCurveTo(s * 6, -21.5, s * 11, -17)
+        .stroke({ width: 2.4, color: c.hair, cap: "round" });
     }
     // Nose and a wide grin with two small fangs.
     face.ellipse(0, -7, 2.6, 2).fill(c.maskShade);
-    face.moveTo(-8, -2).quadraticCurveTo(0, 5, 8, -2).quadraticCurveTo(0, 1.5, -8, -2).fill(c.pupil);
+    face
+      .moveTo(-8, -2)
+      .quadraticCurveTo(0, 5, 8, -2)
+      .quadraticCurveTo(0, 1.5, -8, -2)
+      .fill(c.pupil);
     face.poly([-5, -1.2, -3.4, -1, -4.3, 2.4]).fill(c.maskEyes);
     face.poly([5, -1.2, 3.4, -1, 4.3, 2.4]).fill(c.maskEyes);
     // Gold earrings.
@@ -585,12 +686,23 @@ export class StageView {
       const hitX = x0 + Math.max(40, rowH * 1.1);
       const bg = new Graphics();
       bg.roundRect(x0, y, x1 - x0, trackH, 10).fill(mix(L.track, L.skyLow, 0.25));
-      bg.moveTo(x0 + 6, y + rowH).lineTo(x1 - 6, y + rowH).stroke({ width: 1, color: L.trackLine, alpha: 0.7 });
-      bg.moveTo(hitX, y + 4).lineTo(hitX, y + trackH - 4).stroke({ width: 2, color: L.hitRing, alpha: 0.35 });
-      for (const [r, lane] of [[0, "drum"], [1, "cymbal"]] as const) {
+      bg.moveTo(x0 + 6, y + rowH)
+        .lineTo(x1 - 6, y + rowH)
+        .stroke({ width: 1, color: L.trackLine, alpha: 0.7 });
+      bg.moveTo(hitX, y + 4)
+        .lineTo(hitX, y + trackH - 4)
+        .stroke({ width: 2, color: L.hitRing, alpha: 0.35 });
+      for (const [r, lane] of [
+        [0, "drum"],
+        [1, "cymbal"],
+      ] as const) {
         const cy = y + rowH * r + rowH / 2;
         const rad = rowH * 0.38;
-        bg.circle(hitX, cy, rad + 3).stroke({ width: 3, color: lane === "drum" ? L.drumNoteRim : L.cymbalNote, alpha: 0.85 });
+        bg.circle(hitX, cy, rad + 3).stroke({
+          width: 3,
+          color: lane === "drum" ? L.drumNoteRim : L.cymbalNote,
+          alpha: 0.85,
+        });
       }
       const notes = new Graphics();
       const label = new Text({
@@ -630,17 +742,25 @@ export class StageView {
       const first = Math.ceil((now - 150) / this.beatMs) * this.beatMs;
       for (let b = first; b < now + windowMs; b += this.beatMs) {
         const x = t.hitX + (b - now) * pxPerMs;
-        g.moveTo(x, t.y + 6).lineTo(x, t.y + t.h - 6).stroke({ width: 1, color: L.trackLine, alpha: 0.5 });
+        g.moveTo(x, t.y + 6)
+          .lineTo(x, t.y + t.h - 6)
+          .stroke({ width: 1, color: L.trackLine, alpha: 0.5 });
       }
     }
     // Ring flashes on a hit.
-    for (const [r, lane] of [[0, "drum"], [1, "cymbal"]] as const) {
+    for (const [r, lane] of [
+      [0, "drum"],
+      [1, "cymbal"],
+    ] as const) {
       const f = t.flash[lane];
       const age = this.clock - f.at;
       if (age < 220) {
         const cy = t.y + rowH * r + rowH / 2;
         const p = age / 220;
-        g.circle(t.hitX, cy, rad + 4 + p * 10).fill({ color: L.judgment[f.judgment], alpha: 0.45 * (1 - p) });
+        g.circle(t.hitX, cy, rad + 4 + p * 10).fill({
+          color: L.judgment[f.judgment],
+          alpha: 0.45 * (1 - p),
+        });
       }
     }
     if (!Number.isFinite(now)) return;
@@ -656,7 +776,9 @@ export class StageView {
       const cy = t.y + (n.lane === "drum" ? 0 : rowH) + rowH / 2;
       const alpha = res === "miss" ? 0.3 : 1;
       if (n.pair !== null && n.lane === "drum") {
-        g.moveTo(x, cy).lineTo(x, cy + rowH).stroke({ width: 4, color: L.crown, alpha: 0.7 * alpha });
+        g.moveTo(x, cy)
+          .lineTo(x, cy + rowH)
+          .stroke({ width: 4, color: L.crown, alpha: 0.7 * alpha });
       }
       if (n.lane === "drum") {
         g.circle(x, cy, rad).fill({ color: L.drumNote, alpha });
@@ -665,7 +787,11 @@ export class StageView {
       } else {
         g.circle(x, cy, rad).fill({ color: L.cymbalNote, alpha });
         g.circle(x, cy, rad).stroke({ width: 2, color: L.cymbalNoteRim, alpha });
-        g.circle(x, cy, rad * 0.62).stroke({ width: 1, color: L.cymbalNoteRim, alpha: 0.6 * alpha });
+        g.circle(x, cy, rad * 0.62).stroke({
+          width: 1,
+          color: L.cymbalNoteRim,
+          alpha: 0.6 * alpha,
+        });
         g.circle(x, cy, rad * 0.18).fill({ color: L.cymbalNoteRim, alpha });
       }
     }
@@ -699,7 +825,7 @@ export class StageView {
     const playing = Number.isFinite(this.songTime);
     const beatMs = playing ? this.beatMs : 700;
     const songPos = playing ? this.songTime : this.clock;
-    const beatPhase = ((songPos % beatMs) + beatMs) % beatMs / beatMs;
+    const beatPhase = (((songPos % beatMs) + beatMs) % beatMs) / beatMs;
 
     // Countdown before the music.
     if (playing && this.songTime < 0) {
@@ -820,7 +946,9 @@ export class StageView {
   private animateCrowd(beatPhase: number) {
     const playing = Number.isFinite(this.songTime);
     for (const m of this.crowd) {
-      const level = playing ? (this.dancerCount === 2 ? this.crowdLevels[m.side] : this.crowdLevels[0]) ?? 50 : 40;
+      const level = playing
+        ? ((this.dancerCount === 2 ? this.crowdLevels[m.side] : this.crowdLevels[0]) ?? 50)
+        : 40;
       const amp = level >= 80 ? 7 : level >= 55 ? 4 : level >= 30 ? 1.5 : 0;
       const jump = Math.abs(Math.sin(beatPhase * Math.PI + m.phase * 0.3)) * amp;
       m.g.parent!.position.set(m.x, m.y - jump);

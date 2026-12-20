@@ -7,10 +7,12 @@
  * same player, so these are fixed fabric colours, blended a little towards
  * the theme so they sit in every look.
  */
-import { toHex, type Theme } from "@khelghar/themes";
+import { type Theme, toHex } from "@khelghar/themes";
 
 export function luminance(c: number) {
-  const r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+  const r = (c >> 16) & 255,
+    g = (c >> 8) & 255,
+    b = c & 255;
   return 0.299 * r + 0.587 * g + 0.114 * b;
 }
 
@@ -69,10 +71,16 @@ export function lcLook(theme: Theme): LcLook {
   // streets read as sky. There the streets get lighter, calmer stone and the
   // roofs go darker, so the paths you can run on stand out.
   const dark = luminance(board.base) < 64;
-  const roof = dark ? mix(mix(ui.danger, board.rimShadow, 0.42), ink, 0.45) : mix(ui.danger, board.rimShadow, 0.42);
-  const brick = dark ? mix(mix(ui.danger, board.rim, 0.55), light, 0.12) : mix(ui.danger, board.rim, 0.55);
+  const roof = dark
+    ? mix(mix(ui.danger, board.rimShadow, 0.42), ink, 0.45)
+    : mix(ui.danger, board.rimShadow, 0.42);
+  const brick = dark
+    ? mix(mix(ui.danger, board.rim, 0.55), light, 0.12)
+    : mix(ui.danger, board.rim, 0.55);
   const mask = mix(ui.danger, 0xc0302a, 0.5);
-  const stone = dark ? mix(mix(board.base, board.rim, 0.35), light, 0.2) : mix(board.base, board.rim, 0.25);
+  const stone = dark
+    ? mix(mix(board.base, board.rim, 0.35), light, 0.2)
+    : mix(board.base, board.rim, 0.25);
   return {
     brick,
     brickJoint: mix(brick, ink, 0.35),

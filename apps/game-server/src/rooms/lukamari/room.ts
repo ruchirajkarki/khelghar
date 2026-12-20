@@ -8,13 +8,13 @@
  * Each player is sent only their own view, so the seeker's browser never
  * learns which props are players.
  */
-import { Room, type Client } from "@colyseus/core";
+import { type Client, Room } from "@colyseus/core";
 import {
-  LukamariTable,
-  SEATS,
-  makeTiming,
   type ClientMessages,
   type JoinOptions,
+  LukamariTable,
+  makeTiming,
+  SEATS,
   type ServerMessages,
 } from "@khelghar/lukamari";
 import { claimCode, releaseCode } from "../../codes";
@@ -107,7 +107,10 @@ export class LukamariRoom extends Room {
     this.table.reconnect(client.sessionId);
     client.send("chatHistory", this.table.chatLines satisfies ServerMessages["chatHistory"]);
     const seat = this.table.seatOf(client.sessionId);
-    await this.lobby.reconnected(client, (seat !== null && this.table.seats[seat]?.name) || "Player");
+    await this.lobby.reconnected(
+      client,
+      (seat !== null && this.table.seats[seat]?.name) || "Player",
+    );
   }
 
   onLeave(client: Client) {

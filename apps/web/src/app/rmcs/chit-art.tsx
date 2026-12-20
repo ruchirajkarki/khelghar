@@ -5,13 +5,13 @@
  * in every theme (see look.ts).
  */
 import type { Role } from "@khelghar/rmcs";
-import { ROLE_LOOK } from "./look";
 import { fluidFrameStyle, useAtlas } from "@/lib/art/dom";
+import { ROLE_LOOK } from "./look";
 
 const INK = "#2b2118";
 
 /** Ink symbols on a 100x100 grid. */
-function Symbol({ role }: { role: Role }) {
+function RoleSymbol({ role }: { role: Role }) {
   switch (role) {
     case "raja": // Crown with three points and jewels.
       return (
@@ -104,12 +104,28 @@ function DrawnChit({ role, className }: { role: Role; className?: string }) {
         <path d="M20 96 q4 -2 8 1" />
       </g>
       <g transform="translate(20 22) scale(0.8)">
-        <Symbol role={role} />
+        <RoleSymbol role={role} />
       </g>
       {/* Seal with the role's colour. */}
       <circle cx="60" cy="128" r="17" fill={look.seal} />
-      <circle cx="60" cy="128" r="13" fill="none" stroke="#fff6e6" strokeWidth="1.2" opacity="0.6" />
-      <text x="60" y="133" textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff6e6" fontFamily="inherit">
+      <circle
+        cx="60"
+        cy="128"
+        r="13"
+        fill="none"
+        stroke="#fff6e6"
+        strokeWidth="1.2"
+        opacity="0.6"
+      />
+      <text
+        x="60"
+        y="133"
+        textAnchor="middle"
+        fontSize="13"
+        fontWeight="700"
+        fill="#fff6e6"
+        fontFamily="inherit"
+      >
         {look.short}
       </text>
     </svg>

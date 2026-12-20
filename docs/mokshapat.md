@@ -45,13 +45,13 @@ As implemented in `packages/mokshapat/src/rules.ts`.
 
 ### Options and defaults
 
-| Option | Choices | Default |
-| --- | --- | --- |
-| `mode` (board) | `mokshapat`, `classic` | `mokshapat` |
-| `finish` (reaching 100) | `exact`: a roll past 100 and you stay; `bounce`: walk to 100 and back by the rest (and you can land on a snake on the way back); `any`: reaching or passing 100 wins | `exact` |
-| `sixAgain` | a 6 gives another roll | `true` |
-| `enterOn` | `any`; `six`: you need a 6 to come onto square 1 | `any` |
-| `players` | 2, 3, 4 tokens; people sit first, bots fill the rest | 4 |
+| Option                  | Choices                                                                                                                                                              | Default     |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `mode` (board)          | `mokshapat`, `classic`                                                                                                                                               | `mokshapat` |
+| `finish` (reaching 100) | `exact`: a roll past 100 and you stay; `bounce`: walk to 100 and back by the rest (and you can land on a snake on the way back); `any`: reaching or passing 100 wins | `exact`     |
+| `sixAgain`              | a 6 gives another roll                                                                                                                                               | `true`      |
+| `enterOn`               | `any`; `six`: you need a 6 to come onto square 1                                                                                                                     | `any`       |
+| `players`               | 2, 3, 4 tokens; people sit first, bots fill the rest                                                                                                                 | 4           |
 
 - With `sixAgain`, at most 3 sixes in a row give another roll; a 4th 6 in a row does not move and ends the turn (`MAX_SIXES_IN_A_ROW`).
 - With `exact`, an overshooting 6 still gives the extra roll.

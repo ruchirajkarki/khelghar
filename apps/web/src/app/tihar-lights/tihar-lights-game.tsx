@@ -1,30 +1,30 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  STAGES,
   allLitButSplit,
   cycleLink,
+  type Difficulty,
   dailyDifficulty,
   dailyNumber,
   dailyPuzzle,
   emptyStrings,
   hint as findHint,
+  type Generated,
   houseState,
   isSolved,
   levelDifficulty,
   levelPuzzle,
   litCount,
   nepalDateKey,
+  STAGES,
   setLink,
-  type Difficulty,
-  type Generated,
 } from "@khelghar/tihar-lights";
-import { useTheme } from "@/components/theme/theme-provider";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ThemeRow } from "@/components/theme/theme-picker";
+import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
+import { formatTime, loadProgress, type Progress, saveProgress, streak } from "./progress";
 import type { SceneView } from "./scene-view";
-import { formatTime, loadProgress, saveProgress, streak, type Progress } from "./progress";
 
 type Mode = { kind: "daily"; date: string } | { kind: "level"; level: number };
 
@@ -60,9 +60,22 @@ function openPuzzle(mode: Mode, progress: Progress): Play {
   const finish = mode.kind === "daily" ? progress.daily[mode.date] : progress.levels[mode.level];
   const saved = progress.inProgress[key];
   const base = { mode, key, game, history: [] as number[][] };
-  if (finish) return { ...base, strings: game.solution.slice(), seconds: finish.seconds, hints: finish.hints, done: true };
+  if (finish)
+    return {
+      ...base,
+      strings: game.solution.slice(),
+      seconds: finish.seconds,
+      hints: finish.hints,
+      done: true,
+    };
   if (saved && saved.strings.length === game.board.links.length) {
-    return { ...base, strings: saved.strings, seconds: saved.seconds, hints: saved.hints, done: false };
+    return {
+      ...base,
+      strings: saved.strings,
+      seconds: saved.seconds,
+      hints: saved.hints,
+      done: false,
+    };
   }
   return { ...base, strings: emptyStrings(game.board), seconds: 0, hints: 0, done: false };
 }
@@ -78,7 +91,10 @@ export function TiharLightsGame() {
     return openPuzzle(fresh ? { kind: "level", level: 1 } : { kind: "daily", date: today }, p);
   });
   const [selected, setSelected] = useState<number | null>(null);
-  const [flash, setFlash] = useState<{ blocked: number | null; hint: number | null }>({ blocked: null, hint: null });
+  const [flash, setFlash] = useState<{ blocked: number | null; hint: number | null }>({
+    blocked: null,
+    hint: null,
+  });
   const [note, setNote] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -90,7 +106,10 @@ export function TiharLightsGame() {
   const { mode, game, strings, seconds, hints, history } = play;
   const board = game.board;
   const solved = isSolved(board, strings);
-  const states = useMemo(() => board.puzzle.houses.map((h) => houseState(board, strings, h.id)), [board, strings]);
+  const states = useMemo(
+    () => board.puzzle.houses.map((h) => houseState(board, strings, h.id)),
+    [board, strings],
+  );
 
   const setMode = (m: Mode) => {
     setPlay(openPuzzle(m, progress));
@@ -103,7 +122,8 @@ export function TiharLightsGame() {
   useEffect(() => {
     if (solved) return;
     const id = setInterval(() => {
-      if (document.visibilityState === "visible") setPlay((p) => ({ ...p, seconds: p.seconds + 1 }));
+      if (document.visibilityState === "visible")
+        setPlay((p) => ({ ...p, seconds: p.seconds + 1 }));
     }, 1000);
     return () => clearInterval(id);
   }, [solved, play.key]);
@@ -112,7 +132,11 @@ export function TiharLightsGame() {
   useEffect(() => {
     if (play.done || isSolved(play.game.board, play.strings)) return;
     const saved = loadProgress();
-    saved.inProgress[play.key] = { strings: play.strings, seconds: play.seconds, hints: play.hints };
+    saved.inProgress[play.key] = {
+      strings: play.strings,
+      seconds: play.seconds,
+      hints: play.hints,
+    };
     saveProgress(saved);
   }, [play]);
 
@@ -126,7 +150,12 @@ export function TiharLightsGame() {
   /** Put down new strings; record the finish if that solved it. */
   const commit = (next: number[], extra: Partial<Play> = {}) => {
     const nowSolved = isSolved(board, next);
-    setPlay((p) => ({ ...p, ...extra, strings: next, history: [...p.history.slice(-200), p.strings] }));
+    setPlay((p) => ({
+      ...p,
+      ...extra,
+      strings: next,
+      history: [...p.history.slice(-200), p.strings],
+    }));
     if (!nowSolved) return false;
     const done = { seconds, hints: extra.hints ?? hints };
     const saved = loadProgress();
@@ -207,7 +236,11 @@ export function TiharLightsGame() {
 
   const undo = () => {
     if (!history.length || solved) return;
-    setPlay((p) => ({ ...p, strings: p.history[p.history.length - 1], history: p.history.slice(0, -1) }));
+    setPlay((p) => ({
+      ...p,
+      strings: p.history[p.history.length - 1],
+      history: p.history.slice(0, -1),
+    }));
     sound("remove");
   };
 
@@ -223,7 +256,11 @@ export function TiharLightsGame() {
     const h = findHint(board, strings, game.solution);
     if (!h) return;
     setFlash({ blocked: null, hint: h.link });
-    setNote(h.kind === "wrong" ? "That string wasn't right, so I changed it." : "Here's one string that belongs in the answer.");
+    setNote(
+      h.kind === "wrong"
+        ? "That string wasn't right, so I changed it."
+        : "Here's one string that belongs in the answer.",
+    );
     sound("lay");
     commit(setLink(board, strings, h.link, h.count), { hints: hints + 1 });
     setTimeout(() => setFlash({ blocked: null, hint: null }), 1400);
@@ -236,20 +273,18 @@ export function TiharLightsGame() {
   const groups = split ? countGroups(game.board, strings) : 0;
   const message = solved
     ? "Every house is lit. Shubha Tihar!"
-    : note ??
+    : (note ??
       (split
         ? `Every house is lit, but they're in ${groups} separate groups. The whole neighbourhood has to join up.`
         : over
           ? `${over === 1 ? "One house has" : `${over} houses have`} too many strings (red number).`
           : selected !== null
             ? "Now tap a house it faces to run a string there."
-            : "Drag from a house toward a neighbour, or tap one house then another.");
+            : "Drag from a house toward a neighbour, or tap one house then another."));
 
   const dailyNo = dailyNumber(today);
   const title =
-    mode.kind === "daily"
-      ? `Daily puzzle #${dailyNumber(mode.date)}`
-      : `Level ${mode.level}`;
+    mode.kind === "daily" ? `Daily puzzle #${dailyNumber(mode.date)}` : `Level ${mode.level}`;
   const diff = mode.kind === "daily" ? dailyDifficulty(mode.date) : levelDifficulty(mode.level);
   const runStreak = streak(progress, today);
 
@@ -277,7 +312,10 @@ export function TiharLightsGame() {
           <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-2 sm:bottom-4 sm:px-4">
             <div className="pointer-events-auto rounded-md bg-surface/90 px-4 py-2.5 text-center shadow-2xl ring-1 ring-line backdrop-blur sm:px-6 sm:py-4">
               <p className="text-base font-bold sm:text-lg">
-                {mode.kind === "daily" ? `Puzzle #${dailyNumber(mode.date)} done` : `Level ${mode.level} done`} in {formatTime(seconds)}
+                {mode.kind === "daily"
+                  ? `Puzzle #${dailyNumber(mode.date)} done`
+                  : `Level ${mode.level} done`}{" "}
+                in {formatTime(seconds)}
               </p>
               <p className="text-sm text-muted">
                 {hints ? `${hints} hint${hints === 1 ? "" : "s"} used` : "No hints"}
@@ -286,11 +324,16 @@ export function TiharLightsGame() {
               <div className="mt-2 flex flex-wrap justify-center gap-2 sm:mt-3">
                 {mode.kind === "daily" ? (
                   <>
-                    <button onClick={copyResult} className="rounded-[4px] bg-accent px-4 py-1.5 text-sm font-semibold text-accent-fg hover:brightness-110">
+                    <button
+                      onClick={copyResult}
+                      className="rounded-[4px] bg-accent px-4 py-1.5 text-sm font-semibold text-accent-fg hover:brightness-110"
+                    >
                       {copied ? "Copied" : "Copy result"}
                     </button>
                     <button
-                      onClick={() => setMode({ kind: "level", level: Math.min(progress.levelsDone + 1, 9999) })}
+                      onClick={() =>
+                        setMode({ kind: "level", level: Math.min(progress.levelsDone + 1, 9999) })
+                      }
                       className="rounded-[4px] bg-surface-2 px-4 py-1.5 text-sm font-semibold ring-1 ring-line hover:brightness-110"
                     >
                       Play the levels
@@ -305,7 +348,11 @@ export function TiharLightsGame() {
                   </button>
                 )}
               </div>
-              {mode.kind === "daily" && <p className="mt-2 hidden text-xs text-muted sm:block">A new puzzle comes at midnight, Nepal time.</p>}
+              {mode.kind === "daily" && (
+                <p className="mt-2 hidden text-xs text-muted sm:block">
+                  A new puzzle comes at midnight, Nepal time.
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -336,17 +383,26 @@ export function TiharLightsGame() {
           </div>
           <p className="text-xs text-muted">
             {DIFFICULTY_NAME[diff]}
-            {mode.kind === "daily" ? ` · ${WEEKDAY[new Date(`${mode.date}T00:00:00Z`).getUTCDay()]}` : ""} · {total} houses
+            {mode.kind === "daily"
+              ? ` · ${WEEKDAY[new Date(`${mode.date}T00:00:00Z`).getUTCDay()]}`
+              : ""}{" "}
+            · {total} houses
           </p>
           <div className="mt-3 flex items-center gap-2">
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
-              <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${(lit / total) * 100}%` }} />
+              <div
+                className="h-full rounded-full bg-accent transition-all"
+                style={{ width: `${(lit / total) * 100}%` }}
+              />
             </div>
             <span className="text-xs text-muted">
               {lit}/{total} lit
             </span>
           </div>
-          <p className={`mt-3 text-sm ${over && !solved && !note ? "text-danger" : "text-muted"}`} aria-live="polite">
+          <p
+            className={`mt-3 text-sm ${over && !solved && !note ? "text-danger" : "text-muted"}`}
+            aria-live="polite"
+          >
             {message}
           </p>
         </div>
@@ -363,7 +419,13 @@ export function TiharLightsGame() {
           </ActionButton>
         </div>
 
-        {mode.kind === "level" && <LevelPath progress={progress} current={mode.level} onPick={(level) => setMode({ kind: "level", level })} />}
+        {mode.kind === "level" && (
+          <LevelPath
+            progress={progress}
+            current={mode.level}
+            onPick={(level) => setMode({ kind: "level", level })}
+          />
+        )}
 
         <div className="flex items-center justify-between gap-2">
           <p className="text-sm font-medium text-muted">Theme</p>
@@ -389,9 +451,9 @@ export function TiharLightsGame() {
             <li>Tap the gap between two houses to go 1, 2, then no strings.</li>
           </ul>
           <p className="mt-3">
-            Every puzzle has exactly one answer, so it can always be worked out without guessing. The daily puzzle is
-            the same for everyone and changes at midnight in Nepal. It is gentler early in the week and hardest on
-            Saturday.
+            Every puzzle has exactly one answer, so it can always be worked out without guessing.
+            The daily puzzle is the same for everyone and changes at midnight in Nepal. It is
+            gentler early in the week and hardest on Saturday.
           </p>
         </details>
       </aside>
@@ -424,7 +486,15 @@ function countGroups(board: Generated["board"], strings: readonly number[]) {
   return groups;
 }
 
-function ActionButton({ children, onClick, disabled }: { children: React.ReactNode; onClick: () => void; disabled?: boolean }) {
+function ActionButton({
+  children,
+  onClick,
+  disabled,
+}: {
+  children: React.ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
   return (
     <button
       onClick={onClick}
@@ -436,7 +506,15 @@ function ActionButton({ children, onClick, disabled }: { children: React.ReactNo
   );
 }
 
-function LevelPath({ progress, current, onPick }: { progress: Progress; current: number; onPick: (level: number) => void }) {
+function LevelPath({
+  progress,
+  current,
+  onPick,
+}: {
+  progress: Progress;
+  current: number;
+  onPick: (level: number) => void;
+}) {
   const unlocked = progress.levelsDone + 1;
   const shown = Math.max(36, Math.ceil((unlocked + 6) / 6) * 6);
   return (
@@ -448,7 +526,8 @@ function LevelPath({ progress, current, onPick }: { progress: Progress; current:
         return (
           <div key={stage.name}>
             <p className="text-sm font-medium text-muted">
-              {stage.name} <span className="font-normal normal-case">· {DIFFICULTY_NAME[stage.difficulty]}</span>
+              {stage.name}{" "}
+              <span className="font-normal normal-case">· {DIFFICULTY_NAME[stage.difficulty]}</span>
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {levels.map((level) => {

@@ -1,26 +1,26 @@
 "use client";
 
+import {
+  type ClientMessages,
+  DEFAULT_SETTINGS,
+  type LonLat,
+  MAX_POINTS,
+  resultEmoji,
+  type Settings,
+  type TableView,
+} from "@khelghar/map-pin";
 /**
  * Online race: friends by room code (the host picks the rules) or quick play
  * with strangers (standard rules; bots top up to 4 after a short wait).
  */
 import { useEffect, useState } from "react";
-import {
-  DEFAULT_SETTINGS,
-  MAX_POINTS,
-  resultEmoji,
-  type ClientMessages,
-  type LonLat,
-  type Settings,
-  type TableView,
-} from "@khelghar/map-pin";
 import { PlayModes } from "@/components/lobby/play-modes";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
-import { VoiceChat } from "@/components/voice/voice-chat";
 import { useTheme } from "@/components/theme/theme-provider";
+import { VoiceChat } from "@/components/voice/voice-chat";
 import { playSound } from "@/lib/sound";
 import { CATEGORY_ICON, categoryLabel, kmText, ui } from "./look";
-import { MapBoard, type BoardPin } from "./map-board";
+import { type BoardPin, MapBoard } from "./map-board";
 import { PlacePrompt, SettingsForm, useMsLeft } from "./parts";
 import { useMapPinRoom } from "./use-map-pin-room";
 
@@ -47,7 +47,11 @@ export function OnlineGame() {
         <div className="grid gap-4 lg:grid-cols-[1fr_18rem]">
           <div className="min-w-0 space-y-3">
             {table.stage === "lobby" && table.lobby.mode !== "private" ? (
-              <WaitingRoom lobby={table.lobby} gameName={GAME_NAME} onStartWithBots={room.startWithBots} />
+              <WaitingRoom
+                lobby={table.lobby}
+                gameName={GAME_NAME}
+                onStartWithBots={room.startWithBots}
+              />
             ) : table.stage === "lobby" ? (
               <PrivateLobby table={table} send={room.send} onStartWithBots={room.startWithBots} />
             ) : table.stage === "finished" ? (
@@ -73,7 +77,9 @@ export function OnlineGame() {
       modes={["private", "quick"]}
       busy={conn.status === "connecting"}
       error={conn.status === "error" ? conn.message : null}
-      onEnter={(req, name) => room.enter(req, name, req.mode === "quick" ? DEFAULT_SETTINGS : settings)}
+      onEnter={(req, name) =>
+        room.enter(req, name, req.mode === "quick" ? DEFAULT_SETTINGS : settings)
+      }
       friendsOptions={<SettingsForm value={settings} onChange={setSettings} />}
       quickText="Race other players on the standard rules. Bots join if it's quiet."
     />
@@ -106,7 +112,8 @@ function PrivateLobby({
           </>
         ) : (
           <p className="text-sm text-muted">
-            {table.settings.count} places ({table.settings.categories.map((c) => CATEGORY_ICON[c]).join(" ")}),{" "}
+            {table.settings.count} places (
+            {table.settings.categories.map((c) => CATEGORY_ICON[c]).join(" ")}),{" "}
             {table.settings.seconds}s each. Waiting for the host to start.
           </p>
         )}
@@ -127,7 +134,10 @@ function Play({ table, send }: { table: TableView; send: Send }) {
   const endsAt = table.current?.endsAt ?? null;
   useEffect(() => {
     if (table.stage !== "pinning" || locked || !myPending || !endsAt) return;
-    const t = setTimeout(() => send("pin", { at: myPending }), Math.max(0, endsAt - Date.now() - 300));
+    const t = setTimeout(
+      () => send("pin", { at: myPending }),
+      Math.max(0, endsAt - Date.now() - 300),
+    );
     return () => clearTimeout(t);
   }, [table.stage, endsAt, locked, myPending, send]);
 
@@ -141,7 +151,15 @@ function Play({ table, send }: { table: TableView; send: Send }) {
   const name = (seat: number) => table.players.find((p) => p.seat === seat)?.name ?? "?";
   const pins: BoardPin[] = reveal
     ? reveal.results.flatMap((r) =>
-        r.pin ? [{ at: r.pin, label: r.seat === table.you ? "You" : name(r.seat), kind: r.seat === table.you ? "you" : "other" } as BoardPin] : [],
+        r.pin
+          ? [
+              {
+                at: r.pin,
+                label: r.seat === table.you ? "You" : name(r.seat),
+                kind: r.seat === table.you ? "you" : "other",
+              } as BoardPin,
+            ]
+          : [],
       )
     : [];
 
@@ -167,7 +185,8 @@ function Play({ table, send }: { table: TableView; send: Send }) {
           </p>
           {mine && (
             <p>
-              {resultEmoji(mine.points)} You: {kmText(mine.km)} · <strong>{mine.points} points</strong>
+              {resultEmoji(mine.points)} You: {kmText(mine.km)} ·{" "}
+              <strong>{mine.points} points</strong>
             </p>
           )}
         </div>
@@ -178,7 +197,11 @@ function Play({ table, send }: { table: TableView; send: Send }) {
           pending={table.yourPin ?? myPending}
           answer={reveal?.target ?? null}
           pins={pins}
-          onPick={table.stage === "pinning" && !locked ? (at) => setPending({ round: table.round, at }) : undefined}
+          onPick={
+            table.stage === "pinning" && !locked
+              ? (at) => setPending({ round: table.round, at })
+              : undefined
+          }
         />
       </div>
       {table.stage === "pinning" && (
@@ -227,7 +250,10 @@ function Scoreboard({ table }: { table: TableView }) {
       <p className={ui.label}>Players</p>
       <ol className="space-y-1">
         {sorted.map((p) => (
-          <li key={p.seat} className={`flex items-center justify-between gap-2 ${p.connected ? "" : "opacity-50"}`}>
+          <li
+            key={p.seat}
+            className={`flex items-center justify-between gap-2 ${p.connected ? "" : "opacity-50"}`}
+          >
             <span className="truncate">
               {playing && (p.pinned ? "Pinned · " : "… ")}
               {p.name}
@@ -250,11 +276,14 @@ function Finished({ table, send }: { table: TableView; send: Send }) {
     <div className={`${ui.panel} space-y-4`}>
       <p className={ui.label}>Game over</p>
       <p className={ui.big}>
-        {table.winners.includes(table.you) ? "You win" : `${won.join(" and ")} ${won.length > 1 ? "win" : "wins"}`}
+        {table.winners.includes(table.you)
+          ? "You win"
+          : `${won.join(" and ")} ${won.length > 1 ? "win" : "wins"}`}
       </p>
       {me && (
         <p className="text-muted">
-          You scored {me.total.toLocaleString("en")} of {(table.history.length * MAX_POINTS).toLocaleString("en")}.
+          You scored {me.total.toLocaleString("en")} of{" "}
+          {(table.history.length * MAX_POINTS).toLocaleString("en")}.
         </p>
       )}
       <ol className="space-y-1 text-sm">

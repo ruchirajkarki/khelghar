@@ -1,5 +1,5 @@
-import type { TiharLightsLook } from "./tihar-lights";
 import type { ChiyaLook } from "./chiya";
+import type { TiharLightsLook } from "./tihar-lights";
 
 /**
  * A theme is plain data. Games and the site read it; nothing visual is

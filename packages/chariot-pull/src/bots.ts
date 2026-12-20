@@ -1,7 +1,8 @@
 /** Bot pullers: they keep good time, but they're not perfect. */
-import { gaussian, type Rng } from "./random";
+
 import { ACTIONS, type Cue } from "./protocol";
 import type { Tap } from "./pull";
+import { gaussian, type Rng } from "./random";
 
 export const BOT_NAMES = [
   "Bikash",

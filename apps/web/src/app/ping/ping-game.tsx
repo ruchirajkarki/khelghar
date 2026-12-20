@@ -1,28 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
   CODE_LENGTH,
-  DEFAULT_TRACK_ID,
-  GOOD_MS,
-  NAME_MAX,
-  RUN_MS,
-  START_DEG,
-  SwingRun,
   cleanName,
+  DEFAULT_TRACK_ID,
   formatHeight,
+  GOOD_MS,
   getTrack,
   heightCm,
+  NAME_MAX,
   normalizeCode,
   type RaceView,
+  RUN_MS,
   type RunResult,
+  START_DEG,
+  SwingRun,
   type TrackInfo,
 } from "@khelghar/ping";
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
 import type { PingAudio } from "./audio";
 import type { FrameState, SwingView } from "./swing-view";
 import { usePingRoom } from "./use-ping-room";
-import { lobbyUi } from "@/components/lobby/ui";
 
 const BEST_KEY = "khelghar:ping:best";
 const NAME_KEY = "khelghar:name";
@@ -34,7 +34,9 @@ const ui = {
   input: lobbyUi.input,
   tab: (on: boolean) =>
     `rounded-[4px] px-4 py-1.5 text-sm font-semibold ring-1 transition ${
-      on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
+      on
+        ? "bg-accent text-accent-fg ring-accent"
+        : "bg-surface text-fg ring-line hover:ring-accent/60"
     }`,
   label: lobbyUi.label,
   notice: "rounded-[5px] bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
@@ -66,7 +68,12 @@ export function PingGame() {
   const { theme, soundOn } = useTheme();
   const [mode, setMode] = useState<Mode>("solo");
   const [phase, setPhase] = useState<Phase>("idle");
-  const [hud, setHud] = useState<Hud>({ secondsLeft: RUN_MS / 1000, nowCm: 0, peakCm: 0, streak: 0 });
+  const [hud, setHud] = useState<Hud>({
+    secondsLeft: RUN_MS / 1000,
+    nowCm: 0,
+    peakCm: 0,
+    streak: 0,
+  });
   const [result, setResult] = useState<RunResult | null>(null);
   const [best, setBest] = useState(0);
   const [newBest, setNewBest] = useState(false);
@@ -110,7 +117,8 @@ export function PingGame() {
   }, []);
 
   const ensureAudio = useCallback(() => {
-    if (!audioRef.current && audioModRef.current) audioRef.current = new audioModRef.current.PingAudio();
+    if (!audioRef.current && audioModRef.current)
+      audioRef.current = new audioModRef.current.PingAudio();
     const a = audioRef.current;
     if (a) {
       void a.resume();
@@ -137,7 +145,14 @@ export function PingGame() {
     (track: TrackInfo, runStart: number, m: Mode) => {
       const a = audioRef.current;
       if (!a) return;
-      live.current = { ...live.current, run: new SwingRun(track.bpm, RUN_MS), runStart, track, mode: m, finished: false };
+      live.current = {
+        ...live.current,
+        run: new SwingRun(track.bpm, RUN_MS),
+        runStart,
+        track,
+        mode: m,
+        finished: false,
+      };
       setResult(null);
       setNewBest(false);
       void a.playTrack(track, runStart, runStart + (RUN_MS + GOOD_MS) / 1000);
@@ -178,9 +193,15 @@ export function PingGame() {
     useCallback(
       (v: RaceView, receivedAt: number) => {
         const me = v.racers.find((r) => r.isYou);
-        othersRef.current = v.racers.filter((r) => !r.isYou && r.racing).map((r) => ({ name: r.name, cm: r.peakCm }));
+        othersRef.current = v.racers
+          .filter((r) => !r.isYou && r.racing)
+          .map((r) => ({ name: r.name, cm: r.peakCm }));
         const L = live.current;
-        if ((v.phase === "countdown" || v.phase === "running") && me?.racing && v.race !== L.raceNo) {
+        if (
+          (v.phase === "countdown" || v.phase === "running") &&
+          me?.racing &&
+          v.race !== L.raceNo
+        ) {
           L.raceNo = v.race;
           const a = ensureAudio();
           if (!a || v.startsInMs === undefined) return;
@@ -320,10 +341,18 @@ export function PingGame() {
     <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
       <div className="space-y-3">
         <div className="flex gap-2">
-          <button className={ui.tab(mode === "solo")} onClick={() => switchMode("solo")} disabled={busy}>
+          <button
+            className={ui.tab(mode === "solo")}
+            onClick={() => switchMode("solo")}
+            disabled={busy}
+          >
             Solo
           </button>
-          <button className={ui.tab(mode === "online")} onClick={() => switchMode("online")} disabled={busy}>
+          <button
+            className={ui.tab(mode === "online")}
+            onClick={() => switchMode("online")}
+            disabled={busy}
+          >
             Race with friends
           </button>
         </div>
@@ -345,7 +374,9 @@ export function PingGame() {
               </p>
               <p className="text-sm tabular-nums">Height {formatHeight(hud.nowCm)}</p>
               <p className="text-sm tabular-nums">Highest {formatHeight(hud.peakCm)}</p>
-              {phase !== "done" && hud.streak >= 4 && <p className="text-sm font-semibold text-yellow-300">{hud.streak} in a row!</p>}
+              {phase !== "done" && hud.streak >= 4 && (
+                <p className="text-sm font-semibold text-yellow-300">{hud.streak} in a row!</p>
+              )}
             </div>
           )}
           {mode === "solo" && (phase === "idle" || phase === "done") && (
@@ -357,15 +388,19 @@ export function PingGame() {
                   <>
                     <h2 className="font-heading text-xl font-semibold">Swing the ping</h2>
                     <p className="text-sm text-muted">
-                      Tap, click or press space on every beat to pump higher. Off-beat taps and missed beats
-                      lose height. Thirty seconds, then see how high you went.
+                      Tap, click or press space on every beat to pump higher. Off-beat taps and
+                      missed beats lose height. Thirty seconds, then see how high you went.
                     </p>
                   </>
                 )}
                 <button className={ui.button} onClick={startSolo}>
                   {result ? "Swing again" : "Start"}
                 </button>
-                {!soundOn && <p className="text-xs text-muted">Sound is off. Turn it on in the header to hear the beat.</p>}
+                {!soundOn && (
+                  <p className="text-xs text-muted">
+                    Sound is off. Turn it on in the header to hear the beat.
+                  </p>
+                )}
               </div>
             </div>
           )}
@@ -381,14 +416,22 @@ export function PingGame() {
         >
           Pump!
         </button>
-        <p className="hidden text-sm text-muted sm:block">Press space, or tap the picture, on the beat.</p>
+        <p className="hidden text-sm text-muted sm:block">
+          Press space, or tap the picture, on the beat.
+        </p>
       </div>
 
       <div className="space-y-4">
         {mode === "solo" ? (
           <SoloPanel best={best} track={getTrack(DEFAULT_TRACK_ID)} />
         ) : (
-          <RacePanel room={room} linkCode={linkCode} result={result} phase={phase} ensureAudio={ensureAudio} />
+          <RacePanel
+            room={room}
+            linkCode={linkCode}
+            result={result}
+            phase={phase}
+            ensureAudio={ensureAudio}
+          />
         )}
         <HowToPlay />
       </div>
@@ -402,8 +445,8 @@ function ResultText({ result, newBest }: { result: RunResult; newBest: boolean }
       <p className={ui.label}>{newBest ? "New best!" : "You swung"}</p>
       <p className="font-heading text-4xl font-bold text-accent">{formatHeight(result.peakCm)}</p>
       <p className="text-sm text-muted">
-        {result.perfect} perfect, {result.good} good, {result.offbeat + result.skipped} missed. Best run of{" "}
-        {result.bestStreak} beats.
+        {result.perfect} perfect, {result.good} good, {result.offbeat + result.skipped} missed. Best
+        run of {result.bestStreak} beats.
       </p>
     </div>
   );
@@ -485,7 +528,11 @@ function RacePanel({
         </div>
         <div className={ui.panel}>
           <p className={ui.label}>
-            {race.phase === "results" ? `Race ${race.race} results` : race.phase === "lobby" ? "Players" : "Heights"}
+            {race.phase === "results"
+              ? `Race ${race.race} results`
+              : race.phase === "lobby"
+                ? "Players"
+                : "Heights"}
           </p>
           <ol className="mt-2 space-y-1.5">
             {sorted.map((r, i) => (
@@ -508,27 +555,40 @@ function RacePanel({
           )}
           {race.phase === "results" && result && me?.racing && (
             <p className="mt-2 text-xs text-muted">
-              Server score {formatHeight(me.peakCm)} from your taps ({me.perfect} perfect, {me.good} good,{" "}
-              {me.misses} missed).
+              Server score {formatHeight(me.peakCm)} from your taps ({me.perfect} perfect, {me.good}{" "}
+              good, {me.misses} missed).
             </p>
           )}
         </div>
         {(race.phase === "lobby" || race.phase === "results") &&
           (me?.isHost ? (
-            <button className={`${ui.button} w-full`} onClick={() => (ensureAudio(), room.send("start", {}))}>
+            <button
+              className={`${ui.button} w-full`}
+              onClick={() => (ensureAudio(), room.send("start", {}))}
+            >
               {race.phase === "results" ? "Race again" : "Start the race"}
             </button>
           ) : (
-            <p className="text-center text-sm text-muted">Waiting for {host?.name ?? "the host"} to start.</p>
+            <p className="text-center text-sm text-muted">
+              Waiting for {host?.name ?? "the host"} to start.
+            </p>
           ))}
-        {race.phase === "countdown" && <p className="text-center font-semibold">Get ready, listen for the beat…</p>}
+        {race.phase === "countdown" && (
+          <p className="text-center font-semibold">Get ready, listen for the beat…</p>
+        )}
         {race.phase === "running" && phase === "done" && (
           <p className="text-center text-sm text-muted">Waiting for everyone to finish…</p>
         )}
         {race.phase === "running" && !me?.racing && (
-          <p className="text-center text-sm text-muted">This race started before you came. You’re in the next one.</p>
+          <p className="text-center text-sm text-muted">
+            This race started before you came. You’re in the next one.
+          </p>
         )}
-        <button className={`${ui.quietButton} w-full`} onClick={room.leave} disabled={phase === "running" || phase === "countin"}>
+        <button
+          className={`${ui.quietButton} w-full`}
+          onClick={room.leave}
+          disabled={phase === "running" || phase === "countin"}
+        >
           Leave race
         </button>
       </div>
@@ -578,7 +638,10 @@ function RacePanel({
             maxLength={CODE_LENGTH}
             onChange={(e) => setCode(normalizeCode(e.target.value))}
           />
-          <button className={ui.button} disabled={busy || !cleanName(name) || code.length !== CODE_LENGTH}>
+          <button
+            className={ui.button}
+            disabled={busy || !cleanName(name) || code.length !== CODE_LENGTH}
+          >
             Join
           </button>
         </div>
@@ -595,7 +658,10 @@ function HowToPlay() {
       <summary className="cursor-pointer font-semibold text-fg">How to play</summary>
       <ul className="mt-3 list-disc space-y-1.5 pl-5">
         <li>The ping swings to the music. Every beat, the swing reaches the end of its arc.</li>
-        <li>Tap (or press space) right on the beat to pump. The ring at the bottom closes on each beat.</li>
+        <li>
+          Tap (or press space) right on the beat to pump. The ring at the bottom closes on each
+          beat.
+        </li>
         <li>Perfect taps lift you most. Off-beat taps and beats you miss bring you down.</li>
         <li>After 30 seconds, your highest swing is your score. The top is 12 metres.</li>
         <li>In a race, everyone hears the same beat at once and the server scores every tap.</li>

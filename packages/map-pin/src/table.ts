@@ -8,13 +8,13 @@
  */
 import type { LonLat } from "./geo";
 import {
+  type Category,
   DEFAULT_SETTINGS,
   inNepal,
-  pickTargets,
-  scorePin,
-  type Category,
   type PinResult,
+  pickTargets,
   type Settings,
+  scorePin,
   type Target,
 } from "./rules";
 
@@ -102,7 +102,7 @@ export class MapPinRace {
   }
 
   current(): Target | null {
-    return this.stage === "pinning" ? this.targets[this.round] ?? null : null;
+    return this.stage === "pinning" ? (this.targets[this.round] ?? null) : null;
   }
 
   /** Drop a pin. Returns false (and changes nothing) when it doesn't count. */
@@ -169,7 +169,9 @@ export class MapPinRace {
 
   /** Best first: most points, then the smaller total miss. */
   standings(): Player[] {
-    return [...this.players].sort((a, b) => b.total - a.total || a.totalKm - b.totalKm || a.seat - b.seat);
+    return [...this.players].sort(
+      (a, b) => b.total - a.total || a.totalKm - b.totalKm || a.seat - b.seat,
+    );
   }
 
   winners(): number[] {
@@ -189,7 +191,9 @@ export class MapPinRace {
       round: this.round,
       rounds: this.targets.length || this.settings.count,
       players: this.players.map((p) => ({ ...p, pinned: this.pins.has(p.seat) })),
-      current: target ? { name: target.name, category: target.category as Category, endsAt: this.endsAt } : null,
+      current: target
+        ? { name: target.name, category: target.category as Category, endsAt: this.endsAt }
+        : null,
       yourPin: this.pins.get(seat) ?? null,
       revealUntil: this.stage === "reveal" ? this.revealUntil : null,
       history: this.history,

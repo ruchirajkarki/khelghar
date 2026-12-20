@@ -45,13 +45,28 @@ const procession: Song = {
   blurb: "A steady walking beat, like a band leading the chariots through the square.",
   bpm: 100,
   patterns: {
-    intro: { dhime: "D.......D.......", bhusya: "B...............", taa: "t...t...t...t...", horn: "H..............." },
+    intro: {
+      dhime: "D.......D.......",
+      bhusya: "B...............",
+      taa: "t...t...t...t...",
+      horn: "H...............",
+    },
     walk: { dhime: "D..dD.d.D..dD.d.", bhusya: "B.......b.......", taa: "t...t...t...t..." },
     sway: { dhime: "D.dDd.D.D.dDd.D.", bhusya: "B...b...B...b...", taa: "t...t...t...t..." },
     call: { dhime: "D.D.D...D.D.D...", bhusya: "....B.......B...", taa: "t...t...t...t..." },
     fill: { dhime: "D.D.D.DdD.D.DDDD", bhusya: "B.......B...B.B.", taa: "t.t.t.t.t.t.t.t." },
-    finale: { dhime: "D...D...D.D.D...", bhusya: "B...B...B.B.B...", taa: "t.t.t.t.t.t.t.t.", horn: "H..............." },
-    end: { dhime: "D...............", bhusya: "B...............", taa: "t...............", horn: "H..............." },
+    finale: {
+      dhime: "D...D...D.D.D...",
+      bhusya: "B...B...B.B.B...",
+      taa: "t.t.t.t.t.t.t.t.",
+      horn: "H...............",
+    },
+    end: {
+      dhime: "D...............",
+      bhusya: "B...............",
+      taa: "t...............",
+      horn: "H...............",
+    },
   },
   plan: [
     ["intro", 2],
@@ -73,12 +88,22 @@ const lakhey: Song = {
   blurb: "Faster and wilder: the mask dancer runs through the crowd and the drums chase after.",
   bpm: 126,
   patterns: {
-    intro: { dhime: "D...D...D...D...", bhusya: "B...............", taa: "t.t.t.t.t.t.t.t.", horn: "H.......H......." },
+    intro: {
+      dhime: "D...D...D...D...",
+      bhusya: "B...............",
+      taa: "t.t.t.t.t.t.t.t.",
+      horn: "H.......H.......",
+    },
     run: { dhime: "D.dDd.D.D.d.D.dd", bhusya: "B.......B.......", taa: "t...t...t...t..." },
     chase: { dhime: "D.D.dDd.D.D.dDd.", bhusya: "....B.......B...", taa: "t.t.t.t.t.t.t.t." },
     stomp: { dhime: "D...D.D.D...D.D.", bhusya: "B...B...B...B...", taa: "t...t...t...t..." },
     fill: { dhime: "D.D.D.D.D.D.DdDd", bhusya: "B.......B.B.B.B.", taa: "t.t.t.t.t.t.t.t." },
-    end: { dhime: "D...............", bhusya: "B...............", taa: "t...............", horn: "H..............." },
+    end: {
+      dhime: "D...............",
+      bhusya: "B...............",
+      taa: "t...............",
+      horn: "H...............",
+    },
   },
   plan: [
     ["intro", 2],
@@ -200,7 +225,12 @@ export function buildChart(song: Song, difficulty: Difficulty): Note[] {
     last[n.lane] = n.time;
     kept.push(n);
   }
-  const notes: Note[] = kept.map((n, id) => ({ id, time: Math.round(n.time), lane: n.lane, pair: null }));
+  const notes: Note[] = kept.map((n, id) => ({
+    id,
+    time: Math.round(n.time),
+    lane: n.lane,
+    pair: null,
+  }));
   for (let i = 0; i < notes.length; i++) {
     for (let j = i + 1; j < notes.length && notes[j].time === notes[i].time; j++) {
       if (notes[j].lane !== notes[i].lane) {

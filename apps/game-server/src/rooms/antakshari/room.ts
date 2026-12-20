@@ -7,33 +7,33 @@
  * votes. Songs are never sent, recorded or stored: the only thing a singer
  * sends is the letter their song ended on.
  */
-import { Room, type Client, type Delayed } from "@colyseus/core";
+import { type Client, type Delayed, Room } from "@colyseus/core";
 import {
-  DEFAULT_SETTINGS,
-  MAX_SEATS,
-  MIN_PLAYERS,
-  RuleError,
-  TURN_TIMING,
   castVote,
   cleanName,
   cleanSettings,
   closeVote,
   createGame,
+  DEFAULT_SETTINGS,
   finish,
   finishSong,
-  letterLabel,
-  nextTurn,
-  playerAt,
-  removePlayer,
-  singerSeat,
-  startSinging,
-  tooSlow,
-  voteDecision,
   type GameState,
   type JoinOptions,
+  letterLabel,
+  MAX_SEATS,
+  MIN_PLAYERS,
+  nextTurn,
+  playerAt,
+  RuleError,
+  removePlayer,
   type ServerMessages,
   type Settings,
+  singerSeat,
+  startSinging,
   type TableView,
+  TURN_TIMING,
+  tooSlow,
+  voteDecision,
 } from "@khelghar/antakshari";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
@@ -90,11 +90,16 @@ export class AntakshariRoom extends Room {
       if (this.game) return;
       const people = this.seats.flatMap((s, i) => (s ? [i] : []));
       if (people.length < MIN_PLAYERS) {
-        return this.oops(client, "Antakshari needs at least 2 singers. Share the code with a friend.");
+        return this.oops(
+          client,
+          "Antakshari needs at least 2 singers. Share the code with a friend.",
+        );
       }
       this.game = createGame(people, this.settings);
       this.lobby.started();
-      this.note(`Game on: ${this.settings.rounds} rounds, ${this.settings.lives} ${this.settings.lives === 1 ? "life" : "lives"} each.`);
+      this.note(
+        `Game on: ${this.settings.rounds} rounds, ${this.settings.lives} ${this.settings.lives === 1 ? "life" : "lives"} each.`,
+      );
       this.enterStep();
     });
 
@@ -116,7 +121,10 @@ export class AntakshariRoom extends Room {
       try {
         this.toVote(typeof msg?.letter === "string" ? msg.letter : null);
       } catch (e) {
-        this.oops(client, e instanceof RuleError ? e.message : "Pick the letter your song ended on.");
+        this.oops(
+          client,
+          e instanceof RuleError ? e.message : "Pick the letter your song ended on.",
+        );
       }
     });
 
@@ -161,7 +169,9 @@ export class AntakshariRoom extends Room {
     const first = this.seats.every((s) => s === null);
     this.seats[seat] = { name, sessionId: client.sessionId, connected: true };
     if (first) this.hostSeat = seat;
-    this.note(this.game ? `${name} joined. They can vote now and sing next game.` : `${name} joined.`);
+    this.note(
+      this.game ? `${name} joined. They can vote now and sing next game.` : `${name} joined.`,
+    );
     this.sendTables();
     await this.lobby.joined(client, name);
   }
@@ -282,12 +292,18 @@ export class AntakshariRoom extends Room {
     this.game = g;
     this.deadline = null;
     const names = g.winners.map((s) => this.nameOf(s));
-    if (names.length) this.note(`Game over! ${names.join(" and ")} ${names.length > 1 ? "win" : "wins"}.`);
+    if (names.length)
+      this.note(`Game over! ${names.join(" and ")} ${names.length > 1 ? "win" : "wins"}.`);
     void onGameFinished({
       game: "antakshari",
       code: this.code,
       rounds: g.settings.rounds,
-      players: g.players.map((p) => ({ seat: p.seat, name: this.nameOf(p.seat), kind: "human", score: p.songs })),
+      players: g.players.map((p) => ({
+        seat: p.seat,
+        name: this.nameOf(p.seat),
+        kind: "human",
+        score: p.songs,
+      })),
       winners: g.winners,
     }).catch((e) => console.error("saving scores failed", e));
     this.sendTables();
@@ -357,7 +373,14 @@ export class AntakshariRoom extends Room {
       seats: this.seats.map((s, i) =>
         s === null
           ? g && playerAt(g, i)
-            ? { name: this.nameOf(i), connected: false, isHost: false, isYou: false, inGame: true, gone: true }
+            ? {
+                name: this.nameOf(i),
+                connected: false,
+                isHost: false,
+                isYou: false,
+                inGame: true,
+                gone: true,
+              }
             : null
           : {
               name: s.name,

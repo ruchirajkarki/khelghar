@@ -24,7 +24,10 @@ export const CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 export const CODE_LENGTH = 4;
 
 export function normalizeCode(input: string): string {
-  return input.toUpperCase().replace(/[^A-Z]/g, "").slice(0, CODE_LENGTH);
+  return input
+    .toUpperCase()
+    .replace(/[^A-Z]/g, "")
+    .slice(0, CODE_LENGTH);
 }
 
 export const NAME_MAX = 16;
@@ -117,7 +120,17 @@ export interface RunnerSnap {
 
 export type ProjectileSnap =
   | { k: "d"; id: number; team: Team; x: number; y: number; vx: number; vy: number }
-  | { k: "b"; id: number; team: Team; sx: number; sy: number; tx: number; ty: number; t: number; f: number };
+  | {
+      k: "b";
+      id: number;
+      team: Team;
+      sx: number;
+      sy: number;
+      tx: number;
+      ty: number;
+      t: number;
+      f: number;
+    };
 
 /** Sound and effect cues: [kind, runner id or -1, x, y]. */
 export type Cue = ["squirt" | "throw" | "soaked" | "dizzy" | "pop", number, number, number];
@@ -145,7 +158,17 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 function projectileSnap(p: Projectile): ProjectileSnap {
   return p.kind === "drop"
     ? { k: "d", id: p.id, team: p.team, x: r2(p.x), y: r2(p.y), vx: r2(p.vx), vy: r2(p.vy) }
-    : { k: "b", id: p.id, team: p.team, sx: r2(p.sx), sy: r2(p.sy), tx: p.tx, ty: p.ty, t: p.t, f: p.flight };
+    : {
+        k: "b",
+        id: p.id,
+        team: p.team,
+        sx: r2(p.sx),
+        sy: r2(p.sy),
+        tx: p.tx,
+        ty: p.ty,
+        t: p.t,
+        f: p.flight,
+      };
 }
 
 /** What everyone sees after a tick. */

@@ -1,12 +1,12 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import { type ClientMessages, type JoinOptions, type RaceView, ROOM_NAME } from "@khelghar/ping";
 /**
  * Connection to an online ping race on the game server. Keeps the latest
  * race view and brings a player back after a dropped connection or reload.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import { ROOM_NAME, type ClientMessages, type JoinOptions, type RaceView } from "@khelghar/ping";
 
 const SAVED = "khelghar:ping:seat";
 
@@ -119,9 +119,12 @@ export function usePingRoom(onRace: (view: RaceView, receivedAt: number) => void
     [attach],
   );
 
-  const send = useCallback(<K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => {
-    roomRef.current?.send(type, payload);
-  }, []);
+  const send = useCallback(
+    <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => {
+      roomRef.current?.send(type, payload);
+    },
+    [],
+  );
 
   const leave = useCallback(() => {
     void roomRef.current?.leave();

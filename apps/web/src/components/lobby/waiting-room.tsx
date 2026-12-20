@@ -1,5 +1,6 @@
 "use client";
 
+import { type LobbyInfo, QUICK_PLAY_WAIT_MS } from "@khelghar/lobby";
 /**
  * What a table shows before its game starts, for any game:
  * - quick play: who's here, and a countdown until bots fill the empty seats,
@@ -7,7 +8,6 @@
  * Solo tables start at once, so they never show this.
  */
 import { useEffect, useState } from "react";
-import { QUICK_PLAY_WAIT_MS, type LobbyInfo } from "@khelghar/lobby";
 import { lobbyUi as ui } from "./ui";
 
 function useSecondsUntil(at: number | null) {

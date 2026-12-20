@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { GlideRace, type RaceHost, type RaceResult } from "./race";
 import { CIRCLE, Flight, GLIDE, SPEED, STEP_MS } from "./flight";
+import { GlideRace, type RaceHost, type RaceResult } from "./race";
 import { makeSky } from "./sky";
 
 function setup(opts: Partial<ConstructorParameters<typeof GlideRace>[1]> = {}) {
@@ -16,7 +16,7 @@ function setup(opts: Partial<ConstructorParameters<typeof GlideRace>[1]> = {}) {
       timers.push(t);
       return () => (t.dead = true);
     },
-    rng: () => (r = (r * 9301 + 49297) % 233280 / 233280),
+    rng: () => (r = ((r * 9301 + 49297) % 233280) / 233280),
     changed: () => {},
     oops: (_id, text) => oops.push(text),
     finished: (res) => (finished = res),
@@ -97,9 +97,7 @@ describe("GlideRace", () => {
     }
     advance(10 * 60_000);
     const me = race.viewFor("a").pilots[0];
-    expect(me.score?.total).toBe(
-      race.results()[0].score.total,
-    );
+    expect(me.score?.total).toBe(race.results()[0].score.total);
     expect(me.x).toBeCloseTo(mine.x, 0);
     expect(me.landed).toBe(mine.landing!.kind);
   });

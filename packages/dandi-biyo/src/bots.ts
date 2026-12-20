@@ -5,23 +5,33 @@
 import {
   HIT_METERS,
   LANES,
+  type Lane,
   METER_PERIOD,
-  ZONES,
+  type MeterKind,
   msForAccuracy,
   splitZone,
-  type Lane,
-  type MeterKind,
+  ZONES,
   type Zone,
 } from "./rules";
 
 type Rng = () => number;
 
-export const BOT_NAMES = ["Kanchha", "Maila", "Saila", "Sanu", "Antare", "Jhuma", "Bishnu", "Kopila"];
+export const BOT_NAMES = [
+  "Kanchha",
+  "Maila",
+  "Saila",
+  "Sanu",
+  "Antare",
+  "Jhuma",
+  "Bishnu",
+  "Kopila",
+];
 
 export function pickBotNames(n: number, taken: string[], rng: Rng = Math.random): string[] {
   const free = BOT_NAMES.filter((b) => !taken.includes(b));
   const out: string[] = [];
-  while (out.length < n && free.length) out.push(free.splice(Math.floor(rng() * free.length), 1)[0]!);
+  while (out.length < n && free.length)
+    out.push(free.splice(Math.floor(rng() * free.length), 1)[0]!);
   while (out.length < n) out.push(`Bot ${out.length + 1}`);
   return out;
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { EverestTable, makeTiming, type TableHost } from "./table";
-import { makeWeather, type Weather } from "./rules";
 import type { ChatLine } from "./protocol";
+import { makeWeather, type Weather } from "./rules";
+import { EverestTable, makeTiming, type TableHost } from "./table";
 
 /** A fake clock: timers run when we advance time. */
 function fakeHost(weather?: Weather[]) {
@@ -11,7 +11,7 @@ function fakeHost(weather?: Weather[]) {
   const chat: ChatLine[] = [];
   const oops: string[] = [];
   const finished: unknown[] = [];
-  const rng = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+  const rng = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
   const host: TableHost = {
     now: () => now,
     later(ms, fn) {
@@ -63,7 +63,11 @@ describe("an Everest table", () => {
     expect(v.seats.filter((s) => s!.kind === "bot")).toHaveLength(3);
     expect(v.game!.forecast).toBeNull(); // not the guide
 
-    for (let day = 0; day < 40 && t.game && t.game.phase !== "won" && t.game.phase !== "lost"; day++) {
+    for (
+      let day = 0;
+      day < 40 && t.game && t.game.phase !== "won" && t.game.phase !== "lost";
+      day++
+    ) {
       advance(2_000); // bots choose
       const g = t.game!;
       if (g.phase === "planning" && g.climbers[1].turnedBack === null) {

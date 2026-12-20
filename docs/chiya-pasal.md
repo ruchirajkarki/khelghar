@@ -39,45 +39,45 @@ All money is play rupees: never bought, never cashed out, and separate from the 
 
 Stages (`STAGES` in `packages/chiya/src/content.ts`):
 
-| Stage | Cost | Customers per second | Max stoves | Seats |
-| --- | --- | --- | --- | --- |
-| Roadside thela | 0 | 0.22 | 1 | 3 |
-| Chiya pasal | 1,200 | 0.36 | 2 | 5 |
-| Chiya ghar | 20,000 | 0.55 | 3 | 7 |
-| Café | 150,000 | 0.8 | 4 | 10 |
+| Stage          | Cost    | Customers per second | Max stoves | Seats |
+| -------------- | ------- | -------------------- | ---------- | ----- |
+| Roadside thela | 0       | 0.22                 | 1          | 3     |
+| Chiya pasal    | 1,200   | 0.36                 | 2          | 5     |
+| Chiya ghar     | 20,000  | 0.55                 | 3          | 7     |
+| Café           | 150,000 | 0.8                  | 4          | 10    |
 
 Menu items (`ITEMS`): price, seconds of work, stage needed, unlock cost.
 
-| Item | Price | Prep (s) | Stage | Unlock |
-| --- | --- | --- | --- | --- |
-| Dudh chiya | 20 | 2 | thela | free, always on the menu |
-| Biskut | 10 | 0.8 | thela | 60 |
-| Kalo chiya | 15 | 1.4 | thela | 150 |
-| Samosa | 30 | 3 | pasal | 900 |
-| Sel roti | 40 | 4 | pasal | 2,500 |
-| Masala chiya | 45 | 3 | chiya ghar | 9,000 |
-| Coffee | 120 | 4.5 | café | 40,000 |
+| Item         | Price | Prep (s) | Stage      | Unlock                   |
+| ------------ | ----- | -------- | ---------- | ------------------------ |
+| Dudh chiya   | 20    | 2        | thela      | free, always on the menu |
+| Biskut       | 10    | 0.8      | thela      | 60                       |
+| Kalo chiya   | 15    | 1.4      | thela      | 150                      |
+| Samosa       | 30    | 3        | pasal      | 900                      |
+| Sel roti     | 40    | 4        | pasal      | 2,500                    |
+| Masala chiya | 45    | 3        | chiya ghar | 9,000                    |
+| Coffee       | 120   | 4.5      | café       | 40,000                   |
 
 Customers (`CUSTOMERS`):
 
-| Type | Patience (s) | Tip | Weight (thela, pasal, ghar, café) | Likes |
-| --- | --- | --- | --- | --- |
-| Student | 22 | 1.0 | 5, 4, 3, 3 | kalo chiya, biskut, samosa; not coffee |
-| Driver | 13 | 1.1 | 3, 4, 3, 2 | dudh chiya, sel roti; not coffee |
-| Office worker | 18 | 1.25 | 1, 2, 4, 4 | masala chiya, coffee; not biskut |
-| Trekker | 28 | 1.5 | 0, 0, 1, 3 | coffee, masala chiya, sel roti |
+| Type          | Patience (s) | Tip  | Weight (thela, pasal, ghar, café) | Likes                                  |
+| ------------- | ------------ | ---- | --------------------------------- | -------------------------------------- |
+| Student       | 22           | 1.0  | 5, 4, 3, 3                        | kalo chiya, biskut, samosa; not coffee |
+| Driver        | 13           | 1.1  | 3, 4, 3, 2                        | dudh chiya, sel roti; not coffee       |
+| Office worker | 18           | 1.25 | 1, 2, 4, 4                        | masala chiya, coffee; not biskut       |
+| Trekker       | 28           | 1.5  | 0, 0, 1, 3                        | coffee, masala chiya, sel roti         |
 
 Upgrades (`UPGRADES`); next level costs `round(base * growth^level)`:
 
-| Upgrade | Effect per level | Base | Growth | Max | From stage |
-| --- | --- | --- | --- | --- | --- |
-| Another stove | one more stove (stage limits how many fit) | 120 | 4 | 3 | thela (fits from pasal) |
-| Bigger kettle | +25% brewing speed (taps and stoves) | 80 | 1.75 | 10 | thela |
-| Painted signboard | +15% customers | 200 | 1.9 | 6 | thela |
-| Wooden bench | +2 seats | 300 | 2.2 | 4 | pasal |
-| FM radio | +20% patience | 600 | 2.4 | 3 | pasal |
-| Didi minds the shop | +2 hours of offline earnings | 1,000 | 3 | 3 | pasal |
-| Wi-Fi | office workers twice as often, tip +0.15 | 6,000 | 1 | 1 | chiya ghar |
+| Upgrade             | Effect per level                           | Base  | Growth | Max | From stage              |
+| ------------------- | ------------------------------------------ | ----- | ------ | --- | ----------------------- |
+| Another stove       | one more stove (stage limits how many fit) | 120   | 4      | 3   | thela (fits from pasal) |
+| Bigger kettle       | +25% brewing speed (taps and stoves)       | 80    | 1.75   | 10  | thela                   |
+| Painted signboard   | +15% customers                             | 200   | 1.9    | 6   | thela                   |
+| Wooden bench        | +2 seats                                   | 300   | 2.2    | 4   | pasal                   |
+| FM radio            | +20% patience                              | 600   | 2.4    | 3   | pasal                   |
+| Didi minds the shop | +2 hours of offline earnings               | 1,000 | 3      | 3   | pasal                   |
+| Wi-Fi               | office workers twice as often, tip +0.15   | 6,000 | 1      | 1   | chiya ghar              |
 
 Pace (greedy-buying test run with steady tapping): pasal after about 15 minutes, chiya ghar and
 café take a few hours of on-and-off play. There is no end screen; the café is the last stage.

@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { MAPS, TILE, distanceField, getGrid, tileCentre } from "./map";
+import { distanceField, getGrid, MAPS, TILE, tileCentre } from "./map";
 import { moveBody } from "./physics";
 import {
-  DEFAULT_CONFIG,
   cleanSettings,
   createGame,
+  DEFAULT_CONFIG,
   dash,
   drainEvents,
+  type GameState,
   kidsFree,
   nextRound,
   runnerOf,
@@ -14,7 +15,6 @@ import {
   startersFor,
   step,
   summarize,
-  type GameState,
 } from "./rules";
 
 function seeded(seed: number) {
@@ -57,7 +57,13 @@ describe("movement", () => {
     for (let i = 0; i < 400; i++) {
       const a = (i * 0.37) % (Math.PI * 2);
       p = moveBody(g, p, Math.cos(a) * 300, Math.sin(a) * 300, 50, 11);
-      for (const [dx, dy] of [[0, 0], [10, 0], [-10, 0], [0, 10], [0, -10]]) {
+      for (const [dx, dy] of [
+        [0, 0],
+        [10, 0],
+        [-10, 0],
+        [0, 10],
+        [0, -10],
+      ]) {
         const c = Math.floor((p.x + dx!) / TILE);
         const r = Math.floor((p.y + dy!) / TILE);
         expect(g.solid[r * g.cols + c]).toBe(false);
@@ -72,7 +78,8 @@ describe("setting up", () => {
     const lakhes = g.runners.filter((r) => r.role === "lakhe");
     expect(lakhes).toHaveLength(1);
     expect(lakhes[0]!.starter).toBe(true);
-    for (const k of kidsFree(g)) expect(Math.hypot(k.x - lakhes[0]!.x, k.y - lakhes[0]!.y)).toBeGreaterThan(TILE * 4);
+    for (const k of kidsFree(g))
+      expect(Math.hypot(k.x - lakhes[0]!.x, k.y - lakhes[0]!.y)).toBeGreaterThan(TILE * 4);
   });
 
   it("two Lakhes when asked, but only with five or more players", () => {
@@ -148,7 +155,9 @@ describe("the chase", () => {
     expect(g.phase).toBe("roundOver");
     expect(g.lastResult!.reason).toBe("lastKid");
     expect(g.lastResult!.winners).toEqual([c!.id]);
-    expect(g.lastResult!.lines.find((l) => l.id === c!.id)!.bonus).toBe(DEFAULT_CONFIG.lastKidBonus);
+    expect(g.lastResult!.lines.find((l) => l.id === c!.id)!.bonus).toBe(
+      DEFAULT_CONFIG.lastKidBonus,
+    );
   });
 
   it("when time runs out every free kid wins, and kids score for time free", () => {

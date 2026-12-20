@@ -4,7 +4,8 @@ import { RaftingGame } from "./rafting-game";
 
 export const metadata: Metadata = {
   title: "Trishuli Rafting",
-  description: "Share a raft on the Trishuli with friends or bots. Paddle together to steer through rapids, rocks and whirlpools.",
+  description:
+    "Share a raft on the Trishuli with friends or bots. Paddle together to steer through rapids, rocks and whirlpools.",
 };
 
 export default function RaftingPage() {

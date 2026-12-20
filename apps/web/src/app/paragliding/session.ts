@@ -7,17 +7,17 @@
  * the session. Solo uses the same session with no server.
  */
 import {
-  Flight,
-  GLIDE,
-  STEP_MS,
-  flyBot,
-  makeSky,
-  scoreFlight,
   type BotBrain,
   type Control,
+  Flight,
   type FlightOptions,
+  flyBot,
+  GLIDE,
+  makeSky,
   type Score,
   type Sky,
+  STEP_MS,
+  scoreFlight,
 } from "@khelghar/paragliding";
 
 export interface SessionPilot {
@@ -82,11 +82,17 @@ export class FlightSession {
     this.me = new Flight(this.sky);
     this.mine = this.local({ ...me, isYou: true, isBot: false }, this.me);
     for (const b of bots) {
-      this.bots.push({ ...this.local({ ...b, isYou: false, isBot: true }, new Flight(this.sky)), brain: b.brain });
+      this.bots.push({
+        ...this.local({ ...b, isYou: false, isBot: true }, new Flight(this.sky)),
+        brain: b.brain,
+      });
     }
   }
 
-  private local(p: { id: string; name: string; colour: number; isYou: boolean; isBot: boolean }, flight: Flight): Local {
+  private local(
+    p: { id: string; name: string; colour: number; isYou: boolean; isBot: boolean },
+    flight: Flight,
+  ): Local {
     return {
       pilot: {
         ...p,
@@ -139,12 +145,23 @@ export class FlightSession {
   }
 
   /** Other people's pilots, from the server's view (about a second behind). */
-  setRemote(pilots: { id: string; name: string; colour: number; x: number; y: number; control: Control; landed: boolean }[]) {
+  setRemote(
+    pilots: {
+      id: string;
+      name: string;
+      colour: number;
+      x: number;
+      y: number;
+      control: Control;
+      landed: boolean;
+    }[],
+  ) {
     const seen = new Set<string>();
     for (const p of pilots) {
       seen.add(p.id);
       const old = this.remote.get(p.id);
-      if (old) Object.assign(old, { control: p.control, landed: p.landed, targetX: p.x, targetY: p.y });
+      if (old)
+        Object.assign(old, { control: p.control, landed: p.landed, targetX: p.x, targetY: p.y });
       else
         this.remote.set(p.id, {
           ...p,
@@ -174,7 +191,9 @@ export class FlightSession {
   }
 
   /** Solo: everyone's scores once everyone has landed. */
-  localResults(): { id: string; name: string; colour: number; isYou: boolean; score: Score }[] | null {
+  localResults():
+    | { id: string; name: string; colour: number; isYou: boolean; score: Score }[]
+    | null {
     const all = [this.mine, ...this.bots];
     if (!all.every((l) => l.flight.landed)) return null;
     return all.map((l) => ({

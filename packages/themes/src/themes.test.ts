@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_THEME_ID, THEMES, getTheme, themeCssVars } from "./index";
+import { DEFAULT_THEME_ID, getTheme, THEMES, themeCssVars } from "./index";
 
 describe("themes", () => {
   it("has five themes with unique ids, Temple Stone first", () => {

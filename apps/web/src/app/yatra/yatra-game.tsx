@@ -1,13 +1,36 @@
 "use client";
 
-import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
-  PART_INFO, PARTS, RESOURCES, RESOURCE_INFO, VILLAGERS,
-  act, basketSize, canBuild, costText, friendshipLabel, getRegion, homeScore, homeTitle, isYatraState, newGame, nextStep,
-  nodeLeft, obstacles, targetAt, walk, MAX_HOME_SCORE,
-  type Action, type Obstacle, type Part, type Target, type YatraEvent, type YatraState,
+  type Action,
+  act,
+  basketSize,
+  canBuild,
+  costText,
+  friendshipLabel,
+  getRegion,
+  homeScore,
+  homeTitle,
+  isYatraState,
+  MAX_HOME_SCORE,
+  newGame,
+  nextStep,
+  nodeLeft,
+  type Obstacle,
+  obstacles,
+  PART_INFO,
+  PARTS,
+  type Part,
+  RESOURCE_INFO,
+  RESOURCES,
+  type Target,
+  targetAt,
+  VILLAGERS,
+  walk,
+  type YatraEvent,
+  type YatraState,
 } from "@khelghar/yatra";
+import Link from "next/link";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/components/theme/theme-provider";
 import { clearSave, createSaver, loadSave } from "@/lib/game-save";
 import { playSound } from "@/lib/sound";
@@ -121,7 +144,8 @@ export function YatraGame() {
       obsRef.current = obstacles(getRegion(g.region), g.home);
       setGame(g);
       if (!save) setPanel({ kind: "intro" });
-      else if (Date.now() - save.savedAt > 6 * 3_600_000) showToast(`Welcome back to ${getRegion(g.region).name}.`);
+      else if (Date.now() - save.savedAt > 6 * 3_600_000)
+        showToast(`Welcome back to ${getRegion(g.region).name}.`);
       setLoading(false);
     });
     return () => {
@@ -173,7 +197,8 @@ export function YatraGame() {
       if (g && view) {
         const R = getRegion(g.region);
         const k = keys.current;
-        let ix = stick.current.x, iy = stick.current.y;
+        let ix = stick.current.x,
+          iy = stick.current.y;
         if (k.has("a") || k.has("arrowleft")) ix -= 1;
         if (k.has("d") || k.has("arrowright")) ix += 1;
         if (k.has("w") || k.has("arrowup")) iy -= 1;
@@ -201,7 +226,10 @@ export function YatraGame() {
         const at = { ...g, player: posRef.current };
         const t = targetAt(at, R, Date.now());
         const prev = targetRef.current;
-        if (t?.id !== prev?.id || (t?.kind === "node" && prev?.kind === "node" && t.left !== prev.left)) {
+        if (
+          t?.id !== prev?.id ||
+          (t?.kind === "node" && prev?.kind === "node" && t.left !== prev.left)
+        ) {
           targetRef.current = t;
           setTarget(t);
         }
@@ -269,7 +297,10 @@ export function YatraGame() {
     if (!g) return;
     const R = getRegion(g.region);
     const p = posRef.current;
-    setPanel({ kind: "build", atHome: Math.hypot(p.x - R.home.x, p.z - R.home.z) < R.home.radius + 2 });
+    setPanel({
+      kind: "build",
+      atHome: Math.hypot(p.x - R.home.x, p.z - R.home.z) < R.home.radius + 2,
+    });
   }, []);
   const openBuildRef = useRef(openBuild);
   useEffect(() => {
@@ -285,7 +316,11 @@ export function YatraGame() {
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA")) return;
       const k = e.key.toLowerCase();
-      if (["w", "a", "s", "d", "q", "e", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) {
+      if (
+        ["w", "a", "s", "d", "q", "e", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(
+          k,
+        )
+      ) {
         keys.current.add(k);
         if (k.startsWith("arrow")) e.preventDefault();
       }
@@ -377,7 +412,12 @@ export function YatraGame() {
   );
 
   const startOver = useCallback(async () => {
-    if (!window.confirm("Start Yatra over? Your home and everything the villagers remember will be gone.")) return;
+    if (
+      !window.confirm(
+        "Start Yatra over? Your home and everything the villagers remember will be gone.",
+      )
+    )
+      return;
     await clearSave(GAME, signedIn);
     const g = newGame(Date.now());
     posRef.current = { ...g.player };
@@ -385,7 +425,8 @@ export function YatraGame() {
     setPanel({ kind: "intro" });
   }, [commit, signedIn]);
 
-  if (loading || !game) return <div className="h-[70vh] min-h-[420px] w-full animate-pulse rounded-md bg-surface" />;
+  if (loading || !game)
+    return <div className="h-[70vh] min-h-[420px] w-full animate-pulse rounded-md bg-surface" />;
 
   const cap = basketSize(game.home);
 
@@ -399,7 +440,10 @@ export function YatraGame() {
 
         {noWebgl && (
           <div className="absolute inset-0 grid place-items-center p-6 text-center">
-            <p>This browser can&apos;t draw 3D (WebGL is off or not supported), so Yatra can&apos;t run here. Try another browser or device.</p>
+            <p>
+              This browser can&apos;t draw 3D (WebGL is off or not supported), so Yatra can&apos;t
+              run here. Try another browser or device.
+            </p>
           </div>
         )}
 
@@ -414,7 +458,11 @@ export function YatraGame() {
             </div>
             <div className="mt-1 flex gap-3">
               {RESOURCES.map((r) => (
-                <span key={r} title={`${RESOURCE_INFO[r].label} (${RESOURCE_INFO[r].np})`} className="tabular-nums">
+                <span
+                  key={r}
+                  title={`${RESOURCE_INFO[r].label} (${RESOURCE_INFO[r].np})`}
+                  className="tabular-nums"
+                >
                   <span className="text-muted">{RESOURCE_INFO[r].label}</span> {game.bag[r]}
                   <span className="text-muted">/{cap}</span>
                 </span>
@@ -422,9 +470,15 @@ export function YatraGame() {
             </div>
           </div>
           <div className="pointer-events-auto flex gap-2">
-            <HudButton label="Build" onClick={openBuild}>Build</HudButton>
-            <HudButton label="Journal" onClick={() => setPanel({ kind: "journal" })}>Journal</HudButton>
-            <HudButton label="Help" onClick={() => setPanel({ kind: "intro" })}>Help</HudButton>
+            <HudButton label="Build" onClick={openBuild}>
+              Build
+            </HudButton>
+            <HudButton label="Journal" onClick={() => setPanel({ kind: "journal" })}>
+              Journal
+            </HudButton>
+            <HudButton label="Help" onClick={() => setPanel({ kind: "intro" })}>
+              Help
+            </HudButton>
           </div>
         </div>
 
@@ -437,14 +491,20 @@ export function YatraGame() {
               className="pointer-events-auto rounded-[4px] bg-bg/85 px-4 py-2 text-sm font-medium shadow backdrop-blur"
             >
               {targetText(target)}
-              {!touch && <span className="ml-2 rounded border border-line px-1.5 text-xs text-muted">Space</span>}
+              {!touch && (
+                <span className="ml-2 rounded border border-line px-1.5 text-xs text-muted">
+                  Space
+                </span>
+              )}
             </button>
           </div>
         )}
 
         {toast && (
           <div className="pointer-events-none absolute inset-x-0 top-24 flex justify-center px-4">
-            <div className="rounded-[4px] bg-accent px-4 py-1.5 text-sm font-medium text-accent-fg shadow">{toast}</div>
+            <div className="rounded-[4px] bg-accent px-4 py-1.5 text-sm font-medium text-accent-fg shadow">
+              {toast}
+            </div>
           </div>
         )}
 
@@ -454,10 +514,26 @@ export function YatraGame() {
             <Joystick onMove={(x, y) => (stick.current = { x, y })} />
             <div className="absolute bottom-6 right-5 flex items-end gap-3">
               <div className="flex flex-col gap-2">
-                <RoundButton label="Turn camera left" small onPress={() => viewRef.current?.rotate(0.5)}>⟲</RoundButton>
-                <RoundButton label="Turn camera right" small onPress={() => viewRef.current?.rotate(-0.5)}>⟳</RoundButton>
+                <RoundButton
+                  label="Turn camera left"
+                  small
+                  onPress={() => viewRef.current?.rotate(0.5)}
+                >
+                  ⟲
+                </RoundButton>
+                <RoundButton
+                  label="Turn camera right"
+                  small
+                  onPress={() => viewRef.current?.rotate(-0.5)}
+                >
+                  ⟳
+                </RoundButton>
               </div>
-              <RoundButton label={target ? targetText(target) : "Nothing here"} onPress={doAction} disabled={!target}>
+              <RoundButton
+                label={target ? targetText(target) : "Nothing here"}
+                onPress={doAction}
+                disabled={!target}
+              >
                 {target ? targetIcon(target) : "…"}
               </RoundButton>
             </div>
@@ -465,31 +541,59 @@ export function YatraGame() {
         )}
 
         {panel && (
-          <div className="absolute inset-0 flex items-end justify-center bg-black/25 p-2 sm:items-center sm:p-6" onClick={() => panel.kind !== "intro" && setPanel(null)}>
+          <div
+            className="absolute inset-0 flex items-end justify-center bg-black/25 p-2 sm:items-center sm:p-6"
+            onClick={() => panel.kind !== "intro" && setPanel(null)}
+          >
             <div
               className="max-h-[85%] w-full max-w-lg overflow-y-auto rounded-md border border-line bg-bg p-4 shadow-xl"
               onClick={(e) => e.stopPropagation()}
             >
               {panel.kind === "intro" && <Intro onStart={() => setPanel(null)} touch={touch} />}
               {panel.kind === "talk" && (
-                <TalkPanel panel={panel} game={game} onPage={(page) => setPanel({ ...panel, page })} onGive={give} onClose={() => setPanel(null)} />
+                <TalkPanel
+                  panel={panel}
+                  game={game}
+                  onPage={(page) => setPanel({ ...panel, page })}
+                  onGive={give}
+                  onClose={() => setPanel(null)}
+                />
               )}
               {panel.kind === "spot" && (
                 <div className="space-y-3">
                   <h2 className="font-heading text-lg font-semibold">{panel.label}?</h2>
-                  <p className="text-sm text-muted">This opens another Khelghar game. Your village stays just as you left it.</p>
+                  <p className="text-sm text-muted">
+                    This opens another Khelghar game. Your village stays just as you left it.
+                  </p>
                   <div className="flex justify-end gap-2">
-                    <button type="button" className="rounded-lg border border-line px-3 py-1.5" onClick={() => setPanel(null)}>
+                    <button
+                      type="button"
+                      className="rounded-lg border border-line px-3 py-1.5"
+                      onClick={() => setPanel(null)}
+                    >
                       Not now
                     </button>
-                    <Link href={panel.href} onClick={() => saverRef.current?.flush()} className="rounded-lg bg-accent px-3 py-1.5 font-medium text-accent-fg">
+                    <Link
+                      href={panel.href}
+                      onClick={() => saverRef.current?.flush()}
+                      className="rounded-lg bg-accent px-3 py-1.5 font-medium text-accent-fg"
+                    >
                       Play
                     </Link>
                   </div>
                 </div>
               )}
-              {panel.kind === "build" && <BuildPanel game={game} atHome={panel.atHome} onBuild={build} onClose={() => setPanel(null)} />}
-              {panel.kind === "journal" && <Journal game={game} onClose={() => setPanel(null)} onStartOver={startOver} />}
+              {panel.kind === "build" && (
+                <BuildPanel
+                  game={game}
+                  atHome={panel.atHome}
+                  onBuild={build}
+                  onClose={() => setPanel(null)}
+                />
+              )}
+              {panel.kind === "journal" && (
+                <Journal game={game} onClose={() => setPanel(null)} onStartOver={startOver} />
+              )}
             </div>
           </div>
         )}
@@ -498,7 +602,9 @@ export function YatraGame() {
         {touch
           ? "Left stick to walk, drag the scene or the arrows to turn the camera, the round button to gather, talk or build."
           : "WASD or arrows to walk, Space to gather, talk or build, Q/E or drag to turn the camera, wheel to zoom, B to build, J for the journal."}{" "}
-        {signedIn ? "Saved to your account." : "Saved in this browser. Sign in to keep it on your account."}
+        {signedIn
+          ? "Saved to your account."
+          : "Saved in this browser. Sign in to keep it on your account."}
       </p>
     </div>
   );
@@ -507,7 +613,9 @@ export function YatraGame() {
 function targetText(t: Target) {
   switch (t.kind) {
     case "node":
-      return t.left > 0 ? `Gather ${RESOURCE_INFO[t.resource].label.toLowerCase()} (${t.label.toLowerCase()})` : `${t.label}: empty for now`;
+      return t.left > 0
+        ? `Gather ${RESOURCE_INFO[t.resource].label.toLowerCase()} (${t.label.toLowerCase()})`
+        : `${t.label}: empty for now`;
     case "villager":
       return `Talk to ${t.label}`;
     case "spot":
@@ -525,15 +633,41 @@ function targetIcon(t: Target) {
   return "Build";
 }
 
-function HudButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
+function HudButton({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
   return (
-    <button type="button" aria-label={label} title={label} onClick={onClick} className="grid h-10 min-w-10 place-items-center rounded-[5px] bg-bg/80 px-2.5 text-sm font-semibold shadow backdrop-blur">
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className="grid h-10 min-w-10 place-items-center rounded-[5px] bg-bg/80 px-2.5 text-sm font-semibold shadow backdrop-blur"
+    >
       {children}
     </button>
   );
 }
 
-function RoundButton({ label, onPress, children, small, disabled }: { label: string; onPress: () => void; children: ReactNode; small?: boolean; disabled?: boolean }) {
+function RoundButton({
+  label,
+  onPress,
+  children,
+  small,
+  disabled,
+}: {
+  label: string;
+  onPress: () => void;
+  children: ReactNode;
+  small?: boolean;
+  disabled?: boolean;
+}) {
   return (
     <button
       type="button"
@@ -557,7 +691,8 @@ function Joystick({ onMove }: { onMove: (x: number, y: number) => void }) {
   const update = (cx: number, cy: number) => {
     const c = centre.current;
     if (!c) return;
-    let dx = cx - c.x, dy = cy - c.y;
+    let dx = cx - c.x,
+      dy = cy - c.y;
     const d = Math.hypot(dx, dy);
     if (d > R) {
       dx = (dx / d) * R;
@@ -600,17 +735,29 @@ function Intro({ onStart, touch }: { onStart: () => void; touch: boolean }) {
         Yatra <span className="font-normal text-muted">यात्रा</span>
       </h2>
       <p>
-        You&apos;ve come to live in a hill village like Bandipur, with a little mud hut on the terrace below the bazaar street. Gather wood, stone,
-        clay and straw, help your neighbours, and grow your home into a proud hill house.
+        You&apos;ve come to live in a hill village like Bandipur, with a little mud hut on the
+        terrace below the bazaar street. Gather wood, stone, clay and straw, help your neighbours,
+        and grow your home into a proud hill house.
       </p>
       <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
-        <li>{touch ? "Walk with the stick, use the round button to gather and talk." : "Walk with WASD or the arrows; press Space to gather and talk."}</li>
-        <li>People with a marker over their head need something. Helping them teaches you new ways to build.</li>
+        <li>
+          {touch
+            ? "Walk with the stick, use the round button to gather and talk."
+            : "Walk with WASD or the arrows; press Space to gather and talk."}
+        </li>
+        <li>
+          People with a marker over their head need something. Helping them teaches you new ways to
+          build.
+        </li>
         <li>They remember you, so come back and visit.</li>
         <li>Build at your plot, where the wooden stakes are.</li>
       </ul>
       <div className="flex justify-end">
-        <button type="button" onClick={onStart} className="rounded-lg bg-accent px-4 py-2 font-medium text-accent-fg">
+        <button
+          type="button"
+          onClick={onStart}
+          className="rounded-lg bg-accent px-4 py-2 font-medium text-accent-fg"
+        >
           Start
         </button>
       </div>
@@ -619,7 +766,11 @@ function Intro({ onStart, touch }: { onStart: () => void; touch: boolean }) {
 }
 
 function TalkPanel({
-  panel, game, onPage, onGive, onClose,
+  panel,
+  game,
+  onPage,
+  onGive,
+  onClose,
 }: {
   panel: Extract<Panel, { kind: "talk" }>;
   game: YatraState;
@@ -645,7 +796,12 @@ function TalkPanel({
       {panel.thanked && last && <p className="text-sm text-accent">{panel.thanked}</p>}
       <div className="flex flex-wrap justify-end gap-2">
         {!last ? (
-          <button type="button" autoFocus onClick={() => onPage(panel.page + 1)} className="rounded-lg bg-accent px-3 py-1.5 font-medium text-accent-fg">
+          <button
+            type="button"
+            autoFocus
+            onClick={() => onPage(panel.page + 1)}
+            className="rounded-lg bg-accent px-3 py-1.5 font-medium text-accent-fg"
+          >
             Next
           </button>
         ) : (
@@ -661,18 +817,35 @@ function TalkPanel({
                 Give {costText(want)}
               </button>
             )}
-            <button type="button" autoFocus onClick={onClose} className="rounded-lg border border-line px-3 py-1.5">
+            <button
+              type="button"
+              autoFocus
+              onClick={onClose}
+              className="rounded-lg border border-line px-3 py-1.5"
+            >
               Bye
             </button>
           </>
         )}
       </div>
-      {last && mem && !mem.helped && !has && <p className="text-right text-xs text-muted">You need {costText(want)}.</p>}
+      {last && mem && !mem.helped && !has && (
+        <p className="text-right text-xs text-muted">You need {costText(want)}.</p>
+      )}
     </div>
   );
 }
 
-function BuildPanel({ game, atHome, onBuild, onClose }: { game: YatraState; atHome: boolean; onBuild: (p: Part) => void; onClose: () => void }) {
+function BuildPanel({
+  game,
+  atHome,
+  onBuild,
+  onClose,
+}: {
+  game: YatraState;
+  atHome: boolean;
+  onBuild: (p: Part) => void;
+  onClose: () => void;
+}) {
   return (
     <div className="space-y-3">
       <div className="flex items-baseline justify-between">
@@ -681,7 +854,11 @@ function BuildPanel({ game, atHome, onBuild, onClose }: { game: YatraState; atHo
           Close
         </button>
       </div>
-      {!atHome && <p className="text-sm text-muted">Walk to your plot to build. You can plan from anywhere.</p>}
+      {!atHome && (
+        <p className="text-sm text-muted">
+          Walk to your plot to build. You can plan from anywhere.
+        </p>
+      )}
       <ul className="space-y-2">
         {PARTS.map((p) => {
           const step = nextStep(p, game.home);
@@ -704,13 +881,22 @@ function BuildPanel({ game, atHome, onBuild, onClose }: { game: YatraState; atHo
                   </p>
                   <div className="mt-1 flex flex-wrap gap-2 text-sm">
                     {RESOURCES.filter((r) => (step.cost[r] ?? 0) > 0).map((r) => (
-                      <span key={r} className={game.bag[r] >= (step.cost[r] ?? 0) ? "" : "text-danger"}>
+                      <span
+                        key={r}
+                        className={game.bag[r] >= (step.cost[r] ?? 0) ? "" : "text-danger"}
+                      >
                         {RESOURCE_INFO[r].label} {game.bag[r]}/{step.cost[r]}
                       </span>
                     ))}
                   </div>
                   <div className="mt-2 flex items-center justify-between gap-2">
-                    <span className="text-xs text-muted">{check.ok ? (atHome ? "Ready to build." : "Ready. Go to your plot.") : check.reason}</span>
+                    <span className="text-xs text-muted">
+                      {check.ok
+                        ? atHome
+                          ? "Ready to build."
+                          : "Ready. Go to your plot."
+                        : check.reason}
+                    </span>
                     <button
                       type="button"
                       disabled={!check.ok || !atHome}
@@ -732,7 +918,15 @@ function BuildPanel({ game, atHome, onBuild, onClose }: { game: YatraState; atHo
   );
 }
 
-function Journal({ game, onClose, onStartOver }: { game: YatraState; onClose: () => void; onStartOver: () => void }) {
+function Journal({
+  game,
+  onClose,
+  onStartOver,
+}: {
+  game: YatraState;
+  onClose: () => void;
+  onStartOver: () => void;
+}) {
   const region = getRegion(game.region);
   return (
     <div className="space-y-3">
@@ -751,9 +945,12 @@ function Journal({ game, onClose, onStartOver }: { game: YatraState; onClose: ()
             return (
               <li key={id} className="flex justify-between gap-2">
                 <span>
-                  {m ? v.name : "Someone you haven't met"} <span className="text-muted">{m ? `· ${v.role}` : ""}</span>
+                  {m ? v.name : "Someone you haven't met"}{" "}
+                  <span className="text-muted">{m ? `· ${v.role}` : ""}</span>
                 </span>
-                <span className="text-muted">{m ? `${friendshipLabel(m.friendship)}${m.helped ? " · helped" : ""}` : ""}</span>
+                <span className="text-muted">
+                  {m ? `${friendshipLabel(m.friendship)}${m.helped ? " · helped" : ""}` : ""}
+                </span>
               </li>
             );
           })}

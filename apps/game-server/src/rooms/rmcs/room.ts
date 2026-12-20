@@ -6,34 +6,34 @@
  * own view (viewFor from the rules package), so nobody can read who the Chor
  * is from the network.
  */
-import { Room, type Client, type Delayed } from "@colyseus/core";
+import { type Client, type Delayed, Room } from "@colyseus/core";
 import {
-  DEFAULT_ROUNDS,
-  SEATS,
-  CHAT_MAX,
   botChatLine,
   botGuess,
+  CHAT_MAX,
+  type ChatLine,
   callMantri,
   cleanName,
   createGame,
+  DEFAULT_ROUNDS,
+  type GameState,
   isRoundChoice,
+  type JoinOptions,
   makeGuess,
   nextRound,
   pickBotNames,
+  type RoundChoice,
+  SEATS,
+  type ServerMessages,
   seatOf,
+  type TableView,
   viewFor,
   winners,
-  type ChatLine,
-  type GameState,
-  type JoinOptions,
-  type RoundChoice,
-  type ServerMessages,
-  type TableView,
 } from "@khelghar/rmcs";
-import { TIMING } from "./timing";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 import { Lobby, type LobbyGame } from "../../lobby";
+import { TIMING } from "./timing";
 
 interface Seat {
   name: string;

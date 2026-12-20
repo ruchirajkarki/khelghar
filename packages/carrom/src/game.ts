@@ -7,13 +7,13 @@ import {
   BOARD,
   CENTER,
   COIN_RADIUS,
+  type Side,
   STRIKER_RADIUS,
   sideOfSeat,
   strikerSpot,
   toLocalDir,
-  type Side,
 } from "./board";
-import { MAX_SPEED, simulate, type Disc, type DiscKind } from "./physics";
+import { type Disc, type DiscKind, MAX_SPEED, simulate } from "./physics";
 import type { CarromRules } from "./rules";
 
 export class RuleError extends Error {}
@@ -122,11 +122,26 @@ const H = (GAP * Math.sqrt(3)) / 2;
 
 /** Inner ring then outer ring, each in turning order, so colours alternate. */
 const INNER: [number, number][] = [
-  [GAP, 0], [GAP / 2, -H], [-GAP / 2, -H], [-GAP, 0], [-GAP / 2, H], [GAP / 2, H],
+  [GAP, 0],
+  [GAP / 2, -H],
+  [-GAP / 2, -H],
+  [-GAP, 0],
+  [-GAP / 2, H],
+  [GAP / 2, H],
 ];
 const OUTER: [number, number][] = [
-  [2 * GAP, 0], [1.5 * GAP, -H], [GAP, -2 * H], [0, -2 * H], [-GAP, -2 * H], [-1.5 * GAP, -H],
-  [-2 * GAP, 0], [-1.5 * GAP, H], [-GAP, 2 * H], [0, 2 * H], [GAP, 2 * H], [1.5 * GAP, H],
+  [2 * GAP, 0],
+  [1.5 * GAP, -H],
+  [GAP, -2 * H],
+  [0, -2 * H],
+  [-GAP, -2 * H],
+  [-1.5 * GAP, -H],
+  [-2 * GAP, 0],
+  [-1.5 * GAP, H],
+  [-GAP, 2 * H],
+  [0, 2 * H],
+  [GAP, 2 * H],
+  [1.5 * GAP, H],
 ];
 
 export function rack(): Disc[] {
@@ -135,10 +150,26 @@ export function rack(): Disc[] {
   ];
   let id = 2;
   INNER.forEach(([x, y], i) =>
-    discs.push({ id: id++, kind: i % 2 === 0 ? "white" : "black", x: CENTER + x, y: CENTER + y, vx: 0, vy: 0, on: true }),
+    discs.push({
+      id: id++,
+      kind: i % 2 === 0 ? "white" : "black",
+      x: CENTER + x,
+      y: CENTER + y,
+      vx: 0,
+      vy: 0,
+      on: true,
+    }),
   );
   OUTER.forEach(([x, y], i) =>
-    discs.push({ id: id++, kind: i % 2 === 0 ? "black" : "white", x: CENTER + x, y: CENTER + y, vx: 0, vy: 0, on: true }),
+    discs.push({
+      id: id++,
+      kind: i % 2 === 0 ? "black" : "white",
+      x: CENTER + x,
+      y: CENTER + y,
+      vx: 0,
+      vy: 0,
+      on: true,
+    }),
   );
   return discs;
 }
@@ -195,7 +226,9 @@ export function nextBoard(g: GameState): GameState {
 export function strikerPlace(g: GameState, seat: number, t: number) {
   const spot = strikerSpot(sideOf(g, seat), t);
   const min = STRIKER_RADIUS + COIN_RADIUS;
-  const blocked = g.discs.some((d) => d.on && (d.x - spot.x) ** 2 + (d.y - spot.y) ** 2 < min * min);
+  const blocked = g.discs.some(
+    (d) => d.on && (d.x - spot.x) ** 2 + (d.y - spot.y) ** 2 < min * min,
+  );
   return { ...spot, blocked };
 }
 
@@ -218,12 +251,14 @@ export function checkShot(g: GameState, seat: number, shot: Shot): Shot {
   const dx = Number(shot?.dx);
   const dy = Number(shot?.dy);
   const power = Number(shot?.power);
-  if (![t, dx, dy, power].every(Number.isFinite)) throw new RuleError("That shot didn't make sense.");
+  if (![t, dx, dy, power].every(Number.isFinite))
+    throw new RuleError("That shot didn't make sense.");
   if (t < 0 || t > 1) throw new RuleError("Put the striker on your base line.");
   const len = Math.sqrt(dx * dx + dy * dy);
   if (len < 1e-6) throw new RuleError("Pick a direction.");
   if (power <= 0 || power > 1) throw new RuleError("Pull back to shoot.");
-  if (strikerPlace(g, seat, t).blocked) throw new RuleError("The striker can't sit on a coin. Slide it along.");
+  if (strikerPlace(g, seat, t).blocked)
+    throw new RuleError("The striker can't sit on a coin. Slide it along.");
   const dir = { x: dx / len, y: dy / len };
   if (g.rules.forwardOnly && toLocalDir(dir, sideOf(g, seat)).y >= 0) {
     throw new RuleError("Shoot forward, away from your own edge.");
@@ -240,7 +275,9 @@ function placeNearCentre(discs: Disc[], d: Disc) {
     x < BOARD - COIN_RADIUS - 30 &&
     y > COIN_RADIUS + 30 &&
     y < BOARD - COIN_RADIUS - 30 &&
-    discs.every((o) => o === d || !o.on || (o.x - x) ** 2 + (o.y - y) ** 2 >= (2 * COIN_RADIUS + 0.2) ** 2);
+    discs.every(
+      (o) => o === d || !o.on || (o.x - x) ** 2 + (o.y - y) ** 2 >= (2 * COIN_RADIUS + 0.2) ** 2,
+    );
   for (const [x, y] of CENTRE_SPOTS) {
     if (free(CENTER + x, CENTER + y)) {
       d.x = CENTER + x;
@@ -281,7 +318,15 @@ export function playShot(g0: GameState, seat: number, rawShot: Shot): ShotOutcom
   const spot = strikerPlace(g0, seat, shot.t);
   const speed = shot.power * MAX_SPEED;
   const start: Disc[] = [
-    { id: STRIKER_ID, kind: "striker", x: spot.x, y: spot.y, vx: shot.dx * speed, vy: shot.dy * speed, on: true },
+    {
+      id: STRIKER_ID,
+      kind: "striker",
+      x: spot.x,
+      y: spot.y,
+      vx: shot.dx * speed,
+      vy: shot.dy * speed,
+      on: true,
+    },
     ...g0.discs.map((d) => ({ ...d })),
   ];
   const sim = simulate(start);
@@ -299,7 +344,10 @@ export function playShot(g0: GameState, seat: number, rawShot: Shot): ShotOutcom
     pocketed: sim.pocketed,
     steps: sim.steps,
   };
-  return { game: { ...result.game, shots: g0.shots + 1, lastShot: record, breakShot: false }, record };
+  return {
+    game: { ...result.game, shots: g0.shots + 1, lastShot: record, breakShot: false },
+    record,
+  };
 }
 
 /** A turn that ran out of time: the shot is lost, nothing else changes (a pending queen goes back). */
@@ -348,7 +396,8 @@ function resolve(
   const kindOf = (id: number) => byId(id).kind as CoinKind;
   /** Who a pocketed coin counts for. */
   const ownerOf = (id: number) => (classic ? (kindOf(id) === "white" ? 0 : 1) : team);
-  const isMine = (id: number) => (classic ? kindOf(id) === colourOfTeam(team) : kindOf(id) !== "queen");
+  const isMine = (id: number) =>
+    classic ? kindOf(id) === colourOfTeam(team) : kindOf(id) !== "queen";
 
   const returnCoin = (id: number) => {
     placeNearCentre(discs, byId(id));
@@ -379,7 +428,10 @@ function resolve(
     penalty += r.foulPenalty;
     notes.push(`Foul: the striker went in.${r.foulPenalty ? "" : " The turn passes."}`);
     for (const id of mineIn) returnCoin(id);
-    if (mineIn.length) notes.push(`${mineIn.length === 1 ? "That coin goes" : "Those coins go"} back to the centre.`);
+    if (mineIn.length)
+      notes.push(
+        `${mineIn.length === 1 ? "That coin goes" : "Those coins go"} back to the centre.`,
+      );
     if (queenIn) {
       returnCoin(QUEEN_ID);
       notes.push("The queen goes back too.");
@@ -403,7 +455,9 @@ function resolve(
       }
     }
     if (queenIn) {
-      const ownBefore = creditOrder.filter((id) => credit[id] === team && !coinsIn.includes(id)).length;
+      const ownBefore = creditOrder.filter(
+        (id) => credit[id] === team && !coinsIn.includes(id),
+      ).length;
       const coveredNow = mineIn.length > 0 || (!classic && othersIn.length > 0);
       const coinsLeft = discs.some((d) => d.on && d.id !== QUEEN_ID);
       if (classic && r.queenAfterOwnCoin && ownBefore + mineIn.length === 0) {
@@ -413,7 +467,11 @@ function resolve(
         queen = { state: "covered", owner: team };
         credit[QUEEN_ID] = team;
         creditOrder.push(QUEEN_ID);
-        notes.push(r.queenCover && coveredNow ? `${name} pocketed and covered the queen!` : `${name} pocketed the queen!`);
+        notes.push(
+          r.queenCover && coveredNow
+            ? `${name} pocketed and covered the queen!`
+            : `${name} pocketed the queen!`,
+        );
         keepTurn = true;
       } else {
         queen = { state: "pending", owner: team };
@@ -425,7 +483,9 @@ function resolve(
     }
     if (mineIn.length) {
       keepTurn = true;
-      notes.push(`${name} pocketed ${mineIn.length} ${classic ? colourOfTeam(team) : "coin"}${mineIn.length > 1 ? "s" : ""}.`);
+      notes.push(
+        `${name} pocketed ${mineIn.length} ${classic ? colourOfTeam(team) : "coin"}${mineIn.length > 1 ? "s" : ""}.`,
+      );
     }
     if (classic && othersIn.length) {
       notes.push(
@@ -474,7 +534,9 @@ function resolve(
   if (!foul && owed[team] > 0) {
     let paid = 0;
     while (owed[team] > 0) {
-      const latest = [...creditOrder].reverse().find((id) => credit[id] === team && id !== QUEEN_ID);
+      const latest = [...creditOrder]
+        .reverse()
+        .find((id) => credit[id] === team && id !== QUEEN_ID);
       if (latest === undefined) break;
       // Never pay with the very last coin of a side in classic: that would never end.
       returnCoin(latest);
@@ -513,7 +575,8 @@ export function boardPoints(g: GameState): number[] {
     if (owner === null || id === STRIKER_ID) return;
     if (id === QUEEN_ID && g.queen.state !== "covered") return;
     const kind = g.discs.find((d) => d.id === id)?.kind;
-    pts[owner] += kind === "queen" ? r.queenPoints : kind === "white" ? r.whitePoints : r.blackPoints;
+    pts[owner] +=
+      kind === "queen" ? r.queenPoints : kind === "white" ? r.whitePoints : r.blackPoints;
   });
   return pts;
 }
@@ -525,7 +588,9 @@ function checkBoardEnd(g: GameState, notes: string[]): GameState {
     const pts = boardPoints(g);
     const best = Math.max(...pts);
     const winners = pts.flatMap((p, i) => (p === best ? [i] : []));
-    notes.push(`Board clear! ${winners.map((w) => g.players[w].name).join(" and ")} ${winners.length > 1 ? "share the win" : "wins"}.`);
+    notes.push(
+      `Board clear! ${winners.map((w) => g.players[w].name).join(" and ")} ${winners.length > 1 ? "share the win" : "wins"}.`,
+    );
     return {
       ...g,
       score: pts,

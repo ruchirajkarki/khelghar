@@ -80,32 +80,62 @@ export interface Spot {
 
 const RAW: [number, number, Zone][] = [
   // North house roof
-  [110, 95, "roof"], [290, 80, "roof"], [470, 110, "roof"], [650, 85, "roof"], [830, 100, "roof"], [950, 135, "roof"],
+  [110, 95, "roof"],
+  [290, 80, "roof"],
+  [470, 110, "roof"],
+  [650, 85, "roof"],
+  [830, 100, "roof"],
+  [950, 135, "roof"],
   // West house roof
-  [85, 320, "roof"], [70, 500, "roof"], [95, 690, "roof"],
+  [85, 320, "roof"],
+  [70, 500, "roof"],
+  [95, 690, "roof"],
   // East house roofs
-  [920, 300, "roof"], [905, 480, "roof"], [915, 880, "roof"],
+  [920, 300, "roof"],
+  [905, 480, "roof"],
+  [915, 880, "roof"],
   // South house roofs
-  [150, 945, "roof"], [420, 950, "roof"],
+  [150, 945, "roof"],
+  [420, 950, "roof"],
   // Top of the pagoda
   [500, 430, "roof"],
   // Temple steps
-  [395, 330, "steps"], [605, 330, "steps"], [395, 540, "steps"], [605, 540, "steps"], [500, 572, "steps"], [500, 300, "steps"],
+  [395, 330, "steps"],
+  [605, 330, "steps"],
+  [395, 540, "steps"],
+  [605, 540, "steps"],
+  [500, 572, "steps"],
+  [500, 300, "steps"],
   // The sunken water spout
-  [245, 720, "water"], [325, 755, "water"], [270, 815, "water"],
+  [245, 720, "water"],
+  [325, 755, "water"],
+  [270, 815, "water"],
   // Alleys
-  [885, 705, "alley"], [960, 720, "alley"], [600, 925, "alley"], [655, 975, "alley"],
+  [885, 705, "alley"],
+  [960, 720, "alley"],
+  [600, 925, "alley"],
+  [655, 975, "alley"],
   // Open courtyard
-  [235, 250, "ground"], [380, 225, "ground"], [640, 240, "ground"], [770, 285, "ground"],
-  [250, 440, "ground"], [760, 430, "ground"], [225, 575, "ground"], [310, 600, "ground"],
-  [700, 600, "ground"], [450, 680, "ground"], [565, 760, "ground"], [785, 815, "ground"],
+  [235, 250, "ground"],
+  [380, 225, "ground"],
+  [640, 240, "ground"],
+  [770, 285, "ground"],
+  [250, 440, "ground"],
+  [760, 430, "ground"],
+  [225, 575, "ground"],
+  [310, 600, "ground"],
+  [700, 600, "ground"],
+  [450, 680, "ground"],
+  [565, 760, "ground"],
+  [785, 815, "ground"],
   [430, 835, "ground"],
 ];
 
 export const SPOTS: readonly Spot[] = RAW.map(([x, y, zone], id) => ({ id, x, y, zone }));
 
 export function distance(a: number, b: number): number {
-  const p = SPOTS[a], q = SPOTS[b];
+  const p = SPOTS[a],
+    q = SPOTS[b];
   return Math.hypot(p.x - q.x, p.y - q.y);
 }
 

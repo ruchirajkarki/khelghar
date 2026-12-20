@@ -15,7 +15,14 @@ const LEVELS: Record<BotLevel, { spread: number; skip: number }> = {
   sharp: { spread: 26, skip: 0.015 },
 };
 
-export const BOT_NAMES = ["Kumari's cousin", "Old Lakhey", "Asan Bazaar", "Dhime Dai", "Jatra Didi", "Bhusya Baje"];
+export const BOT_NAMES = [
+  "Kumari's cousin",
+  "Old Lakhey",
+  "Asan Bazaar",
+  "Dhime Dai",
+  "Jatra Didi",
+  "Bhusya Baje",
+];
 
 export interface BotTap {
   lane: Lane;

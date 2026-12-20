@@ -105,7 +105,9 @@ export const SOUNDS: Partial<Record<EventKind, SoundRecipe>> = {
   wrong: { notes: [n("square", 220, 0.14, 0.07), n("square", 196, 0.2, 0.07)] },
   nope: { notes: [n("square", 180, 0.1, 0.05)] },
   order: { notes: [n("sine", 880, 0.1, 0.08)] },
-  vip: { notes: [n("sine", 880, 0.09, 0.1), n("sine", 1109, 0.09, 0.1), n("sine", 1319, 0.25, 0.1)] },
+  vip: {
+    notes: [n("sine", 880, 0.09, 0.1), n("sine", 1109, 0.09, 0.1), n("sine", 1319, 0.25, 0.1)],
+  },
   walkout: { notes: [n("triangle", 420, 0.45, 0.12, { toFreq: 180 })] },
   power: { notes: [n("sawtooth", 320, 0.7, 0.08, { toFreq: 60 })] },
   powerBack: { notes: [n("sine", 200, 0.35, 0.1, { toFreq: 640 })] },
@@ -115,7 +117,12 @@ export const SOUNDS: Partial<Record<EventKind, SoundRecipe>> = {
       n("square", 660, 0.1, 0.07, { toFreq: 430, at: 0.17 }),
     ],
   },
-  dogStole: { notes: [n("square", 520, 0.09, 0.08, { toFreq: 360 }), n("triangle", 300, 0.4, 0.08, { toFreq: 150 })] },
+  dogStole: {
+    notes: [
+      n("square", 520, 0.09, 0.08, { toFreq: 360 }),
+      n("triangle", 300, 0.4, 0.08, { toFreq: 150 }),
+    ],
+  },
   shooed: { notes: [n("noise", 0, 0.1, 0.08), n("triangle", 700, 0.18, 0.08, { toFreq: 1100 })] },
   bin: { notes: [n("noise", 0, 0.18, 0.1)] },
   pass: { notes: [n("triangle", 500, 0.05, 0.08)] },
@@ -123,7 +130,12 @@ export const SOUNDS: Partial<Record<EventKind, SoundRecipe>> = {
   bus: { notes: [n("square", 392, 0.28, 0.07), n("square", 330, 0.4, 0.07, { at: 0.32 })] },
   start: { notes: [n("sine", 523, 0.1, 0.1), n("sine", 659, 0.1, 0.1), n("sine", 784, 0.25, 0.1)] },
   end: {
-    notes: [n("sine", 784, 0.12, 0.1), n("sine", 659, 0.12, 0.1), n("sine", 523, 0.12, 0.1), n("sine", 1046, 0.4, 0.1)],
+    notes: [
+      n("sine", 784, 0.12, 0.1),
+      n("sine", 659, 0.12, 0.1),
+      n("sine", 523, 0.12, 0.1),
+      n("sine", 1046, 0.4, 0.1),
+    ],
   },
 };
 
@@ -138,7 +150,9 @@ export const ui = {
     "w-full rounded-xl bg-bg px-3 py-2.5 text-fg ring-1 ring-line outline-none placeholder:text-muted/60 focus:ring-accent",
   chip: (on: boolean) =>
     `rounded-full px-4 py-1.5 text-sm font-semibold ring-1 transition ${
-      on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
+      on
+        ? "bg-accent text-accent-fg ring-accent"
+        : "bg-surface text-fg ring-line hover:ring-accent/60"
     }`,
   label: "text-xs font-semibold uppercase tracking-wider text-muted",
   error: "rounded-xl bg-danger/10 px-4 py-2 text-sm text-danger ring-1 ring-danger/40",

@@ -6,9 +6,7 @@ import * as schema from "./schema";
 // One pool per server process. In dev, reuse it across hot reloads.
 const globalForDb = globalThis as unknown as { pgPool?: Pool };
 
-const pool =
-  globalForDb.pgPool ??
-  new Pool({ connectionString: process.env.DATABASE_URL });
+const pool = globalForDb.pgPool ?? new Pool({ connectionString: process.env.DATABASE_URL });
 
 if (process.env.NODE_ENV !== "production") globalForDb.pgPool = pool;
 

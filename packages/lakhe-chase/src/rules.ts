@@ -14,13 +14,13 @@
  */
 import {
   DEFAULT_MAP,
-  TILE,
   distanceField,
+  type Grid,
   getGrid,
   isMapId,
-  tileCentre,
-  type Grid,
   type MapId,
+  TILE,
+  tileCentre,
 } from "./map";
 import { clampStick, dist, moveBody } from "./physics";
 
@@ -280,7 +280,8 @@ export function createGame(
   players: readonly NewPlayer[],
   opts: { settings?: Partial<Settings>; config?: Partial<Config>; rng: () => number; now: number },
 ): GameState {
-  if (players.length < MIN_PLAYERS) throw new RuleError(`Lakhe chase needs at least ${MIN_PLAYERS} players.`);
+  if (players.length < MIN_PLAYERS)
+    throw new RuleError(`Lakhe chase needs at least ${MIN_PLAYERS} players.`);
   const settings = cleanSettings(opts.settings ?? {});
   const config = { ...DEFAULT_CONFIG, ...opts.config };
   const g: GameState = {
@@ -387,7 +388,9 @@ export function startRound(g: GameState, rng: () => number, now: number) {
   const kidTiles = kidStarts(grid, kids.length, rng);
   for (const r of g.runners) {
     const starter = starters.includes(r.id);
-    const tile = starter ? lakheTiles[starters.indexOf(r.id)]! : kidTiles[kids.indexOf(r)] ?? grid.open[0]!;
+    const tile = starter
+      ? lakheTiles[starters.indexOf(r.id)]!
+      : (kidTiles[kids.indexOf(r)] ?? grid.open[0]!);
     const p = tileCentre(grid, tile);
     Object.assign(r, {
       role: starter ? "lakhe" : "kid",
@@ -452,7 +455,9 @@ export function dash(g: GameState, id: string, now: number): boolean {
 // ---- the clock ----------------------------------------------------------
 
 export function maxSweets(g: GameState) {
-  return g.settings.sweets ? Math.max(3, Math.round(g.runners.length * g.config.sweetsPerPlayer)) : 0;
+  return g.settings.sweets
+    ? Math.max(3, Math.round(g.runners.length * g.config.sweetsPerPlayer))
+    : 0;
 }
 
 function spawnSweet(g: GameState, rng: () => number) {
@@ -463,7 +468,12 @@ function spawnSweet(g: GameState, rng: () => number) {
     const crowded =
       g.runners.some((r) => dist(r, p) < TILE * 3) || g.sweets.some((s) => dist(s, p) < TILE * 2);
     if (crowded) continue;
-    g.sweets.push({ id: g.nextSweetId++, x: p.x, y: p.y, kind: SWEET_KINDS[Math.floor(rng() * SWEET_KINDS.length)]! });
+    g.sweets.push({
+      id: g.nextSweetId++,
+      x: p.x,
+      y: p.y,
+      kind: SWEET_KINDS[Math.floor(rng() * SWEET_KINDS.length)]!,
+    });
     return;
   }
 }
@@ -554,7 +564,8 @@ export function endRound(g: GameState, now: number, reason: EndReason, lastCaugh
   const endAt = Math.min(now, g.chaseEndsAt);
   const free = kidsFree(g).map((r) => r.id);
   const winners = reason === "allCaught" ? lastCaught : free;
-  const bonus = reason === "lastKid" ? c.lastKidBonus : reason === "time" ? c.timeUpBonus : c.lastKidBonus;
+  const bonus =
+    reason === "lastKid" ? c.lastKidBonus : reason === "time" ? c.timeUpBonus : c.lastKidBonus;
   const lines: RoundResult["lines"] = [];
   for (const r of g.runners) {
     let freePts = 0;

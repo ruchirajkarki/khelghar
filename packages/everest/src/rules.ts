@@ -58,9 +58,7 @@ export const MAX_DAYS = 18;
 export const START_SUPPLIES = { oxygen: 20, rope: 4, medkit: 4 } as const;
 
 export type RoleAction =
-  | { kind: "giveBottle"; to: string }
-  | { kind: "fixRope" }
-  | { kind: "treat"; target: string };
+  { kind: "giveBottle"; to: string } | { kind: "fixRope" } | { kind: "treat"; target: string };
 
 export interface DayChoice {
   plan: Plan;
@@ -147,7 +145,11 @@ export function makeWeather(days: number, rng: () => number): Weather[] {
   return out;
 }
 
-export function createGame(team: NewClimber[], weather: Weather[], opts: { maxDays?: number } = {}): GameState {
+export function createGame(
+  team: NewClimber[],
+  weather: Weather[],
+  opts: { maxDays?: number } = {},
+): GameState {
   const roles = new Set(team.map((c) => c.role));
   if (team.length !== ROLES.length || roles.size !== ROLES.length) {
     throw new RuleError("The team needs one climber in each role.");
@@ -303,7 +305,14 @@ export function resolveDay(state: GameState, rng: () => number): GameState {
       const t = climber(g, a.target);
       if (!isActive(t)) continue;
       g.supplies.medkit--;
-      const what = t.frostbite && t.sick ? "frostbite and sickness" : t.frostbite ? "frostbite" : t.sick ? "altitude sickness" : null;
+      const what =
+        t.frostbite && t.sick
+          ? "frostbite and sickness"
+          : t.frostbite
+            ? "frostbite"
+            : t.sick
+              ? "altitude sickness"
+              : null;
       t.frostbite = false;
       t.sick = false;
       heal(t, 1);
@@ -317,7 +326,9 @@ export function resolveDay(state: GameState, rng: () => number): GameState {
       if (!isActive(t)) continue;
       g.supplies.oxygen--;
       t.bottles++;
-      lines.push(`${c.name} handed ${t.id === c.id ? "themselves" : t.name} a spare oxygen bottle.`);
+      lines.push(
+        `${c.name} handed ${t.id === c.id ? "themselves" : t.name} a spare oxygen bottle.`,
+      );
     } else if (a.kind === "fixRope" && c.role === "rope" && canFixRope(g)) {
       const at = g.position + 1;
       if (weather === "storm") {
@@ -380,7 +391,12 @@ export function resolveDay(state: GameState, rng: () => number): GameState {
       // Climbing to new heights can bring on altitude sickness (above the
       // South Col it's plain exhaustion, already counted).
       for (const c of active()) {
-        if (!c.sick && g.position >= 2 && g.position <= DEATH_ZONE_FROM && chance(rng, (0.02 + 0.015 * g.position) * risk)) {
+        if (
+          !c.sick &&
+          g.position >= 2 &&
+          g.position <= DEATH_ZONE_FROM &&
+          chance(rng, (0.02 + 0.015 * g.position) * risk)
+        ) {
           c.sick = true;
           lines.push(`${c.name} has altitude sickness: headache and no appetite.`);
         }
@@ -388,7 +404,9 @@ export function resolveDay(state: GameState, rng: () => number): GameState {
     }
   } else if (plan === "rest") {
     lines.push(
-      weather === "storm" ? "The team sat out the storm." : `The team rested at ${ROUTE[g.position].name}.`,
+      weather === "storm"
+        ? "The team sat out the storm."
+        : `The team rested at ${ROUTE[g.position].name}.`,
     );
     for (const c of active()) heal(c, g.position >= DEATH_ZONE_FROM ? 0 : 1);
   } else {
@@ -429,7 +447,14 @@ export function resolveDay(state: GameState, rng: () => number): GameState {
   for (const c of active()) {
     if (c.strength > 0) continue;
     c.turnedBack = g.day;
-    const lost = c.role === "oxygen" ? g.supplies.oxygen : c.role === "rope" ? g.supplies.rope : c.role === "medic" ? g.supplies.medkit : 0;
+    const lost =
+      c.role === "oxygen"
+        ? g.supplies.oxygen
+        : c.role === "rope"
+          ? g.supplies.rope
+          : c.role === "medic"
+            ? g.supplies.medkit
+            : 0;
     let line = `${c.name} is too weak to go on and turned back, helped down by a Sherpa team.`;
     if (c.role === "guide") line += " The team has lost its weather forecast.";
     else if (lost > 0) line += ` ${capital(ROLE_INFO[c.role].carries)} went down with them.`;
@@ -490,7 +515,8 @@ export function scoreClimb(
 ): { stars: number; summited: number; daysLeft: number; points: number } {
   const summited = g.climbers.filter((c) => c.summited).length;
   const daysLeft = Math.max(0, g.maxDays - g.day);
-  if (g.phase !== "won") return { stars: 0, summited: 0, daysLeft, points: Math.round(g.position * 5) };
+  if (g.phase !== "won")
+    return { stars: 0, summited: 0, daysLeft, points: Math.round(g.position * 5) };
   const stars = summited === 4 ? 3 : summited >= 2 ? 2 : 1;
   return { stars, summited, daysLeft, points: 100 + summited * 50 + daysLeft * 10 };
 }

@@ -6,8 +6,7 @@
 import type { Face } from "@khelghar/langur-burja";
 
 export type Shape =
-  | { kind: "path"; d: string }
-  | { kind: "circle"; cx: number; cy: number; r: number };
+  { kind: "path"; d: string } | { kind: "circle"; cx: number; cy: number; r: number };
 
 export const FACE_SHAPES: Record<Face, Shape[]> = {
   crown: [

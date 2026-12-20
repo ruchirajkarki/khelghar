@@ -5,25 +5,26 @@
  * draws that and turns screen points into clay coordinates for the game.
  * Colours come from the current theme (see look.ts).
  */
-import { lightAndVignette } from "@/lib/art";
-import { Application, Container, Graphics, type Texture } from "pixi.js";
-import { loadArtSet } from "@/lib/art/images";
-import { artSprite } from "@/lib/art/actor";
+
 import {
-  RINGS,
-  SHAPES,
-  ZONES,
-  shapeProfile,
   type Band,
   type Clay,
   type FiringLabel,
   type Painting,
   type Profile,
+  RINGS,
+  SHAPES,
   type ShapeId,
+  shapeProfile,
+  ZONES,
   type Zone,
 } from "@khelghar/pottery";
 import type { Theme } from "@khelghar/themes";
-import { potteryLook, type PotteryLook } from "./look";
+import { Application, Container, Graphics, type Texture } from "pixi.js";
+import { lightAndVignette } from "@/lib/art";
+import { artSprite } from "@/lib/art/actor";
+import { loadArtSet } from "@/lib/art/images";
+import { type PotteryLook, potteryLook } from "./look";
 
 /** How far we look down onto the wheel: ellipse height / width. */
 const TILT = 0.2;
@@ -79,7 +80,11 @@ function rng(seed: number) {
 /** Clay specks: fixed spots on the surface that show the wheel turning. */
 const SPECKS = (() => {
   const r = rng(7);
-  return Array.from({ length: 34 }, () => ({ u: 0.04 + r() * 0.9, a: r() * Math.PI * 2, size: 0.6 + r() * 1.2 }));
+  return Array.from({ length: 34 }, () => ({
+    u: 0.04 + r() * 0.9,
+    a: r() * Math.PI * 2,
+    size: 0.6 + r() * 1.2,
+  }));
 })();
 
 interface Smoke {
@@ -195,13 +200,22 @@ export class WheelView {
     const skyBottom = h * 0.16;
     const strips = 16;
     for (let i = 0; i < strips; i++) {
-      g.rect(0, (skyBottom * i) / strips, w, skyBottom / strips + 1).fill(lerpColor(L.sky[0], L.sky[1], i / (strips - 1)));
+      g.rect(0, (skyBottom * i) / strips, w, skyBottom / strips + 1).fill(
+        lerpColor(L.sky[0], L.sky[1], i / (strips - 1)),
+      );
     }
     if (L.stars) {
       const r = rng(3);
-      for (let i = 0; i < 40; i++) g.circle(r() * w, r() * skyBottom, 0.6 + r()).fill({ color: 0xffffff, alpha: 0.5 + r() * 0.5 });
+      for (let i = 0; i < 40; i++)
+        g.circle(r() * w, r() * skyBottom, 0.6 + r()).fill({
+          color: 0xffffff,
+          alpha: 0.5 + r() * 0.5,
+        });
     }
-    g.circle(w * 0.86, skyBottom * 0.45, Math.min(18, skyBottom * 0.3)).fill({ color: L.sun, alpha: 0.95 });
+    g.circle(w * 0.86, skyBottom * 0.45, Math.min(18, skyBottom * 0.3)).fill({
+      color: L.sun,
+      alpha: 0.95,
+    });
 
     // Brick wall with stretcher bond.
     g.rect(0, skyBottom, w, horizon - skyBottom).fill(L.brick);
@@ -214,7 +228,8 @@ export class WheelView {
       const off = row % 2 ? brickW / 2 : 0;
       for (let x = -off; x < w; x += brickW) {
         g.rect(x, y, 1, course).fill({ color: L.mortar, alpha: 0.6 });
-        if (!small && (Math.floor(x / brickW) + row) % 5 === 0) g.rect(x + 1, y + 1, brickW - 1, course - 1).fill({ color: L.brickDark, alpha: 0.5 });
+        if (!small && (Math.floor(x / brickW) + row) % 5 === 0)
+          g.rect(x + 1, y + 1, brickW - 1, course - 1).fill({ color: L.brickDark, alpha: 0.5 });
       }
     }
     // Two carved wooden windows, away from the wheel.
@@ -241,11 +256,22 @@ export class WheelView {
       g.rect(0, y, w, 1).fill({ color: L.groundLine, alpha: 0.6 });
     }
     for (let i = -8; i <= 8; i++) {
-      g.moveTo(cx + i * w * 0.05, horizon).lineTo(cx + i * w * 0.2, h).stroke({ width: 1, color: L.groundLine, alpha: 0.4 });
+      g.moveTo(cx + i * w * 0.05, horizon)
+        .lineTo(cx + i * w * 0.2, h)
+        .stroke({ width: 1, color: L.groundLine, alpha: 0.4 });
     }
 
     // Pots drying in the sun, in rows by the wall.
-    const forms: ShapeId[] = ["matka", "katora", "ghaito", "gamala", "diyo", "kalash", "matka", "surahi"];
+    const forms: ShapeId[] = [
+      "matka",
+      "katora",
+      "ghaito",
+      "gamala",
+      "diyo",
+      "kalash",
+      "matka",
+      "surahi",
+    ];
     const potS = Math.max(9, Math.min(s * 0.16, 30));
     const r = rng(11);
     for (const c of this.backArt.removeChildren()) c.destroy();
@@ -261,33 +287,48 @@ export class WheelView {
           const sp = artSprite(tex, hgt * (0.85 + r() * 0.25));
           const by = horizon + potS * (0.35 + r() * 0.15);
           sp.position.set(x - side * sp.width * 0.5, by);
-          g.ellipse(sp.x + potS * 0.15, by, sp.width * 0.5, potS * 0.14).fill({ color: 0x000000, alpha: 0.22 });
+          g.ellipse(sp.x + potS * 0.15, by, sp.width * 0.5, potS * 0.14).fill({
+            color: 0x000000,
+            alpha: 0.22,
+          });
           this.backArt.addChild(sp);
           x -= side * (sp.width + potS * 0.35);
         }
       }
-    } else for (const side of [-1, 1]) {
-      let x = side < 0 ? 10 : w - 10;
-      let k = side < 0 ? 0 : 3;
-      while (side < 0 ? x < cx - s * 1.35 : x > cx + s * 1.35) {
-        const id = forms[k++ % forms.length]!;
-        const p = shapeProfile(id);
-        const width = Math.max(...SHAPES[id].points.map((q) => q[1])) * potS;
-        const px = x + side * -width;
-        const by = horizon + potS * (0.35 + r() * 0.15);
-        // Each drying pot sits on its own soft shadow.
-        g.ellipse(px + potS * 0.15, by + potS * 0.04, width * 1.1, potS * 0.14).fill({ color: 0x000000, alpha: 0.22 });
-        this.drawSilhouette(g, px, by, potS, p, L.drying);
-        x += side * -(width * 2 + potS * 0.35);
+    } else
+      for (const side of [-1, 1]) {
+        let x = side < 0 ? 10 : w - 10;
+        let k = side < 0 ? 0 : 3;
+        while (side < 0 ? x < cx - s * 1.35 : x > cx + s * 1.35) {
+          const id = forms[k++ % forms.length]!;
+          const p = shapeProfile(id);
+          const width = Math.max(...SHAPES[id].points.map((q) => q[1])) * potS;
+          const px = x + side * -width;
+          const by = horizon + potS * (0.35 + r() * 0.15);
+          // Each drying pot sits on its own soft shadow.
+          g.ellipse(px + potS * 0.15, by + potS * 0.04, width * 1.1, potS * 0.14).fill({
+            color: 0x000000,
+            alpha: 0.22,
+          });
+          this.drawSilhouette(g, px, by, potS, p, L.drying);
+          x += side * -(width * 2 + potS * 0.35);
+        }
       }
-    }
     // Shade cast by the wall along its foot, and darker edges to the scene.
-    for (let i = 0; i < 5; i++) g.rect(0, horizon, w, (h - horizon) * 0.02 * (i + 1)).fill({ color: 0x000000, alpha: 0.04 });
+    for (let i = 0; i < 5; i++)
+      g.rect(0, horizon, w, (h - horizon) * 0.02 * (i + 1)).fill({ color: 0x000000, alpha: 0.04 });
     lightAndVignette(g, { x: 0, y: 0, w, h }, 0, { light: 0, shade: 0.2 });
   }
 
   /** A small shaded pot, for the drying rows. */
-  private drawSilhouette(g: Graphics, cx: number, baseY: number, s: number, p: Profile, colors: [number, number]) {
+  private drawSilhouette(
+    g: Graphics,
+    cx: number,
+    baseY: number,
+    s: number,
+    p: Profile,
+    colors: [number, number],
+  ) {
     const n = 16;
     const right: number[] = [];
     const left: number[] = [];
@@ -324,7 +365,8 @@ export class WheelView {
     // while shaping. Rebuilding the whole square each frame froze phones, so
     // only re-fit when it has moved by a few percent.
     if (Math.abs(f.fitHeight - this.lastFit) > this.lastFit * 0.04) this.layout();
-    const speed = f.scene === "shape" ? 0.9 : f.scene === "paint" ? 0.18 : f.scene === "result" ? 0.08 : 0;
+    const speed =
+      f.scene === "shape" ? 0.9 : f.scene === "paint" ? 0.18 : f.scene === "result" ? 0.08 : 0;
     this.spin = (this.spin + dt * speed * Math.PI * 2) % (Math.PI * 2);
     this.clock += dt;
     this.draw(f, dt);
@@ -344,7 +386,11 @@ export class WheelView {
     g.ellipse(cx, baseY + thick, rx, ry).fill(L.wheelSide);
     g.rect(cx - rx, baseY, rx * 2, thick).fill(L.wheelSide);
     g.ellipse(cx, baseY, rx, ry).fill(L.wheelTop);
-    g.ellipse(cx, baseY, rx * 0.93, ry * 0.93).stroke({ width: 1.5, color: L.wheelMark, alpha: 0.5 });
+    g.ellipse(cx, baseY, rx * 0.93, ry * 0.93).stroke({
+      width: 1.5,
+      color: L.wheelMark,
+      alpha: 0.5,
+    });
     for (let i = 0; i < 10; i++) {
       const a = this.spin + (i * Math.PI * 2) / 10;
       const x = cx + Math.sin(a) * rx * 0.86;
@@ -357,7 +403,9 @@ export class WheelView {
     let colors: [number, number, number];
     if (f.scene === "shape") colors = L.wet;
     else if (f.scene === "fire") colors = mix3(L.wet, L.fired, fireK);
-    else colors = f.firing === "scorched" ? L.scorched : f.firing === "underfired" ? L.underfired : L.fired;
+    else
+      colors =
+        f.firing === "scorched" ? L.scorched : f.firing === "underfired" ? L.underfired : L.fired;
     this.drawPot(g, f.clay, colors, f.scene === "shape");
 
     if (f.scene === "paint" || f.scene === "result") {
@@ -376,7 +424,9 @@ export class WheelView {
     if (f.scene === "shape" && f.tool === "height") {
       const ty = baseY - f.clay.height * s;
       const half = radiusAt(f.clay, f.clay.height) * s + 26;
-      g.moveTo(cx - half, ty).lineTo(cx + half, ty).stroke({ width: 2, color: L.finger, alpha: 0.9 });
+      g.moveTo(cx - half, ty)
+        .lineTo(cx + half, ty)
+        .stroke({ width: 2, color: L.finger, alpha: 0.9 });
       for (const side of [-1, 1]) {
         const x = cx + side * (half + 8);
         g.poly([x - 6, ty - 4, x + 6, ty - 4, x, ty - 13]).fill(L.finger);
@@ -424,8 +474,12 @@ export class WheelView {
     slices.forEach((fr, idx) => {
       const pts: number[] = [];
       for (let i = 0; i < n; i++) pts.push(cx + rs[i]! * fr - rs[i]! * (1 - fr) * 0.45, ys[i]!);
-      for (let i = n - 1; i >= 0; i--) pts.push(cx - rs[i]! * fr - rs[i]! * (1 - fr) * 0.45, ys[i]!);
-      g.poly(pts).fill({ color: lerp3(colors, 0.3 + (idx / (slices.length - 1)) * 0.7), alpha: 0.75 });
+      for (let i = n - 1; i >= 0; i--)
+        pts.push(cx - rs[i]! * fr - rs[i]! * (1 - fr) * 0.45, ys[i]!);
+      g.poly(pts).fill({
+        color: lerp3(colors, 0.3 + (idx / (slices.length - 1)) * 0.7),
+        alpha: 0.75,
+      });
     });
 
     // Throwing rings on wet clay, and specks that turn with the wheel.
@@ -446,7 +500,10 @@ export class WheelView {
       if (c < 0.1) continue;
       const y = sp.u * clay.height;
       const r = radiusAt(clay, y) * s;
-      g.ellipse(cx + r * Math.sin(a), baseY - y * s + r * TILT * c, sp.size * c, sp.size).fill({ color: colors[0], alpha: 0.55 });
+      g.ellipse(cx + r * Math.sin(a), baseY - y * s + r * TILT * c, sp.size * c, sp.size).fill({
+        color: colors[0],
+        alpha: 0.55,
+      });
     }
 
     // Mouth: the rim and the dark inside.
@@ -474,8 +531,10 @@ export class WheelView {
       const pts: number[] = [];
       const top = y0 + (y1 - y0) * 0.25;
       const bot = y1 - (y1 - y0) * 0.25;
-      for (let k = 0; k <= steps; k++) pts.push(...this.surf(clay, bot, -Math.PI / 2 + (Math.PI * k) / steps));
-      for (let k = steps; k >= 0; k--) pts.push(...this.surf(clay, top, -Math.PI / 2 + (Math.PI * k) / steps));
+      for (let k = 0; k <= steps; k++)
+        pts.push(...this.surf(clay, bot, -Math.PI / 2 + (Math.PI * k) / steps));
+      for (let k = steps; k >= 0; k--)
+        pts.push(...this.surf(clay, top, -Math.PI / 2 + (Math.PI * k) / steps));
       g.poly(pts).fill({ color, alpha: 0.95 });
       return;
     }
@@ -495,19 +554,26 @@ export class WheelView {
     for (let k = 0; k <= steps * 2; k++) {
       const a = -Math.PI / 2 + (Math.PI * k) / (steps * 2);
       const ph = (a + this.spin) * 7;
-      const wave =
-        b.pattern === "wave" ? Math.sin(ph) : (2 / Math.PI) * Math.asin(Math.sin(ph)); // zigzag = triangle wave
+      const wave = b.pattern === "wave" ? Math.sin(ph) : (2 / Math.PI) * Math.asin(Math.sin(ph)); // zigzag = triangle wave
       pts.push(...this.surf(clay, ym + wave * (y1 - y0) * 0.32, a));
     }
-    g.poly(pts, false).stroke({ width: Math.max(1.5, bandPx * 0.2), color, alpha: 0.95, join: "round", cap: "round" });
+    g.poly(pts, false).stroke({
+      width: Math.max(1.5, bandPx * 0.2),
+      color,
+      alpha: 0.95,
+      join: "round",
+      cap: "round",
+    });
   }
 
   private drawZoneOutline(g: Graphics, clay: Clay, from: number, to: number) {
     const H = clay.height;
     const steps = 24;
     const pts: number[] = [];
-    for (let k = 0; k <= steps; k++) pts.push(...this.surf(clay, to * H, -Math.PI / 2 + (Math.PI * k) / steps));
-    for (let k = steps; k >= 0; k--) pts.push(...this.surf(clay, from * H, -Math.PI / 2 + (Math.PI * k) / steps));
+    for (let k = 0; k <= steps; k++)
+      pts.push(...this.surf(clay, to * H, -Math.PI / 2 + (Math.PI * k) / steps));
+    for (let k = steps; k >= 0; k--)
+      pts.push(...this.surf(clay, from * H, -Math.PI / 2 + (Math.PI * k) / steps));
     g.poly(pts).fill({ color: this.look.finger, alpha: 0.18 });
     g.poly(pts).stroke({ width: 1.5, color: this.look.finger, alpha: 0.9 });
   }
@@ -521,17 +587,25 @@ export class WheelView {
         const ya = (target.height * i) / n;
         const yb = (target.height * (i + 1)) / n;
         g.moveTo(cx + side * target.radiusAt(ya) * s, baseY - ya * s)
-          .lineTo(cx + side * target.radiusAt(Math.min(yb, target.height - 1e-6)) * s, baseY - yb * s)
+          .lineTo(
+            cx + side * target.radiusAt(Math.min(yb, target.height - 1e-6)) * s,
+            baseY - yb * s,
+          )
           .stroke({ width: 2.5, color: 0x000000, alpha: 0.25 });
         g.moveTo(cx + side * target.radiusAt(ya) * s, baseY - ya * s)
-          .lineTo(cx + side * target.radiusAt(Math.min(yb, target.height - 1e-6)) * s, baseY - yb * s)
+          .lineTo(
+            cx + side * target.radiusAt(Math.min(yb, target.height - 1e-6)) * s,
+            baseY - yb * s,
+          )
           .stroke({ width: 1.6, color, alpha: 0.95 });
       }
     }
     const top = target.radiusAt(target.height - 1e-6) * s;
     const ty = baseY - target.height * s;
     for (let x = -top; x < top; x += 10) {
-      g.moveTo(cx + x, ty).lineTo(cx + Math.min(top, x + 5), ty).stroke({ width: 1.6, color, alpha: 0.8 });
+      g.moveTo(cx + x, ty)
+        .lineTo(cx + Math.min(top, x + 5), ty)
+        .stroke({ width: 1.6, color, alpha: 0.8 });
     }
   }
 
@@ -544,7 +618,10 @@ export class WheelView {
     const moundH = f.clay.height * s + 22;
 
     // Ember glow under the mound.
-    g.ellipse(cx, baseY + 2, moundW * 1.02, moundW * TILT * 1.1).fill({ color: L.ember, alpha: 0.1 + heat * 0.35 });
+    g.ellipse(cx, baseY + 2, moundW * 1.02, moundW * TILT * 1.1).fill({
+      color: L.ember,
+      alpha: 0.1 + heat * 0.35,
+    });
 
     // Straw mound over the pot.
     const top = baseY + 4;
@@ -612,13 +689,20 @@ export class WheelView {
       const y0 = baseY + 6;
       const sway = Math.sin(this.clock * 5 + i) * fw * 0.4;
       const tongue = (hgt: number, wid: number) => [
-        fx - wid, y0,
-        fx - wid * 0.9, y0 - hgt * 0.35,
-        fx - wid * 0.45 + sway * 0.5, y0 - hgt * 0.7,
-        fx + sway, y0 - hgt,
-        fx + wid * 0.45 + sway * 0.5, y0 - hgt * 0.7,
-        fx + wid * 0.9, y0 - hgt * 0.35,
-        fx + wid, y0,
+        fx - wid,
+        y0,
+        fx - wid * 0.9,
+        y0 - hgt * 0.35,
+        fx - wid * 0.45 + sway * 0.5,
+        y0 - hgt * 0.7,
+        fx + sway,
+        y0 - hgt,
+        fx + wid * 0.45 + sway * 0.5,
+        y0 - hgt * 0.7,
+        fx + wid * 0.9,
+        y0 - hgt * 0.35,
+        fx + wid,
+        y0,
       ];
       g.poly(tongue(fh, fw)).fill({ color: L.flame[1], alpha: 0.8 });
       g.poly(tongue(fh * 0.6, fw * 0.55)).fill({ color: L.flame[0], alpha: 0.95 });
@@ -626,7 +710,12 @@ export class WheelView {
 
     // Smoke puffs.
     if (Math.random() < dt * (3 + heat * 5)) {
-      this.smoke.push({ x: cx + (Math.random() - 0.5) * moundW, y: baseY - moundH * 0.9, r: 6 + Math.random() * 6, life: 0 });
+      this.smoke.push({
+        x: cx + (Math.random() - 0.5) * moundW,
+        y: baseY - moundH * 0.9,
+        r: 6 + Math.random() * 6,
+        life: 0,
+      });
     }
     this.smoke = this.smoke.filter((p) => p.life < 3);
     for (const p of this.smoke) {
@@ -643,7 +732,10 @@ export class WheelView {
     const gH = h * 0.6;
     const gw = 16;
     g.roundRect(gx - gw / 2 - 3, gTop - 3, gw + 6, gH + 6, 8).fill({ color: L.gauge, alpha: 0.85 });
-    g.rect(gx - gw / 2, gTop + gH * (1 - f.band[1]), gw, gH * (f.band[1] - f.band[0])).fill({ color: L.gaugeBand, alpha: 0.75 });
+    g.rect(gx - gw / 2, gTop + gH * (1 - f.band[1]), gw, gH * (f.band[1] - f.band[0])).fill({
+      color: L.gaugeBand,
+      alpha: 0.75,
+    });
     g.rect(gx - gw / 2, gTop, gw, gH * (1 - f.band[1])).fill({ color: L.gaugeHot, alpha: 0.35 });
     const ny = gTop + gH * (1 - heat);
     const hot = heat > f.band[1];
@@ -657,7 +749,10 @@ export class WheelView {
     const py = gTop + gH + 30;
     g.circle(px, py, pr).stroke({ width: 4, color: L.gauge, alpha: 0.6 });
     if (f.fireProgress > 0) {
-      g.arc(px, py, pr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f.fireProgress).stroke({ width: 4, color: L.flame[0] });
+      g.arc(px, py, pr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f.fireProgress).stroke({
+        width: 4,
+        color: L.flame[0],
+      });
     }
   }
 }
@@ -671,6 +766,10 @@ function radiusAt(clay: Clay, y: number): number {
   return clay.radii[i]! * (1 - k) + clay.radii[i + 1]! * k;
 }
 
-function mix3(a: [number, number, number], b: [number, number, number], k: number): [number, number, number] {
+function mix3(
+  a: [number, number, number],
+  b: [number, number, number],
+  k: number,
+): [number, number, number] {
   return [lerpColor(a[0], b[0], k), lerpColor(a[1], b[1], k), lerpColor(a[2], b[2], k)];
 }

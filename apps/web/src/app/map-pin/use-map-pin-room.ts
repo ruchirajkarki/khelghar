@@ -1,13 +1,19 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import {
+  type ClientMessages,
+  type JoinOptions,
+  ROOM_NAME,
+  type Settings,
+  type TableView,
+} from "@khelghar/map-pin";
 /**
  * Connection to an online map pin race on the game server. The shared
  * useGameRoom does the connecting, reconnecting and lobby messages; this
  * adds the table.
  */
 import { useCallback, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import { ROOM_NAME, type ClientMessages, type JoinOptions, type Settings, type TableView } from "@khelghar/map-pin";
 import type { JoinRequest } from "@/lib/game-server";
 import { useGameRoom } from "@/lib/use-game-room";
 
@@ -17,7 +23,9 @@ export function useMapPinRoom() {
     room.onMessage("table", (t: TableView) => {
       // Put the server's clock on ours, so the countdown is right even if this device's clock is off.
       const skew = Date.now() - t.sentAt;
-      setTable(t.current ? { ...t, current: { ...t.current, endsAt: t.current.endsAt + skew } } : t);
+      setTable(
+        t.current ? { ...t, current: { ...t.current, endsAt: t.current.endsAt + skew } } : t,
+      );
     });
   }, []);
   const onLeft = useCallback(() => setTable(null), []);
@@ -32,7 +40,8 @@ export function useMapPinRoom() {
   );
 
   const send = useCallback(
-    <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => room.send(type, payload),
+    <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) =>
+      room.send(type, payload),
     [room],
   );
 

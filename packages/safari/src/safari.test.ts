@@ -1,24 +1,24 @@
 import { describe, expect, it } from "vitest";
 import {
-  CameraRoll,
-  FRAME_H,
-  FRAME_W,
-  SHUTTER_MS,
-  SPECIES,
   botShots,
+  CameraRoll,
   cleanRules,
   dailyNumber,
   dailyTrail,
+  FRAME_H,
+  FRAME_W,
   judgeShot,
   makeTrail,
   nepalDateKey,
+  type Photo,
   placeAt,
   pointsFor,
-  scoreAlbum,
-  visibleAt,
-  type Photo,
+  SHUTTER_MS,
   type Sighting,
+  SPECIES,
+  scoreAlbum,
   type Trail,
+  visibleAt,
 } from "./index";
 
 /** A shot right on the animal at its best moment. */
@@ -76,7 +76,9 @@ describe("trail", () => {
     const s = makeTrail("y", 60_000).sightings[0];
     expect(placeAt(s, s.t0 - 1)).toBeNull();
     expect(placeAt(s, s.t1 + 1)).toBeNull();
-    expect(visibleAt(makeTrail("y", 60_000), s.peakAt).some((v) => v.sighting.id === s.id)).toBe(true);
+    expect(visibleAt(makeTrail("y", 60_000), s.peakAt).some((v) => v.sighting.id === s.id)).toBe(
+      true,
+    );
   });
 });
 
@@ -112,7 +114,16 @@ describe("photos", () => {
 
   it("album counts the best photo of each animal once", () => {
     const mk = (species: Photo["species"], score: number): Photo => ({
-      t: 0, x: 0, y: 0, sighting: 0, species, score, stars: 1, framing: 1, timing: 1, greatMoment: false,
+      t: 0,
+      x: 0,
+      y: 0,
+      sighting: 0,
+      species,
+      score,
+      stars: 1,
+      framing: 1,
+      timing: 1,
+      greatMoment: false,
     });
     const a = scoreAlbum([mk("chital", 50), mk("chital", 90), mk("rhino", 200), mk(null, 0)]);
     expect(a.total).toBe(290);
@@ -135,7 +146,10 @@ describe("bots", () => {
     let strong = 0;
     for (let i = 0; i < 30; i++) {
       const trail: Trail = makeTrail(`b${i}`, 90_000);
-      for (const [skill, add] of [[0.2, (n: number) => (weak += n)], [0.95, (n: number) => (strong += n)]] as const) {
+      for (const [skill, add] of [
+        [0.2, (n: number) => (weak += n)],
+        [0.95, (n: number) => (strong += n)],
+      ] as const) {
         const shots = botShots(trail, 12, skill, `s${i}`);
         expect(shots.length).toBeLessThanOrEqual(12);
         const roll = new CameraRoll(trail, 12);
@@ -150,8 +164,16 @@ describe("bots", () => {
 
 describe("rules and daily", () => {
   it("falls back to defaults for junk", () => {
-    expect(cleanRules({ length: 7, film: "x", trail: "nope" })).toEqual({ length: 90, film: 12, trail: "fresh" });
-    expect(cleanRules({ length: 120, film: 16, trail: "daily" })).toEqual({ length: 120, film: 16, trail: "daily" });
+    expect(cleanRules({ length: 7, film: "x", trail: "nope" })).toEqual({
+      length: 90,
+      film: 12,
+      trail: "fresh",
+    });
+    expect(cleanRules({ length: 120, film: 16, trail: "daily" })).toEqual({
+      length: 120,
+      film: 16,
+      trail: "daily",
+    });
   });
 
   it("uses the Kathmandu date", () => {

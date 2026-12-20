@@ -34,8 +34,12 @@ describe("splitAksharas", () => {
 });
 
 describe("isWellFormed", () => {
-  it.each(["क", "कि", "क्ष", "स्ते", "अँ", "दुः", "न्", "कँ"])("accepts %s", (a) => expect(isWellFormed(a)).toBe(true));
-  it.each(["ि", "किा", "आा", "क्ि", "अ्", "का्", "कँा"])("rejects %s", (a) => expect(isWellFormed(a)).toBe(false));
+  it.each(["क", "कि", "क्ष", "स्ते", "अँ", "दुः", "न्", "कँ"])("accepts %s", (a) =>
+    expect(isWellFormed(a)).toBe(true),
+  );
+  it.each(["ि", "किा", "आा", "क्ि", "अ्", "का्", "कँा"])("rejects %s", (a) =>
+    expect(isWellFormed(a)).toBe(false),
+  );
 });
 
 describe("baseOf", () => {

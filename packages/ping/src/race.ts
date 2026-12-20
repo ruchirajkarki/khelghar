@@ -9,16 +9,17 @@
  * anti-cheat: you can't send a perfect list of taps afterwards or from
  * the future).
  */
-import { RUN_MS, SwingRun, compareResults, type RunResult } from "./swing";
-import { getTrack, leadInMs, DEFAULT_TRACK_ID } from "./music";
+
+import { DEFAULT_TRACK_ID, getTrack, leadInMs } from "./music";
 import {
-  MAX_PLAYERS,
-  cleanName,
   type ClientMessages,
+  cleanName,
+  MAX_PLAYERS,
   type Phase,
-  type RaceView,
   type RacerView,
+  type RaceView,
 } from "./protocol";
+import { compareResults, RUN_MS, type RunResult, SwingRun } from "./swing";
 
 export interface RaceTiming {
   /** Extra wait before the count-in starts, so every phone is ready. */

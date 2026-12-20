@@ -1,15 +1,15 @@
 "use client";
 
-/** Pieces shared by the solo and online screens. */
-import { useEffect, useState } from "react";
 import {
   BORDER_CHOICES,
   CATEGORIES,
+  type Category,
   COUNT_CHOICES,
   SECONDS_CHOICES,
-  type Category,
   type Settings,
 } from "@khelghar/map-pin";
+/** Pieces shared by the solo and online screens. */
+import { useEffect, useState } from "react";
 import { ChoiceRow } from "@/components/lobby/play-modes";
 import { CATEGORY_ICON, categoryLabel, ui } from "./look";
 
@@ -48,7 +48,10 @@ export function PlacePrompt({
           Place {round + 1} of {rounds} · {CATEGORY_ICON[category]} {categoryLabel(category)}
         </p>
         {msLeft !== null && (
-          <p className={`text-lg font-bold ${msLeft < 4000 ? "text-danger" : "text-fg"}`} aria-live="off">
+          <p
+            className={`text-lg font-bold ${msLeft < 4000 ? "text-danger" : "text-fg"}`}
+            aria-live="off"
+          >
             {Math.ceil(msLeft / 1000)}s
           </p>
         )}
@@ -58,7 +61,10 @@ export function PlacePrompt({
       </p>
       {msLeft !== null && (
         <div className="h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden>
-          <div className="h-full bg-accent transition-[width] duration-100" style={{ width: `${frac * 100}%` }} />
+          <div
+            className="h-full bg-accent transition-[width] duration-100"
+            style={{ width: `${frac * 100}%` }}
+          />
         </div>
       )}
     </div>
@@ -66,11 +72,21 @@ export function PlacePrompt({
 }
 
 /** The rules a host (or a solo player) can change. */
-export function SettingsForm({ value, onChange }: { value: Settings; onChange: (s: Settings) => void }) {
+export function SettingsForm({
+  value,
+  onChange,
+}: {
+  value: Settings;
+  onChange: (s: Settings) => void;
+}) {
   const toggle = (c: Category) => {
     const has = value.categories.includes(c);
     const next = has ? value.categories.filter((x) => x !== c) : [...value.categories, c];
-    if (next.length) onChange({ ...value, categories: CATEGORIES.map((x) => x.id).filter((id) => next.includes(id)) });
+    if (next.length)
+      onChange({
+        ...value,
+        categories: CATEGORIES.map((x) => x.id).filter((id) => next.includes(id)),
+      });
   };
   return (
     <div className="space-y-3">
@@ -117,11 +133,25 @@ export function HowToPlay() {
     <details className={`${ui.panel} text-sm text-fg`}>
       <summary className="cursor-pointer font-semibold">How to play</summary>
       <ul className="mt-3 list-disc space-y-1.5 pl-5">
-        <li>The game names a district, peak, lake or temple. Tap where it is on the blank map, then drop your pin.</li>
-        <li>You can move your pin until you drop it. Zoom with + and −, the mouse wheel or a double tap, and drag to look around.</li>
-        <li>A district counts anywhere inside it. For a peak, lake or temple, within 3 km is perfect.</li>
-        <li>1000 points for a perfect pin, half that 50 km further away, half again after another 50 km.</li>
-        <li>With friends, everyone gets the same places at the same time. Most points wins; a tie goes to the smaller total miss.</li>
+        <li>
+          The game names a district, peak, lake or temple. Tap where it is on the blank map, then
+          drop your pin.
+        </li>
+        <li>
+          You can move your pin until you drop it. Zoom with + and −, the mouse wheel or a double
+          tap, and drag to look around.
+        </li>
+        <li>
+          A district counts anywhere inside it. For a peak, lake or temple, within 3 km is perfect.
+        </li>
+        <li>
+          1000 points for a perfect pin, half that 50 km further away, half again after another 50
+          km.
+        </li>
+        <li>
+          With friends, everyone gets the same places at the same time. Most points wins; a tie goes
+          to the smaller total miss.
+        </li>
       </ul>
     </details>
   );

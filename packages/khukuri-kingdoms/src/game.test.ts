@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Ai, findSpot } from "./ai";
 import { BUILDINGS, ERAS, MISSION_WAVES, UNITS } from "./data";
-import { Game, meleeMul, rangedMul, type PlayerId } from "./game";
+import { Game, meleeMul, type PlayerId, rangedMul } from "./game";
 import { makeMap, tileAt } from "./map";
 import { findPath, makeGrid } from "./path";
 
@@ -36,7 +36,9 @@ describe("map", () => {
       }
       // The two villages and the mission's entry point are connected.
       const grid = makeGrid(m);
-      const path = findPath(grid, { x: m.starts[0].x + 4, y: m.starts[0].y + 4 }, [{ x: m.starts[1].x - 1, y: m.starts[1].y - 1 }]);
+      const path = findPath(grid, { x: m.starts[0].x + 4, y: m.starts[0].y + 4 }, [
+        { x: m.starts[1].x - 1, y: m.starts[1].y - 1 },
+      ]);
       expect(path).not.toBeNull();
       expect(path!.at(-1)).toEqual({ x: m.starts[1].x - 0.5, y: m.starts[1].y - 0.5 });
     }
@@ -62,7 +64,14 @@ describe("high ground", () => {
         for (let x = 2; x < m.w - 9; x++) {
           const t = tileAt(m, x, y)!;
           const e = tileAt(m, x + 6, y)!;
-          if (t.elev === elev && t.terrain === "grass" && e.terrain === "grass" && e.elev === 0 && !g.buildingAtTile(x, y)) return { x, y };
+          if (
+            t.elev === elev &&
+            t.terrain === "grass" &&
+            e.terrain === "grass" &&
+            e.elev === 0 &&
+            !g.buildingAtTile(x, y)
+          )
+            return { x, y };
         }
       throw new Error("no spot");
     };
@@ -74,7 +83,9 @@ describe("high ground", () => {
       const v = unitsOf(g2, 0).find((u) => u.kind === "villager")!;
       v.x = p.x - 0.5;
       v.y = p.y + 0.5;
-      expect(g2.command(0, { type: "build", units: [v.id], kind: "tower", tx: p.x, ty: p.y })).toBeNull();
+      expect(
+        g2.command(0, { type: "build", units: [v.id], kind: "tower", tx: p.x, ty: p.y }),
+      ).toBeNull();
       const tower = [...g2.buildings.values()].find((b) => b.kind === "tower")!;
       tower.done = true;
       tower.hp = tower.maxHp;
@@ -112,7 +123,9 @@ describe("village", () => {
     const hall = g.hall(0)!;
     const spot = findSpot(g, "house", { x: hall.tx + 1.5, y: hall.ty + 1.5 }, 3, 8)!;
     const cap = g.popCap(0);
-    expect(g.command(0, { type: "build", units: [v.id], kind: "house", tx: spot.x, ty: spot.y })).toBeNull();
+    expect(
+      g.command(0, { type: "build", units: [v.id], kind: "house", tx: spot.x, ty: spot.y }),
+    ).toBeNull();
     expect(g.players[0].stock.timber).toBe(200 - BUILDINGS.house.cost.timber!);
     run(g, 40);
     expect(g.popCap(0)).toBe(cap + 5);
@@ -122,10 +135,16 @@ describe("village", () => {
     const g = new Game({ seed: 2, mode: "skirmish", difficulty: "normal" });
     const v = unitsOf(g, 0).find((u) => u.kind === "villager")!;
     const hall = g.hall(0)!;
-    expect(g.command(0, { type: "build", units: [v.id], kind: "fort", tx: hall.tx, ty: hall.ty + 6 })).toMatch(/era/);
-    expect(g.command(0, { type: "build", units: [v.id], kind: "house", tx: hall.tx, ty: hall.ty })).toBe("Can't build there");
+    expect(
+      g.command(0, { type: "build", units: [v.id], kind: "fort", tx: hall.tx, ty: hall.ty + 6 }),
+    ).toMatch(/era/);
+    expect(
+      g.command(0, { type: "build", units: [v.id], kind: "house", tx: hall.tx, ty: hall.ty }),
+    ).toBe("Can't build there");
     g.players[0].stock.rice = 10;
-    expect(g.command(0, { type: "train", building: hall.id, kind: "villager" })).toBe("Not enough rice");
+    expect(g.command(0, { type: "train", building: hall.id, kind: "villager" })).toBe(
+      "Not enough rice",
+    );
     // Can't order the other side's units.
     const foe = unitsOf(g, 1)[0];
     g.command(0, { type: "move", units: [foe.id], x: 1, y: 1 });
@@ -162,7 +181,10 @@ describe("whole games", () => {
       const g = new Game({ seed: 5, mode: "skirmish", difficulty: "normal" });
       const ais = [new Ai(g, 0, "normal"), new Ai(g, 1, "normal")];
       run(g, 300, ais);
-      return JSON.stringify({ s: g.players, u: [...g.units.values()].map((u) => [u.id, u.x.toFixed(3), u.y.toFixed(3), u.hp]) });
+      return JSON.stringify({
+        s: g.players,
+        u: [...g.units.values()].map((u) => [u.id, u.x.toFixed(3), u.y.toFixed(3), u.hp]),
+      });
     };
     expect(play()).toBe(play());
   });

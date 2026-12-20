@@ -4,7 +4,8 @@ import { MokshapatGame } from "./mokshapat-game";
 
 export const metadata: Metadata = {
   title: "Mokshapat",
-  description: "Snakes and ladders as it began: a board of good and bad deeds. Play with friends or bots.",
+  description:
+    "Snakes and ladders as it began: a board of good and bad deeds. Play with friends or bots.",
 };
 
 export default function MokshapatPage() {

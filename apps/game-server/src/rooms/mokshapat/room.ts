@@ -10,13 +10,13 @@
  * and quick play (strangers, standard rules; bots fill in after a wait).
  */
 import { randomInt } from "node:crypto";
-import { Room, type Client } from "@colyseus/core";
+import { type Client, Room } from "@colyseus/core";
 import {
-  MokshapatTable,
-  SEATS,
-  makeTiming,
   type ClientMessages,
   type JoinOptions,
+  MokshapatTable,
+  makeTiming,
+  SEATS,
   type ServerMessages,
 } from "@khelghar/mokshapat";
 import { claimCode, releaseCode } from "../../codes";
@@ -65,7 +65,9 @@ export class MokshapatRoom extends Room {
         lobby: () => this.lobby?.info() ?? null,
         chat: (line) => this.broadcast("chat", line satisfies ServerMessages["chat"]),
         oops: (clientId, text) =>
-          this.clients.find((c) => c.sessionId === clientId)?.send("oops", { text } satisfies ServerMessages["oops"]),
+          this.clients
+            .find((c) => c.sessionId === clientId)
+            ?.send("oops", { text } satisfies ServerMessages["oops"]),
         finished: (summary, table) => {
           void onGameFinished({
             game: "mokshapat",

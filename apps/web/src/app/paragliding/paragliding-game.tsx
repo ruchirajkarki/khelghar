@@ -1,5 +1,26 @@
 "use client";
 
+import {
+  BIRDS,
+  type BirdsId,
+  BOT_COUNTS,
+  BOT_NAMES,
+  BOT_SKILLS,
+  type BotCount,
+  COURSES,
+  type CourseId,
+  DEFAULT_OPTIONS,
+  dailySeed,
+  type FlightOptions,
+  kathmanduDateKey,
+  LANDING_WORDS,
+  makeBrain,
+  type PilotView,
+  type RaceView,
+  type Score,
+  WINDS,
+  type WindId,
+} from "@khelghar/paragliding";
 /**
  * Pokhara paragliding: launch from Sarangkot, climb in thermals, dodge birds
  * and clouds, and land on the target by Phewa Lake.
@@ -9,37 +30,16 @@
  * server through the shared lobby.
  */
 import { useEffect, useMemo, useState } from "react";
-import {
-  BIRDS,
-  BOT_COUNTS,
-  BOT_NAMES,
-  BOT_SKILLS,
-  COURSES,
-  DEFAULT_OPTIONS,
-  LANDING_WORDS,
-  WINDS,
-  dailySeed,
-  kathmanduDateKey,
-  makeBrain,
-  type BirdsId,
-  type BotCount,
-  type CourseId,
-  type FlightOptions,
-  type PilotView,
-  type RaceView,
-  type Score,
-  type WindId,
-} from "@khelghar/paragliding";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
-import { VoiceChat } from "@/components/voice/voice-chat";
 import { useTheme } from "@/components/theme/theme-provider";
+import { VoiceChat } from "@/components/voice/voice-chat";
 import { playSound } from "@/lib/sound";
+import { FlightScreen, landingLine } from "./flight-screen";
 import { CANOPIES, SOUNDS } from "./look";
 import { FlightSession } from "./session";
-import { FlightScreen, landingLine } from "./flight-screen";
-import { useGlideRoom, type GlideRoom } from "./use-glide-room";
+import { type GlideRoom, useGlideRoom } from "./use-glide-room";
 
 const NAME_KEY = "khelghar:name";
 const BEST_KEY = "khelghar:paragliding:best";
@@ -57,9 +57,13 @@ export function ParaglidingGame() {
   const room = useGlideRoom();
   const [solo, setSolo] = useState<SoloSetup | null>(null);
 
-  if (solo) return <SoloFlight key={`${solo.seed}-${solo.options.course}`} setup={solo} onChange={setSolo} />;
+  if (solo)
+    return (
+      <SoloFlight key={`${solo.seed}-${solo.options.course}`} setup={solo} onChange={setSolo} />
+    );
 
-  if (room.conn.status === "in-room" && room.view) return <OnlineRace room={room} view={room.view} />;
+  if (room.conn.status === "in-room" && room.view)
+    return <OnlineRace room={room} view={room.view} />;
 
   return (
     <Entry
@@ -69,7 +73,8 @@ export function ParaglidingGame() {
         setSolo({
           options,
           sky,
-          seed: sky === "today" ? dailySeed(kathmanduDateKey()) : Math.floor(Math.random() * 2 ** 32),
+          seed:
+            sky === "today" ? dailySeed(kathmanduDateKey()) : Math.floor(Math.random() * 2 ** 32),
         })
       }
       onEnter={room.enter}
@@ -92,9 +97,24 @@ function OptionRows({
     (Object.keys(table) as T[]).map((id) => ({ id, label: table[id].label }));
   return (
     <div className="space-y-3">
-      <ChoiceRow<CourseId> label="Course" value={options.course} choices={ids(COURSES)} onChange={(course) => onChange({ ...options, course })} />
-      <ChoiceRow<WindId> label="Lake breeze" value={options.wind} choices={ids(WINDS)} onChange={(wind) => onChange({ ...options, wind })} />
-      <ChoiceRow<BirdsId> label="Birds" value={options.birds} choices={ids(BIRDS)} onChange={(birds) => onChange({ ...options, birds })} />
+      <ChoiceRow<CourseId>
+        label="Course"
+        value={options.course}
+        choices={ids(COURSES)}
+        onChange={(course) => onChange({ ...options, course })}
+      />
+      <ChoiceRow<WindId>
+        label="Lake breeze"
+        value={options.wind}
+        choices={ids(WINDS)}
+        onChange={(wind) => onChange({ ...options, wind })}
+      />
+      <ChoiceRow<BirdsId>
+        label="Birds"
+        value={options.birds}
+        choices={ids(BIRDS)}
+        onChange={(birds) => onChange({ ...options, birds })}
+      />
       {withBots && (
         <ChoiceRow<BotCount>
           label="Bot pilots"
@@ -127,7 +147,9 @@ function Entry({
       <PlayModes
         busy={busy}
         error={error}
-        onEnter={(req, name) => (req.mode === "solo" ? onSolo(soloOpts, sky) : onEnter(req, name, roomOpts))}
+        onEnter={(req, name) =>
+          req.mode === "solo" ? onSolo(soloOpts, sky) : onEnter(req, name, roomOpts)
+        }
         soloText="Fly today's sky or a new one, with bot pilots if you like."
         quickText="Race whoever is online in the same sky. If it's quiet, bots fill in."
         soloOptions={
@@ -158,24 +180,31 @@ function HowToPlay() {
     <details className={`${ui.panel} text-sm text-fg`} open>
       <summary className="cursor-pointer font-semibold">How to fly</summary>
       <ul className="mt-3 list-disc space-y-1.5 pl-5">
-        <li>You launch from Sarangkot. The landing field and its red and white target are by Phewa Lake.</li>
         <li>
-          Let go of everything to <b>glide</b>. Hold <b>Circle</b> (↑, W or Space, or the left half of the sky) to turn
-          in circles: in a thermal you go up. Hold <b>Speed bar</b> (↓, S or Shift, or the right half) to fly faster
-          and lose height.
+          You launch from Sarangkot. The landing field and its red and white target are by Phewa
+          Lake.
         </li>
         <li>
-          Thermals are the warm shimmering columns under the white clouds. The beeping (sound on) gets faster in
-          stronger lift. Stop circling before you reach the cloud: time in a cloud costs points.
-        </li>
-        <li>Birds love thermals too. Hitting one costs points and sends you tumbling for a moment.</li>
-        <li>
-          Land as close to the target as you can, and quickly. Too high near the end? Circle down or use the speed bar.
-          Overshoot and you&apos;re in the lake.
+          Let go of everything to <b>glide</b>. Hold <b>Circle</b> (↑, W or Space, or the left half
+          of the sky) to turn in circles: in a thermal you go up. Hold <b>Speed bar</b> (↓, S or
+          Shift, or the right half) to fly faster and lose height.
         </li>
         <li>
-          Points: up to 500 for landing on the target, 200 for making the field, up to 400 for time. Landing short
-          scores by distance. Birds −60 each, clouds −8 a second, landing on the speed bar −100.
+          Thermals are the warm shimmering columns under the white clouds. The beeping (sound on)
+          gets faster in stronger lift. Stop circling before you reach the cloud: time in a cloud
+          costs points.
+        </li>
+        <li>
+          Birds love thermals too. Hitting one costs points and sends you tumbling for a moment.
+        </li>
+        <li>
+          Land as close to the target as you can, and quickly. Too high near the end? Circle down or
+          use the speed bar. Overshoot and you&apos;re in the lake.
+        </li>
+        <li>
+          Points: up to 500 for landing on the target, 200 for making the field, up to 400 for time.
+          Landing short scores by distance. Birds −60 each, clouds −8 a second, landing on the speed
+          bar −100.
         </li>
       </ul>
     </details>
@@ -200,7 +229,13 @@ function readBest(): Best {
   return { day: "", today: 0, ever: 0 };
 }
 
-function SoloFlight({ setup, onChange }: { setup: SoloSetup; onChange: (s: SoloSetup | null) => void }) {
+function SoloFlight({
+  setup,
+  onChange,
+}: {
+  setup: SoloSetup;
+  onChange: (s: SoloSetup | null) => void;
+}) {
   const { soundOn } = useTheme();
   const [attempt, setAttempt] = useState(0);
   const session = useMemo(() => {
@@ -211,7 +246,13 @@ function SoloFlight({ setup, onChange }: { setup: SoloSetup; onChange: (s: SoloS
       colour: i + 1,
       brain: makeBrain(setup.seed, i, BOT_SKILLS[i]),
     }));
-    return new FlightSession(setup.seed, setup.options, { inMs: GET_READY_MS }, { id: "me", name, colour: 0 }, bots);
+    return new FlightSession(
+      setup.seed,
+      setup.options,
+      { inMs: GET_READY_MS },
+      { id: "me", name, colour: 0 },
+      bots,
+    );
     // A new attempt makes a new session.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setup, attempt]);
@@ -238,12 +279,18 @@ function SoloFlight({ setup, onChange }: { setup: SoloSetup; onChange: (s: SoloS
     const day = kathmanduDateKey();
     const next: Best = {
       day,
-      today: setup.sky === "today" ? Math.max(b.day === day ? b.today : 0, score.total) : b.day === day ? b.today : 0,
+      today:
+        setup.sky === "today"
+          ? Math.max(b.day === day ? b.today : 0, score.total)
+          : b.day === day
+            ? b.today
+            : 0,
       ever: Math.max(b.ever, score.total),
     };
     localStorage.setItem(BEST_KEY, JSON.stringify(next));
     setBest(next);
-    if (soundOn && score.kind === "field" && Math.abs(score.metresFromTarget) < 20) playSound(SOUNDS.win);
+    if (soundOn && score.kind === "field" && Math.abs(score.metresFromTarget) < 20)
+      playSound(SOUNDS.win);
   };
 
   const again = () => {
@@ -253,15 +300,17 @@ function SoloFlight({ setup, onChange }: { setup: SoloSetup; onChange: (s: SoloS
   };
 
   const ranked = results
-    ? [...results].sort((a, b) => b.score.total - a.score.total || a.score.seconds - b.score.seconds)
+    ? [...results].sort(
+        (a, b) => b.score.total - a.score.total || a.score.seconds - b.score.seconds,
+      )
     : null;
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
         <span>
-          {setup.sky === "today" ? `Today's sky (${kathmanduDateKey()})` : "A new sky"} · {COURSES[setup.options.course].label} ·{" "}
-          {WINDS[setup.options.wind].label}
+          {setup.sky === "today" ? `Today's sky (${kathmanduDateKey()})` : "A new sky"} ·{" "}
+          {COURSES[setup.options.course].label} · {WINDS[setup.options.wind].label}
         </span>
         <button className={ui.quietButton} onClick={() => onChange(null)}>
           Back
@@ -277,12 +326,20 @@ function SoloFlight({ setup, onChange }: { setup: SoloSetup; onChange: (s: SoloS
               <ScoreCard score={mine} />
               {best && (
                 <p className="text-sm text-muted">
-                  {setup.sky === "today" && <>Your best today: {best.today} · </>}Your best ever: {best.ever}
+                  {setup.sky === "today" && <>Your best today: {best.today} · </>}Your best ever:{" "}
+                  {best.ever}
                 </p>
               )}
               {ranked ? (
                 <ResultsTable
-                  rows={ranked.map((r, i) => ({ id: r.id, place: i + 1, name: r.isYou ? `${r.name} (you)` : r.name, colour: r.colour, score: r.score, isBot: !r.isYou }))}
+                  rows={ranked.map((r, i) => ({
+                    id: r.id,
+                    place: i + 1,
+                    name: r.isYou ? `${r.name} (you)` : r.name,
+                    colour: r.colour,
+                    score: r.score,
+                    isBot: !r.isYou,
+                  }))}
                 />
               ) : (
                 session.botsFlying && (
@@ -297,7 +354,9 @@ function SoloFlight({ setup, onChange }: { setup: SoloSetup; onChange: (s: SoloS
                 </button>
                 <button
                   className={ui.quietButton}
-                  onClick={() => onChange({ ...setup, sky: "new", seed: Math.floor(Math.random() * 2 ** 32) })}
+                  onClick={() =>
+                    onChange({ ...setup, sky: "new", seed: Math.floor(Math.random() * 2 ** 32) })
+                  }
                 >
                   New sky
                 </button>
@@ -327,22 +386,36 @@ function OnlineRace({ room, view }: { room: GlideRoom; view: RaceView }) {
 
   return (
     <div className="space-y-4">
-      {conn.status === "in-room" && conn.dropped && <p className={ui.error}>Connection lost. Getting your place back…</p>}
+      {conn.status === "in-room" && conn.dropped && (
+        <p className={ui.error}>Connection lost. Getting your place back…</p>
+      )}
       {notice && <p className={ui.error}>{notice}</p>}
       <div className="grid gap-4 lg:grid-cols-[1fr_18rem]">
         <div className="space-y-4">
           {view.phase === "lobby" && room.lobby && room.lobby.mode === "quick" && (
-            <WaitingRoom lobby={room.lobby} gameName="Pokhara Paragliding" onStartWithBots={room.startWithBots} />
+            <WaitingRoom
+              lobby={room.lobby}
+              gameName="Pokhara Paragliding"
+              onStartWithBots={room.startWithBots}
+            />
           )}
           {view.phase === "lobby" && room.lobby?.mode !== "quick" && (
             <>
-              {room.lobby && <WaitingRoom lobby={room.lobby} gameName="Pokhara Paragliding" onStartWithBots={room.startWithBots} />}
+              {room.lobby && (
+                <WaitingRoom
+                  lobby={room.lobby}
+                  gameName="Pokhara Paragliding"
+                  onStartWithBots={room.startWithBots}
+                />
+              )}
               <RoomRules view={view} isHost={isHost} room={room} />
             </>
           )}
           {flying && me?.inRace && <OnlineFlight room={room} view={view} />}
           {flying && !me?.inRace && (
-            <p className={`${ui.panel} text-center`}>A flight is in the air. You&apos;ll launch with everyone in the next one.</p>
+            <p className={`${ui.panel} text-center`}>
+              A flight is in the air. You&apos;ll launch with everyone in the next one.
+            </p>
           )}
           {view.phase === "results" && (
             <div className={`${ui.panel} space-y-3`}>
@@ -350,7 +423,14 @@ function OnlineRace({ room, view }: { room: GlideRoom; view: RaceView }) {
               <ResultsTable
                 rows={view.pilots
                   .filter((p) => p.score)
-                  .map((p) => ({ id: p.id, place: p.place ?? 0, name: p.isYou ? `${p.name} (you)` : p.name, colour: p.colour, score: p.score!, isBot: p.isBot }))}
+                  .map((p) => ({
+                    id: p.id,
+                    place: p.place ?? 0,
+                    name: p.isYou ? `${p.name} (you)` : p.name,
+                    colour: p.colour,
+                    score: p.score!,
+                    isBot: p.isBot,
+                  }))}
               />
               {isHost ? (
                 <div className="space-y-3 border-t border-line pt-3">
@@ -374,7 +454,17 @@ function OnlineRace({ room, view }: { room: GlideRoom; view: RaceView }) {
   );
 }
 
-function RoomRules({ view, isHost, room, compact }: { view: RaceView; isHost: boolean; room: GlideRoom; compact?: boolean }) {
+function RoomRules({
+  view,
+  isHost,
+  room,
+  compact,
+}: {
+  view: RaceView;
+  isHost: boolean;
+  room: GlideRoom;
+  compact?: boolean;
+}) {
   const o = view.options;
   return (
     <div className={compact ? "space-y-3" : `${ui.panel} space-y-3`}>
@@ -389,7 +479,8 @@ function RoomRules({ view, isHost, room, compact }: { view: RaceView; isHost: bo
       ) : (
         <p className="text-sm text-muted">
           {COURSES[o.course].label} · {WINDS[o.wind].label} · {BIRDS[o.birds].label} birds ·{" "}
-          {o.bots === 0 ? "no bots" : `${o.bots} bot${o.bots === 1 ? "" : "s"}`}. The host launches the race.
+          {o.bots === 0 ? "no bots" : `${o.bots} bot${o.bots === 1 ? "" : "s"}`}. The host launches
+          the race.
         </p>
       )}
     </div>
@@ -420,7 +511,15 @@ function OnlineFlight({ room, view }: { room: GlideRoom; view: RaceView }) {
     session.setRemote(
       view.pilots
         .filter((p) => !p.isYou && !p.isBot && p.inRace)
-        .map((p) => ({ id: p.id, name: p.name, colour: p.colour, x: p.x, y: p.y, control: p.control, landed: !!p.landed })),
+        .map((p) => ({
+          id: p.id,
+          name: p.name,
+          colour: p.colour,
+          x: p.x,
+          y: p.y,
+          control: p.control,
+          landed: !!p.landed,
+        })),
     );
   }, [view, session]);
 
@@ -434,7 +533,9 @@ function OnlineFlight({ room, view }: { room: GlideRoom; view: RaceView }) {
         landed && (
           <div className={`${ui.panel} space-y-2`}>
             <ScoreCard score={landed} />
-            <p className="text-sm text-muted">Waiting for everyone to land. The server&apos;s score is the one that counts.</p>
+            <p className="text-sm text-muted">
+              Waiting for everyone to land. The server&apos;s score is the one that counts.
+            </p>
           </div>
         )
       }
@@ -449,7 +550,10 @@ function Pilots({ view }: { view: RaceView }) {
       <ul className="space-y-1.5 text-sm">
         {view.pilots.map((p: PilotView) => (
           <li key={p.id} className="flex items-center gap-2">
-            <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: CANOPIES[p.colour % CANOPIES.length].css }} />
+            <span
+              className="h-3 w-3 shrink-0 rounded-full"
+              style={{ background: CANOPIES[p.colour % CANOPIES.length].css }}
+            />
             <span className={p.connected ? "" : "text-muted line-through"}>
               {p.name}
               {p.isYou && " (you)"}
@@ -514,7 +618,10 @@ function ResultsTable({
           <tr key={r.id} className="border-t border-line">
             <td className="py-1.5 pr-2 font-semibold">{r.place}</td>
             <td className="py-1.5 pr-2">
-              <span className="mr-2 inline-block h-2.5 w-2.5 rounded-full" style={{ background: CANOPIES[r.colour % CANOPIES.length].css }} />
+              <span
+                className="mr-2 inline-block h-2.5 w-2.5 rounded-full"
+                style={{ background: CANOPIES[r.colour % CANOPIES.length].css }}
+              />
               {r.name}
               {r.isBot && !r.name.endsWith("(you)") && <span className="text-muted"> (bot)</span>}
             </td>

@@ -1,6 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client, type Room } from "@colyseus/sdk";
-import { ROOM_NAME, makeTrail, placeAt, type TripView } from "@khelghar/safari";
+import { makeTrail, placeAt, ROOM_NAME, type TripView } from "@khelghar/safari";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const { defineServer } = await import("@colyseus/core");
 const { WebSocketTransport } = await import("@colyseus/ws-transport");
@@ -23,7 +23,8 @@ class Player {
   constructor(public room: Room) {
     room.onMessage("trip", (v: TripView) => {
       this.view = v;
-      if (v.startsInMs !== undefined && v.phase === "countdown") this.t0 = Date.now() + v.startsInMs;
+      if (v.startsInMs !== undefined && v.phase === "countdown")
+        this.t0 = Date.now() + v.startsInMs;
     });
     room.onMessage("oops", (o: { text: string }) => this.oops.push(o.text));
     room.onMessage("lobby", () => {});

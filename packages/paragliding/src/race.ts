@@ -9,18 +9,18 @@
  * time to arrive) and its copy is the one that scores. Inputs that claim a
  * step too far ahead of the server's clock are refused.
  */
-import { BOT_NAMES, BOT_SKILLS, botControl, makeBrain, type BotBrain } from "./bot";
-import { Flight, GLIDE, STEP_MS, isControl, type Control } from "./flight";
+import { BOT_NAMES, BOT_SKILLS, type BotBrain, botControl, makeBrain } from "./bot";
+import { type Control, Flight, GLIDE, isControl, STEP_MS } from "./flight";
 import { cleanOptions, DEFAULT_OPTIONS, type FlightOptions } from "./options";
 import {
-  MAX_PLAYERS,
-  cleanName,
   type ClientMessages,
+  cleanName,
+  MAX_PLAYERS,
   type Phase,
   type PilotView,
   type RaceView,
 } from "./protocol";
-import { compareScores, scoreFlight, type Score } from "./score";
+import { compareScores, type Score, scoreFlight } from "./score";
 import { makeSky, type Sky } from "./sky";
 
 export interface RaceTiming {
@@ -155,7 +155,8 @@ export class GlideRace {
     if (p.flight && this.isPlaying()) p.connected = false;
     else this.pilots.delete(id);
     if (this.hostId === id) {
-      this.hostId = [...this.pilots.values()].find((x) => !x.isBot && x.connected && x.id !== id)?.id ?? null;
+      this.hostId =
+        [...this.pilots.values()].find((x) => !x.isBot && x.connected && x.id !== id)?.id ?? null;
     }
     this.host.changed();
   }
@@ -196,7 +197,10 @@ export class GlideRace {
     if (!p?.flight || p.isBot || !this.isPlaying()) return;
     if (!isControl(c) || typeof s !== "number" || !Number.isInteger(s) || s < 0) return;
     const nowStep = Math.floor((this.host.now() - this.startAt) / STEP_MS);
-    if (s > Math.max(0, nowStep) + this.timing.futureSteps || p.inputs.length >= MAX_QUEUED_INPUTS) {
+    if (
+      s > Math.max(0, nowStep) + this.timing.futureSteps ||
+      p.inputs.length >= MAX_QUEUED_INPUTS
+    ) {
       p.refused++;
       return;
     }
@@ -246,7 +250,13 @@ export class GlideRace {
   results(): RaceResult[] {
     return [...this.pilots.values()]
       .filter((p) => p.score)
-      .map((p) => ({ id: p.id, name: p.name, isBot: p.isBot, place: p.place ?? 0, score: p.score! }))
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        isBot: p.isBot,
+        place: p.place ?? 0,
+        score: p.score!,
+      }))
       .sort((a, b) => a.place - b.place);
   }
 
@@ -267,7 +277,11 @@ export class GlideRace {
     this.sky = makeSky(this.seed, this.options);
     for (let i = 0; i < bots; i++) {
       const id = `bot-${this.race}-${i}`;
-      const p = this.newPilot(id, this.uniqueName(BOT_NAMES[(this.race + i) % BOT_NAMES.length]), true);
+      const p = this.newPilot(
+        id,
+        this.uniqueName(BOT_NAMES[(this.race + i) % BOT_NAMES.length]),
+        true,
+      );
       p.brain = makeBrain(this.seed, i, BOT_SKILLS[i % BOT_SKILLS.length]);
       this.pilots.set(id, p);
     }
@@ -325,7 +339,8 @@ export class GlideRace {
     this.phase = "results";
     this.clearTimers();
     if (this.hostId && !this.pilots.get(this.hostId)?.connected) {
-      this.hostId = [...this.pilots.values()].find((x) => !x.isBot && x.connected)?.id ?? this.hostId;
+      this.hostId =
+        [...this.pilots.values()].find((x) => !x.isBot && x.connected)?.id ?? this.hostId;
     }
     this.host.finished?.(this.results(), this);
     this.host.changed();

@@ -58,13 +58,13 @@ As implemented in `packages/lukamari/src/rules.ts` with `DEFAULT_CONFIG`:
 
 Zones and allowed disguises (`ZONE_KINDS` in `packages/lukamari/src/map.ts`):
 
-| Zone | Disguises allowed |
-| --- | --- |
-| roof | pigeon, cat |
-| steps (temple plinth) | pigeon, lamp, pot, dog |
+| Zone                    | Disguises allowed        |
+| ----------------------- | ------------------------ |
+| roof                    | pigeon, cat              |
+| steps (temple plinth)   | pigeon, lamp, pot, dog   |
 | ground (open courtyard) | pigeon, pot, basket, dog |
-| water (hiti) | pot, pigeon |
-| alley | dog, basket, cat, pot |
+| water (hiti)            | pot, pigeon              |
+| alley                   | dog, basket, cat, pot    |
 
 The weights in `ZONE_KINDS` also set how often decoys are each kind. `ZONE_FILL` sets how likely each spot is to get a decoy at the start of a round (0.5 to 0.7). The map has 41 spots.
 

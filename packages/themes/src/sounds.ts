@@ -26,7 +26,11 @@ const growl = (freq: number, gain = 0.4): SoundRecipe => ({
   ],
 });
 
-const fanfare = (base: number, wave: "sine" | "triangle" | "square" = "triangle", gain = 0.22): SoundRecipe => ({
+const fanfare = (
+  base: number,
+  wave: "sine" | "triangle" | "square" = "triangle",
+  gain = 0.22,
+): SoundRecipe => ({
   notes: [
     { wave, freq: base, duration: 0.14, gain },
     { wave, freq: base * 1.26, duration: 0.14, gain },
@@ -51,7 +55,12 @@ export const SOUND_SETS: Record<string, ThemeSounds> = {
   drum: {
     place: thud(220, 0.5),
     move: thud(170, 0.4),
-    capture: { notes: [...thud(110, 0.6).notes, { wave: "noise", freq: 0, duration: 0.12, gain: 0.3, at: 0.08 }] },
+    capture: {
+      notes: [
+        ...thud(110, 0.6).notes,
+        { wave: "noise", freq: 0, duration: 0.12, gain: 0.3, at: 0.08 },
+      ],
+    },
     win: fanfare(294, "triangle"),
   },
   bells: {

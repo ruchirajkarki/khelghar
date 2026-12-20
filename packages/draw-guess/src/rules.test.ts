@@ -1,35 +1,37 @@
 import { describe, expect, it } from "vitest";
 import {
-  BOARD_H,
-  BOARD_W,
-  MAX_POINTS_PER_OP,
-  SCORING,
-  TURN_END_MS,
-  WORDS,
   addPlayer,
   answerKeys,
   applyOp,
+  BOARD_H,
+  BOARD_W,
   checkGuess,
   cleanOp,
   createGame,
   emptyDrawing,
+  type GameState,
+  MAX_POINTS_PER_OP,
   maskWord,
   nextWakeAt,
   pickWord,
   removePlayer,
+  SCORING,
   standings,
   submitGuess,
+  TURN_END_MS,
   tick,
   viewFor,
-  type GameState,
+  WORDS,
   type Word,
 } from "./index";
 
 /** Same numbers every run. */
-const seeded = (seed = 1) => () => {
-  seed = (seed * 16807) % 2147483647;
-  return (seed - 1) / 2147483646;
-};
+const seeded =
+  (seed = 1) =>
+  () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
 
 const people = (n: number) =>
   Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `Player ${i}` }));
@@ -162,16 +164,26 @@ describe("a game", () => {
     const w = word(s);
     // The drawer can chat, but not the word.
     expect(submitGuess(s, "p0", `it's ${w.text}`, T0).outcome.kind).toBe("blocked");
-    expect(submitGuess(s, "p0", "nearly there", T0).outcome).toMatchObject({ kind: "chat", audience: "all" });
+    expect(submitGuess(s, "p0", "nearly there", T0).outcome).toMatchObject({
+      kind: "chat",
+      audience: "all",
+    });
     // A guesser hiding the word in a sentence doesn't score, and it's held back.
     expect(submitGuess(s, "p1", `is it ${w.text} lol`, T0).outcome.kind).toBe("blocked");
-    expect(submitGuess(s, "p1", "zzzz", T0).outcome).toEqual({ kind: "chat", audience: "all", close: false });
+    expect(submitGuess(s, "p1", "zzzz", T0).outcome).toEqual({
+      kind: "chat",
+      audience: "all",
+      close: false,
+    });
   });
 
   it("shows hint letters as time passes", () => {
     let s = start(3);
     // Use a long word so both hints show.
-    s = { ...s, turn: { ...s.turn!, word: WORDS.find((w) => w.id === "pashupatinath")!, hints: [] } };
+    s = {
+      ...s,
+      turn: { ...s.turn!, word: WORDS.find((w) => w.id === "pashupatinath")!, hints: [] },
+    };
     s = {
       ...s,
       turn: {
@@ -279,7 +291,10 @@ describe("drawing ops", () => {
     d = applyOp(d, cleanOp({ t: "start", id: 1, color: 3, size: 10, x: 5, y: 5 })!)!;
     d = applyOp(d, cleanOp({ t: "add", id: 1, pts: [10, 10, 20, 20] })!)!;
     d = applyOp(d, cleanOp({ t: "start", id: 2, color: 0, size: 40, x: 1, y: 1 })!)!;
-    expect(d.strokes.map((s) => s.points)).toEqual([[5, 5, 10, 10, 20, 20], [1, 1]]);
+    expect(d.strokes.map((s) => s.points)).toEqual([
+      [5, 5, 10, 10, 20, 20],
+      [1, 1],
+    ]);
     d = applyOp(d, { t: "undo" })!;
     expect(d.strokes).toHaveLength(1);
     d = applyOp(d, { t: "clear" })!;
@@ -288,12 +303,22 @@ describe("drawing ops", () => {
   });
 
   it("drops bad ops and clamps points to the board", () => {
-    expect(cleanOp({ t: "start", id: 1, color: 99, size: 10, x: 0, y: 0 })).toMatchObject({ color: 11 });
+    expect(cleanOp({ t: "start", id: 1, color: 99, size: 10, x: 0, y: 0 })).toMatchObject({
+      color: 11,
+    });
     expect(cleanOp({ t: "start", id: 1, color: 1, size: 7, x: 0, y: 0 })).toBeNull();
     expect(cleanOp({ t: "add", id: 1, pts: [1] })).toBeNull();
-    expect(cleanOp({ t: "add", id: 1, pts: new Array(MAX_POINTS_PER_OP * 2 + 2).fill(1) })).toBeNull();
-    expect(cleanOp({ t: "add", id: 1, pts: [-5, 99999] })).toEqual({ t: "add", id: 1, pts: [0, BOARD_H] });
-    expect(cleanOp({ t: "start", id: 1, color: 1, size: 4, x: 5000, y: 3 })).toMatchObject({ x: BOARD_W });
+    expect(
+      cleanOp({ t: "add", id: 1, pts: new Array(MAX_POINTS_PER_OP * 2 + 2).fill(1) }),
+    ).toBeNull();
+    expect(cleanOp({ t: "add", id: 1, pts: [-5, 99999] })).toEqual({
+      t: "add",
+      id: 1,
+      pts: [0, BOARD_H],
+    });
+    expect(cleanOp({ t: "start", id: 1, color: 1, size: 4, x: 5000, y: 3 })).toMatchObject({
+      x: BOARD_W,
+    });
     expect(cleanOp({ t: "nope" })).toBeNull();
     expect(cleanOp("start")).toBeNull();
     // Points only go on the stroke being drawn.

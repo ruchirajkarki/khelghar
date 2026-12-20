@@ -11,14 +11,14 @@
  * Every other room is private: friends join with the code.
  */
 import { randomInt } from "node:crypto";
-import { Room, type Client } from "@colyseus/core";
+import { type Client, Room } from "@colyseus/core";
 import {
+  type ClientMessages,
   EverestTable,
-  SEATS,
+  type JoinOptions,
   makeTiming,
   makeWeather,
-  type ClientMessages,
-  type JoinOptions,
+  SEATS,
   type ServerMessages,
 } from "@khelghar/everest";
 import { claimCode, releaseCode } from "../../codes";
@@ -28,7 +28,15 @@ import { onGameFinished } from "../../hooks";
 const SPEED = Number(process.env.EVEREST_SPEED ?? 1) || 1;
 const RECONNECT_SECONDS = Math.max(1, Math.round(60 / SPEED));
 
-const MESSAGES: (keyof ClientMessages)[] = ["takeRole", "start", "choose", "ready", "continue", "chat", "playAgain"];
+const MESSAGES: (keyof ClientMessages)[] = [
+  "takeRole",
+  "start",
+  "choose",
+  "ready",
+  "continue",
+  "chat",
+  "playAgain",
+];
 
 const secureRandom = () => randomInt(2 ** 31) / 2 ** 31;
 
@@ -57,7 +65,9 @@ export class EverestRoom extends Room {
         },
         chat: (line) => this.broadcast("chat", line satisfies ServerMessages["chat"]),
         oops: (clientId, text) =>
-          this.clients.find((c) => c.sessionId === clientId)?.send("oops", { text } satisfies ServerMessages["oops"]),
+          this.clients
+            .find((c) => c.sessionId === clientId)
+            ?.send("oops", { text } satisfies ServerMessages["oops"]),
         finished: (result, table) => {
           void onGameFinished({
             game: "everest",

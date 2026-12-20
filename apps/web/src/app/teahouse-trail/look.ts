@@ -3,11 +3,14 @@
  * theme gets a matching mountainside with no colours of the game's own.
  * If the theme system later gets a `games.teahouseTrail` block, read it here.
  */
-import { toHex, type Theme } from "@khelghar/themes";
+
 import type { Season, Weather } from "@khelghar/teahouse-trail";
+import { type Theme, toHex } from "@khelghar/themes";
 
 export function luminance(c: number) {
-  const r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+  const r = (c >> 16) & 255,
+    g = (c >> 8) & 255,
+    b = c & 255;
   return 0.299 * r + 0.587 * g + 0.114 * b;
 }
 
@@ -73,7 +76,9 @@ export function trailLook(theme: Theme): TrailLook {
   return {
     dark,
     skyTop: dark ? mix(ui.background, 0x0b1630, 0.5) : mix(0x6f9fcc, ui.accent, 0.1),
-    skyLow: dark ? mix(ui.surfaceRaised, 0x25345a, 0.5) : mix(0xe9dcc0, uiDark ? ui.accent : ui.background, snowTheme ? 0.6 : 0.15),
+    skyLow: dark
+      ? mix(ui.surfaceRaised, 0x25345a, 0.5)
+      : mix(0xe9dcc0, uiDark ? ui.accent : ui.background, snowTheme ? 0.6 : 0.15),
     dusk: dark ? 0x05070f : mix(0x2a1a3a, ui.accent, 0.15),
     sun: dark ? 0xf3ecd2 : mix(0xfff2c8, highlights.selected, 0.25),
     stars: dark,
@@ -90,13 +95,25 @@ export function trailLook(theme: Theme): TrailLook {
     rhodo: mix(ui.danger, 0xd2343a, 0.4),
     stone: dark ? mix(ui.border, 0x8d8a82, 0.5) : mix(0xb3a58f, board.base, 0.15),
     stoneShade: dark ? mix(ui.background, 0x55524c, 0.5) : mix(0x7f725e, board.rim, 0.2),
-    roofs: [blue, green, mix(ui.danger, 0x9c3a2b, 0.5), mix(blue, paper, 0.25), mix(green, ink, 0.2)],
+    roofs: [
+      blue,
+      green,
+      mix(ui.danger, 0x9c3a2b, 0.5),
+      mix(blue, paper, 0.25),
+      mix(green, ink, 0.2),
+    ],
     wood: dark ? mix(board.rim, 0x5a3e26, 0.5) : mix(0x6e4a2a, board.rim, 0.3),
     window: dark ? mix(ui.background, 0x1a1a22, 0.5) : 0x3a3328,
     windowLit: mix(0xffd27a, highlights.selected, 0.3),
     smoke: dark ? 0x8a8f9a : 0xe9e6df,
     flags: [0x3a6ea5, 0xf2f2ee, 0xc8372d, 0x3f8f4a, 0xe8b830],
-    jackets: [mix(ui.danger, 0xd8332a, 0.5), mix(highlights.selected, 0xf2b705, 0.4), blue, mix(green, 0x2f9e5a, 0.4), mix(ui.accent, 0xe86f3a, 0.4)],
+    jackets: [
+      mix(ui.danger, 0xd8332a, 0.5),
+      mix(highlights.selected, 0xf2b705, 0.4),
+      blue,
+      mix(green, 0x2f9e5a, 0.4),
+      mix(ui.accent, 0xe86f3a, 0.4),
+    ],
     skin: 0xb98559,
     porterCloth: dark ? 0x5b5a6e : 0x4f463e,
     basket: mix(0xa77a3e, board.rim, 0.25),
@@ -115,24 +132,41 @@ export function trailLook(theme: Theme): TrailLook {
 export function seasonal(look: TrailLook, season: Season, weather: Weather) {
   const grey = mix(look.skyLow, 0x8a8f98, 0.55);
   const wet = weather === "rain" || weather === "storm";
-  const sky = (c: number) => (wet || weather === "snow" ? mix(c, grey, 0.55) : weather === "cloudy" ? mix(c, grey, 0.25) : c);
+  const sky = (c: number) =>
+    wet || weather === "snow" ? mix(c, grey, 0.55) : weather === "cloudy" ? mix(c, grey, 0.25) : c;
   const ground =
-    season === "winter" ? mix(look.ground, look.snow, 0.45)
-    : season === "monsoon" ? mix(look.ground, 0x3f7a2e, 0.35)
-    : season === "autumn" ? mix(look.ground, 0xc2a24a, 0.3)
-    : look.ground;
+    season === "winter"
+      ? mix(look.ground, look.snow, 0.45)
+      : season === "monsoon"
+        ? mix(look.ground, 0x3f7a2e, 0.35)
+        : season === "autumn"
+          ? mix(look.ground, 0xc2a24a, 0.3)
+          : look.ground;
   const terrace =
-    season === "winter" ? mix(look.terrace, look.snow, 0.5)
-    : season === "monsoon" ? mix(look.terrace, 0x5aa03a, 0.45)
-    : season === "autumn" ? mix(look.terrace, 0xd9b44a, 0.55)
-    : mix(look.terrace, 0x8fbf5a, 0.2);
+    season === "winter"
+      ? mix(look.terrace, look.snow, 0.5)
+      : season === "monsoon"
+        ? mix(look.terrace, 0x5aa03a, 0.45)
+        : season === "autumn"
+          ? mix(look.terrace, 0xd9b44a, 0.55)
+          : mix(look.terrace, 0x8fbf5a, 0.2);
   return {
     skyTop: sky(look.skyTop),
     skyLow: sky(look.skyLow),
     ground,
     terrace,
-    ridgeFar: season === "winter" ? mix(look.ridgeFar, look.snow, 0.3) : season === "monsoon" ? mix(look.ridgeFar, 0x3f6a3a, 0.25) : look.ridgeFar,
-    ridgeNear: season === "winter" ? mix(look.ridgeNear, look.snow, 0.25) : season === "monsoon" ? mix(look.ridgeNear, 0x2f6a2a, 0.3) : look.ridgeNear,
+    ridgeFar:
+      season === "winter"
+        ? mix(look.ridgeFar, look.snow, 0.3)
+        : season === "monsoon"
+          ? mix(look.ridgeFar, 0x3f6a3a, 0.25)
+          : look.ridgeFar,
+    ridgeNear:
+      season === "winter"
+        ? mix(look.ridgeNear, look.snow, 0.25)
+        : season === "monsoon"
+          ? mix(look.ridgeNear, 0x2f6a2a, 0.3)
+          : look.ridgeNear,
     snowLine: season === "winter" ? 0.55 : season === "monsoon" ? 0.25 : 0.35,
   };
 }

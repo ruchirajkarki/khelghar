@@ -1,27 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  GOATS_TO_CAPTURE,
-  HOT_SEAT,
-  TOTAL_GOATS,
   applyMove,
+  type BaghchalTable,
   createInitialState,
+  type GameState,
+  GOATS_TO_CAPTURE,
   goatsInHand,
   goatsOnBoard,
+  HOT_SEAT,
   isPlacementPhase,
   legalMoves,
-  trappedTigers,
-  type BaghchalTable,
-  type GameState,
   type Move,
   type Players,
   type Side,
+  TOTAL_GOATS,
+  trappedTigers,
 } from "@khelghar/baghchal";
-import { useTheme } from "@/components/theme/theme-provider";
-import { ThemeRow } from "@/components/theme/theme-picker";
-import { playSound } from "@/lib/sound";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { lobbyUi } from "@/components/lobby/ui";
+import { ThemeRow } from "@/components/theme/theme-picker";
+import { useTheme } from "@/components/theme/theme-provider";
+import { playSound } from "@/lib/sound";
 import type { BoardHighlights, BoardView } from "./board-view";
 
 /** An online table: the server holds the game, this screen sends moves. */
@@ -61,10 +61,8 @@ export function BaghchalGame({
   const themeRef = useRef(theme);
   const controller = players[state.turn];
   const humanToMove =
-    !state.winner &&
-    (online ? online.table.mySide === state.turn : controller.kind === "human");
-  const sideName = (side: Side) =>
-    online ? online.table.players[side]?.name : names?.[side];
+    !state.winner && (online ? online.table.mySide === state.turn : controller.kind === "human");
+  const sideName = (side: Side) => (online ? online.table.players[side]?.name : names?.[side]);
   const moves = useMemo(() => legalMoves(state), [state]);
 
   const soundRef = useRef({ theme, soundOn });
@@ -92,7 +90,9 @@ export function BaghchalGame({
     const { theme, soundOn } = soundRef.current;
     if (soundOn) {
       const sounds = theme.sounds;
-      playSound(move.type === "place" ? sounds.place : move.type === "jump" ? sounds.capture : sounds.move);
+      playSound(
+        move.type === "place" ? sounds.place : move.type === "jump" ? sounds.capture : sounds.move,
+      );
       if (next.winner) setTimeout(() => playSound(sounds.win), 250);
     }
   }, []);
@@ -105,7 +105,13 @@ export function BaghchalGame({
     const { theme, soundOn } = soundRef.current;
     if (!soundOn || !lastMove || state.moveCount === 0) return;
     const sounds = theme.sounds;
-    playSound(lastMove.type === "place" ? sounds.place : lastMove.type === "jump" ? sounds.capture : sounds.move);
+    playSound(
+      lastMove.type === "place"
+        ? sounds.place
+        : lastMove.type === "jump"
+          ? sounds.capture
+          : sounds.move,
+    );
     if (state.winner) setTimeout(() => playSound(sounds.win), 250);
   }, [online, state.moveCount, state.winner, lastMove]);
 
@@ -131,9 +137,7 @@ export function BaghchalGame({
       return;
     }
     if (selected !== null) {
-      const m = moves.find(
-        (x) => x.type !== "place" && x.from === selected && x.to === p,
-      );
+      const m = moves.find((x) => x.type !== "place" && x.from === selected && x.to === p);
       if (m) return play(m);
     }
     const canPick = moves.some((x) => x.type !== "place" && x.from === p);
@@ -186,18 +190,15 @@ export function BaghchalGame({
     if (!view) return;
     const placing = state.turn === "goat" && isPlacementPhase(state);
     const fromSelected =
-      selected === null
-        ? []
-        : moves.filter((m) => m.type !== "place" && m.from === selected);
+      selected === null ? [] : moves.filter((m) => m.type !== "place" && m.from === selected);
     const highlights: BoardHighlights = {
-      selectable: humanToMove && !placing
-        ? [...new Set(moves.flatMap((m) => (m.type === "place" ? [] : [m.from])))]
-        : [],
+      selectable:
+        humanToMove && !placing
+          ? [...new Set(moves.flatMap((m) => (m.type === "place" ? [] : [m.from])))]
+          : [],
       selected,
       targets: fromSelected.filter((m) => m.type === "move").map((m) => m.to),
-      captureTargets: fromSelected
-        .filter((m) => m.type === "jump")
-        .map((m) => m.to),
+      captureTargets: fromSelected.filter((m) => m.type === "jump").map((m) => m.to),
       placeHints: humanToMove && placing ? moves.map((m) => m.to) : [],
       lastMove: lastMove
         ? {
@@ -219,19 +220,15 @@ export function BaghchalGame({
     : waitingFor
       ? `${waitingFor} is thinking…`
       : state.turn === "goat"
-      ? isPlacementPhase(state)
-        ? "Goats: place a goat on any empty point"
-        : "Goats: pick a goat, then where to move it"
-      : "Tigers: pick a tiger, then move or jump";
+        ? isPlacementPhase(state)
+          ? "Goats: place a goat on any empty point"
+          : "Goats: pick a goat, then where to move it"
+        : "Tigers: pick a tiger, then move or jump";
 
   return (
     <div className="flex w-full flex-col items-center gap-6 lg:flex-row lg:items-start lg:justify-center">
       <div className="relative w-full max-w-[600px]">
-        <div
-          ref={containerRef}
-          className="aspect-square w-full"
-          aria-label="Baghchal board"
-        />
+        <div ref={containerRef} className="aspect-square w-full" aria-label="Baghchal board" />
         {state.winner && (
           <div className="absolute inset-0 flex items-center justify-center rounded-md bg-bg/70">
             <div className="w-[min(20rem,90%)] rounded-md bg-surface px-6 py-5 shadow-2xl ring-1 ring-line">
@@ -278,7 +275,10 @@ export function BaghchalGame({
           <Stat label="Captured" value={state.goatsCaptured} of={GOATS_TO_CAPTURE} danger />
         </dl>
 
-        <div className="flex gap-1 py-3" aria-label={`Goats captured: ${state.goatsCaptured} of ${GOATS_TO_CAPTURE}`}>
+        <div
+          className="flex gap-1 py-3"
+          aria-label={`Goats captured: ${state.goatsCaptured} of ${GOATS_TO_CAPTURE}`}
+        >
           {Array.from({ length: GOATS_TO_CAPTURE }, (_, i) => (
             <span
               key={i}
@@ -300,7 +300,9 @@ export function BaghchalGame({
                   <span className={`truncate font-semibold ${you ? "text-accent" : ""}`}>
                     {sideName(side) ?? "Open seat"}
                     {online && you && <span className="font-normal text-muted"> (you)</span>}
-                    {p && !p.connected && <span className="font-normal text-muted"> reconnecting…</span>}
+                    {p && !p.connected && (
+                      <span className="font-normal text-muted"> reconnecting…</span>
+                    )}
                   </span>
                 </li>
               );
@@ -314,7 +316,11 @@ export function BaghchalGame({
               Restart game
             </button>
           )}
-          <button onClick={() => setSoundOn(!soundOn)} aria-pressed={soundOn} className={lobbyUi.quietButton}>
+          <button
+            onClick={() => setSoundOn(!soundOn)}
+            aria-pressed={soundOn}
+            className={lobbyUi.quietButton}
+          >
             {soundOn ? "Sound on" : "Sound off"}
           </button>
         </div>
@@ -354,7 +360,9 @@ function Stat({
 }) {
   return (
     <div>
-      <dd className={`text-2xl font-semibold tabular-nums ${danger && value > 0 ? "text-danger" : ""}`}>
+      <dd
+        className={`text-2xl font-semibold tabular-nums ${danger && value > 0 ? "text-danger" : ""}`}
+      >
         {value}
         {of !== undefined && <span className="text-sm font-normal text-muted">/{of}</span>}
       </dd>

@@ -4,10 +4,11 @@
  * jungle) but aims and times its shots with a human-sized wobble, saves film
  * for rarer animals, and sometimes misses a moment.
  */
-import { getSpecies, pointsFor } from "./species";
-import { placeAt, type Trail } from "./trail";
+
 import { SHUTTER_MS, type Shot } from "./camera";
 import { seededRandom, wobble } from "./random";
+import { getSpecies, pointsFor } from "./species";
+import { placeAt, type Trail } from "./trail";
 
 export const BOT_NAMES = ["Sita", "Bikash", "Pema", "Ramesh", "Anju", "Tenzing", "Kiran", "Maya"];
 

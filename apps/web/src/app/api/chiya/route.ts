@@ -1,6 +1,6 @@
-import { headers } from "next/headers";
-import { eq } from "drizzle-orm";
 import { checkSave, parseProgress } from "@khelghar/chiya";
+import { eq } from "drizzle-orm";
+import { headers } from "next/headers";
 import { db } from "@/db";
 import { chiyaSave } from "@/db/schema";
 import { auth } from "@/lib/auth";
@@ -45,7 +45,11 @@ export async function PUT(request: Request) {
   const check = checkSave(prev, next, row ? now.getTime() - row.savedAt.getTime() : 0);
   if (!check.ok) {
     return Response.json(
-      { error: check.reason, progress: row?.progress ?? null, awayMs: row ? now.getTime() - row.savedAt.getTime() : 0 },
+      {
+        error: check.reason,
+        progress: row?.progress ?? null,
+        awayMs: row ? now.getTime() - row.savedAt.getTime() : 0,
+      },
       { status: 409 },
     );
   }

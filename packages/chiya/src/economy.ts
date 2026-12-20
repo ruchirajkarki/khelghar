@@ -1,13 +1,13 @@
 import {
   CUSTOMERS,
+  type CustomerType,
+  customerInfo,
+  type ItemId,
+  itemInfo,
   STAGES,
   UPGRADES,
-  customerInfo,
-  itemInfo,
-  upgradeInfo,
-  type CustomerType,
-  type ItemId,
   type UpgradeId,
+  upgradeInfo,
 } from "./content";
 
 /**
@@ -49,7 +49,7 @@ export function newProgress(now: number): Progress {
 
 export function upgradeCost(id: UpgradeId, level: number): number {
   const u = upgradeInfo(id);
-  return Math.round(u.base * Math.pow(u.growth, level));
+  return Math.round(u.base * u.growth ** level);
 }
 
 /** Everything bought so far, in rupees. */
@@ -57,7 +57,8 @@ export function spent(p: Progress): number {
   let total = 0;
   for (let s = 1; s <= p.stage; s++) total += STAGES[s].cost;
   for (const id of p.menu) total += itemInfo(id).unlock;
-  for (const u of UPGRADES) for (let l = 0; l < p.upgrades[u.id]; l++) total += upgradeCost(u.id, l);
+  for (const u of UPGRADES)
+    for (let l = 0; l < p.upgrades[u.id]; l++) total += upgradeCost(u.id, l);
   return total;
 }
 
@@ -111,7 +112,9 @@ export function salePrice(p: Progress, type: CustomerType, item: ItemId): number
 
 /** Average rupees and brewing work per customer, over who comes and what they order. */
 export function averageOrder(p: Progress): { value: number; work: number } {
-  let value = 0, work = 0, total = 0;
+  let value = 0,
+    work = 0,
+    total = 0;
   for (const c of customerWeights(p)) {
     const orders = orderWeights(p, c.type);
     const sum = orders.reduce((a, o) => a + o.weight, 0);
@@ -128,16 +131,15 @@ export function averageOrder(p: Progress): { value: number; work: number } {
 /** The most one customer can ever pay in this shop. */
 export function maxSale(p: Progress): number {
   let best = 0;
-  for (const c of customerWeights(p)) for (const item of p.menu) best = Math.max(best, salePrice(p, c.type, item));
+  for (const c of customerWeights(p))
+    for (const item of p.menu) best = Math.max(best, salePrice(p, c.type, item));
   return best;
 }
 
 // ---- Buying ---------------------------------------------------------------
 
 export type Purchase =
-  | { kind: "upgrade"; id: UpgradeId }
-  | { kind: "item"; id: ItemId }
-  | { kind: "stage" };
+  { kind: "upgrade"; id: UpgradeId } | { kind: "item"; id: ItemId } | { kind: "stage" };
 
 export type PurchaseCheck =
   | { ok: true; cost: number }
@@ -165,12 +167,15 @@ export function checkPurchase(p: Progress, what: Purchase): PurchaseCheck {
   } else {
     const u = upgradeInfo(what.id);
     if (!u) return { ok: false, reason: "locked" };
-    if (u.stage > p.stage) return { ok: false, reason: "locked", cost: upgradeCost(what.id, p.upgrades[what.id]) };
+    if (u.stage > p.stage)
+      return { ok: false, reason: "locked", cost: upgradeCost(what.id, p.upgrades[what.id]) };
     const level = p.upgrades[what.id];
     const cap = maxUpgradeLevel(p, what.id);
     if (level >= cap) {
       // A stove you can't fit yet is "locked" (the next stage has room), not maxed.
-      return level < u.maxLevel ? { ok: false, reason: "locked", cost: upgradeCost(what.id, level) } : { ok: false, reason: "maxed" };
+      return level < u.maxLevel
+        ? { ok: false, reason: "locked", cost: upgradeCost(what.id, level) }
+        : { ok: false, reason: "maxed" };
     }
     cost = upgradeCost(what.id, level);
   }
@@ -184,4 +189,3 @@ export function buy(p: Progress, what: Purchase): Progress {
   if (what.kind === "item") return { ...p, menu: [...p.menu, what.id] };
   return { ...p, upgrades: { ...p.upgrades, [what.id]: p.upgrades[what.id] + 1 } };
 }
-

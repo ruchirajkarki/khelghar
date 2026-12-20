@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, use, useCallback, useEffect, useMemo, useState } from "react";
+import { DEFAULT_THEME_ID, getTheme, type Theme, themeCssVars } from "@khelghar/themes";
 import type { ReactNode } from "react";
-import { DEFAULT_THEME_ID, getTheme, themeCssVars, type Theme } from "@khelghar/themes";
+import { createContext, use, useCallback, useEffect, useMemo, useState } from "react";
 
 export const THEME_STORAGE_KEY = "khelghar-theme";
 const SOUND_STORAGE_KEY = "khelghar-sound";
@@ -24,7 +24,9 @@ function applyToPage(theme: Theme) {
 }
 
 function isLight(c: number) {
-  const r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+  const r = (c >> 16) & 255,
+    g = (c >> 8) & 255,
+    b = c & 255;
   return 0.299 * r + 0.587 * g + 0.114 * b > 150;
 }
 

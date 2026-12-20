@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
-  LETTERS,
-  START_LETTERS,
   canonicalLetter,
   choicesAfter,
+  LETTERS,
   lastLetter,
   letterLabel,
   randomStartLetter,
+  START_LETTERS,
 } from "./letters";
 
 describe("lastLetter, Latin", () => {

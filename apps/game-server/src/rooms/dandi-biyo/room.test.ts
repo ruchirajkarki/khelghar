@@ -1,7 +1,7 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client, type Room } from "@colyseus/sdk";
-import { METER_PERIOD, ROOM_NAME, msForAccuracy, type TableView } from "@khelghar/dandi-biyo";
+import { METER_PERIOD, msForAccuracy, ROOM_NAME, type TableView } from "@khelghar/dandi-biyo";
 import type { LobbyInfo } from "@khelghar/lobby";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // Run this game's timers 20x faster. Set before the room module loads.
 process.env.DANDI_SPEED = "20";
@@ -44,7 +44,9 @@ const sdk = () => new Client(`ws://localhost:${PORT}`);
 
 describe("online dandi biyo", () => {
   it("friends join by code, the host sets rules, and a game plays to the end", async () => {
-    const host = new Player(await sdk().create(ROOM_NAME, { name: "Subash", mode: "private", options: { innings: 1 } }));
+    const host = new Player(
+      await sdk().create(ROOM_NAME, { name: "Subash", mode: "private", options: { innings: 1 } }),
+    );
     const code = (await host.until((t) => !!t.code)).code;
     expect(code).toMatch(/^[A-HJ-NP-Z]{4}$/);
     const friend = new Player(await sdk().joinById(code, { name: "Asha" }));

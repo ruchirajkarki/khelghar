@@ -3,7 +3,7 @@
  * Shared by the server (the authority) and the browser (which predicts its
  * own runner so controls feel instant). Pure: same input, same result.
  */
-import { TILE, isSolidAt, type Grid } from "./map";
+import { type Grid, isSolidAt, TILE } from "./map";
 
 export interface Point {
   x: number;
@@ -14,15 +14,19 @@ export interface Point {
 function resolve(g: Grid, p: Point, r: number) {
   for (let pass = 0; pass < 3; pass++) {
     let moved = false;
-    const c0 = Math.floor((p.x - r) / TILE), c1 = Math.floor((p.x + r) / TILE);
-    const r0 = Math.floor((p.y - r) / TILE), r1 = Math.floor((p.y + r) / TILE);
+    const c0 = Math.floor((p.x - r) / TILE),
+      c1 = Math.floor((p.x + r) / TILE);
+    const r0 = Math.floor((p.y - r) / TILE),
+      r1 = Math.floor((p.y + r) / TILE);
     for (let row = r0; row <= r1; row++) {
       for (let col = c0; col <= c1; col++) {
         if (!isSolidAt(g, col, row)) continue;
-        const left = col * TILE, top = row * TILE;
+        const left = col * TILE,
+          top = row * TILE;
         const cx = Math.max(left, Math.min(p.x, left + TILE));
         const cy = Math.max(top, Math.min(p.y, top + TILE));
-        const dx = p.x - cx, dy = p.y - cy;
+        const dx = p.x - cx,
+          dy = p.y - cy;
         const d2 = dx * dx + dy * dy;
         if (d2 >= r * r) continue;
         if (d2 > 1e-9) {
@@ -52,7 +56,14 @@ function resolve(g: Grid, p: Point, r: number) {
  * It slides along walls and round corners, so a runner who clips a corner
  * slips into the lane instead of stopping dead.
  */
-export function moveBody(g: Grid, from: Point, vx: number, vy: number, dtMs: number, r: number): Point {
+export function moveBody(
+  g: Grid,
+  from: Point,
+  vx: number,
+  vy: number,
+  dtMs: number,
+  r: number,
+): Point {
   const p = { x: from.x, y: from.y };
   const dx = (vx * dtMs) / 1000;
   const dy = (vy * dtMs) / 1000;

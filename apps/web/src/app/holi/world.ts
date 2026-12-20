@@ -14,13 +14,13 @@ import {
   BARE,
   CELL,
   DT,
+  decodeGrid,
   GRID_H,
   GRID_W,
-  decodeGrid,
-  movePlayer,
-  paint,
   type GridSync,
   type Input,
+  movePlayer,
+  paint,
   type RunnerSnap,
   type Snapshot,
   type Team,
@@ -84,7 +84,12 @@ export class ClientWorld {
     if (this.snap && s.tick <= this.snap.tick && s.tick > 5) return;
     if (s.tick > this.gridTick) {
       for (let i = 0; i < s.splats.length; i += 4) {
-        const [x, y, r, team] = [s.splats[i], s.splats[i + 1], s.splats[i + 2], s.splats[i + 3] as Team];
+        const [x, y, r, team] = [
+          s.splats[i],
+          s.splats[i + 1],
+          s.splats[i + 2],
+          s.splats[i + 3] as Team,
+        ];
         this.markDirty(x, y, r);
         paint(this, x, y, r, team);
       }
@@ -106,9 +111,12 @@ export class ClientWorld {
   }
 
   private markDirty(x: number, y: number, r: number) {
-    const gx0 = Math.max(0, Math.floor((x - r) / CELL)), gx1 = Math.min(GRID_W - 1, Math.floor((x + r) / CELL));
-    const gy0 = Math.max(0, Math.floor((y - r) / CELL)), gy1 = Math.min(GRID_H - 1, Math.floor((y + r) / CELL));
-    for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) this.dirty.push(gy * GRID_W + gx);
+    const gx0 = Math.max(0, Math.floor((x - r) / CELL)),
+      gx1 = Math.min(GRID_W - 1, Math.floor((x + r) / CELL));
+    const gy0 = Math.max(0, Math.floor((y - r) / CELL)),
+      gy1 = Math.min(GRID_H - 1, Math.floor((y + r) / CELL));
+    for (let gy = gy0; gy <= gy1; gy++)
+      for (let gx = gx0; gx <= gx1; gx++) this.dirty.push(gy * GRID_W + gx);
   }
 
   private reconcile(s: Snapshot) {
@@ -119,7 +127,8 @@ export class ClientWorld {
       return;
     }
     this.pending = this.pending.filter((p) => p.seq > mine.q);
-    let x = mine.x, y = mine.y;
+    let x = mine.x,
+      y = mine.y;
     // Dizzy runners stagger by the server's dice: no guessing, just follow.
     if (s.phase === "playing" && mine.d === 0) {
       for (const p of this.pending) ({ x, y } = movePlayer(x, y, p.mx, p.my));

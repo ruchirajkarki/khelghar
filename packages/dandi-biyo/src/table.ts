@@ -10,42 +10,42 @@
  */
 import { botLane, botStrike, botTap, botZone, pickBotNames } from "./bots";
 import {
-  SEATS,
-  cleanName,
   type ClientMessages,
+  cleanName,
   type FielderView,
   type GameView,
   type Phase,
   type PlayEvent,
   type PlayerView,
+  SEATS,
   type TableView,
 } from "./protocol";
 import {
-  DEFAULT_OPTIONS,
-  DEPTHS,
-  HIT_METERS,
-  HOLE_OUT,
-  LANES,
-  METER_PERIOD,
   catchChance,
   cleanOptions,
+  type DandiOptions,
+  DEFAULT_OPTIONS,
+  DEPTHS,
   driftLane,
   guardKnock,
+  HIT_METERS,
+  HOLE_OUT,
   hitDistance,
   hitsAllowed,
   isLane,
   isZone,
+  LANES,
+  type Lane,
   launchDistance,
+  METER_PERIOD,
   meterAccuracy,
+  type Quality,
   qualityOf,
   scoreInnings,
   splitZone,
   throwLanding,
-  zoneOf,
-  type DandiOptions,
-  type Lane,
-  type Quality,
   type Zone,
+  zoneOf,
 } from "./rules";
 
 export interface Timing {
@@ -176,7 +176,9 @@ export class DandiTable {
   /** A person sits down. Mid-game they take over a bot's seat. */
   join(id: string, name: unknown): number {
     const clean = this.unique(cleanName(name) || "Player");
-    let seat = this.game ? this.seats.findIndex((s) => s?.kind === "bot") : this.seats.findIndex((s) => s === null);
+    let seat = this.game
+      ? this.seats.findIndex((s) => s?.kind === "bot")
+      : this.seats.findIndex((s) => s === null);
     if (seat < 0 && !this.game) seat = this.seats.findIndex((s) => s?.kind === "bot");
     if (seat < 0) throw new Error("This table is full.");
     this.seats[seat] = { id, name: clean, kind: "human", connected: true };
@@ -359,9 +361,12 @@ export class DandiTable {
       return Math.max(0, g.openedAt - this.host.now()) + a + rng() * (b - a);
     };
     if (g.phase === "launch") {
-      for (const [s, z] of g.zones) if (z === null && this.isBot(s)) this.after(pause(), () => this.onField(s, botZone(rng)));
+      for (const [s, z] of g.zones)
+        if (z === null && this.isBot(s)) this.after(pause(), () => this.onField(s, botZone(rng)));
       if (!g.launch && this.isBot(g.striker))
-        this.after(pause() + 300, () => this.onLaunch(g.striker, botLane(rng), botTap("launch", rng)));
+        this.after(pause() + 300, () =>
+          this.onLaunch(g.striker, botLane(rng), botTap("launch", rng)),
+        );
     } else if (g.phase === "throw") {
       if (g.thrower !== null && g.throwMs === null && this.isBot(g.thrower)) {
         const t = g.thrower;
@@ -370,7 +375,8 @@ export class DandiTable {
       if (g.guardMs === null && this.isBot(g.striker))
         this.after(pause(), () => this.onGuard(g.striker, botTap("guard", rng)));
     } else if (g.phase === "strike") {
-      for (const s of g.zones.keys()) if (this.isBot(s)) this.after(pause() * 0.5, () => this.onField(s, botZone(rng)));
+      for (const s of g.zones.keys())
+        if (this.isBot(s)) this.after(pause() * 0.5, () => this.onField(s, botZone(rng)));
       if (!g.strike && this.isBot(g.striker)) {
         const b = botStrike(rng, this.options.maxHits);
         this.after(pause() + 600, () => this.onStrike(g.striker, b.lane, b.pop, b.hits));
@@ -388,7 +394,8 @@ export class DandiTable {
 
   private onField(seat: number, zone: unknown) {
     const g = this.game;
-    if (!g || (g.phase !== "launch" && g.phase !== "strike") || !g.zones.has(seat) || !isZone(zone)) return;
+    if (!g || (g.phase !== "launch" && g.phase !== "strike") || !g.zones.has(seat) || !isZone(zone))
+      return;
     g.zones.set(seat, zone);
     this.host.changed();
     if (g.phase === "launch") this.tryLaunch();
@@ -576,7 +583,9 @@ export class DandiTable {
     const from = g.ballAt;
     const dist = Math.round((from + added) * 10) / 10;
     const lane = hits.length ? driftLane(s.lane, lastAcc, rng) : s.lane;
-    const caughtBy = hits.length ? this.catcher(zoneOf(lane, dist), hits[hits.length - 1]!, "strike") : null;
+    const caughtBy = hits.length
+      ? this.catcher(zoneOf(lane, dist), hits[hits.length - 1]!, "strike")
+      : null;
     this.push({ kind: "strike", seat: g.striker, lane, from, pop, hits, dist, caughtBy });
     g.ballAt = dist;
     if (caughtBy !== null) return this.endInnings(0, dist, hits.length, "caught");
@@ -640,7 +649,10 @@ export class DandiTable {
     const players: PlayerView[] = this.seats.flatMap((s, i) => {
       if (!s) return [];
       const sc = g?.scores.get(i);
-      const innings: (number | null)[] = Array.from({ length: this.options.innings }, (_, k) => sc?.innings[k] ?? null);
+      const innings: (number | null)[] = Array.from(
+        { length: this.options.innings },
+        (_, k) => sc?.innings[k] ?? null,
+      );
       return [
         {
           seat: i,

@@ -1,26 +1,26 @@
 "use client";
 
+import {
+  type Action,
+  act,
+  createGame,
+  type GameEvent,
+  type GameState,
+  getLevel,
+  LEVELS,
+  type Results,
+  STARS_TO_UNLOCK,
+  step,
+} from "@khelghar/momo-shop";
 /**
  * Momo Shop Rush: pick a shop and cook alone, or open a kitchen for up to 4
  * friends. Solo games run in this browser; online kitchens run on the game
  * server and this page only sends what you do.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  LEVELS,
-  STARS_TO_UNLOCK,
-  act,
-  createGame,
-  getLevel,
-  step,
-  type Action,
-  type GameEvent,
-  type GameState,
-  type Results,
-} from "@khelghar/momo-shop";
-import { KitchenStage, type Driver } from "./kitchen-stage";
-import { useMomoRoom } from "./use-momo-room";
+import { type Driver, KitchenStage } from "./kitchen-stage";
 import { SEAT_CSS, ui } from "./look";
+import { useMomoRoom } from "./use-momo-room";
 
 const BEST_KEY = "khelghar:momo:best";
 const NAME_KEY = "khelghar:momo:name";
@@ -45,7 +45,8 @@ function saveBest(level: number, stars: number) {
   return best;
 }
 
-const unlocked = (best: Best, level: number) => level === 1 || (best[level - 1] ?? 0) >= STARS_TO_UNLOCK;
+const unlocked = (best: Best, level: number) =>
+  level === 1 || (best[level - 1] ?? 0) >= STARS_TO_UNLOCK;
 
 function Stars({ n, size = "text-2xl" }: { n: number; size?: string }) {
   return (
@@ -56,8 +57,23 @@ function Stars({ n, size = "text-2xl" }: { n: number; size?: string }) {
   );
 }
 
-function ResultCard({ r, title, children }: { r: Results; title: string; children: React.ReactNode }) {
-  const verdict = ["The shop had a rough day.", "A slow day.", "Not bad.", "Good service!", "A busy, happy shop!", "Legendary momo!"][r.stars];
+function ResultCard({
+  r,
+  title,
+  children,
+}: {
+  r: Results;
+  title: string;
+  children: React.ReactNode;
+}) {
+  const verdict = [
+    "The shop had a rough day.",
+    "A slow day.",
+    "Not bad.",
+    "Good service!",
+    "A busy, happy shop!",
+    "Legendary momo!",
+  ][r.stars];
   return (
     <div className="w-full max-w-sm rounded-md bg-surface p-5 text-center text-fg shadow-xl ring-1 ring-line">
       <div className={ui.label}>{title}</div>
@@ -91,8 +107,19 @@ function ResultCard({ r, title, children }: { r: Results; title: string; childre
 
 // ---- solo -------------------------------------------------------------------
 
-function SoloGame({ level, onExit, onLevel }: { level: number; onExit: () => void; onLevel: (n: number) => void }) {
-  const make = useCallback(() => createGame({ level, players: [{ seat: 0, name: "You" }] }), [level]);
+function SoloGame({
+  level,
+  onExit,
+  onLevel,
+}: {
+  level: number;
+  onExit: () => void;
+  onLevel: (n: number) => void;
+}) {
+  const make = useCallback(
+    () => createGame({ level, players: [{ seat: 0, name: "You" }] }),
+    [level],
+  );
   const stateRef = useRef<GameState>(make());
   const lastEvent = useRef(0);
   const [paused, setPaused] = useState(false);
@@ -194,7 +221,12 @@ function SoloGame({ level, onExit, onLevel }: { level: number; onExit: () => voi
         setDone(r);
       }}
       extraHud={
-        <button type="button" className={ui.quietButton} onClick={() => setPaused((p) => !p)} disabled={!!done}>
+        <button
+          type="button"
+          className={ui.quietButton}
+          onClick={() => setPaused((p) => !p)}
+          disabled={!!done}
+        >
           {paused ? "Resume" : "Pause"}
         </button>
       }
@@ -241,7 +273,8 @@ function OnlineGame({ onExit, initialCode }: { onExit: () => void; initialCode: 
       frame(dt) {
         const snap = net.snapRef.current;
         if (!snap) return null;
-        if (!local.current || local.current.base !== snap.at) local.current = { base: snap.at, s: snap.game };
+        if (!local.current || local.current.base !== snap.at)
+          local.current = { base: snap.at, s: snap.game };
         else if (performance.now() - snap.at < 300) local.current.s = step(local.current.s, dt);
         return local.current.s;
       },
@@ -280,7 +313,12 @@ function OnlineGame({ onExit, initialCode }: { onExit: () => void; initialCode: 
             <span className={ui.label}>Shop</span>
             <div className="mt-1 flex flex-wrap gap-2">
               {LEVELS.map((l) => (
-                <button key={l.id} type="button" className={ui.chip(level === l.id)} onClick={() => setLevel(l.id)}>
+                <button
+                  key={l.id}
+                  type="button"
+                  className={ui.chip(level === l.id)}
+                  onClick={() => setLevel(l.id)}
+                >
                   {l.name}
                 </button>
               ))}
@@ -322,9 +360,13 @@ function OnlineGame({ onExit, initialCode }: { onExit: () => void; initialCode: 
           >
             Join
           </button>
-          {!name.trim() && <p className="mt-2 text-sm text-muted">Type your name on the left first.</p>}
+          {!name.trim() && (
+            <p className="mt-2 text-sm text-muted">Type your name on the left first.</p>
+          )}
         </div>
-        {net.conn.status === "error" && <p className={`${ui.error} md:col-span-2`}>{net.conn.message}</p>}
+        {net.conn.status === "error" && (
+          <p className={`${ui.error} md:col-span-2`}>{net.conn.message}</p>
+        )}
         <div className="md:col-span-2">
           <button type="button" className={ui.quietButton} onClick={onExit}>
             ← Back
@@ -334,7 +376,8 @@ function OnlineGame({ onExit, initialCode }: { onExit: () => void; initialCode: 
     );
   }
 
-  const invite = typeof window !== "undefined" ? `${window.location.origin}/momo-shop?room=${room.code}` : "";
+  const invite =
+    typeof window !== "undefined" ? `${window.location.origin}/momo-shop?room=${room.code}` : "";
 
   if (!inGame) {
     return (
@@ -356,8 +399,14 @@ function OnlineGame({ onExit, initialCode }: { onExit: () => void; initialCode: 
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2">
           {room.seats.map((s, i) => (
-            <div key={i} className="flex items-center gap-2 rounded-[5px] bg-surface-2 px-3 py-2 ring-1 ring-line">
-              <span className="inline-block h-3 w-3 rounded-full" style={{ background: SEAT_CSS[i] }} />
+            <div
+              key={i}
+              className="flex items-center gap-2 rounded-[5px] bg-surface-2 px-3 py-2 ring-1 ring-line"
+            >
+              <span
+                className="inline-block h-3 w-3 rounded-full"
+                style={{ background: SEAT_CSS[i] }}
+              />
               {s ? (
                 <span className={s.connected ? "" : "text-muted"}>
                   {s.name}
@@ -400,7 +449,8 @@ function OnlineGame({ onExit, initialCode }: { onExit: () => void; initialCode: 
           </button>
         </div>
         <p className="mt-3 text-sm text-muted">
-          Tip: split the work. One folds, one steams or fries, one adds achar and serves. Pass trays on the shelf.
+          Tip: split the work. One folds, one steams or fries, one adds achar and serves. Pass trays
+          on the shelf.
         </p>
         {net.notice && <p className={`${ui.error} mt-3`}>{net.notice}</p>}
       </div>
@@ -436,11 +486,7 @@ function OnlineGame({ onExit, initialCode }: { onExit: () => void; initialCode: 
         driver={driver}
         overlay={overlay}
         onDone={setDone}
-        extraHud={
-          <span className="text-sm text-muted">
-            Code {room.code}
-          </span>
-        }
+        extraHud={<span className="text-sm text-muted">Code {room.code}</span>}
       />
     </div>
   );
@@ -449,7 +495,9 @@ function OnlineGame({ onExit, initialCode }: { onExit: () => void; initialCode: 
 // ---- menu -------------------------------------------------------------------
 
 export function MomoShopGame() {
-  const [mode, setMode] = useState<{ kind: "menu" } | { kind: "solo"; level: number } | { kind: "online" }>({
+  const [mode, setMode] = useState<
+    { kind: "menu" } | { kind: "solo"; level: number } | { kind: "online" }
+  >({
     kind: "menu",
   });
   const [best, setBest] = useState<Best>({});
@@ -460,7 +508,12 @@ export function MomoShopGame() {
     setBest(loadBest());
     const code = new URLSearchParams(window.location.search).get("room");
     if (code) {
-      setInviteCode(code.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4));
+      setInviteCode(
+        code
+          .toUpperCase()
+          .replace(/[^A-Z]/g, "")
+          .slice(0, 4),
+      );
       setMode({ kind: "online" });
     } else if (sessionStorage.getItem("khelghar:momo:seat")) {
       setMode({ kind: "online" });
@@ -512,7 +565,9 @@ export function MomoShopGame() {
       <div className={`${ui.panel} flex flex-wrap items-center justify-between gap-3`}>
         <div>
           <h2 className="font-heading text-xl font-bold">Cook with friends</h2>
-          <p className="text-sm text-muted">2 to 4 cooks in one kitchen, on your phones or laptops.</p>
+          <p className="text-sm text-muted">
+            2 to 4 cooks in one kitchen, on your phones or laptops.
+          </p>
         </div>
         <button type="button" className={ui.button} onClick={() => setMode({ kind: "online" })}>
           Open or join a kitchen
@@ -523,12 +578,16 @@ export function MomoShopGame() {
         <ol className="mt-2 list-decimal space-y-1 pl-5">
           <li>Read the order tickets at the top: filling and style.</li>
           <li>Pick the filling, then tap the fold table a few times to fold a plate of momo.</li>
-          <li>Put it in the steamer (or the fryer). Take it out when the ring turns green, before it spoils.</li>
+          <li>
+            Put it in the steamer (or the fryer). Take it out when the ring turns green, before it
+            spoils.
+          </li>
           <li>Add achar (and jhol, for jhol momo), then serve it at the window.</li>
           <li>Fast service earns tips. Customers who wait too long walk out.</li>
         </ol>
         <p className="mt-2 text-muted">
-          Watch out for load shedding, a sneaky street dog, a big-tipping regular, and tourist buses.
+          Watch out for load shedding, a sneaky street dog, a big-tipping regular, and tourist
+          buses.
         </p>
       </div>
     </div>

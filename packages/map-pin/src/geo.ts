@@ -41,9 +41,12 @@ function inRing(p: LonLat, ring: Ring): boolean {
   let inside = false;
   const n = ring.length / 2;
   for (let i = 0, j = n - 1; i < n; j = i++) {
-    const xi = ring[2 * i], yi = ring[2 * i + 1];
-    const xj = ring[2 * j], yj = ring[2 * j + 1];
-    if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) inside = !inside;
+    const xi = ring[2 * i],
+      yi = ring[2 * i + 1];
+    const xj = ring[2 * j],
+      yj = ring[2 * j + 1];
+    if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi)
+      inside = !inside;
   }
   return inside;
 }
@@ -64,9 +67,12 @@ export function distanceToEdgesKm(p: LonLat, polygons: Polygon[]): number {
     for (const ring of poly) {
       const n = ring.length / 2;
       for (let i = 0, j = n - 1; i < n; j = i++) {
-        const ax = (ring[2 * j] - p[0]) * kx, ay = (ring[2 * j + 1] - p[1]) * ky;
-        const bx = (ring[2 * i] - p[0]) * kx, by = (ring[2 * i + 1] - p[1]) * ky;
-        const dx = bx - ax, dy = by - ay;
+        const ax = (ring[2 * j] - p[0]) * kx,
+          ay = (ring[2 * j + 1] - p[1]) * ky;
+        const bx = (ring[2 * i] - p[0]) * kx,
+          by = (ring[2 * i + 1] - p[1]) * ky;
+        const dx = bx - ax,
+          dy = by - ay;
         const len = dx * dx + dy * dy;
         const t = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0;
         const d = Math.hypot(ax + t * dx, ay + t * dy);

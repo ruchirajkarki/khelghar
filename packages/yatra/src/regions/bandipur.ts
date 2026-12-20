@@ -46,7 +46,14 @@ function terraceHeight(x: number, z: number) {
 }
 
 /** Flatten the ground inside a circle, blending back over `ring` metres. */
-function flatten(h: number, x: number, z: number, c: { x: number; z: number; radius: number }, to: number, ring: number) {
+function flatten(
+  h: number,
+  x: number,
+  z: number,
+  c: { x: number; z: number; radius: number },
+  to: number,
+  ring: number,
+) {
   const r = Math.hypot(x - c.x, z - c.z);
   if (r >= c.radius + ring) return h;
   if (r <= c.radius) return to;
@@ -72,7 +79,14 @@ function surface(x: number, z: number): Surface {
   const { d, k, within } = band(x, z);
   const side = z > ridgeZ(x) ? 1 : -1;
   // The steps down from the street to your home.
-  if (side > 0 && x > HOME.x - 1.5 && x < HOME.x + 1.5 && d > RIDGE_HALF - 0.5 && d < HOME.radius + 13) return "path";
+  if (
+    side > 0 &&
+    x > HOME.x - 1.5 &&
+    x < HOME.x + 1.5 &&
+    d > RIDGE_HALF - 0.5 &&
+    d < HOME.radius + 13
+  )
+    return "path";
   if (k === 0) return d <= STREET_HALF ? "street" : "grass";
   if (within < RISER) return "wall";
   if (k >= 4) return "grass";
@@ -88,18 +102,91 @@ function buildings(): Building[] {
     const a = ridgeAngle(x);
     // North side (front faces the street, toward +z).
     const nz = ridgeZ(x) - 6;
-    if (x === -6) out.push({ id: "teahouse", kind: "teahouse", x, z: nz, w: 5.6, d: 5, rot: a, floors: 2, variant: 0 });
-    else if (x === 6) out.push({ id: "workshop", kind: "shop", x, z: nz, w: 5.4, d: 5, rot: a, floors: 2, variant: 1 });
-    else out.push({ id: `house-n${i}`, kind: "town-house", x, z: nz, w: 5.4, d: 5, rot: a, floors: 2 + (i % 2), variant: i % 4 });
+    if (x === -6)
+      out.push({
+        id: "teahouse",
+        kind: "teahouse",
+        x,
+        z: nz,
+        w: 5.6,
+        d: 5,
+        rot: a,
+        floors: 2,
+        variant: 0,
+      });
+    else if (x === 6)
+      out.push({
+        id: "workshop",
+        kind: "shop",
+        x,
+        z: nz,
+        w: 5.4,
+        d: 5,
+        rot: a,
+        floors: 2,
+        variant: 1,
+      });
+    else
+      out.push({
+        id: `house-n${i}`,
+        kind: "town-house",
+        x,
+        z: nz,
+        w: 5.4,
+        d: 5,
+        rot: a,
+        floors: 2 + (i % 2),
+        variant: i % 4,
+      });
     // South side (front faces -z). Leave a gap for the steps down to your home.
     if (x === 12) return;
     const sz = ridgeZ(x) + 6;
     const kind = x === -18 ? "shop" : "town-house";
-    out.push({ id: `house-s${i}`, kind, x, z: sz, w: 5.4, d: 5, rot: a + Math.PI, floors: 2 + ((i + 1) % 2), variant: (i + 2) % 4 });
+    out.push({
+      id: `house-s${i}`,
+      kind,
+      x,
+      z: sz,
+      w: 5.4,
+      d: 5,
+      rot: a + Math.PI,
+      floors: 2 + ((i + 1) % 2),
+      variant: (i + 2) % 4,
+    });
   });
-  out.push({ id: "chautari", kind: "chautari", x: -37, z: ridgeZ(-37), w: 4.4, d: 4.4, rot: ridgeAngle(-37), floors: 1, variant: 0 });
-  out.push({ id: "shrine", kind: "shrine", x: 37, z: ridgeZ(37), w: 3.6, d: 3.6, rot: ridgeAngle(37), floors: 2, variant: 0 });
-  out.push({ id: "potter-shed", kind: "shed", x: -26, z: ridgeZ(-26) - 20, w: 4, d: 3, rot: ridgeAngle(-26), floors: 1, variant: 0 });
+  out.push({
+    id: "chautari",
+    kind: "chautari",
+    x: -37,
+    z: ridgeZ(-37),
+    w: 4.4,
+    d: 4.4,
+    rot: ridgeAngle(-37),
+    floors: 1,
+    variant: 0,
+  });
+  out.push({
+    id: "shrine",
+    kind: "shrine",
+    x: 37,
+    z: ridgeZ(37),
+    w: 3.6,
+    d: 3.6,
+    rot: ridgeAngle(37),
+    floors: 2,
+    variant: 0,
+  });
+  out.push({
+    id: "potter-shed",
+    kind: "shed",
+    x: -26,
+    z: ridgeZ(-26) - 20,
+    w: 4,
+    d: 3,
+    rot: ridgeAngle(-26),
+    floors: 1,
+    variant: 0,
+  });
   return out;
 }
 
@@ -110,24 +197,59 @@ const at = (x: number, side: 1 | -1, d: number) => ({ x, z: ridgeZ(x) + side * d
 
 function nodes(): ResourceNode[] {
   const wood = (id: string, x: number, side: 1 | -1, d: number): ResourceNode => ({
-    id, kind: "wood", label: "Fallen branches", ...at(x, side, d), yield: 2, uses: 3, refillMs: 90_000,
+    id,
+    kind: "wood",
+    label: "Fallen branches",
+    ...at(x, side, d),
+    yield: 2,
+    uses: 3,
+    refillMs: 90_000,
   });
   const stone = (id: string, x: number, side: 1 | -1, d: number): ResourceNode => ({
-    id, kind: "stone", label: "Slate rocks", ...at(x, side, d), yield: 2, uses: 3, refillMs: 120_000,
+    id,
+    kind: "stone",
+    label: "Slate rocks",
+    ...at(x, side, d),
+    yield: 2,
+    uses: 3,
+    refillMs: 120_000,
   });
   const clay = (id: string, x: number, side: 1 | -1, d: number): ResourceNode => ({
-    id, kind: "clay", label: "Red clay bank", ...at(x, side, d), yield: 2, uses: 3, refillMs: 100_000,
+    id,
+    kind: "clay",
+    label: "Red clay bank",
+    ...at(x, side, d),
+    yield: 2,
+    uses: 3,
+    refillMs: 100_000,
   });
   const straw = (id: string, x: number, side: 1 | -1, d: number): ResourceNode => ({
-    id, kind: "straw", label: "Straw stack", ...at(x, side, d), yield: 3, uses: 2, refillMs: 80_000,
+    id,
+    kind: "straw",
+    label: "Straw stack",
+    ...at(x, side, d),
+    yield: 3,
+    uses: 2,
+    refillMs: 80_000,
   });
   return [
-    wood("wood-1", -28, 1, 33), wood("wood-2", -8, 1, 35), wood("wood-3", 26, 1, 33),
-    wood("wood-4", 32, -1, 34), wood("wood-5", -14, -1, 35), wood("wood-6", 4, -1, 33),
-    stone("stone-1", 36, 1, 18), stone("stone-2", -38, -1, 14), stone("stone-3", 22, -1, 21),
-    clay("clay-1", -16.5, -1, 28), clay("clay-2", -27.5, -1, 26), clay("clay-3", 2, 1, 27),
-    straw("straw-1", -24, 1, 13), straw("straw-2", -2, 1, 12.5), straw("straw-3", 28, 1, 12.5),
-    straw("straw-4", -6, -1, 13), straw("straw-5", 16, -1, 19.5),
+    wood("wood-1", -28, 1, 33),
+    wood("wood-2", -8, 1, 35),
+    wood("wood-3", 26, 1, 33),
+    wood("wood-4", 32, -1, 34),
+    wood("wood-5", -14, -1, 35),
+    wood("wood-6", 4, -1, 33),
+    stone("stone-1", 36, 1, 18),
+    stone("stone-2", -38, -1, 14),
+    stone("stone-3", 22, -1, 21),
+    clay("clay-1", -16.5, -1, 28),
+    clay("clay-2", -27.5, -1, 26),
+    clay("clay-3", 2, 1, 27),
+    straw("straw-1", -24, 1, 13),
+    straw("straw-2", -2, 1, 12.5),
+    straw("straw-3", 28, 1, 12.5),
+    straw("straw-4", -6, -1, 13),
+    straw("straw-5", 16, -1, 19.5),
   ];
 }
 
@@ -182,9 +304,27 @@ export const BANDIPUR: Region = {
   buildings: BUILDINGS,
   trees: trees(NODES, BUILDINGS),
   spots: [
-    { id: "carrom", label: "Play carrom at the teahouse", href: "/carrom", x: -9.2, z: ridgeZ(-9.2) - 2.6 },
-    { id: "chungi", label: "Kick the chungi with Bikash", href: "/chungi", x: -33.5, z: ridgeZ(-33.5) + 2.2 },
-    { id: "pottery", label: "Sit at Sita's potter's wheel", href: "/pottery", x: -29.5, z: ridgeZ(-29.5) - 20 },
+    {
+      id: "carrom",
+      label: "Play carrom at the teahouse",
+      href: "/carrom",
+      x: -9.2,
+      z: ridgeZ(-9.2) - 2.6,
+    },
+    {
+      id: "chungi",
+      label: "Kick the chungi with Bikash",
+      href: "/chungi",
+      x: -33.5,
+      z: ridgeZ(-33.5) + 2.2,
+    },
+    {
+      id: "pottery",
+      label: "Sit at Sita's potter's wheel",
+      href: "/pottery",
+      x: -29.5,
+      z: ridgeZ(-29.5) - 20,
+    },
   ],
   villagers: [
     { id: "maya", x: -5.5, z: ridgeZ(-5.5) - 2.3 },
@@ -198,4 +338,3 @@ export const BANDIPUR: Region = {
   height,
   surface,
 };
-

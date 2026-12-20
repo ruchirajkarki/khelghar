@@ -7,35 +7,35 @@
  * climb with three bot teammates in the browser. Both give it a TableHost
  * for time, randomness and sending.
  */
-import { BOT_NAMES, guideForecastLine, steadyBot, type Bot } from "./bots";
+import { BOT_NAMES, type Bot, guideForecastLine, steadyBot } from "./bots";
 import {
   CHAT_MAX,
-  SEATS,
-  cleanName,
   type ChatLine,
   type ClientMessages,
+  cleanName,
+  SEATS,
   type TableView,
 } from "./protocol";
 import {
-  MAX_DAYS,
-  ROLES,
-  ROLE_INFO,
-  RuleError,
   activeClimbers,
   allReady,
   atCamp,
   createGame,
+  type DayChoice,
+  type GameState,
   isActive,
   isOver,
+  MAX_DAYS,
   nextDay,
+  ROLE_INFO,
+  ROLES,
+  type Role,
+  RuleError,
   resolveDay,
   scoreClimb,
   setChoice,
   setReady,
   viewFor,
-  type DayChoice,
-  type GameState,
-  type Role,
   type Weather,
 } from "./rules";
 
@@ -126,7 +126,8 @@ export class EverestTable {
   join(clientId: string, rawName: unknown, wanted?: unknown): number {
     const name = this.uniqueName(cleanName(rawName) || "Climber");
     const want = ROLES.indexOf(wanted as Role);
-    const free = (i: number) => (this.game ? this.seats[i]?.kind === "bot" : this.seats[i] === null);
+    const free = (i: number) =>
+      this.game ? this.seats[i]?.kind === "bot" : this.seats[i] === null;
     const seat = want >= 0 && free(want) ? want : this.seats.findIndex((_, i) => free(i));
     if (seat < 0) throw new Error("This expedition is full.");
     const isFirst = this.seats.every((s) => s === null || s.kind === "bot");
@@ -184,7 +185,11 @@ export class EverestTable {
 
   // ---- messages from players ------------------------------------------
 
-  handle<K extends keyof ClientMessages>(clientId: string, type: K, msg: ClientMessages[K] | undefined) {
+  handle<K extends keyof ClientMessages>(
+    clientId: string,
+    type: K,
+    msg: ClientMessages[K] | undefined,
+  ) {
     const seat = this.seatOf(clientId);
     if (seat === null) return;
     const m = (msg ?? {}) as Record<string, unknown>;
@@ -234,7 +239,8 @@ export class EverestTable {
       }
       case "chat": {
         const s = this.seats[seat]!;
-        const text = typeof m.text === "string" ? m.text.replace(/\s+/g, " ").trim().slice(0, CHAT_MAX) : "";
+        const text =
+          typeof m.text === "string" ? m.text.replace(/\s+/g, " ").trim().slice(0, CHAT_MAX) : "";
         if (!text) return;
         const now = this.host.now();
         if (now - s.lastChat < this.timing.chatGap) return;
@@ -285,7 +291,12 @@ export class EverestTable {
       this.seats[i] = { name, kind: "bot", clientId: null, connected: true, lastChat: -Infinity };
     }
     this.game = createGame(
-      this.seats.map((s, i) => ({ id: String(i), name: s!.name, role: ROLES[i], isBot: s!.kind === "bot" })),
+      this.seats.map((s, i) => ({
+        id: String(i),
+        name: s!.name,
+        role: ROLES[i],
+        isBot: s!.kind === "bot",
+      })),
       this.host.weather(MAX_DAYS),
     );
     this.note("Day 1 at Base Camp. Plan the day together: push on, rest, or set up camp.");
@@ -309,7 +320,8 @@ export class EverestTable {
     const guide = g.climbers[guideSeat];
     if (this.seats[guideSeat]?.kind === "bot" && isActive(guide)) {
       const line = guideForecastLine(viewFor(g, guide.id));
-      if (line) this.later(Math.min(400, this.timing.botChoose[0]), () => this.say(guideSeat, line));
+      if (line)
+        this.later(Math.min(400, this.timing.botChoose[0]), () => this.say(guideSeat, line));
     }
     this.host.changed();
   }
@@ -361,7 +373,11 @@ export class EverestTable {
     if (isOver(this.game)) {
       this.deadline = null;
       const score = scoreClimb(this.game);
-      this.note(this.game.phase === "won" ? `Summit! ${"★".repeat(score.stars)} ${score.points} points.` : "The expedition is over.");
+      this.note(
+        this.game.phase === "won"
+          ? `Summit! ${"★".repeat(score.stars)} ${score.points} points.`
+          : "The expedition is over.",
+      );
       try {
         this.host.finished?.(
           {
@@ -450,7 +466,9 @@ export class EverestTable {
   }
 
   private uniqueName(name: string) {
-    const taken = new Set(this.seats.filter((s) => s?.kind === "human").map((s) => s!.name.toLowerCase()));
+    const taken = new Set(
+      this.seats.filter((s) => s?.kind === "human").map((s) => s!.name.toLowerCase()),
+    );
     if (!taken.has(name.toLowerCase())) return name;
     for (let n = 2; ; n++) {
       const candidate = `${name.slice(0, 13)} ${n}`;
@@ -459,7 +477,12 @@ export class EverestTable {
   }
 
   private say(seat: number | null, text: string) {
-    const line: ChatLine = { id: ++this.chatId, seat, name: seat === null ? "" : this.seats[seat]!.name, text };
+    const line: ChatLine = {
+      id: ++this.chatId,
+      seat,
+      name: seat === null ? "" : this.seats[seat]!.name,
+      text,
+    };
     this.chatLines = [...this.chatLines.slice(-29), line];
     this.host.chat(line);
   }

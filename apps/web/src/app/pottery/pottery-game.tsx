@@ -1,50 +1,57 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import {
-  KILN,
-  LEVEL_COUNT_HANDMADE,
-  PAINT_COLORS,
-  PATTERNS,
-  SHAPES,
-  ZONES,
+  type Band,
+  type Clay,
   clayProfile,
   dailyNumber,
   dailyOrder,
   dailyShareText,
   describePainting,
+  type FiringLabel,
+  KILN,
+  type Kiln,
   kilnPhaseFor,
   kilnResult,
+  LEVEL_COUNT_HANDMADE,
   levelOrder,
   nepalDateKey,
   newClay,
   newKiln,
+  type Order,
   orderTarget,
+  PAINT_COLORS,
+  PATTERNS,
+  type PaintColor,
+  type Painting,
+  type Pattern,
+  type Profile,
   paintScore,
+  SHAPES,
   setClayHeight,
   shapeClay,
   shapeScore,
   starsFor,
   stepKiln,
   totalScore,
-  type Band,
-  type Clay,
-  type FiringLabel,
-  type Kiln,
-  type Order,
-  type Painting,
-  type PaintColor,
-  type Pattern,
-  type Profile,
+  ZONES,
   type Zone,
 } from "@khelghar/pottery";
 import { toHex } from "@khelghar/themes";
+import {
+  type PointerEvent as ReactPointerEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
 import { WheelAudio } from "./audio";
-import { SOUNDS, potteryLook } from "./look";
+import { potteryLook, SOUNDS } from "./look";
 import type { PotFrame, Scene, WheelView } from "./wheel-view";
-import { lobbyUi } from "@/components/lobby/ui";
 
 const PROGRESS_KEY = "khelghar:mato:progress";
 
@@ -54,7 +61,9 @@ const ui = {
   quietButton: lobbyUi.quietButton,
   chip: (on: boolean) =>
     `rounded-[4px] px-3.5 py-1.5 text-sm font-semibold ring-1 transition ${
-      on ? "bg-accent text-accent-fg ring-accent" : "bg-surface-2 text-fg ring-line hover:ring-accent/60"
+      on
+        ? "bg-accent text-accent-fg ring-accent"
+        : "bg-surface-2 text-fg ring-line hover:ring-accent/60"
     }`,
   label: lobbyUi.label,
 };
@@ -129,7 +138,11 @@ export function PotteryGame() {
   const [order, setOrder] = useState<Order | null>(null);
   const [tool, setTool] = useState<"shape" | "height">("shape");
   const [liveScore, setLiveScore] = useState(0);
-  const [heatInfo, setHeatInfo] = useState<{ heat: number; lit: boolean; left: number }>({ heat: 0, lit: false, left: KILN.duration });
+  const [heatInfo, setHeatInfo] = useState<{ heat: number; lit: boolean; left: number }>({
+    heat: 0,
+    lit: false,
+    left: KILN.duration,
+  });
   const [firing, setFiring] = useState<{ label: FiringLabel; score: number } | null>(null);
   const [painting, setPainting] = useState<Painting>({});
   const [brush, setBrush] = useState<Band>({ pattern: "line", color: "white" });
@@ -180,32 +193,32 @@ export function PotteryGame() {
   // ---- starting an order ----
 
   const startOrder = (p: Play) => {
-      const o = p.kind === "daily" ? dailyOrder(p.dateKey) : levelOrder(p.n);
-      const target = orderTarget(o);
-      const L = live.current;
-      L.clay = newClay();
-      L.target = target;
-      L.fit = fitFor(target);
-      L.kiln = newKiln(kilnPhaseFor(o));
-      L.lit = false;
-      L.fanning = false;
-      L.firing = null;
-      L.painting = {};
-      L.tool = "shape";
-      L.fireEnded = false;
-      setPlay(p);
-      setOrder(o);
-      setTool("shape");
-      setPainting({});
-      setFiring(null);
-      setResult(null);
-      setCopied(false);
-      setLiveScore(shapeScore(clayProfile(L.clay), target));
-      setHeatInfo({ heat: L.kiln.heat, lit: false, left: KILN.duration });
-      audioRef.current?.unlock();
-      if (soundRef.current) playSound(SOUNDS.start);
-      go("shape");
-      containerRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const o = p.kind === "daily" ? dailyOrder(p.dateKey) : levelOrder(p.n);
+    const target = orderTarget(o);
+    const L = live.current;
+    L.clay = newClay();
+    L.target = target;
+    L.fit = fitFor(target);
+    L.kiln = newKiln(kilnPhaseFor(o));
+    L.lit = false;
+    L.fanning = false;
+    L.firing = null;
+    L.painting = {};
+    L.tool = "shape";
+    L.fireEnded = false;
+    setPlay(p);
+    setOrder(o);
+    setTool("shape");
+    setPainting({});
+    setFiring(null);
+    setResult(null);
+    setCopied(false);
+    setLiveScore(shapeScore(clayProfile(L.clay), target));
+    setHeatInfo({ heat: L.kiln.heat, lit: false, left: KILN.duration });
+    audioRef.current?.unlock();
+    if (soundRef.current) playSound(SOUNDS.start);
+    go("shape");
+    containerRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
 
   const restartClay = () => {
@@ -341,7 +354,8 @@ export function PotteryGame() {
     if (L.hudClock > 0.15) {
       L.hudClock = 0;
       if (L.phase === "shape" && L.target) setLiveScore(shapeScore(clayProfile(L.clay), L.target));
-      if (L.phase === "fire") setHeatInfo({ heat: L.kiln.heat, lit: L.lit, left: Math.max(0, KILN.duration - L.kiln.t) });
+      if (L.phase === "fire")
+        setHeatInfo({ heat: L.kiln.heat, lit: L.lit, left: Math.max(0, KILN.duration - L.kiln.t) });
     }
   }, []);
 
@@ -522,7 +536,8 @@ export function PotteryGame() {
           )}
           {phase === "fire" && (
             <div className="pointer-events-none absolute left-3 top-3 rounded-[5px] bg-bg/80 px-3 py-1.5 text-sm font-semibold text-fg ring-1 ring-line">
-              {heatWord} {heatInfo.lit && <span className="text-muted">· {Math.ceil(heatInfo.left)}s</span>}
+              {heatWord}{" "}
+              {heatInfo.lit && <span className="text-muted">· {Math.ceil(heatInfo.left)}s</span>}
             </div>
           )}
           {phase === "menu" && (
@@ -537,10 +552,18 @@ export function PotteryGame() {
 
         {phase === "shape" && (
           <div className="flex flex-wrap items-center gap-2">
-            <button className={ui.chip(tool === "shape")} onClick={() => chooseTool("shape")} aria-pressed={tool === "shape"}>
+            <button
+              className={ui.chip(tool === "shape")}
+              onClick={() => chooseTool("shape")}
+              aria-pressed={tool === "shape"}
+            >
               Shape the walls
             </button>
-            <button className={ui.chip(tool === "height")} onClick={() => chooseTool("height")} aria-pressed={tool === "height"}>
+            <button
+              className={ui.chip(tool === "height")}
+              onClick={() => chooseTool("height")}
+              aria-pressed={tool === "height"}
+            >
               Pull up / press down
             </button>
             <button className={ui.quietButton} onClick={restartClay}>
@@ -572,7 +595,9 @@ export function PotteryGame() {
                 Hold to fan
               </button>
             )}
-            <span className="text-sm text-muted">The firing lasts {KILN.duration} seconds once the straw is lit.</span>
+            <span className="text-sm text-muted">
+              The firing lasts {KILN.duration} seconds once the straw is lit.
+            </span>
           </div>
         )}
 
@@ -611,8 +636,14 @@ export function PotteryGame() {
             <div className="flex flex-wrap items-center gap-2">
               <span className={ui.label}>Bands</span>
               {ZONES.map((z) => (
-                <span key={z.id} className="inline-flex overflow-hidden rounded-full ring-1 ring-line">
-                  <button className="bg-surface-2 px-3 py-1.5 text-sm font-semibold hover:opacity-80" onClick={() => applyBand(z.id)}>
+                <span
+                  key={z.id}
+                  className="inline-flex overflow-hidden rounded-full ring-1 ring-line"
+                >
+                  <button
+                    className="bg-surface-2 px-3 py-1.5 text-sm font-semibold hover:opacity-80"
+                    onClick={() => applyBand(z.id)}
+                  >
                     Paint {z.label.toLowerCase()}
                   </button>
                   {painting[z.id] && (
@@ -643,13 +674,20 @@ export function PotteryGame() {
                 <OrderCard order={todays} />
                 {todaysBest && (
                   <p className="mt-2 text-sm">
-                    Your best today: <span className="text-accent">{starText(todaysBest.stars)}</span> {todaysBest.total}/100
+                    Your best today:{" "}
+                    <span className="text-accent">{starText(todaysBest.stars)}</span>{" "}
+                    {todaysBest.total}/100
                   </p>
                 )}
-                <button className={`${ui.button} mt-3 w-full`} onClick={() => startOrder({ kind: "daily", dateKey: today })}>
+                <button
+                  className={`${ui.button} mt-3 w-full`}
+                  onClick={() => startOrder({ kind: "daily", dateKey: today })}
+                >
                   {todaysBest ? "Throw it again" : "Throw today's pot"}
                 </button>
-                <p className="mt-2 text-xs text-muted">Everyone gets the same order each day. A new one comes at midnight in Nepal.</p>
+                <p className="mt-2 text-xs text-muted">
+                  Everyone gets the same order each day. A new one comes at midnight in Nepal.
+                </p>
               </div>
             )}
             <div className={ui.panel}>
@@ -664,17 +702,23 @@ export function PotteryGame() {
                       disabled={!open}
                       onClick={() => startOrder({ kind: "level", n })}
                       className={`flex flex-col items-center rounded-[5px] px-1 py-2 text-sm ring-1 transition ${
-                        open ? "bg-surface-2 ring-line hover:ring-accent" : "bg-surface-2/40 text-muted ring-line/50"
+                        open
+                          ? "bg-surface-2 ring-line hover:ring-accent"
+                          : "bg-surface-2/40 text-muted ring-line/50"
                       }`}
                       aria-label={open ? `Order ${n}, ${stars} stars` : `Order ${n}, locked`}
                     >
                       <span className="font-bold">{n}</span>
-                      <span className="text-xs text-accent">{open ? starText(stars) : "Locked"}</span>
+                      <span className="text-xs text-accent">
+                        {open ? starText(stars) : "Locked"}
+                      </span>
                     </button>
                   );
                 })}
               </div>
-              <p className="mt-2 text-xs text-muted">Earn a star on an order to open the next one.</p>
+              <p className="mt-2 text-xs text-muted">
+                Earn a star on an order to open the next one.
+              </p>
             </div>
           </>
         )}
@@ -682,12 +726,18 @@ export function PotteryGame() {
         {phase !== "menu" && order && (
           <div className={ui.panel}>
             <p className={ui.label}>
-              {play?.kind === "daily" ? `Today's order · #${dailyNumber(play.dateKey)}` : `Order ${play?.kind === "level" ? play.n : ""}`}
+              {play?.kind === "daily"
+                ? `Today's order · #${dailyNumber(play.dateKey)}`
+                : `Order ${play?.kind === "level" ? play.n : ""}`}
             </p>
-            <OrderCard order={order} painting={phase === "paint" || phase === "result" ? painting : undefined} />
+            <OrderCard
+              order={order}
+              painting={phase === "paint" || phase === "result" ? painting : undefined}
+            />
             {firing && phase === "paint" && (
               <p className="mt-2 text-sm">
-                Firing: <span className="font-semibold">{FIRING_TEXT[firing.label]}</span> ({firing.score}/100)
+                Firing: <span className="font-semibold">{FIRING_TEXT[firing.label]}</span> (
+                {firing.score}/100)
               </p>
             )}
             {phase !== "result" && (
@@ -714,12 +764,20 @@ export function PotteryGame() {
             <p className="mt-3 text-sm">{reaction(order.customer, result.stars)}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               {play?.kind === "level" && result.stars > 0 && (
-                <button className={ui.button} onClick={() => startOrder({ kind: "level", n: play.n + 1 })}>
+                <button
+                  className={ui.button}
+                  onClick={() => startOrder({ kind: "level", n: play.n + 1 })}
+                >
                   Next order
                 </button>
               )}
               {play && (
-                <button className={result.stars === 0 || play.kind === "daily" ? ui.button : ui.quietButton} onClick={() => startOrder(play)}>
+                <button
+                  className={
+                    result.stars === 0 || play.kind === "daily" ? ui.button : ui.quietButton
+                  }
+                  onClick={() => startOrder(play)}
+                >
                   Try again
                 </button>
               )}
@@ -727,9 +785,14 @@ export function PotteryGame() {
                 <button
                   className={ui.quietButton}
                   onClick={async () => {
-                    const best = loadProgress().daily[play.dateKey] ?? { total: result.total, stars: result.stars };
+                    const best = loadProgress().daily[play.dateKey] ?? {
+                      total: result.total,
+                      stars: result.stars,
+                    };
                     try {
-                      await navigator.clipboard.writeText(dailyShareText(play.dateKey, best.total, best.stars));
+                      await navigator.clipboard.writeText(
+                        dailyShareText(play.dateKey, best.total, best.stars),
+                      );
                       setCopied(true);
                     } catch {}
                   }}
@@ -790,7 +853,13 @@ function PotOutline({ profile }: { profile: Profile }) {
   return (
     <svg viewBox="-44 -84 88 88" className="h-20 w-20 shrink-0 text-accent" aria-hidden>
       <line x1={-44} x2={44} y1={0.5} y2={0.5} stroke="currentColor" strokeOpacity={0.35} />
-      <polygon points={[...right, ...left].join(" ")} fill="currentColor" fillOpacity={0.25} stroke="currentColor" strokeWidth={1.5} />
+      <polygon
+        points={[...right, ...left].join(" ")}
+        fill="currentColor"
+        fillOpacity={0.25}
+        stroke="currentColor"
+        strokeWidth={1.5}
+      />
     </svg>
   );
 }

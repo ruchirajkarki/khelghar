@@ -1,5 +1,7 @@
 "use client";
 
+import type { VoiceGrant } from "@khelghar/lobby";
+import type { Room as LkRoom, RemoteParticipant } from "livekit-client";
 /**
  * Voice chat for any game's table, over LiveKit. The game server hands each
  * player a ticket ("voice" message) when they sit down; this panel joins the
@@ -12,17 +14,12 @@
  * - Solo games and servers without LiveKit simply show no voice.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Room as LkRoom, RemoteParticipant } from "livekit-client";
-import type { VoiceGrant } from "@khelghar/lobby";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 
 type Person = { id: string; name: string; speaking: boolean; micOn: boolean };
 
 type Status =
-  | { kind: "off" }
-  | { kind: "connecting" }
-  | { kind: "on" }
-  | { kind: "error"; text: string };
+  { kind: "off" } | { kind: "connecting" } | { kind: "on" } | { kind: "error"; text: string };
 
 const BLOCKED_KEY = "khelghar:voice-blocked";
 
@@ -83,7 +80,11 @@ export function VoiceChat({
       const lk = await import("livekit-client");
       if (cancelled) return;
       room = new lk.Room({
-        audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        audioCaptureDefaults: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
       });
       roomRef.current = room;
       room
@@ -191,7 +192,9 @@ export function VoiceChat({
       <div className="flex items-center justify-between gap-2">
         <p className={ui.label}>Voice chat</p>
         <button
-          className={micOn ? ui.button.replace("px-5 py-2.5", "px-4 py-1.5 text-sm") : ui.quietButton}
+          className={
+            micOn ? ui.button.replace("px-5 py-2.5", "px-4 py-1.5 text-sm") : ui.quietButton
+          }
           onClick={toggleMic}
           disabled={!joined}
           aria-pressed={micOn}
@@ -207,7 +210,10 @@ export function VoiceChat({
         </p>
       )}
       {needsTap && (
-        <button className={`${ui.quietButton} w-full`} onClick={() => roomRef.current?.startAudio()}>
+        <button
+          className={`${ui.quietButton} w-full`}
+          onClick={() => roomRef.current?.startAudio()}
+        >
           Tap to hear the others
         </button>
       )}
@@ -230,7 +236,10 @@ export function VoiceChat({
                   {isBlocked && <span className="text-muted"> · blocked</span>}
                 </span>
                 {!isBlocked && (
-                  <button className="text-xs text-muted hover:text-fg" onClick={() => toggleMute(p)}>
+                  <button
+                    className="text-xs text-muted hover:text-fg"
+                    onClick={() => toggleMute(p)}
+                  >
                     {muted ? "Unmute" : "Mute"}
                   </button>
                 )}

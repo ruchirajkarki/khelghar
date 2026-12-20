@@ -16,10 +16,14 @@ export type TileState = "correct" | "present" | "base" | "absent";
  * "present" tile. "base" is only about the same position, so it uses no
  * copies. A tile that could be both "present" and "base" shows "present".
  */
-export function scoreGuess(guess: readonly string[] | string, answer: readonly string[] | string): TileState[] {
+export function scoreGuess(
+  guess: readonly string[] | string,
+  answer: readonly string[] | string,
+): TileState[] {
   const g = typeof guess === "string" ? splitAksharas(guess) : guess.map(normalize);
   const a = typeof answer === "string" ? splitAksharas(answer) : answer.map(normalize);
-  if (g.length !== a.length) throw new Error(`Guess has ${g.length} aksharas, the answer has ${a.length}`);
+  if (g.length !== a.length)
+    throw new Error(`Guess has ${g.length} aksharas, the answer has ${a.length}`);
 
   const states: TileState[] = g.map(() => "absent");
   const left = new Map<string, number>();

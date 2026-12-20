@@ -1,28 +1,27 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  CHAT_MAX,
+  type ChatLine,
+  type ClientMessages,
+  DEFAULT_ROUNDS,
+  type PlayerView,
+  POINTS,
+  ROUND_CHOICES,
+  type RoundChoice,
+  standings,
+  type TableView,
+  winners,
+} from "@khelghar/rmcs";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
 import { VoiceChat } from "@/components/voice/voice-chat";
 import type { JoinRequest } from "@/lib/game-server";
-import {
-  CHAT_MAX,
-  DEFAULT_ROUNDS,
-  POINTS,
-  ROUND_CHOICES,
-  standings,
-  winners,
-  type ChatLine,
-  type ClientMessages,
-  type PlayerView,
-  type RoundChoice,
-  type TableView,
-} from "@khelghar/rmcs";
-import { ROLE_LOOK, ui } from "./look";
 import { ChitArt, RoleTag } from "./chit-art";
+import { ROLE_LOOK, ui } from "./look";
 import styles from "./rmcs.module.css";
 import { useRmcsRoom } from "./use-rmcs-room";
-
 
 export function RmcsGame() {
   const room = useRmcsRoom();
@@ -37,16 +36,8 @@ export function RmcsGame() {
   if (conn.status === "in-room" && table) {
     return (
       <div className="space-y-4">
-        {conn.dropped && (
-          <p className={ui.notice}>
-            Connection lost. Getting your seat back…
-          </p>
-        )}
-        {room.notice && (
-          <p className={ui.error}>
-            {room.notice}
-          </p>
-        )}
+        {conn.dropped && <p className={ui.notice}>Connection lost. Getting your seat back…</p>}
+        {room.notice && <p className={ui.error}>{room.notice}</p>}
         <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
           <div className="space-y-4">
             {table.stage === "lobby" && table.lobby.mode !== "private" ? (
@@ -131,8 +122,7 @@ function HowToPlay() {
         <li>The Raja shows their chit and calls: “Mantri, find the Chor!”</li>
         <li>The Mantri picks one of the other two players as the Chor. Bluff in the chat!</li>
         <li>
-          Right guess: everyone keeps their points. Wrong guess: the Chor takes the Mantri’s
-          points.
+          Right guess: everyone keeps their points. Wrong guess: the Chor takes the Mantri’s points.
         </li>
         <li>
           Raja {POINTS.raja}, Mantri {POINTS.mantri}, Sipahi {POINTS.sipahi}, Chor {POINTS.chor}.
@@ -168,9 +158,7 @@ function Lobby({ table, send }: { table: TableView; send: Send }) {
       <div className={`${ui.panel} flex flex-wrap items-center justify-between gap-4`}>
         <div>
           <p className={ui.label}>Table code</p>
-          <p className="font-mono text-5xl font-bold tracking-[0.3em] text-accent">
-            {table.code}
-          </p>
+          <p className="font-mono text-5xl font-bold tracking-[0.3em] text-accent">{table.code}</p>
         </div>
         <button className={ui.quietButton} onClick={copyLink}>
           {copied ? "Link copied" : "Share invite link"}
@@ -219,14 +207,10 @@ function Lobby({ table, send }: { table: TableView; send: Send }) {
         </div>
         {isHost ? (
           <button className={`${ui.button} w-full`} onClick={() => send("start", {})}>
-            {empty === 0
-              ? "Start the game"
-              : `Start with ${empty} bot${empty > 1 ? "s" : ""}`}
+            {empty === 0 ? "Start the game" : `Start with ${empty} bot${empty > 1 ? "s" : ""}`}
           </button>
         ) : (
-          <p className="text-center text-sm text-muted">
-            Waiting for the host to start…
-          </p>
+          <p className="text-center text-sm text-muted">Waiting for the host to start…</p>
         )}
       </div>
     </>
@@ -350,7 +334,10 @@ function MyChit({ view }: { view: PlayerView }) {
   const look = ROLE_LOOK[view.myRole];
   return (
     <div key={`${view.round}`} className={`${styles.chit} flex flex-col items-center`}>
-      <ChitArt role={view.myRole} className="w-full max-w-44 drop-shadow-[0_8px_10px_rgb(0_0_0/0.35)]" />
+      <ChitArt
+        role={view.myRole}
+        className="w-full max-w-44 drop-shadow-[0_8px_10px_rgb(0_0_0/0.35)]"
+      />
       <p className="mt-2 font-heading text-2xl">
         {look.name} <span className="text-base text-muted">{look.nepali}</span>
       </p>
@@ -364,7 +351,13 @@ function SeatCard({ seat, table, view }: { seat: number; table: TableView; view:
   if (!s) return null;
   const known =
     view.revealed?.[seat] ??
-    (seat === view.rajaSeat ? "raja" : seat === view.mantriSeat ? "mantri" : seat === view.mySeat ? view.myRole : null);
+    (seat === view.rajaSeat
+      ? "raja"
+      : seat === view.mantriSeat
+        ? "mantri"
+        : seat === view.mySeat
+          ? view.myRole
+          : null);
   const last = view.history.at(-1);
   const showPoints = view.phase === "result" && last?.round === view.round;
   const accused = view.phase === "result" && last?.accused === seat;
@@ -391,9 +384,7 @@ function SeatCard({ seat, table, view }: { seat: number; table: TableView; view:
       </div>
       <div className="mt-3 flex items-end justify-between">
         <p className="text-2xl font-bold tabular-nums">{view.scores[seat]}</p>
-        {showPoints && (
-          <p className="text-sm font-semibold text-accent">+{last!.points[seat]}</p>
-        )}
+        {showPoints && <p className="text-sm font-semibold text-accent">+{last!.points[seat]}</p>}
       </div>
       {accused && (
         <p className="absolute -top-2 right-3 rounded-[3px] bg-danger px-2 text-xs font-semibold text-bg">
@@ -421,7 +412,9 @@ function Final({ table, send, isHost }: { table: TableView; send: Send; isHost: 
             className={`flex items-center justify-between py-2 ${best.has(seat) ? "font-semibold text-accent" : ""}`}
           >
             <span>
-              <span className="mr-3 inline-block w-4 text-right tabular-nums text-muted">{i + 1}</span>
+              <span className="mr-3 inline-block w-4 text-right tabular-nums text-muted">
+                {i + 1}
+              </span>
               {table.seats[seat]?.name}
               {table.seats[seat]?.isYou && <span className="ml-1 text-xs text-muted">(you)</span>}
             </span>
@@ -474,9 +467,7 @@ function Chat({ lines, table, send }: { lines: ChatLine[]; table: TableView; sen
           ) : (
             <p key={l.id}>
               <span
-                className={`font-semibold ${
-                  l.seat === table.mySeat ? "text-accent" : "text-fg"
-                }`}
+                className={`font-semibold ${l.seat === table.mySeat ? "text-accent" : "text-fg"}`}
               >
                 {l.name}:
               </span>{" "}

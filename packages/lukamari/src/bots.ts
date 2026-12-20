@@ -3,7 +3,7 @@
  * see (a GameView), so a bot seeker can't cheat: it watches for props that
  * twitch, appear out of nowhere, or look out of place, like a person would.
  */
-import { KIND_NAMES, SPOTS, ZONE_KINDS, kindsFor, type Kind } from "./map";
+import { KIND_NAMES, type Kind, kindsFor, SPOTS, ZONE_KINDS } from "./map";
 import type { GameView } from "./protocol";
 
 export const BOT_NAMES = [
@@ -20,7 +20,8 @@ export const BOT_NAMES = [
 ];
 
 const near = (a: number, b: number, r: number) => {
-  const p = SPOTS[a], q = SPOTS[b];
+  const p = SPOTS[a],
+    q = SPOTS[b];
   return Math.hypot(p.x - q.x, p.y - q.y) <= r;
 };
 
@@ -32,7 +33,11 @@ export function usualness(spot: number, kind: Kind): number {
 }
 
 /** A hiding place that blends in: the disguise most props near it share. */
-function blendIn(view: GameView, candidates: number[], rng: () => number): { spot: number; kind: Kind } | null {
+function blendIn(
+  view: GameView,
+  candidates: number[],
+  rng: () => number,
+): { spot: number; kind: Kind } | null {
   if (candidates.length === 0) return null;
   let best: { spot: number; kind: Kind; score: number } | null = null;
   for (const spot of candidates) {
@@ -113,6 +118,14 @@ export class SeekerBrain {
   }
 }
 
-export const BOT_LINES_FOUND = ["Aiya! How did you see me?", "I was so still…", "Next time, next time."];
-export const BOT_LINES_SEEK = ["Ready or not, here I come!", "I can hear someone breathing…", "That pigeon looks suspicious."];
+export const BOT_LINES_FOUND = [
+  "Aiya! How did you see me?",
+  "I was so still…",
+  "Next time, next time.",
+];
+export const BOT_LINES_SEEK = [
+  "Ready or not, here I come!",
+  "I can hear someone breathing…",
+  "That pigeon looks suspicious.",
+];
 export const disguiseName = (k: Kind) => KIND_NAMES[k];

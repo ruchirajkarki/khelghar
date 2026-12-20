@@ -4,11 +4,23 @@
  * and turns taps, clicks, drags, pinches and the wheel into calls on
  * `ViewInput`. Land, buildings and people are drawn in code from look.ts.
  */
+
+import {
+  BUILDINGS,
+  type Building,
+  type BuildingKind,
+  ERAS,
+  type Game,
+  type GameEvent,
+  type Pt,
+  tileAt,
+  UNITS,
+  type Unit,
+} from "@khelghar/khukuri-kingdoms";
+import type { Theme } from "@khelghar/themes";
 import { Application, Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { loadArtAnims, loadArtSet } from "@/lib/art/images";
-import { BUILDINGS, ERAS, UNITS, tileAt, type BuildingKind, type Building, type Game, type GameEvent, type Pt, type Unit } from "@khelghar/khukuri-kingdoms";
-import type { Theme } from "@khelghar/themes";
-import { kingdomsLook, mix, type KingdomsLook } from "./look";
+import { type KingdomsLook, kingdomsLook, mix } from "./look";
 
 /** Pixels per tile at zoom 1. */
 export const T = 32;
@@ -77,7 +89,19 @@ export class WorldView {
   private cam = { x: 0, y: 0, z: 1 };
   private fx: Fx[] = [];
   private keys = new Set<string>();
-  private pointers = new Map<number, { x: number; y: number; sx: number; sy: number; t: number; button: number; touch: boolean; moved: boolean }>();
+  private pointers = new Map<
+    number,
+    {
+      x: number;
+      y: number;
+      sx: number;
+      sy: number;
+      t: number;
+      button: number;
+      touch: boolean;
+      moved: boolean;
+    }
+  >();
   private pinch: { d: number; z: number } | null = null;
   private boxStart: { x: number; y: number } | null = null;
   private boxNow: { x: number; y: number } | null = null;
@@ -113,7 +137,14 @@ export class WorldView {
     const c = this.app.canvas;
     c.style.touchAction = "none";
     c.style.display = "block";
-    this.world.addChild(this.terrain, this.flags, this.dyn, this.buildingArt, this.unitArt, this.fxG);
+    this.world.addChild(
+      this.terrain,
+      this.flags,
+      this.dyn,
+      this.buildingArt,
+      this.unitArt,
+      this.fxG,
+    );
     this.hud.addChild(this.miniBase, this.miniDyn, this.boxG);
     this.app.stage.addChild(this.world, this.hud);
     c.addEventListener("pointerdown", this.onDown);
@@ -134,7 +165,8 @@ export class WorldView {
     ]).then(([u, b]) => {
       if (this.destroyed || !u.villager) return;
       const units: NonNullable<typeof this.art>["units"] = {};
-      for (const k of ["villager", "swordsman", "archer", "redcoat"] as const) if (u[k]) units[k] = u[k];
+      for (const k of ["villager", "swordsman", "archer", "redcoat"] as const)
+        if (u[k]) units[k] = u[k];
       const buildings: Partial<Record<BuildingKind, Texture>> = {};
       if (b.house) buildings.house = b.house;
       if (b.granary) buildings.store = b.granary;
@@ -223,11 +255,30 @@ export class WorldView {
           color: this.look.shot,
         });
       } else if (e.type === "die") {
-        this.fx.push({ kind: "die", fx: e.x, fy: e.y, tx: e.x, ty: e.y, age: 0, life: e.unit ? 0.7 : 1.4, color: e.unit ? 0x5a4a3a : 0x6b6055 });
+        this.fx.push({
+          kind: "die",
+          fx: e.x,
+          fy: e.y,
+          tx: e.x,
+          ty: e.y,
+          age: 0,
+          life: e.unit ? 0.7 : 1.4,
+          color: e.unit ? 0x5a4a3a : 0x6b6055,
+        });
       } else if (e.type === "tile") this.terrainDirty = true;
       else if (e.type === "built") {
         const b = this.frame().game.buildings.get(e.id);
-        if (b) this.fx.push({ kind: "dust", fx: b.tx + b.size / 2, fy: b.ty + b.size / 2, tx: 0, ty: 0, age: 0, life: 0.8, color: 0xd8c8a8 });
+        if (b)
+          this.fx.push({
+            kind: "dust",
+            fx: b.tx + b.size / 2,
+            fy: b.ty + b.size / 2,
+            tx: 0,
+            ty: 0,
+            age: 0,
+            life: 0.8,
+            color: 0xd8c8a8,
+          });
       }
     }
     if (this.fx.length > 300) this.fx.splice(0, this.fx.length - 300);
@@ -264,11 +315,27 @@ export class WorldView {
     this.app.canvas.setPointerCapture?.(e.pointerId);
     if (this.inMini(p.x, p.y)) {
       this.miniJump(p.x, p.y);
-      this.pointers.set(e.pointerId, { ...p, sx: p.x, sy: p.y, t: performance.now(), button: -1, touch: e.pointerType === "touch", moved: true });
+      this.pointers.set(e.pointerId, {
+        ...p,
+        sx: p.x,
+        sy: p.y,
+        t: performance.now(),
+        button: -1,
+        touch: e.pointerType === "touch",
+        moved: true,
+      });
       return;
     }
     const touch = e.pointerType === "touch";
-    this.pointers.set(e.pointerId, { ...p, sx: p.x, sy: p.y, t: performance.now(), button: e.button, touch, moved: false });
+    this.pointers.set(e.pointerId, {
+      ...p,
+      sx: p.x,
+      sy: p.y,
+      t: performance.now(),
+      button: e.button,
+      touch,
+      moved: false,
+    });
     if (this.pointers.size === 2) {
       const [a, b] = [...this.pointers.values()];
       this.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: this.cam.z };
@@ -356,10 +423,20 @@ export class WorldView {
       return;
     }
     if (ptr.moved && !this.boxNow) return;
-    if (this.boxStart && this.boxNow && Math.hypot(this.boxNow.x - this.boxStart.x, this.boxNow.y - this.boxStart.y) > 8) {
+    if (
+      this.boxStart &&
+      this.boxNow &&
+      Math.hypot(this.boxNow.x - this.boxStart.x, this.boxNow.y - this.boxStart.y) > 8
+    ) {
       const a = this.toWorld(this.boxStart.x, this.boxStart.y);
       const b = this.toWorld(this.boxNow.x, this.boxNow.y);
-      this.input.box(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.max(a.x, b.x), Math.max(a.y, b.y), e.shiftKey);
+      this.input.box(
+        Math.min(a.x, b.x),
+        Math.min(a.y, b.y),
+        Math.max(a.x, b.x),
+        Math.max(a.y, b.y),
+        e.shiftKey,
+      );
       this.boxStart = null;
       this.boxNow = null;
       return;
@@ -369,7 +446,8 @@ export class WorldView {
     if (ptr.moved) return;
     const w = this.toWorld(p.x, p.y);
     const now = performance.now();
-    const double = now - this.lastTap.t < 350 && Math.hypot(p.x - this.lastTap.x, p.y - this.lastTap.y) < 20;
+    const double =
+      now - this.lastTap.t < 350 && Math.hypot(p.x - this.lastTap.x, p.y - this.lastTap.y) < 20;
     this.lastTap = { t: double ? 0 : now, x: p.x, y: p.y };
     this.input.tap(w.x, w.y, { touch: ptr.touch, button: ptr.button, shift: e.shiftKey, double });
   };
@@ -444,11 +522,17 @@ export class WorldView {
         if (tile.terrain === "grass") {
           const hsh = ((x * 73856093) ^ (y * 19349663)) >>> 0;
           const k = (hsh % 100) / 100;
-          if (k < 0.3) t.rect(px, py, T, T).fill({ color: k < 0.15 ? 0x000000 : 0xffffff, alpha: 0.035 });
+          if (k < 0.3)
+            t.rect(px, py, T, T).fill({ color: k < 0.15 ? 0x000000 : 0xffffff, alpha: 0.035 });
           for (let i = 0; i < 2; i++) {
             const gx = px + 4 + ((hsh >> (i * 5)) % (T - 8));
             const gy = py + 6 + ((hsh >> (i * 7 + 3)) % (T - 10));
-            t.moveTo(gx - 2, gy).lineTo(gx - 1, gy - 3).moveTo(gx, gy).lineTo(gx, gy - 4).moveTo(gx + 2, gy).lineTo(gx + 1, gy - 3);
+            t.moveTo(gx - 2, gy)
+              .lineTo(gx - 1, gy - 3)
+              .moveTo(gx, gy)
+              .lineTo(gx, gy - 4)
+              .moveTo(gx + 2, gy)
+              .lineTo(gx + 1, gy - 3);
           }
           t.stroke({ width: 1, color: L.terrace, alpha: 0.25 });
         }
@@ -460,7 +544,11 @@ export class WorldView {
           }
           t.stroke({ width: 1, color: L.terrace, alpha: tile.elev === 2 ? 0.18 : 0.3 });
         }
-        if (tile.elev === 2 && tile.terrain === "grass" && (x * 7 + y * 13) % 5 === 0) t.circle(px + 10 + ((x * 5) % 12), py + 12 + ((y * 3) % 10), 2).fill({ color: L.cliff, alpha: 0.35 });
+        if (tile.elev === 2 && tile.terrain === "grass" && (x * 7 + y * 13) % 5 === 0)
+          t.circle(px + 10 + ((x * 5) % 12), py + 12 + ((y * 3) % 10), 2).fill({
+            color: L.cliff,
+            alpha: 0.35,
+          });
       }
     // Shading where the land drops: dark on the lower side, light on the upper rim.
     for (let y = 0; y < m.h; y++)
@@ -472,8 +560,10 @@ export class WorldView {
         const right = tileAt(m, x + 1, y);
         const left = tileAt(m, x - 1, y);
         const above = tileAt(m, x, y - 1);
-        if (below && below.elev < e) t.rect(px, py + T - 6, T, 6).fill({ color: L.cliff, alpha: 0.55 });
-        if (right && right.elev < e) t.rect(px + T - 4, py, 4, T).fill({ color: L.cliff, alpha: 0.4 });
+        if (below && below.elev < e)
+          t.rect(px, py + T - 6, T, 6).fill({ color: L.cliff, alpha: 0.55 });
+        if (right && right.elev < e)
+          t.rect(px + T - 4, py, 4, T).fill({ color: L.cliff, alpha: 0.4 });
         if (left && left.elev < e) t.rect(px, py, 3, T).fill({ color: L.cliff, alpha: 0.25 });
         if (above && above.elev < e) t.rect(px, py, T, 2).fill({ color: 0xffffff, alpha: 0.18 });
       }
@@ -486,7 +576,12 @@ export class WorldView {
           t.rect(px, py, T, T).fill(L.water);
           const o = (x * 11 + y * 7) % 10;
           t.moveTo(px + 4 + o, py + 10).quadraticCurveTo(px + 10 + o, py + 6, px + 16 + o, py + 10);
-          t.moveTo(px + 2 + (o % 6), py + 22).quadraticCurveTo(px + 8 + (o % 6), py + 18, px + 14 + (o % 6), py + 22);
+          t.moveTo(px + 2 + (o % 6), py + 22).quadraticCurveTo(
+            px + 8 + (o % 6),
+            py + 18,
+            px + 14 + (o % 6),
+            py + 22,
+          );
           t.stroke({ width: 1.5, color: L.waterLight, alpha: 0.6 });
         } else if (tile.terrain === "forest") {
           const seed = x * 31 + y * 17;
@@ -498,14 +593,41 @@ export class WorldView {
           for (const [tx, ty] of trees) {
             t.ellipse(px + tx + 3, py + ty + 7, 7, 2.5).fill({ color: 0x000000, alpha: 0.18 });
             t.rect(px + tx - 1.5, py + ty + 3, 3, 5).fill(L.trunk);
-            t.poly([px + tx, py + ty - 10, px + tx - 7, py + ty + 4, px + tx + 7, py + ty + 4]).fill(seed % 2 ? L.tree : L.treeDark);
-            t.poly([px + tx, py + ty - 14, px + tx - 5, py + ty - 3, px + tx + 5, py + ty - 3]).fill(seed % 2 ? L.treeDark : L.tree);
+            t.poly([
+              px + tx,
+              py + ty - 10,
+              px + tx - 7,
+              py + ty + 4,
+              px + tx + 7,
+              py + ty + 4,
+            ]).fill(seed % 2 ? L.tree : L.treeDark);
+            t.poly([
+              px + tx,
+              py + ty - 14,
+              px + tx - 5,
+              py + ty - 3,
+              px + tx + 5,
+              py + ty - 3,
+            ]).fill(seed % 2 ? L.treeDark : L.tree);
           }
         } else if (tile.terrain === "rock") {
           const s = (x * 13 + y * 7) % 4;
           t.ellipse(px + 18, py + 28, 13, 3).fill({ color: 0x000000, alpha: 0.18 });
-          t.poly([px + 4, py + 26, px + 8 + s, py + 10, px + 18, py + 6 + s, px + 28, py + 14, px + 29, py + 27]).fill(L.rock);
-          t.poly([px + 18, py + 6 + s, px + 28, py + 14, px + 29, py + 27, px + 20, py + 27]).fill(L.rockDark);
+          t.poly([
+            px + 4,
+            py + 26,
+            px + 8 + s,
+            py + 10,
+            px + 18,
+            py + 6 + s,
+            px + 28,
+            py + 14,
+            px + 29,
+            py + 27,
+          ]).fill(L.rock);
+          t.poly([px + 18, py + 6 + s, px + 28, py + 14, px + 29, py + 27, px + 20, py + 27]).fill(
+            L.rockDark,
+          );
           t.circle(px + 10, py + 25, 3).fill(L.rockDark);
         }
       }
@@ -520,7 +642,9 @@ export class WorldView {
     const x0 = (p.x + 0.5) * T;
     const y0 = (p.y - 1.6) * T;
     const y1 = (p.y + 2.6) * T;
-    g.moveTo(x0, y0).quadraticCurveTo(x0 + 14, (y0 + y1) / 2, x0, y1).stroke({ width: 1, color: 0x3a2a1a, alpha: 0.7 });
+    g.moveTo(x0, y0)
+      .quadraticCurveTo(x0 + 14, (y0 + y1) / 2, x0, y1)
+      .stroke({ width: 1, color: 0x3a2a1a, alpha: 0.7 });
     g.rect(x0 - 1.5, y0 - 10, 3, 12).fill(0x4a3420);
     g.rect(x0 - 1.5, y1 - 2, 3, 12).fill(0x4a3420);
     const colours = [0x2f6fd0, 0xf4f1e8, 0xd03a2f, 0x2f9a4a, 0xf2c12e];
@@ -570,10 +694,16 @@ export class WorldView {
     if (f.ghost) {
       const s = BUILDINGS[f.ghost.kind].size;
       const col = f.ghost.ok ? L.ghostOk : L.ghostBad;
-      g.rect(f.ghost.tx * T, f.ghost.ty * T, s * T, s * T).fill({ color: col, alpha: 0.28 }).stroke({ width: 2, color: col, alpha: 0.9 });
+      g.rect(f.ghost.tx * T, f.ghost.ty * T, s * T, s * T)
+        .fill({ color: col, alpha: 0.28 })
+        .stroke({ width: 2, color: col, alpha: 0.9 });
       if (BUILDINGS[f.ghost.kind].shoots) {
         const r = BUILDINGS[f.ghost.kind].shoots!.range;
-        g.circle((f.ghost.tx + s / 2) * T, (f.ghost.ty + s / 2) * T, (r + s / 2) * T).stroke({ width: 1, color: col, alpha: 0.5 });
+        g.circle((f.ghost.tx + s / 2) * T, (f.ghost.ty + s / 2) * T, (r + s / 2) * T).stroke({
+          width: 1,
+          color: col,
+          alpha: 0.5,
+        });
       }
     }
   }
@@ -595,10 +725,16 @@ export class WorldView {
         g.poly([fx + 1, fy - 13, fx + 11, fy - 8, fx + 1, fy - 7]).fill(team);
       } else g.rect(fx + 1, fy - 18, 10, 7).fill(team);
     };
-    if (selected) g.rect(x - 2, y - 2, S + 4, S + 4).stroke({ width: 2, color: b.owner === 0 ? L.select : L.enemySelect });
+    if (selected)
+      g.rect(x - 2, y - 2, S + 4, S + 4).stroke({
+        width: 2,
+        color: b.owner === 0 ? L.select : L.enemySelect,
+      });
     if (!b.done) {
       // Scaffolding and the footprint while it goes up.
-      g.rect(x + 2, y + 2, S - 4, S - 4).fill({ color: 0x000000, alpha: 0.12 }).stroke({ width: 2, color: L.wood, alpha: 0.8 });
+      g.rect(x + 2, y + 2, S - 4, S - 4)
+        .fill({ color: 0x000000, alpha: 0.12 })
+        .stroke({ width: 2, color: L.wood, alpha: 0.8 });
       for (let i = 6; i < S; i += 10) g.moveTo(x + i, y + 2).lineTo(x + 2, y + i);
       g.stroke({ width: 1, color: L.wood, alpha: 0.5 });
     }
@@ -612,101 +748,166 @@ export class WorldView {
       sp.scale.set((S * 1.08) / pic.width);
       sp.position.set(x + S / 2, y + S);
       if (b.kind === "fort") flag(x + S - 10, y + S * 0.2);
-    } else switch (b.kind) {
-      case "field": {
-        const rows = 4;
-        for (let i = 0; i < rows; i++) {
-          const ry = y + 2 + (i * (S - 4)) / rows;
-          const ripe = (game.time / 6 + i + b.id) % 4 < 1.5;
-          g.rect(x + 2, ry, S - 4, (S - 4) / rows - 2).fill({ color: ripe ? L.riceRipe : L.rice, alpha });
-          g.rect(x + 2, ry + (S - 4) / rows - 2, S - 4, 2).fill({ color: L.cliff, alpha: 0.35 * alpha });
+    } else
+      switch (b.kind) {
+        case "field": {
+          const rows = 4;
+          for (let i = 0; i < rows; i++) {
+            const ry = y + 2 + (i * (S - 4)) / rows;
+            const ripe = (game.time / 6 + i + b.id) % 4 < 1.5;
+            g.rect(x + 2, ry, S - 4, (S - 4) / rows - 2).fill({
+              color: ripe ? L.riceRipe : L.rice,
+              alpha,
+            });
+            g.rect(x + 2, ry + (S - 4) / rows - 2, S - 4, 2).fill({
+              color: L.cliff,
+              alpha: 0.35 * alpha,
+            });
+          }
+          break;
         }
-        break;
-      }
-      case "house": {
-        g.rect(x + inset + 4, y + S * 0.42, S - 2 * inset - 8, S * 0.5).fill({ color: L.brick, alpha });
-        g.poly([x + inset, y + S * 0.48, x + S / 2, y + S * 0.12, x + S - inset, y + S * 0.48]).fill({ color: b.owner === 1 ? roof : 0xa77f45, alpha });
-        g.rect(x + S / 2 - 5, y + S * 0.62, 10, 12).fill({ color: L.wood, alpha });
-        break;
-      }
-      case "hall": {
-        g.rect(x + 8, y + S * 0.45, S - 16, S * 0.48).fill({ color: L.brick, alpha });
-        g.rect(x + 8, y + S * 0.45, S - 16, 8).fill({ color: wall, alpha });
-        g.poly([x + 2, y + S * 0.5, x + S / 2, y + S * 0.28, x + S - 2, y + S * 0.5]).fill({ color: roof, alpha });
-        g.rect(x + S * 0.3, y + S * 0.2, S * 0.4, S * 0.14).fill({ color: L.brick, alpha });
-        g.poly([x + S * 0.22, y + S * 0.26, x + S / 2, y + S * 0.06, x + S * 0.78, y + S * 0.26]).fill({ color: roof, alpha });
-        if (b.owner === 0) g.circle(x + S / 2, y + S * 0.06, 3).fill(L.gold);
-        for (let i = 0; i < 3; i++) g.rect(x + 20 + i * 22, y + S * 0.62, 10, 12).fill({ color: L.wood, alpha });
-        flag(x + S - 10, y + S * 0.3);
-        break;
-      }
-      case "store": {
-        g.rect(x + inset, y + S * 0.35, S - 2 * inset, S * 0.58).fill({ color: L.wood, alpha });
-        for (let i = 1; i < 4; i++) g.moveTo(x + inset, y + S * 0.35 + i * 9).lineTo(x + S - inset, y + S * 0.35 + i * 9);
-        g.stroke({ width: 1, color: 0x000000, alpha: 0.25 * alpha });
-        g.poly([x, y + S * 0.4, x + S / 2, y + S * 0.12, x + S, y + S * 0.4]).fill({ color: roof, alpha });
-        g.circle(x + S * 0.3, y + S * 0.8, 4).fill({ color: L.riceRipe, alpha });
-        g.circle(x + S * 0.7, y + S * 0.8, 4).fill({ color: L.stone, alpha });
-        break;
-      }
-      case "barracks": {
-        g.rect(x + 4, y + S * 0.4, S - 8, S * 0.52).fill({ color: L.brick, alpha });
-        g.poly([x, y + S * 0.45, x + S * 0.15, y + S * 0.2, x + S * 0.85, y + S * 0.2, x + S, y + S * 0.45]).fill({ color: roof, alpha });
-        // A practice yard in front.
-        g.rect(x + 10, y + S * 0.72, S - 20, S * 0.18).fill({ color: 0xc9b48a, alpha: 0.7 * alpha });
-        g.moveTo(x + S / 2 - 8, y + S * 0.55).quadraticCurveTo(x + S / 2, y + S * 0.48, x + S / 2 + 8, y + S * 0.56).stroke({ width: 3, color: L.steel, alpha });
-        flag(x + S - 12, y + S * 0.22);
-        break;
-      }
-      case "tower": {
-        g.rect(x + 8, y + 10, S - 16, S - 12).fill({ color: L.wood, alpha });
-        g.moveTo(x + 8, y + S - 2).lineTo(x + S - 8, y + 12).moveTo(x + S - 8, y + S - 2).lineTo(x + 8, y + 12).stroke({ width: 1.5, color: 0x2a1a10, alpha });
-        g.rect(x + 3, y + 2, S - 6, 9).fill({ color: L.wood, alpha });
-        g.poly([x + 1, y + 4, x + S / 2, y - 8, x + S - 1, y + 4]).fill({ color: roof, alpha });
-        break;
-      }
-      case "fort": {
-        g.rect(x + 3, y + 6, S - 6, S - 9).fill({ color: L.stone, alpha });
-        g.rect(x + 14, y + 18, S - 28, S - 30).fill({ color: L.stoneDark, alpha });
-        for (let i = 0; i < 9; i++) g.rect(x + 4 + i * ((S - 12) / 8), y + 1, 5, 6).fill({ color: L.stone, alpha });
-        for (const [cx, cy] of [
-          [x + 6, y + 8],
-          [x + S - 6, y + 8],
-          [x + 6, y + S - 5],
-          [x + S - 6, y + S - 5],
-        ])
-          g.circle(cx, cy, 8).fill({ color: L.stoneDark, alpha });
-        g.rect(x + S / 2 - 8, y + S - 14, 16, 11).fill({ color: L.wood, alpha });
-        flag(x + S / 2, y + 20);
-        break;
-      }
-      case "market": {
-        const awn = [0xd8572a, 0xe0b23a, 0x3f7ea3];
-        for (let i = 0; i < 3; i++) {
-          const sx = x + 4 + i * ((S - 8) / 3);
-          const sw = (S - 8) / 3 - 4;
-          g.rect(sx, y + S * 0.45, sw, S * 0.4).fill({ color: L.wood, alpha });
-          g.poly([sx - 2, y + S * 0.48, sx + sw / 2, y + S * 0.3, sx + sw + 2, y + S * 0.48]).fill({ color: awn[i], alpha });
-          g.circle(sx + sw / 2, y + S * 0.75, 5).fill({ color: 0xf4f1e8, alpha });
+        case "house": {
+          g.rect(x + inset + 4, y + S * 0.42, S - 2 * inset - 8, S * 0.5).fill({
+            color: L.brick,
+            alpha,
+          });
+          g.poly([
+            x + inset,
+            y + S * 0.48,
+            x + S / 2,
+            y + S * 0.12,
+            x + S - inset,
+            y + S * 0.48,
+          ]).fill({ color: b.owner === 1 ? roof : 0xa77f45, alpha });
+          g.rect(x + S / 2 - 5, y + S * 0.62, 10, 12).fill({ color: L.wood, alpha });
+          break;
         }
-        break;
+        case "hall": {
+          g.rect(x + 8, y + S * 0.45, S - 16, S * 0.48).fill({ color: L.brick, alpha });
+          g.rect(x + 8, y + S * 0.45, S - 16, 8).fill({ color: wall, alpha });
+          g.poly([x + 2, y + S * 0.5, x + S / 2, y + S * 0.28, x + S - 2, y + S * 0.5]).fill({
+            color: roof,
+            alpha,
+          });
+          g.rect(x + S * 0.3, y + S * 0.2, S * 0.4, S * 0.14).fill({ color: L.brick, alpha });
+          g.poly([
+            x + S * 0.22,
+            y + S * 0.26,
+            x + S / 2,
+            y + S * 0.06,
+            x + S * 0.78,
+            y + S * 0.26,
+          ]).fill({ color: roof, alpha });
+          if (b.owner === 0) g.circle(x + S / 2, y + S * 0.06, 3).fill(L.gold);
+          for (let i = 0; i < 3; i++)
+            g.rect(x + 20 + i * 22, y + S * 0.62, 10, 12).fill({ color: L.wood, alpha });
+          flag(x + S - 10, y + S * 0.3);
+          break;
+        }
+        case "store": {
+          g.rect(x + inset, y + S * 0.35, S - 2 * inset, S * 0.58).fill({ color: L.wood, alpha });
+          for (let i = 1; i < 4; i++)
+            g.moveTo(x + inset, y + S * 0.35 + i * 9).lineTo(x + S - inset, y + S * 0.35 + i * 9);
+          g.stroke({ width: 1, color: 0x000000, alpha: 0.25 * alpha });
+          g.poly([x, y + S * 0.4, x + S / 2, y + S * 0.12, x + S, y + S * 0.4]).fill({
+            color: roof,
+            alpha,
+          });
+          g.circle(x + S * 0.3, y + S * 0.8, 4).fill({ color: L.riceRipe, alpha });
+          g.circle(x + S * 0.7, y + S * 0.8, 4).fill({ color: L.stone, alpha });
+          break;
+        }
+        case "barracks": {
+          g.rect(x + 4, y + S * 0.4, S - 8, S * 0.52).fill({ color: L.brick, alpha });
+          g.poly([
+            x,
+            y + S * 0.45,
+            x + S * 0.15,
+            y + S * 0.2,
+            x + S * 0.85,
+            y + S * 0.2,
+            x + S,
+            y + S * 0.45,
+          ]).fill({ color: roof, alpha });
+          // A practice yard in front.
+          g.rect(x + 10, y + S * 0.72, S - 20, S * 0.18).fill({
+            color: 0xc9b48a,
+            alpha: 0.7 * alpha,
+          });
+          g.moveTo(x + S / 2 - 8, y + S * 0.55)
+            .quadraticCurveTo(x + S / 2, y + S * 0.48, x + S / 2 + 8, y + S * 0.56)
+            .stroke({ width: 3, color: L.steel, alpha });
+          flag(x + S - 12, y + S * 0.22);
+          break;
+        }
+        case "tower": {
+          g.rect(x + 8, y + 10, S - 16, S - 12).fill({ color: L.wood, alpha });
+          g.moveTo(x + 8, y + S - 2)
+            .lineTo(x + S - 8, y + 12)
+            .moveTo(x + S - 8, y + S - 2)
+            .lineTo(x + 8, y + 12)
+            .stroke({ width: 1.5, color: 0x2a1a10, alpha });
+          g.rect(x + 3, y + 2, S - 6, 9).fill({ color: L.wood, alpha });
+          g.poly([x + 1, y + 4, x + S / 2, y - 8, x + S - 1, y + 4]).fill({ color: roof, alpha });
+          break;
+        }
+        case "fort": {
+          g.rect(x + 3, y + 6, S - 6, S - 9).fill({ color: L.stone, alpha });
+          g.rect(x + 14, y + 18, S - 28, S - 30).fill({ color: L.stoneDark, alpha });
+          for (let i = 0; i < 9; i++)
+            g.rect(x + 4 + i * ((S - 12) / 8), y + 1, 5, 6).fill({ color: L.stone, alpha });
+          for (const [cx, cy] of [
+            [x + 6, y + 8],
+            [x + S - 6, y + 8],
+            [x + 6, y + S - 5],
+            [x + S - 6, y + S - 5],
+          ])
+            g.circle(cx, cy, 8).fill({ color: L.stoneDark, alpha });
+          g.rect(x + S / 2 - 8, y + S - 14, 16, 11).fill({ color: L.wood, alpha });
+          flag(x + S / 2, y + 20);
+          break;
+        }
+        case "market": {
+          const awn = [0xd8572a, 0xe0b23a, 0x3f7ea3];
+          for (let i = 0; i < 3; i++) {
+            const sx = x + 4 + i * ((S - 8) / 3);
+            const sw = (S - 8) / 3 - 4;
+            g.rect(sx, y + S * 0.45, sw, S * 0.4).fill({ color: L.wood, alpha });
+            g.poly([
+              sx - 2,
+              y + S * 0.48,
+              sx + sw / 2,
+              y + S * 0.3,
+              sx + sw + 2,
+              y + S * 0.48,
+            ]).fill({ color: awn[i], alpha });
+            g.circle(sx + sw / 2, y + S * 0.75, 5).fill({ color: 0xf4f1e8, alpha });
+          }
+          break;
+        }
+        case "temple": {
+          g.rect(x + 2, y + S - 10, S - 4, 8).fill({ color: L.stone, alpha });
+          g.rect(x + 6, y + S - 16, S - 12, 7).fill({ color: L.stoneDark, alpha });
+          g.rect(x + 16, y + S * 0.5, S - 32, S * 0.3).fill({ color: L.brick, alpha });
+          const tiers = [
+            [0.52, 0.06],
+            [0.36, 0.18],
+            [0.22, 0.28],
+          ];
+          for (const [ty, inset2] of tiers)
+            g.poly([
+              x + S * inset2,
+              y + S * ty + 8,
+              x + S / 2,
+              y + S * ty - 6,
+              x + S * (1 - inset2),
+              y + S * ty + 8,
+            ]).fill({ color: roof, alpha });
+          g.rect(x + S / 2 - 1.5, y + S * 0.04, 3, 10).fill({ color: L.gold, alpha });
+          g.circle(x + S / 2, y + S * 0.04, 3).fill({ color: L.gold, alpha });
+          break;
+        }
       }
-      case "temple": {
-        g.rect(x + 2, y + S - 10, S - 4, 8).fill({ color: L.stone, alpha });
-        g.rect(x + 6, y + S - 16, S - 12, 7).fill({ color: L.stoneDark, alpha });
-        g.rect(x + 16, y + S * 0.5, S - 32, S * 0.3).fill({ color: L.brick, alpha });
-        const tiers = [
-          [0.52, 0.06],
-          [0.36, 0.18],
-          [0.22, 0.28],
-        ];
-        for (const [ty, inset2] of tiers)
-          g.poly([x + S * inset2, y + S * ty + 8, x + S / 2, y + S * ty - 6, x + S * (1 - inset2), y + S * ty + 8]).fill({ color: roof, alpha });
-        g.rect(x + S / 2 - 1.5, y + S * 0.04, 3, 10).fill({ color: L.gold, alpha });
-        g.circle(x + S / 2, y + S * 0.04, 3).fill({ color: L.gold, alpha });
-        break;
-      }
-    }
     if (!b.done) this.bar(g, x + 4, y + S - 5, S - 8, b.progress, 0xe0c060);
     else if (b.hp < b.maxHp || selected) this.bar(g, x + 4, y - 6, S - 8, b.hp / b.maxHp);
     if (b.done && b.queue.length && b.owner === 0) {
@@ -719,7 +920,9 @@ export class WorldView {
 
   private bar(g: Graphics, x: number, y: number, w: number, k: number, col?: number) {
     g.rect(x, y, w, 4).fill({ color: 0x000000, alpha: 0.55 });
-    g.rect(x, y, w * Math.max(0, Math.min(1, k)), 4).fill(col ?? (k > 0.45 ? this.look.hpGood : this.look.hpBad));
+    g.rect(x, y, w * Math.max(0, Math.min(1, k)), 4).fill(
+      col ?? (k > 0.45 ? this.look.hpGood : this.look.hpBad),
+    );
   }
 
   private drawUnit(g: Graphics, u: Unit, alpha: number, selected: boolean) {
@@ -730,16 +933,32 @@ export class WorldView {
     const moving = Math.hypot(u.x - u.px, u.y - u.py) > 0.001;
     const bob = moving ? Math.sin(performance.now() / 90 + u.id) * 1.2 : 0;
     g.ellipse(x, y + 6, 8, 3.5).fill({ color: 0x000000, alpha: 0.28 });
-    if (selected) g.ellipse(x, y + 6, 11, 5).stroke({ width: 2, color: u.owner === 0 ? L.select : L.enemySelect });
+    if (selected)
+      g.ellipse(x, y + 6, 11, 5).stroke({
+        width: 2,
+        color: u.owner === 0 ? L.select : L.enemySelect,
+      });
     const set = this.art?.units;
-    const frames = set ? (u.owner === 1 && u.kind !== "villager" ? set.redcoat : u.kind === "villager" ? set.villager : u.kind === "khukuri" ? set.swordsman : set.archer) : undefined;
+    const frames = set
+      ? u.owner === 1 && u.kind !== "villager"
+        ? set.redcoat
+        : u.kind === "villager"
+          ? set.villager
+          : u.kind === "khukuri"
+            ? set.swordsman
+            : set.archer
+      : undefined;
     if (frames) {
       // Picture unit on a team-coloured disc: walks through its frames while
       // moving, shows its last (striking) frame while fighting.
       g.ellipse(x, y + 6, 7, 3).fill({ color: team, alpha: 0.75 });
       const sp = this.pooled(this.unitArt, this.nUnit++);
       const fighting = u.kind !== "villager" && u.swingT < 0.22;
-      const i = fighting ? frames.length - 1 : moving ? Math.floor(performance.now() / 140 + u.id) % frames.length : 0;
+      const i = fighting
+        ? frames.length - 1
+        : moving
+          ? Math.floor(performance.now() / 140 + u.id) % frames.length
+          : 0;
       const tex = frames[i];
       sp.texture = tex;
       const k = 27 / tex.height;
@@ -754,8 +973,24 @@ export class WorldView {
     if (u.kind === "villager" && u.carry && u.carry.amount > 0.5) {
       // Doko basket on the back.
       const bx = x - cx * 5;
-      g.poly([bx - 5, y - 9 + bob, bx + 5, y - 9 + bob, bx + 3, y + 1 + bob, bx - 3, y + 1 + bob]).fill(0x8a5a2b);
-      const load = u.carry.res === "timber" ? 0x6b4426 : u.carry.res === "stone" ? L.stone : u.carry.res === "rice" ? L.riceRipe : 0xffffff;
+      g.poly([
+        bx - 5,
+        y - 9 + bob,
+        bx + 5,
+        y - 9 + bob,
+        bx + 3,
+        y + 1 + bob,
+        bx - 3,
+        y + 1 + bob,
+      ]).fill(0x8a5a2b);
+      const load =
+        u.carry.res === "timber"
+          ? 0x6b4426
+          : u.carry.res === "stone"
+            ? L.stone
+            : u.carry.res === "rice"
+              ? L.riceRipe
+              : 0xffffff;
       g.ellipse(bx, y - 9 + bob, 5, 2.5).fill(load);
     }
     // Body and head.
@@ -764,7 +999,9 @@ export class WorldView {
     g.circle(x, y - 10 + bob, 4.2).fill(L.skin);
     if (u.owner === 0) {
       // Dhaka-style topi for soldiers, a plain cap for villagers.
-      g.roundRect(x - 4.5, y - 15.5 + bob, 9, 4, 1.5).fill(u.kind === "villager" ? 0xf1e6cf : 0x2a2a2a);
+      g.roundRect(x - 4.5, y - 15.5 + bob, 9, 4, 1.5).fill(
+        u.kind === "villager" ? 0xf1e6cf : 0x2a2a2a,
+      );
     } else {
       g.rect(x - 4, y - 19 + bob, 8, 6).fill(L.hat);
     }
@@ -773,8 +1010,19 @@ export class WorldView {
       const a = u.dir - 0.9 + swing;
       const tipX = hand.x + Math.cos(a) * 9;
       const tipY = hand.y + Math.sin(a) * 9;
-      if (u.owner === 0) g.moveTo(hand.x, hand.y).quadraticCurveTo(hand.x + Math.cos(a + 0.6) * 6, hand.y + Math.sin(a + 0.6) * 6, tipX, tipY).stroke({ width: 2.5, color: L.steel });
-      else g.moveTo(hand.x, hand.y).lineTo(hand.x + Math.cos(u.dir) * 12, hand.y + Math.sin(u.dir) * 12).stroke({ width: 2, color: L.steel });
+      if (u.owner === 0)
+        g.moveTo(hand.x, hand.y)
+          .quadraticCurveTo(
+            hand.x + Math.cos(a + 0.6) * 6,
+            hand.y + Math.sin(a + 0.6) * 6,
+            tipX,
+            tipY,
+          )
+          .stroke({ width: 2.5, color: L.steel });
+      else
+        g.moveTo(hand.x, hand.y)
+          .lineTo(hand.x + Math.cos(u.dir) * 12, hand.y + Math.sin(u.dir) * 12)
+          .stroke({ width: 2, color: L.steel });
     } else if (u.kind === "archer") {
       if (u.owner === 0) {
         const a = u.dir;
@@ -782,11 +1030,16 @@ export class WorldView {
         g.moveTo(hand.x + Math.cos(a - 1.1) * 7, hand.y + Math.sin(a - 1.1) * 7)
           .lineTo(hand.x + Math.cos(a + 1.1) * 7, hand.y + Math.sin(a + 1.1) * 7)
           .stroke({ width: 0.8, color: 0xf1e6cf });
-      } else g.moveTo(hand.x - cx * 4, hand.y - cy * 4).lineTo(hand.x + cx * 12, hand.y + cy * 12).stroke({ width: 2.2, color: 0x2b2b2b });
+      } else
+        g.moveTo(hand.x - cx * 4, hand.y - cy * 4)
+          .lineTo(hand.x + cx * 12, hand.y + cy * 12)
+          .stroke({ width: 2.2, color: 0x2b2b2b });
     } else if (u.order.kind === "gather" || u.order.kind === "build" || u.order.kind === "farm") {
       if (u.swingT < 0.5) {
         const a = u.dir - 0.5 + Math.sin(performance.now() / 120 + u.id) * 0.6;
-        g.moveTo(hand.x, hand.y).lineTo(hand.x + Math.cos(a) * 8, hand.y + Math.sin(a) * 8).stroke({ width: 2, color: 0x5a3b22 });
+        g.moveTo(hand.x, hand.y)
+          .lineTo(hand.x + Math.cos(a) * 8, hand.y + Math.sin(a) * 8)
+          .stroke({ width: 2, color: 0x5a3b22 });
       }
     }
     if (u.hp < u.maxHp || selected) this.bar(g, x - 8, y - 24, 16, u.hp / u.maxHp);
@@ -802,15 +1055,25 @@ export class WorldView {
         const x = (f.fx + (f.tx - f.fx) * k) * T;
         const y = (f.fy + (f.ty - f.fy) * k) * T - Math.sin(k * Math.PI) * 10;
         const a = Math.atan2(f.ty - f.fy, f.tx - f.fx);
-        g.moveTo(x - Math.cos(a) * 6, y - Math.sin(a) * 6).lineTo(x, y).stroke({ width: 1.5, color: f.color });
+        g.moveTo(x - Math.cos(a) * 6, y - Math.sin(a) * 6)
+          .lineTo(x, y)
+          .stroke({ width: 1.5, color: f.color });
       } else if (f.kind === "hit") {
-        g.circle(f.tx * T, f.ty * T - 4, 3 + k * 4).stroke({ width: 1.5, color: f.color, alpha: 1 - k });
+        g.circle(f.tx * T, f.ty * T - 4, 3 + k * 4).stroke({
+          width: 1.5,
+          color: f.color,
+          alpha: 1 - k,
+        });
       } else if (f.kind === "die") {
         g.circle(f.fx * T, f.fy * T, 4 + k * 14).fill({ color: f.color, alpha: 0.45 * (1 - k) });
       } else if (f.kind === "dust") {
         for (let i = 0; i < 6; i++) {
           const a = (i / 6) * Math.PI * 2;
-          g.circle(f.fx * T + Math.cos(a) * k * 30, f.fy * T + Math.sin(a) * k * 20, 5 * (1 - k)).fill({ color: f.color, alpha: 0.5 * (1 - k) });
+          g.circle(
+            f.fx * T + Math.cos(a) * k * 30,
+            f.fy * T + Math.sin(a) * k * 20,
+            5 * (1 - k),
+          ).fill({ color: f.color, alpha: 0.5 * (1 - k) });
         }
       }
     }
@@ -825,7 +1088,14 @@ export class WorldView {
     for (let y = 0; y < g.map.h; y++)
       for (let x = 0; x < g.map.w; x++) {
         const t = tileAt(g.map, x, y)!;
-        const c = t.terrain === "water" ? L.water : t.terrain === "forest" ? L.treeDark : t.terrain === "rock" ? L.rock : L.ground[t.elev];
+        const c =
+          t.terrain === "water"
+            ? L.water
+            : t.terrain === "forest"
+              ? L.treeDark
+              : t.terrain === "rock"
+                ? L.rock
+                : L.ground[t.elev];
         b.rect(m.x + x * m.s, m.y + y * m.s, m.s, m.s).fill(c);
       }
   }
@@ -835,11 +1105,19 @@ export class WorldView {
     const m = this.miniRect();
     const d = this.miniDyn;
     d.clear();
-    for (const b of g.buildings.values()) d.rect(m.x + b.tx * m.s, m.y + b.ty * m.s, b.size * m.s, b.size * m.s).fill(L.team[b.owner]);
-    for (const u of g.units.values()) d.rect(m.x + u.x * m.s - 1, m.y + u.y * m.s - 1, 2.5, 2.5).fill(u.owner === 0 ? 0xffffff : L.team[1]);
+    for (const b of g.buildings.values())
+      d.rect(m.x + b.tx * m.s, m.y + b.ty * m.s, b.size * m.s, b.size * m.s).fill(L.team[b.owner]);
+    for (const u of g.units.values())
+      d.rect(m.x + u.x * m.s - 1, m.y + u.y * m.s - 1, 2.5, 2.5).fill(
+        u.owner === 0 ? 0xffffff : L.team[1],
+      );
     const vw = this.width() / this.cam.z / T;
     const vh = this.height() / this.cam.z / T;
-    d.rect(m.x + (this.cam.x / T) * m.s, m.y + (this.cam.y / T) * m.s, vw * m.s, vh * m.s).stroke({ width: 1, color: 0xffffff, alpha: 0.9 });
+    d.rect(m.x + (this.cam.x / T) * m.s, m.y + (this.cam.y / T) * m.s, vw * m.s, vh * m.s).stroke({
+      width: 1,
+      color: 0xffffff,
+      alpha: 0.9,
+    });
   }
 
   private drawBox() {
@@ -848,7 +1126,12 @@ export class WorldView {
     if (!this.boxStart || !this.boxNow) return;
     const x = Math.min(this.boxStart.x, this.boxNow.x);
     const y = Math.min(this.boxStart.y, this.boxNow.y);
-    g.rect(x, y, Math.abs(this.boxNow.x - this.boxStart.x), Math.abs(this.boxNow.y - this.boxStart.y))
+    g.rect(
+      x,
+      y,
+      Math.abs(this.boxNow.x - this.boxStart.x),
+      Math.abs(this.boxNow.y - this.boxStart.y),
+    )
       .fill({ color: this.look.select, alpha: 0.12 })
       .stroke({ width: 1.5, color: this.look.select });
   }

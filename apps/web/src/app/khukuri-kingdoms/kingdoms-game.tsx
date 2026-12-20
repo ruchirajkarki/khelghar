@@ -1,38 +1,38 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Ai,
-  BUILDINGS,
   BUILD_MENU,
-  ERAS,
-  Game,
-  MISSION_WAVES,
-  RESOURCES,
-  TICK_MS,
-  UNITS,
-  UNIT_NAMES,
-  costText,
+  BUILDINGS,
   type Building,
   type BuildingKind,
   type Cost,
+  costText,
   type Difficulty,
+  ERAS,
   type Era,
+  Game,
   type GameEvent,
+  MISSION_WAVES,
   type Mode,
   type QueueItem,
+  RESOURCES,
   type Res,
   type Stock,
+  TICK_MS,
+  UNIT_NAMES,
+  UNITS,
   type Unit,
   type UnitKind,
 } from "@khelghar/khukuri-kingdoms";
 import type { SoundRecipe } from "@khelghar/themes";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChoiceRow } from "@/components/lobby/play-modes";
+import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
-import type { TapInfo, ViewFrame, WorldView } from "./world-view";
 import * as S from "./sounds";
-import { lobbyUi } from "@/components/lobby/ui";
+import type { TapInfo, ViewFrame, WorldView } from "./world-view";
 
 const ui = {
   panel: lobbyUi.panel,
@@ -45,7 +45,12 @@ const ui = {
   chip: "pointer-events-auto rounded-[4px] bg-bg/80 px-2.5 py-1 text-xs font-semibold text-fg ring-1 ring-line backdrop-blur",
 };
 
-const RES_LABEL: Record<Res, string> = { rice: "Rice", timber: "Timber", stone: "Stone", salt: "Salt" };
+const RES_LABEL: Record<Res, string> = {
+  rice: "Rice",
+  timber: "Timber",
+  stone: "Stone",
+  salt: "Salt",
+};
 
 const DIFFICULTIES = [
   { id: "easy", label: "Easy" },
@@ -120,7 +125,8 @@ interface EndInfo {
   killed: number;
 }
 
-const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const fmtTime = (s: number) =>
+  `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 const taskOf = (u: Unit) => {
   switch (u.order.kind) {
@@ -233,14 +239,20 @@ export function KhukuriKingdomsGame() {
         counts,
         villagers: counts.villager ?? 0,
         soldiers: units.length - (counts.villager ?? 0),
-        title: units.length === 1 ? g.unitName(first.owner, first.kind) : `${units.length} selected`,
+        title:
+          units.length === 1 ? g.unitName(first.owner, first.kind) : `${units.length} selected`,
         hp: units.reduce((a, u) => a + u.hp, 0),
         maxHp: units.reduce((a, u) => a + u.maxHp, 0),
         task: units.length === 1 ? taskOf(first) : "",
       };
     } else if (b) {
       const item = b.queue[0];
-      const need = item === undefined ? 1 : item === "era" ? ERAS[Math.min(3, g.players[b.owner].era + 1) as Era].researchS : UNITS[item].trainS;
+      const need =
+        item === undefined
+          ? 1
+          : item === "era"
+            ? ERAS[Math.min(3, g.players[b.owner].era + 1) as Era].researchS
+            : UNITS[item].trainS;
       info = {
         type: "building",
         own: b.owner === 0,
@@ -297,12 +309,19 @@ export function KhukuriKingdomsGame() {
           case "era":
             if (e.owner === 0) {
               sound(S.ERA);
-              toast(`Your village is now a ${ERAS[e.era].name.toLowerCase()} (${ERAS[e.era].nepali}).`, "good");
-            } else toast(`The Company camp has moved up to the ${ERAS[e.era].name.toLowerCase()} era.`);
+              toast(
+                `Your village is now a ${ERAS[e.era].name.toLowerCase()} (${ERAS[e.era].nepali}).`,
+                "good",
+              );
+            } else
+              toast(`The Company camp has moved up to the ${ERAS[e.era].name.toLowerCase()} era.`);
             break;
           case "wave":
             sound(S.DRUM);
-            toast(`Company column ${e.index + 1} of ${MISSION_WAVES.length} is marching on the ridge: ${e.count} soldiers.`, "bad");
+            toast(
+              `Company column ${e.index + 1} of ${MISSION_WAVES.length} is marching on the ridge: ${e.count} soldiers.`,
+              "bad",
+            );
             break;
           case "attacked":
             if (e.owner === 0 && g.time - lastAlert.current > 20) {
@@ -315,7 +334,15 @@ export function KhukuriKingdomsGame() {
             const p = g.players[0];
             const won = e.winner === 0;
             sound(won ? S.WIN : S.LOSE);
-            setEnd({ won, reason: g.outcome?.reason ?? "", time: g.time, gathered: Math.round(p.gathered), trained: p.trained, lost: p.lost, killed: p.killed });
+            setEnd({
+              won,
+              reason: g.outcome?.reason ?? "",
+              time: g.time,
+              gathered: Math.round(p.gathered),
+              trained: p.trained,
+              lost: p.lost,
+              killed: p.killed,
+            });
             break;
           }
         }
@@ -383,8 +410,11 @@ export function KhukuriKingdomsGame() {
   const placeGhost = () => {
     const gh = ghostRef.current;
     if (!gh) return;
-    const villagers = ownUnitsSelected().filter((id) => gameRef.current!.units.get(id)?.kind === "villager");
-    if (command({ type: "build", units: villagers, kind: gh.kind, tx: gh.tx, ty: gh.ty })) setPlacing(null);
+    const villagers = ownUnitsSelected().filter(
+      (id) => gameRef.current!.units.get(id)?.kind === "villager",
+    );
+    if (command({ type: "build", units: villagers, kind: gh.kind, tx: gh.tx, ty: gh.ty }))
+      setPlacing(null);
   };
 
   const onTap = (x: number, y: number, info: TapInfo) => {
@@ -408,7 +438,9 @@ export function KhukuriKingdomsGame() {
     }
     if (aimMode === "rally") {
       setAim(null);
-      const b = [...selRef.current].map((id) => g.buildings.get(id)).find((bb) => bb && bb.owner === 0);
+      const b = [...selRef.current]
+        .map((id) => g.buildings.get(id))
+        .find((bb) => bb && bb.owner === 0);
       if (b) command({ type: "rally", building: b.id, x, y });
       return;
     }
@@ -417,7 +449,9 @@ export function KhukuriKingdomsGame() {
     if (info.button === 2) {
       if (own.length) command({ type: "target", units: own, x, y });
       else {
-        const b = [...selRef.current].map((id) => g.buildings.get(id)).find((bb) => bb && bb.owner === 0 && BUILDINGS[bb.kind].trains);
+        const b = [...selRef.current]
+          .map((id) => g.buildings.get(id))
+          .find((bb) => bb && bb.owner === 0 && BUILDINGS[bb.kind].trains);
         if (b) command({ type: "rally", building: b.id, x, y });
       }
       return;
@@ -432,7 +466,9 @@ export function KhukuriKingdomsGame() {
       return;
     }
     if (info.double && hitOwnUnit) {
-      const near = [...g.units.values()].filter((u) => u.owner === 0 && u.kind === (hit as Unit).kind && Math.hypot(u.x - x, u.y - y) < 12);
+      const near = [...g.units.values()].filter(
+        (u) => u.owner === 0 && u.kind === (hit as Unit).kind && Math.hypot(u.x - x, u.y - y) < 12,
+      );
       selectOnly(near.map((u) => u.id));
       return;
     }
@@ -448,7 +484,9 @@ export function KhukuriKingdomsGame() {
   const onBox = (x0: number, y0: number, x1: number, y1: number, shift: boolean) => {
     const g = gameRef.current;
     if (!g) return;
-    const inside = [...g.units.values()].filter((u) => u.owner === 0 && u.x >= x0 && u.x <= x1 && u.y >= y0 && u.y <= y1);
+    const inside = [...g.units.values()].filter(
+      (u) => u.owner === 0 && u.x >= x0 && u.x <= x1 && u.y >= y0 && u.y <= y1,
+    );
     const ids = inside.map((u) => u.id);
     selectOnly(shift ? [...new Set([...selRef.current, ...ids])] : ids);
     if (ids.length) sound(S.SELECT, "select", 60);
@@ -486,7 +524,11 @@ export function KhukuriKingdomsGame() {
     setAim(null);
     setScreen("play");
     setRunId((n) => n + 1);
-    toast(mode === "mission" ? "Grow the village, then make the ridge pass strong. The first column comes at 4:00." : "Build up, train soldiers, and bring down the Company headquarters.");
+    toast(
+      mode === "mission"
+        ? "Grow the village, then make the ridge pass strong. The first column comes at 4:00."
+        : "Build up, train soldiers, and bring down the Company headquarters.",
+    );
   };
 
   useEffect(() => {
@@ -496,7 +538,9 @@ export function KhukuriKingdomsGame() {
     const showPass = gameRef.current.mode === "mission";
     const frame = (): ViewFrame => {
       const g = gameRef.current!;
-      const selB = [...selRef.current].map((id) => g.buildings.get(id)).find((b) => b && b.owner === 0);
+      const selB = [...selRef.current]
+        .map((id) => g.buildings.get(id))
+        .find((b) => b && b.owner === 0);
       return {
         game: g,
         alpha: accRef.current / TICK_MS,
@@ -538,7 +582,9 @@ export function KhukuriKingdomsGame() {
   const selectIdle = () => {
     const g = gameRef.current;
     if (!g) return;
-    const idle = [...g.units.values()].filter((u) => u.owner === 0 && u.kind === "villager" && u.order.kind === "idle");
+    const idle = [...g.units.values()].filter(
+      (u) => u.owner === 0 && u.kind === "villager" && u.order.kind === "idle",
+    );
     if (!idle.length) return toast("No idle villagers. Everyone is busy.");
     const u = idle[idleCycle.current++ % idle.length];
     selectOnly([u.id]);
@@ -568,15 +614,15 @@ export function KhukuriKingdomsGame() {
   const keyRef = useRef({ selectIdle, selectArmy, selectHall, togglePause, cancel: () => {} });
   useEffect(() => {
     keyRef.current = {
-    selectIdle,
-    selectArmy,
-    selectHall,
-    togglePause,
-    cancel: () => {
-      if (placingRef.current) setPlacing(null);
-      else if (aimRef.current) setAim(null);
-      else selectOnly([]);
-    },
+      selectIdle,
+      selectArmy,
+      selectHall,
+      togglePause,
+      cancel: () => {
+        if (placingRef.current) setPlacing(null);
+        else if (aimRef.current) setAim(null);
+        else selectOnly([]);
+      },
     };
   });
   useEffect(() => {
@@ -603,24 +649,39 @@ export function KhukuriKingdomsGame() {
         <section className={ui.panel}>
           <h2 className="font-heading text-xl font-bold">Start a game</h2>
           <div className="mt-4 space-y-5">
-            <ChoiceRow label="What to play" value={mode} choices={MODES} onChange={(m) => setMode(m)} />
-            <ChoiceRow label="Difficulty" value={difficulty} choices={DIFFICULTIES} onChange={(d) => setDifficulty(d)} />
+            <ChoiceRow
+              label="What to play"
+              value={mode}
+              choices={MODES}
+              onChange={(m) => setMode(m)}
+            />
+            <ChoiceRow
+              label="Difficulty"
+              value={difficulty}
+              choices={DIFFICULTIES}
+              onChange={(d) => setDifficulty(d)}
+            />
             {mode === "mission" ? (
               <div className="space-y-2 text-sm">
                 <p className="font-semibold">Hold the ridge</p>
                 <p className="text-muted">
-                  1814. The East India Company is sending armies into the hills, and your village sits behind a ridge with one low pass.
-                  Grow the village, raise towers and a stone fort on the high ground, and turn back eight Company columns. Keep
-                  your village hall standing until the last one is beaten.
+                  1814. The East India Company is sending armies into the hills, and your village
+                  sits behind a ridge with one low pass. Grow the village, raise towers and a stone
+                  fort on the high ground, and turn back eight Company columns. Keep your village
+                  hall standing until the last one is beaten.
                 </p>
-                <p className="text-muted">The village and its people are made up for this game. A campaign about the real defence of Nalapani comes later.</p>
+                <p className="text-muted">
+                  The village and its people are made up for this game. A campaign about the real
+                  defence of Nalapani comes later.
+                </p>
               </div>
             ) : (
               <div className="space-y-2 text-sm">
                 <p className="font-semibold">Skirmish</p>
                 <p className="text-muted">
-                  Your hill village against a Company camp in the valley, run by the computer. It gathers, builds and attacks by the
-                  same rules as you. Bring down its headquarters to win; lose your village hall and it&apos;s over.
+                  Your hill village against a Company camp in the valley, run by the computer. It
+                  gathers, builds and attacks by the same rules as you. Bring down its headquarters
+                  to win; lose your village hall and it&apos;s over.
                 </p>
               </div>
             )}
@@ -632,23 +693,35 @@ export function KhukuriKingdomsGame() {
         <section className={`${ui.panel} text-sm`}>
           <h2 className="font-heading text-lg font-bold">How to play</h2>
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-muted">
-            <li>Villagers farm rice terraces, cut timber in forests and break stone from rocks. They carry it to the village hall or a storehouse.</li>
-            <li>Houses give room for more people. A barracks trains khukuri soldiers, and archers once you reach the trade town era.</li>
-            <li>Three eras: hill settlement, trade town (salt market, stone ridge forts, archers) and kingdom (pagoda temples, tougher soldiers).</li>
             <li>
-              <span className="font-semibold text-fg">High ground matters.</span> Archers, towers and forts on a ridge shoot further and harder;
-              fighting uphill is harder, and walking uphill is slower.
+              Villagers farm rice terraces, cut timber in forests and break stone from rocks. They
+              carry it to the village hall or a storehouse.
+            </li>
+            <li>
+              Houses give room for more people. A barracks trains khukuri soldiers, and archers once
+              you reach the trade town era.
+            </li>
+            <li>
+              Three eras: hill settlement, trade town (salt market, stone ridge forts, archers) and
+              kingdom (pagoda temples, tougher soldiers).
+            </li>
+            <li>
+              <span className="font-semibold text-fg">High ground matters.</span> Archers, towers
+              and forts on a ridge shoot further and harder; fighting uphill is harder, and walking
+              uphill is slower.
             </li>
           </ul>
           <h3 className="mt-4 font-semibold">Phone</h3>
           <p className="text-muted">
-            Tap someone to pick them, then tap where they should go or what they should work on or attack. Drag to look around, pinch to
-            zoom, hold then drag to pick a group. Double tap a soldier to pick everyone like them nearby.
+            Tap someone to pick them, then tap where they should go or what they should work on or
+            attack. Drag to look around, pinch to zoom, hold then drag to pick a group. Double tap a
+            soldier to pick everyone like them nearby.
           </p>
           <h3 className="mt-3 font-semibold">Computer</h3>
           <p className="text-muted">
-            Left click to pick (drag a box for a group, shift to add), right click to give orders, right drag or arrow keys / WASD to look
-            around, wheel to zoom. H: village hall, full stop: idle villager, comma: army, P: pause, Esc: cancel.
+            Left click to pick (drag a box for a group, shift to add), right click to give orders,
+            right drag or arrow keys / WASD to look around, wheel to zoom. H: village hall, full
+            stop: idle villager, comma: army, P: pause, Esc: cancel.
           </p>
         </section>
       </div>
@@ -688,14 +761,26 @@ export function KhukuriKingdomsGame() {
                   Column {hud.wave + 1}/{MISSION_WAVES.length} in {fmtTime(hud.nextWave)}
                 </span>
               )}
-              {isMission && hud.nextWave === null && !end && <span className={ui.chip}>Last column on the way</span>}
+              {isMission && hud.nextWave === null && !end && (
+                <span className={ui.chip}>Last column on the way</span>
+              )}
             </>
           )}
           <span className="ml-auto flex gap-1.5">
-            <button type="button" className={ui.chip} onClick={() => viewRef.current?.zoomBy(1.2)} aria-label="Zoom in">
+            <button
+              type="button"
+              className={ui.chip}
+              onClick={() => viewRef.current?.zoomBy(1.2)}
+              aria-label="Zoom in"
+            >
               ＋
             </button>
-            <button type="button" className={ui.chip} onClick={() => viewRef.current?.zoomBy(1 / 1.2)} aria-label="Zoom out">
+            <button
+              type="button"
+              className={ui.chip}
+              onClick={() => viewRef.current?.zoomBy(1 / 1.2)}
+              aria-label="Zoom out"
+            >
               －
             </button>
             <button type="button" className={ui.chip} onClick={togglePause}>
@@ -709,7 +794,11 @@ export function KhukuriKingdomsGame() {
             <div
               key={t.id}
               className={`max-w-md rounded-[5px] bg-bg/90 px-3 py-1.5 text-center text-sm font-semibold ring-1 backdrop-blur ${
-                t.tone === "bad" ? "text-danger ring-danger/40" : t.tone === "good" ? "text-fg ring-accent/60" : "text-fg ring-line"
+                t.tone === "bad"
+                  ? "text-danger ring-danger/40"
+                  : t.tone === "good"
+                    ? "text-fg ring-accent/60"
+                    : "text-fg ring-line"
               }`}
             >
               {t.text}
@@ -735,7 +824,11 @@ export function KhukuriKingdomsGame() {
                   Build here
                 </button>
               )}
-              <button type="button" className={ui.quiet} onClick={() => (placing ? setPlacing(null) : setAim(null))}>
+              <button
+                type="button"
+                className={ui.quiet}
+                onClick={() => (placing ? setPlacing(null) : setAim(null))}
+              >
                 Cancel
               </button>
             </div>
@@ -775,8 +868,9 @@ export function KhukuriKingdomsGame() {
               </dl>
               {end.won && isMission && (
                 <p className="mt-4 text-sm text-muted">
-                  Coming later: the Nalapani campaign. In 1814 Balbhadra Kunwar&apos;s small garrison held the hill fort of Khalanga for a month against a
-                  much larger Company army.
+                  Coming later: the Nalapani campaign. In 1814 Balbhadra Kunwar&apos;s small
+                  garrison held the hill fort of Khalanga for a month against a much larger Company
+                  army.
                 </p>
               )}
               <div className="mt-5 flex flex-wrap justify-center gap-2">
@@ -811,8 +905,10 @@ export function KhukuriKingdomsGame() {
 
         {sel.type === "none" && (
           <p className="text-sm text-muted">
-            {coarse ? "Tap a villager, a soldier or a building." : "Click a villager, a soldier or a building, or drag a box around a group."} Your
-            villagers work by themselves once you send them to a field, forest or rock.
+            {coarse
+              ? "Tap a villager, a soldier or a building."
+              : "Click a villager, a soldier or a building, or drag a box around a group."}{" "}
+            Your villagers work by themselves once you send them to a field, forest or rock.
           </p>
         )}
 
@@ -828,19 +924,28 @@ export function KhukuriKingdomsGame() {
             </div>
             {sel.own && Object.keys(sel.counts).length > 1 && (
               <p className="text-sm text-muted">
-                {(Object.entries(sel.counts) as [UnitKind, number][]).map(([k, n]) => `${n} ${ownName(k).toLowerCase()}`).join(", ")}
+                {(Object.entries(sel.counts) as [UnitKind, number][])
+                  .map(([k, n]) => `${n} ${ownName(k).toLowerCase()}`)
+                  .join(", ")}
               </p>
             )}
             {sel.own && (
               <p className="text-sm text-muted">
                 {coarse ? "Tap" : "Right click"} the ground to walk, an enemy to attack
-                {sel.villagers ? ", a field, forest or rock to work, or a building site to help build" : ""}.
+                {sel.villagers
+                  ? ", a field, forest or rock to work, or a building site to help build"
+                  : ""}
+                .
               </p>
             )}
             {sel.own && (
               <div className="flex flex-wrap gap-2">
                 {sel.soldiers > 0 && (
-                  <button type="button" className={ui.quiet} onClick={() => setAim(aim === "charge" ? null : "charge")}>
+                  <button
+                    type="button"
+                    className={ui.quiet}
+                    onClick={() => setAim(aim === "charge" ? null : "charge")}
+                  >
                     Charge
                   </button>
                 )}
@@ -873,7 +978,9 @@ export function KhukuriKingdomsGame() {
                         onClick={() => setPlacing(placing === k ? null : k)}
                       >
                         <span className="text-sm font-semibold">{s.name}</span>
-                        <span className="text-xs text-muted">{locked ? `${ERAS[s.era].name} era` : costText(s.cost)}</span>
+                        <span className="text-xs text-muted">
+                          {locked ? `${ERAS[s.era].name} era` : costText(s.cost)}
+                        </span>
                       </button>
                     );
                   })}
@@ -888,12 +995,18 @@ export function KhukuriKingdomsGame() {
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <p className="font-heading text-lg font-bold">{sel.name}</p>
               <p className="text-sm text-muted">
-                {sel.done ? `Health ${Math.ceil(sel.hp)}/${sel.maxHp}` : `Being built: ${Math.floor(sel.progress * 100)}%`}
+                {sel.done
+                  ? `Health ${Math.ceil(sel.hp)}/${sel.maxHp}`
+                  : `Being built: ${Math.floor(sel.progress * 100)}%`}
               </p>
               {!sel.own && <p className="text-sm text-danger">Company</p>}
             </div>
             {sel.own && <p className="text-sm text-muted">{sel.blurb}</p>}
-            {sel.own && sel.kind === "field" && sel.done && <p className="text-sm text-muted">{sel.farmer ? "A villager is farming here." : "Nobody is farming here yet."}</p>}
+            {sel.own && sel.kind === "field" && sel.done && (
+              <p className="text-sm text-muted">
+                {sel.farmer ? "A villager is farming here." : "Nobody is farming here yet."}
+              </p>
+            )}
             {sel.own && sel.done && sel.queue.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className={ui.label}>Making</span>
@@ -903,7 +1016,11 @@ export function KhukuriKingdomsGame() {
                     {i === 0 ? ` ${Math.floor(sel.qPct * 100)}%` : ""}
                   </span>
                 ))}
-                <button type="button" className={ui.quiet} onClick={() => command({ type: "cancel", building: sel.id })}>
+                <button
+                  type="button"
+                  className={ui.quiet}
+                  onClick={() => command({ type: "cancel", building: sel.id })}
+                >
                   Cancel last
                 </button>
               </div>
@@ -921,8 +1038,12 @@ export function KhukuriKingdomsGame() {
                       disabled={locked || !can(u.cost) || sel.queue.includes("era")}
                       onClick={() => command({ type: "train", building: sel.id, kind: k })}
                     >
-                      <span className="text-sm font-semibold">Train {ownName(k).toLowerCase()}</span>
-                      <span className="text-xs text-muted">{locked ? `${ERAS[u.era].name} era` : costText(u.cost)}</span>
+                      <span className="text-sm font-semibold">
+                        Train {ownName(k).toLowerCase()}
+                      </span>
+                      <span className="text-xs text-muted">
+                        {locked ? `${ERAS[u.era].name} era` : costText(u.cost)}
+                      </span>
                     </button>
                   );
                 })}
@@ -937,11 +1058,17 @@ export function KhukuriKingdomsGame() {
                     <span className="text-sm font-semibold">
                       Become a {ERAS[(era + 1) as Era].name.toLowerCase()}
                     </span>
-                    <span className="text-xs text-muted">{costText(ERAS[(era + 1) as Era].cost)}</span>
+                    <span className="text-xs text-muted">
+                      {costText(ERAS[(era + 1) as Era].cost)}
+                    </span>
                   </button>
                 )}
                 {BUILDINGS[sel.kind].trains && (
-                  <button type="button" className={ui.action} onClick={() => setAim(aim === "rally" ? null : "rally")}>
+                  <button
+                    type="button"
+                    className={ui.action}
+                    onClick={() => setAim(aim === "rally" ? null : "rally")}
+                  >
                     <span className="text-sm font-semibold">Gathering point</span>
                     <span className="text-xs text-muted">Where new people go</span>
                   </button>
@@ -950,7 +1077,8 @@ export function KhukuriKingdomsGame() {
             )}
             {sel.own && sel.kind === "hall" && era < 3 && (
               <p className="text-xs text-muted">
-                Next: {ERAS[(era + 1) as Era].name} ({ERAS[(era + 1) as Era].nepali}). {ERAS[(era + 1) as Era].blurb}
+                Next: {ERAS[(era + 1) as Era].name} ({ERAS[(era + 1) as Era].nepali}).{" "}
+                {ERAS[(era + 1) as Era].blurb}
               </p>
             )}
           </div>

@@ -1,36 +1,44 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import {
   CHAT_MAX,
-  DEFAULT_GRADE,
-  GRADES,
-  GRADE_INFO,
-  GUIDE_WORDS,
-  fmtTime,
-  makeCourse,
-  sectionAt,
-  sideOf,
   type ChatLine,
   type ClientMessages,
+  DEFAULT_GRADE,
+  fmtTime,
+  GRADE_INFO,
+  GRADES,
   type Grade,
+  GUIDE_WORDS,
   type Medal,
+  makeCourse,
   type SideCall,
   type Snap,
+  sectionAt,
+  sideOf,
   type TableView,
 } from "@khelghar/rafting";
 import type { Theme } from "@khelghar/themes";
+import {
+  type FormEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
+import { lobbyUi } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
 import { useTheme } from "@/components/theme/theme-provider";
 import { VoiceChat } from "@/components/voice/voice-chat";
+import type { JoinRequest } from "@/lib/game-server";
 import { playSound } from "@/lib/sound";
-import { SOUNDS, css, raftLook } from "./look";
+import { css, raftLook, SOUNDS } from "./look";
 import type { RiverView } from "./river-view";
 import type { SnapStore } from "./snap-store";
 import { useRaftTable } from "./use-raft-table";
-import type { JoinRequest } from "@/lib/game-server";
-import { lobbyUi } from "@/components/lobby/ui";
 
 type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => void;
 
@@ -41,7 +49,9 @@ const ui = {
   input: lobbyUi.input,
   chip: (on: boolean) =>
     `rounded-[4px] px-4 py-1.5 text-sm font-semibold ring-1 transition ${
-      on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
+      on
+        ? "bg-accent text-accent-fg ring-accent"
+        : "bg-surface text-fg ring-line hover:ring-accent/60"
     }`,
   label: lobbyUi.label,
   notice: "rounded-[5px] bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
@@ -66,9 +76,15 @@ export function RaftingGame() {
     return (
       <div className="space-y-4">
         {notice && <p className={ui.notice}>{notice}</p>}
-        {conn.dropped && <p className={ui.notice}>Connection lost. Getting you back in the raft…</p>}
+        {conn.dropped && (
+          <p className={ui.notice}>Connection lost. Getting you back in the raft…</p>
+        )}
         {quickWait ? (
-          <WaitingRoom lobby={t.lobby!} gameName="Trishuli Rafting" onStartWithBots={t.startWithBots} />
+          <WaitingRoom
+            lobby={t.lobby!}
+            gameName="Trishuli Rafting"
+            onStartWithBots={t.startWithBots}
+          />
         ) : table.phase === "lobby" ? (
           <Lobby table={table} online={online} send={t.send} leave={t.leave} />
         ) : (
@@ -99,13 +115,27 @@ export function RaftingGame() {
 
 // ---- before the river ----------------------------------------------------------
 
-function GradePicker({ grade, onPick, disabled }: { grade: Grade; onPick: (g: Grade) => void; disabled?: boolean }) {
+function GradePicker({
+  grade,
+  onPick,
+  disabled,
+}: {
+  grade: Grade;
+  onPick: (g: Grade) => void;
+  disabled?: boolean;
+}) {
   return (
     <div className="space-y-2">
       <p className={ui.label}>River grade</p>
       <div className="flex flex-wrap gap-2">
         {GRADES.map((g) => (
-          <button key={g} type="button" className={ui.chip(g === grade)} disabled={disabled} onClick={() => onPick(g)}>
+          <button
+            key={g}
+            type="button"
+            className={ui.chip(g === grade)}
+            disabled={disabled}
+            onClick={() => onPick(g)}
+          >
             {GRADE_INFO[g].label}
           </button>
         ))}
@@ -158,16 +188,23 @@ function HowToPlay() {
       <p className={ui.label}>How to paddle</p>
       <ul className="list-disc space-y-1 pl-5 text-muted">
         <li>
-          <b className="text-fg">Forward</b> (Space, W or ↑) pushes the raft, and turns it away from your side.
+          <b className="text-fg">Forward</b> (Space, W or ↑) pushes the raft, and turns it away from
+          your side.
         </li>
         <li>
           <b className="text-fg">Back</b> (S or ↓) slows it, and turns it toward your side.
         </li>
-        <li>Paddle at the same moment as the other side for an in-sync stroke: it goes straight and harder.</li>
-        <li>Hit holes and big waves straight and fast. Paddling keeps you braced, so you stay in the boat.</li>
         <li>
-          Someone in the water? Get close and <b className="text-fg">Pull in</b> (E). In the water yourself, paddle to
-          swim back.
+          Paddle at the same moment as the other side for an in-sync stroke: it goes straight and
+          harder.
+        </li>
+        <li>
+          Hit holes and big waves straight and fast. Paddling keeps you braced, so you stay in the
+          boat.
+        </li>
+        <li>
+          Someone in the water? Get close and <b className="text-fg">Pull in</b> (E). In the water
+          yourself, paddle to swim back.
         </li>
         <li>The guide calls what to do. Bots listen; you can too.</li>
       </ul>
@@ -175,7 +212,17 @@ function HowToPlay() {
   );
 }
 
-function Lobby({ table, online, send, leave }: { table: TableView; online: boolean; send: Send; leave: () => void }) {
+function Lobby({
+  table,
+  online,
+  send,
+  leave,
+}: {
+  table: TableView;
+  online: boolean;
+  send: Send;
+  leave: () => void;
+}) {
   const me = table.mySeat;
   const isHost = me !== null && table.seats[me]?.isHost;
   const [copied, setCopied] = useState(false);
@@ -196,7 +243,9 @@ function Lobby({ table, online, send, leave }: { table: TableView; online: boole
           >
             {copied ? "Copied" : "Copy code"}
           </button>
-          <p className="text-sm text-muted">Friends join from this page with the code. Bots take any empty paddle.</p>
+          <p className="text-sm text-muted">
+            Friends join from this page with the code. Bots take any empty paddle.
+          </p>
         </div>
       )}
       <div className="grid grid-cols-2 gap-2">
@@ -211,7 +260,11 @@ function Lobby({ table, online, send, leave }: { table: TableView; online: boole
           </div>
         ))}
       </div>
-      <GradePicker grade={table.grade} disabled={!isHost} onPick={(g) => send("setGrade", { grade: g })} />
+      <GradePicker
+        grade={table.grade}
+        disabled={!isHost}
+        onPick={(g) => send("setGrade", { grade: g })}
+      />
       <div className="flex flex-wrap gap-2">
         {isHost ? (
           <button className={ui.button} onClick={() => send("start", {})}>
@@ -248,7 +301,10 @@ function Run({
   online: boolean;
 }) {
   const { theme, soundOn } = useTheme();
-  const course = useMemo(() => (table.seed === null ? null : makeCourse(table.seed, table.grade)), [table.seed, table.grade]);
+  const course = useMemo(
+    () => (table.seed === null ? null : makeCourse(table.seed, table.grade)),
+    [table.seed, table.grade],
+  );
   useRunSounds(store, table.mySeat, soundOn, theme);
   const finished = table.phase === "finished";
   return (
@@ -310,10 +366,23 @@ function RiverCanvas({
     v.setSeat(mySeat);
   }, [store, course, mySeat, mounted]);
 
-  return <div ref={boxRef} className="h-[58vh] max-h-[640px] min-h-[360px] w-full touch-none select-none" />;
+  return (
+    <div
+      ref={boxRef}
+      className="h-[58vh] max-h-[640px] min-h-[360px] w-full touch-none select-none"
+    />
+  );
 }
 
-function Hud({ store, table, course }: { store: SnapStore; table: TableView; course: ReturnType<typeof makeCourse> | null }) {
+function Hud({
+  store,
+  table,
+  course,
+}: {
+  store: SnapStore;
+  table: TableView;
+  course: ReturnType<typeof makeCourse> | null;
+}) {
   const snap = useSnap(store);
   if (!snap || !course) return null;
   const counting = snap.t < 0;
@@ -321,7 +390,9 @@ function Hud({ store, table, course }: { store: SnapStore; table: TableView; cou
   const section = sectionAt(course, snap.raft.y);
   const me = table.mySeat;
   const swimming = me !== null && !snap.paddlers[me]?.inRaft;
-  const call = swimming ? "You're in the water! Paddle to swim to the raft." : GUIDE_WORDS[snap.guide.call];
+  const call = swimming
+    ? "You're in the water! Paddle to swim to the raft."
+    : GUIDE_WORDS[snap.guide.call];
   return (
     <div className="pointer-events-none absolute inset-0 flex flex-col p-2 sm:p-3">
       <div className="flex items-start justify-between gap-2">
@@ -332,7 +403,9 @@ function Hud({ store, table, course }: { store: SnapStore; table: TableView; cou
           </div>
         </div>
         <div className="rounded-[5px] bg-bg/80 px-3 py-1.5 text-right text-sm tabular-nums ring-1 ring-line backdrop-blur">
-          <p className="font-heading text-lg font-bold">{fmtTime(Math.max(0, snap.t) + snap.penalty)}</p>
+          <p className="font-heading text-lg font-bold">
+            {fmtTime(Math.max(0, snap.t) + snap.penalty)}
+          </p>
           <p className="text-muted">
             {GRADE_INFO[table.grade].label} · {snap.bumps} knocks
           </p>
@@ -393,7 +466,9 @@ function Controls({
   const look = useMemo(() => raftLook(theme), [theme]);
   const sinceSide = (side: -1 | 1) => {
     if (!snap) return 99;
-    return Math.min(...[0, 1, 2, 3].filter((s) => sideOf(s) === side).map((s) => snap.paddlers[s].since));
+    return Math.min(
+      ...[0, 1, 2, 3].filter((s) => sideOf(s) === side).map((s) => snap.paddlers[s].since),
+    );
   };
 
   const stroke = useCallback((dir: 1 | -1) => send("stroke", { dir }), [send]);
@@ -413,7 +488,8 @@ function Controls({
     return () => window.removeEventListener("keydown", onKey);
   }, [stroke, pull]);
 
-  const big = "select-none rounded-md px-4 py-5 text-lg font-bold transition active:scale-95 disabled:opacity-40";
+  const big =
+    "select-none rounded-md px-4 py-5 text-lg font-bold transition active:scale-95 disabled:opacity-40";
   const hint = (c: SideCall) => (myCall === c ? "ring-4 ring-accent" : "ring-1 ring-line");
 
   return (
@@ -477,7 +553,9 @@ function Controls({
         </button>
       )}
       <div className="flex items-center justify-between text-xs text-muted">
-        <span>Keys: Space/W forward · S back · E pull in. Rest when your side&apos;s call says rest.</span>
+        <span>
+          Keys: Space/W forward · S back · E pull in. Rest when your side&apos;s call says rest.
+        </span>
         <button className="underline hover:text-fg" onClick={leave}>
           Leave
         </button>
@@ -493,7 +571,17 @@ const MEDAL_WORDS: Record<Medal, string> = {
   none: "You made it down",
 };
 
-function Results({ table, send, leave, online }: { table: TableView; send: Send; leave: () => void; online: boolean }) {
+function Results({
+  table,
+  send,
+  leave,
+  online,
+}: {
+  table: TableView;
+  send: Send;
+  leave: () => void;
+  online: boolean;
+}) {
   const r = table.result!;
   const me = table.mySeat;
   const isHost = me !== null && table.seats[me]?.isHost;
@@ -502,13 +590,15 @@ function Results({ table, send, leave, online }: { table: TableView; send: Send;
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className={ui.label}>{GRADE_INFO[r.grade].label} · Charaudi to Kuringhat</p>
-          <p className="font-heading text-3xl font-bold">{r.outOfTime ? "Towed to the beach" : MEDAL_WORDS[r.medal]}</p>
+          <p className="font-heading text-3xl font-bold">
+            {r.outOfTime ? "Towed to the beach" : MEDAL_WORDS[r.medal]}
+          </p>
         </div>
         <div className="text-right tabular-nums">
           <p className="font-heading text-3xl font-bold">{fmtTime(r.time)}</p>
           <p className="text-sm text-muted">
-            {r.penalty > 0 ? `${fmtTime(r.raceTime)} + ${r.penalty} s kayak` : "no penalties"} · {r.bumps} knocks ·
-            gold under {fmtTime(GRADE_INFO[r.grade].par)}
+            {r.penalty > 0 ? `${fmtTime(r.raceTime)} + ${r.penalty} s kayak` : "no penalties"} ·{" "}
+            {r.bumps} knocks · gold under {fmtTime(GRADE_INFO[r.grade].par)}
           </p>
         </div>
       </div>
@@ -531,7 +621,9 @@ function Results({ table, send, leave, online }: { table: TableView; send: Send;
                   {s.kind === "bot" && <span className="text-muted"> (bot)</span>}
                 </td>
                 <td className="tabular-nums">{s.strokes}</td>
-                <td className="tabular-nums">{s.strokes ? Math.round((s.synced / s.strokes) * 100) : 0}%</td>
+                <td className="tabular-nums">
+                  {s.strokes ? Math.round((s.synced / s.strokes) * 100) : 0}%
+                </td>
                 <td className="tabular-nums">{s.swims}</td>
                 <td className="tabular-nums">{s.rescues}</td>
               </tr>
@@ -627,4 +719,3 @@ function Chat({ lines, send }: { lines: ChatLine[]; send: Send }) {
     </div>
   );
 }
-

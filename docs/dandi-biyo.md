@@ -8,7 +8,7 @@ Dandi biyo is the village stick-and-peg game of Nepal (gilli-danda in India). Th
 
 Ways to play (shared lobby):
 
-- **Play solo** (runs in the browser, no server): *Just me* is distance practice with no fielders; *vs 1 bot* or *vs 3 bots* is a full match.
+- **Play solo** (runs in the browser, no server): _Just me_ is distance practice with no fielders; _vs 1 bot_ or _vs 3 bots_ is a full match.
 - **Play with friends**: one friend makes a room and shares the 4-letter code or a `/dandi-biyo?room=CODE` link. 2 to 4 players; the host can add bots or start with bots.
 - **Quick play**: matched with strangers; bots fill empty seats after the lobby's wait.
 
@@ -43,14 +43,14 @@ Not built yet: coins/rank, saving records to the account, screenshots, a check o
 
 ## House rules
 
-| Option | Choices | Default |
-| --- | --- | --- |
-| Turns each (`innings`) | 1, 3, 5 | 3 |
-| Hits in the air (`maxHits`) | 1, 2, 3 | 3 |
-| Scoring (`scoring`) | distance × hits, distance only | distance × hits |
-| Catch out (`catchOut`) | on, off | on |
-| Throw back at the dulo (`throwBack`) | on, off | on |
-| Out at the dulo loses all points (`holeOutLosesAll`) | on, off | off |
+| Option                                               | Choices                        | Default         |
+| ---------------------------------------------------- | ------------------------------ | --------------- |
+| Turns each (`innings`)                               | 1, 3, 5                        | 3               |
+| Hits in the air (`maxHits`)                          | 1, 2, 3                        | 3               |
+| Scoring (`scoring`)                                  | distance × hits, distance only | distance × hits |
+| Catch out (`catchOut`)                               | on, off                        | on              |
+| Throw back at the dulo (`throwBack`)                 | on, off                        | on              |
+| Out at the dulo loses all points (`holeOutLosesAll`) | on, off                        | off             |
 
 Solo distance practice (no bots) always plays with catch out and throw back off, since nobody is fielding.
 
@@ -58,7 +58,7 @@ Solo distance practice (no bots) always plays with catch out and throw back off,
 
 All rules are pure functions in `packages/dandi-biyo/src/rules.ts`; the table (turns, bots, timers) is `table.ts`. Distances are in dandi lengths (1 dandi ≈ 0.6 m).
 
-**Timing meter.** A needle sweeps 0 → 1 → 0 over the meter's period (`METER_PERIOD`: flick 1500 ms, throw 1300, guard 900, pop 1100, hits 950 / 800 / 650). Accuracy is `1 − 2·|pos − 0.5|`. Grades: perfect ≥ 0.9, good ≥ 0.7, weak (ok) ≥ 0.45, else miss. The browser sends only *when* you tapped (ms since that meter started); the table works out the accuracy, so every device judges the same way.
+**Timing meter.** A needle sweeps 0 → 1 → 0 over the meter's period (`METER_PERIOD`: flick 1500 ms, throw 1300, guard 900, pop 1100, hits 950 / 800 / 650). Accuracy is `1 − 2·|pos − 0.5|`. Grades: perfect ≥ 0.9, good ≥ 0.7, weak (ok) ≥ 0.45, else miss. The browser sends only _when_ you tapped (ms since that meter started); the table works out the accuracy, so every device judges the same way.
 
 **1. Flick.** The batter picks a direction (left, straight, right) and taps. Distance `1.5 + 16.5·acc^1.6` (±0.6), so a clean flick goes about 17 dandi. A shaky flick (acc < 0.7) can drift to the next lane. The landing spot is lane × depth (near < 7, middle < 14, deep beyond). Each fielder standing there tries to catch: 20% perfect, 40% good, 60% weak, 80% miss (a clean flick is a low fast drive). A catch ends the turn with 0.
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { DanceOffTable, type TableHost } from "./table";
 import { END_GRACE_MS, LEAD_IN_MS } from "./protocol";
 import { buildChart, getSong, songLength } from "./songs";
+import { DanceOffTable, type TableHost } from "./table";
 
 /** A fake host with a clock we move by hand. */
 function fakeHost() {
@@ -18,7 +18,7 @@ function fakeHost() {
     },
     rng: (() => {
       let s = 3;
-      return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+      return () => (s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32;
     })(),
     changed: () => {},
     oops: (_id, text) => oops.push(text),
@@ -34,7 +34,17 @@ function fakeHost() {
     }
     now = t;
   };
-  return { host, oops, runUntil, get now() { return now; }, get finished() { return finished; } };
+  return {
+    host,
+    oops,
+    runUntil,
+    get now() {
+      return now;
+    },
+    get finished() {
+      return finished;
+    },
+  };
 }
 
 describe("dance-off table", () => {
@@ -57,11 +67,13 @@ describe("dance-off table", () => {
     for (let ms = 0; ms <= songLength(getSong("indra-jatra")); ms += 150) {
       h.runUntil(startAt + ms);
       const dueA = chart.filter((n, i) => i >= sentA && n.time <= ms);
-      if (dueA.length) t.handle("a", "taps", { taps: dueA.map((n) => ({ lane: n.lane, t: n.time })) });
+      if (dueA.length)
+        t.handle("a", "taps", { taps: dueA.map((n) => ({ lane: n.lane, t: n.time })) });
       sentA += dueA.length;
       const dueB = chart.filter((n, i) => i >= sentB && n.time <= ms);
       const keep = dueB.filter((n) => n.id % 2 === 0);
-      if (keep.length) t.handle("b", "taps", { taps: keep.map((n) => ({ lane: n.lane, t: n.time + 20 })) });
+      if (keep.length)
+        t.handle("b", "taps", { taps: keep.map((n) => ({ lane: n.lane, t: n.time + 20 })) });
       sentB += dueB.length;
     }
     h.runUntil(startAt + songLength(getSong("indra-jatra")) + END_GRACE_MS + 300);
@@ -90,7 +102,11 @@ describe("dance-off table", () => {
 
   it("a bot fills the empty seat and actually dances", () => {
     const h = fakeHost();
-    const t = new DanceOffTable(h.host, { code: "ABCD", song: "lakhey-chase", difficulty: "normal" });
+    const t = new DanceOffTable(h.host, {
+      code: "ABCD",
+      song: "lakhey-chase",
+      difficulty: "normal",
+    });
     t.join("a", "Asha");
     t.handle("a", "start", {});
     expect(t.seats[1]?.kind).toBe("bot");

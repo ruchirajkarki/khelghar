@@ -6,20 +6,13 @@
  * paddlers see it too, which is how a solo player learns to steer.
  */
 import { banksAt, type Course } from "./course";
-import { PHYS, SEATS, sideOf, swimmersInReach, type SeatAction, type World } from "./physics";
+import { PHYS, SEATS, type SeatAction, sideOf, swimmersInReach, type World } from "./physics";
 
 export type SideCall = "forward" | "back" | "rest";
 
 /** What the guide shouts. */
 export type GuideCall =
-  | "forward"
-  | "hard"
-  | "turn-left"
-  | "turn-right"
-  | "left-back"
-  | "right-back"
-  | "swimmer"
-  | "easy";
+  "forward" | "hard" | "turn-left" | "turn-right" | "left-back" | "right-back" | "swimmer" | "easy";
 
 export const GUIDE_WORDS: Record<GuideCall, string> = {
   forward: "Forward!",
@@ -150,7 +143,9 @@ export function planLine(w: World, mem: GuideMemory): Plan {
 }
 
 function behindSwimmer(w: World) {
-  return w.paddlers.some((p) => !p.inRaft && p.y < w.raft.y - 1 && Math.hypot(p.x - w.raft.x, p.y - w.raft.y) < 14);
+  return w.paddlers.some(
+    (p) => !p.inRaft && p.y < w.raft.y - 1 && Math.hypot(p.x - w.raft.x, p.y - w.raft.y) < 14,
+  );
 }
 
 /** What one side should do, as a stroke direction, or null to rest. */

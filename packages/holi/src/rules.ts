@@ -12,17 +12,17 @@
  * Browsers call movePlayer() to predict their own runner between updates.
  */
 import {
+  ARENA_H,
+  ARENA_W,
   CELL,
+  collide,
   GRID_H,
   GRID_W,
-  PAINTABLE,
-  PAINTABLE_COUNT,
-  collide,
   inSpout,
   insideObstacle,
+  PAINTABLE,
+  PAINTABLE_COUNT,
   spawnPoint,
-  ARENA_W,
-  ARENA_H,
 } from "./arena";
 
 export type Team = 0 | 1;
@@ -182,7 +182,10 @@ export interface Entrant {
   name: string;
 }
 
-export function createMatch(entrants: Entrant[], opts: { matchSeconds?: number; countdown?: boolean } = {}): MatchState {
+export function createMatch(
+  entrants: Entrant[],
+  opts: { matchSeconds?: number; countdown?: boolean } = {},
+): MatchState {
   const perTeam: [number, number] = [0, 0];
   const size = Math.max(
     1,
@@ -267,14 +270,26 @@ export function sanitizeInput(raw: unknown): Input | null {
  * Move one runner for one tick by its move direction. Used by the server and
  * by browsers to predict their own runner, so it must stay deterministic.
  */
-export function movePlayer(x: number, y: number, mx: number, my: number, speedShare = 1): { x: number; y: number } {
+export function movePlayer(
+  x: number,
+  y: number,
+  mx: number,
+  my: number,
+  speedShare = 1,
+): { x: number; y: number } {
   const [dx, dy] = clampDir(mx, my);
   const step = RULES.speed * speedShare * DT;
   return collide(x + dx * step, y + dy * step, RULES.runnerRadius);
 }
 
 /** Paint a disk; returns how many cells changed hands. */
-export function paint(state: Pick<MatchState, "grid" | "counts">, x: number, y: number, r: number, team: Team): number {
+export function paint(
+  state: Pick<MatchState, "grid" | "counts">,
+  x: number,
+  y: number,
+  r: number,
+  team: Team,
+): number {
   const { grid, counts } = state;
   const gx0 = Math.max(0, Math.floor((x - r) / CELL));
   const gx1 = Math.min(GRID_W - 1, Math.floor((x + r) / CELL));
@@ -308,7 +323,8 @@ function splat(state: MatchState, x: number, y: number, r: number, team: Team) {
 }
 
 export function cellAt(grid: Uint8Array, x: number, y: number): number {
-  const gx = Math.floor(x / CELL), gy = Math.floor(y / CELL);
+  const gx = Math.floor(x / CELL),
+    gy = Math.floor(y / CELL);
   if (gx < 0 || gy < 0 || gx >= GRID_W || gy >= GRID_H) return BARE;
   return grid[gy * GRID_W + gx];
 }
@@ -345,7 +361,11 @@ function soakRunner(state: MatchState, target: Runner, amount: number, by: Runne
  * Advance the match by one tick. inputs maps runner id to the input to use
  * this tick (missing: stand still, hold nothing). Mutates state in place.
  */
-export function step(state: MatchState, inputs: ReadonlyMap<number, Input>, rng: () => number = Math.random): MatchState {
+export function step(
+  state: MatchState,
+  inputs: ReadonlyMap<number, Input>,
+  rng: () => number = Math.random,
+): MatchState {
   state.events = [];
   state.tick++;
   if (state.phase === "over") return state;
@@ -410,8 +430,10 @@ export function step(state: MatchState, inputs: ReadonlyMap<number, Input>, rng:
       r.gunCooldown = RULES.gunEvery;
       r.sinceShot = 0;
       const spread = (rng() - 0.5) * 0.16;
-      const c = Math.cos(spread), s = Math.sin(spread);
-      const dx = r.ax * c - r.ay * s, dy = r.ax * s + r.ay * c;
+      const c = Math.cos(spread),
+        s = Math.sin(spread);
+      const dx = r.ax * c - r.ay * s,
+        dy = r.ax * s + r.ay * c;
       state.projectiles.push({
         kind: "drop",
         id: state.nextId++,
@@ -428,7 +450,8 @@ export function step(state: MatchState, inputs: ReadonlyMap<number, Input>, rng:
 
     // Balloon.
     if (inp.throwAt && r.balloonCooldown === 0 && r.water >= RULES.balloonCost) {
-      let tx = inp.throwAt.x - r.x, ty = inp.throwAt.y - r.y;
+      let tx = inp.throwAt.x - r.x,
+        ty = inp.throwAt.y - r.y;
       const d = Math.hypot(tx, ty);
       if (d > RULES.balloonRange) {
         tx *= RULES.balloonRange / d;
@@ -459,7 +482,8 @@ export function step(state: MatchState, inputs: ReadonlyMap<number, Input>, rng:
   const keep: Projectile[] = [];
   for (const p of state.projectiles) {
     if (p.kind === "drop") {
-      const nx = p.x + p.vx * DT, ny = p.y + p.vy * DT;
+      const nx = p.x + p.vx * DT,
+        ny = p.y + p.vy * DT;
       p.life -= DT;
       if (insideObstacle(nx, ny) || nx < 0 || ny < 0 || nx > ARENA_W || ny > ARENA_H) {
         splat(state, p.x, p.y, RULES.dropSplat, p.team);

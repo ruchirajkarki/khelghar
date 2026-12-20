@@ -1,34 +1,34 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CHAT_MAX,
+  type ChatLine,
+  type ClientMessages,
   DEFAULT_TEAM_SIZE,
+  type MatchResult,
   PAINTABLE_COUNT,
   RULES,
   SEATS_PER_TEAM,
-  TEAM_NAMES,
-  TEAM_SIZES,
-  type ChatLine,
-  type ClientMessages,
-  type MatchResult,
   type Snapshot,
   type TableView,
+  TEAM_NAMES,
+  TEAM_SIZES,
   type Team,
   type TeamSize,
 } from "@khelghar/holi";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
+import { lobbyUi } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
 import { useTheme } from "@/components/theme/theme-provider";
 import { VoiceChat } from "@/components/voice/voice-chat";
 import type { JoinRequest } from "@/lib/game-server";
 import { playSound } from "@/lib/sound";
 import type { ArenaView } from "./arena-view";
-import { HOLI_SOUNDS, css, holiLook } from "./look";
-import { useHoli, type Controls } from "./use-holi";
+import { css, HOLI_SOUNDS, holiLook } from "./look";
+import { type Controls, useHoli } from "./use-holi";
 import type { ClientWorld } from "./world";
-import { lobbyUi } from "@/components/lobby/ui";
 
 type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => void;
 
@@ -40,7 +40,9 @@ const ui = {
   input: lobbyUi.input,
   chip: (on: boolean) =>
     `rounded-[4px] px-4 py-1.5 text-sm font-semibold ring-1 transition ${
-      on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
+      on
+        ? "bg-accent text-accent-fg ring-accent"
+        : "bg-surface text-fg ring-line hover:ring-accent/60"
     }`,
   label: lobbyUi.label,
   notice: "rounded-[5px] bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
@@ -48,7 +50,8 @@ const ui = {
 };
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
-const clockText = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const clockText = (s: number) =>
+  `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 export function HoliGame() {
   const h = useHoli();
@@ -88,7 +91,11 @@ export function HoliGame() {
         <div className="mx-auto grid max-w-5xl gap-4 lg:grid-cols-[1fr_18rem]">
           {h.lobby && h.lobby.mode === "quick" ? (
             <div className="space-y-4">
-              <WaitingRoom lobby={h.lobby} gameName="Holi Colour Battle" onStartWithBots={h.startWithBots} />
+              <WaitingRoom
+                lobby={h.lobby}
+                gameName="Holi Colour Battle"
+                onStartWithBots={h.startWithBots}
+              />
               <button className={ui.quietButton} onClick={h.leave}>
                 Leave
               </button>
@@ -177,13 +184,23 @@ function HowToPlay() {
     <details className={`${ui.panel} text-sm text-fg`} open>
       <summary className="cursor-pointer font-semibold">How to play</summary>
       <ul className="mt-3 list-disc space-y-1.5 pl-5">
-        <li>Three minutes on the clock. When it runs out, the team whose colour covers more of the square wins.</li>
-        <li>Spray with your pichkari to paint the ground and soak rivals. Throw colour balloons for a big splash.</li>
-        <li>Soaked, or hit by a balloon? You&apos;re dizzy for a few seconds: slow, wobbly and unable to throw.</li>
+        <li>
+          Three minutes on the clock. When it runs out, the team whose colour covers more of the
+          square wins.
+        </li>
+        <li>
+          Spray with your pichkari to paint the ground and soak rivals. Throw colour balloons for a
+          big splash.
+        </li>
+        <li>
+          Soaked, or hit by a balloon? You&apos;re dizzy for a few seconds: slow, wobbly and unable
+          to throw.
+        </li>
         <li>Your tank refills on your own colour, and fast at the stone water spouts.</li>
         <li>
-          Keyboard: move with WASD or the arrows, aim with the mouse, hold the left button to spray, right-click or
-          Space to throw a balloon. Phone: left thumb moves, right thumb aims and sprays, tap the balloon to throw.
+          Keyboard: move with WASD or the arrows, aim with the mouse, hold the left button to spray,
+          right-click or Space to throw a balloon. Phone: left thumb moves, right thumb aims and
+          sprays, tap the balloon to throw.
         </li>
       </ul>
     </details>
@@ -209,7 +226,8 @@ function Lobby({
   const isHost = !!me?.isHost;
   const myTeam: Team | null = table.mySeat === null ? null : table.mySeat < SEATS_PER_TEAM ? 0 : 1;
   const [copied, setCopied] = useState(false);
-  const link = typeof window === "undefined" ? "" : `${window.location.origin}/holi?room=${table.code}`;
+  const link =
+    typeof window === "undefined" ? "" : `${window.location.origin}/holi?room=${table.code}`;
 
   return (
     <div className="space-y-4">
@@ -260,10 +278,17 @@ function Lobby({
 
       <div className="grid gap-4 sm:grid-cols-2">
         {([0, 1] as Team[]).map((t) => (
-          <div key={t} className={ui.panel} style={{ boxShadow: `inset 0 4px 0 ${css(look.team[t])}` }}>
+          <div
+            key={t}
+            className={ui.panel}
+            style={{ boxShadow: `inset 0 4px 0 ${css(look.team[t])}` }}
+          >
             <div className="flex items-center justify-between">
               <h3 className="font-heading text-lg font-semibold">
-                <span className="mr-2 inline-block size-3 rounded-full" style={{ background: css(look.team[t]) }} />
+                <span
+                  className="mr-2 inline-block size-3 rounded-full"
+                  style={{ background: css(look.team[t]) }}
+                />
                 Team {TEAM_NAMES[t]}
               </h3>
               {myTeam !== null && myTeam !== t && (
@@ -276,7 +301,10 @@ function Lobby({
               {Array.from({ length: table.teamSize }, (_, k) => {
                 const s = table.seats[t * SEATS_PER_TEAM + k];
                 return (
-                  <li key={k} className="flex items-center justify-between rounded-[5px] bg-bg px-3 py-2 ring-1 ring-line">
+                  <li
+                    key={k}
+                    className="flex items-center justify-between rounded-[5px] bg-bg px-3 py-2 ring-1 ring-line"
+                  >
                     <span className={s ? "font-semibold" : "text-muted"}>
                       {s ? s.name : "A bot plays here"}
                       {s?.isYou && <span className="ml-2 text-xs text-muted">(you)</span>}
@@ -441,7 +469,8 @@ function Match({
       viewRef.current?.onSnap(s);
       const me = world.mySeat;
       const mine = me === null ? undefined : s.runners.find((r) => r.id === me);
-      const sound = (r: keyof typeof HOLI_SOUNDS, v = 1) => soundRef.current && playSound(HOLI_SOUNDS[r], v);
+      const sound = (r: keyof typeof HOLI_SOUNDS, v = 1) =>
+        soundRef.current && playSound(HOLI_SOUNDS[r], v);
       for (const [kind, id, x, y] of s.cues) {
         const near = mine ? Math.max(0.15, 1 - Math.hypot(x - mine.x, y - mine.y) / 22) : 0.5;
         if (kind === "squirt" && id === me && squirtCount.current++ % 2 === 0) sound("squirt");
@@ -490,7 +519,8 @@ function Match({
       if ((e.target as HTMLElement)?.tagName === "INPUT") return;
       const k = e.key.toLowerCase();
       if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) e.preventDefault();
-      if ((k === " " || k === "k" || k === "e") && !e.repeat) throwWanted.current = mouse.current ? "mouse" : "aim";
+      if ((k === " " || k === "k" || k === "e") && !e.repeat)
+        throwWanted.current = mouse.current ? "mouse" : "aim";
       keys.current.add(k);
     };
     const up = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase());
@@ -511,7 +541,8 @@ function Match({
   useEffect(() => {
     const read: Controls = () => {
       const k = keys.current;
-      let mx = 0, my = 0;
+      let mx = 0,
+        my = 0;
       if (k.has("a") || k.has("arrowleft")) mx -= 1;
       if (k.has("d") || k.has("arrowright")) mx += 1;
       if (k.has("w") || k.has("arrowup")) my -= 1;
@@ -524,11 +555,13 @@ function Match({
         if (l < 0.15) mx = my = 0;
       }
       const me = world.me;
-      let ax = lastAim.current[0], ay = lastAim.current[1];
+      let ax = lastAim.current[0],
+        ay = lastAim.current[1];
       let fire = mouseDown.current || k.has("j");
       const as = aimStick.current;
       if (as) {
-        const dx = as.x - as.ox, dy = as.y - as.oy;
+        const dx = as.x - as.ox,
+          dy = as.y - as.oy;
         if (Math.hypot(dx, dy) > 12) {
           ax = dx;
           ay = dy;
@@ -592,7 +625,8 @@ function Match({
       el.style.display = "none";
       return;
     }
-    let dx = s.x - s.ox, dy = s.y - s.oy;
+    let dx = s.x - s.ox,
+      dy = s.y - s.oy;
     const l = Math.hypot(dx, dy);
     if (l > STICK_MAX) {
       dx *= STICK_MAX / l;
@@ -663,9 +697,15 @@ function Match({
           </span>
         </div>
         <div className="mt-2 flex h-3 overflow-hidden rounded-full bg-bg ring-1 ring-line">
-          <div style={{ width: pct(share[0]), background: css(look.team[0]) }} className="transition-[width]" />
+          <div
+            style={{ width: pct(share[0]), background: css(look.team[0]) }}
+            className="transition-[width]"
+          />
           <div className="flex-1" />
-          <div style={{ width: pct(share[1]), background: css(look.team[1]) }} className="transition-[width]" />
+          <div
+            style={{ width: pct(share[1]), background: css(look.team[1]) }}
+            className="transition-[width]"
+          />
         </div>
       </div>
 
@@ -716,7 +756,9 @@ function Match({
         )}
         {hud?.phase === "countdown" && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <span className="font-heading text-7xl font-bold text-fg drop-shadow-lg">{Math.ceil(hud.clock)}</span>
+            <span className="font-heading text-7xl font-bold text-fg drop-shadow-lg">
+              {Math.ceil(hud.clock)}
+            </span>
           </div>
         )}
         {hud?.dizzy ? (
@@ -725,13 +767,20 @@ function Match({
           </div>
         ) : null}
         {over && table.result && (
-          <Results result={table.result} table={table} local={local} send={send} onLeave={onLeave} />
+          <Results
+            result={table.result}
+            table={table}
+            local={local}
+            send={send}
+            onLeave={onLeave}
+          />
         )}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
         <p>
-          WASD or arrows to move, mouse to aim, hold the left button to spray, right-click or Space for a balloon.
+          WASD or arrows to move, mouse to aim, hold the left button to spray, right-click or Space
+          for a balloon.
         </p>
         {!over && (
           <button className={ui.quietButton} onClick={onLeave}>
@@ -768,7 +817,10 @@ function Meter({ label, value, color }: { label: string; value: number; color: s
         <span>{Math.round(value)}</span>
       </div>
       <div className="mt-0.5 h-2 overflow-hidden rounded-full bg-surface-2">
-        <div className="h-full rounded-full" style={{ width: `${Math.max(0, Math.min(100, value))}%`, background: color }} />
+        <div
+          className="h-full rounded-full"
+          style={{ width: `${Math.max(0, Math.min(100, value))}%`, background: color }}
+        />
       </div>
     </div>
   );
@@ -828,7 +880,10 @@ function Results({
             {result.players.map((p) => (
               <tr key={p.seat} className={p.seat === table.mySeat ? "font-semibold" : ""}>
                 <td>
-                  <span className="mr-2 inline-block size-2.5 rounded-full" style={{ background: css(look.team[p.team]) }} />
+                  <span
+                    className="mr-2 inline-block size-2.5 rounded-full"
+                    style={{ background: css(look.team[p.team]) }}
+                  />
                   {p.name}
                   {p.kind === "bot" && <span className="ml-1 text-xs text-muted">bot</span>}
                 </td>

@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  KILN,
-  LEVELS,
-  MAX_R,
-  MIN_R,
-  RINGS,
-  SHAPE_IDS,
-  SHAPES,
+  type Clay,
   clayProfile,
   clayRadiusAt,
   clayVolume,
@@ -15,15 +9,23 @@ import {
   dailyShareText,
   describePainting,
   generateOrder,
+  KILN,
   kilnPhaseFor,
   kilnResult,
+  LEVELS,
   levelOrder,
+  MAX_R,
+  MIN_R,
   nepalDateKey,
   newClay,
   newKiln,
   orderTarget,
   outlineError,
+  type Profile,
   paintScore,
+  RINGS,
+  SHAPE_IDS,
+  SHAPES,
   setClayHeight,
   shapeClay,
   shapeProfile,
@@ -31,8 +33,6 @@ import {
   starsFor,
   stepKiln,
   totalScore,
-  type Clay,
-  type Profile,
 } from "./index";
 
 /** Clay that copies a profile exactly at every ring. */
@@ -241,9 +241,14 @@ describe("painting", () => {
 
   it("describes a painting in words", () => {
     expect(describePainting({})).toBe("plain, no paint");
-    expect(describePainting({ rim: { pattern: "wave", color: "white" } })).toBe("a white wave on the rim");
+    expect(describePainting({ rim: { pattern: "wave", color: "white" } })).toBe(
+      "a white wave on the rim",
+    );
     expect(
-      describePainting({ rim: { pattern: "dots", color: "white" }, belly: { pattern: "zigzag", color: "red" } }),
+      describePainting({
+        rim: { pattern: "dots", color: "white" },
+        belly: { pattern: "zigzag", color: "red" },
+      }),
     ).toBe("white dots on the rim and a red zigzag on the belly");
   });
 });
@@ -273,7 +278,9 @@ describe("orders", () => {
 
   it("the daily order is the same for everyone on a Nepal date and changes by day", () => {
     expect(dailyOrder("2026-12-19")).toEqual(dailyOrder("2026-12-19"));
-    const week = new Set(Array.from({ length: 7 }, (_, i) => JSON.stringify(dailyOrder(`2026-12-${20 + i}`))));
+    const week = new Set(
+      Array.from({ length: 7 }, (_, i) => JSON.stringify(dailyOrder(`2026-12-${20 + i}`))),
+    );
     expect(week.size).toBe(7);
   });
 
@@ -293,7 +300,9 @@ describe("orders", () => {
 
 describe("kiln wind per order", () => {
   it("is fixed for an order and differs between orders", () => {
-    expect(kilnPhaseFor({ key: "daily:2026-12-19" })).toBe(kilnPhaseFor({ key: "daily:2026-12-19" }));
+    expect(kilnPhaseFor({ key: "daily:2026-12-19" })).toBe(
+      kilnPhaseFor({ key: "daily:2026-12-19" }),
+    );
     expect(kilnPhaseFor({ key: "level:1" })).not.toBe(kilnPhaseFor({ key: "level:2" }));
     expect(kilnPhaseFor({ key: "level:1" })).toBeLessThan(6.3);
   });

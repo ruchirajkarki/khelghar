@@ -1,19 +1,19 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import {
+  type CategoryChoice,
+  type ClientMessages,
+  type JoinOptions,
+  ROOM_NAME,
+  type RoomView,
+} from "@khelghar/quiz";
 /**
  * Connection to a quiz room on the game server. Keeps the latest room view,
  * the gap between our clock and the server's (for the countdown), and brings
  * a player back after a reload or a dropped connection.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import {
-  ROOM_NAME,
-  type CategoryChoice,
-  type ClientMessages,
-  type JoinOptions,
-  type RoomView,
-} from "@khelghar/quiz";
 
 const SAVED = "khelghar:quiz:seat";
 
@@ -125,9 +125,12 @@ export function useQuizRoom() {
     [attach],
   );
 
-  const send = useCallback(<K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => {
-    roomRef.current?.send(type, payload);
-  }, []);
+  const send = useCallback(
+    <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => {
+      roomRef.current?.send(type, payload);
+    },
+    [],
+  );
 
   const leave = useCallback(() => void roomRef.current?.leave(), []);
   const clearNotice = useCallback(() => setNotice(null), []);

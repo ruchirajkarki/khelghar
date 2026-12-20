@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { GamePage } from "@/components/game-page";
 import Link from "next/link";
+import { GamePage } from "@/components/game-page";
 import { AksharGame } from "./akshar-game";
 
 export const metadata: Metadata = {
@@ -17,10 +17,10 @@ export default function AksharPage() {
       width="xl"
       after={
         <p className="mt-6 text-center text-xs text-muted">
-        Word list from the Nepali spell-check dictionary by Madan Puraskar Pustakalaya (LGPL 2.1).{" "}
-        <Link href="/credits#akshar" className="underline hover:text-fg">
-        Credits and licenses
-        </Link>
+          Word list from the Nepali spell-check dictionary by Madan Puraskar Pustakalaya (LGPL 2.1).{" "}
+          <Link href="/credits#akshar" className="underline hover:text-fg">
+            Credits and licenses
+          </Link>
         </p>
       }
     >

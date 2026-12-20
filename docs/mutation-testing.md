@@ -43,14 +43,14 @@ pnpm mutate                                                 # every package, one
 Full package runs first (before new tests), then the files we added tests
 for, before and after.
 
-| Package | Whole package | Files re-checked | Before | After |
-| --- | --- | --- | --- | --- |
-| Chungi | 78.0% | all | 78.0% | 86.7% |
-| Baghchal | 48.5% | rules.ts | 65.5% | 91.9% |
-| RMCS | 65.3% | rules, view, protocol | 75.0% | 90.8% |
-| Langur Burja | 58.3% | rules.ts | 75.1% | 90.4% |
-| Mokshapat | 48.0% | rules.ts, board.ts | 67.6% | 91.6% |
-| Carrom | not run in full | rules.ts | 15.9% | 94.2% |
+| Package      | Whole package   | Files re-checked      | Before | After |
+| ------------ | --------------- | --------------------- | ------ | ----- |
+| Chungi       | 78.0%           | all                   | 78.0%  | 86.7% |
+| Baghchal     | 48.5%           | rules.ts              | 65.5%  | 91.9% |
+| RMCS         | 65.3%           | rules, view, protocol | 75.0%  | 90.8% |
+| Langur Burja | 58.3%           | rules.ts              | 75.1%  | 90.4% |
+| Mokshapat    | 48.0%           | rules.ts, board.ts    | 67.6%  | 91.6% |
+| Carrom       | not run in full | rules.ts              | 15.9%  | 94.2% |
 
 Real gaps the run found, now covered by tests:
 

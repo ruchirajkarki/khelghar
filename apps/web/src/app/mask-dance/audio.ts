@@ -4,7 +4,15 @@
  * on time, and the audio clock is the game's master clock, so taps are
  * judged against what the player actually hears.
  */
-import { getSong, songEvents, stepMs, type Lane, type Song, type SongEvent, type SoundKind } from "@khelghar/mask-dance";
+import {
+  getSong,
+  type Lane,
+  type Song,
+  type SongEvent,
+  type SoundKind,
+  songEvents,
+  stepMs,
+} from "@khelghar/mask-dance";
 
 const LOOKAHEAD_S = 0.2;
 const TICK_MS = 25;
@@ -22,7 +30,8 @@ export class DanceAudio {
 
   constructor() {
     const AC =
-      window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     this.ac = new AC();
     this.master = this.ac.createGain();
     this.master.gain.value = 0.8;
@@ -70,7 +79,10 @@ export class DanceAudio {
 
   /** Song ms as the player hears it (output delay taken off). */
   songTime(): number {
-    const latency = (this.ac as AudioContext & { outputLatency?: number }).outputLatency ?? this.ac.baseLatency ?? 0;
+    const latency =
+      (this.ac as AudioContext & { outputLatency?: number }).outputLatency ??
+      this.ac.baseLatency ??
+      0;
     return (this.ac.currentTime - latency - this.startAc) * 1000;
   }
 
@@ -117,7 +129,8 @@ export class DanceAudio {
       case "bhusyaOpen":
         // Big cymbals clashed and left to ring.
         this.noiseHit(t, 1.1, 0.34, "highpass", 2600);
-        for (const f of [455, 683, 1022, 1477, 2130]) this.tone("square", f, f * 0.995, t, 0.7, 0.022);
+        for (const f of [455, 683, 1022, 1477, 2130])
+          this.tone("square", f, f * 0.995, t, 0.7, 0.022);
         break;
       case "bhusyaClosed":
         this.noiseHit(t, 0.13, 0.3, "highpass", 3200);
@@ -160,7 +173,14 @@ export class DanceAudio {
     }
   }
 
-  private tone(wave: OscillatorType, from: number, to: number, t: number, dur: number, gain: number) {
+  private tone(
+    wave: OscillatorType,
+    from: number,
+    to: number,
+    t: number,
+    dur: number,
+    gain: number,
+  ) {
     const ac = this.ac;
     const osc = ac.createOscillator();
     osc.type = wave;

@@ -7,16 +7,7 @@
  * Each round: hiding (the seeker can't look), then seeking until every
  * hider is found or the clock runs out. A wrong guess takes time off.
  */
-import {
-  SPOTS,
-  ZONE_FILL,
-  ZONE_KINDS,
-  distance,
-  isKind,
-  isSpot,
-  kindsFor,
-  type Kind,
-} from "./map";
+import { distance, isKind, isSpot, type Kind, kindsFor, SPOTS, ZONE_FILL, ZONE_KINDS } from "./map";
 
 export class RuleError extends Error {}
 
@@ -132,7 +123,8 @@ function pickWeighted<T extends { weight: number }>(items: readonly T[], rng: ()
 export function makeDecoys(rng: () => number): Record<number, Kind> {
   const decoys: Record<number, Kind> = {};
   for (const spot of SPOTS) {
-    if (rng() < ZONE_FILL[spot.zone]) decoys[spot.id] = pickWeighted(ZONE_KINDS[spot.zone], rng).kind;
+    if (rng() < ZONE_FILL[spot.zone])
+      decoys[spot.id] = pickWeighted(ZONE_KINDS[spot.zone], rng).kind;
   }
   return decoys;
 }
@@ -177,7 +169,14 @@ function startRound(g: GameState, round: number, rng: () => number, now: number)
     decoys: makeDecoys(rng),
     hiders: g.players
       .filter((p) => p.id !== seekerId)
-      .map((p) => ({ id: p.id, spot: null, kind: null, found: false, foundAt: null, nextSneakAt: 0 })),
+      .map((p) => ({
+        id: p.id,
+        spot: null,
+        kind: null,
+        found: false,
+        foundAt: null,
+        nextSneakAt: 0,
+      })),
     guesses: [],
     rustles: [],
     hideEndsAt: now + g.config.hideMs,
@@ -206,7 +205,8 @@ export function isFree(g: GameState, spot: number, except?: string): boolean {
 export function visibleProps(g: GameState): { spot: number; kind: Kind }[] {
   const out: { spot: number; kind: Kind }[] = [];
   for (const [spot, kind] of Object.entries(g.decoys)) out.push({ spot: Number(spot), kind });
-  for (const h of g.hiders) if (!h.found && h.spot !== null && h.kind) out.push({ spot: h.spot, kind: h.kind });
+  for (const h of g.hiders)
+    if (!h.found && h.spot !== null && h.kind) out.push({ spot: h.spot, kind: h.kind });
   return out.sort((a, b) => a.spot - b.spot);
 }
 
@@ -271,14 +271,19 @@ export function guess(g: GameState, seekerId: string, spot: unknown, now: number
   if (!isSpot(spot)) throw new RuleError("Nothing there.");
   const h = hiderAt(g, spot);
   if (!h && g.decoys[spot] === undefined) throw new RuleError("Nothing there.");
-  if (!h && g.guesses.some((x) => x.spot === spot && !x.hit)) throw new RuleError("You already checked that one.");
+  if (!h && g.guesses.some((x) => x.spot === spot && !x.hit))
+    throw new RuleError("You already checked that one.");
   if (h) {
     const found = withHider(g, h.id, { found: true, foundAt: now });
     const next = { ...found, guesses: [...g.guesses, { spot, hit: true, at: now, foundId: h.id }] };
     return hidersLeft(next) === 0 ? endRound(next, now) : next;
   }
   const seekEndsAt = Math.max(now, (g.seekEndsAt ?? now) - g.config.penaltyMs);
-  return { ...g, seekEndsAt, guesses: [...g.guesses, { spot, hit: false, at: now, foundId: null }] };
+  return {
+    ...g,
+    seekEndsAt,
+    guesses: [...g.guesses, { spot, hit: false, at: now, foundId: null }],
+  };
 }
 
 /** Can this hider sneak to that spot now? Returns a reason when not. */
@@ -295,11 +300,21 @@ export function sneakProblem(g: GameState, id: string, to: number, now: number):
 }
 
 /** A hider slips to a nearby empty place, maybe as something else. */
-export function sneak(g: GameState, id: string, to: unknown, kind: unknown, now: number): GameState {
+export function sneak(
+  g: GameState,
+  id: string,
+  to: unknown,
+  kind: unknown,
+  now: number,
+): GameState {
   checkDisguise(to, kind);
   const problem = sneakProblem(g, id, to, now);
   if (problem) throw new RuleError(problem);
-  return withHider(g, id, { spot: to, kind: kind as Kind, nextSneakAt: now + g.config.sneakCooldownMs });
+  return withHider(g, id, {
+    spot: to,
+    kind: kind as Kind,
+    nextSneakAt: now + g.config.sneakCooldownMs,
+  });
 }
 
 /** A prop twitches: a hider breathing, or a pigeon being a pigeon. */

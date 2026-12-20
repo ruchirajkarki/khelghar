@@ -1,20 +1,20 @@
 import { describe, expect, it } from "vitest";
+import { DASHAIN_PING_SONG, getTrack, leadInMs, TRACKS } from "./music";
 import {
   ANGLE_CHANGE,
+  beatInterval,
+  beatTimes,
+  compareResults,
+  formatHeight,
   GOOD_MS,
+  heightCm,
   MAX_DEG,
   PERFECT_MS,
   RUN_MS,
   START_DEG,
   SwingRun,
-  beatInterval,
-  beatTimes,
-  compareResults,
-  formatHeight,
-  heightCm,
   scoreTaps,
 } from "./swing";
-import { DASHAIN_PING_SONG, TRACKS, getTrack, leadInMs } from "./music";
 
 const BPM = 90;
 const STEP = beatInterval(BPM);
@@ -62,7 +62,9 @@ describe("the swing", () => {
     run.tap(STEP + 100);
     expect(run.deg).toBe(START_DEG + ANGLE_CHANGE.perfect + ANGLE_CHANGE.good);
     run.tap(STEP * 1.5);
-    expect(run.deg).toBe(START_DEG + ANGLE_CHANGE.perfect + ANGLE_CHANGE.good + ANGLE_CHANGE.offbeat);
+    expect(run.deg).toBe(
+      START_DEG + ANGLE_CHANGE.perfect + ANGLE_CHANGE.good + ANGLE_CHANGE.offbeat,
+    );
   });
 
   it("loses height for beats that pass with no tap", () => {
@@ -86,11 +88,17 @@ describe("the swing", () => {
   it("only reaches the top with a near-perfect run", () => {
     const beats = beatTimes(BPM);
     // Every beat hit, but only "good".
-    const allGood = scoreTaps(beats.map((b) => b + 100), BPM);
+    const allGood = scoreTaps(
+      beats.map((b) => b + 100),
+      BPM,
+    );
     expect(allGood.good).toBe(46);
     expect(allGood.peakDeg).toBeLessThan(MAX_DEG);
     // Missing a few beats costs height.
-    const someMissed = scoreTaps(beats.filter((_, i) => i % 5 !== 0), BPM);
+    const someMissed = scoreTaps(
+      beats.filter((_, i) => i % 5 !== 0),
+      BPM,
+    );
     expect(someMissed.peakCm).toBeLessThan(scoreTaps(beats, BPM).peakCm);
   });
 
@@ -99,7 +107,12 @@ describe("the swing", () => {
     for (let t = 0; t <= RUN_MS; t += 50) mash.push(t);
     const res = scoreTaps(mash, BPM);
     expect(res.offbeat).toBeGreaterThan(res.perfect + res.good);
-    expect(res.peakCm).toBeLessThan(scoreTaps(beatTimes(BPM).map((b) => b + 120), BPM).peakCm);
+    expect(res.peakCm).toBeLessThan(
+      scoreTaps(
+        beatTimes(BPM).map((b) => b + 120),
+        BPM,
+      ).peakCm,
+    );
   });
 
   it("gives the same score however the taps are fed in", () => {

@@ -1,7 +1,27 @@
 import { describe, expect, it } from "vitest";
 import {
-  BANDIPUR, MAX_HOME_SCORE, PARTS, PART_INFO, REACH, VILLAGERS, act, blocked, canBuild, converse, homeScore, isYatraState,
-  newGame, nextStep, nodeLeft, obstacles, ridgeZ, startingHome, targetAt, walk, type Action, type YatraState,
+  type Action,
+  act,
+  BANDIPUR,
+  blocked,
+  canBuild,
+  converse,
+  homeScore,
+  isYatraState,
+  MAX_HOME_SCORE,
+  newGame,
+  nextStep,
+  nodeLeft,
+  obstacles,
+  PART_INFO,
+  PARTS,
+  REACH,
+  ridgeZ,
+  startingHome,
+  targetAt,
+  VILLAGERS,
+  walk,
+  type YatraState,
 } from "./index";
 
 const T0 = Date.UTC(2026, 11, 19, 6, 0, 0);
@@ -29,7 +49,12 @@ describe("Bandipur", () => {
   it("has a flat street on the ridge and a flat home plot below it", () => {
     expect(BANDIPUR.height(0, ridgeZ(0))).toBe(10);
     const h = BANDIPUR.height(BANDIPUR.home.x, BANDIPUR.home.z);
-    for (const [dx, dz] of [[3, 3], [-4, 2], [2, -5]]) expect(BANDIPUR.height(BANDIPUR.home.x + dx, BANDIPUR.home.z + dz)).toBe(h);
+    for (const [dx, dz] of [
+      [3, 3],
+      [-4, 2],
+      [2, -5],
+    ])
+      expect(BANDIPUR.height(BANDIPUR.home.x + dx, BANDIPUR.home.z + dz)).toBe(h);
     expect(BANDIPUR.height(0, ridgeZ(0) + 40)).toBeLessThan(5);
   });
 
@@ -39,20 +64,33 @@ describe("Bandipur", () => {
   });
 
   it("can reach every node, person and mini game from the start, with the whole home built", () => {
-    const home = Object.fromEntries(PARTS.map((p) => [p, PART_INFO[p].steps.length])) as YatraState["home"];
+    const home = Object.fromEntries(
+      PARTS.map((p) => [p, PART_INFO[p].steps.length]),
+    ) as YatraState["home"];
     for (const h of [startingHome(), home]) {
       const obs = obstacles(BANDIPUR, h);
       // Flood fill a 0.5 m grid from the spawn point.
       const step = 0.5;
       const n = Math.floor((BANDIPUR.half * 2) / step);
-      const idx = (x: number, z: number) => Math.round((z + BANDIPUR.half) / step) * (n + 1) + Math.round((x + BANDIPUR.half) / step);
+      const idx = (x: number, z: number) =>
+        Math.round((z + BANDIPUR.half) / step) * (n + 1) + Math.round((x + BANDIPUR.half) / step);
       const seen = new Set<number>();
       const lim = BANDIPUR.half - 1.5;
-      const queue = [{ x: Math.round(BANDIPUR.spawn.x / step) * step, z: Math.round(BANDIPUR.spawn.z / step) * step }];
+      const queue = [
+        {
+          x: Math.round(BANDIPUR.spawn.x / step) * step,
+          z: Math.round(BANDIPUR.spawn.z / step) * step,
+        },
+      ];
       seen.add(idx(queue[0].x, queue[0].z));
       while (queue.length) {
         const p = queue.pop()!;
-        for (const [dx, dz] of [[step, 0], [-step, 0], [0, step], [0, -step]]) {
+        for (const [dx, dz] of [
+          [step, 0],
+          [-step, 0],
+          [0, step],
+          [0, -step],
+        ]) {
           const q = { x: p.x + dx, z: p.z + dz };
           if (Math.abs(q.x) > lim || Math.abs(q.z) > lim) continue;
           const k = idx(q.x, q.z);
@@ -69,7 +107,8 @@ describe("Bandipur", () => {
         }
         return false;
       };
-      for (const t of [...BANDIPUR.nodes, ...BANDIPUR.villagers, ...BANDIPUR.spots]) expect(reachable(t.x, t.z), JSON.stringify(t)).toBe(true);
+      for (const t of [...BANDIPUR.nodes, ...BANDIPUR.villagers, ...BANDIPUR.spots])
+        expect(reachable(t.x, t.z), JSON.stringify(t)).toBe(true);
       expect(reachable(BANDIPUR.home.x, BANDIPUR.home.z - 4)).toBe(true);
     }
   });
@@ -139,7 +178,9 @@ describe("building your home", () => {
         let guard = 0;
         while (s.bag[r] < n) {
           if (guard++ > 200) throw new Error(`stuck gathering ${r}`);
-          const node = BANDIPUR.nodes.filter((x) => x.kind === r).find((x) => nodeLeft(s, x, now) > 0);
+          const node = BANDIPUR.nodes
+            .filter((x) => x.kind === r)
+            .find((x) => nodeLeft(s, x, now) > 0);
           if (!node) {
             now += 30_000; // wait for something to refill
             continue;
@@ -207,7 +248,9 @@ describe("building your home", () => {
     expect(nodeLeft(s, node, T0 + 1000)).toBe(0);
     expect(act(s, { type: "gather", node: node.id }, T0 + 1000).ok).toBe(false);
     expect(nodeLeft(s, node, T0 + node.refillMs)).toBe(node.uses);
-    expect(run(s, { type: "gather", node: node.id }, T0 + node.refillMs).state.bag.straw).toBe(node.yield * (node.uses + 1));
+    expect(run(s, { type: "gather", node: node.id }, T0 + node.refillMs).state.bag.straw).toBe(
+      node.yield * (node.uses + 1),
+    );
   });
 
   it("shows what's in reach", () => {
@@ -225,7 +268,9 @@ describe("saves", () => {
     expect(isYatraState(null)).toBe(false);
     expect(isYatraState({ ...newGame(T0), v: 2 })).toBe(false);
     expect(isYatraState({ ...newGame(T0), region: "atlantis" })).toBe(false);
-    expect(isYatraState({ ...newGame(T0), bag: { wood: -1, stone: 0, clay: 0, straw: 0 } })).toBe(false);
+    expect(isYatraState({ ...newGame(T0), bag: { wood: -1, stone: 0, clay: 0, straw: 0 } })).toBe(
+      false,
+    );
     expect(isYatraState({ ...newGame(T0), home: { ...startingHome(), house: 9 } })).toBe(false);
   });
 });

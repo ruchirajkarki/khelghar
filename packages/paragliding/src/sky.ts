@@ -8,7 +8,7 @@
  * Units are metres and seconds of game time ("world" time). Heights are
  * metres above sea level. x runs from the launch (0) towards the lake.
  */
-import { BIRDS, COURSES, WINDS, cleanOptions, type FlightOptions } from "./options";
+import { BIRDS, COURSES, cleanOptions, type FlightOptions, WINDS } from "./options";
 import { seeded } from "./random";
 
 /** Sarangkot launch, roughly (the ridge top is about 1,600 m). */
@@ -202,7 +202,8 @@ export function makeSky(seed: number, options?: Partial<FlightOptions>): Sky {
 
 function valleyFloor(sky: Sky, x: number) {
   const approach = sky.fieldStart - 400;
-  if (x <= approach) return lerp(VALLEY_TOP, VALLEY_LOW, clamp01((x - HILL_END) / (approach - HILL_END)));
+  if (x <= approach)
+    return lerp(VALLEY_TOP, VALLEY_LOW, clamp01((x - HILL_END) / (approach - HILL_END)));
   return lerp(VALLEY_LOW, FIELD_ALT, smooth((x - approach) / 400));
 }
 

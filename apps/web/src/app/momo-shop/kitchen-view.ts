@@ -3,54 +3,55 @@
  * given (it knows the rules only through the shared package) and reports
  * taps as a Hit. Everything is drawn in code: no image files.
  */
-import { darken, lighten, lightAndVignette, luma, rng, woodGrain } from "@/lib/art";
-import { Application, Container, Graphics, Sprite, Text, TextStyle, type Texture } from "pixi.js";
-import { loadArtSet } from "@/lib/art/images";
+
 import {
-  FILLING_NAMES,
-  STATION_NAMES,
-  STYLE_NAMES,
-  TUNING,
   burnMs,
+  type CookSlot,
   dishFor,
+  FILLING_NAMES,
+  type GameEvent,
+  type GameState,
   levelOf,
   playerSpot,
   readyMs,
-  type CookSlot,
-  type GameEvent,
-  type GameState,
+  STATION_NAMES,
+  STYLE_NAMES,
   type StationId,
   type Tray,
+  TUNING,
 } from "@khelghar/momo-shop";
 import type { Theme } from "@khelghar/themes";
+import { Application, Container, Graphics, Sprite, Text, TextStyle, type Texture } from "pixi.js";
+import { darken, lightAndVignette, lighten, luma, rng, woodGrain } from "@/lib/art";
+import { loadArtSet } from "@/lib/art/images";
 import {
   CHEF_Y,
   DOOR,
-  H,
-  SHELF,
-  STATION_H,
-  STATION_Y,
-  W,
   dogSpot,
+  H,
+  type Hit,
   helpfulStations,
   hitTest,
   passRect,
+  type Rect,
+  SHELF,
+  STATION_H,
+  STATION_Y,
   spotX,
   stationRects,
   ticketRect,
-  type Hit,
-  type Rect,
+  W,
 } from "./kitchen-layout";
 import {
   FOOD,
+  type KitchenLook,
+  kitchenLook,
   METAL,
+  mix,
   PAPER,
   SEAT_COLORS,
   SKIN,
   WOOD,
-  kitchenLook,
-  mix,
-  type KitchenLook,
 } from "./look";
 
 const TAU = Math.PI * 2;
@@ -96,7 +97,10 @@ export function drawTray(g: Graphics, x: number, y: number, s: number, tray: Tra
     g.circle(x - 2 * s, y - 2 * s, 29 * s).fill(FOOD.jhol);
     for (let i = 0; i < 7; i++) {
       const a = i * 2.1;
-      g.circle(x + Math.cos(a) * 22 * s, y + Math.sin(a) * 22 * s, 2.2 * s).fill({ color: 0xfff1c4, alpha: 0.7 });
+      g.circle(x + Math.cos(a) * 22 * s, y + Math.sin(a) * 22 * s, 2.2 * s).fill({
+        color: 0xfff1c4,
+        alpha: 0.7,
+      });
     }
   } else {
     g.circle(x, y + 3 * s, 35 * s).fill({ color: 0x000000, alpha: 0.18 });
@@ -114,7 +118,8 @@ export function drawTray(g: Graphics, x: number, y: number, s: number, tray: Tra
   spots.forEach(([dx, dy], i) => drawMomo(g, x + dx * s, y + dy * s, 9.5 * s, tray.cook, i * 1.3));
   if (tray.achar) {
     if (tray.jhol) {
-      for (let i = 0; i < 6; i++) g.circle(x + (i * 7 - 18) * s, y + 24 * s, 1.6 * s).fill(FOOD.sesame);
+      for (let i = 0; i < 6; i++)
+        g.circle(x + (i * 7 - 18) * s, y + 24 * s, 1.6 * s).fill(FOOD.sesame);
     } else {
       g.circle(x + 22 * s, y + 18 * s, 9 * s).fill(FOOD.acharDark);
       g.circle(x + 21 * s, y + 17 * s, 7.5 * s).fill(FOOD.achar);
@@ -130,7 +135,12 @@ export function drawTray(g: Graphics, x: number, y: number, s: number, tray: Tra
       const rise = ((time / 30 + i * 13) % 26) * s;
       g.moveTo(x + ox, y - 18 * s - rise)
         .lineTo(x + ox + 4 * s, y - 26 * s - rise)
-        .stroke({ width: 3 * s, color: 0x555555, alpha: 0.5 * (1 - rise / (26 * s)), cap: "round" });
+        .stroke({
+          width: 3 * s,
+          color: 0x555555,
+          alpha: 0.5 * (1 - rise / (26 * s)),
+          cap: "round",
+        });
     }
   }
 }
@@ -139,13 +149,17 @@ export function drawTray(g: Graphics, x: number, y: number, s: number, tray: Tra
 
 function drawTopi(g: Graphics, x: number, y: number, w: number, color: number) {
   // A Dhaka-style topi: taller on one side, with a woven pattern.
-  g.poly([x - w, y + 2, x + w, y - 2, x + w * 0.85, y - w * 0.75, x - w * 0.8, y - w * 0.62]).fill(color);
+  g.poly([x - w, y + 2, x + w, y - 2, x + w * 0.85, y - w * 0.75, x - w * 0.8, y - w * 0.62]).fill(
+    color,
+  );
   const dark = mix(color, 0x000000, 0.35);
   const light = mix(color, 0xffffff, 0.45);
   for (let i = -2; i <= 2; i++) {
     g.circle(x + i * w * 0.32, y - w * 0.32, w * 0.07).fill(i % 2 ? dark : light);
   }
-  g.moveTo(x - w, y + 2).lineTo(x + w, y - 2).stroke({ width: 2, color: dark });
+  g.moveTo(x - w, y + 2)
+    .lineTo(x + w, y - 2)
+    .stroke({ width: 2, color: dark });
 }
 
 function drawChef(
@@ -170,35 +184,65 @@ function drawChef(
   g.circle(x, by - 38, 19).fill(skin);
   g.circle(x - 6, by - 38, 2.3).fill(0x2a1d16);
   g.circle(x + 6, by - 38, 2.3).fill(0x2a1d16);
-  g.moveTo(x - 5, by - 30).quadraticCurveTo(x, by - 26, x + 5, by - 30).stroke({ width: 2, color: 0x6a3a2a, cap: "round" });
+  g.moveTo(x - 5, by - 30)
+    .quadraticCurveTo(x, by - 26, x + 5, by - 30)
+    .stroke({ width: 2, color: 0x6a3a2a, cap: "round" });
   drawTopi(g, x, by - 50, 17, color);
 }
 
 type Mood = "happy" | "ok" | "cross";
 
-function drawFace(g: Graphics, x: number, y: number, r: number, face: number, mood: Mood, vip: boolean) {
+function drawFace(
+  g: Graphics,
+  x: number,
+  y: number,
+  r: number,
+  face: number,
+  mood: Mood,
+  vip: boolean,
+) {
   const skin = SKIN[face % SKIN.length];
   g.circle(x, y, r).fill(skin);
   // Hair or a topi.
   if (vip) drawTopi(g, x, y - r * 0.55, r * 0.95, 0xc9a227);
-  else if (face % 3 === 0) drawTopi(g, x, y - r * 0.55, r * 0.95, [0x7a2f3b, 0x2f4f7a, 0x4a6b2f][face % 3 === 0 ? (face / 3) % 3 : 0]);
+  else if (face % 3 === 0)
+    drawTopi(
+      g,
+      x,
+      y - r * 0.55,
+      r * 0.95,
+      [0x7a2f3b, 0x2f4f7a, 0x4a6b2f][face % 3 === 0 ? (face / 3) % 3 : 0],
+    );
   else {
-    g.moveTo(x - r, y - r * 0.1).arc(x, y, r, Math.PI * 1.05, Math.PI * 1.95).closePath().fill(0x2b1e18);
+    g.moveTo(x - r, y - r * 0.1)
+      .arc(x, y, r, Math.PI * 1.05, Math.PI * 1.95)
+      .closePath()
+      .fill(0x2b1e18);
   }
   const ey = y - r * 0.05;
   if (mood === "cross") {
-    g.moveTo(x - r * 0.55, ey - r * 0.38).lineTo(x - r * 0.15, ey - r * 0.22).stroke({ width: 2, color: 0x2a1d16 });
-    g.moveTo(x + r * 0.55, ey - r * 0.38).lineTo(x + r * 0.15, ey - r * 0.22).stroke({ width: 2, color: 0x2a1d16 });
+    g.moveTo(x - r * 0.55, ey - r * 0.38)
+      .lineTo(x - r * 0.15, ey - r * 0.22)
+      .stroke({ width: 2, color: 0x2a1d16 });
+    g.moveTo(x + r * 0.55, ey - r * 0.38)
+      .lineTo(x + r * 0.15, ey - r * 0.22)
+      .stroke({ width: 2, color: 0x2a1d16 });
   }
   g.circle(x - r * 0.35, ey, r * 0.11).fill(0x2a1d16);
   g.circle(x + r * 0.35, ey, r * 0.11).fill(0x2a1d16);
   const my = y + r * 0.42;
   if (mood === "happy") {
-    g.moveTo(x - r * 0.35, my - 2).quadraticCurveTo(x, my + r * 0.3, x + r * 0.35, my - 2).stroke({ width: 2, color: 0x5a2a20, cap: "round" });
+    g.moveTo(x - r * 0.35, my - 2)
+      .quadraticCurveTo(x, my + r * 0.3, x + r * 0.35, my - 2)
+      .stroke({ width: 2, color: 0x5a2a20, cap: "round" });
   } else if (mood === "ok") {
-    g.moveTo(x - r * 0.3, my).lineTo(x + r * 0.3, my).stroke({ width: 2, color: 0x5a2a20, cap: "round" });
+    g.moveTo(x - r * 0.3, my)
+      .lineTo(x + r * 0.3, my)
+      .stroke({ width: 2, color: 0x5a2a20, cap: "round" });
   } else {
-    g.moveTo(x - r * 0.35, my + 3).quadraticCurveTo(x, my - r * 0.3, x + r * 0.35, my + 3).stroke({ width: 2, color: 0x5a2a20, cap: "round" });
+    g.moveTo(x - r * 0.35, my + 3)
+      .quadraticCurveTo(x, my - r * 0.3, x + r * 0.35, my + 3)
+      .stroke({ width: 2, color: 0x5a2a20, cap: "round" });
   }
 }
 
@@ -208,11 +252,20 @@ function drawDog(g: Graphics, x: number, y: number, facing: 1 | -1, t: number, t
   g.ellipse(x, y + 22, 34, 6).fill({ color: 0x000000, alpha: 0.2 });
   const body = 0xa8743f;
   const dark = 0x7a5129;
-  for (const [lx, ph] of [[-18, 0], [-8, Math.PI], [10, Math.PI / 2], [20, -Math.PI / 2]] as const) {
+  for (const [lx, ph] of [
+    [-18, 0],
+    [-8, Math.PI],
+    [10, Math.PI / 2],
+    [20, -Math.PI / 2],
+  ] as const) {
     const swing = Math.sin(t / 60 + ph) * 5;
-    g.moveTo(x + lx * f, y + 6).lineTo(x + (lx + swing) * f, y + 22).stroke({ width: 5, color: dark, cap: "round" });
+    g.moveTo(x + lx * f, y + 6)
+      .lineTo(x + (lx + swing) * f, y + 22)
+      .stroke({ width: 5, color: dark, cap: "round" });
   }
-  g.moveTo(x - 26 * f, y - 4).lineTo(x - 38 * f, y - 14 + run * 5).stroke({ width: 5, color: body, cap: "round" });
+  g.moveTo(x - 26 * f, y - 4)
+    .lineTo(x - 38 * f, y - 14 + run * 5)
+    .stroke({ width: 5, color: body, cap: "round" });
   g.ellipse(x, y, 28, 13).fill(body);
   g.circle(x + 28 * f, y - 10, 12).fill(body);
   g.ellipse(x + 38 * f, y - 6, 7, 5).fill(mix(body, 0xffffff, 0.2));
@@ -253,7 +306,10 @@ export class KitchenView {
   private pics = new Container();
   private picPool = new Map<string, Sprite>();
   private picUsed = new Set<string>();
-  private faces: Record<"face-happy" | "face-waiting" | "face-impatient" | "face-angry", Texture | null> | null = null;
+  private faces: Record<
+    "face-happy" | "face-waiting" | "face-impatient" | "face-angry",
+    Texture | null
+  > | null = null;
   private look: KitchenLook;
   private bgKey = "";
   private floats: Float[] = [];
@@ -289,7 +345,12 @@ export class KitchenView {
     this.app.stage.addChild(this.root);
     this.app.canvas.addEventListener("pointerdown", this.pointer);
     this.ready = true;
-    void loadArtSet("momo-shop", ["face-happy", "face-waiting", "face-impatient", "face-angry"] as const).then((a) => {
+    void loadArtSet("momo-shop", [
+      "face-happy",
+      "face-waiting",
+      "face-impatient",
+      "face-angry",
+    ] as const).then((a) => {
       if (!this.destroyed && a["face-happy"]) this.faces = a;
     });
   }
@@ -298,7 +359,14 @@ export class KitchenView {
   private facePic(key: string, x: number, y: number, r: number, share: number): boolean {
     const f = this.faces;
     if (!f) return false;
-    const tex = share > 0.5 ? f["face-happy"] : share > 0.25 ? f["face-waiting"] : share > 0.1 ? f["face-impatient"] : f["face-angry"];
+    const tex =
+      share > 0.5
+        ? f["face-happy"]
+        : share > 0.25
+          ? f["face-waiting"]
+          : share > 0.1
+            ? f["face-impatient"]
+            : f["face-angry"];
     if (!tex) return false;
     let sp = this.picPool.get(key);
     if (!sp) {
@@ -347,7 +415,14 @@ export class KitchenView {
     y: number,
     size: number,
     color: number,
-    opts: { ax?: number; ay?: number; bold?: boolean; top?: boolean; alpha?: number; heading?: boolean } = {},
+    opts: {
+      ax?: number;
+      ay?: number;
+      bold?: boolean;
+      top?: boolean;
+      alpha?: number;
+      heading?: boolean;
+    } = {},
   ) {
     const styleKey = `${size}|${color}|${opts.bold}|${opts.heading}`;
     let entry = this.pool.get(key);
@@ -397,7 +472,8 @@ export class KitchenView {
     g.clear();
     this.top.clear();
     const rects = stationRects(level.stations);
-    const me = opts.mySeat === null ? null : s.players.find((p) => p.seat === opts.mySeat) ?? null;
+    const me =
+      opts.mySeat === null ? null : (s.players.find((p) => p.seat === opts.mySeat) ?? null);
 
     this.drawSign(s);
     this.drawOrders(s, now);
@@ -409,15 +485,24 @@ export class KitchenView {
       const r = rects[id];
       const mine = me && !me.walk && me.at === id;
       if (mine) {
-        g.roundRect(r.x - 3, r.y - 6, r.w + 6, STATION_H + 10, 14).stroke({ width: 3, color: this.look.accent, alpha: 0.9 });
+        g.roundRect(r.x - 3, r.y - 6, r.w + 6, STATION_H + 10, 14).stroke({
+          width: 3,
+          color: this.look.accent,
+          alpha: 0.9,
+        });
       }
       this.drawStation(id, r, s, now);
       if (helpful.includes(id) && !mine) {
         const ax = r.x + r.w / 2;
         const ay = r.y - 14 + Math.sin(now / 180) * 4;
-        g.poly([ax - 10, ay - 10, ax + 10, ay - 10, ax, ay + 2]).fill({ color: this.look.accent, alpha: 0.95 });
+        g.poly([ax - 10, ay - 10, ax + 10, ay - 10, ax, ay + 2]).fill({
+          color: this.look.accent,
+          alpha: 0.95,
+        });
       }
-      this.label(`st-${id}`, STATION_NAMES[id], r.x + r.w / 2, COUNTER_FRONT + 21, 15, 0xf6ead8, { bold: true });
+      this.label(`st-${id}`, STATION_NAMES[id], r.x + r.w / 2, COUNTER_FRONT + 21, 15, 0xf6ead8, {
+        bold: true,
+      });
     }
 
     this.drawChefs(s, opts.mySeat, now);
@@ -427,10 +512,27 @@ export class KitchenView {
         this.stolen = { id: 0, filling: "buff", cook: "steamed", achar: false, jhol: false };
       }
       if (!s.dog || s.dog.phase === "coming") this.stolen = null;
-      drawDog(g, dog.x, dog.y, dog.facing, now, s.dog.phase === "leaving" && s.dog.withTray ? this.stolen : null);
+      drawDog(
+        g,
+        dog.x,
+        dog.y,
+        dog.facing,
+        now,
+        s.dog.phase === "leaving" && s.dog.withTray ? this.stolen : null,
+      );
       if (s.dog.phase === "coming") {
-        this.label("dog-tip", "Tap to shoo!", dog.x, dog.y - 44 + Math.sin(now / 120) * 2, 15, 0xffffff, { bold: true, top: true });
-        this.top.roundRect(dog.x - 54, dog.y - 56, 108, 24, 12).fill({ color: this.look.danger, alpha: 0.9 });
+        this.label(
+          "dog-tip",
+          "Tap to shoo!",
+          dog.x,
+          dog.y - 44 + Math.sin(now / 120) * 2,
+          15,
+          0xffffff,
+          { bold: true, top: true },
+        );
+        this.top
+          .roundRect(dog.x - 54, dog.y - 56, 108, 24, 12)
+          .fill({ color: this.look.danger, alpha: 0.9 });
       }
     } else this.stolen = null;
 
@@ -444,7 +546,10 @@ export class KitchenView {
       }
       const secs = Math.ceil(s.powerOffMs / 1000);
       this.top.roundRect(W / 2 - 150, 140, 300, 34, 17).fill({ color: 0x111111, alpha: 0.8 });
-      this.label("power", `Load shedding: ${secs} s`, W / 2, 157, 18, 0xffd27a, { bold: true, top: true });
+      this.label("power", `Load shedding: ${secs} s`, W / 2, 157, 18, 0xffd27a, {
+        bold: true,
+        top: true,
+      });
     }
 
     this.drawFloats(s, opts.events, now);
@@ -452,7 +557,11 @@ export class KitchenView {
     if (s.phase === "countdown") {
       const n = Math.ceil(s.countdownMs / 1000);
       this.top.rect(0, 0, W, H).fill({ color: 0x000000, alpha: 0.35 });
-      this.label("count", n > 0 ? String(n) : "Go!", W / 2, H / 2 - 20, 120, 0xffffff, { bold: true, top: true, heading: true });
+      this.label("count", n > 0 ? String(n) : "Go!", W / 2, H / 2 - 20, 120, 0xffffff, {
+        bold: true,
+        top: true,
+        heading: true,
+      });
       this.label("count-sub", level.place, W / 2, H / 2 + 60, 26, 0xffffff, { top: true });
     }
 
@@ -486,14 +595,23 @@ export class KitchenView {
     for (let y = 132; y < COUNTER_TOP; y += 30) {
       for (let x = (y / 30) % 2 ? 0 : -24; x < W; x += 48) {
         const tone = rand();
-        const c = tone < 0.33 ? darken(L.wallTile, 0.08) : tone < 0.66 ? L.wallTile : lighten(L.wallTile, 0.06);
+        const c =
+          tone < 0.33
+            ? darken(L.wallTile, 0.08)
+            : tone < 0.66
+              ? L.wallTile
+              : lighten(L.wallTile, 0.06);
         bg.roundRect(x + 2, y + 2, 44, 26, 3).fill(c);
         bg.rect(x + 4, y + 3, 40, 2).fill({ color: 0xffffff, alpha: 0.05 });
       }
     }
     // Soot from the stoves darkens the wall towards the top.
     const soot = luma(L.wall) > 0.6 ? 0.015 : 0.035;
-    for (let i = 0; i < 6; i++) bg.rect(0, 0, W, 132 + (COUNTER_TOP - 132) * (0.18 * (6 - i)) / 6).fill({ color: 0x000000, alpha: soot });
+    for (let i = 0; i < 6; i++)
+      bg.rect(0, 0, W, 132 + ((COUNTER_TOP - 132) * (0.18 * (6 - i))) / 6).fill({
+        color: 0x000000,
+        alpha: soot,
+      });
     bg.rect(0, 126, W, 6).fill(L.wallTrim);
     // Order rail.
     bg.rect(8, 6, W - 16, 5).fill(METAL.mid);
@@ -503,7 +621,9 @@ export class KitchenView {
     bg.rect(d.x, d.y, d.w, d.h).fill(mix(0x9fc5e8, L.wall, 0.25));
     bg.rect(d.x, d.y + d.h - 40, d.w, 40).fill(0x8f8a80);
     for (let i = 0; i < 9; i++) {
-      bg.moveTo(d.x + 6 + i * 11, d.y).lineTo(d.x + 6 + i * 11, d.y + 64).stroke({ width: 2, color: [0xc0392b, 0xf1c40f, 0x27ae60][i % 3], alpha: 0.8 });
+      bg.moveTo(d.x + 6 + i * 11, d.y)
+        .lineTo(d.x + 6 + i * 11, d.y + 64)
+        .stroke({ width: 2, color: [0xc0392b, 0xf1c40f, 0x27ae60][i % 3], alpha: 0.8 });
     }
     // Window with the shop sign above it.
     const wx = 800;
@@ -513,7 +633,8 @@ export class KitchenView {
     bg.rect(wx + 8, 202, 164, 6).fill(WOOD.dark);
     if (level.id === 3) {
       // Wedding: strings of marigold.
-      for (let i = 0; i < 14; i++) bg.circle(wx + 14 + i * 12, 160 + Math.sin(i / 2) * 6, 5).fill(i % 2 ? 0xf39c12 : 0xe67e22);
+      for (let i = 0; i < 14; i++)
+        bg.circle(wx + 14 + i * 12, 160 + Math.sin(i / 2) * 6, 5).fill(i % 2 ? 0xf39c12 : 0xe67e22);
     }
     // Pass shelf.
     bg.roundRect(SHELF.x - 10, SHELF.y + SHELF.h - 16, SHELF.w + 20, 18, 4).fill(WOOD.mid);
@@ -533,21 +654,33 @@ export class KitchenView {
     for (let y = fy; y < H; y += 52) {
       for (let x = ((y - fy) / 52) % 2 ? -52 : 0; x < W; x += 104) {
         const tone = rand();
-        if (tone > 0.6) bg.rect(x + 1, y + 1, 102, 50).fill({ color: tone > 0.8 ? 0xffffff : 0x000000, alpha: 0.04 });
+        if (tone > 0.6)
+          bg.rect(x + 1, y + 1, 102, 50).fill({
+            color: tone > 0.8 ? 0xffffff : 0x000000,
+            alpha: 0.04,
+          });
       }
     }
     for (let y = fy; y < H; y += 52) {
       bg.moveTo(0, y).lineTo(W, y).stroke({ width: 1, color: L.floorLine, alpha: 0.6 });
       for (let x = ((y - fy) / 52) % 2 ? 0 : 52; x < W; x += 104) {
-        bg.moveTo(x, y).lineTo(x, y + 52).stroke({ width: 1, color: L.floorLine, alpha: 0.6 });
+        bg.moveTo(x, y)
+          .lineTo(x, y + 52)
+          .stroke({ width: 1, color: L.floorLine, alpha: 0.6 });
       }
     }
     // Shadow under the counter, and the warm light of the kitchen on the floor.
     for (let i = 0; i < 5; i++) bg.rect(0, fy, W, 4 + i * 5).fill({ color: 0x000000, alpha: 0.05 });
     for (let i = 1; i <= 5; i++) {
-      bg.ellipse(W / 2, fy + (H - fy) * 0.45, W * 0.12 * i, (H - fy) * 0.12 * i).fill({ color: 0xffe2a8, alpha: 0.012 });
+      bg.ellipse(W / 2, fy + (H - fy) * 0.45, W * 0.12 * i, (H - fy) * 0.12 * i).fill({
+        color: 0xffe2a8,
+        alpha: 0.012,
+      });
     }
-    lightAndVignette(bg, { x: 0, y: 0, w: W, h: H }, 0, { light: 0, shade: luma(L.floor) > 0.6 ? 0.07 : 0.18 });
+    lightAndVignette(bg, { x: 0, y: 0, w: W, h: H }, 0, {
+      light: 0,
+      shade: luma(L.floor) > 0.6 ? 0.07 : 0.18,
+    });
   }
 
   private drawSign(s: GameState) {
@@ -565,7 +698,9 @@ export class KitchenView {
       const share = o.leftMs / o.patienceMs;
       const shake = share < 0.2 ? Math.sin(now / 40 + i) * 2 : 0;
       const x = r.x + shake;
-      g.moveTo(x + r.w / 2, 6).lineTo(x + r.w / 2, r.y + 8).stroke({ width: 2, color: METAL.dark });
+      g.moveTo(x + r.w / 2, 6)
+        .lineTo(x + r.w / 2, r.y + 8)
+        .stroke({ width: 2, color: METAL.dark });
       g.roundRect(x + 2, r.y + 4, r.w, r.h, 8).fill({ color: 0x000000, alpha: 0.18 });
       g.roundRect(x, r.y + 2, r.w, r.h, 8).fill(PAPER.face);
       if (o.vip) g.roundRect(x, r.y + 2, r.w, r.h, 8).stroke({ width: 3, color: 0xd4a017 });
@@ -573,10 +708,22 @@ export class KitchenView {
       g.roundRect(x, r.y + 2, r.w, 8, 4).fill(band);
       g.circle(x + r.w / 2, r.y + 8, 3).fill(METAL.dark);
       const mood: Mood = share > 0.5 ? "happy" : share > 0.2 ? "ok" : "cross";
-      if (!this.facePic(`o-f-${o.id}`, x + 28, r.y + 40, 18, share)) drawFace(g, x + 28, r.y + 40, 18, o.face, mood, o.vip);
+      if (!this.facePic(`o-f-${o.id}`, x + 28, r.y + 40, 18, share))
+        drawFace(g, x + 28, r.y + 40, 18, o.face, mood, o.vip);
       drawTray(g, x + r.w - 40, r.y + 44, 0.62, dishFor(o), now);
-      this.label(`o-a-${o.id}`, FILLING_NAMES[o.filling], x + 10, r.y + 76, 14, PAPER.ink, { ax: 0, bold: true });
-      this.label(`o-b-${o.id}`, STYLE_NAMES[o.style], x + 10, r.y + 92, 13, mix(PAPER.ink, PAPER.face, 0.3), { ax: 0 });
+      this.label(`o-a-${o.id}`, FILLING_NAMES[o.filling], x + 10, r.y + 76, 14, PAPER.ink, {
+        ax: 0,
+        bold: true,
+      });
+      this.label(
+        `o-b-${o.id}`,
+        STYLE_NAMES[o.style],
+        x + 10,
+        r.y + 92,
+        13,
+        mix(PAPER.ink, PAPER.face, 0.3),
+        { ax: 0 },
+      );
       if (o.vip || o.rush) {
         const tag = o.vip ? "Regular" : levelOf(s).id === 3 ? "Guest" : "Tourist";
         g.roundRect(x + r.w - 62, r.y + 80, 56, 18, 9).fill(o.vip ? 0xd4a017 : 0x2f78c4);
@@ -595,15 +742,28 @@ export class KitchenView {
 
   private drawShelf(s: GameState, now: number) {
     const g = this.g;
-    this.label("shelf", "Pass shelf", SHELF.x + SHELF.w / 2, SHELF.y - 6, 13, this.look.muted, { bold: true });
+    this.label("shelf", "Pass shelf", SHELF.x + SHELF.w / 2, SHELF.y - 6, 13, this.look.muted, {
+      bold: true,
+    });
     s.pass.forEach((tray, i) => {
       const r = passRect(i, s.pass.length);
       if (tray) drawTray(g, r.x + r.w / 2, r.y + r.h / 2 + 2, 0.78, tray, now);
-      else g.roundRect(r.x + 14, r.y + 6, r.w - 28, r.h - 10, 10).stroke({ width: 2, color: this.look.muted, alpha: 0.35 });
+      else
+        g.roundRect(r.x + 14, r.y + 6, r.w - 28, r.h - 10, 10).stroke({
+          width: 2,
+          color: this.look.muted,
+          alpha: 0.35,
+        });
     });
   }
 
-  private drawCookSlots(slots: CookSlot[], kind: "steamer" | "fryer", r: Rect, s: GameState, now: number) {
+  private drawCookSlots(
+    slots: CookSlot[],
+    kind: "steamer" | "fryer",
+    r: Rect,
+    s: GameState,
+    now: number,
+  ) {
     const g = this.g;
     const n = slots.length;
     const cols = n <= 2 ? n : 2;
@@ -621,7 +781,9 @@ export class KitchenView {
         g.circle(cx, cy, rad - 7).fill(mix(METAL.light, METAL.mid, 0.4));
         for (let k = 0; k < 8; k++) {
           const a = (k / 8) * TAU;
-          g.circle(cx + Math.cos(a) * (rad - 12), cy + Math.sin(a) * (rad - 12), 1.5).fill(METAL.dark);
+          g.circle(cx + Math.cos(a) * (rad - 12), cy + Math.sin(a) * (rad - 12), 1.5).fill(
+            METAL.dark,
+          );
         }
       } else {
         g.circle(cx, cy, rad).fill(0x2b2b2e);
@@ -630,12 +792,22 @@ export class KitchenView {
       }
       if (!slot.tray) return;
       const ms = slot.ms;
-      const cook = ms >= burnMs(kind) ? "burnt" : ms >= readyMs(kind) ? (kind === "steamer" ? "steamed" : "fried") : "raw";
+      const cook =
+        ms >= burnMs(kind)
+          ? "burnt"
+          : ms >= readyMs(kind)
+            ? kind === "steamer"
+              ? "steamed"
+              : "fried"
+            : "raw";
       drawTray(g, cx, cy, (rad - 6) / 36, { ...slot.tray, cook }, now);
       if (kind === "fryer" && cook !== "burnt") {
         for (let k = 0; k < 4; k++) {
           const a = now / 300 + k * 1.7;
-          g.circle(cx + Math.cos(a) * rad * 0.7, cy + Math.sin(a * 1.3) * rad * 0.7, 2.5).fill({ color: 0xfff0b3, alpha: 0.7 });
+          g.circle(cx + Math.cos(a) * rad * 0.7, cy + Math.sin(a * 1.3) * rad * 0.7, 2.5).fill({
+            color: 0xfff0b3,
+            alpha: 0.7,
+          });
         }
       }
       // Progress ring: cooking, ready, about to spoil, spoiled.
@@ -651,18 +823,28 @@ export class KitchenView {
         frac = left;
         color = left < 0.35 ? (Math.floor(now / 160) % 2 ? 0xd0453a : 0xffd27a) : 0x3fa45b;
       }
-      g.moveTo(cx + rad, cy).arc(cx, cy, rad, 0, TAU).stroke({ width: 4, color: 0x000000, alpha: 0.25 });
+      g.moveTo(cx + rad, cy)
+        .arc(cx, cy, rad, 0, TAU)
+        .stroke({ width: 4, color: 0x000000, alpha: 0.25 });
       g.moveTo(cx + Math.cos(-Math.PI / 2) * rad, cy + Math.sin(-Math.PI / 2) * rad)
         .arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, frac))
         .stroke({ width: 4, color, cap: "round" });
       if (kind === "steamer" && !off && ms < spoil) {
         for (let k = 0; k < 3; k++) {
-          const rise = ((now / 25 + k * 22 + i * 9) % 60);
-          g.circle(cx - 10 + k * 10 + Math.sin(rise / 9) * 4, cy - rad - rise * 0.6, 6 + rise / 10).fill({ color: 0xffffff, alpha: 0.35 * (1 - rise / 60) });
+          const rise = (now / 25 + k * 22 + i * 9) % 60;
+          g.circle(
+            cx - 10 + k * 10 + Math.sin(rise / 9) * 4,
+            cy - rad - rise * 0.6,
+            6 + rise / 10,
+          ).fill({ color: 0xffffff, alpha: 0.35 * (1 - rise / 60) });
         }
       }
     });
-    if (off) this.label("steam-off", "OFF", r.x + r.w / 2, r.y + 92, 14, 0xffd27a, { bold: true, top: true });
+    if (off)
+      this.label("steam-off", "OFF", r.x + r.w / 2, r.y + 92, 14, 0xffd27a, {
+        bold: true,
+        top: true,
+      });
   }
 
   private drawStation(id: StationId, r: Rect, s: GameState, now: number) {
@@ -673,23 +855,40 @@ export class KitchenView {
         g.roundRect(r.x + 6, r.y + 30, r.w - 12, 66, 8).fill(mix(WOOD.light, 0xffffff, 0.25));
         g.roundRect(r.x + 6, r.y + 30, r.w - 12, 66, 8).stroke({ width: 2, color: WOOD.mid });
         for (let k = 0; k < 10; k++) {
-          g.circle(r.x + 16 + ((k * 37) % (r.w - 30)), r.y + 40 + ((k * 23) % 50), 2).fill({ color: 0xffffff, alpha: 0.6 });
+          g.circle(r.x + 16 + ((k * 37) % (r.w - 30)), r.y + 40 + ((k * 23) % 50), 2).fill({
+            color: 0xffffff,
+            alpha: 0.6,
+          });
         }
         // Wrappers and the filling bowl.
-        for (let k = 0; k < 3; k++) g.circle(r.x + 24 + k * 6, r.y + 62 - k * 3, 12).fill(FOOD.dough).stroke({ width: 1, color: FOOD.doughShade });
+        for (let k = 0; k < 3; k++)
+          g.circle(r.x + 24 + k * 6, r.y + 62 - k * 3, 12)
+            .fill(FOOD.dough)
+            .stroke({ width: 1, color: FOOD.doughShade });
         const bx = r.x + r.w - 32;
         g.circle(bx, r.y + 56, 20).fill(METAL.mid);
         g.circle(bx, r.y + 56, 16).fill(FOOD.filling[s.fold.filling]);
-        for (let k = 0; k < 5; k++) g.circle(bx - 8 + k * 4, r.y + 52 + (k % 2) * 6, 2).fill({ color: 0xffffff, alpha: 0.3 });
+        for (let k = 0; k < 5; k++)
+          g.circle(bx - 8 + k * 4, r.y + 52 + (k % 2) * 6, 2).fill({ color: 0xffffff, alpha: 0.3 });
         // Folding: momos appear as you tap.
         for (let k = 0; k < s.fold.taps; k++) {
           drawMomo(g, r.x + 26 + (k % 3) * 18, r.y + 18 + Math.floor(k / 3) * 0, 7, "raw", k);
         }
         const pips = TUNING.foldTaps;
         for (let k = 0; k < pips; k++) {
-          g.circle(cx - (pips - 1) * 6 + k * 12, r.y + 84, 4).fill(k < s.fold.taps ? this.look.accent : { color: 0x000000, alpha: 0.2 });
+          g.circle(cx - (pips - 1) * 6 + k * 12, r.y + 84, 4).fill(
+            k < s.fold.taps ? this.look.accent : { color: 0x000000, alpha: 0.2 },
+          );
         }
-        this.label("fold-filling", FILLING_NAMES[s.fold.filling], bx, r.y + 22, 12, this.look.text, { bold: true });
+        this.label(
+          "fold-filling",
+          FILLING_NAMES[s.fold.filling],
+          bx,
+          r.y + 22,
+          12,
+          this.look.text,
+          { bold: true },
+        );
         break;
       }
       case "steamer":
@@ -706,14 +905,32 @@ export class KitchenView {
         g.ellipse(cx, r.y + 54, pr, pr * 0.5).fill(METAL.mid);
         const level = s.pot.servings / TUNING.potServings;
         if (level > 0) {
-          g.ellipse(cx, r.y + 54 + (1 - level) * 8, pr - 5, (pr - 5) * 0.45 * (0.4 + 0.6 * level)).fill(FOOD.jhol);
+          g.ellipse(
+            cx,
+            r.y + 54 + (1 - level) * 8,
+            pr - 5,
+            (pr - 5) * 0.45 * (0.4 + 0.6 * level),
+          ).fill(FOOD.jhol);
           for (let k = 0; k < 3; k++) {
             const a = now / 400 + k * 2;
-            g.circle(cx + Math.cos(a) * pr * 0.4, r.y + 54 + Math.sin(a) * 6, 2).fill({ color: 0xfff1c4, alpha: 0.7 });
+            g.circle(cx + Math.cos(a) * pr * 0.4, r.y + 54 + Math.sin(a) * 6, 2).fill({
+              color: 0xfff1c4,
+              alpha: 0.7,
+            });
           }
         }
-        g.moveTo(cx + pr * 0.4, r.y + 50).lineTo(cx + pr + 14, r.y + 14).stroke({ width: 4, color: METAL.dark, cap: "round" });
-        this.label("pot", `${s.pot.servings}/${TUNING.potServings}`, cx, r.y + 18, 13, this.look.text, { bold: true });
+        g.moveTo(cx + pr * 0.4, r.y + 50)
+          .lineTo(cx + pr + 14, r.y + 14)
+          .stroke({ width: 4, color: METAL.dark, cap: "round" });
+        this.label(
+          "pot",
+          `${s.pot.servings}/${TUNING.potServings}`,
+          cx,
+          r.y + 18,
+          13,
+          this.look.text,
+          { bold: true },
+        );
         break;
       }
       case "achar": {
@@ -740,7 +957,16 @@ export class KitchenView {
           const o = s.orders[k];
           const share = o.leftMs / o.patienceMs;
           const fx = r.x + 30 + k * ((r.w - 60) / 2);
-          if (!this.facePic(`serve-${k}`, fx, r.y + 56, 13, share)) drawFace(g, fx, r.y + 56, 13, o.face, share > 0.5 ? "happy" : share > 0.2 ? "ok" : "cross", o.vip);
+          if (!this.facePic(`serve-${k}`, fx, r.y + 56, 13, share))
+            drawFace(
+              g,
+              fx,
+              r.y + 56,
+              13,
+              o.face,
+              share > 0.5 ? "happy" : share > 0.2 ? "ok" : "cross",
+              o.vip,
+            );
         }
         g.rect(r.x + 8, r.y + 76, r.w - 16, 16).fill(WOOD.mid);
         g.circle(cx, r.y + 76, 9).fill(0xd4a017);
@@ -750,7 +976,8 @@ export class KitchenView {
       case "bin": {
         g.roundRect(cx - 24, r.y + 36, 48, 58, 6).fill(0x5f6b5c);
         g.roundRect(cx - 28, r.y + 28, 56, 12, 4).fill(0x4a5448);
-        for (let k = -1; k <= 1; k++) g.rect(cx + k * 12 - 2, r.y + 46, 4, 40).fill({ color: 0x000000, alpha: 0.2 });
+        for (let k = -1; k <= 1; k++)
+          g.rect(cx + k * 12 - 2, r.y + 46, 4, 40).fill({ color: 0x000000, alpha: 0.2 });
         break;
       }
     }
@@ -761,7 +988,9 @@ export class KitchenView {
     const stations = levelOf(s).stations;
     // Cooks sharing a station stand side by side.
     const spots = s.players.map((p) => ({ p, spot: playerSpot(s, p) }));
-    const sorted = [...spots].sort((a, b) => (a.p.seat === mySeat ? 1 : 0) - (b.p.seat === mySeat ? 1 : 0));
+    const sorted = [...spots].sort(
+      (a, b) => (a.p.seat === mySeat ? 1 : 0) - (b.p.seat === mySeat ? 1 : 0),
+    );
     for (const { p, spot } of sorted) {
       const same = spots.filter((o) => Math.abs(o.spot - spot) < 0.3);
       const idx = same.findIndex((o) => o.p.seat === p.seat);
@@ -775,10 +1004,15 @@ export class KitchenView {
         const bx = x + 40;
         const byy = y - 44;
         g.circle(bx, byy, 12).fill({ color: 0x000000, alpha: 0.45 });
-        g.moveTo(bx, byy - 12).arc(bx, byy, 12, -Math.PI / 2, -Math.PI / 2 + TAU * k).stroke({ width: 4, color: 0xffffff });
+        g.moveTo(bx, byy - 12)
+          .arc(bx, byy, 12, -Math.PI / 2, -Math.PI / 2 + TAU * k)
+          .stroke({ width: 4, color: 0xffffff });
       }
       if (p.seat === mySeat && s.players.length > 1) {
-        g.ellipse(x, y + 46, 34 + Math.sin(now / 200) * 2, 10).stroke({ width: 3, color: this.look.accent });
+        g.ellipse(x, y + 46, 34 + Math.sin(now / 200) * 2, 10).stroke({
+          width: 3,
+          color: this.look.accent,
+        });
       }
       const name = p.seat === mySeat && s.players.length > 1 ? `${p.name} (you)` : p.name;
       const ny = y + 65 + (idx % 2) * 26;
@@ -793,8 +1027,10 @@ export class KitchenView {
       if (e.coins === undefined || e.coins === 0) continue;
       let x = W / 2;
       let y = 140;
-      if (e.kind === "serve" && rects.serve) [x, y] = [rects.serve.x + rects.serve.w / 2, STATION_Y - 10];
-      else if (e.kind === "bin" && rects.bin) [x, y] = [rects.bin.x + rects.bin.w / 2, STATION_Y - 10];
+      if (e.kind === "serve" && rects.serve)
+        [x, y] = [rects.serve.x + rects.serve.w / 2, STATION_Y - 10];
+      else if (e.kind === "bin" && rects.bin)
+        [x, y] = [rects.bin.x + rects.bin.w / 2, STATION_Y - 10];
       else if (e.kind === "dogStole") [x, y] = [DOOR.x + DOOR.w + 40, DOOR.y + 40];
       this.floats.push({
         id: ++this.floatId,
@@ -808,7 +1044,12 @@ export class KitchenView {
     this.floats = this.floats.filter((f) => now - f.born < 1400);
     this.floats.forEach((f) => {
       const k = (now - f.born) / 1400;
-      this.label(`float-${f.id}`, f.text, f.x, f.y - k * 50, 28, f.color, { bold: true, top: true, alpha: 1 - k * k, heading: true });
+      this.label(`float-${f.id}`, f.text, f.x, f.y - k * 50, 28, f.color, {
+        bold: true,
+        top: true,
+        alpha: 1 - k * k,
+        heading: true,
+      });
     });
   }
 }

@@ -8,23 +8,24 @@
  * The same Scene class also draws album photos: it is drawn at the photo's
  * moment off screen and the frame is cut out as an image.
  */
-import { Application, Container, Graphics, Rectangle, Sprite, type Texture } from "pixi.js";
-import { loadArtAnims } from "@/lib/art/images";
+
 import {
   FRAME_H,
   FRAME_W,
-  SCROLL,
-  VIEW_H,
-  VIEW_W,
   judgeShot,
-  visibleAt,
   type Placed,
+  SCROLL,
   type Shot,
   type SpeciesId,
   type Trail,
+  VIEW_H,
+  VIEW_W,
+  visibleAt,
 } from "@khelghar/safari";
 import type { Theme } from "@khelghar/themes";
-import { safariLook, type SafariLook } from "./look";
+import { Application, Container, Graphics, Rectangle, Sprite, type Texture } from "pixi.js";
+import { loadArtAnims } from "@/lib/art/images";
+import { type SafariLook, safariLook } from "./look";
 
 export interface ViewFrame {
   /** ms into the ride, or null before it starts (the jungle idles). */
@@ -77,7 +78,16 @@ export class Scene {
   art: Partial<Record<SpeciesId, Texture[]>> | null = null;
 
   constructor(private look: SafariLook) {
-    this.root.addChild(this.back, this.beasts, this.beastArt, this.front, this.river, this.swimmers, this.swimmerArt, this.ripples);
+    this.root.addChild(
+      this.back,
+      this.beasts,
+      this.beastArt,
+      this.front,
+      this.river,
+      this.swimmers,
+      this.swimmerArt,
+      this.ripples,
+    );
   }
 
   /**
@@ -85,7 +95,13 @@ export class Scene {
    * pictures face left; at its best moment a peacock fans its tail and a deer
    * grazes, otherwise the frames step as it walks.
    */
-  private picture(layer: Container, id: SpeciesId, p: Placed, left: boolean, wave: number): boolean {
+  private picture(
+    layer: Container,
+    id: SpeciesId,
+    p: Placed,
+    left: boolean,
+    wave: number,
+  ): boolean {
     const frames = this.art?.[id];
     if (!frames) return false;
     let sp = this.beastPool[this.shown];
@@ -97,7 +113,10 @@ export class Scene {
     this.shown++;
     layer.addChild(sp);
     const best = BEST_FRAME[id];
-    const i = p.pose > 0.82 && best !== undefined ? best : Math.floor(p.progress * 24 + wave * 2) % frames.length;
+    const i =
+      p.pose > 0.82 && best !== undefined
+        ? best
+        : Math.floor(p.progress * 24 + wave * 2) % frames.length;
     const tex = frames[i];
     sp.texture = tex;
     const k = (p.w * 1.15) / tex.width;
@@ -118,7 +137,8 @@ export class Scene {
     const time = t ?? idleClock * 0.25;
     const off = (SCROLL * time) / 1000;
     const wave = (t ?? idleClock) / 1000;
-    for (const g of [this.back, this.beasts, this.front, this.river, this.swimmers, this.ripples]) g.clear();
+    for (const g of [this.back, this.beasts, this.front, this.river, this.swimmers, this.ripples])
+      g.clear();
     this.beastArt.removeChildren();
     this.swimmerArt.removeChildren();
     this.shown = 0;
@@ -128,7 +148,9 @@ export class Scene {
     const bands = 32;
     for (let i = 0; i < bands; i++) {
       const y0 = (i * GRASS_TOP) / bands;
-      b.rect(0, y0, VIEW_W, GRASS_TOP / bands + 1).fill(mixColor(L.skyTop, L.skyBottom, i / (bands - 1)));
+      b.rect(0, y0, VIEW_W, GRASS_TOP / bands + 1).fill(
+        mixColor(L.skyTop, L.skyBottom, i / (bands - 1)),
+      );
     }
     b.circle(780, 70, L.night ? 22 : 30).fill({ color: L.sun, alpha: L.night ? 0.9 : 0.85 });
     if (L.night) {
@@ -147,21 +169,29 @@ export class Scene {
     b.lineTo(VIEW_W, GRASS_TOP).closePath().fill(L.hills);
 
     // Morning mist over the far hills.
-    for (let i = 0; i < 6; i++) b.rect(0, 120 + i * 10, VIEW_W, GRASS_TOP - 120 - i * 10).fill({ color: L.skyBottom, alpha: 0.05 });
+    for (let i = 0; i < 6; i++)
+      b.rect(0, 120 + i * 10, VIEW_W, GRASS_TOP - 120 - i * 10).fill({
+        color: L.skyBottom,
+        alpha: 0.05,
+      });
     // Sal forest: rows of round crowns, two depths.
     this.forest(b, off * 0.45, 70, 150, 34, L.canopyDark, 0.9);
     this.forest(b, off, 150, 110, 52, L.canopy, 1);
 
     // Grassland.
     b.rect(0, GRASS_TOP, VIEW_W, BANK_TOP - GRASS_TOP).fill(L.grassFar);
-    b.rect(0, GRASS_TOP + 60, VIEW_W, BANK_TOP - GRASS_TOP - 60).fill({ color: L.grass, alpha: 0.75 });
+    b.rect(0, GRASS_TOP + 60, VIEW_W, BANK_TOP - GRASS_TOP - 60).fill({
+      color: L.grass,
+      alpha: 0.75,
+    });
     this.tufts(b, off * 0.8, GRASS_TOP + 8, 26, 28, L.grass, wave, 101);
 
     // Animals in the trees and the grass, back to front.
     const seen = trail ? visibleAt(trail, t ?? -1) : [];
     const land = seen.filter((v) => v.at.y < BANK_TOP).sort((a, b2) => a.at.y - b2.at.y);
     for (const { sighting, at } of land) {
-      if (!this.picture(this.beastArt, sighting.species, at, sighting.facingLeft, wave)) drawAnimal(this.beasts, L, sighting.species, at, sighting.facingLeft, wave);
+      if (!this.picture(this.beastArt, sighting.species, at, sighting.facingLeft, wave))
+        drawAnimal(this.beasts, L, sighting.species, at, sighting.facingLeft, wave);
     }
 
     // Tall elephant grass in front (hides feet, makes the tiger hard to spot).
@@ -173,10 +203,18 @@ export class Scene {
     r.rect(0, BANK_TOP, VIEW_W, WATER_TOP - BANK_TOP).fill(L.bank);
     r.rect(0, WATER_TOP, VIEW_W, VIEW_H - WATER_TOP).fill(L.water);
     // Deeper water further out, a bright line where it meets the bank.
-    for (let i = 0; i < 5; i++) r.rect(0, WATER_TOP + 30 + i * 18, VIEW_W, VIEW_H - WATER_TOP).fill({ color: L.jeepDark, alpha: 0.03 });
+    for (let i = 0; i < 5; i++)
+      r.rect(0, WATER_TOP + 30 + i * 18, VIEW_W, VIEW_H - WATER_TOP).fill({
+        color: L.jeepDark,
+        alpha: 0.03,
+      });
     r.rect(0, WATER_TOP, VIEW_W, 2).fill({ color: L.waterLight, alpha: 0.5 });
     // Reflection of the trees on the water, broken into strips.
-    for (let i = 0; i < 6; i++) r.rect(0, WATER_TOP + 3 + i * 6, VIEW_W, 3).fill({ color: L.canopyDark, alpha: 0.1 - i * 0.015 });
+    for (let i = 0; i < 6; i++)
+      r.rect(0, WATER_TOP + 3 + i * 6, VIEW_W, 3).fill({
+        color: L.canopyDark,
+        alpha: 0.1 - i * 0.015,
+      });
     for (let i = 0; i < 14; i++) {
       const x = mod(hash(i + 7) * 1400 - off * 1.1, 1400) - 200;
       const y = WATER_TOP + 18 + hash(i + 50) * (VIEW_H - WATER_TOP - 30);
@@ -188,17 +226,24 @@ export class Scene {
     // Reeds and pebbles along the bank, and a sandbar in the river.
     for (let i = 0; i < 9; i++) {
       const x = mod(hash(i + 300) * 1500 - off, 1500) - 250;
-      r.ellipse(x, WATER_TOP + 70 + hash(i + 301) * 60, 60 + hash(i + 302) * 70, 8).fill({ color: L.bank, alpha: 0.55 });
+      r.ellipse(x, WATER_TOP + 70 + hash(i + 301) * 60, 60 + hash(i + 302) * 70, 8).fill({
+        color: L.bank,
+        alpha: 0.55,
+      });
     }
     this.tufts(r, off, WATER_TOP + 2, 40, 26, L.grassFar, wave, 404);
     for (let i = 0; i < 16; i++) {
       const x = mod(hash(i + 500) * 1200 - off, 1200) - 100;
-      r.ellipse(x, BANK_TOP + 6 + hash(i + 501) * 14, 6 + hash(i) * 6, 3.5).fill({ color: L.jeepDark, alpha: 0.35 });
+      r.ellipse(x, BANK_TOP + 6 + hash(i + 501) * 14, 6 + hash(i) * 6, 3.5).fill({
+        color: L.jeepDark,
+        alpha: 0.35,
+      });
     }
 
     const wet = seen.filter((v) => v.at.y >= BANK_TOP).sort((a, b2) => a.at.y - b2.at.y);
     for (const { sighting, at } of wet) {
-      if (!this.picture(this.swimmerArt, sighting.species, at, sighting.facingLeft, wave)) drawAnimal(this.swimmers, L, sighting.species, at, sighting.facingLeft, wave);
+      if (!this.picture(this.swimmerArt, sighting.species, at, sighting.facingLeft, wave))
+        drawAnimal(this.swimmers, L, sighting.species, at, sighting.facingLeft, wave);
       if (sighting.species === "gharial" || sighting.species === "mugger") {
         // Water lapping over the body.
         this.ripples
@@ -214,7 +259,15 @@ export class Scene {
     j.circle(120, VIEW_H - 14, 7).fill({ color: L.sun, alpha: 0.7 });
   }
 
-  private forest(g: Graphics, off: number, baseY: number, spacing: number, size: number, color: number, alpha: number) {
+  private forest(
+    g: Graphics,
+    off: number,
+    baseY: number,
+    spacing: number,
+    size: number,
+    color: number,
+    alpha: number,
+  ) {
     const first = Math.floor(off / spacing) - 1;
     for (let i = first; i < first + VIEW_W / spacing + 3; i++) {
       const x = i * spacing - off + hash(i) * spacing * 0.5;
@@ -229,7 +282,16 @@ export class Scene {
     }
   }
 
-  private tufts(g: Graphics, off: number, y: number, spacing: number, height: number, color: number, wave: number, salt: number) {
+  private tufts(
+    g: Graphics,
+    off: number,
+    y: number,
+    spacing: number,
+    height: number,
+    color: number,
+    wave: number,
+    salt: number,
+  ) {
     const first = Math.floor(off / spacing) - 1;
     for (let i = first; i < first + VIEW_W / spacing + 3; i++) {
       const x = i * spacing - off + hash(i + salt) * spacing;
@@ -258,7 +320,14 @@ function mixColor(a: number, b: number, t: number) {
  * Draw one animal. Local coordinates: u across (positive = where its head
  * is), v down, both in units of the animal's size.
  */
-function drawAnimal(g: Graphics, L: SafariLook, id: SpeciesId, p: Placed, left: boolean, wave: number) {
+function drawAnimal(
+  g: Graphics,
+  L: SafariLook,
+  id: SpeciesId,
+  p: Placed,
+  left: boolean,
+  wave: number,
+) {
   const c = L.animal(id);
   const a = p.alpha;
   const f = left ? -1 : 1;
@@ -269,7 +338,10 @@ function drawAnimal(g: Graphics, L: SafariLook, id: SpeciesId, p: Placed, left: 
   const circ = (u: number, v: number, r: number, color: number, alpha = 1) =>
     g.circle(X(u), Y(v), r * p.h).fill({ color, alpha: alpha * a });
   const line = (u1: number, v1: number, u2: number, v2: number, w: number, color: number) =>
-    g.moveTo(X(u1), Y(v1)).lineTo(X(u2), Y(v2)).stroke({ width: Math.max(1, w * p.h), color, alpha: a, cap: "round" });
+    g
+      .moveTo(X(u1), Y(v1))
+      .lineTo(X(u2), Y(v2))
+      .stroke({ width: Math.max(1, w * p.h), color, alpha: a, cap: "round" });
   const poly = (pts: [number, number][], color: number, alpha = 1) =>
     g.poly(pts.flatMap(([u, v]) => [X(u), Y(v)])).fill({ color, alpha: alpha * a });
   const step = Math.sin(p.progress * 60 + wave * 6);
@@ -288,7 +360,8 @@ function drawAnimal(g: Graphics, L: SafariLook, id: SpeciesId, p: Placed, left: 
       legs([-0.28, -0.2, 0.18, 0.26], 0.05, 0.42, 0.07, c.dark);
       ell(-0.04, -0.02, 0.34, 0.22, c.body);
       ell(-0.04, 0.08, 0.28, 0.1, c.light);
-      for (let i = 0; i < 9; i++) circ(-0.28 + (i % 5) * 0.12, -0.1 + Math.floor(i / 5) * 0.1, 0.03, c.detail, 0.9);
+      for (let i = 0; i < 9; i++)
+        circ(-0.28 + (i % 5) * 0.12, -0.1 + Math.floor(i / 5) * 0.1, 0.03, c.detail, 0.9);
       const lift = pose * 0.12;
       line(0.24, -0.08, 0.34, -0.3 - lift, 0.1, c.body);
       ell(0.4, -0.34 - lift, 0.09, 0.09, c.body);
@@ -304,7 +377,15 @@ function drawAnimal(g: Graphics, L: SafariLook, id: SpeciesId, p: Placed, left: 
     case "boar": {
       legs([-0.3, -0.18, 0.12, 0.24], 0.12, 0.32, 0.08, c.dark);
       ell(-0.05, 0, 0.38, 0.28, c.body);
-      poly([[-0.3, -0.25], [0.2, -0.3], [0.1, -0.2], [-0.3, -0.15]], c.dark);
+      poly(
+        [
+          [-0.3, -0.25],
+          [0.2, -0.3],
+          [0.1, -0.2],
+          [-0.3, -0.15],
+        ],
+        c.dark,
+      );
       const lift = pose * 0.1;
       ell(0.32, -0.02 - lift, 0.16, 0.18, c.body);
       ell(0.47, 0.04 - lift, 0.05, 0.08, c.light);
@@ -325,7 +406,14 @@ function drawAnimal(g: Graphics, L: SafariLook, id: SpeciesId, p: Placed, left: 
       const lift = pose * 0.18;
       ell(0.38, 0.05 - lift, 0.16, 0.16, c.body);
       ell(0.5, 0.1 - lift, 0.06, 0.08, c.light);
-      poly([[0.47, -0.02 - lift], [0.52, -0.22 - lift], [0.55, 0 - lift]], c.detail);
+      poly(
+        [
+          [0.47, -0.02 - lift],
+          [0.52, -0.22 - lift],
+          [0.55, 0 - lift],
+        ],
+        c.detail,
+      );
       eye(0.38, -0.02 - lift, 0.025);
       ell(0.3, -0.12 - lift, 0.03, 0.06, c.dark);
       line(-0.44, -0.05, -0.46, 0.1, 0.02, c.dark);
@@ -352,7 +440,17 @@ function drawAnimal(g: Graphics, L: SafariLook, id: SpeciesId, p: Placed, left: 
         line(-0.05, 0.2, -0.08, 0.5, 0.14, c.body);
         line(0.08, 0.2, 0.1, 0.5, 0.14, c.body);
         ell(0, -0.05, 0.22, 0.4, c.body);
-        poly([[-0.12, -0.25], [0, -0.1], [0.12, -0.25], [0.08, -0.25], [0, -0.15], [-0.08, -0.25]], c.detail);
+        poly(
+          [
+            [-0.12, -0.25],
+            [0, -0.1],
+            [0.12, -0.25],
+            [0.08, -0.25],
+            [0, -0.15],
+            [-0.08, -0.25],
+          ],
+          c.detail,
+        );
         line(-0.15, -0.2, -0.3, -0.4, 0.09, c.body);
         line(0.15, -0.2, 0.3, -0.4, 0.09, c.body);
         ell(0.02, -0.5, 0.15, 0.16, c.body);
@@ -362,10 +460,18 @@ function drawAnimal(g: Graphics, L: SafariLook, id: SpeciesId, p: Placed, left: 
       } else {
         legs([-0.28, -0.18, 0.12, 0.22], 0.12, 0.34, 0.12, c.body);
         ell(-0.05, 0, 0.38, 0.32, c.body);
-        for (let i = 0; i < 6; i++) line(-0.35 + i * 0.12, -0.28, -0.38 + i * 0.12, -0.36, 0.04, c.dark);
+        for (let i = 0; i < 6; i++)
+          line(-0.35 + i * 0.12, -0.28, -0.38 + i * 0.12, -0.36, 0.04, c.dark);
         ell(0.36, 0.0, 0.15, 0.17, c.body);
         ell(0.47, 0.06, 0.07, 0.08, c.light);
-        poly([[0.15, 0.05], [0.22, 0.18], [0.29, 0.05]], c.detail);
+        poly(
+          [
+            [0.15, 0.05],
+            [0.22, 0.18],
+            [0.29, 0.05],
+          ],
+          c.detail,
+        );
         eye(0.38, -0.06);
       }
       break;
@@ -397,9 +503,12 @@ function drawAnimal(g: Graphics, L: SafariLook, id: SpeciesId, p: Placed, left: 
     }
     case "leopard": {
       // On a branch, lying along it.
-      g.moveTo(X(-0.9), Y(0.45)).lineTo(X(0.9), Y(0.55)).stroke({ width: 0.25 * p.h, color: L.trunk, alpha: a, cap: "round" });
+      g.moveTo(X(-0.9), Y(0.45))
+        .lineTo(X(0.9), Y(0.55))
+        .stroke({ width: 0.25 * p.h, color: L.trunk, alpha: a, cap: "round" });
       ell(-0.02, 0.12, 0.38, 0.3, c.body);
-      for (let i = 0; i < 10; i++) circ(-0.3 + (i % 5) * 0.14, 0 + Math.floor(i / 5) * 0.2, 0.05, c.detail, 0.8);
+      for (let i = 0; i < 10; i++)
+        circ(-0.3 + (i % 5) * 0.14, 0 + Math.floor(i / 5) * 0.2, 0.05, c.detail, 0.8);
       line(-0.38, 0.2, -0.42, 0.9 + Math.sin(wave * 2) * 0.1, 0.08, c.body);
       const down = pose * 0.25;
       ell(0.42, 0.0 + down, 0.13, 0.32, c.body);
@@ -427,7 +536,15 @@ function drawAnimal(g: Graphics, L: SafariLook, id: SpeciesId, p: Placed, left: 
           circ(u, v, 0.03 * fan, c.dark);
         }
       } else {
-        poly([[-0.1, 0.05], [-0.55, 0.2], [-0.55, 0.28], [-0.1, 0.15]], c.light);
+        poly(
+          [
+            [-0.1, 0.05],
+            [-0.55, 0.2],
+            [-0.55, 0.28],
+            [-0.1, 0.15],
+          ],
+          c.light,
+        );
       }
       line(-0.05, 0.15, -0.08, 0.45, 0.03, 0x8a7a5a);
       line(0.05, 0.15, 0.07, 0.45, 0.03, 0x8a7a5a);
@@ -444,14 +561,29 @@ function drawAnimal(g: Graphics, L: SafariLook, id: SpeciesId, p: Placed, left: 
       line(-0.04, 0.15 - jump, -0.06, 0.45 - jump * (pose > 0.3 ? 0.6 : 1), 0.03, c.detail);
       line(0.05, 0.15 - jump, 0.07, 0.45 - jump * (pose > 0.3 ? 0.6 : 1), 0.03, c.detail);
       if (pose > 0.3) {
-        poly([[-0.05, -0.05 - jump], [-0.55, -0.35 - jump], [-0.4, 0.05 - jump]], c.light);
-        poly([[0.05, -0.05 - jump], [0.4, -0.4 - jump], [0.3, 0.05 - jump]], c.light);
+        poly(
+          [
+            [-0.05, -0.05 - jump],
+            [-0.55, -0.35 - jump],
+            [-0.4, 0.05 - jump],
+          ],
+          c.light,
+        );
+        poly(
+          [
+            [0.05, -0.05 - jump],
+            [0.4, -0.4 - jump],
+            [0.3, 0.05 - jump],
+          ],
+          c.light,
+        );
       }
       ell(0, 0.0 - jump, 0.24, 0.18, c.body);
       ell(-0.12, 0.0 - jump, 0.12, 0.08, c.light);
       line(0.12, -0.08 - jump, 0.2, -0.32 - jump, 0.08, c.body);
       circ(0.22, -0.36 - jump, 0.06, c.body);
-      for (let i = 0; i < 3; i++) line(0.2, -0.4 - jump, 0.14 + i * 0.04, -0.5 - jump, 0.015, c.body);
+      for (let i = 0; i < 3; i++)
+        line(0.2, -0.4 - jump, 0.14 + i * 0.04, -0.5 - jump, 0.015, c.body);
       line(0.27, -0.35 - jump, 0.34, -0.33 - jump, 0.02, c.detail);
       break;
     }
@@ -459,14 +591,37 @@ function drawAnimal(g: Graphics, L: SafariLook, id: SpeciesId, p: Placed, left: 
       line(-0.04, 0.15, -0.06, 0.5, 0.035, 0x9a9a9a);
       line(0.06, 0.15, 0.08, 0.5, 0.035, 0x9a9a9a);
       if (pose > 0.35) {
-        poly([[-0.05, -0.12], [-0.75 * pose, -0.25], [-0.65 * pose, 0.05], [-0.05, 0.1]], c.body);
-        poly([[0.05, -0.12], [0.6 * pose, -0.3], [0.55 * pose, 0.0], [0.05, 0.1]], c.body);
+        poly(
+          [
+            [-0.05, -0.12],
+            [-0.75 * pose, -0.25],
+            [-0.65 * pose, 0.05],
+            [-0.05, 0.1],
+          ],
+          c.body,
+        );
+        poly(
+          [
+            [0.05, -0.12],
+            [0.6 * pose, -0.3],
+            [0.55 * pose, 0.0],
+            [0.05, 0.1],
+          ],
+          c.body,
+        );
       }
       ell(0, 0.0, 0.22, 0.17, c.body);
       ell(0.04, 0.1, 0.16, 0.07, c.light);
       line(0.1, -0.08, 0.14, -0.32, 0.07, c.detail);
       circ(0.15, -0.36, 0.06, c.detail);
-      poly([[0.17, -0.38], [0.48, -0.26], [0.17, -0.32]], 0xb8a070);
+      poly(
+        [
+          [0.17, -0.38],
+          [0.48, -0.26],
+          [0.17, -0.32],
+        ],
+        0xb8a070,
+      );
       eye(0.15, -0.38, 0.015);
       break;
     }
@@ -476,25 +631,72 @@ function drawAnimal(g: Graphics, L: SafariLook, id: SpeciesId, p: Placed, left: 
       ell(0, dv, 0.3, 0.3, c.body);
       ell(0.05, 0.1 + dv, 0.22, 0.18, c.light);
       const flap = Math.sin(wave * 30) * 0.3;
-      poly([[-0.1, dv - 0.05], [-0.35, dv - 0.5 - flap], [0.1, dv - 0.1]], c.dark);
+      poly(
+        [
+          [-0.1, dv - 0.05],
+          [-0.35, dv - 0.5 - flap],
+          [0.1, dv - 0.1],
+        ],
+        c.dark,
+      );
       circ(0.25, dv - 0.12, 0.2, c.body);
-      poly([[0.38, dv - 0.16], [0.75, dv + 0.05 + dive * 0.3], [0.38, dv - 0.05]], c.detail);
+      poly(
+        [
+          [0.38, dv - 0.16],
+          [0.75, dv + 0.05 + dive * 0.3],
+          [0.38, dv - 0.05],
+        ],
+        c.detail,
+      );
       eye(0.28, dv - 0.17, 0.06);
       if (dive > 0.6) {
-        g.ellipse(X(0.3), p.y + p.h * 1.4, p.w * 0.8, p.h * 0.2).stroke({ width: 2, color: L.waterLight, alpha: a * dive });
+        g.ellipse(X(0.3), p.y + p.h * 1.4, p.w * 0.8, p.h * 0.2).stroke({
+          width: 2,
+          color: L.waterLight,
+          alpha: a * dive,
+        });
       }
       break;
     }
     case "mugger": {
       ell(-0.05, 0.05, 0.42, 0.3, c.body);
       for (let i = 0; i < 8; i++) circ(-0.35 + i * 0.09, -0.18, 0.05, c.dark);
-      poly([[-0.42, 0], [-0.75, 0.15], [-0.42, 0.25]], c.body);
+      poly(
+        [
+          [-0.42, 0],
+          [-0.75, 0.15],
+          [-0.42, 0.25],
+        ],
+        c.body,
+      );
       ell(-0.05, 0.22, 0.36, 0.1, c.light, 0.7);
       const gape = pose * 0.35;
       // Lower jaw, then the upper jaw lifting open.
-      poly([[0.3, 0.1], [0.62, 0.18], [0.3, 0.25]], c.body);
-      poly([[0.3, -0.12], [0.62, 0.08 - gape * 0.8], [0.3, 0.08]], c.body);
-      if (gape > 0.08) poly([[0.32, 0.08], [0.58, 0.08 - gape * 0.6], [0.58, 0.18]], 0xe8c8a8);
+      poly(
+        [
+          [0.3, 0.1],
+          [0.62, 0.18],
+          [0.3, 0.25],
+        ],
+        c.body,
+      );
+      poly(
+        [
+          [0.3, -0.12],
+          [0.62, 0.08 - gape * 0.8],
+          [0.3, 0.08],
+        ],
+        c.body,
+      );
+      if (gape > 0.08)
+        poly(
+          [
+            [0.32, 0.08],
+            [0.58, 0.08 - gape * 0.6],
+            [0.58, 0.18],
+          ],
+          0xe8c8a8,
+        );
       eye(0.33, -0.14, 0.05);
       legs([-0.25, 0.2], 0.2, 0.18, 0.1, c.dark);
       break;
@@ -512,8 +714,12 @@ function drawAnimal(g: Graphics, L: SafariLook, id: SpeciesId, p: Placed, left: 
     }
     case "macaque": {
       const up = pose * 0.15;
-      g.moveTo(X(-0.9), Y(0.55)).lineTo(X(0.9), Y(0.5)).stroke({ width: 0.18 * p.h, color: L.trunk, alpha: a, cap: "round" });
-      g.moveTo(X(-0.2), Y(0.3)).quadraticCurveTo(X(-0.5), Y(0.5), X(-0.45), Y(0.8)).stroke({ width: 0.06 * p.h, color: c.body, alpha: a });
+      g.moveTo(X(-0.9), Y(0.55))
+        .lineTo(X(0.9), Y(0.5))
+        .stroke({ width: 0.18 * p.h, color: L.trunk, alpha: a, cap: "round" });
+      g.moveTo(X(-0.2), Y(0.3))
+        .quadraticCurveTo(X(-0.5), Y(0.5), X(-0.45), Y(0.8))
+        .stroke({ width: 0.06 * p.h, color: c.body, alpha: a });
       ell(0, 0.1 - up, 0.3, 0.32, c.body);
       ell(0.05, 0.18 - up, 0.18, 0.18, c.light, 0.6);
       circ(0.12, -0.3 - up, 0.17, c.body);
@@ -524,10 +730,19 @@ function drawAnimal(g: Graphics, L: SafariLook, id: SpeciesId, p: Placed, left: 
       break;
     }
     case "langur": {
-      g.moveTo(X(-0.9), Y(0.45)).lineTo(X(0.9), Y(0.5)).stroke({ width: 0.14 * p.h, color: L.trunk, alpha: a, cap: "round" });
+      g.moveTo(X(-0.9), Y(0.45))
+        .lineTo(X(0.9), Y(0.5))
+        .stroke({ width: 0.14 * p.h, color: L.trunk, alpha: a, cap: "round" });
       const curl = pose;
       g.moveTo(X(-0.15), Y(0.3))
-        .bezierCurveTo(X(-0.4), Y(0.6), X(-0.6 + curl * 0.3), Y(0.95 - curl * 0.4), X(-0.3 + curl * 0.15), Y(0.95 - curl * 0.6))
+        .bezierCurveTo(
+          X(-0.4),
+          Y(0.6),
+          X(-0.6 + curl * 0.3),
+          Y(0.95 - curl * 0.4),
+          X(-0.3 + curl * 0.15),
+          Y(0.95 - curl * 0.6),
+        )
         .stroke({ width: 0.05 * p.h, color: c.body, alpha: a, cap: "round" });
       ell(0, 0.1, 0.28, 0.3, c.body);
       ell(0.04, 0.18, 0.16, 0.16, c.light, 0.7);
@@ -582,16 +797,18 @@ export class JungleView {
     this.app.ticker.add((tk) => this.tick(tk.deltaMS));
     this.ready = true;
     this.layout();
-    void loadArtAnims("safari", ["rhino", "tiger", "deer", "peacock", "croc"] as const).then((a) => {
-      if (this.destroyed) return;
-      const art: Partial<Record<SpeciesId, Texture[]>> = {};
-      for (const [id, name] of Object.entries(ART_FOR) as [SpeciesId, keyof typeof a][]) {
-        const f = a[name];
-        if (f) art[id] = f;
-      }
-      this.scene.art = art;
-      this.photoScene.art = art;
-    });
+    void loadArtAnims("safari", ["rhino", "tiger", "deer", "peacock", "croc"] as const).then(
+      (a) => {
+        if (this.destroyed) return;
+        const art: Partial<Record<SpeciesId, Texture[]>> = {};
+        for (const [id, name] of Object.entries(ART_FOR) as [SpeciesId, keyof typeof a][]) {
+          const f = a[name];
+          if (f) art[id] = f;
+        }
+        this.scene.art = art;
+        this.photoScene.art = art;
+      },
+    );
   }
 
   destroy() {
@@ -646,16 +863,32 @@ export class JungleView {
       const { x, y } = f.aim;
       const hit = judgeShot(f.trail, { t: f.t, x, y }).species !== null;
       const color = hit ? L.frameGood : L.frame;
-      const x0 = x - FRAME_W / 2, y0 = y - FRAME_H / 2, x1 = x + FRAME_W / 2, y1 = y + FRAME_H / 2;
+      const x0 = x - FRAME_W / 2,
+        y0 = y - FRAME_H / 2,
+        x1 = x + FRAME_W / 2,
+        y1 = y + FRAME_H / 2;
       const k = 26;
       const stroke = { width: 4, color, alpha: 0.95, cap: "round" as const };
-      o.moveTo(x0, y0 + k).lineTo(x0, y0).lineTo(x0 + k, y0).stroke(stroke);
-      o.moveTo(x1 - k, y0).lineTo(x1, y0).lineTo(x1, y0 + k).stroke(stroke);
-      o.moveTo(x0, y1 - k).lineTo(x0, y1).lineTo(x0 + k, y1).stroke(stroke);
-      o.moveTo(x1 - k, y1).lineTo(x1, y1).lineTo(x1, y1 - k).stroke(stroke);
+      o.moveTo(x0, y0 + k)
+        .lineTo(x0, y0)
+        .lineTo(x0 + k, y0)
+        .stroke(stroke);
+      o.moveTo(x1 - k, y0)
+        .lineTo(x1, y0)
+        .lineTo(x1, y0 + k)
+        .stroke(stroke);
+      o.moveTo(x0, y1 - k)
+        .lineTo(x0, y1)
+        .lineTo(x0 + k, y1)
+        .stroke(stroke);
+      o.moveTo(x1 - k, y1)
+        .lineTo(x1, y1)
+        .lineTo(x1, y1 - k)
+        .stroke(stroke);
       o.circle(x, y, 5).stroke({ width: 2, color, alpha: 0.8 });
     }
     const flash = this.flashUntil - performance.now();
-    if (flash > 0) o.rect(0, 0, VIEW_W, VIEW_H).fill({ color: L.flash, alpha: (flash / 160) * 0.7 });
+    if (flash > 0)
+      o.rect(0, 0, VIEW_W, VIEW_H).fill({ color: L.flash, alpha: (flash / 160) * 0.7 });
   }
 }

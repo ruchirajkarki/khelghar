@@ -1,25 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
-import { lobbyUi as ui } from "@/components/lobby/ui";
-import { WaitingRoom } from "@/components/lobby/waiting-room";
-import { VoiceChat } from "@/components/voice/voice-chat";
 import {
   CHAT_MAX,
+  type ChatLine,
+  type ClientMessages,
   DEFAULT_CONFIG,
   DEFAULT_SETTINGS,
   LAKHE_COUNTS,
   MAPS,
+  type MapId,
   ROUND_COUNTS,
   ROUND_SECS,
-  TABLE_SIZES,
-  type ChatLine,
-  type ClientMessages,
-  type MapId,
   type Settings,
+  TABLE_SIZES,
   type TableView,
 } from "@khelghar/lakhe-chase";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
+import { lobbyUi as ui } from "@/components/lobby/ui";
+import { WaitingRoom } from "@/components/lobby/waiting-room";
+import { VoiceChat } from "@/components/voice/voice-chat";
 import { Stage } from "./stage";
 import { useLakheTable } from "./use-lakhe-table";
 
@@ -38,7 +38,7 @@ export function LakheChaseGame() {
   }, [t.notice, t.clearNotice]);
 
   if (conn.status === "in-room" && table) {
-    const mode = t.local ? "solo" : t.lobby?.mode ?? "private";
+    const mode = t.local ? "solo" : (t.lobby?.mode ?? "private");
     return (
       <div className="space-y-4">
         {conn.dropped && <p className={ui.error}>Connection lost. Getting your place back…</p>}
@@ -48,7 +48,11 @@ export function LakheChaseGame() {
             {table.stage === "lobby" ? (
               <>
                 {t.lobby && (
-                  <WaitingRoom lobby={t.lobby} gameName="Lakhe chase" onStartWithBots={t.startWithBots} />
+                  <WaitingRoom
+                    lobby={t.lobby}
+                    gameName="Lakhe chase"
+                    onStartWithBots={t.startWithBots}
+                  />
                 )}
                 {mode === "private" && <Lobby table={table} send={t.send} />}
               </>
@@ -56,7 +60,9 @@ export function LakheChaseGame() {
               <>
                 <Stage table={table} motion={t.motion} send={t.send as never} />
                 {table.phase === "roundOver" && table.lastResult && <RoundResult table={table} />}
-                {table.phase === "finished" && <Finished table={table} send={t.send} local={t.local} onLeave={t.leave} />}
+                {table.phase === "finished" && (
+                  <Finished table={table} send={t.send} local={t.local} onLeave={t.leave} />
+                )}
               </>
             )}
           </div>
@@ -150,18 +156,25 @@ function HowToPlay() {
       <summary className="cursor-pointer font-semibold text-fg">How to play</summary>
       <ul className="mt-3 list-disc space-y-1.5 pl-5">
         <li>
-          The Lakhe is the masked dancer of the Indra Jatra festival, who runs through the streets while children
-          scatter, laughing. Each round one player starts as the Lakhe; everyone else is a kid.
+          The Lakhe is the masked dancer of the Indra Jatra festival, who runs through the streets
+          while children scatter, laughing. Each round one player starts as the Lakhe; everyone else
+          is a kid.
         </li>
         <li>Kids get a short head start. Then the Lakhe gives chase. Touch a kid to catch them.</li>
-        <li>A caught kid puts on a mask and joins the Lakhe&apos;s side. The last kid standing wins the round.</li>
+        <li>
+          A caught kid puts on a mask and joins the Lakhe&apos;s side. The last kid standing wins
+          the round.
+        </li>
         <li>Grab sweets on leaf plates for points; a sweet also gets your dash back at once.</li>
         <li>
-          Points: kids {1000 / c.msPerFreePoint} a second while free, last kid {c.lastKidBonus}, every kid still free when
-          time runs out {c.timeUpBonus}, sweets {c.sweetPoints} each, catches {c.catchPoints} each. Most points after
-          the last round wins.
+          Points: kids {1000 / c.msPerFreePoint} a second while free, last kid {c.lastKidBonus},
+          every kid still free when time runs out {c.timeUpBonus}, sweets {c.sweetPoints} each,
+          catches {c.catchPoints} each. Most points after the last round wins.
         </li>
-        <li>Run with arrows or WASD, Space to dash. On a phone, drag on the left of the street and tap Dash.</li>
+        <li>
+          Run with arrows or WASD, Space to dash. On a phone, drag on the left of the street and tap
+          Dash.
+        </li>
       </ul>
     </details>
   );
@@ -182,15 +195,33 @@ function Lobby({ table, send }: { table: TableView; send: Send }) {
       </div>
       {isHost ? (
         <div className="grid gap-3 sm:grid-cols-2">
-          <ChoiceRow label="Streets" value={s.map} choices={MAPS.map((m) => ({ id: m.id, label: m.name }))} onChange={(map) => set({ map })} />
-          <ChoiceRow label="Players" value={s.size} choices={TABLE_SIZES.map((n) => ({ id: n, label: String(n) }))} onChange={(size) => set({ size })} />
+          <ChoiceRow
+            label="Streets"
+            value={s.map}
+            choices={MAPS.map((m) => ({ id: m.id, label: m.name }))}
+            onChange={(map) => set({ map })}
+          />
+          <ChoiceRow
+            label="Players"
+            value={s.size}
+            choices={TABLE_SIZES.map((n) => ({ id: n, label: String(n) }))}
+            onChange={(size) => set({ size })}
+          />
           <ChoiceRow
             label="Round time"
             value={s.roundSecs}
-            choices={ROUND_SECS.map((n) => ({ id: n, label: n === 60 ? "1 min" : n === 90 ? "1½ min" : "2 min" }))}
+            choices={ROUND_SECS.map((n) => ({
+              id: n,
+              label: n === 60 ? "1 min" : n === 90 ? "1½ min" : "2 min",
+            }))}
             onChange={(roundSecs) => set({ roundSecs })}
           />
-          <ChoiceRow label="Rounds" value={s.rounds} choices={ROUND_COUNTS.map((n) => ({ id: n, label: String(n) }))} onChange={(rounds) => set({ rounds })} />
+          <ChoiceRow
+            label="Rounds"
+            value={s.rounds}
+            choices={ROUND_COUNTS.map((n) => ({ id: n, label: String(n) }))}
+            onChange={(rounds) => set({ rounds })}
+          />
           <ChoiceRow
             label="Lakhes at the start"
             value={s.lakhes}
@@ -222,8 +253,13 @@ function Lobby({ table, send }: { table: TableView; send: Send }) {
         <p className={ui.label}>At the table</p>
         <ul className="mt-2 flex flex-wrap gap-2">
           {seated.map((seat, i) => (
-            <li key={i} className={`rounded-[4px] px-3 py-1 text-sm ring-1 ring-line ${seat ? "bg-surface-2" : "text-muted"}`}>
-              {seat ? `${seat.name}${seat.isHost ? " (host)" : ""}${seat.isYou ? " · you" : ""}` : "bot"}
+            <li
+              key={i}
+              className={`rounded-[4px] px-3 py-1 text-sm ring-1 ring-line ${seat ? "bg-surface-2" : "text-muted"}`}
+            >
+              {seat
+                ? `${seat.name}${seat.isHost ? " (host)" : ""}${seat.isYou ? " · you" : ""}`
+                : "bot"}
             </li>
           ))}
         </ul>
@@ -279,13 +315,25 @@ function RoundResult({ table }: { table: TableView }) {
         </tbody>
       </table>
       <p className="text-sm text-muted">
-        {table.round + 1 < table.settings.rounds ? "Next round starts in a moment." : "That was the last round."}
+        {table.round + 1 < table.settings.rounds
+          ? "Next round starts in a moment."
+          : "That was the last round."}
       </p>
     </div>
   );
 }
 
-function Finished({ table, send, local, onLeave }: { table: TableView; send: Send; local: boolean; onLeave: () => void }) {
+function Finished({
+  table,
+  send,
+  local,
+  onLeave,
+}: {
+  table: TableView;
+  send: Send;
+  local: boolean;
+  onLeave: () => void;
+}) {
   const sum = table.summary;
   if (!sum) return null;
   const isHost = table.mySeat === table.hostSeat;
@@ -333,7 +381,9 @@ function Finished({ table, send, local, onLeave }: { table: TableView; send: Sen
 function Scores({ table }: { table: TableView }) {
   if (table.stage !== "playing") return null;
   const rows = table.seats
-    .map((s, i) => (s ? { i, name: s.name, bot: s.kind === "bot", score: table.scores[i] ?? 0 } : null))
+    .map((s, i) =>
+      s ? { i, name: s.name, bot: s.kind === "bot", score: table.scores[i] ?? 0 } : null,
+    )
     .filter((r): r is NonNullable<typeof r> => r !== null)
     .sort((a, b) => b.score - a.score);
   return (
@@ -376,7 +426,9 @@ function Chat({ lines, table, send }: { lines: ChatLine[]; table: TableView; sen
       <ul ref={list} className="h-40 space-y-1 overflow-y-auto text-sm" aria-live="polite">
         {lines.map((l) => (
           <li key={l.id} className={l.seat === null ? "text-muted italic" : ""}>
-            {l.seat !== null && <span className="font-semibold">{l.seat === table.mySeat ? "You" : l.name}: </span>}
+            {l.seat !== null && (
+              <span className="font-semibold">{l.seat === table.mySeat ? "You" : l.name}: </span>
+            )}
             {l.text}
           </li>
         ))}

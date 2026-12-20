@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CATEGORIES, playsSolo, type GameInfo, type GameTag } from "@/lib/games";
+import { CATEGORIES, type GameInfo, type GameTag, playsSolo } from "@/lib/games";
 
 const LABEL = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label])) as Record<GameTag, string>;
 
@@ -33,7 +33,12 @@ export function GameBrowser({ games }: { games: GameInfo[] }) {
             Everything
           </Tab>
           {CATEGORIES.filter((c) => counts[c.id] > 0).map((c) => (
-            <Tab key={c.id} active={category === c.id} onClick={() => setCategory(c.id)} n={counts[c.id]}>
+            <Tab
+              key={c.id}
+              active={category === c.id}
+              onClick={() => setCategory(c.id)}
+              n={counts[c.id]}
+            >
               {c.label}
             </Tab>
           ))}
@@ -47,7 +52,9 @@ export function GameBrowser({ games }: { games: GameInfo[] }) {
       </ul>
 
       {comingSoon && category === "all" && (
-        <p className="mt-8 text-sm text-muted">More games are being built. They show up here when they&apos;re ready.</p>
+        <p className="mt-8 text-sm text-muted">
+          More games are being built. They show up here when they&apos;re ready.
+        </p>
       )}
     </section>
   );

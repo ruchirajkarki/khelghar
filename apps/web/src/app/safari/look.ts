@@ -5,10 +5,12 @@
  * If the theme system later gets a `games.safari` block, read it here.
  */
 import type { SpeciesId } from "@khelghar/safari";
-import { toHex, type SoundRecipe, type Theme } from "@khelghar/themes";
+import { type SoundRecipe, type Theme, toHex } from "@khelghar/themes";
 
 export function luminance(c: number) {
-  const r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+  const r = (c >> 16) & 255,
+    g = (c >> 8) & 255,
+    b = c & 255;
   return 0.299 * r + 0.587 * g + 0.114 * b;
 }
 

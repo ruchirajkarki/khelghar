@@ -8,21 +8,22 @@
  * It knows no rules. Each frame it reads the FlightSession and draws.
  * Colours follow the site theme (look.ts).
  */
-import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
-import { loadArtAnims, loadArtSet } from "@/lib/art/images";
+
 import {
+  birdAt,
   CIRCLE,
   FIELD_ALT,
+  groundAt,
   LAKE_ALT,
   LAUNCH_ALT,
   SPEED,
   STEP_MS,
   WORLD_DT,
-  birdAt,
-  groundAt,
 } from "@khelghar/paragliding";
 import type { Theme } from "@khelghar/themes";
-import { CANOPIES, paletteFor, type Palette } from "./look";
+import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
+import { loadArtAnims, loadArtSet } from "@/lib/art/images";
+import { CANOPIES, type Palette, paletteFor } from "./look";
 import type { FlightSession, SessionPilot } from "./session";
 
 const lerpColor = (a: number, b: number, k: number) => {
@@ -65,7 +66,12 @@ export class SkyView {
   private world = new Graphics();
   private pilotsLayer = new Container();
   /** Glider, bird and cloud pictures (lib/art/images.ts). */
-  private art: { wing: Texture; pilot: Texture; birds: Texture[] | null; clouds: Texture[] } | null = null;
+  private art: {
+    wing: Texture;
+    pilot: Texture;
+    birds: Texture[] | null;
+    clouds: Texture[];
+  } | null = null;
   private skyArt = new Container();
   private nSky = 0;
   private overlay = new Graphics();
@@ -84,7 +90,13 @@ export class SkyView {
     this.pal = paletteFor(theme.id);
     this.big = new Text({
       text: "",
-      style: { fontFamily: "system-ui, sans-serif", fontSize: 64, fontWeight: "800", fill: 0xffffff, stroke: { color: 0x000000, width: 6, alpha: 0.35 } },
+      style: {
+        fontFamily: "system-ui, sans-serif",
+        fontSize: 64,
+        fontWeight: "800",
+        fill: 0xffffff,
+        stroke: { color: 0x000000, width: 6, alpha: 0.35 },
+      },
     });
     this.big.anchor.set(0.5);
   }
@@ -104,7 +116,16 @@ export class SkyView {
     el.appendChild(this.app.canvas);
     this.app.canvas.style.touchAction = "none";
     this.app.canvas.style.display = "block";
-    this.app.stage.addChild(this.back, this.peaks, this.hills, this.world, this.skyArt, this.pilotsLayer, this.overlay, this.big);
+    this.app.stage.addChild(
+      this.back,
+      this.peaks,
+      this.hills,
+      this.world,
+      this.skyArt,
+      this.pilotsLayer,
+      this.overlay,
+      this.big,
+    );
     this.app.renderer.on("resize", () => this.layout());
     this.app.ticker.add((tk) => this.tick(tk.deltaMS));
     void Promise.all([
@@ -112,7 +133,9 @@ export class SkyView {
       loadArtAnims("paragliding", ["bird"] as const),
     ]).then(([set, anims]) => {
       if (this.destroyed || !set["wing-0"] || !set["pilot-0"]) return;
-      const clouds = [set["cloud-a"], set["cloud-b"], set["cloud-c"]].filter((t): t is Texture => !!t);
+      const clouds = [set["cloud-a"], set["cloud-b"], set["cloud-c"]].filter(
+        (t): t is Texture => !!t,
+      );
       this.art = { wing: set["wing-0"], pilot: set["pilot-0"], birds: anims.bird, clouds };
       // Rebuild the gliders as pictures.
       for (const sp of this.sprites.values()) {
@@ -155,7 +178,9 @@ export class SkyView {
     const g = this.back.clear();
     const bands = 24;
     for (let i = 0; i < bands; i++) {
-      g.rect(0, (i * h) / bands, w, h / bands + 1).fill(lerpColor(p.skyTop, p.skyBottom, i / (bands - 1)));
+      g.rect(0, (i * h) / bands, w, h / bands + 1).fill(
+        lerpColor(p.skyTop, p.skyBottom, i / (bands - 1)),
+      );
     }
     if (p.night) {
       for (let i = 0; i < 90; i++) {
@@ -179,11 +204,30 @@ export class SkyView {
     const base = h * 0.66;
     // [x (0..1), height (0..1)] silhouettes; the fishtail sits a bit right of middle.
     const ridge: [number, number][] = [
-      [0, 0.18], [0.05, 0.3], [0.1, 0.42], [0.14, 0.36], [0.19, 0.55], [0.24, 0.47], [0.28, 0.5],
-      [0.33, 0.4], [0.38, 0.47], [0.43, 0.38], [0.48, 0.52],
+      [0, 0.18],
+      [0.05, 0.3],
+      [0.1, 0.42],
+      [0.14, 0.36],
+      [0.19, 0.55],
+      [0.24, 0.47],
+      [0.28, 0.5],
+      [0.33, 0.4],
+      [0.38, 0.47],
+      [0.43, 0.38],
+      [0.48, 0.52],
       // Machhapuchhre: steep sides, two summits close together.
-      [0.53, 0.66], [0.555, 0.86], [0.565, 0.8], [0.575, 0.88], [0.61, 0.6],
-      [0.66, 0.5], [0.71, 0.58], [0.76, 0.48], [0.82, 0.53], [0.87, 0.4], [0.93, 0.44], [1, 0.24],
+      [0.53, 0.66],
+      [0.555, 0.86],
+      [0.565, 0.8],
+      [0.575, 0.88],
+      [0.61, 0.6],
+      [0.66, 0.5],
+      [0.71, 0.58],
+      [0.76, 0.48],
+      [0.82, 0.53],
+      [0.87, 0.4],
+      [0.93, 0.44],
+      [1, 0.24],
     ];
     const peakH = h * 0.42;
     const pts: number[] = [0, base];
@@ -197,7 +241,18 @@ export class SkyView {
       const sx = x * W;
       const sy = base - y * peakH;
       const d = peakH * (y - 0.38) * 0.5;
-      g.poly([sx, sy, sx + d * 0.75, sy + d, sx + d * 0.25, sy + d * 0.8, sx - d * 0.15, sy + d * 1.05, sx - d * 0.7, sy + d]).fill(p.snow);
+      g.poly([
+        sx,
+        sy,
+        sx + d * 0.75,
+        sy + d,
+        sx + d * 0.25,
+        sy + d * 0.8,
+        sx - d * 0.15,
+        sy + d * 1.05,
+        sx - d * 0.7,
+        sy + d,
+      ]).fill(p.snow);
     }
     g.rect(0, base, W, h - base).fill(p.farPeaks);
   }
@@ -238,7 +293,8 @@ export class SkyView {
 
     // Mid hills (parallax), with valley haze between them.
     this.drawHills(hg, camX * S * 0.25, h * 0.7, h * 0.12, p.hillFar, 1);
-    for (let i = 0; i < 5; i++) hg.rect(0, h * (0.66 + i * 0.03), w, h * 0.1).fill({ color: 0xffffff, alpha: 0.025 });
+    for (let i = 0; i < 5; i++)
+      hg.rect(0, h * (0.66 + i * 0.03), w, h * 0.1).fill({ color: 0xffffff, alpha: 0.025 });
     this.drawHills(hg, camX * S * 0.45, h * 0.8, h * 0.1, p.hillNear, 2);
 
     // Thermals: warm shimmer and rising specks, under their clouds.
@@ -246,8 +302,14 @@ export class SkyView {
       if (th.x + th.halfWidth < x0 || th.x - th.halfWidth > x1) continue;
       const gy = groundAt(sky, th.x);
       const top = th.top + 20;
-      g.rect(sx(th.x - th.halfWidth), sy(top), th.halfWidth * 2 * S, (top - gy) * S).fill({ color: p.thermal, alpha: 0.07 });
-      g.rect(sx(th.x - th.halfWidth * 0.45), sy(top), th.halfWidth * 0.9 * S, (top - gy) * S).fill({ color: p.thermal, alpha: 0.06 });
+      g.rect(sx(th.x - th.halfWidth), sy(top), th.halfWidth * 2 * S, (top - gy) * S).fill({
+        color: p.thermal,
+        alpha: 0.07,
+      });
+      g.rect(sx(th.x - th.halfWidth * 0.45), sy(top), th.halfWidth * 0.9 * S, (top - gy) * S).fill({
+        color: p.thermal,
+        alpha: 0.06,
+      });
       const span = top - gy;
       for (let i = 0; i < 18; i++) {
         const y = gy + ((t * th.strength * 4 + i * 97 + hash(i) * 50) % span);
@@ -266,7 +328,10 @@ export class SkyView {
         const y = gy + span - ((t * z.rate * 6 + i * 71) % span);
         const X = sx(x);
         const Y = sy(y);
-        g.moveTo(X - 3, Y - 3).lineTo(X, Y).lineTo(X + 3, Y - 3).stroke({ width: 1.2, color: p.sink, alpha: 0.35 });
+        g.moveTo(X - 3, Y - 3)
+          .lineTo(X, Y)
+          .lineTo(X + 3, Y - 3)
+          .stroke({ width: 1.2, color: p.sink, alpha: 0.35 });
       }
     }
 
@@ -282,7 +347,10 @@ export class SkyView {
       const pics = this.art?.clouds;
       if (pics?.length) {
         // A painted cloud picture over its shade.
-        g.ellipse(cx, sy(c.bottom) - rh * 0.25, rw, rh * 0.35).fill({ color: p.cloudShade, alpha: 0.6 });
+        g.ellipse(cx, sy(c.bottom) - rh * 0.25, rw, rh * 0.35).fill({
+          color: p.cloudShade,
+          alpha: 0.6,
+        });
         const cl = this.skySprite(pics[ci % pics.length]);
         cl.width = rw * 2.2;
         cl.height = rh * 2.2;
@@ -329,12 +397,20 @@ export class SkyView {
     this.drawOverlay(o, s, me, w, h);
   }
 
-  private drawHills(g: Graphics, shift: number, base: number, amp: number, color: number, seed: number) {
+  private drawHills(
+    g: Graphics,
+    shift: number,
+    base: number,
+    amp: number,
+    color: number,
+    seed: number,
+  ) {
     const { width: w, height: h } = this.app.screen;
     const pts: number[] = [0, h];
     for (let x = 0; x <= w + 20; x += 20) {
       const u = (x + shift) / 260;
-      const y = base - amp * (0.55 + 0.3 * Math.sin(u + seed) + 0.15 * Math.sin(u * 2.7 + seed * 3));
+      const y =
+        base - amp * (0.55 + 0.3 * Math.sin(u + seed) + 0.15 * Math.sin(u * 2.7 + seed * 3));
       pts.push(x, y);
     }
     pts.push(w + 20, h);
@@ -345,10 +421,18 @@ export class SkyView {
     }
     g.stroke({ width: 2, color: 0xffffff, alpha: 0.12 });
     for (let k = 0; k < 6; k++) {
-      const x = ((k * 211 + seed * 97 - shift * 0.9) % (w + 200) + w + 200) % (w + 200) - 100;
-      g.poly([x, base - amp * 0.4, x + amp * 0.8, base + amp * 0.6, x - amp * 0.3, base + amp * 0.7]).fill({ color: 0x000000, alpha: 0.06 });
+      const x = ((((k * 211 + seed * 97 - shift * 0.9) % (w + 200)) + w + 200) % (w + 200)) - 100;
+      g.poly([
+        x,
+        base - amp * 0.4,
+        x + amp * 0.8,
+        base + amp * 0.6,
+        x - amp * 0.3,
+        base + amp * 0.7,
+      ]).fill({ color: 0x000000, alpha: 0.06 });
     }
-    for (let i = 0; i < 4; i++) g.rect(0, base + amp * (0.2 + i * 0.25), w + 20, h).fill({ color: 0x000000, alpha: 0.025 });
+    for (let i = 0; i < 4; i++)
+      g.rect(0, base + amp * (0.2 + i * 0.25), w + 20, h).fill({ color: 0x000000, alpha: 0.025 });
   }
 
   private drawTerrain(
@@ -393,7 +477,11 @@ export class SkyView {
       const a = sx(-140);
       const b = sx(-20);
       const top = sy(LAUNCH_ALT) - 40 * Math.max(S, 0.6);
-      g.moveTo(a, sy(LAUNCH_ALT)).lineTo(a, top).moveTo(b, sy(LAUNCH_ALT)).lineTo(b, top).stroke({ width: 2, color: 0x5a3a1e });
+      g.moveTo(a, sy(LAUNCH_ALT))
+        .lineTo(a, top)
+        .moveTo(b, sy(LAUNCH_ALT))
+        .lineTo(b, top)
+        .stroke({ width: 2, color: 0x5a3a1e });
       const n = 10;
       for (let i = 0; i < n; i++) {
         const k = (i + 0.5) / n;
@@ -405,7 +493,9 @@ export class SkyView {
       const hy = sy(LAUNCH_ALT);
       const hw = 46 * Math.max(S, 0.6);
       g.rect(hx, hy - hw * 0.55, hw, hw * 0.55).fill(0xb88a54);
-      g.poly([hx - 6, hy - hw * 0.55, hx + hw / 2, hy - hw, hx + hw + 6, hy - hw * 0.55]).fill(0x8a3b2a);
+      g.poly([hx - 6, hy - hw * 0.55, hx + hw / 2, hy - hw, hx + hw + 6, hy - hw * 0.55]).fill(
+        0x8a3b2a,
+      );
     }
 
     // Landing field, target rings and a windsock.
@@ -419,13 +509,25 @@ export class SkyView {
         [45, 0xffffff],
         [18, 0xd8332a],
       ];
-      for (const [r, c] of rings) g.ellipse(tx, fy + 1, r * S, Math.max(2, r * S * 0.08)).fill({ color: c, alpha: 0.9 });
+      for (const [r, c] of rings)
+        g.ellipse(tx, fy + 1, r * S, Math.max(2, r * S * 0.08)).fill({ color: c, alpha: 0.9 });
       const wx = sx(sky.targetX - 180);
       const pole = 34 * Math.max(S, 0.6);
-      g.moveTo(wx, fy).lineTo(wx, fy - pole).stroke({ width: 2, color: 0x666666 });
+      g.moveTo(wx, fy)
+        .lineTo(wx, fy - pole)
+        .stroke({ width: 2, color: 0x666666 });
       const len = 6 + sky.wind * 6;
       const droop = (1 - Math.min(1, sky.wind / 3)) * 10;
-      g.poly([wx, fy - pole, wx - len, fy - pole + 2 + droop, wx - len, fy - pole + 7 + droop, wx, fy - pole + 9]).fill(0xe86f2a);
+      g.poly([
+        wx,
+        fy - pole,
+        wx - len,
+        fy - pole + 2 + droop,
+        wx - len,
+        fy - pole + 7 + droop,
+        wx,
+        fy - pole + 9,
+      ]).fill(0xe86f2a);
     }
 
     // Phewa Lake, with a couple of doonga boats.
@@ -479,7 +581,9 @@ export class SkyView {
     art.poly([...top, ...bottom]).fill(c.main);
     for (let i = 1; i < 6; i++) {
       const a = Math.PI + (i / 6) * Math.PI;
-      art.moveTo(Math.cos(a) * W * 0.46, Math.sin(a) * 7 - 18).lineTo(Math.cos(a) * W * 0.5, Math.sin(a) * 11 - 22);
+      art
+        .moveTo(Math.cos(a) * W * 0.46, Math.sin(a) * 7 - 18)
+        .lineTo(Math.cos(a) * W * 0.5, Math.sin(a) * 11 - 22);
     }
     art.stroke({ width: 1.2, color: c.edge, alpha: 0.9 });
     for (const lx of [-0.42, -0.2, 0.2, 0.42]) art.moveTo(lx * W, -19).lineTo(0, 6);
@@ -508,13 +612,21 @@ export class SkyView {
     const label = new Container();
     const name = new Text({
       text: p.isYou ? "You" : p.name,
-      style: { fontFamily: "system-ui, sans-serif", fontSize: 12, fontWeight: "700", fill: 0xffffff },
+      style: {
+        fontFamily: "system-ui, sans-serif",
+        fontSize: 12,
+        fontWeight: "700",
+        fill: 0xffffff,
+      },
     });
     name.anchor.set(0.5, 0.5);
     const tw = Math.ceil(name.width) + 10;
     const th = Math.ceil(name.height) + 2;
-    const pill = new Graphics().roundRect(-tw / 2, -th, tw, th, th / 2).fill({ color: 0x111111, alpha: p.isYou ? 0.78 : 0.6 });
-    if (p.isYou) pill.roundRect(-tw / 2, -th, tw, th, th / 2).stroke({ width: 1.5, color: p.colour });
+    const pill = new Graphics()
+      .roundRect(-tw / 2, -th, tw, th, th / 2)
+      .fill({ color: 0x111111, alpha: p.isYou ? 0.78 : 0.6 });
+    if (p.isYou)
+      pill.roundRect(-tw / 2, -th, tw, th, th / 2).stroke({ width: 1.5, color: p.colour });
     name.position.set(0, Math.round(-th / 2));
     label.addChild(pill, name);
     this.pilotsLayer.addChild(box, label);
@@ -523,7 +635,12 @@ export class SkyView {
     return sp;
   }
 
-  private drawPilots(s: FlightSession, sx: (x: number) => number, sy: (y: number) => number, S: number) {
+  private drawPilots(
+    s: FlightSession,
+    sx: (x: number) => number,
+    sy: (y: number) => number,
+    S: number,
+  ) {
     const pilots = s.pilots();
     const live = new Set(pilots.map((p) => p.id));
     for (const [id, sp] of this.sprites) {
@@ -572,7 +689,8 @@ export class SkyView {
       for (const p of pilots) {
         if (p.isYou) continue;
         const tag = this.sprites.get(p.id)?.label;
-        if (tag && Math.abs(tag.x - myTag.x) < 70 && Math.abs(tag.y - myTag.y) < 20) tag.visible = false;
+        if (tag && Math.abs(tag.x - myTag.x) < 70 && Math.abs(tag.y - myTag.y) < 20)
+          tag.visible = false;
       }
     }
   }
@@ -596,13 +714,22 @@ export class SkyView {
     for (let x = from; x <= to; x += (to - from) / 120) pts.push(fx(x), fy(groundAt(sky, x)));
     pts.push(fx(to), my + mh);
     o.poly(pts).fill({ color: this.pal.ground, alpha: 0.9 });
-    o.rect(fx(sky.lakeStart), fy(LAKE_ALT), fx(to) - fx(sky.lakeStart), my + mh - fy(LAKE_ALT)).fill(this.pal.lake);
-    o.moveTo(fx(sky.targetX), fy(FIELD_ALT)).lineTo(fx(sky.targetX), my + 4).stroke({ width: 1.5, color: 0xd8332a });
-    for (const th of sky.thermals) o.circle(fx(th.x), fy(th.top), 2).fill({ color: 0xffffff, alpha: 0.7 });
+    o.rect(
+      fx(sky.lakeStart),
+      fy(LAKE_ALT),
+      fx(to) - fx(sky.lakeStart),
+      my + mh - fy(LAKE_ALT),
+    ).fill(this.pal.lake);
+    o.moveTo(fx(sky.targetX), fy(FIELD_ALT))
+      .lineTo(fx(sky.targetX), my + 4)
+      .stroke({ width: 1.5, color: 0xd8332a });
+    for (const th of sky.thermals)
+      o.circle(fx(th.x), fy(th.top), 2).fill({ color: 0xffffff, alpha: 0.7 });
     for (const p of s.pilots()) {
       const c = CANOPIES[p.colour % CANOPIES.length].main;
       o.circle(fx(p.x), Math.max(my + 3, fy(p.y)), p.isYou ? 4 : 3).fill(c);
-      if (p.isYou) o.circle(fx(p.x), Math.max(my + 3, fy(p.y)), 4).stroke({ width: 1.5, color: 0xffffff });
+      if (p.isYou)
+        o.circle(fx(p.x), Math.max(my + 3, fy(p.y)), 4).stroke({ width: 1.5, color: 0xffffff });
     }
 
     // Countdown.

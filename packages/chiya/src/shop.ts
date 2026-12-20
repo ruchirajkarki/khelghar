@@ -1,15 +1,15 @@
-import { itemInfo, customerInfo, type CustomerType, type ItemId } from "./content";
+import { type CustomerType, customerInfo, type ItemId, itemInfo } from "./content";
 import {
   arrivalRate,
   autoWork,
   customerWeights,
   orderWeights,
+  type Progress,
   patienceBoost,
   salePrice,
   seats,
   stoves,
   tapWork,
-  type Progress,
 } from "./economy";
 
 /**
@@ -84,8 +84,14 @@ function newCustomer(shop: Shop): Shop {
   let seed = shop.seed;
   let type: CustomerType;
   let item: ItemId;
-  [seed, type] = pick(seed, customerWeights(p).map((c) => ({ value: c.type, weight: c.weight })));
-  [seed, item] = pick(seed, orderWeights(p, type).map((o) => ({ value: o.item, weight: o.weight })));
+  [seed, type] = pick(
+    seed,
+    customerWeights(p).map((c) => ({ value: c.type, weight: c.weight })),
+  );
+  [seed, item] = pick(
+    seed,
+    orderWeights(p, type).map((o) => ({ value: o.item, weight: o.weight })),
+  );
   const patience = customerInfo(type).patience * patienceBoost(p);
   const c: Customer = {
     id: shop.nextId,
@@ -97,7 +103,13 @@ function newCustomer(shop: Shop): Shop {
     patience,
     maxPatience: patience,
   };
-  return { ...shop, seed, nextId: shop.nextId + 1, queue: [...shop.queue, c], events: [...shop.events, { kind: "arrive", id: c.id }] };
+  return {
+    ...shop,
+    seed,
+    nextId: shop.nextId + 1,
+    queue: [...shop.queue, c],
+    events: [...shop.events, { kind: "arrive", id: c.id }],
+  };
 }
 
 /** Hand over every finished order and get paid. */
@@ -115,7 +127,14 @@ function settle(shop: Shop, byTap: boolean): Shop {
     },
     events: [
       ...shop.events,
-      ...finished.map((c) => ({ kind: "served" as const, id: c.id, type: c.type, item: c.item, amount: c.pay, byTap })),
+      ...finished.map((c) => ({
+        kind: "served" as const,
+        id: c.id,
+        type: c.type,
+        item: c.item,
+        amount: c.pay,
+        byTap,
+      })),
     ],
   };
 }
@@ -154,7 +173,11 @@ export function step(shop: Shop, dt: number): Shop {
   while (left >= s.nextArrival) {
     left -= s.nextArrival;
     if (s.queue.length >= seats(s.progress)) {
-      s = { ...s, progress: { ...s.progress, missed: s.progress.missed + 1 }, events: [...s.events, { kind: "full" }] };
+      s = {
+        ...s,
+        progress: { ...s.progress, missed: s.progress.missed + 1 },
+        events: [...s.events, { kind: "full" }],
+      };
     } else {
       s = newCustomer(s);
     }

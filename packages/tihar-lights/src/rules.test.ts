@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  RECIPES,
   allLitButSplit,
   buildBoard,
   cycleLink,
+  type Difficulty,
   dailyDifficulty,
   dailyNumber,
   dailyPuzzle,
@@ -16,10 +16,10 @@ import {
   levelPuzzle,
   linkBetween,
   nepalDateKey,
+  type Puzzle,
+  RECIPES,
   setLink,
   solve,
-  type Difficulty,
-  type Puzzle,
 } from "./index";
 
 /**
@@ -67,7 +67,7 @@ describe("board", () => {
     const across = linkBetween(plus, 1, 2)!.id;
     const down = linkBetween(plus, 0, 3)!.id;
     expect(plus.crosses[across]).toEqual([down]);
-    let s = cycleLink(plus, emptyStrings(plus), across);
+    const s = cycleLink(plus, emptyStrings(plus), across);
     expect(s.ok).toBe(true);
     if (!s.ok) return;
     const blocked = cycleLink(plus, s.strings, down);

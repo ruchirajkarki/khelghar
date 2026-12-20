@@ -1,5 +1,17 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import {
+  type ChatLine,
+  type ClientMessages,
+  DICE_COUNT,
+  FACES,
+  type JoinOptions,
+  LbTable,
+  ROOM_NAME,
+  type RoundChoice,
+  type TableView,
+} from "@khelghar/langur-burja";
 /**
  * A Langur Burja table, either:
  * - online: a room on the game server (friends join with a code), or
@@ -8,18 +20,6 @@
  * Both give the screens the same table view, chat and send().
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import {
-  DICE_COUNT,
-  FACES,
-  LbTable,
-  ROOM_NAME,
-  type ChatLine,
-  type ClientMessages,
-  type JoinOptions,
-  type RoundChoice,
-  type TableView,
-} from "@khelghar/langur-burja";
 
 const SAVED = "khelghar:langur-burja:seat";
 const LOCAL_ID = "me";
@@ -186,10 +186,13 @@ export function useLbTable() {
 
   // ---- both ----------------------------------------------------------
 
-  const send = useCallback(<K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => {
-    if (localRef.current) localRef.current.handle(LOCAL_ID, type, payload);
-    else roomRef.current?.send(type, payload);
-  }, []);
+  const send = useCallback(
+    <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => {
+      if (localRef.current) localRef.current.handle(LOCAL_ID, type, payload);
+      else roomRef.current?.send(type, payload);
+    },
+    [],
+  );
 
   const leave = useCallback(() => {
     if (localRef.current) {

@@ -1,5 +1,16 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import {
+  type ChatLine,
+  type ClientMessages,
+  type Grade,
+  type JoinOptions,
+  RaftTable,
+  ROOM_NAME,
+  type Snap,
+  type TableView,
+} from "@khelghar/rafting";
 /**
  * A raft, either:
  * - online: a table on the game server, through the shared lobby
@@ -9,17 +20,6 @@
  * Both give the screens the same table view, snapshots, chat and send().
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import {
-  ROOM_NAME,
-  RaftTable,
-  type ChatLine,
-  type ClientMessages,
-  type Grade,
-  type JoinOptions,
-  type Snap,
-  type TableView,
-} from "@khelghar/rafting";
 import type { JoinRequest } from "@/lib/game-server";
 import { useGameRoom } from "@/lib/use-game-room";
 import { SnapStore } from "./snap-store";

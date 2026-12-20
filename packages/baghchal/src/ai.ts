@@ -3,18 +3,19 @@
  * pruning. Pure TypeScript, so the browser (solo games) and the game server
  * (bots that top up quick play) use the same bot.
  */
+
+import type { Bot } from "./players";
 import {
   ADJACENT,
+  applyMove,
+  type GameState,
   GOATS_TO_CAPTURE,
   JUMPS,
-  POINTS,
-  applyMove,
   legalMoves,
-  type GameState,
   type Move,
+  POINTS,
   type Side,
 } from "./rules";
-import type { Bot } from "./players";
 
 export type Level = "easy" | "medium" | "hard";
 

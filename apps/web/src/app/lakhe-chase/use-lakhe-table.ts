@@ -1,5 +1,16 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import {
+  type ChatLine,
+  type ClientMessages,
+  type JoinOptions,
+  LakheTable,
+  ROOM_NAME,
+  type Settings,
+  type Snapshot,
+  type TableView,
+} from "@khelghar/lakhe-chase";
 /**
  * A Lakhe chase table, either:
  * - online: a room on the game server (private room by code, or quick play),
@@ -10,17 +21,6 @@
  * table view, chat and send().
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import {
-  LakheTable,
-  ROOM_NAME,
-  type ChatLine,
-  type ClientMessages,
-  type JoinOptions,
-  type Settings,
-  type Snapshot,
-  type TableView,
-} from "@khelghar/lakhe-chase";
 import type { JoinRequest } from "@/lib/game-server";
 import { useGameRoom } from "@/lib/use-game-room";
 import { Motion } from "./motion";

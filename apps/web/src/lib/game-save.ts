@@ -18,7 +18,10 @@ export type SaveSource = "local" | "account" | null;
 
 const key = (game: string) => `khelghar-save:${game}`;
 
-export function readLocal<T>(game: string, isValid: (x: unknown) => x is T): SaveEnvelope<T> | null {
+export function readLocal<T>(
+  game: string,
+  isValid: (x: unknown) => x is T,
+): SaveEnvelope<T> | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(key(game));
@@ -40,7 +43,10 @@ export function writeLocal<T>(game: string, env: SaveEnvelope<T>) {
 }
 
 /** The account copy, or "signed-out" when nobody is signed in. */
-export async function readAccount<T>(game: string, isValid: (x: unknown) => x is T): Promise<SaveEnvelope<T> | null | "signed-out"> {
+export async function readAccount<T>(
+  game: string,
+  isValid: (x: unknown) => x is T,
+): Promise<SaveEnvelope<T> | null | "signed-out"> {
   try {
     const res = await fetch(`/api/saves/${game}`, { cache: "no-store" });
     if (res.status === 401) return "signed-out";
@@ -53,7 +59,11 @@ export async function readAccount<T>(game: string, isValid: (x: unknown) => x is
   }
 }
 
-export async function writeAccount<T>(game: string, env: SaveEnvelope<T>, keepalive = false): Promise<boolean> {
+export async function writeAccount<T>(
+  game: string,
+  env: SaveEnvelope<T>,
+  keepalive = false,
+): Promise<boolean> {
   try {
     const res = await fetch(`/api/saves/${game}`, {
       method: "PUT",

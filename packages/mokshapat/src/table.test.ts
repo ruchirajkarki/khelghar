@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { MokshapatTable, makeTiming, type TableHost } from "./table";
-import type { GameSummary } from "./rules";
 import type { ChatLine } from "./protocol";
+import type { GameSummary } from "./rules";
+import { MokshapatTable, makeTiming, type TableHost } from "./table";
 
 function fakeHost(seed = 1) {
   let t = 0;
@@ -77,7 +77,10 @@ describe("a Mokshapat table", () => {
 
   it("only lets the player whose turn it is roll, and waits for the move to show", () => {
     const h = fakeHost();
-    const table = new MokshapatTable(h.host, { code: "ABCD", options: { players: 2, sixAgain: false } });
+    const table = new MokshapatTable(h.host, {
+      code: "ABCD",
+      options: { players: 2, sixAgain: false },
+    });
     table.join("a", "Asha");
     table.join("b", "Bimal");
     table.handle("a", "start", {});
@@ -133,7 +136,11 @@ describe("a Mokshapat table", () => {
 
   it("quick play keeps the standard rules; startWithBots fills the empty seats", () => {
     const h = fakeHost();
-    const table = new MokshapatTable(h.host, { code: "QUIK", quick: true, options: { mode: "classic" } });
+    const table = new MokshapatTable(h.host, {
+      code: "QUIK",
+      quick: true,
+      options: { mode: "classic" },
+    });
     expect(table.options.mode).toBe("mokshapat");
     table.join("a", "Asha");
     table.handle("a", "setOptions", { options: { mode: "classic" } });

@@ -48,8 +48,7 @@ export interface GameState {
 export const rowOf = (p: number) => Math.floor(p / SIZE);
 export const colOf = (p: number) => p % SIZE;
 export const pointAt = (row: number, col: number) => row * SIZE + col;
-const onBoard = (r: number, c: number) =>
-  r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+const onBoard = (r: number, c: number) => r >= 0 && r < SIZE && c >= 0 && c < SIZE;
 
 /** True if this point has diagonal lines through it. */
 export const hasDiagonals = (p: number) => (rowOf(p) + colOf(p)) % 2 === 0;
@@ -72,33 +71,29 @@ function directionsFrom(p: number) {
 }
 
 /** Neighbours of each point along the board lines. */
-export const ADJACENT: readonly (readonly number[])[] = Array.from(
+export const ADJACENT: readonly (readonly number[])[] = Array.from({ length: POINTS }, (_, p) => {
+  const r = rowOf(p);
+  const c = colOf(p);
+  return directionsFrom(p)
+    .filter(([dr, dc]) => onBoard(r + dr, c + dc))
+    .map(([dr, dc]) => pointAt(r + dr, c + dc));
+});
+
+/** For each point, the straight-line jumps a tiger could make: [over, to]. */
+export const JUMPS: readonly (readonly (readonly [number, number])[])[] = Array.from(
   { length: POINTS },
   (_, p) => {
     const r = rowOf(p);
     const c = colOf(p);
     return directionsFrom(p)
-      .filter(([dr, dc]) => onBoard(r + dr, c + dc))
-      .map(([dr, dc]) => pointAt(r + dr, c + dc));
+      .filter(([dr, dc]) => onBoard(r + 2 * dr, c + 2 * dc))
+      .map(([dr, dc]) => [pointAt(r + dr, c + dc), pointAt(r + 2 * dr, c + 2 * dc)] as const);
   },
 );
 
-/** For each point, the straight-line jumps a tiger could make: [over, to]. */
-export const JUMPS: readonly (readonly (readonly [number, number])[])[] =
-  Array.from({ length: POINTS }, (_, p) => {
-    const r = rowOf(p);
-    const c = colOf(p);
-    return directionsFrom(p)
-      .filter(([dr, dc]) => onBoard(r + 2 * dr, c + 2 * dc))
-      .map(
-        ([dr, dc]) =>
-          [pointAt(r + dr, c + dc), pointAt(r + 2 * dr, c + 2 * dc)] as const,
-      );
-  });
-
 /** Every board line segment between neighbouring points, each once. */
-export const LINES: readonly (readonly [number, number])[] = ADJACENT.flatMap(
-  (ns, p) => ns.filter((n) => n > p).map((n) => [p, n] as const),
+export const LINES: readonly (readonly [number, number])[] = ADJACENT.flatMap((ns, p) =>
+  ns.filter((n) => n > p).map((n) => [p, n] as const),
 );
 
 export function positionKey(board: readonly Piece[], turn: Side): string {
@@ -129,8 +124,7 @@ function pseudoLegalMoves(s: GameState): Move[] {
   const moves: Move[] = [];
   if (s.turn === "goat") {
     if (isPlacementPhase(s)) {
-      for (let p = 0; p < POINTS; p++)
-        if (board[p] === null) moves.push({ type: "place", to: p });
+      for (let p = 0; p < POINTS; p++) if (board[p] === null) moves.push({ type: "place", to: p });
     } else {
       for (let p = 0; p < POINTS; p++) {
         if (board[p] !== "G") continue;
@@ -171,9 +165,7 @@ export function legalMoves(s: GameState): Move[] {
   const moves = pseudoLegalMoves(s);
   if (isPlacementPhase(s)) return moves;
   const seen = new Set(s.history);
-  return moves.filter(
-    (m) => !seen.has(positionKey(boardAfter(s.board, m), other(s.turn))),
-  );
+  return moves.filter((m) => !seen.has(positionKey(boardAfter(s.board, m), other(s.turn))));
 }
 
 export function sameMove(a: Move, b: Move): boolean {
@@ -203,10 +195,7 @@ export function applyMove(s: GameState, move: Move): GameState {
   const goatsPlaced = s.goatsPlaced + (legal.type === "place" ? 1 : 0);
   const goatsCaptured = s.goatsCaptured + (legal.type === "jump" ? 1 : 0);
   const turn = other(s.turn);
-  const history =
-    goatsPlaced >= TOTAL_GOATS
-      ? [...s.history, positionKey(board, turn)]
-      : s.history;
+  const history = goatsPlaced >= TOTAL_GOATS ? [...s.history, positionKey(board, turn)] : s.history;
 
   let next: GameState = {
     board,

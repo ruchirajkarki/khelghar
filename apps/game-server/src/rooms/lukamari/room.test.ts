@@ -1,6 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client, type Room } from "@colyseus/sdk";
-import { ROOM_NAME, SPOTS, kindsFor, type TableView } from "@khelghar/lukamari";
+import { kindsFor, ROOM_NAME, SPOTS, type TableView } from "@khelghar/lukamari";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // Run this game's timers 40x faster. Set before the room module loads.
 process.env.LK_SPEED = "40";
@@ -87,7 +87,10 @@ describe("online lukamari", () => {
 
     // While seeking, a seeker's view never says who is inside a prop.
     for (const p of [host, friend]) {
-      const seekerViews = p.seen.filter((v) => v.game?.role === "seeker" && (v.game.phase === "hiding" || v.game.phase === "seeking"));
+      const seekerViews = p.seen.filter(
+        (v) =>
+          v.game?.role === "seeker" && (v.game.phase === "hiding" || v.game.phase === "seeking"),
+      );
       expect(seekerViews.length).toBeGreaterThan(0);
       for (const v of seekerViews) {
         expect(JSON.stringify(v.game!.props)).not.toMatch(/who/);

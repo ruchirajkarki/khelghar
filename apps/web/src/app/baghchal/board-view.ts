@@ -4,24 +4,25 @@
  * from the current Theme. The React component tells it what to show, and it
  * reports which board point was tapped.
  */
-import { Application, Container, Graphics, Sprite, type Texture } from "pixi.js";
-import { POINTS, LINES, colOf, rowOf, type Piece } from "@khelghar/baghchal";
+
+import { colOf, LINES, type Piece, POINTS, rowOf } from "@khelghar/baghchal";
 import type { PieceStyle, Theme } from "@khelghar/themes";
-import { drawEmblem, drawToken } from "./pieces";
+import { Application, Container, Graphics, Sprite, type Texture } from "pixi.js";
 import {
+  type BandMotif,
   bevelFrame,
   carvedBand,
   darken,
   gloss,
-  lighten,
   lightAndVignette,
+  lighten,
   luma,
   metalStud,
   softShadow,
-  type BandMotif,
 } from "@/lib/art";
-import { boardPictureFits, loadArtAnims, loadArtSet } from "@/lib/art/images";
 import { ArtActor } from "@/lib/art/actor";
+import { boardPictureFits, loadArtAnims, loadArtSet } from "@/lib/art/images";
+import { drawEmblem, drawToken } from "./pieces";
 
 export interface BoardHighlights {
   /** Pieces the current player can pick up. */
@@ -102,7 +103,14 @@ export class BoardView {
     }
     el.appendChild(this.app.canvas);
     this.app.canvas.style.touchAction = "none";
-    this.app.stage.addChild(this.boardLayer, this.boardArt, this.linesLayer, this.overlay, this.pieces, this.effects);
+    this.app.stage.addChild(
+      this.boardLayer,
+      this.boardArt,
+      this.linesLayer,
+      this.overlay,
+      this.pieces,
+      this.effects,
+    );
     this.app.stage.eventMode = "static";
     this.app.stage.hitArea = this.app.screen;
     this.app.stage.on("pointertap", (e) => {
@@ -111,20 +119,20 @@ export class BoardView {
     });
     this.app.stage.on("pointermove", (e) => {
       const p = this.pointNear(e.global.x, e.global.y);
-      this.app.canvas.style.cursor =
-        p !== null && this.isClickable(p) ? "pointer" : "default";
+      this.app.canvas.style.cursor = p !== null && this.isClickable(p) ? "pointer" : "default";
     });
     this.app.renderer.on("resize", () => this.redrawAll());
     this.ready = true;
     this.redrawAll();
     // Pictures, when the atlas has them, replace the drawn art once loaded.
-    void Promise.all([loadArtSet("baghchal", ["board"] as const), loadArtAnims("baghchal", ["tiger", "goat"] as const)]).then(
-      ([set, anims]) => {
-        if (this.destroyed || (!set.board && !anims.tiger && !anims.goat)) return;
-        this.art = { board: set.board, tiger: anims.tiger, goat: anims.goat };
-        this.redrawAll();
-      },
-    );
+    void Promise.all([
+      loadArtSet("baghchal", ["board"] as const),
+      loadArtAnims("baghchal", ["tiger", "goat"] as const),
+    ]).then(([set, anims]) => {
+      if (this.destroyed || (!set.board && !anims.tiger && !anims.goat)) return;
+      this.art = { board: set.board, tiger: anims.tiger, goat: anims.goat };
+      this.redrawAll();
+    });
   }
 
   destroy() {
@@ -158,7 +166,9 @@ export class BoardView {
   }
   /** Where the grid sits, as shares of the board: the picture has its own. */
   private get grid() {
-    return this.pictureBoard ? { x0: 0.165, y0: 0.165, span: 0.656 } : { x0: 0.14, y0: 0.14, span: 0.72 };
+    return this.pictureBoard
+      ? { x0: 0.165, y0: 0.165, span: 0.656 }
+      : { x0: 0.14, y0: 0.14, span: 0.72 };
   }
   private get cell() {
     return (this.size * this.grid.span) / 4;
@@ -223,7 +233,12 @@ export class BoardView {
     for (const c of this.boardArt.removeChildren()) c.destroy();
     if (this.pictureBoard && this.art.board) {
       // The carved stone board picture: it brings its own rim, lines and sockets.
-      const sq = { x: this.originX + S * 0.01, y: this.originY + S * 0.01, w: S * 0.98, h: S * 0.98 };
+      const sq = {
+        x: this.originX + S * 0.01,
+        y: this.originY + S * 0.01,
+        w: S * 0.98,
+        h: S * 0.98,
+      };
       softShadow(g, sq, S * 0.02, { alpha: 0.5, spread: S * 0.03 });
       const sp = new Sprite(this.art.board);
       sp.position.set(this.originX, this.originY);
@@ -238,32 +253,41 @@ export class BoardView {
     softShadow(g, outer, r, { alpha: 0.5, spread: S * 0.03 });
     const inner = bevelFrame(g, outer, r, rimW, b.rim, { edge: b.rimShadow, depth: S * 0.012 });
     const bandColor = luma(b.rim) > 0.55 ? darken(b.rim, 0.28) : lighten(b.rim, 0.22);
-    carvedBand(g, { x: outer.x + rimW * 0.12, y: outer.y + rimW * 0.12, w: outer.w - rimW * 0.24, h: outer.h - rimW * 0.24 }, rimW * 0.76, bandColor, RIM_MOTIF[b.surface], {
-      alpha: 0.55,
-      accent: b.rimShadow,
-    });
+    carvedBand(
+      g,
+      {
+        x: outer.x + rimW * 0.12,
+        y: outer.y + rimW * 0.12,
+        w: outer.w - rimW * 0.24,
+        h: outer.h - rimW * 0.24,
+      },
+      rimW * 0.76,
+      bandColor,
+      RIM_MOTIF[b.surface],
+      {
+        alpha: 0.55,
+        accent: b.rimShadow,
+      },
+    );
 
     g.roundRect(inner.x, inner.y, inner.w, inner.h, inner.r).fill(b.base);
     const area = { x: inner.x, y: inner.y, w: inner.w, r: inner.r };
-
-    {
-      switch (b.surface) {
-        case "stone":
-          this.paintStone(g, area);
-          break;
-        case "flat":
-          this.paintFlat(g, area);
-          break;
-        case "fabric":
-          this.paintFabric(g, area);
-          break;
-        case "snow":
-          this.paintSnow(g, area);
-          break;
-        case "night":
-          this.paintNight(g, area);
-          break;
-      }
+    switch (b.surface) {
+      case "stone":
+        this.paintStone(g, area);
+        break;
+      case "flat":
+        this.paintFlat(g, area);
+        break;
+      case "fabric":
+        this.paintFabric(g, area);
+        break;
+      case "snow":
+        this.paintSnow(g, area);
+        break;
+      case "night":
+        this.paintNight(g, area);
+        break;
     }
 
     // Lamp light from the top left and darker corners.
@@ -272,7 +296,11 @@ export class BoardView {
       light: night ? 0.05 : 0.12,
       shade: night ? 0.35 : luma(b.base) > 0.7 ? 0.1 : 0.26,
     });
-    lg.roundRect(inner.x, inner.y, inner.w, inner.h, inner.r).stroke({ width: S * 0.004, color: b.rimShadow, alpha: 0.7 });
+    lg.roundRect(inner.x, inner.y, inner.w, inner.h, inner.r).stroke({
+      width: S * 0.004,
+      color: b.rimShadow,
+      alpha: 0.7,
+    });
 
     this.drawLines(lg);
   }
@@ -291,8 +319,10 @@ export class BoardView {
     // Grain speckles.
     for (let i = 0; i < 900; i++) {
       const c = b.texture[i % b.texture.length];
-      g.circle(a.x + rand() * a.w, a.y + rand() * a.w, a.w * (0.0015 + rand() * 0.003))
-        .fill({ color: c, alpha: 0.6 });
+      g.circle(a.x + rand() * a.w, a.y + rand() * a.w, a.w * (0.0015 + rand() * 0.003)).fill({
+        color: c,
+        alpha: 0.6,
+      });
     }
     // A few hairline cracks.
     for (let i = 0; i < 5; i++) {
@@ -311,15 +341,24 @@ export class BoardView {
     const fx = this.originX + inset;
     const fy = this.originY + inset;
     const fw = this.size - 2 * inset;
-    g.rect(fx + 1.5, fy + 1.5, fw, fw).stroke({ width: this.size * 0.004, color: b.lineAccent, alpha: 0.6 });
+    g.rect(fx + 1.5, fy + 1.5, fw, fw).stroke({
+      width: this.size * 0.004,
+      color: b.lineAccent,
+      alpha: 0.6,
+    });
     g.rect(fx, fy, fw, fw).stroke({ width: this.size * 0.004, color: b.line, alpha: 0.8 });
   }
 
   private paintFlat(g: Graphics, a: { x: number; y: number; w: number; r: number }) {
     const b = this.theme.board;
     const inset = this.margin * 0.5;
-    g.roundRect(this.originX + inset, this.originY + inset, this.size - 2 * inset, this.size - 2 * inset, a.r * 0.7)
-      .fill({ color: b.texture[0] });
+    g.roundRect(
+      this.originX + inset,
+      this.originY + inset,
+      this.size - 2 * inset,
+      this.size - 2 * inset,
+      a.r * 0.7,
+    ).fill({ color: b.texture[0] });
   }
 
   private paintFabric(g: Graphics, a: { x: number; y: number; w: number }) {
@@ -334,9 +373,18 @@ export class BoardView {
         // Row of black triangles with cream tips.
         for (let i = 0; i < n; i++) {
           const x = a.x + i * cw;
-          g.poly([x, y + h, x + cw / 2, y + h * 0.15, x + cw, y + h]).fill({ color: black, alpha: 0.85 });
-          g.poly([x + cw * 0.35, y + h * 0.75, x + cw / 2, y + h * 0.45, x + cw * 0.65, y + h * 0.75])
-            .fill({ color: cream, alpha: 0.9 });
+          g.poly([x, y + h, x + cw / 2, y + h * 0.15, x + cw, y + h]).fill({
+            color: black,
+            alpha: 0.85,
+          });
+          g.poly([
+            x + cw * 0.35,
+            y + h * 0.75,
+            x + cw / 2,
+            y + h * 0.45,
+            x + cw * 0.65,
+            y + h * 0.75,
+          ]).fill({ color: cream, alpha: 0.9 });
         }
       } else {
         // Row of diamonds: cream with a gold heart.
@@ -344,29 +392,57 @@ export class BoardView {
         for (let i = 0; i < n; i++) {
           const cx = a.x + i * cw + cw / 2;
           const cy = y + h / 2;
-          g.poly([cx, cy - h * 0.42, cx + cw * 0.38, cy, cx, cy + h * 0.42, cx - cw * 0.38, cy])
-            .fill({ color: cream, alpha: 0.85 });
-          g.poly([cx, cy - h * 0.18, cx + cw * 0.16, cy, cx, cy + h * 0.18, cx - cw * 0.16, cy])
-            .fill({ color: gold });
+          g.poly([
+            cx,
+            cy - h * 0.42,
+            cx + cw * 0.38,
+            cy,
+            cx,
+            cy + h * 0.42,
+            cx - cw * 0.38,
+            cy,
+          ]).fill({ color: cream, alpha: 0.85 });
+          g.poly([
+            cx,
+            cy - h * 0.18,
+            cx + cw * 0.16,
+            cy,
+            cx,
+            cy + h * 0.18,
+            cx - cw * 0.16,
+            cy,
+          ]).fill({ color: gold });
         }
       }
     }
     // Calm the pattern under the play area so pieces stay easy to see.
     const inset = this.margin * 0.55;
-    g.rect(this.originX + inset, this.originY + inset, this.size - 2 * inset, this.size - 2 * inset)
-      .fill({ color: dark, alpha: 0.45 });
+    g.rect(
+      this.originX + inset,
+      this.originY + inset,
+      this.size - 2 * inset,
+      this.size - 2 * inset,
+    ).fill({ color: dark, alpha: 0.45 });
   }
 
   private paintSnow(g: Graphics, a: { x: number; y: number; w: number }) {
     const [mist, ridge, white, deep] = this.theme.board.texture;
     // Sky fading towards the top.
     for (let i = 0; i < 10; i++) {
-      g.rect(a.x, a.y + (a.w * i) / 20, a.w, a.w / 20 + 1).fill({ color: mist, alpha: 0.5 - i * 0.05 });
+      g.rect(a.x, a.y + (a.w * i) / 20, a.w, a.w / 20 + 1).fill({
+        color: mist,
+        alpha: 0.5 - i * 0.05,
+      });
     }
     // Two mountain ranges along the bottom.
     const base = a.y + a.w;
-    const far = [0, 0.62, 0.12, 0.5, 0.25, 0.58, 0.38, 0.44, 0.52, 0.6, 0.66, 0.47, 0.8, 0.57, 0.92, 0.5, 1, 0.6];
-    const near = [0, 0.75, 0.15, 0.66, 0.3, 0.78, 0.45, 0.62, 0.6, 0.8, 0.78, 0.68, 0.9, 0.76, 1, 0.7];
+    const far = [
+      0, 0.62, 0.12, 0.5, 0.25, 0.58, 0.38, 0.44, 0.52, 0.6, 0.66, 0.47, 0.8, 0.57, 0.92, 0.5, 1,
+      0.6,
+    ];
+    const near = [
+      0, 0.75, 0.15, 0.66, 0.3, 0.78, 0.45, 0.62, 0.6, 0.8, 0.78, 0.68, 0.9, 0.76, 1, 0.7,
+    ];
     const poly = (pts: number[]) => {
       const out: number[] = [a.x, base];
       for (let i = 0; i < pts.length; i += 2) out.push(a.x + pts[i] * a.w, a.y + pts[i + 1] * a.w);
@@ -379,14 +455,24 @@ export class BoardView {
       if (far[i + 1] < far[i - 1] && far[i + 1] < far[i + 3]) {
         const px = a.x + far[i] * a.w;
         const py = a.y + far[i + 1] * a.w;
-        g.poly([px, py, px - a.w * 0.035, py + a.w * 0.035, px + a.w * 0.035, py + a.w * 0.035]).fill({ color: white, alpha: 0.9 });
+        g.poly([
+          px,
+          py,
+          px - a.w * 0.035,
+          py + a.w * 0.035,
+          px + a.w * 0.035,
+          py + a.w * 0.035,
+        ]).fill({ color: white, alpha: 0.9 });
       }
     }
     g.poly(poly(near)).fill({ color: deep, alpha: 0.28 });
     // Falling snow.
     const rand = rng(11);
     for (let i = 0; i < 120; i++) {
-      g.circle(a.x + rand() * a.w, a.y + rand() * a.w, a.w * (0.002 + rand() * 0.004)).fill({ color: white, alpha: 0.85 });
+      g.circle(a.x + rand() * a.w, a.y + rand() * a.w, a.w * (0.002 + rand() * 0.004)).fill({
+        color: white,
+        alpha: 0.85,
+      });
     }
   }
 
@@ -395,11 +481,18 @@ export class BoardView {
     const rand = rng(3);
     for (let i = 0; i < 6; i++) {
       const rad = a.w * (0.1 + rand() * 0.12);
-      g.circle(a.x + rad + rand() * (a.w - 2 * rad), a.y + rad + rand() * (a.w - 2 * rad), rad).fill({ color: haze, alpha: 0.25 });
+      g.circle(
+        a.x + rad + rand() * (a.w - 2 * rad),
+        a.y + rad + rand() * (a.w - 2 * rad),
+        rad,
+      ).fill({ color: haze, alpha: 0.25 });
     }
     for (let i = 0; i < 160; i++) {
       const c = i % 9 === 0 ? teal : star;
-      g.circle(a.x + rand() * a.w, a.y + rand() * a.w, a.w * (0.0012 + rand() * 0.0025)).fill({ color: c, alpha: 0.25 + rand() * 0.6 });
+      g.circle(a.x + rand() * a.w, a.y + rand() * a.w, a.w * (0.0012 + rand() * 0.0025)).fill({
+        color: c,
+        alpha: 0.25 + rand() * 0.6,
+      });
     }
   }
 
@@ -425,7 +518,10 @@ export class BoardView {
           const { x, y } = this.xy(p);
           // Cut socket with a small brass stud in it.
           g.circle(x, y, pointRadius * 1.9).fill({ color: b.lineAccent, alpha: 0.35 });
-          g.circle(x - w * 0.15, y - w * 0.15, pointRadius * 1.7).fill({ color: b.point, alpha: 0.9 });
+          g.circle(x - w * 0.15, y - w * 0.15, pointRadius * 1.7).fill({
+            color: b.point,
+            alpha: 0.9,
+          });
           metalStud(g, x, y, pointRadius * 0.95, this.theme.ui.accent);
         }
         break;
@@ -441,7 +537,11 @@ export class BoardView {
         }
         break;
       case "glow":
-        for (const [k, alpha] of [[6, 0.06], [3.5, 0.12], [2, 0.25]] as const) {
+        for (const [k, alpha] of [
+          [6, 0.06],
+          [3.5, 0.12],
+          [2, 0.25],
+        ] as const) {
           path();
           g.stroke({ width: w * k, color: b.lineAccent, alpha, cap: "round" });
         }
@@ -524,7 +624,13 @@ export class BoardView {
       // the point. It holds its resting pose; moves play the walk frames.
       g.ellipse(0, r * 0.55, r * 0.95, r * 0.36).fill({ color: 0x000000, alpha: 0.32 });
       piece.addChild(g);
-      const actor = new ArtActor(frames, { height: r * 2.3, fps: 8, bob: 0.03, rest: 0, cycle: kind === "T" ? [1, 2] : [1, 2, 3] });
+      const actor = new ArtActor(frames, {
+        height: r * 2.3,
+        fps: 8,
+        bob: 0.03,
+        rest: 0,
+        cycle: kind === "T" ? [1, 2] : [1, 2, 3],
+      });
       actor.moving = false;
       actor.y = r * 0.75;
       actor.label = "actor";
@@ -551,7 +657,8 @@ export class BoardView {
         if (animate.from === undefined) this.animatePlace(piece);
         else {
           // A capture is a leap: the tiger holds its leaping pose over the goat.
-          if (animate.over !== undefined) (piece.getChildByLabel("actor") as ArtActor | null)?.hold(3);
+          if (animate.over !== undefined)
+            (piece.getChildByLabel("actor") as ArtActor | null)?.hold(3);
           this.animateSlide(piece, this.xy(animate.from), { x, y });
         }
       }
@@ -577,13 +684,17 @@ export class BoardView {
 
   private animatePlace(piece: Container) {
     this.tween(piece, 220, (t) => {
-      const e = 1 - Math.pow(1 - t, 3);
+      const e = 1 - (1 - t) ** 3;
       piece.scale.set(1.35 - 0.35 * e);
       piece.alpha = e;
     });
   }
 
-  private animateSlide(piece: Container, from: { x: number; y: number }, to: { x: number; y: number }) {
+  private animateSlide(
+    piece: Container,
+    from: { x: number; y: number },
+    to: { x: number; y: number },
+  ) {
     const actor = piece.getChildByLabel("actor") as ArtActor | null;
     if (actor) {
       // A picture piece walks: frames play over a slower slide, facing the way it goes.
@@ -591,7 +702,7 @@ export class BoardView {
       actor.restart();
       if (to.x < from.x) actor.scale.x = -1;
       this.tween(piece, 420, (t) => {
-        const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
         piece.position.set(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
         if (t >= 1) {
           actor.moving = false;
@@ -602,7 +713,7 @@ export class BoardView {
       return;
     }
     this.tween(piece, 200, (t) => {
-      const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
       piece.position.set(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
       piece.scale.set(1 + Math.sin(Math.PI * t) * 0.12);
     });

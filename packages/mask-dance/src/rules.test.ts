@@ -1,23 +1,23 @@
 import { describe, expect, it } from "vitest";
+import { botTaps } from "./bots";
 import {
-  EARLY_MISS,
-  LEAP_EVERY,
-  WINDOWS,
   accuracy,
   advance,
   createRun,
   crowdMood,
   danceOffWinner,
+  EARLY_MISS,
   finish,
   grade,
   judge,
+  LEAP_EVERY,
   maxScore,
   multiplier,
   summarize,
   tap,
+  WINDOWS,
 } from "./rules";
-import { botTaps } from "./bots";
-import { SONGS, buildChart, getSong, songEvents, songLength, stepMs, type Note } from "./songs";
+import { buildChart, getSong, type Note, SONGS, songEvents, songLength, stepMs } from "./songs";
 
 const notes = (...spec: [number, "drum" | "cymbal"][]): Note[] =>
   spec.map(([time, lane], id) => ({ id, time, lane, pair: null }));
@@ -65,7 +65,8 @@ describe("songs", () => {
       for (const chart of [easy, normal]) {
         for (const lane of ["drum", "cymbal"] as const) {
           const times = chart.filter((n) => n.lane === lane).map((n) => n.time);
-          for (let i = 1; i < times.length; i++) expect(times[i] - times[i - 1]).toBeGreaterThanOrEqual(139);
+          for (let i = 1; i < times.length; i++)
+            expect(times[i] - times[i - 1]).toBeGreaterThanOrEqual(139);
         }
       }
     }
@@ -188,7 +189,9 @@ describe("score, crowd and moves", () => {
   });
 
   it("every 16 in a row makes the dancer leap", () => {
-    const chart = notes(...Array.from({ length: LEAP_EVERY }, (_, i) => [1000 + i * 400, "drum"] as [number, "drum"]));
+    const chart = notes(
+      ...Array.from({ length: LEAP_EVERY }, (_, i) => [1000 + i * 400, "drum"] as [number, "drum"]),
+    );
     const run = createRun(chart);
     const moves = chart.map((n) => tap(run, "drum", n.time).hit!.move);
     expect(moves[LEAP_EVERY - 1]).toBe("leap");
@@ -196,10 +199,21 @@ describe("score, crowd and moves", () => {
   });
 
   it("dance-off: higher score wins, then longer combo, else a draw", () => {
-    const base = { accuracy: 90, grade: "A" as const, counts: { perfect: 0, good: 0, ok: 0, miss: 0 }, crowd: 50 };
-    expect(danceOffWinner({ ...base, score: 10, maxCombo: 1 }, { ...base, score: 9, maxCombo: 50 })).toBe(0);
-    expect(danceOffWinner({ ...base, score: 10, maxCombo: 1 }, { ...base, score: 10, maxCombo: 5 })).toBe(1);
-    expect(danceOffWinner({ ...base, score: 10, maxCombo: 5 }, { ...base, score: 10, maxCombo: 5 })).toBeNull();
+    const base = {
+      accuracy: 90,
+      grade: "A" as const,
+      counts: { perfect: 0, good: 0, ok: 0, miss: 0 },
+      crowd: 50,
+    };
+    expect(
+      danceOffWinner({ ...base, score: 10, maxCombo: 1 }, { ...base, score: 9, maxCombo: 50 }),
+    ).toBe(0);
+    expect(
+      danceOffWinner({ ...base, score: 10, maxCombo: 1 }, { ...base, score: 10, maxCombo: 5 }),
+    ).toBe(1);
+    expect(
+      danceOffWinner({ ...base, score: 10, maxCombo: 5 }, { ...base, score: 10, maxCombo: 5 }),
+    ).toBeNull();
   });
 });
 

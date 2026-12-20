@@ -1,4 +1,4 @@
-import { ITEMS, STAGES, UPGRADES, type ItemId, type UpgradeId } from "./content";
+import { ITEMS, type ItemId, STAGES, UPGRADES, type UpgradeId } from "./content";
 import {
   arrivalRate,
   autoWork,
@@ -7,8 +7,8 @@ import {
   maxUpgradeLevel,
   money,
   offlineHours,
-  seats,
   type Progress,
+  seats,
 } from "./economy";
 
 // ---- Earnings while you're away -------------------------------------------
@@ -116,12 +116,16 @@ export type SaveCheck = { ok: true } | { ok: false; reason: string };
  */
 export function checkSave(prev: Progress | null, next: Progress, elapsedMs: number): SaveCheck {
   if (!prev) {
-    return next.earned <= IMPORT_LIMIT ? { ok: true } : { ok: false, reason: "too much progress to bring over" };
+    return next.earned <= IMPORT_LIMIT
+      ? { ok: true }
+      : { ok: false, reason: "too much progress to bring over" };
   }
   if (next.startedAt !== prev.startedAt) return { ok: false, reason: "a different shop" };
   if (next.stage < prev.stage) return { ok: false, reason: "stage went back" };
   if (prev.menu.some((m) => !next.menu.includes(m))) return { ok: false, reason: "menu shrank" };
-  for (const u of UPGRADES) if (next.upgrades[u.id] < prev.upgrades[u.id]) return { ok: false, reason: `${u.id} went back` };
+  for (const u of UPGRADES)
+    if (next.upgrades[u.id] < prev.upgrades[u.id])
+      return { ok: false, reason: `${u.id} went back` };
   if (next.earned < prev.earned || next.served < prev.served || next.missed < prev.missed) {
     return { ok: false, reason: "totals went back" };
   }
@@ -138,4 +142,3 @@ export function checkSave(prev: Progress | null, next: Progress, elapsedMs: numb
   if (next.served - prev.served > maxServe) return { ok: false, reason: "served too fast" };
   return { ok: true };
 }
-

@@ -1,5 +1,18 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import {
+  type AimView,
+  type CarromRules,
+  CarromTable,
+  type ChatLine,
+  type ClientMessages,
+  type JoinOptions,
+  makeTiming,
+  ROOM_NAME,
+  type TableView,
+} from "@khelghar/carrom";
+import type { VoiceGrant } from "@khelghar/lobby";
 /**
  * A carrom table, either:
  * - online: a room on the game server (friends join with a code, or quick
@@ -8,19 +21,6 @@
  * Both give the screens the same table view, chat and send().
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import type { VoiceGrant } from "@khelghar/lobby";
-import {
-  CarromTable,
-  ROOM_NAME,
-  makeTiming,
-  type AimView,
-  type CarromRules,
-  type ChatLine,
-  type ClientMessages,
-  type JoinOptions,
-  type TableView,
-} from "@khelghar/carrom";
 
 const SAVED = "khelghar:carrom:seat";
 const LOCAL_ID = "me";
@@ -191,10 +191,13 @@ export function useCarromTable() {
     push();
   }, []);
 
-  const send = useCallback(<K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => {
-    if (localRef.current) localRef.current.handle(LOCAL_ID, type, payload);
-    else roomRef.current?.send(type, payload);
-  }, []);
+  const send = useCallback(
+    <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => {
+      if (localRef.current) localRef.current.handle(LOCAL_ID, type, payload);
+      else roomRef.current?.send(type, payload);
+    },
+    [],
+  );
 
   const leave = useCallback(() => {
     if (localRef.current) {
@@ -207,7 +210,25 @@ export function useCarromTable() {
   }, [reset]);
 
   const clearNotice = useCallback(() => setNotice(null), []);
-  const report = useCallback((name: string, reason: string) => roomRef.current?.send("report", { name, reason }), []);
+  const report = useCallback(
+    (name: string, reason: string) => roomRef.current?.send("report", { name, reason }),
+    [],
+  );
 
-  return { conn, table, chat, aim, voice, report, notice, clearNotice, create, join, quick, playSolo, send, leave };
+  return {
+    conn,
+    table,
+    chat,
+    aim,
+    voice,
+    report,
+    notice,
+    clearNotice,
+    create,
+    join,
+    quick,
+    playSolo,
+    send,
+    leave,
+  };
 }

@@ -39,19 +39,19 @@ Planned / not built yet:
 
 Defaults are `DEFAULT_RULES` in `packages/carrom/src/rules.ts`. Everything outside comes in through `sanitizeRules()`, which keeps valid values and falls back to the default for anything else.
 
-| Option | What it does | Choices | Default |
-| --- | --- | --- | --- |
-| `variant` | `classic`: whites against blacks. `points`: any coin you pocket is yours | classic, points | classic |
-| `seats` | Players at the table; bots fill empty seats | 2, 4 | 2 |
-| `pointsToWin` | Classic: first side to this many points wins; 0 plays one board | 0, 9, 13, 25 | 0 (one board) |
-| `queenCover` | After pocketing the queen you must pocket another of your coins on the next shot (or the same shot), or it goes back to the centre | on, off | on |
-| `queenAfterOwnCoin` | Classic: you may only take the queen once your side has pocketed one of its coins; too early, it goes back (no foul) | on, off | on |
-| `queenBonus` | Classic: points added to the board winner if their side covered the queen | 0, 1, 2, 3, 5 | 3 |
-| `foulPenalty` | Coins you give back to the centre when the striker goes in a pocket; owed if you have none yet | 0, 1, 2 | 1 |
-| `forwardOnly` | Shots must go forward, away from your own edge | on, off | on |
-| `turnSeconds` | Shot clock; 0 is off | 0, 15, 20, 30, 45, 60 | 30 |
-| `botLevel` | How well bots play | easy, medium, hard | medium |
-| `whitePoints`, `blackPoints`, `queenPoints` | Point carrom coin values | 0 to 100 | 20, 10, 50 |
+| Option                                      | What it does                                                                                                                       | Choices               | Default       |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ------------- |
+| `variant`                                   | `classic`: whites against blacks. `points`: any coin you pocket is yours                                                           | classic, points       | classic       |
+| `seats`                                     | Players at the table; bots fill empty seats                                                                                        | 2, 4                  | 2             |
+| `pointsToWin`                               | Classic: first side to this many points wins; 0 plays one board                                                                    | 0, 9, 13, 25          | 0 (one board) |
+| `queenCover`                                | After pocketing the queen you must pocket another of your coins on the next shot (or the same shot), or it goes back to the centre | on, off               | on            |
+| `queenAfterOwnCoin`                         | Classic: you may only take the queen once your side has pocketed one of its coins; too early, it goes back (no foul)               | on, off               | on            |
+| `queenBonus`                                | Classic: points added to the board winner if their side covered the queen                                                          | 0, 1, 2, 3, 5         | 3             |
+| `foulPenalty`                               | Coins you give back to the centre when the striker goes in a pocket; owed if you have none yet                                     | 0, 1, 2               | 1             |
+| `forwardOnly`                               | Shots must go forward, away from your own edge                                                                                     | on, off               | on            |
+| `turnSeconds`                               | Shot clock; 0 is off                                                                                                               | 0, 15, 20, 30, 45, 60 | 30            |
+| `botLevel`                                  | How well bots play                                                                                                                 | easy, medium, hard    | medium        |
+| `whitePoints`, `blackPoints`, `queenPoints` | Point carrom coin values                                                                                                           | 0 to 100              | 20, 10, 50    |
 
 Presets (`PRESETS`): **Quick board** (the default), **Club match** (first to 25), **Relaxed** (no cover, queen any time, no foul coins, any direction, no clock), **Point carrom**. Picking a preset keeps the chosen players and bot level.
 

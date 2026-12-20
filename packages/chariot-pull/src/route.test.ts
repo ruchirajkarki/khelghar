@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LEG_M, STOPS, buildRoute, ropeAt, sectionAt, stopIndexAt } from "./route";
+import { buildRoute, LEG_M, ropeAt, STOPS, sectionAt, stopIndexAt } from "./route";
 
 describe("route", () => {
   it("follows the real stops in order, starting at Pulchowk", () => {

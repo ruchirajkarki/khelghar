@@ -36,11 +36,11 @@ Planned / not built yet:
 - The run opens with a toss. The ball comes down to foot height 1.2 s later.
 - Kick when the ball reaches your foot. Timing windows (half-widths around the ideal moment):
 
-  | Kick | Good | Perfect | Next flight | Points |
-  | --- | --- | --- | --- | --- |
-  | Kick | ±110 ms | ±45 ms | 1x | 10 |
-  | Knee | ±95 ms | ±40 ms | 0.75x (quicker) | 20 |
-  | Heel | ±80 ms | ±32 ms | 1.2x (higher) | 35 |
+  | Kick | Good    | Perfect | Next flight     | Points |
+  | ---- | ------- | ------- | --------------- | ------ |
+  | Kick | ±110 ms | ±45 ms  | 1x              | 10     |
+  | Knee | ±95 ms  | ±40 ms  | 0.75x (quicker) | 20     |
+  | Heel | ±80 ms  | ±32 ms  | 1.2x (higher)   | 35     |
 
 - A perfect kick adds 5 points. Points are then multiplied by the perfect-streak multiplier: x2 from 5 perfects in a row, x3 from 15, x4 from 30. Any non-perfect kick or whiff resets the streak.
 - Called trick: land the called kick on the very next contact for 3x its points. A call lasts one contact; a plain kick still keeps the ball up.

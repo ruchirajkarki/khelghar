@@ -1,5 +1,7 @@
 "use client";
 
+import { getMap, type Snapshot, type TableView } from "@khelghar/lakhe-chase";
+import { getSong, songEvents } from "@khelghar/mask-dance";
 /**
  * The running game: the street view, the controls and the bits of text on
  * top (clock, your role, kids left).
@@ -12,9 +14,13 @@
  * Music: the Lakhey's Chase dhime tune from Mask Dance (synthesised, no
  * recordings) plays while a round runs, if sound is on.
  */
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { getMap, type Snapshot, type TableView } from "@khelghar/lakhe-chase";
-import { getSong, songEvents } from "@khelghar/mask-dance";
+import {
+  type PointerEvent as ReactPointerEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
 import { DanceAudio } from "../mask-dance/audio";
@@ -25,7 +31,10 @@ const SONG = "lakhey-chase";
 const STICK_MAX_PX = 46;
 const MUSIC_KEY = "khelghar:lakhe-chase:music";
 
-type Send = (type: "stick" | "dash", payload: { x: number; y: number } | Record<string, never>) => void;
+type Send = (
+  type: "stick" | "dash",
+  payload: { x: number; y: number } | Record<string, never>,
+) => void;
 
 /** Re-render a few times a second for the clock and counters. */
 function useTicker(ms: number) {
@@ -42,11 +51,16 @@ export function Stage({ table, motion, send }: { table: TableView; motion: Motio
   const viewRef = useRef<StreetView | null>(null);
   const [music, setMusic] = useState(true);
   const audioRef = useRef<DanceAudio | null>(null);
-  const [stick, setStickUi] = useState<{ ox: number; oy: number; x: number; y: number } | null>(null);
+  const [stick, setStickUi] = useState<{ ox: number; oy: number; x: number; y: number } | null>(
+    null,
+  );
   const lastSent = useRef({ x: 0, y: 0, at: 0 });
   useTicker(200);
 
-  useEffect(() => motion.follow(table.mySeat, table.settings.map), [motion, table.mySeat, table.settings.map]);
+  useEffect(
+    () => motion.follow(table.mySeat, table.settings.map),
+    [motion, table.mySeat, table.settings.map],
+  );
 
   // The street view.
   useEffect(() => {
@@ -74,9 +88,12 @@ export function Stage({ table, motion, send }: { table: TableView; motion: Motio
       motion.onSnap((s: Snapshot) => {
         if (!soundOn) return;
         for (const e of s.ev) {
-          if (e.kind === "catch") playSound(theme.sounds.capture, Number(e.who) === table.mySeat ? 1 : 0.6);
-          if (e.kind === "sweet" && Number(e.who) === table.mySeat) playSound(theme.sounds.place, 0.7);
-          if (e.kind === "dash" && Number(e.who) === table.mySeat) playSound(theme.sounds.move, 0.5);
+          if (e.kind === "catch")
+            playSound(theme.sounds.capture, Number(e.who) === table.mySeat ? 1 : 0.6);
+          if (e.kind === "sweet" && Number(e.who) === table.mySeat)
+            playSound(theme.sounds.place, 0.7);
+          if (e.kind === "dash" && Number(e.who) === table.mySeat)
+            playSound(theme.sounds.move, 0.5);
           if (e.kind === "go") playSound(theme.sounds.move, 0.9);
         }
       }),
@@ -124,7 +141,8 @@ export function Stage({ table, motion, send }: { table: TableView; motion: Motio
       motion.setStick(x, y);
       const now = performance.now();
       const l = lastSent.current;
-      const changed = Math.hypot(x - l.x, y - l.y) > 0.06 || ((x === 0 && y === 0) !== (l.x === 0 && l.y === 0));
+      const changed =
+        Math.hypot(x - l.x, y - l.y) > 0.06 || (x === 0 && y === 0) !== (l.x === 0 && l.y === 0);
       if (!changed && now - l.at < 250) return;
       lastSent.current = { x, y, at: now };
       send("stick", { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 });
@@ -147,9 +165,16 @@ export function Stage({ table, motion, send }: { table: TableView; motion: Motio
       pushStick(x / len, y / len);
     };
     const dir = (e: KeyboardEvent) =>
-      ({ ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" })[
-        e.code
-      ];
+      ({
+        ArrowUp: "up",
+        KeyW: "up",
+        ArrowDown: "down",
+        KeyS: "down",
+        ArrowLeft: "left",
+        KeyA: "left",
+        ArrowRight: "right",
+        KeyD: "right",
+      })[e.code];
     const onDown = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
@@ -187,7 +212,8 @@ export function Stage({ table, motion, send }: { table: TableView; motion: Motio
     unlockAudio();
     if (e.pointerType === "mouse" || stickId.current !== null) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const ox = e.clientX - rect.left, oy = e.clientY - rect.top;
+    const ox = e.clientX - rect.left,
+      oy = e.clientY - rect.top;
     if (ox > rect.width * 0.65) return;
     stickId.current = e.pointerId;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -291,7 +317,9 @@ export function Stage({ table, motion, send }: { table: TableView; motion: Motio
         <div ref={box} className="absolute inset-0" />
         {banner && (
           <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center">
-            <p className="rounded-full bg-surface/90 px-4 py-1.5 text-sm font-semibold shadow ring-1 ring-line">{banner}</p>
+            <p className="rounded-full bg-surface/90 px-4 py-1.5 text-sm font-semibold shadow ring-1 ring-line">
+              {banner}
+            </p>
           </div>
         )}
         {roleText && (
@@ -302,7 +330,12 @@ export function Stage({ table, motion, send }: { table: TableView; motion: Motio
         {stick && (
           <div
             className="pointer-events-none absolute rounded-full bg-fg/10 ring-2 ring-fg/30"
-            style={{ left: stick.ox - STICK_MAX_PX, top: stick.oy - STICK_MAX_PX, width: STICK_MAX_PX * 2, height: STICK_MAX_PX * 2 }}
+            style={{
+              left: stick.ox - STICK_MAX_PX,
+              top: stick.oy - STICK_MAX_PX,
+              width: STICK_MAX_PX * 2,
+              height: STICK_MAX_PX * 2,
+            }}
           >
             <div
               className="absolute h-10 w-10 rounded-full bg-accent/80"

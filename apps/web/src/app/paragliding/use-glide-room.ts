@@ -1,5 +1,13 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import {
+  type ClientMessages,
+  type FlightOptions,
+  type JoinOptions,
+  type RaceView,
+  ROOM_NAME,
+} from "@khelghar/paragliding";
 /**
  * Connection to an online paragliding race on the game server. The shared
  * useGameRoom does the connecting, reconnecting and lobby messages; this
@@ -7,14 +15,6 @@
  * device's clock.
  */
 import { useCallback, useRef, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import {
-  ROOM_NAME,
-  type ClientMessages,
-  type FlightOptions,
-  type JoinOptions,
-  type RaceView,
-} from "@khelghar/paragliding";
 import type { JoinRequest } from "@/lib/game-server";
 import { useGameRoom } from "@/lib/use-game-room";
 
@@ -48,7 +48,8 @@ export function useGlideRoom() {
   );
 
   const send = useCallback(
-    <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => roomSend(type, payload),
+    <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) =>
+      roomSend(type, payload),
     [roomSend],
   );
 

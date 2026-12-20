@@ -4,10 +4,12 @@
  * of the game's own. If the theme system later gets a `games.maskDance`
  * block, read it here.
  */
-import { toHex, type Theme } from "@khelghar/themes";
+import { type Theme, toHex } from "@khelghar/themes";
 
 export function luminance(c: number) {
-  const r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+  const r = (c >> 16) & 255,
+    g = (c >> 8) & 255,
+    b = c & 255;
   return 0.299 * r + 0.587 * g + 0.114 * b;
 }
 
@@ -73,18 +75,16 @@ export function danceLook(theme: Theme): DanceLook {
   const skin = mix(0xc99566, board.base, 0.15);
   return {
     skyTop: dark ? mix(ui.background, 0x000000, 0.2) : mix(ui.surface, ui.accent, 0.08),
-    skyLow: dark ? mix(ui.surfaceRaised, ui.accent, 0.22) : mix(ui.background, highlights.placeHint, 0.5),
+    skyLow: dark
+      ? mix(ui.surfaceRaised, ui.accent, 0.22)
+      : mix(ui.background, highlights.placeHint, 0.5),
     temple: dark ? mix(ui.background, board.rimShadow, 0.5) : mix(board.rim, ui.text, 0.25),
     templeEdge: dark ? mix(ui.accent, ui.background, 0.35) : mix(board.rim, paper, 0.35),
     ground: mix(board.base, ink, dark ? 0.45 : 0.1),
     groundLine: mix(board.base, ink, dark ? 0.62 : 0.25),
     decor,
     decorColors: [red, gold, ui.accent, mix(ui.accent, paper, 0.5), highlights.move],
-    crowd: [
-      mix(ui.surfaceRaised, ink, 0.35),
-      mix(ui.border, ink, 0.2),
-      mix(ui.surface, ink, 0.5),
-    ],
+    crowd: [mix(ui.surfaceRaised, ink, 0.35), mix(ui.border, ink, 0.2), mix(ui.surface, ink, 0.5)],
     crowdSkin: [mix(skin, ink, 0.45), mix(skin, ink, 0.3), mix(skin, ink, 0.55)],
     petals: [gold, mix(gold, red, 0.35), mix(red, gold, 0.3)],
     mask: mix(red, 0x9c1b12, 0.35),

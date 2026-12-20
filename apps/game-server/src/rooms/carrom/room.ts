@@ -12,16 +12,16 @@
  * the host's rules) and quick play (strangers, standard rules; bots fill in
  * after a wait). Solo carrom runs in the browser, with no server.
  */
-import { Room, type Client } from "@colyseus/core";
+import { type Client, Room } from "@colyseus/core";
 import {
   CarromTable,
+  type ClientMessages,
+  type JoinOptions,
   MAX_SEATS,
   makeTiming,
   matchWinners,
-  seatsOfTeam,
-  type ClientMessages,
-  type JoinOptions,
   type ServerMessages,
+  seatsOfTeam,
 } from "@khelghar/carrom";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
@@ -31,7 +31,14 @@ import { Lobby, type LobbyGame } from "../../lobby";
 const SPEED = Number(process.env.CARROM_SPEED ?? 1) || 1;
 const RECONNECT_SECONDS = Math.max(1, Math.round(60 / SPEED));
 
-const MESSAGES: (keyof ClientMessages)[] = ["setRules", "start", "shoot", "aim", "chat", "playAgain"];
+const MESSAGES: (keyof ClientMessages)[] = [
+  "setRules",
+  "start",
+  "shoot",
+  "aim",
+  "chat",
+  "playAgain",
+];
 
 export class CarromRoom extends Room {
   maxClients = MAX_SEATS;
@@ -73,7 +80,9 @@ export class CarromRoom extends Room {
           }
         },
         oops: (clientId, text) =>
-          this.clients.find((c) => c.sessionId === clientId)?.send("oops", { text } satisfies ServerMessages["oops"]),
+          this.clients
+            .find((c) => c.sessionId === clientId)
+            ?.send("oops", { text } satisfies ServerMessages["oops"]),
         finished: (game, table) => {
           const winners = matchWinners(game).flatMap((w) =>
             game.rules.variant === "classic" ? seatsOfTeam(game.rules, w) : [w],

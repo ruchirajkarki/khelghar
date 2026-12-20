@@ -4,7 +4,8 @@ import { KhukuriKingdomsGame } from "./kingdoms-game";
 
 export const metadata: Metadata = {
   title: "Khukuri Kingdoms",
-  description: "A hill-fort strategy game: grow a hill village, gather rice, timber, stone and salt, and hold the ridge with forts and khukuri soldiers.",
+  description:
+    "A hill-fort strategy game: grow a hill village, gather rice, timber, stone and salt, and hold the ridge with forts and khukuri soldiers.",
 };
 
 export default function KhukuriKingdomsPage() {

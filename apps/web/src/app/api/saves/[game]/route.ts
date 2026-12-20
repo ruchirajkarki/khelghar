@@ -14,9 +14,11 @@ type Ctx = { params: Promise<{ game: string }> };
 
 async function who(ctx: Ctx) {
   const { game } = await ctx.params;
-  if (!GAME_SLUG.test(game)) return { error: Response.json({ error: "Unknown game" }, { status: 400 }) };
+  if (!GAME_SLUG.test(game))
+    return { error: Response.json({ error: "Unknown game" }, { status: 400 }) };
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return { error: Response.json({ error: "Sign in to save to your account" }, { status: 401 }) };
+  if (!session)
+    return { error: Response.json({ error: "Sign in to save to your account" }, { status: 401 }) };
   return { game, userId: session.user.id };
 }
 
@@ -43,8 +45,10 @@ export async function PUT(req: Request, ctx: Ctx) {
   } catch {
     return Response.json({ error: "Bad save" }, { status: 400 });
   }
-  const savedAt = typeof body.savedAt === "number" && Number.isFinite(body.savedAt) ? body.savedAt : NaN;
-  if (body.data === undefined || Number.isNaN(savedAt)) return Response.json({ error: "Bad save" }, { status: 400 });
+  const savedAt =
+    typeof body.savedAt === "number" && Number.isFinite(body.savedAt) ? body.savedAt : NaN;
+  if (body.data === undefined || Number.isNaN(savedAt))
+    return Response.json({ error: "Bad save" }, { status: 400 });
   // Don't trust a clock far in the future.
   const at = new Date(Math.min(savedAt, Date.now() + 60_000));
   const rows = await db

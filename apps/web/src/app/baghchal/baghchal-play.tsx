@@ -1,5 +1,18 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import {
+  type BaghchalTable,
+  computerBot,
+  HOT_SEAT,
+  type JoinOptions,
+  LEVELS,
+  type Level,
+  type Move,
+  type Players,
+  ROOM_NAME,
+  type Side,
+} from "@khelghar/baghchal";
 /**
  * Baghchal's way in, through the shared lobby:
  * - solo: you against the computer, right here on this device,
@@ -8,19 +21,6 @@
  * Two people on one screen still works too.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import {
-  HOT_SEAT,
-  LEVELS,
-  ROOM_NAME,
-  computerBot,
-  type BaghchalTable,
-  type JoinOptions,
-  type Level,
-  type Move,
-  type Players,
-  type Side,
-} from "@khelghar/baghchal";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
@@ -58,13 +58,7 @@ export function BaghchalPlay() {
 
   // ---- on this device ----------------------------------------------------
   if (local) {
-    return (
-      <LocalGame
-        local={local}
-        key={JSON.stringify(local)}
-        onExit={() => setLocal(null)}
-      />
-    );
+    return <LocalGame local={local} key={JSON.stringify(local)} onExit={() => setLocal(null)} />;
   }
 
   // ---- online ------------------------------------------------------------
@@ -133,8 +127,7 @@ export function BaghchalPlay() {
         }
         onEnter={(req, name) => {
           if (req.mode === "solo") {
-            const you: Side =
-              side === "random" ? (Math.random() < 0.5 ? "tiger" : "goat") : side;
+            const you: Side = side === "random" ? (Math.random() < 0.5 ? "tiger" : "goat") : side;
             setLocal({ kind: "solo", you, level });
             return;
           }
@@ -167,7 +160,8 @@ function LocalGame({ local, onExit }: { local: Local; onExit: () => void }) {
     local.kind === "solo"
       ? {
           [local.you]: "You",
-          [local.you === "goat" ? "tiger" : "goat"]: `Computer (${LEVELS.find((l) => l.id === local.level)!.label})`,
+          [local.you === "goat" ? "tiger" : "goat"]:
+            `Computer (${LEVELS.find((l) => l.id === local.level)!.label})`,
         }
       : undefined;
 

@@ -1,20 +1,20 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import {
+  type Action,
+  type GameEvent,
+  type GameState,
+  type JoinOptions,
+  ROOM_NAME,
+  type RoomView,
+} from "@khelghar/momo-shop";
 /**
  * Connection to an online momo kitchen on the game server. Keeps the room
  * (seats, level) in React state and the fast-changing kitchen in a ref, so
  * the canvas can read it every frame without re-rendering the page.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import {
-  ROOM_NAME,
-  type Action,
-  type GameEvent,
-  type GameState,
-  type JoinOptions,
-  type RoomView,
-} from "@khelghar/momo-shop";
 
 const SAVED = "khelghar:momo:seat";
 

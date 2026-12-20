@@ -60,15 +60,15 @@ Planned / not built yet:
 
 Pot forms (`SHAPES` in `packages/pottery/src/shapes.ts`):
 
-| Form | Nepali | What it is | Height | Difficulty |
-| --- | --- | --- | --- | --- |
-| Katora | कटोरा | A small open bowl | 0.55 | 1 |
-| Gamala | गमला | A flower pot with a thick rim | 1.05 | 2 |
-| Diyo | दियो | A small oil lamp, shallow and wide | 0.34 | 2 |
-| Matka | मटका | A big round pot that keeps water cool | 1.3 | 3 |
-| Ghaito | घैंटो | A water pot with a round belly and a narrow neck | 1.5 | 4 |
-| Kalash | कलश | A puja pot with a wide flared mouth | 1.35 | 4 |
-| Surahi | सुराही | A tall water jug with a long thin neck | 1.8 | 5 |
+| Form   | Nepali | What it is                                       | Height | Difficulty |
+| ------ | ------ | ------------------------------------------------ | ------ | ---------- |
+| Katora | कटोरा  | A small open bowl                                | 0.55   | 1          |
+| Gamala | गमला   | A flower pot with a thick rim                    | 1.05   | 2          |
+| Diyo   | दियो   | A small oil lamp, shallow and wide               | 0.34   | 2          |
+| Matka  | मटका   | A big round pot that keeps water cool            | 1.3    | 3          |
+| Ghaito | घैंटो    | A water pot with a round belly and a narrow neck | 1.5    | 4          |
+| Kalash | कलश    | A puja pot with a wide flared mouth              | 1.35   | 4          |
+| Surahi | सुराही  | A tall water jug with a long thin neck           | 1.8    | 5          |
 
 Firing labels: **perfect** (85+), **good** (55+), **underfired** (below 55), **scorched** (too hot
 too long, with 25 points taken off).

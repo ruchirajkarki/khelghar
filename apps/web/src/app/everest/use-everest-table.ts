@@ -1,5 +1,17 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import {
+  type ChatLine,
+  type ClientMessages,
+  EverestTable,
+  type JoinOptions,
+  makeTiming,
+  makeWeather,
+  ROOM_NAME,
+  type Role,
+  type TableView,
+} from "@khelghar/everest";
 /**
  * An Everest expedition, either:
  * - online: a room on the game server (friends join with a code, or quick
@@ -9,18 +21,6 @@
  * Both give the screens the same table view, chat and send().
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import {
-  EverestTable,
-  ROOM_NAME,
-  makeTiming,
-  makeWeather,
-  type ChatLine,
-  type ClientMessages,
-  type JoinOptions,
-  type Role,
-  type TableView,
-} from "@khelghar/everest";
 
 const SAVED = "khelghar:everest:seat";
 const LOCAL_ID = "me";
@@ -199,10 +199,13 @@ export function useEverestTable() {
 
   // ---- both ----------------------------------------------------------
 
-  const send = useCallback(<K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => {
-    if (localRef.current) localRef.current.handle(LOCAL_ID, type, payload);
-    else roomRef.current?.send(type, payload);
-  }, []);
+  const send = useCallback(
+    <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => {
+      if (localRef.current) localRef.current.handle(LOCAL_ID, type, payload);
+      else roomRef.current?.send(type, payload);
+    },
+    [],
+  );
 
   const leave = useCallback(() => {
     if (localRef.current) {

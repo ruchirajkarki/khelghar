@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { CarromTable, makeTiming, type TableHost } from "./table";
-import { DEFAULT_RULES } from "./rules";
 import type { ChatLine } from "./protocol";
+import { DEFAULT_RULES } from "./rules";
+import { CarromTable, makeTiming, type TableHost } from "./table";
 
 /** A fake clock: timers run when we tell them to. */
 function fakeHost() {
@@ -17,7 +17,7 @@ function fakeHost() {
       queue.push(item);
       return () => (item.dead = true);
     },
-    rng: () => ((seed = (seed * 16807) % 2147483647) / 2147483647),
+    rng: () => (seed = (seed * 16807) % 2147483647) / 2147483647,
     changed: () => {},
     chat: (l) => chat.push(l),
     oops: (_id, t) => oops.push(t),
@@ -43,8 +43,14 @@ describe("carrom table", () => {
     t.join("b", "Asha");
     t.handle("b", "setRules", { rules: { pointsToWin: 25 } });
     expect(h.oops).toContain("Only the host can change the rules.");
-    t.handle("a", "setRules", { rules: { pointsToWin: 25, foulPenalty: 2, turnSeconds: 999 as never } });
-    expect(t.viewFor("b").rules).toMatchObject({ pointsToWin: 25, foulPenalty: 2, turnSeconds: DEFAULT_RULES.turnSeconds });
+    t.handle("a", "setRules", {
+      rules: { pointsToWin: 25, foulPenalty: 2, turnSeconds: 999 as never },
+    });
+    expect(t.viewFor("b").rules).toMatchObject({
+      pointsToWin: 25,
+      foulPenalty: 2,
+      turnSeconds: DEFAULT_RULES.turnSeconds,
+    });
     t.handle("a", "start", {});
     t.handle("a", "setRules", { rules: { pointsToWin: 9 } });
     expect(h.oops).toContain("The rules are locked once the match starts.");
@@ -73,7 +79,11 @@ describe("carrom table", () => {
 
   it("a doubles game with bots plays through to the end", () => {
     const h = fakeHost();
-    const t = new CarromTable(h.host, { code: "ABCD", rules: { seats: 4, botLevel: "hard", turnSeconds: 15 }, timing: makeTiming(50) });
+    const t = new CarromTable(h.host, {
+      code: "ABCD",
+      rules: { seats: 4, botLevel: "hard", turnSeconds: 15 },
+      timing: makeTiming(50),
+    });
     t.join("me", "Subash");
     t.handle("me", "start", {});
     expect(t.viewFor("me").seats.map((s) => s?.kind)).toEqual(["human", "bot", "bot", "bot"]);

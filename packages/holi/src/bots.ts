@@ -4,8 +4,8 @@
  * like a person's browser would. Keep them friendly: they aim a little
  * loosely and take turns between painting, splashing and refilling.
  */
-import { ARENA_H, ARENA_W, CELL, GRID_H, GRID_W, PAINTABLE, SPOUTS, insideObstacle } from "./arena";
-import { RULES, cellAt, clampDir, type Input, type MatchState, type Runner } from "./rules";
+import { ARENA_H, ARENA_W, CELL, GRID_H, GRID_W, insideObstacle, PAINTABLE, SPOUTS } from "./arena";
+import { cellAt, clampDir, type Input, type MatchState, RULES, type Runner } from "./rules";
 
 export interface BotMemory {
   target: { x: number; y: number } | null;
@@ -33,8 +33,22 @@ export const newBotMemory = (): BotMemory => ({
 });
 
 export const BOT_NAMES = [
-  "Bikash", "Sunita", "Ramesh", "Anjali", "Prakash", "Sarita", "Dipesh", "Kamala",
-  "Nabin", "Puja", "Suman", "Rojina", "Bishal", "Manisha", "Kiran", "Laxmi",
+  "Bikash",
+  "Sunita",
+  "Ramesh",
+  "Anjali",
+  "Prakash",
+  "Sarita",
+  "Dipesh",
+  "Kamala",
+  "Nabin",
+  "Puja",
+  "Suman",
+  "Rojina",
+  "Bishal",
+  "Manisha",
+  "Kiran",
+  "Laxmi",
 ];
 
 /** Pick a direction toward (dx, dy) that doesn't walk straight into a wall. */
@@ -45,7 +59,8 @@ function steer(me: Runner, dx: number, dy: number): [number, number] {
   const base = Math.atan2(uy, ux);
   for (const off of [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2.2, -2.2]) {
     const a = base + off;
-    const px = me.x + Math.cos(a) * 1.6, py = me.y + Math.sin(a) * 1.6;
+    const px = me.x + Math.cos(a) * 1.6,
+      py = me.y + Math.sin(a) * 1.6;
     if (px < 0.6 || py < 0.6 || px > ARENA_W - 0.6 || py > ARENA_H - 0.6) continue;
     if (!insideObstacle(px, py, RULES.runnerRadius)) return [Math.cos(a), Math.sin(a)];
   }
@@ -57,10 +72,12 @@ function pickPaintTarget(state: MatchState, me: Runner, rng: () => number) {
   let best: { x: number; y: number } | null = null;
   let bestScore = -Infinity;
   for (let i = 0; i < 14; i++) {
-    const gx = Math.floor(rng() * GRID_W), gy = Math.floor(rng() * GRID_H);
+    const gx = Math.floor(rng() * GRID_W),
+      gy = Math.floor(rng() * GRID_H);
     const idx = gy * GRID_W + gx;
     if (!PAINTABLE[idx]) continue;
-    const x = (gx + 0.5) * CELL, y = (gy + 0.5) * CELL;
+    const x = (gx + 0.5) * CELL,
+      y = (gy + 0.5) * CELL;
     const v = state.grid[idx];
     const d = Math.hypot(x - me.x, y - me.y);
     const worth = v === me.team ? -8 : v === 255 ? 4 : 6;
@@ -73,9 +90,22 @@ function pickPaintTarget(state: MatchState, me: Runner, rng: () => number) {
   return best;
 }
 
-export function botInput(state: MatchState, me: Runner, mem: BotMemory, rng: () => number = Math.random): Input {
+export function botInput(
+  state: MatchState,
+  me: Runner,
+  mem: BotMemory,
+  rng: () => number = Math.random,
+): Input {
   mem.seq++;
-  const out: Input = { seq: mem.seq, mx: 0, my: 0, ax: me.ax, ay: me.ay, fire: false, throwAt: null };
+  const out: Input = {
+    seq: mem.seq,
+    mx: 0,
+    my: 0,
+    ax: me.ax,
+    ay: me.ay,
+    fire: false,
+    throwAt: null,
+  };
   if (state.phase !== "playing") return out;
 
   // Stuck against something? Pick somewhere else.
@@ -116,7 +146,13 @@ export function botInput(state: MatchState, me: Runner, mem: BotMemory, rng: () 
 
   // A balloon now and then at someone in range, leading their run.
   mem.balloonWait--;
-  if (near && near.d < RULES.balloonRange && me.balloonCooldown === 0 && me.water >= RULES.balloonCost + 6 && mem.balloonWait <= 0) {
+  if (
+    near &&
+    near.d < RULES.balloonRange &&
+    me.balloonCooldown === 0 &&
+    me.water >= RULES.balloonCost + 6 &&
+    mem.balloonWait <= 0
+  ) {
     mem.balloonWait = 18 + Math.floor(rng() * 30);
     const flight = 0.3 + near.d / 15;
     const lead = RULES.speed * flight * 0.6;
@@ -134,7 +170,8 @@ export function botInput(state: MatchState, me: Runner, mem: BotMemory, rng: () 
     out.ay = Math.sin(a);
     out.fire = me.water > RULES.gunCost;
     if (rng() < 0.03) mem.strafe = -mem.strafe;
-    const sx = -Math.sin(a) * mem.strafe, sy = Math.cos(a) * mem.strafe;
+    const sx = -Math.sin(a) * mem.strafe,
+      sy = Math.cos(a) * mem.strafe;
     const close = near.d < 3 ? -0.6 : 0.3;
     [out.mx, out.my] = steer(me, sx + Math.cos(a) * close, sy + Math.sin(a) * close);
     return out;
@@ -142,7 +179,11 @@ export function botInput(state: MatchState, me: Runner, mem: BotMemory, rng: () 
 
   // Otherwise paint the square.
   mem.retarget--;
-  if (!mem.target || mem.retarget <= 0 || Math.hypot(mem.target.x - me.x, mem.target.y - me.y) < 1.2) {
+  if (
+    !mem.target ||
+    mem.retarget <= 0 ||
+    Math.hypot(mem.target.x - me.x, mem.target.y - me.y) < 1.2
+  ) {
     mem.target = pickPaintTarget(state, me, rng);
     mem.retarget = 50 + Math.floor(rng() * 40);
   }

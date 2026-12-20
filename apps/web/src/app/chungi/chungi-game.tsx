@@ -1,25 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ChungiRun,
   KICKS,
+  type KickKind,
   MAX_PLAYERS,
   MIN_PLAYERS,
   NAME_MAX,
-  TURN_CHOICES,
-  TurnGame,
-  type KickKind,
   type RunEvent,
   type RunResult,
   type Standing,
+  TURN_CHOICES,
+  TurnGame,
 } from "@khelghar/chungi";
 import type { SoundRecipe } from "@khelghar/themes";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
 import type { CourtyardView, FrameState } from "./courtyard-view";
 import * as S from "./sounds";
-import { lobbyUi } from "@/components/lobby/ui";
 
 const BEST_KEY = "khelghar:chungi:best";
 const NAMES_KEY = "khelghar:chungi:names";
@@ -31,7 +31,9 @@ const ui = {
   input: lobbyUi.input,
   tab: (on: boolean) =>
     `rounded-[4px] px-4 py-1.5 text-sm font-semibold ring-1 transition ${
-      on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
+      on
+        ? "bg-accent text-accent-fg ring-accent"
+        : "bg-surface text-fg ring-line hover:ring-accent/60"
     }`,
   label: lobbyUi.label,
 };
@@ -157,7 +159,8 @@ export function ChungiGame() {
         setBest(b);
       }
       const n = JSON.parse(localStorage.getItem(NAMES_KEY) ?? "null") as string[] | null;
-      if (Array.isArray(n) && n.length >= MIN_PLAYERS && n.length <= MAX_PLAYERS) setNames(n.map(String));
+      if (Array.isArray(n) && n.length >= MIN_PLAYERS && n.length <= MAX_PLAYERS)
+        setNames(n.map(String));
     } catch {}
   }, []);
 
@@ -206,9 +209,15 @@ export function ChungiGame() {
             sound(S.CALLED);
             view?.flash(`${KICKS[e.kind].label}! +${e.points}`, "accent");
           } else if (e.kind !== "kick") {
-            view?.flash(`${KICKS[e.kind].label} +${e.points}`, e.grade === "perfect" ? "perfect" : "good");
+            view?.flash(
+              `${KICKS[e.kind].label} +${e.points}`,
+              e.grade === "perfect" ? "perfect" : "good",
+            );
           } else {
-            view?.flash(e.grade === "perfect" ? "Perfect" : "Good", e.grade === "perfect" ? "perfect" : "good");
+            view?.flash(
+              e.grade === "perfect" ? "Perfect" : "Good",
+              e.grade === "perfect" ? "perfect" : "good",
+            );
           }
         } else if (e.type === "whiff") {
           L.lastKick = { kind: e.kind, at: elapsed(live.current) };
@@ -217,12 +226,18 @@ export function ChungiGame() {
         } else if (e.type === "call") {
           sound(S.CALL);
         } else if (e.type === "end") {
-          if (e.reason !== "whiffed") view?.flash(e.reason === "away" ? "Out of reach!" : "Dropped!", "bad");
+          if (e.reason !== "whiffed")
+            view?.flash(e.reason === "away" ? "Out of reach!" : "Dropped!", "bad");
         }
       }
       const run = L.run;
       if (run) {
-        setHud({ kicks: run.kicks, score: run.score, multiplier: run.multiplier, called: run.called });
+        setHud({
+          kicks: run.kicks,
+          score: run.score,
+          multiplier: run.multiplier,
+          called: run.called,
+        });
         if (run.ended && phaseRef.current === "running") finishRun();
       }
     },
@@ -273,13 +288,20 @@ export function ChungiGame() {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat) return;
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      if (
+        target &&
+        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
+      )
+        return;
       const k = e.key.toLowerCase();
       const kind = KEY_KINDS[k];
       if (phaseRef.current === "running" && kind) {
         e.preventDefault();
         kick(kind);
-      } else if ((k === " " || k === "enter") && (phaseRef.current === "idle" || phaseRef.current === "ready")) {
+      } else if (
+        (k === " " || k === "enter") &&
+        (phaseRef.current === "idle" || phaseRef.current === "ready")
+      ) {
         e.preventDefault();
         if (modeRef.current === "solo" || phaseRef.current === "ready") startRun();
       }
@@ -301,7 +323,10 @@ export function ChungiGame() {
         return { ballH: null, drift: 0, kick: null, dropped: false };
       }
       const t = elapsed(live.current);
-      const awayBoost = run.ended === "away" && L.endedAt !== null ? Math.sign(run.drift) * (t - L.endedAt) / 60 : 0;
+      const awayBoost =
+        run.ended === "away" && L.endedAt !== null
+          ? (Math.sign(run.drift) * (t - L.endedAt)) / 60
+          : 0;
       return {
         ballH: run.heightAt(t),
         drift: run.drift + awayBoost,
@@ -366,10 +391,18 @@ export function ChungiGame() {
     <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <button className={ui.tab(mode === "solo")} onClick={() => switchMode("solo")} disabled={running}>
+          <button
+            className={ui.tab(mode === "solo")}
+            onClick={() => switchMode("solo")}
+            disabled={running}
+          >
             Solo
           </button>
-          <button className={ui.tab(mode === "turns")} onClick={() => switchMode("turns")} disabled={running}>
+          <button
+            className={ui.tab(mode === "turns")}
+            onClick={() => switchMode("turns")}
+            disabled={running}
+          >
             Take turns
           </button>
           {mode === "turns" && g && !running && (
@@ -405,7 +438,9 @@ export function ChungiGame() {
               )}
               <div className="rounded-[5px] bg-black/45 px-3 py-1.5 text-right text-white">
                 <div className="text-2xl font-bold leading-none tabular-nums">{hud.score}</div>
-                <div className="text-xs opacity-80">points{hud.multiplier > 1 ? ` · x${hud.multiplier}` : ""}</div>
+                <div className="text-xs opacity-80">
+                  points{hud.multiplier > 1 ? ` · x${hud.multiplier}` : ""}
+                </div>
               </div>
             </div>
           )}
@@ -418,7 +453,8 @@ export function ChungiGame() {
                   <div className="text-center">
                     <h2 className="font-heading text-2xl font-bold">Keep it up</h2>
                     <p className="mt-2 text-sm text-muted">
-                      Kick when the chungi comes down to your foot. It gets faster. Land the trick the game calls for big points.
+                      Kick when the chungi comes down to your foot. It gets faster. Land the trick
+                      the game calls for big points.
                     </p>
                     <button className={`${ui.button} mt-4`} onClick={startRun}>
                       Toss the chungi
@@ -429,7 +465,9 @@ export function ChungiGame() {
                 {phase === "setup" && (
                   <div>
                     <h2 className="font-heading text-xl font-bold">Who&apos;s playing?</h2>
-                    <p className="mt-1 text-sm text-muted">Pass the phone round. Highest total wins.</p>
+                    <p className="mt-1 text-sm text-muted">
+                      Pass the phone round. Highest total wins.
+                    </p>
                     <div className="mt-3 flex flex-col gap-2">
                       {names.map((n, i) => (
                         <div key={i} className="flex gap-2">
@@ -438,7 +476,9 @@ export function ChungiGame() {
                             value={n}
                             maxLength={NAME_MAX}
                             placeholder={`Player ${i + 1}`}
-                            onChange={(e) => setNames(names.map((x, j) => (j === i ? e.target.value : x)))}
+                            onChange={(e) =>
+                              setNames(names.map((x, j) => (j === i ? e.target.value : x)))
+                            }
                           />
                           {names.length > MIN_PLAYERS && (
                             <button
@@ -453,7 +493,10 @@ export function ChungiGame() {
                       ))}
                     </div>
                     {names.length < MAX_PLAYERS && (
-                      <button className={`${ui.quietButton} mt-2`} onClick={() => setNames([...names, ""])}>
+                      <button
+                        className={`${ui.quietButton} mt-2`}
+                        onClick={() => setNames([...names, ""])}
+                      >
                         + Add player
                       </button>
                     )}
@@ -461,7 +504,11 @@ export function ChungiGame() {
                       <div className={ui.label}>Turns each</div>
                       <div className="mt-1 flex gap-2">
                         {TURN_CHOICES.map((n) => (
-                          <button key={n} className={ui.tab(turnsEach === n)} onClick={() => setTurnsEach(n)}>
+                          <button
+                            key={n}
+                            className={ui.tab(turnsEach === n)}
+                            onClick={() => setTurnsEach(n)}
+                          >
                             {n}
                           </button>
                         ))}
@@ -478,9 +525,13 @@ export function ChungiGame() {
                     <div className={ui.label}>
                       Round {g.round} of {g.turnsEach}
                     </div>
-                    <h2 className="mt-1 font-heading text-2xl font-bold">{g.currentName}&apos;s turn</h2>
+                    <h2 className="mt-1 font-heading text-2xl font-bold">
+                      {g.currentName}&apos;s turn
+                    </h2>
                     <p className="mt-2 text-sm text-muted">
-                      {g.leaderTotal > 0 ? `Score to beat: ${g.leaderTotal} points.` : "First one up. Set the score to beat."}
+                      {g.leaderTotal > 0
+                        ? `Score to beat: ${g.leaderTotal} points.`
+                        : "First one up. Set the score to beat."}
                     </p>
                     <button className={`${ui.button} mt-4`} onClick={startRun}>
                       Toss the chungi
@@ -517,7 +568,11 @@ export function ChungiGame() {
                         ? `${g.winners.map((w) => w.name).join(" and ")} share it!`
                         : `${g.winners[0]?.name} wins!`}
                     </h2>
-                    {result && <p className="mt-1 text-sm text-muted">Last turn: {result.score} points, {result.kicks} kicks.</p>}
+                    {result && (
+                      <p className="mt-1 text-sm text-muted">
+                        Last turn: {result.score} points, {result.kicks} kicks.
+                      </p>
+                    )}
                     <Standings rows={standings} />
                     <div className="mt-4 flex justify-center gap-2">
                       <button className={ui.button} onClick={beginTurns}>
@@ -551,7 +606,9 @@ export function ChungiGame() {
               }}
             >
               {b.label}
-              <span className="mt-0.5 hidden text-xs font-normal text-muted sm:block">{b.keys}</span>
+              <span className="mt-0.5 hidden text-xs font-normal text-muted sm:block">
+                {b.keys}
+              </span>
             </button>
           ))}
         </div>
@@ -584,15 +641,22 @@ export function ChungiGame() {
         <div className={ui.panel}>
           <div className={ui.label}>How to play</div>
           <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-sm text-muted">
-            <li>Kick as the chungi comes down to your foot. Tap the picture, the Kick button, or press Space.</li>
+            <li>
+              Kick as the chungi comes down to your foot. Tap the picture, the Kick button, or press
+              Space.
+            </li>
             <li>One swing per kick: too early and you miss, too late and it drops.</li>
             <li>Each kick makes it a little faster.</li>
             <li>
-              <span className="text-fg">Knee</span> is a short, quick juggle. <span className="text-fg">Heel</span> is a
-              kick behind your back that sends it high. Tricks score more but need sharper timing.
+              <span className="text-fg">Knee</span> is a short, quick juggle.{" "}
+              <span className="text-fg">Heel</span> is a kick behind your back that sends it high.
+              Tricks score more but need sharper timing.
             </li>
             <li>When the game calls a trick, land it on the next kick for triple points.</li>
-            <li>Perfect kicks in a row raise your multiplier, up to x4. Sloppy kicks push the chungi sideways.</li>
+            <li>
+              Perfect kicks in a row raise your multiplier, up to x4. Sloppy kicks push the chungi
+              sideways.
+            </li>
           </ul>
         </div>
       </aside>

@@ -11,7 +11,12 @@ export default function AntakshariPage() {
   return (
     <GamePage
       title="Antakshari"
-      blurb={<>Sing a song that starts with your letter. Friends vote, and your song&apos;s last letter goes to the next singer.</>}
+      blurb={
+        <>
+          Sing a song that starts with your letter. Friends vote, and your song&apos;s last letter
+          goes to the next singer.
+        </>
+      }
     >
       <AntakshariGame />
     </GamePage>

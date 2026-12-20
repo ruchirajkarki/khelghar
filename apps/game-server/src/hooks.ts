@@ -36,5 +36,7 @@ export interface PlayerReport {
 }
 
 export async function onPlayerReported(report: PlayerReport): Promise<void> {
-  console.warn(`[${report.game} ${report.code}] report on "${report.name}": ${report.reason || "(no reason)"}`);
+  console.warn(
+    `[${report.game} ${report.code}] report on "${report.name}": ${report.reason || "(no reason)"}`,
+  );
 }

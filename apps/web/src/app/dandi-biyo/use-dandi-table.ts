@@ -1,5 +1,16 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import {
+  type ClientMessages,
+  type DandiOptions,
+  DandiTable,
+  type JoinOptions,
+  makeTiming,
+  ROOM_NAME,
+  type TableView,
+} from "@khelghar/dandi-biyo";
+import type { LobbyInfo } from "@khelghar/lobby";
 /**
  * A dandi biyo table, either:
  * - online: a room on the game server through the shared lobby (friends
@@ -9,17 +20,6 @@
  * Both give the screens the same table view and send().
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import type { LobbyInfo } from "@khelghar/lobby";
-import {
-  DandiTable,
-  ROOM_NAME,
-  makeTiming,
-  type ClientMessages,
-  type DandiOptions,
-  type JoinOptions,
-  type TableView,
-} from "@khelghar/dandi-biyo";
 import type { JoinRequest } from "@/lib/game-server";
 import { useGameRoom } from "@/lib/use-game-room";
 
@@ -73,7 +73,11 @@ export function useDandiTable() {
         oops: (_id, text) => setLocalNotice(text),
       },
       // Alone there's nobody to field or throw back.
-      { code: "SOLO", options: bots === 0 ? { ...options, throwBack: false, catchOut: false } : options, timing: makeTiming(1, { solo: true }) },
+      {
+        code: "SOLO",
+        options: bots === 0 ? { ...options, throwBack: false, catchOut: false } : options,
+        timing: makeTiming(1, { solo: true }),
+      },
     );
     localRef.current = t;
     t.join(LOCAL_ID, name);

@@ -53,7 +53,10 @@ export interface KingdomsLook {
   minimapBg: number;
 }
 
-type Land = Pick<KingdomsLook, "ground" | "terrace" | "cliff" | "water" | "waterLight" | "tree" | "treeDark" | "night">;
+type Land = Pick<
+  KingdomsLook,
+  "ground" | "terrace" | "cliff" | "water" | "waterLight" | "tree" | "treeDark" | "night"
+>;
 
 const LANDS: Record<string, Land> = {
   "temple-stone": {

@@ -1,17 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
   DIFFICULTIES,
-  SONGS,
+  type Difficulty,
   danceOffWinner,
   getSong,
-  normalizeCode,
-  type Difficulty,
   type Lane,
+  normalizeCode,
   type RunSummary,
+  SONGS,
   type TableView,
 } from "@khelghar/mask-dance";
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useTheme } from "@/components/theme/theme-provider";
 import type { DanceAudio } from "./audio";
 import { css, danceLook, luminance } from "./look";
@@ -24,10 +24,28 @@ type Mode = "solo" | "duel" | "online";
 type Screen =
   | { kind: "menu" }
   | { kind: "play"; mode: "solo" | "duel"; names: string[] }
-  | { kind: "results"; mode: "solo" | "duel"; names: string[]; results: RunSummary[]; best: boolean };
+  | {
+      kind: "results";
+      mode: "solo" | "duel";
+      names: string[];
+      results: RunSummary[];
+      best: boolean;
+    };
 
-const SOLO_KEYS: Record<string, Lane> = { f: "drum", d: "drum", arrowleft: "drum", j: "cymbal", k: "cymbal", arrowright: "cymbal" };
-const DUEL_KEYS: Record<string, [number, Lane]> = { a: [0, "drum"], s: [0, "cymbal"], k: [1, "drum"], l: [1, "cymbal"] };
+const SOLO_KEYS: Record<string, Lane> = {
+  f: "drum",
+  d: "drum",
+  arrowleft: "drum",
+  j: "cymbal",
+  k: "cymbal",
+  arrowright: "cymbal",
+};
+const DUEL_KEYS: Record<string, [number, Lane]> = {
+  a: [0, "drum"],
+  s: [0, "cymbal"],
+  k: [1, "drum"],
+  l: [1, "cymbal"],
+};
 const LEAD_IN = 3000;
 const NAME_KEY = "khelghar:name";
 
@@ -132,7 +150,8 @@ export function MaskDanceGame() {
       const view = viewRef.current;
       if (!view) return;
       const audio = await getAudio();
-      const who = m === "solo" ? [names[0] || "You"] : [names[0] || "Player 1", names[1] || "Player 2"];
+      const who =
+        m === "solo" ? [names[0] || "You"] : [names[0] || "Player 1", names[1] || "Player 2"];
       localStorage.setItem(NAME_KEY, names[0]);
       sessionRef.current?.stop();
       const { Session } = await import("./session");
@@ -341,13 +360,23 @@ function Hud({ stats, names }: { stats: DancerStats[]; names: string[] }) {
         <div key={i} className="rounded-[5px] bg-surface px-3 py-2 ring-1 ring-line">
           <div className="flex items-baseline justify-between gap-2">
             <span className="truncate text-sm text-muted">{names[i] ?? ""}</span>
-            <span className="font-heading text-xl font-bold tabular-nums">{s.score.toLocaleString()}</span>
+            <span className="font-heading text-xl font-bold tabular-nums">
+              {s.score.toLocaleString()}
+            </span>
           </div>
           <div className="mt-1 flex items-center gap-2 text-xs text-muted">
-            <span className="w-16 shrink-0 tabular-nums sm:w-20">{s.combo > 1 ? `${s.combo} combo` : "\u00a0"}</span>
+            <span className="w-16 shrink-0 tabular-nums sm:w-20">
+              {s.combo > 1 ? `${s.combo} combo` : "\u00a0"}
+            </span>
             <span className="hidden shrink-0 sm:inline">Crowd</span>
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2" aria-label={`Crowd ${s.crowd} of 100`}>
-              <div className="h-full rounded-full bg-accent transition-[width] duration-150" style={{ width: `${s.crowd}%` }} />
+            <div
+              className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2"
+              aria-label={`Crowd ${s.crowd} of 100`}
+            >
+              <div
+                className="h-full rounded-full bg-accent transition-[width] duration-150"
+                style={{ width: `${s.crowd}%` }}
+              />
             </div>
           </div>
         </div>
@@ -446,7 +475,9 @@ function Choice<T extends string>({
             onClick={() => onChange(o.value)}
             aria-pressed={value === o.value}
             className={`rounded-[5px] px-3 py-2 text-left text-sm ring-1 ${
-              value === o.value ? "bg-accent text-accent-fg ring-accent" : "bg-surface-2 ring-line hover:brightness-110"
+              value === o.value
+                ? "bg-accent text-accent-fg ring-accent"
+                : "bg-surface-2 ring-line hover:brightness-110"
             }`}
           >
             <span className="block font-semibold">{o.label}</span>
@@ -470,7 +501,11 @@ function SongPicker(props: {
         label="Song"
         value={props.songId}
         onChange={props.setSongId}
-        options={SONGS.map((s) => ({ value: s.id, label: s.title, hint: `${s.bpm} beats a minute` }))}
+        options={SONGS.map((s) => ({
+          value: s.id,
+          label: s.title,
+          hint: `${s.bpm} beats a minute`,
+        }))}
       />
       <Choice
         label="Level"
@@ -515,7 +550,9 @@ function Menu(props: {
       <p className="text-sm text-muted">{song.blurb}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm">
-          <span className="mb-1 block text-muted">{props.mode === "duel" ? "Player 1 (left)" : "Your name"}</span>
+          <span className="mb-1 block text-muted">
+            {props.mode === "duel" ? "Player 1 (left)" : "Your name"}
+          </span>
           <input
             value={props.names[0]}
             maxLength={16}
@@ -540,7 +577,9 @@ function Menu(props: {
           {props.mode === "duel"
             ? "Player 1 taps A and S, player 2 taps K and L, or use the pads."
             : "Tap Dhime (F) on the drum notes and Cymbals (J) on the gold ones, or use the pads."}
-          {props.mode === "solo" && props.best > 0 && <> Your best here: {props.best.toLocaleString()}.</>}
+          {props.mode === "solo" && props.best > 0 && (
+            <> Your best here: {props.best.toLocaleString()}.</>
+          )}
         </p>
         <button
           onClick={props.onStart}
@@ -555,12 +594,16 @@ function Menu(props: {
 
 function ResultCard({ name, r, winner }: { name: string; r: RunSummary; winner?: boolean }) {
   return (
-    <div className={`rounded-[5px] bg-surface-2 p-4 ring-1 ${winner ? "ring-accent" : "ring-line"}`}>
+    <div
+      className={`rounded-[5px] bg-surface-2 p-4 ring-1 ${winner ? "ring-accent" : "ring-line"}`}
+    >
       <div className="flex items-baseline justify-between gap-2">
         <span className="truncate font-semibold">{name}</span>
         <span className="font-heading text-4xl font-bold">{r.grade}</span>
       </div>
-      <div className="mt-1 font-heading text-2xl font-bold tabular-nums">{r.score.toLocaleString()}</div>
+      <div className="mt-1 font-heading text-2xl font-bold tabular-nums">
+        {r.score.toLocaleString()}
+      </div>
       <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-0.5 text-sm text-muted">
         <dt>Timing</dt>
         <dd className="text-right tabular-nums">{r.accuracy}%</dd>
@@ -598,12 +641,20 @@ function Results(props: {
 }) {
   const { results, names } = props;
   const two = results.length > 1;
-  const winner = two ? (props.winnerOverride !== undefined ? props.winnerOverride : danceOffWinner(results[0], results[1])) : null;
+  const winner = two
+    ? props.winnerOverride !== undefined
+      ? props.winnerOverride
+      : danceOffWinner(results[0], results[1])
+    : null;
   return (
     <div className="grid gap-4 rounded-md bg-surface p-5 ring-1 ring-line">
       <div>
         <h2 className="font-heading text-2xl font-bold">
-          {two ? (winner === null ? "It's a draw!" : `${names[winner]} wins the dance-off!`) : crowdLine(results[0])}
+          {two
+            ? winner === null
+              ? "It's a draw!"
+              : `${names[winner]} wins the dance-off!`
+            : crowdLine(results[0])}
         </h2>
         <p className="text-sm text-muted">
           {props.songTitle}
@@ -617,12 +668,18 @@ function Results(props: {
       </div>
       <div className="flex flex-wrap gap-3">
         {props.onAgain && (
-          <button onClick={props.onAgain} className="rounded-[5px] bg-accent px-5 py-2.5 font-bold text-accent-fg hover:brightness-110">
+          <button
+            onClick={props.onAgain}
+            className="rounded-[5px] bg-accent px-5 py-2.5 font-bold text-accent-fg hover:brightness-110"
+          >
             {props.againLabel ?? "Dance again"}
           </button>
         )}
         {props.onMenu && (
-          <button onClick={props.onMenu} className="rounded-[5px] bg-surface-2 px-5 py-2.5 ring-1 ring-line hover:brightness-110">
+          <button
+            onClick={props.onMenu}
+            className="rounded-[5px] bg-surface-2 px-5 py-2.5 ring-1 ring-line hover:brightness-110"
+          >
             Choose another song
           </button>
         )}
@@ -649,13 +706,16 @@ function Online(props: {
   const table = room.table;
 
   if (room.conn.status === "in-room" && table) {
-    return <OnlineRoom table={table} room={room} onLeave={props.onLeave} onGesture={props.onGesture} />;
+    return (
+      <OnlineRoom table={table} room={room} onLeave={props.onLeave} onGesture={props.onGesture} />
+    );
   }
 
   const join = (e: FormEvent) => {
     e.preventDefault();
     props.onGesture();
-    if (normalizeCode(code).length === 4) void room.join(props.name || "Dancer", normalizeCode(code));
+    if (normalizeCode(code).length === 4)
+      void room.join(props.name || "Dancer", normalizeCode(code));
   };
 
   return (
@@ -810,7 +870,11 @@ function OnlineRoom({
             >
               Start the dance-off
             </button>
-            {!table.seats[other] && <span className="text-sm text-muted">No friend yet? A bot will dance against you.</span>}
+            {!table.seats[other] && (
+              <span className="text-sm text-muted">
+                No friend yet? A bot will dance against you.
+              </span>
+            )}
           </div>
         </>
       ) : (

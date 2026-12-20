@@ -5,21 +5,30 @@
  * It knows nothing about networks. The game server wraps it in a Colyseus
  * room, and the web page wraps it for a game against bots in the browser.
  */
+
+import type { LobbyInfo } from "@khelghar/lobby";
 import { BOT_NAMES, chooseShot } from "./bot";
 import {
-  RuleError,
   createGame,
+  type GameState,
   matchWinners,
   nextBoard,
   playShot,
+  RuleError,
   seatsOfTeam,
   skipTurn,
-  type GameState,
 } from "./game";
 import { STEP_HZ } from "./physics";
-import { CHAT_MAX, MAX_SEATS, cleanName, type AimView, type ChatLine, type ClientMessages, type TableView } from "./protocol";
-import { DEFAULT_RULES, sanitizeRules, type CarromRules } from "./rules";
-import type { LobbyInfo } from "@khelghar/lobby";
+import {
+  type AimView,
+  CHAT_MAX,
+  type ChatLine,
+  type ClientMessages,
+  cleanName,
+  MAX_SEATS,
+  type TableView,
+} from "./protocol";
+import { type CarromRules, DEFAULT_RULES, sanitizeRules } from "./rules";
 
 export interface Timing {
   /** A bot thinks this long before its shot. */
@@ -73,7 +82,12 @@ export interface Seat {
   lastAim: number;
 }
 
-const BOT_LINES_GOOD = ["Shabash! 🎯", "Did you see that cut?", "Powder is just right today.", "Ekdam ramro!"];
+const BOT_LINES_GOOD = [
+  "Shabash! 🎯",
+  "Did you see that cut?",
+  "Powder is just right today.",
+  "Ekdam ramro!",
+];
 const BOT_LINES_FOUL = ["Aiya, the striker…", "My finger slipped.", "That pocket is hungry."];
 
 export class CarromTable {
@@ -112,12 +126,20 @@ export class CarromTable {
     if (seat < 0) throw new Error("This table is full.");
     const isFirst = this.seats.every((s) => s === null || s.kind === "bot");
     const wasBot = this.seats[seat];
-    this.seats[seat] = { name, kind: "human", clientId, connected: true, lastChat: -Infinity, lastAim: -Infinity };
+    this.seats[seat] = {
+      name,
+      kind: "human",
+      clientId,
+      connected: true,
+      lastChat: -Infinity,
+      lastAim: -Infinity,
+    };
     if (isFirst || this.seats[this.hostSeat]?.kind !== "human") this.hostSeat = seat;
     if (this.game) {
       this.game = rename(this.game, seat, name, false);
       this.note(`${name} took ${wasBot?.name ?? "a bot"}'s seat.`);
-      if (this.game.turn === seat && this.game.phase === "aim" && this.rollingUntil === null) this.enterTurn();
+      if (this.game.turn === seat && this.game.phase === "aim" && this.rollingUntil === null)
+        this.enterTurn();
     } else {
       this.note(`${name} joined.`);
     }
@@ -150,7 +172,8 @@ export class CarromTable {
       this.seats[seat] = { ...s, kind: "bot", clientId: null, connected: true };
       this.game = rename(this.game, seat, s.name, true);
       this.note(`${s.name} left. A bot is playing their seat.`);
-      if (this.game.turn === seat && this.game.phase === "aim" && this.rollingUntil === null) this.enterTurn();
+      if (this.game.turn === seat && this.game.phase === "aim" && this.rollingUntil === null)
+        this.enterTurn();
     }
     if (seat === this.hostSeat) this.passHost();
     this.host.changed();
@@ -162,18 +185,26 @@ export class CarromTable {
 
   // ---- messages ----------------------------------------------------------
 
-  handle<K extends keyof ClientMessages>(clientId: string, type: K, msg: ClientMessages[K] | undefined) {
+  handle<K extends keyof ClientMessages>(
+    clientId: string,
+    type: K,
+    msg: ClientMessages[K] | undefined,
+  ) {
     const seat = this.seatOf(clientId);
     if (seat === null) return;
     const m = (msg ?? {}) as Record<string, unknown>;
     switch (type) {
       case "setRules": {
-        if (this.game) return this.host.oops(clientId, "The rules are locked once the match starts.");
-        if (seat !== this.hostSeat) return this.host.oops(clientId, "Only the host can change the rules.");
-        if (this.rulesLocked) return this.host.oops(clientId, "Quick play uses the standard rules.");
+        if (this.game)
+          return this.host.oops(clientId, "The rules are locked once the match starts.");
+        if (seat !== this.hostSeat)
+          return this.host.oops(clientId, "Only the host can change the rules.");
+        if (this.rulesLocked)
+          return this.host.oops(clientId, "Quick play uses the standard rules.");
         const next = sanitizeRules(m.rules, this.rules);
         const humansBeyond = this.seats.some((s, i) => i >= next.seats && s !== null);
-        if (humansBeyond) return this.host.oops(clientId, "Too many players are seated for 2 seats.");
+        if (humansBeyond)
+          return this.host.oops(clientId, "Too many players are seated for 2 seats.");
         this.rules = next;
         this.host.changed();
         return;
@@ -185,7 +216,8 @@ export class CarromTable {
       case "shoot": {
         const g = this.game;
         if (!g || g.phase !== "aim") return;
-        if (this.rollingUntil !== null) return this.host.oops(clientId, "Wait for the coins to stop.");
+        if (this.rollingUntil !== null)
+          return this.host.oops(clientId, "Wait for the coins to stop.");
         if (g.turn !== seat) return this.host.oops(clientId, "It's not your turn.");
         try {
           this.applyShot(seat, m.shot as never);
@@ -204,7 +236,13 @@ export class CarromTable {
         s.lastAim = now;
         const num = (v: unknown, lo: number, hi: number) =>
           typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : 0;
-        this.host.aim({ seat, t: num(m.t, 0, 1), dx: num(m.dx, -1, 1), dy: num(m.dy, -1, 1), pull: num(m.pull, 0, 1) });
+        this.host.aim({
+          seat,
+          t: num(m.t, 0, 1),
+          dx: num(m.dx, -1, 1),
+          dy: num(m.dy, -1, 1),
+          pull: num(m.pull, 0, 1),
+        });
         return;
       }
       case "chat": {
@@ -277,14 +315,26 @@ export class CarromTable {
       if (i >= n) return null;
       if (s) return s;
       const name = free.splice(Math.floor(this.host.rng() * free.length), 1)[0] ?? "Bot";
-      return { name, kind: "bot", clientId: null, connected: true, lastChat: -Infinity, lastAim: -Infinity };
+      return {
+        name,
+        kind: "bot",
+        clientId: null,
+        connected: true,
+        lastChat: -Infinity,
+        lastAim: -Infinity,
+      };
     });
     this.game = createGame(
-      this.seats.slice(0, n).map((s, i) => ({ id: String(i), name: s!.name, isBot: s!.kind === "bot" })),
+      this.seats
+        .slice(0, n)
+        .map((s, i) => ({ id: String(i), name: s!.name, isBot: s!.kind === "bot" })),
       this.rules,
     );
     if (this.rules.variant === "classic") {
-      const names = (team: number) => seatsOfTeam(this.rules, team).map((i) => this.seats[i]!.name).join(" & ");
+      const names = (team: number) =>
+        seatsOfTeam(this.rules, team)
+          .map((i) => this.seats[i]!.name)
+          .join(" & ");
       this.note(`Game on! ${names(0)} play white and break; ${names(1)} play black.`);
     } else {
       this.note(`Point carrom! Any coin you pocket is yours. ${this.seats[0]!.name} breaks.`);
@@ -339,7 +389,9 @@ export class CarromTable {
     this.deadline = null;
     const rollMs = Math.round(((record.steps / STEP_HZ) * 1000) / this.timing.playback);
     this.rollingUntil = this.host.now() + rollMs;
-    this.later(rollMs + this.timing.afterShot, () => this.afterShot(record.notes, record.foul, seat));
+    this.later(rollMs + this.timing.afterShot, () =>
+      this.afterShot(record.notes, record.foul, seat),
+    );
     this.host.changed();
   }
 
@@ -375,7 +427,10 @@ export class CarromTable {
           : w.map((i) => this.seats[i]!.name);
       this.note(`Match over! ${names.join(" & ")} ${names.length > 1 ? "win" : "wins"}.`);
       try {
-        this.host.finished?.(g, { code: this.code, seats: this.seats.filter((s): s is Seat => s !== null) });
+        this.host.finished?.(g, {
+          code: this.code,
+          seats: this.seats.filter((s): s is Seat => s !== null),
+        });
       } catch {
         // The progress hook must never break a table.
       }
@@ -416,7 +471,9 @@ export class CarromTable {
   }
 
   private uniqueName(name: string) {
-    const taken = new Set(this.seats.filter((s) => s?.kind === "human").map((s) => s!.name.toLowerCase()));
+    const taken = new Set(
+      this.seats.filter((s) => s?.kind === "human").map((s) => s!.name.toLowerCase()),
+    );
     if (!taken.has(name.toLowerCase())) return name;
     for (let n = 2; ; n++) {
       const c = `${name.slice(0, 13)} ${n}`;
@@ -425,7 +482,12 @@ export class CarromTable {
   }
 
   private say(seat: number | null, text: string) {
-    const line: ChatLine = { id: ++this.chatId, seat, name: seat === null ? "" : this.seats[seat]!.name, text };
+    const line: ChatLine = {
+      id: ++this.chatId,
+      seat,
+      name: seat === null ? "" : this.seats[seat]!.name,
+      text,
+    };
     this.chatLines = [...this.chatLines.slice(-29), line];
     this.host.chat(line);
   }

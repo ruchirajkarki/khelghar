@@ -28,7 +28,11 @@ export default function CreditsPage() {
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-semibold">
                     {c.sourceUrl ? (
-                      <a href={c.sourceUrl} className="underline decoration-line hover:decoration-fg" rel="noreferrer">
+                      <a
+                        href={c.sourceUrl}
+                        className="underline decoration-line hover:decoration-fg"
+                        rel="noreferrer"
+                      >
                         {c.name}
                       </a>
                     ) : (

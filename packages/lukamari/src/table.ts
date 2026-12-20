@@ -5,15 +5,26 @@
  * room (one connection per player), and the web page wraps it for a solo
  * game against bots in the browser. Both give it a TableHost.
  */
-import { BOT_LINES_FOUND, BOT_LINES_SEEK, BOT_NAMES, SeekerBrain, hiderBot } from "./bots";
+import { BOT_LINES_FOUND, BOT_LINES_SEEK, BOT_NAMES, hiderBot, SeekerBrain } from "./bots";
 import { distance } from "./map";
 import {
-  RuleError,
+  CHAT_MAX,
+  type ChatLine,
+  type ClientMessages,
+  cleanName,
+  SEATS,
+  type TableView,
+} from "./protocol";
+import {
   beginSeeking,
+  type Config,
   createGame,
+  type GameState,
+  type GameSummary,
   guess,
   hide,
   nextRound,
+  RuleError,
   renamePlayer,
   rustle,
   seekerOf,
@@ -21,11 +32,7 @@ import {
   summarize,
   timeUp,
   winners,
-  type Config,
-  type GameState,
-  type GameSummary,
 } from "./rules";
-import { CHAT_MAX, SEATS, cleanName, type ChatLine, type ClientMessages, type TableView } from "./protocol";
 import { viewFor as gameViewFor } from "./view";
 
 export interface Timing {
@@ -186,7 +193,11 @@ export class LukamariTable {
 
   // ---- messages from players ------------------------------------------
 
-  handle<K extends keyof ClientMessages>(clientId: string, type: K, msg: ClientMessages[K] | undefined) {
+  handle<K extends keyof ClientMessages>(
+    clientId: string,
+    type: K,
+    msg: ClientMessages[K] | undefined,
+  ) {
     const seat = this.seatOf(clientId);
     if (seat === null) return;
     const m = (msg ?? {}) as Record<string, unknown>;
@@ -237,7 +248,13 @@ export class LukamariTable {
       seats: this.seats.map((s, i) =>
         s === null
           ? null
-          : { name: s.name, kind: s.kind, connected: s.connected, isHost: i === this.hostSeat && s.kind === "human", isYou: i === mySeat },
+          : {
+              name: s.name,
+              kind: s.kind,
+              connected: s.connected,
+              isHost: i === this.hostSeat && s.kind === "human",
+              isYou: i === mySeat,
+            },
       ),
       mySeat,
       game: this.game ? gameViewFor(this.game, mySeat === null ? null : String(mySeat)) : null,
@@ -395,7 +412,10 @@ export class LukamariTable {
   private botSneaks() {
     const g = this.game;
     if (g?.phase !== "seeking") return;
-    const newMisses = g.guesses.filter((x) => !x.hit).slice(this.lastSeenMisses).map((x) => x.spot);
+    const newMisses = g.guesses
+      .filter((x) => !x.hit)
+      .slice(this.lastSeenMisses)
+      .map((x) => x.spot);
     this.lastSeenMisses += newMisses.length;
     const now = this.host.now();
     for (const h of g.hiders) {

@@ -4,11 +4,11 @@
  * stations would help with what you're holding (the little arrows).
  */
 import {
+  type GameState,
   levelOf,
   matches,
-  readyMs,
-  type GameState,
   type PlayerState,
+  readyMs,
   type StationId,
 } from "@khelghar/momo-shop";
 
@@ -70,23 +70,30 @@ export function dogSpot(s: GameState): { x: number; y: number; facing: 1 | -1 } 
   if (s.dog.phase === "coming") {
     const k = 1 - Math.max(0, s.dog.leftMs) / s.dog.totalMs;
     const e = k * k * (3 - 2 * k);
-    return { x: start.x + (target.x - start.x) * e, y: start.y + (target.y - start.y) * e, facing: 1 };
+    return {
+      x: start.x + (target.x - start.x) * e,
+      y: start.y + (target.y - start.y) * e,
+      facing: 1,
+    };
   }
   const k = Math.max(0, s.dog.leftMs) / 1500;
-  return { x: start.x + (target.x - start.x) * k, y: start.y + (target.y - start.y) * k, facing: -1 };
+  return {
+    x: start.x + (target.x - start.x) * k,
+    y: start.y + (target.y - start.y) * k,
+    facing: -1,
+  };
 }
 
 export type Hit =
-  | { kind: "station"; id: StationId }
-  | { kind: "pass"; slot: number }
-  | { kind: "dog" };
+  { kind: "station"; id: StationId } | { kind: "pass"; slot: number } | { kind: "dog" };
 
 const inside = (r: Rect, x: number, y: number, pad = 0) =>
   x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.h + pad;
 
 export function hitTest(s: GameState, x: number, y: number): Hit | null {
   const dog = dogSpot(s);
-  if (dog && s.dog?.phase === "coming" && Math.hypot(x - dog.x, y - dog.y) < 60) return { kind: "dog" };
+  if (dog && s.dog?.phase === "coming" && Math.hypot(x - dog.x, y - dog.y) < 60)
+    return { kind: "dog" };
   for (let i = 0; i < s.pass.length; i++) {
     if (inside(passRect(i, s.pass.length), x, y, 6)) return { kind: "pass", slot: i };
   }
@@ -117,13 +124,20 @@ export function helpfulStations(s: GameState, p: PlayerState): StationId[] {
   if (h.cook === "raw") {
     const out: StationId[] = [];
     if (s.steamer.some((x) => !x.tray)) out.push("steamer");
-    if (has("fryer") && s.fryer.some((x) => !x.tray) && s.orders.some((o) => o.style === "fried" && o.filling === h.filling)) {
+    if (
+      has("fryer") &&
+      s.fryer.some((x) => !x.tray) &&
+      s.orders.some((o) => o.style === "fried" && o.filling === h.filling)
+    ) {
       out.push("fryer");
     }
     return out;
   }
   if (s.orders.some((o) => matches(h, o))) return ["serve"];
-  const wantsJhol = h.cook === "steamed" && !h.jhol && s.orders.some((o) => o.style === "jhol" && o.filling === h.filling);
+  const wantsJhol =
+    h.cook === "steamed" &&
+    !h.jhol &&
+    s.orders.some((o) => o.style === "jhol" && o.filling === h.filling);
   if (wantsJhol && has("jhol")) return h.achar ? ["jhol"] : ["jhol", "achar"];
   if (!h.achar) return ["achar"];
   return [];

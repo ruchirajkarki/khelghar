@@ -92,12 +92,12 @@ From `packages/everest/src/rules.ts` and `route.ts`.
 
 **The table** (`EverestTable`, `table.ts`) adds seats, host, chat, bots and timers around the rules. Seats are roles: 0 oxygen, 1 rope, 2 medic, 3 guide. Climber ids are `String(seat)`. Timings (`makeTiming`):
 
-| | Online | Solo |
-| --- | --- | --- |
-| Planning | 45 s, then anyone not ready rests | waits for you |
-| Bot thinks | 1.5 to 5 s | 0.3 to 0.9 s |
-| After all ready | 0.9 s | 0.3 s |
-| Report | 12 s, or when every connected human presses Continue | waits for Continue |
+|                 | Online                                               | Solo               |
+| --------------- | ---------------------------------------------------- | ------------------ |
+| Planning        | 45 s, then anyone not ready rests                    | waits for you      |
+| Bot thinks      | 1.5 to 5 s                                           | 0.3 to 0.9 s       |
+| After all ready | 0.9 s                                                | 0.3 s              |
+| Report          | 12 s, or when every connected human presses Continue | waits for Continue |
 
 Chat lines are up to 120 characters, at least 600 ms apart per player. The table keeps the last 30 lines.
 

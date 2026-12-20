@@ -1,14 +1,19 @@
 "use client";
 
+import { meterAccuracy, meterPos, type Quality, qualityOf } from "@khelghar/dandi-biyo";
 /**
  * The timing meter: a needle sweeps back and forth; tap (or press space)
  * when it's in the middle. Reports the tap as ms since the meter started,
  * which the table judges with meterAccuracy, the same on every device.
  */
 import { useEffect, useRef, useState } from "react";
-import { meterAccuracy, meterPos, qualityOf, type Quality } from "@khelghar/dandi-biyo";
 
-const QUALITY_TEXT: Record<Quality, string> = { perfect: "Perfect!", good: "Good", ok: "Weak", miss: "Missed" };
+const QUALITY_TEXT: Record<Quality, string> = {
+  perfect: "Perfect!",
+  good: "Good",
+  ok: "Weak",
+  miss: "Missed",
+};
 
 export function Meter({
   period,
@@ -75,7 +80,10 @@ export function Meter({
       <div className="flex items-baseline justify-between gap-2">
         <p className="font-heading text-lg font-semibold">{label}</p>
         {done && (
-          <p className={`text-sm font-semibold ${done === "miss" ? "text-danger" : "text-accent"}`} role="status">
+          <p
+            className={`text-sm font-semibold ${done === "miss" ? "text-danger" : "text-accent"}`}
+            role="status"
+          >
             {QUALITY_TEXT[done]}
           </p>
         )}
@@ -95,9 +103,15 @@ export function Meter({
         <span className="absolute inset-y-0 left-[22.5%] right-[22.5%] bg-surface-2" />
         <span className="absolute inset-y-0 left-[35%] right-[35%] bg-accent/30" />
         <span className="absolute inset-y-0 left-[45%] right-[45%] bg-accent/70" />
-        <div ref={needle} className="absolute inset-y-1 w-1.5 -translate-x-1/2 rounded-full bg-fg shadow" style={{ left: "0%" }} />
+        <div
+          ref={needle}
+          className="absolute inset-y-1 w-1.5 -translate-x-1/2 rounded-full bg-fg shadow"
+          style={{ left: "0%" }}
+        />
       </button>
-      <p className="text-sm text-muted">{hint ?? "Tap the bar (or press space) when the needle is in the middle."}</p>
+      <p className="text-sm text-muted">
+        {hint ?? "Tap the bar (or press space) when the needle is in the middle."}
+      </p>
     </div>
   );
 }

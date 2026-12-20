@@ -1,4 +1,4 @@
-import { normalize, splitAksharas, isWellFormed } from "./akshara";
+import { isWellFormed, normalize, splitAksharas } from "./akshara";
 import { scoreGuess, type TileState } from "./score";
 
 /** Words are three aksharas long. */
@@ -30,7 +30,11 @@ export type GuessResult = { ok: true; state: GameState } | { ok: false; error: G
  * Try a guess. `isWord` says whether a word is in the guess list (the web
  * app passes a lookup in the big list, which it loads lazily).
  */
-export function submitGuess(state: GameState, word: string, isWord: (w: string) => boolean): GuessResult {
+export function submitGuess(
+  state: GameState,
+  word: string,
+  isWord: (w: string) => boolean,
+): GuessResult {
   if (state.status !== "playing") return { ok: false, error: "game-over" };
   const clean = normalize(word);
   const tiles = splitAksharas(clean);
@@ -38,7 +42,8 @@ export function submitGuess(state: GameState, word: string, isWord: (w: string) 
   if (tiles.length > WORD_LENGTH) return { ok: false, error: "too-long" };
   if (!tiles.every(isWellFormed)) return { ok: false, error: "bad-letters" };
   const joined = tiles.join("");
-  if (joined !== normalize(state.answer) && !isWord(joined)) return { ok: false, error: "not-a-word" };
+  if (joined !== normalize(state.answer) && !isWord(joined))
+    return { ok: false, error: "not-a-word" };
 
   const states = scoreGuess(tiles, splitAksharas(state.answer));
   const guesses = [...state.guesses, { tiles, states }];

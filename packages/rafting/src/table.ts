@@ -9,22 +9,35 @@
  * and applies them on the next tick, so the raft's path is decided here.
  */
 import {
+  type BotClock,
   botActions,
   followHuman,
+  type GuideMemory,
   newBotClock,
   newGuideMemory,
-  planLine,
-  type BotClock,
-  type GuideMemory,
   type Plan,
+  planLine,
 } from "./bots";
-import { DEFAULT_GRADE, isGrade, makeCourse, medalFor, type Grade } from "./course";
-import { DT, PHYS, SEATS, TICK_MS, finalTime, newWorld, step, swimmersInReach, type Dir, type RaftEvent, type SeatAction, type World } from "./physics";
+import { DEFAULT_GRADE, type Grade, isGrade, makeCourse, medalFor } from "./course";
+import {
+  type Dir,
+  DT,
+  finalTime,
+  newWorld,
+  PHYS,
+  type RaftEvent,
+  SEATS,
+  type SeatAction,
+  step,
+  swimmersInReach,
+  TICK_MS,
+  type World,
+} from "./physics";
 import {
   CHAT_MAX,
-  cleanName,
   type ChatLine,
   type ClientMessages,
+  cleanName,
   type Phase,
   type RunResult,
   type Snap,
@@ -108,7 +121,9 @@ export class RaftTable {
     const name = this.uniqueName(cleanName(rawName) || "Paddler");
     const racing = this.phase !== "lobby";
     // In the lobby: any empty seat. Mid-run: take over a bot's paddle.
-    const seat = racing ? this.seats.findIndex((s) => s?.kind === "bot") : this.seats.findIndex((s) => s === null);
+    const seat = racing
+      ? this.seats.findIndex((s) => s?.kind === "bot")
+      : this.seats.findIndex((s) => s === null);
     if (seat < 0) throw new Error("This raft is full.");
     const wasBot = this.seats[seat];
     const isFirst = this.seats.every((s) => s === null || s.kind === "bot");
@@ -157,7 +172,11 @@ export class RaftTable {
 
   // ---- messages ----------------------------------------------------------
 
-  handle<K extends keyof ClientMessages>(clientId: string, type: K, msg: ClientMessages[K] | undefined) {
+  handle<K extends keyof ClientMessages>(
+    clientId: string,
+    type: K,
+    msg: ClientMessages[K] | undefined,
+  ) {
     const seat = this.seatOf(clientId);
     if (seat === null) return;
     const m = (msg ?? {}) as Record<string, unknown>;
@@ -170,7 +189,8 @@ export class RaftTable {
         }
         return;
       case "start":
-        if (seat !== this.hostSeat) return this.host.oops(clientId, "Only the host can start the run.");
+        if (seat !== this.hostSeat)
+          return this.host.oops(clientId, "Only the host can start the run.");
         this.startRun();
         return;
       case "stroke": {
@@ -250,7 +270,13 @@ export class RaftTable {
       if (this.seats[i]) continue;
       const pick = Math.floor(this.host.rng() * names.length);
       const [name] = names.splice(pick, 1);
-      this.seats[i] = { name: name ?? `Bot ${i + 1}`, kind: "bot", clientId: null, connected: true, lastChat: -Infinity };
+      this.seats[i] = {
+        name: name ?? `Bot ${i + 1}`,
+        kind: "bot",
+        clientId: null,
+        connected: true,
+        lastChat: -Infinity,
+      };
     }
     this.seed = Math.floor(this.host.rng() * 2 ** 31);
     this.world = newWorld(makeCourse(this.seed, this.grade));
@@ -286,7 +312,8 @@ export class RaftTable {
     const human = [...this.queued.values()];
     this.queued.clear();
     for (const a of human) {
-      if (a.action.type === "stroke" && w.paddlers[a.seat].inRaft) followHuman(this.clock, w.t, rng);
+      if (a.action.type === "stroke" && w.paddlers[a.seat].inRaft)
+        followHuman(this.clock, w.t, rng);
     }
     this.plan = planLine(w, this.guide);
     const bots = botActions(w, this.plan, (s) => this.botPlays(s), this.clock, rng);
@@ -324,7 +351,13 @@ export class RaftTable {
         out: round(q.outFor, 1),
       })),
       events: this.pending,
-      guide: { call: p.call, left: p.left, right: p.right, aimX: round(p.aimX, 1), aimY: round(p.aimY, 1) },
+      guide: {
+        call: p.call,
+        left: p.left,
+        right: p.right,
+        aimX: round(p.aimX, 1),
+        aimY: round(p.aimY, 1),
+      },
       bumps: w.bumps,
       penalty: w.penalty,
       reach: swimmersInReach(w),
@@ -354,7 +387,11 @@ export class RaftTable {
       })),
     };
     this.phase = "finished";
-    this.note(outOfTime ? "The light is going. The safety crew tows you to the beach." : `Kuringhat beach! ${fmtTime(time)}.`);
+    this.note(
+      outOfTime
+        ? "The light is going. The safety crew tows you to the beach."
+        : `Kuringhat beach! ${fmtTime(time)}.`,
+    );
     this.host.changed();
     this.host.finished?.(this.result, this);
   }
@@ -374,7 +411,8 @@ export class RaftTable {
     const name = (seat: number) => this.seats[seat]?.name ?? "Someone";
     if (e.kind === "overboard") this.note(`${name(e.seat)} is in the water!`);
     if (e.kind === "rescued") this.note(`${name(e.by)} pulled ${name(e.seat)} back in.`);
-    if (e.kind === "kayak") this.note(`The safety kayak brought ${name(e.seat)} back. +${PHYS.kayakPenalty} s`);
+    if (e.kind === "kayak")
+      this.note(`The safety kayak brought ${name(e.seat)} back. +${PHYS.kayakPenalty} s`);
   }
 
   // ---- small helpers ----------------------------------------------------------
@@ -388,7 +426,9 @@ export class RaftTable {
   }
 
   private uniqueName(name: string) {
-    const taken = new Set(this.seats.filter((s) => s?.kind === "human").map((s) => s!.name.toLowerCase()));
+    const taken = new Set(
+      this.seats.filter((s) => s?.kind === "human").map((s) => s!.name.toLowerCase()),
+    );
     if (!taken.has(name.toLowerCase())) return name;
     for (let n = 2; ; n++) {
       const c = `${name.slice(0, 13)} ${n}`;
@@ -397,7 +437,12 @@ export class RaftTable {
   }
 
   private say(seat: number | null, text: string) {
-    const line: ChatLine = { id: ++this.chatId, seat, name: seat === null ? "" : this.seats[seat]!.name, text };
+    const line: ChatLine = {
+      id: ++this.chatId,
+      seat,
+      name: seat === null ? "" : this.seats[seat]!.name,
+      text,
+    };
     this.chatLines = [...this.chatLines.slice(-29), line];
     this.host.chat(line);
   }

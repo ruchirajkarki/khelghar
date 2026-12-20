@@ -58,7 +58,11 @@ export function answerFor(puzzle: number): string {
 }
 
 /** Today's puzzle number and answer. */
-export function todaysPuzzle(now: Date = new Date()): { date: string; number: number; answer: string } {
+export function todaysPuzzle(now: Date = new Date()): {
+  date: string;
+  number: number;
+  answer: string;
+} {
   const date = kathmanduDate(now);
   const number = puzzleNumber(date);
   return { date, number, answer: answerFor(number) };

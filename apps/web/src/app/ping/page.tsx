@@ -4,7 +4,8 @@ import { PingGame } from "./ping-game";
 
 export const metadata: Metadata = {
   title: "Dashain Ping",
-  description: "Swing the Dashain bamboo ping to the beat. Race your friends to swing highest in 30 seconds.",
+  description:
+    "Swing the Dashain bamboo ping to the beat. Race your friends to swing highest in 30 seconds.",
 };
 
 export default function PingPage() {

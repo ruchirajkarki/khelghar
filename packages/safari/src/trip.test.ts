@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SafariTrip, placeAt, makeTrail, type TripHost } from "./index";
+import { makeTrail, placeAt, SafariTrip, type TripHost } from "./index";
 
 function fakeHost() {
   let now = 1_000_000;
@@ -30,7 +30,17 @@ function fakeHost() {
     }
     now = end;
   };
-  return { host, advance, oops, get finished() { return finished; }, get now() { return now; } };
+  return {
+    host,
+    advance,
+    oops,
+    get finished() {
+      return finished;
+    },
+    get now() {
+      return now;
+    },
+  };
 }
 
 describe("SafariTrip", () => {

@@ -100,9 +100,12 @@ export function createGame(seats: SeatInput[], config: Partial<RulesConfig> = {}
   if (new Set(seats.map((s) => s.id)).size !== seats.length) {
     throw new RuleError("Player ids must be unique");
   }
-  if (!Number.isInteger(cfg.rounds) || cfg.rounds < 1) throw new RuleError("Rounds must be 1 or more");
-  if (!Number.isInteger(cfg.minBet) || cfg.minBet < 1) throw new RuleError("Minimum bet must be 1 or more");
-  if (cfg.minMatches < 1 || cfg.minMatches > DICE_COUNT) throw new RuleError("minMatches must be 1 to 6");
+  if (!Number.isInteger(cfg.rounds) || cfg.rounds < 1)
+    throw new RuleError("Rounds must be 1 or more");
+  if (!Number.isInteger(cfg.minBet) || cfg.minBet < 1)
+    throw new RuleError("Minimum bet must be 1 or more");
+  if (cfg.minMatches < 1 || cfg.minMatches > DICE_COUNT)
+    throw new RuleError("minMatches must be 1 to 6");
   return {
     config: cfg,
     players: seats.map((s) => ({
@@ -146,7 +149,11 @@ function findPlayer(state: GameState, playerId: string): PlayerState {
   return p;
 }
 
-function updatePlayer(state: GameState, playerId: string, fn: (p: PlayerState) => PlayerState): GameState {
+function updatePlayer(
+  state: GameState,
+  playerId: string,
+  fn: (p: PlayerState) => PlayerState,
+): GameState {
   findPlayer(state, playerId);
   return { ...state, players: state.players.map((p) => (p.id === playerId ? fn(p) : p)) };
 }
@@ -208,7 +215,10 @@ export function allReady(state: GameState): boolean {
 
 /** Roll the six dice. Pass a seeded rng in tests; the server uses a secure one. */
 export function rollDice(rng: () => number = Math.random): Face[] {
-  return Array.from({ length: DICE_COUNT }, () => FACES[Math.min(FACES.length - 1, Math.floor(rng() * FACES.length))]);
+  return Array.from(
+    { length: DICE_COUNT },
+    () => FACES[Math.min(FACES.length - 1, Math.floor(rng() * FACES.length))],
+  );
 }
 
 export function countMatches(roll: readonly Face[], face: Face): number {
@@ -216,13 +226,21 @@ export function countMatches(roll: readonly Face[], face: Face): number {
 }
 
 /** Points won (positive) or lost (negative) on one bet. */
-export function payout(bet: number, matches: number, config: Pick<RulesConfig, "minMatches"> = DEFAULT_CONFIG): number {
+export function payout(
+  bet: number,
+  matches: number,
+  config: Pick<RulesConfig, "minMatches"> = DEFAULT_CONFIG,
+): number {
   if (bet <= 0) return 0;
   return matches >= config.minMatches ? bet * matches : -bet;
 }
 
 /** Score a roll for one set of bets. */
-export function scoreBets(bets: Bets, roll: readonly Face[], config: Pick<RulesConfig, "minMatches"> = DEFAULT_CONFIG): FaceResult[] {
+export function scoreBets(
+  bets: Bets,
+  roll: readonly Face[],
+  config: Pick<RulesConfig, "minMatches"> = DEFAULT_CONFIG,
+): FaceResult[] {
   const out: FaceResult[] = [];
   for (const face of FACES) {
     const bet = bets[face] ?? 0;

@@ -7,12 +7,13 @@
  * colour and sound comes from the theme. React tells it what to show, and
  * it reports taps and drags.
  */
-import { Application, Container, Graphics, Text, type Texture } from "pixi.js";
-import { loadArtSet } from "@/lib/art/images";
-import { artSprite } from "@/lib/art/actor";
-import type { Board, HouseState } from "@khelghar/tihar-lights";
+
 import type { Theme, TiharLightsLook } from "@khelghar/themes";
-import { darken, lighten, lightAndVignette } from "@/lib/art";
+import type { Board, HouseState } from "@khelghar/tihar-lights";
+import { Application, Container, Graphics, Text, type Texture } from "pixi.js";
+import { darken, lightAndVignette, lighten } from "@/lib/art";
+import { artSprite } from "@/lib/art/actor";
+import { loadArtSet } from "@/lib/art/images";
 
 export interface SceneState {
   strings: readonly number[];
@@ -97,7 +98,15 @@ export class SceneView {
     }
     el.appendChild(this.app.canvas);
     this.app.canvas.style.touchAction = "none";
-    this.app.stage.addChild(this.sky, this.stars, this.ground, this.wires, this.preview, this.houses, this.fx);
+    this.app.stage.addChild(
+      this.sky,
+      this.stars,
+      this.ground,
+      this.wires,
+      this.preview,
+      this.houses,
+      this.fx,
+    );
     this.app.stage.eventMode = "static";
     this.app.stage.hitArea = this.app.screen;
     this.app.stage.on("pointerdown", (e) => this.down(e.global.x, e.global.y));
@@ -192,8 +201,10 @@ export class SceneView {
       const a = this.centre(l.a);
       const b = this.centre(l.b);
       if (l.dir === "across") {
-        if (Math.abs(y - a.y) < cell * 0.32 && x > a.x + cell * 0.4 && x < b.x - cell * 0.4) return l.id;
-      } else if (Math.abs(x - a.x) < cell * 0.32 && y > a.y + cell * 0.4 && y < b.y - cell * 0.4) return l.id;
+        if (Math.abs(y - a.y) < cell * 0.32 && x > a.x + cell * 0.4 && x < b.x - cell * 0.4)
+          return l.id;
+      } else if (Math.abs(x - a.x) < cell * 0.32 && y > a.y + cell * 0.4 && y < b.y - cell * 0.4)
+        return l.id;
     }
     return null;
   }
@@ -207,7 +218,12 @@ export class SceneView {
       const other = board.puzzle.houses[l.a === house ? l.b : l.a];
       const ox = Math.sign(other.x - hs.x);
       const oy = Math.sign(other.y - hs.y);
-      if (Math.abs(dx) > Math.abs(dy) ? ox === Math.sign(dx) && oy === 0 : oy === Math.sign(dy) && ox === 0) return id;
+      if (
+        Math.abs(dx) > Math.abs(dy)
+          ? ox === Math.sign(dx) && oy === 0
+          : oy === Math.sign(dy) && ox === 0
+      )
+        return id;
     }
     return null;
   }
@@ -291,11 +307,16 @@ export class SceneView {
     const g = this.sky.clear();
     const bands = 48;
     for (let i = 0; i < bands; i++) {
-      g.rect(0, (this.h * i) / bands, this.w, this.h / bands + 1).fill(mix(look.sky[0], look.sky[1], i / (bands - 1)));
+      g.rect(0, (this.h * i) / bands, this.w, this.h / bands + 1).fill(
+        mix(look.sky[0], look.sky[1], i / (bands - 1)),
+      );
     }
     if (!this.starList.length) {
-      const r = rng(this.board ? this.board.puzzle.houses.length * 7919 + this.board.puzzle.width : 3);
-      for (let i = 0; i < 90; i++) this.starList.push({ x: r(), y: r(), r: 0.4 + r() * 1.1, p: r() * 6.28 });
+      const r = rng(
+        this.board ? this.board.puzzle.houses.length * 7919 + this.board.puzzle.width : 3,
+      );
+      for (let i = 0; i < 90; i++)
+        this.starList.push({ x: r(), y: r(), r: 0.4 + r() * 1.1, p: r() * 6.28 });
     }
   }
 
@@ -306,8 +327,16 @@ export class SceneView {
     const { cell, ox, oy } = this.grid;
     const p = this.board.puzzle;
     // A brick-paved lane: rounded slab, brick courses, darker edges.
-    const lane = { x: ox - cell * 0.08, y: oy - cell * 0.08, w: cell * p.width + cell * 0.16, h: cell * p.height + cell * 0.16 };
-    g.roundRect(lane.x, lane.y, lane.w, lane.h, cell * 0.3).fill({ color: look.ground, alpha: 0.7 });
+    const lane = {
+      x: ox - cell * 0.08,
+      y: oy - cell * 0.08,
+      w: cell * p.width + cell * 0.16,
+      h: cell * p.height + cell * 0.16,
+    };
+    g.roundRect(lane.x, lane.y, lane.w, lane.h, cell * 0.3).fill({
+      color: look.ground,
+      alpha: 0.7,
+    });
     const course = Math.max(6, cell * 0.22);
     const brick = course * 2.2;
     let row = 0;
@@ -324,7 +353,10 @@ export class SceneView {
     for (let y = 0; y < p.height; y++) {
       for (let x = 0; x < p.width; x++) {
         if (occupied.has(y * p.width + x)) continue;
-        g.circle(ox + (x + 0.5) * cell, oy + (y + 0.5) * cell, Math.max(1.2, cell * 0.035)).fill({ color: look.dot, alpha: 0.7 });
+        g.circle(ox + (x + 0.5) * cell, oy + (y + 0.5) * cell, Math.max(1.2, cell * 0.035)).fill({
+          color: look.dot,
+          alpha: 0.7,
+        });
       }
     }
   }
@@ -354,7 +386,9 @@ export class SceneView {
         const a = this.centre(l.a);
         const b = this.centre(l.b);
         const g = new Graphics();
-        g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: cell * 0.12, color: look.select, alpha: 0.4, cap: "round" });
+        g.moveTo(a.x, a.y)
+          .lineTo(b.x, b.y)
+          .stroke({ width: cell * 0.12, color: look.select, alpha: 0.4, cap: "round" });
         this.wires.addChild(g);
       }
       if (!count) continue;
@@ -376,7 +410,11 @@ export class SceneView {
         wire
           .moveTo(ax, ay)
           .quadraticCurveTo(cx, cy, bx, by)
-          .stroke({ width: Math.max(1.2, cell * 0.025), color: flash ? (state.blockedFlash === l.id ? look.blocked : look.select) : look.wire, alpha: 0.95 });
+          .stroke({
+            width: Math.max(1.2, cell * 0.025),
+            color: flash ? (state.blockedFlash === l.id ? look.blocked : look.select) : look.wire,
+            alpha: 0.95,
+          });
         this.wires.addChild(wire);
         const n = Math.max(2, Math.floor(len / (cell * 0.28)));
         for (let i = 1; i < n; i++) {
@@ -413,7 +451,8 @@ export class SceneView {
 
       // Warm glow behind a lit house.
       const glow = new Graphics();
-      for (let k = 0; k < 5; k++) glow.circle(0, 0, cell * (0.62 - k * 0.07)).fill({ color: look.diyo.glow, alpha: 0.045 });
+      for (let k = 0; k < 5; k++)
+        glow.circle(0, 0, cell * (0.62 - k * 0.07)).fill({ color: look.diyo.glow, alpha: 0.045 });
       glow.blendMode = "add";
       glow.visible = lit;
       box.addChild(glow);
@@ -429,7 +468,10 @@ export class SceneView {
       // Walls.
       const wall = lit ? look.house.wallLit : look.house.wall;
       // Soft shadow on the lane.
-      g.ellipse(0, top + bh + cell * 0.03, bw * 0.62, cell * 0.06).fill({ color: 0x000000, alpha: 0.3 });
+      g.ellipse(0, top + bh + cell * 0.03, bw * 0.62, cell * 0.06).fill({
+        color: 0x000000,
+        alpha: 0.3,
+      });
       g.roundRect(-bw / 2, top, bw, bh, cell * 0.04).fill(wall);
       // Brick courses and a darker plinth.
       for (let k = 1; k < 5; k++) {
@@ -437,28 +479,56 @@ export class SceneView {
         g.moveTo(-bw / 2 + 2, y).lineTo(bw / 2 - 2, y);
       }
       g.stroke({ width: 1, color: darken(wall, 0.25), alpha: 0.35 });
-      g.rect(-bw / 2, top + bh * 0.84, bw, bh * 0.16).fill({ color: darken(wall, 0.3), alpha: 0.6 });
-      g.roundRect(-bw / 2, top, bw, bh, cell * 0.04).stroke({ width: Math.max(1, cell * 0.02), color: look.house.trim });
+      g.rect(-bw / 2, top + bh * 0.84, bw, bh * 0.16).fill({
+        color: darken(wall, 0.3),
+        alpha: 0.6,
+      });
+      g.roundRect(-bw / 2, top, bw, bh, cell * 0.04).stroke({
+        width: Math.max(1, cell * 0.02),
+        color: look.house.trim,
+      });
       // Two-tier sloped roof with wide eaves, like a Newari house.
       const eave = bw * 0.62;
-      g.poly([-eave, top + cell * 0.02, eave, top + cell * 0.02, bw * 0.34, top - cell * 0.13, -bw * 0.34, top - cell * 0.13]).fill(
-        look.house.roof,
-      );
-      g.poly([-bw * 0.4, top - cell * 0.12, bw * 0.4, top - cell * 0.12, bw * 0.16, top - cell * 0.24, -bw * 0.16, top - cell * 0.24]).fill(
-        look.house.roof,
-      );
+      g.poly([
+        -eave,
+        top + cell * 0.02,
+        eave,
+        top + cell * 0.02,
+        bw * 0.34,
+        top - cell * 0.13,
+        -bw * 0.34,
+        top - cell * 0.13,
+      ]).fill(look.house.roof);
+      g.poly([
+        -bw * 0.4,
+        top - cell * 0.12,
+        bw * 0.4,
+        top - cell * 0.12,
+        bw * 0.16,
+        top - cell * 0.24,
+        -bw * 0.16,
+        top - cell * 0.24,
+      ]).fill(look.house.roof);
       // Roof tile lines and a light ridge.
       for (let k = 1; k < 6; k++) {
         const t = k / 6;
-        g.moveTo(-eave + (eave - bw * 0.34) * 0 + (2 * eave) * t, top + cell * 0.02)
-          .lineTo(-bw * 0.34 + bw * 0.68 * t, top - cell * 0.13);
+        g.moveTo(-eave + (eave - bw * 0.34) * 0 + 2 * eave * t, top + cell * 0.02).lineTo(
+          -bw * 0.34 + bw * 0.68 * t,
+          top - cell * 0.13,
+        );
       }
       g.stroke({ width: 1, color: darken(look.house.roof, 0.35), alpha: 0.5 });
-      g.moveTo(-bw * 0.16, top - cell * 0.24).lineTo(bw * 0.16, top - cell * 0.24).stroke({ width: Math.max(1, cell * 0.02), color: lighten(look.house.roof, 0.25) });
-      g.moveTo(-eave, top + cell * 0.02).lineTo(eave, top + cell * 0.02).stroke({ width: Math.max(1, cell * 0.018), color: look.house.trim });
+      g.moveTo(-bw * 0.16, top - cell * 0.24)
+        .lineTo(bw * 0.16, top - cell * 0.24)
+        .stroke({ width: Math.max(1, cell * 0.02), color: lighten(look.house.roof, 0.25) });
+      g.moveTo(-eave, top + cell * 0.02)
+        .lineTo(eave, top + cell * 0.02)
+        .stroke({ width: Math.max(1, cell * 0.018), color: look.house.trim });
       // Carved struts under the eaves.
       for (const sx of [-1, 1]) {
-        g.moveTo(sx * bw * 0.5, top + bh * 0.25).lineTo(sx * eave * 0.92, top + cell * 0.02).stroke({ width: Math.max(1, cell * 0.016), color: look.house.trim });
+        g.moveTo(sx * bw * 0.5, top + bh * 0.25)
+          .lineTo(sx * eave * 0.92, top + cell * 0.02)
+          .stroke({ width: Math.max(1, cell * 0.016), color: look.house.trim });
       }
       // A lit house gets a marigold garland along the eaves.
       if (lit) {
@@ -474,18 +544,28 @@ export class SceneView {
       for (const sx of [-1, 1]) {
         const wx = sx * bw * 0.36 - cell * 0.045;
         const wy = top + bh * 0.22;
-        g.rect(wx, wy, cell * 0.09, cell * 0.11).fill(lit ? look.house.windowLit : look.house.window);
-        g.rect(wx, wy, cell * 0.09, cell * 0.11).stroke({ width: Math.max(1, cell * 0.014), color: look.house.trim });
-        g.moveTo(wx + cell * 0.045, wy).lineTo(wx + cell * 0.045, wy + cell * 0.11).stroke({ width: 1, color: look.house.trim, alpha: 0.8 });
+        g.rect(wx, wy, cell * 0.09, cell * 0.11).fill(
+          lit ? look.house.windowLit : look.house.window,
+        );
+        g.rect(wx, wy, cell * 0.09, cell * 0.11).stroke({
+          width: Math.max(1, cell * 0.014),
+          color: look.house.trim,
+        });
+        g.moveTo(wx + cell * 0.045, wy)
+          .lineTo(wx + cell * 0.045, wy + cell * 0.11)
+          .stroke({ width: 1, color: look.house.trim, alpha: 0.8 });
       }
       box.addChild(g);
 
       // Number plaque.
       const plaque = new Graphics();
       const pr = cell * 0.19;
-      const fill = st === "over" ? look.plaque.overFill : lit ? look.plaque.litFill : look.plaque.fill;
+      const fill =
+        st === "over" ? look.plaque.overFill : lit ? look.plaque.litFill : look.plaque.fill;
       plaque.circle(0, cell * 0.02, pr).fill(fill);
-      plaque.circle(0, cell * 0.02, pr).stroke({ width: Math.max(1, cell * 0.022), color: look.house.trim });
+      plaque
+        .circle(0, cell * 0.02, pr)
+        .stroke({ width: Math.max(1, cell * 0.022), color: look.house.trim });
       box.addChild(plaque);
       const text = new Text({
         text: String(hs.need),
@@ -507,10 +587,14 @@ export class SceneView {
       diyo.x = -bw * 0.36;
       const dy = top + bh + cell * 0.07;
       diyo.ellipse(0, dy, cell * 0.11, cell * 0.04).fill(look.diyo.clay);
-      diyo.ellipse(0, dy - cell * 0.012, cell * 0.08, cell * 0.018).fill({ color: 0x000000, alpha: 0.25 });
+      diyo
+        .ellipse(0, dy - cell * 0.012, cell * 0.08, cell * 0.018)
+        .fill({ color: 0x000000, alpha: 0.25 });
       box.addChild(diyo);
       const flameGlow = new Graphics();
-      flameGlow.circle(0, dy - cell * 0.06, cell * 0.12).fill({ color: look.diyo.glow, alpha: 0.35 });
+      flameGlow
+        .circle(0, dy - cell * 0.06, cell * 0.12)
+        .fill({ color: look.diyo.glow, alpha: 0.35 });
       flameGlow.blendMode = "add";
       flameGlow.x = diyo.x;
       const flame = new Graphics();
@@ -541,7 +625,9 @@ export class SceneView {
       }
       this.houses.addChild(box);
     }
-    this.litBefore = new Set(board.puzzle.houses.filter((h) => state.states[h.id] === "lit").map((h) => h.id));
+    this.litBefore = new Set(
+      board.puzzle.houses.filter((h) => state.states[h.id] === "lit").map((h) => h.id),
+    );
   }
 
   private spark(x: number, y: number, n: number) {
@@ -553,7 +639,12 @@ export class SceneView {
       g.blendMode = "add";
       g.position.set(x + (Math.random() - 0.5) * cell * 0.3, y);
       this.fx.addChild(g);
-      this.sparks.push({ g, vx: (Math.random() - 0.5) * cell * 0.6, vy: -cell * (0.6 + Math.random() * 0.8), life: 1 + Math.random() * 0.6 });
+      this.sparks.push({
+        g,
+        vx: (Math.random() - 0.5) * cell * 0.6,
+        vy: -cell * (0.6 + Math.random() * 0.8),
+        life: 1 + Math.random() * 0.6,
+      });
     }
   }
 
@@ -566,12 +657,17 @@ export class SceneView {
     const s = this.stars.clear();
     for (const st of this.starList) {
       if (st.y > 0.7) continue;
-      s.circle(st.x * this.w, st.y * this.h * 0.9, st.r).fill({ color: this.look.stars, alpha: 0.35 + 0.35 * Math.sin(t * 1.3 + st.p) ** 2 });
+      s.circle(st.x * this.w, st.y * this.h * 0.9, st.r).fill({
+        color: this.look.stars,
+        alpha: 0.35 + 0.35 * Math.sin(t * 1.3 + st.p) ** 2,
+      });
     }
     // Bulbs breathe; brighter once solved.
     const solved = this.solvedAt >= 0;
     for (const b of this.bulbs) {
-      const wave = solved ? 0.75 + 0.25 * Math.sin(t * 4 - b.g.x * 0.02) : b.base + 0.15 * Math.sin(t * 2 + b.phase);
+      const wave = solved
+        ? 0.75 + 0.25 * Math.sin(t * 4 - b.g.x * 0.02)
+        : b.base + 0.15 * Math.sin(t * 2 + b.phase);
       b.g.alpha = wave;
     }
     // Flames flicker.
@@ -587,7 +683,8 @@ export class SceneView {
     }
     // Celebration: sparks rise from houses in a slow wave for a few seconds.
     if (solved && t - this.solvedAt < 4 && this.board && Math.random() < dt * 14) {
-      const hs = this.board.puzzle.houses[Math.floor(Math.random() * this.board.puzzle.houses.length)];
+      const hs =
+        this.board.puzzle.houses[Math.floor(Math.random() * this.board.puzzle.houses.length)];
       const c = this.centre(hs.id);
       this.spark(c.x, c.y - this.grid.cell * 0.3, 3);
     }

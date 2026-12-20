@@ -6,8 +6,9 @@
  * wires) is made up for the game from a seed, so it is different each run
  * but the same for everyone at one table.
  */
-import { makeRng } from "./random";
+
 import type { Difficulty, Feature, Route, RouteChoice } from "./protocol";
+import { makeRng } from "./random";
 
 export const STOPS = [
   "Pulchowk",
@@ -50,7 +51,8 @@ export function buildRoute(choice: RouteChoice, difficulty: Difficulty, seed: nu
     let at = start + between(0, 3);
     while (at < end) {
       const r = rng();
-      let kind: Feature["kind"] = r < 0.42 ? (rng() < 0.5 ? "left" : "right") : r < 0.68 ? "narrow" : "wire";
+      let kind: Feature["kind"] =
+        r < 0.42 ? (rng() < 0.5 ? "left" : "right") : r < 0.68 ? "narrow" : "wire";
       // Two wires in a row feel like a stall; swap the second for a lane.
       if (kind === "wire" && lastKind === "wire") kind = "narrow";
       const len = kind === "wire" ? 0 : kind === "narrow" ? between(5, 8) : between(3, 5);
@@ -67,9 +69,7 @@ const round = (x: number) => Math.round(x * 10) / 10;
 
 /** The corner or lane the chariot is in at this point, if any. */
 export function sectionAt(route: Route, pos: number): Feature | null {
-  return (
-    route.features.find((f) => f.kind !== "wire" && pos >= f.from && pos < f.to) ?? null
-  );
+  return route.features.find((f) => f.kind !== "wire" && pos >= f.from && pos < f.to) ?? null;
 }
 
 /** What the team should pull at this point of the route. */

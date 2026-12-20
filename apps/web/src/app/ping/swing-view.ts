@@ -4,10 +4,11 @@
  * game gives it a function that returns what to show each frame, and it
  * draws from that. Colours follow the current theme.
  */
+
+import { heightCm, MAX_DEG, ROPE_M } from "@khelghar/ping";
+import type { Theme } from "@khelghar/themes";
 import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { loadArtAnims } from "@/lib/art/images";
-import { MAX_DEG, ROPE_M, heightCm } from "@khelghar/ping";
-import type { Theme } from "@khelghar/themes";
 
 export interface FrameState {
   /** ms into the run (negative during the count-in), or null when idle. */
@@ -208,7 +209,13 @@ export class SwingView {
   flash(kind: "perfect" | "good" | "offbeat" | "skipped") {
     if (!this.ready) return;
     const label =
-      kind === "perfect" ? "Perfect!" : kind === "good" ? "Good" : kind === "offbeat" ? "Off beat" : "Missed";
+      kind === "perfect"
+        ? "Perfect!"
+        : kind === "good"
+          ? "Good"
+          : kind === "offbeat"
+            ? "Off beat"
+            : "Missed";
     const color = kind === "perfect" ? 0xffd34d : kind === "good" ? 0xb7f07a : 0xff8a7a;
     const t = new Text({
       text: label,
@@ -246,11 +253,17 @@ export class SwingView {
     const g = this.back.clear();
     const bands = 32;
     for (let i = 0; i < bands; i++) {
-      g.rect(0, (i * ground) / bands, w, ground / bands + 1).fill(lerpColor(p.skyTop, p.skyBottom, i / (bands - 1)));
+      g.rect(0, (i * ground) / bands, w, ground / bands + 1).fill(
+        lerpColor(p.skyTop, p.skyBottom, i / (bands - 1)),
+      );
     }
     const r = rng(7);
     if (p.stars) {
-      for (let i = 0; i < 70; i++) g.circle(r() * w, r() * h * 0.5, r() * 1.4 + 0.4).fill({ color: 0xffffff, alpha: 0.5 + r() * 0.5 });
+      for (let i = 0; i < 70; i++)
+        g.circle(r() * w, r() * h * 0.5, r() * 1.4 + 0.4).fill({
+          color: 0xffffff,
+          alpha: 0.5 + r() * 0.5,
+        });
     }
     // Sun (or moon).
     g.circle(w * 0.83, h * 0.16, h * 0.055).fill({ color: p.sun, alpha: 0.35 });
@@ -268,9 +281,23 @@ export class SwingView {
     g.poly(peaks).fill(p.peaks);
     for (const [x, y] of tops) {
       const d = (base - y) * 0.22;
-      g.poly([x, y, x + d * 0.8, y + d, x + d * 0.3, y + d * 0.8, x - d * 0.2, y + d * 1.05, x - d * 0.8, y + d]).fill(p.snow);
+      g.poly([
+        x,
+        y,
+        x + d * 0.8,
+        y + d,
+        x + d * 0.3,
+        y + d * 0.8,
+        x - d * 0.2,
+        y + d * 1.05,
+        x - d * 0.8,
+        y + d,
+      ]).fill(p.snow);
       // Shadowed east face of each peak.
-      g.poly([x, y, x + 30 + d * 0.5, base - (base - y) * 0.45, x + d * 0.4, base]).fill({ color: 0x000000, alpha: 0.08 });
+      g.poly([x, y, x + 30 + d * 0.5, base - (base - y) * 0.45, x + d * 0.4, base]).fill({
+        color: 0x000000,
+        alpha: 0.08,
+      });
     }
     // Haze in the valley, so the hills stand in front of the mountains.
     for (let i = 0; i < 8; i++) {
@@ -283,7 +310,12 @@ export class SwingView {
       const pts: number[] = [0, ground];
       const phase = rr() * 6;
       for (let x = 0; x <= w; x += 8) {
-        pts.push(x, y0 - amp * (0.6 * Math.sin(x / (w * 0.18) + phase) + 0.4 * Math.sin(x / (w * 0.07) + phase * 2)));
+        pts.push(
+          x,
+          y0 -
+            amp *
+              (0.6 * Math.sin(x / (w * 0.18) + phase) + 0.4 * Math.sin(x / (w * 0.07) + phase * 2)),
+        );
       }
       pts.push(w, ground);
       g.poly(pts).fill(color);
@@ -300,7 +332,12 @@ export class SwingView {
       const x = r() * w;
       const y = ground + 6 + r() * (h - ground - 8);
       const t = 3 + r() * 4;
-      g.moveTo(x - 2, y).lineTo(x - 3, y - t).moveTo(x, y).lineTo(x, y - t * 1.2).moveTo(x + 2, y).lineTo(x + 3, y - t);
+      g.moveTo(x - 2, y)
+        .lineTo(x - 3, y - t)
+        .moveTo(x, y)
+        .lineTo(x, y - t * 1.2)
+        .moveTo(x + 2, y)
+        .lineTo(x + 3, y - t);
     }
     g.stroke({ width: 1.2, color: p.hillNear, alpha: 0.55 });
     for (let i = 0; i < 26; i++) {
@@ -322,17 +359,29 @@ export class SwingView {
       const y0 = ground + 4;
       const len = Math.hypot(px - x0, topY - y0);
       // Unit vectors along and across the pole.
-      const ux = (px - x0) / len, uy = (topY - y0) / len;
-      const nx = -uy, ny = ux;
+      const ux = (px - x0) / len,
+        uy = (topY - y0) / len;
+      const nx = -uy,
+        ny = ux;
       g.moveTo(x0, y0).lineTo(px, topY).stroke({ width, color, cap: "round" });
       // Shade on one side, a shine on the other: a round cane.
       const side = x0 < px ? 1 : -1;
       g.moveTo(x0 + nx * width * 0.28 * side, y0 + ny * width * 0.28 * side)
         .lineTo(px + nx * width * 0.28 * side, topY + ny * width * 0.28 * side)
-        .stroke({ width: width * 0.35, color: lerpColor(color, 0x000000, 0.3), alpha: 0.6, cap: "round" });
+        .stroke({
+          width: width * 0.35,
+          color: lerpColor(color, 0x000000, 0.3),
+          alpha: 0.6,
+          cap: "round",
+        });
       g.moveTo(x0 - nx * width * 0.22 * side, y0 - ny * width * 0.22 * side)
         .lineTo(px - nx * width * 0.22 * side, topY - ny * width * 0.22 * side)
-        .stroke({ width: width * 0.18, color: lerpColor(color, 0xffffff, 0.35), alpha: 0.55, cap: "round" });
+        .stroke({
+          width: width * 0.18,
+          color: lerpColor(color, 0xffffff, 0.35),
+          alpha: 0.55,
+          cap: "round",
+        });
       // Bamboo nodes: a ring across the cane every so often.
       for (let k = 1; k < 9; k++) {
         const t = k / 9;
@@ -342,8 +391,15 @@ export class SwingView {
           .lineTo(x + nx * width * 0.6, y + ny * width * 0.6)
           .stroke({ width: Math.max(1.5, width * 0.28), color: p.node, cap: "round" });
         g.moveTo(x - nx * width * 0.5 + ux * width * 0.25, y - ny * width * 0.5 + uy * width * 0.25)
-          .lineTo(x + nx * width * 0.5 + ux * width * 0.25, y + ny * width * 0.5 + uy * width * 0.25)
-          .stroke({ width: Math.max(1, width * 0.1), color: lerpColor(color, 0xffffff, 0.3), alpha: 0.6 });
+          .lineTo(
+            x + nx * width * 0.5 + ux * width * 0.25,
+            y + ny * width * 0.5 + uy * width * 0.25,
+          )
+          .stroke({
+            width: Math.max(1, width * 0.1),
+            color: lerpColor(color, 0xffffff, 0.3),
+            alpha: 0.6,
+          });
       }
       // A foot of trodden earth where it stands.
       g.ellipse(x0, y0 + 1, width * 1.4, width * 0.4).fill({ color: p.groundLine, alpha: 0.8 });
@@ -365,7 +421,9 @@ export class SwingView {
     const g = this.swingArt.clear();
     this.swing.position.set(px, py);
     const s = rope / 10; // one unit
-    g.moveTo(0, 0).lineTo(0, rope).stroke({ width: Math.max(2, s * 0.25), color: p.rope });
+    g.moveTo(0, 0)
+      .lineTo(0, rope)
+      .stroke({ width: Math.max(2, s * 0.25), color: p.rope });
     if (this.riderTex) {
       // The rider picture brings its own seat; it is posed in tick().
       this.rider.visible = true;
@@ -386,7 +444,9 @@ export class SwingView {
     g.circle(-s * 0.05, rope - s * 3.75, s * 0.7).fill(skin); // head
     g.ellipse(-s * 0.25, rope - s * 4.05, s * 0.72, s * 0.45).fill(0x1b1410); // hair
     g.circle(s * 0.35, rope - s * 3.7, s * 0.08).fill(0x1b1410); // eye
-    g.moveTo(-s * 0.1, rope - s * 2.7).lineTo(0, rope - s * 2.0).stroke({ width: s * 0.4, color: kurta, cap: "round" }); // arm
+    g.moveTo(-s * 0.1, rope - s * 2.7)
+      .lineTo(0, rope - s * 2.0)
+      .stroke({ width: s * 0.4, color: kurta, cap: "round" }); // arm
     g.circle(0, rope - s * 2.0, s * 0.22).fill(skin); // hand on rope
     // A tika on the forehead, for Dashain.
     g.circle(s * 0.45, rope - s * 3.95, s * 0.1).fill(0xd0182a);
@@ -407,11 +467,15 @@ export class SwingView {
     const beads = 22;
     for (let i = 0; i <= beads; i++) {
       const u = i / beads;
-      g.circle(x0 + (x1 - x0) * u, y + Math.sin(u * Math.PI) * rope * 0.16, rope * 0.026).fill(p.marigold[i % 2]);
+      g.circle(x0 + (x1 - x0) * u, y + Math.sin(u * Math.PI) * rope * 0.16, rope * 0.026).fill(
+        p.marigold[i % 2],
+      );
     }
     for (const dx of [-0.12, 0.12]) {
       for (let i = 0; i < 6; i++) {
-        g.circle(px + dx * rope, py + rope * 0.02 + i * rope * 0.05, rope * 0.022).fill(p.marigold[(i + 1) % 2]);
+        g.circle(px + dx * rope, py + rope * 0.02 + i * rope * 0.05, rope * 0.022).fill(
+          p.marigold[(i + 1) % 2],
+        );
       }
     }
   }
@@ -432,7 +496,14 @@ export class SwingView {
     if (this.riderTex) {
       // Legs tucked on the way back, stretched out going forward.
       const swingVel = -Math.sin((Math.PI * t) / f.interval) * this.shownDeg;
-      const k = this.shownDeg < 4 ? 0 : swingVel > this.shownDeg * 0.25 ? 2 : swingVel < -this.shownDeg * 0.25 ? 1 : 0;
+      const k =
+        this.shownDeg < 4
+          ? 0
+          : swingVel > this.shownDeg * 0.25
+            ? 2
+            : swingVel < -this.shownDeg * 0.25
+              ? 1
+              : 0;
       this.rider.texture = this.riderTex[k];
     }
 
@@ -441,18 +512,25 @@ export class SwingView {
     const now = this.idleClock / 1000;
     this.pal.kites.forEach((color, i) => {
       const r = rng(100 + i);
-      const kx = w * (0.08 + 0.2 * i + 0.04 * Math.sin(now * 0.3 + i)) % w;
+      const kx = (w * (0.08 + 0.2 * i + 0.04 * Math.sin(now * 0.3 + i))) % w;
       const ky = h * (0.1 + r() * 0.22) + Math.sin(now * 0.8 + i * 2) * h * 0.015;
       const ks = h * (0.025 + r() * 0.015);
       const tilt = Math.sin(now * 0.6 + i) * 0.25;
-      const pt = (dx: number, dy: number) => [kx + dx * Math.cos(tilt) - dy * Math.sin(tilt), ky + dx * Math.sin(tilt) + dy * Math.cos(tilt)];
+      const pt = (dx: number, dy: number) => [
+        kx + dx * Math.cos(tilt) - dy * Math.sin(tilt),
+        ky + dx * Math.sin(tilt) + dy * Math.cos(tilt),
+      ];
       kg.poly([...pt(0, -ks), ...pt(ks * 0.75, 0), ...pt(0, ks), ...pt(-ks * 0.75, 0)]).fill(color);
-      kg.moveTo(...(pt(0, -ks) as [number, number])).lineTo(...(pt(0, ks) as [number, number])).stroke({ width: 1, color: 0x000000, alpha: 0.25 });
+      kg.moveTo(...(pt(0, -ks) as [number, number]))
+        .lineTo(...(pt(0, ks) as [number, number]))
+        .stroke({ width: 1, color: 0x000000, alpha: 0.25 });
       const [bx, by] = pt(0, ks);
       kg.moveTo(bx, by)
         .quadraticCurveTo(bx + Math.sin(now * 2 + i) * ks, by + ks, bx, by + ks * 2)
         .stroke({ width: 1.5, color, alpha: 0.8 });
-      kg.moveTo(kx, ky).lineTo(kx + w * 0.15, ground).stroke({ width: 0.6, color: 0xffffff, alpha: 0.25 });
+      kg.moveTo(kx, ky)
+        .lineTo(kx + w * 0.15, ground)
+        .stroke({ width: 0.6, color: 0xffffff, alpha: 0.25 });
     });
 
     // Height scale on the right: 0 to 12 m, with markers.
@@ -463,16 +541,22 @@ export class SwingView {
     const top = heightCm(MAX_DEG);
     sg.moveTo(sx, yAt(0)).lineTo(sx, yAt(top)).stroke({ width: 3, color: 0xffffff, alpha: 0.7 });
     for (let m = 0; m <= top / 100; m += 2) {
-      sg.moveTo(sx - 6, yAt(m * 100)).lineTo(sx + 6, yAt(m * 100)).stroke({ width: 2, color: 0xffffff, alpha: 0.7 });
+      sg.moveTo(sx - 6, yAt(m * 100))
+        .lineTo(sx + 6, yAt(m * 100))
+        .stroke({ width: 2, color: 0xffffff, alpha: 0.7 });
     }
-    const current = Math.round((rope * (1 - Math.cos((angle * Math.PI) / 180)) * ROPE_M * 100) / rope);
+    const current = Math.round(
+      (rope * (1 - Math.cos((angle * Math.PI) / 180)) * ROPE_M * 100) / rope,
+    );
     sg.circle(sx, yAt(current), 5).fill(this.theme.ui.accent);
     const marks: { cm: number; color: number; text: string }[] = [];
     if (f.bestCm > 0) marks.push({ cm: f.bestCm, color: 0xffffff, text: "Best" });
     for (const o of f.others) marks.push({ cm: o.cm, color: 0x9fd3ff, text: o.name });
     if (f.peakCm > 0) marks.push({ cm: f.peakCm, color: 0xffd34d, text: "You" });
     for (const m of marks) {
-      sg.moveTo(sx - 16, yAt(m.cm)).lineTo(sx + 16, yAt(m.cm)).stroke({ width: 3, color: m.color });
+      sg.moveTo(sx - 16, yAt(m.cm))
+        .lineTo(sx + 16, yAt(m.cm))
+        .stroke({ width: 3, color: m.color });
     }
     this.syncLabels(marks.map((m) => ({ ...m, x: sx - 20, y: yAt(m.cm) })));
 
@@ -482,12 +566,16 @@ export class SwingView {
       const cx = w * 0.5;
       const cy = ground + (h - ground) * 0.55;
       const r0 = Math.max(12, Math.min(h * 0.03, (h - ground) * 0.22));
-      const phase = ((f.t % f.interval) + f.interval) % f.interval / f.interval; // 0 at a beat
+      const phase = (((f.t % f.interval) + f.interval) % f.interval) / f.interval; // 0 at a beat
       const ring = r0 * (1 + 1.4 * (1 - phase));
       const counting = f.t < 0;
       bg.circle(cx, cy, r0).fill({ color: this.theme.ui.accent, alpha: phase < 0.12 ? 0.9 : 0.35 });
       bg.circle(cx, cy, r0).stroke({ width: 3, color: 0xffffff, alpha: 0.9 });
-      bg.circle(cx, cy, ring).stroke({ width: 3, color: counting ? 0xffffff : this.theme.ui.accent, alpha: 0.4 + 0.6 * phase });
+      bg.circle(cx, cy, ring).stroke({
+        width: 3,
+        color: counting ? 0xffffff : this.theme.ui.accent,
+        alpha: 0.4 + 0.6 * phase,
+      });
     }
 
     // Popups float up and fade.

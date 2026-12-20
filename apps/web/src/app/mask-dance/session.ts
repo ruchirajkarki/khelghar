@@ -5,23 +5,23 @@
  * Rules come from @khelghar/mask-dance; drawing from StageView.
  */
 import {
-  advance,
   accuracy,
+  advance,
   buildChart,
   createRun,
-  finish,
-  getSong,
-  songLength,
-  stepMs,
-  summarize,
-  tap,
   type DancerLive,
   type Difficulty,
+  finish,
+  getSong,
   type HitEvent,
   type Lane,
   type Note,
   type Run,
   type RunSummary,
+  songLength,
+  stepMs,
+  summarize,
+  tap,
 } from "@khelghar/mask-dance";
 import type { DanceAudio } from "./audio";
 import type { StageView } from "./stage-view";
@@ -75,7 +75,9 @@ export class Session {
     opts.view.setup({
       dancers: opts.names.length,
       names: opts.names,
-      tracks: this.runs.flatMap((r, i) => (r ? [{ name: opts.names[i], notes: this.chart, results: r.results }] : [])),
+      tracks: this.runs.flatMap((r, i) =>
+        r ? [{ name: opts.names[i], notes: this.chart, results: r.results }] : [],
+      ),
       windowMs: WINDOW_MS[opts.difficulty],
     });
   }
@@ -108,7 +110,12 @@ export class Session {
   /** The server's latest numbers for a remote dancer. */
   remoteUpdate(dancer: number, live: DancerLive | null) {
     if (!live) return;
-    this.remote[dancer] = { score: live.score, combo: live.combo, crowd: live.crowd, accuracy: live.accuracy };
+    this.remote[dancer] = {
+      score: live.score,
+      combo: live.combo,
+      crowd: live.crowd,
+      accuracy: live.accuracy,
+    };
     if (live.last && live.last.seq !== this.remoteSeq[dancer]) {
       this.remoteSeq[dancer] = live.last.seq;
       this.opts.view.dance(dancer, live.last.move, live.last.judgment, "drum", live.combo);
@@ -121,7 +128,9 @@ export class Session {
 
   private stats(): DancerStats[] {
     return this.runs.map((r, i) =>
-      r ? { score: r.score, combo: r.combo, crowd: Math.round(r.crowd), accuracy: accuracy(r) } : this.remote[i],
+      r
+        ? { score: r.score, combo: r.combo, crowd: Math.round(r.crowd), accuracy: accuracy(r) }
+        : this.remote[i],
     );
   }
 
@@ -132,7 +141,11 @@ export class Session {
       if (r) this.show(i, advance(r, t));
     });
     const stats = this.stats();
-    this.opts.view.frame(t, this.beatMs, stats.map((s) => s.crowd));
+    this.opts.view.frame(
+      t,
+      this.beatMs,
+      stats.map((s) => s.crowd),
+    );
     const now = performance.now();
     if (now - this.lastStats > 120) {
       this.lastStats = now;

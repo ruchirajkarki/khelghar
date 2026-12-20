@@ -12,13 +12,13 @@
  */
 import type { Client, Delayed, Room } from "@colyseus/core";
 import {
-  QUICK_PLAY_WAIT_MS,
-  REPORT_REASON_MAX,
   isPlayMode,
   type LobbyInfo,
   type LobbyJoinOptions,
   type LobbyServerMessages,
   type PlayMode,
+  QUICK_PLAY_WAIT_MS,
+  REPORT_REASON_MAX,
   type ReportMessage,
 } from "@khelghar/lobby";
 import { onPlayerReported } from "../hooks";
@@ -39,7 +39,8 @@ export interface LobbyGame {
 }
 
 /** LOBBY_QUICK_WAIT_MS overrides the wait (tests use a short one). */
-const QUICK_WAIT = Number(process.env.LOBBY_QUICK_WAIT_MS ?? QUICK_PLAY_WAIT_MS) || QUICK_PLAY_WAIT_MS;
+const QUICK_WAIT =
+  Number(process.env.LOBBY_QUICK_WAIT_MS ?? QUICK_PLAY_WAIT_MS) || QUICK_PLAY_WAIT_MS;
 
 export class Lobby {
   readonly mode: PlayMode;

@@ -97,16 +97,16 @@ Edge cases:
 
 The built-in bank is in `packages/quiz/src/bank/`, one file per category, joined in `bank/index.ts` as `BUILT_IN_QUESTIONS` and exposed as `builtInSource`.
 
-| Category | Shown as | File | Id prefix | Questions |
-| --- | --- | --- | --- | --- |
-| `geography` | Geography | `geography.ts` | `geo` | 35 |
-| `history` | History | `history.ts` | `his` | 30 |
-| `festivals` | Festivals | `festivals.ts` | `fes` | 25 |
-| `food` | Food | `food.ts` | `foo` | 25 |
-| `sport` | Sport | `sport.ts` | `spo` | 27 |
-| `wildlife` | Wildlife | `wildlife.ts` | `wil` | 25 |
-| `culture` | Everyday Nepal | `culture.ts` | `cul` | 32 |
-| `languages` | Guess the language | `languages.ts` | `lan` | 30 |
+| Category    | Shown as           | File           | Id prefix | Questions |
+| ----------- | ------------------ | -------------- | --------- | --------- |
+| `geography` | Geography          | `geography.ts` | `geo`     | 35        |
+| `history`   | History            | `history.ts`   | `his`     | 30        |
+| `festivals` | Festivals          | `festivals.ts` | `fes`     | 25        |
+| `food`      | Food               | `food.ts`      | `foo`     | 25        |
+| `sport`     | Sport              | `sport.ts`     | `spo`     | 27        |
+| `wildlife`  | Wildlife           | `wildlife.ts`  | `wil`     | 25        |
+| `culture`   | Everyday Nepal     | `culture.ts`   | `cul`     | 32        |
+| `languages` | Guess the language | `languages.ts` | `lan`     | 30        |
 
 Counts are from the files when this was written: 229 in total. The root README says 234, so count again before relying on the number. Names, emoji and one-line blurbs per category are in `CATEGORY_INFO` in `questions.ts`.
 

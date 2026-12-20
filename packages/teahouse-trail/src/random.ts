@@ -14,7 +14,9 @@ export function seededRandom(seed: number): () => number {
 
 /** The random stream for one day of one game. */
 export function dayRandom(seed: number, day: number): () => number {
-  return seededRandom((Math.imul(seed ^ 0x9e3779b9, 0x85ebca6b) + Math.imul(day + 1, 0xc2b2ae35)) >>> 0);
+  return seededRandom(
+    (Math.imul(seed ^ 0x9e3779b9, 0x85ebca6b) + Math.imul(day + 1, 0xc2b2ae35)) >>> 0,
+  );
 }
 
 export function randInt(rand: () => number, min: number, max: number): number {

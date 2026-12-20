@@ -36,7 +36,13 @@ export type Obstacle = RectObstacle | CircleObstacle;
 /** Mirror a point through the centre of the square. */
 const mirror = (x: number, y: number) => [ARENA_W - x, ARENA_H - y] as const;
 
-function mirroredRect(kind: RectObstacle["kind"], x: number, y: number, w: number, h: number): RectObstacle[] {
+function mirroredRect(
+  kind: RectObstacle["kind"],
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): RectObstacle[] {
   const [mx, my] = mirror(x + w, y + h);
   return [
     { kind, x, y, w, h },
@@ -88,7 +94,8 @@ export function spawnPoint(team: 0 | 1, slot: number, teamSize: number): { x: nu
 export function insideObstacle(x: number, y: number, pad = 0): boolean {
   for (const o of OBSTACLES) {
     if (o.kind === "chaitya") {
-      const dx = x - o.x, dy = y - o.y;
+      const dx = x - o.x,
+        dy = y - o.y;
       if (dx * dx + dy * dy < (o.r + pad) ** 2) return true;
     } else if (x > o.x - pad && x < o.x + o.w + pad && y > o.y - pad && y < o.y + o.h + pad) {
       return true;
@@ -122,18 +129,21 @@ export function collide(x: number, y: number, r: number): { x: number; y: number
   for (let pass = 0; pass < 2; pass++) {
     for (const o of OBSTACLES) {
       if (o.kind === "chaitya") {
-        const dx = x - o.x, dy = y - o.y;
+        const dx = x - o.x,
+          dy = y - o.y;
         const d = Math.hypot(dx, dy);
         const min = o.r + r;
         if (d < min) {
-          const nx = d > 1e-6 ? dx / d : 1, ny = d > 1e-6 ? dy / d : 0;
+          const nx = d > 1e-6 ? dx / d : 1,
+            ny = d > 1e-6 ? dy / d : 0;
           x = o.x + nx * min;
           y = o.y + ny * min;
         }
       } else {
         const cx = Math.max(o.x, Math.min(x, o.x + o.w));
         const cy = Math.max(o.y, Math.min(y, o.y + o.h));
-        const dx = x - cx, dy = y - cy;
+        const dx = x - cx,
+          dy = y - cy;
         const d2 = dx * dx + dy * dy;
         if (d2 < r * r) {
           if (d2 > 1e-9) {
@@ -142,7 +152,10 @@ export function collide(x: number, y: number, r: number): { x: number; y: number
             y = cy + (dy / d) * r;
           } else {
             // Centre is inside the rectangle: leave by the nearest side.
-            const left = x - o.x, right = o.x + o.w - x, top = y - o.y, bottom = o.y + o.h - y;
+            const left = x - o.x,
+              right = o.x + o.w - x,
+              top = y - o.y,
+              bottom = o.y + o.h - y;
             const m = Math.min(left, right, top, bottom);
             if (m === left) x = o.x - r;
             else if (m === right) x = o.x + o.w + r;

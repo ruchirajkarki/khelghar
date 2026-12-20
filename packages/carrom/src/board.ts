@@ -85,7 +85,10 @@ export function toLocalDir(d: Vec, side: Side): Vec {
  */
 export function strikerSpot(side: Side, t: number): Vec {
   const tt = Math.min(1, Math.max(0, t));
-  const local = { x: CENTER - BASELINE_HALF + tt * 2 * BASELINE_HALF, y: BOARD - BASELINE_FROM_EDGE };
+  const local = {
+    x: CENTER - BASELINE_HALF + tt * 2 * BASELINE_HALF,
+    y: BOARD - BASELINE_FROM_EDGE,
+  };
   return rotatePoint(local, side);
 }
 

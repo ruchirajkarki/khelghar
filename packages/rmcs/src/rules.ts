@@ -104,9 +104,7 @@ export function seatOf(state: Pick<GameState, "chits">, role: Role): number {
 
 /** The two seats the Mantri chooses between. */
 export function suspects(state: Pick<GameState, "chits">): number[] {
-  return [0, 1, 2, 3].filter(
-    (s) => state.chits[s] === "chor" || state.chits[s] === "sipahi",
-  );
+  return [0, 1, 2, 3].filter((s) => state.chits[s] === "chor" || state.chits[s] === "sipahi");
 }
 
 /** Points each seat gets for a round, given whether the Mantri was right. */

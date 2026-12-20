@@ -5,40 +5,40 @@
  * It knows nothing about networks: the game server wraps it in a Colyseus
  * room and gives it a TableHost for time, randomness and sending.
  */
-import { BOT_NAMES, botTaps, type BotLevel, type BotTap } from "./bots";
+import { BOT_NAMES, type BotLevel, type BotTap, botTaps } from "./bots";
+import {
+  type ClientMessages,
+  cleanName,
+  type DancerLive,
+  END_GRACE_MS,
+  LATE_GRACE_MS,
+  LEAD_IN_MS,
+  SEATS,
+  TAP_BATCH_MAX,
+  type TableView,
+} from "./protocol";
 import {
   accuracy,
   advance,
   createRun,
   danceOffWinner,
   finish,
-  summarize,
-  tap,
   type HitEvent,
   type Run,
   type RunSummary,
+  summarize,
+  tap,
 } from "./rules";
 import {
-  DEFAULT_SONG,
   buildChart,
+  DEFAULT_SONG,
+  type Difficulty,
   getSong,
   isDifficulty,
   isSongId,
-  songLength,
-  type Difficulty,
   type Lane,
+  songLength,
 } from "./songs";
-import {
-  END_GRACE_MS,
-  LATE_GRACE_MS,
-  LEAD_IN_MS,
-  SEATS,
-  TAP_BATCH_MAX,
-  cleanName,
-  type ClientMessages,
-  type DancerLive,
-  type TableView,
-} from "./protocol";
 
 export interface TableHost {
   now(): number;
@@ -158,7 +158,11 @@ export class DanceOffTable {
 
   // ---- messages -------------------------------------------------------
 
-  handle<K extends keyof ClientMessages>(clientId: string, type: K, msg: ClientMessages[K] | undefined) {
+  handle<K extends keyof ClientMessages>(
+    clientId: string,
+    type: K,
+    msg: ClientMessages[K] | undefined,
+  ) {
     const seat = this.seatOf(clientId);
     if (seat === null) return;
     const m = (msg ?? {}) as Record<string, unknown>;
@@ -170,7 +174,8 @@ export class DanceOffTable {
         this.host.changed();
         return;
       case "start":
-        if (seat !== this.hostSeat) return this.host.oops(clientId, "Only the host can start the dance-off.");
+        if (seat !== this.hostSeat)
+          return this.host.oops(clientId, "Only the host can start the dance-off.");
         if (this.stage === "playing") return;
         this.begin();
         return;
@@ -250,7 +255,11 @@ export class DanceOffTable {
       combo: d.run.combo,
       crowd: Math.round(d.run.crowd),
       accuracy: accuracy(d.run),
-      last: { judgment: last.judgment, move: last.move, seq: (d.live.last?.seq ?? 0) + events.length },
+      last: {
+        judgment: last.judgment,
+        move: last.move,
+        seq: (d.live.last?.seq ?? 0) + events.length,
+      },
     };
     this.dirty = true;
   }
@@ -294,7 +303,11 @@ export class DanceOffTable {
     this.stopTick?.();
     this.stopTick = null;
     this.dirty = false;
-    this.host.finished?.({ seats: this.seats.filter((s): s is Seat => !!s), results: this.results, winner: this.winner });
+    this.host.finished?.({
+      seats: this.seats.filter((s): s is Seat => !!s),
+      results: this.results,
+      winner: this.winner,
+    });
     this.host.changed();
   }
 

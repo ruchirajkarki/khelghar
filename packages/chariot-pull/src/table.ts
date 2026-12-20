@@ -13,31 +13,15 @@
 import type { LobbyInfo } from "@khelghar/lobby";
 import { botTap, pickBotNames } from "./bots";
 import {
-  COUNT_IN,
-  HOLD_BEATS,
-  LEVELS,
-  START,
-  STEADY_BEATS,
-  beatMs,
-  judgeTap,
-  limitBeats,
-  stars,
-  stepBeat,
-  type Physics,
-  type Tap,
-} from "./pull";
-import { makeRng, randomSeed, type Rng } from "./random";
-import { buildRoute, ropeAt, sectionAt, stopIndexAt } from "./route";
-import {
-  DEFAULT_OPTIONS,
-  MAX_TEAM,
-  cleanName,
-  cleanOptions,
-  isAction,
   type Action,
   type ClientMessages,
   type Cue,
+  cleanName,
+  cleanOptions,
+  DEFAULT_OPTIONS,
+  isAction,
   type Judge,
+  MAX_TEAM,
   type Phase,
   type PullEvent,
   type PullOptions,
@@ -47,6 +31,22 @@ import {
   type SeatView,
   type TableView,
 } from "./protocol";
+import {
+  beatMs,
+  COUNT_IN,
+  HOLD_BEATS,
+  judgeTap,
+  LEVELS,
+  limitBeats,
+  type Physics,
+  START,
+  STEADY_BEATS,
+  stars,
+  stepBeat,
+  type Tap,
+} from "./pull";
+import { makeRng, type Rng, randomSeed } from "./random";
+import { buildRoute, ropeAt, sectionAt, stopIndexAt } from "./route";
 
 export interface TableHost {
   now(): number;
@@ -128,7 +128,12 @@ export class ChariotTable {
 
   constructor(
     private host: TableHost,
-    opts: { code: string; options?: Partial<PullOptions>; seed?: number; timing?: Partial<TableTiming> },
+    opts: {
+      code: string;
+      options?: Partial<PullOptions>;
+      seed?: number;
+      timing?: Partial<TableTiming>;
+    },
   ) {
     this.code = opts.code;
     this.options = cleanOptions(opts.options, DEFAULT_OPTIONS);
@@ -230,10 +235,14 @@ export class ChariotTable {
     if (this.isPlaying()) return;
     const next = cleanOptions({ ...this.options, ...(partial as object) }, this.options);
     if (next.team < this.humanCount()) {
-      return this.host.oops(by, `There are ${this.humanCount()} people here, so the team can't be smaller.`);
+      return this.host.oops(
+        by,
+        `There are ${this.humanCount()} people here, so the team can't be smaller.`,
+      );
     }
     // Spots beyond the new team size close.
-    for (let i = next.team; i < MAX_TEAM; i++) if (this.seats[i]?.kind !== "human") this.seats[i] = null;
+    for (let i = next.team; i < MAX_TEAM; i++)
+      if (this.seats[i]?.kind !== "human") this.seats[i] = null;
     // Keep people within the team: move anyone past the end to a free spot.
     for (let i = next.team; i < MAX_TEAM; i++) {
       const s = this.seats[i];

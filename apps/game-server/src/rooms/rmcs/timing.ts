@@ -22,4 +22,3 @@ export const TIMING = {
   /** Chat: least gap between two lines from one player. */
   chatGap: 600,
 };
-

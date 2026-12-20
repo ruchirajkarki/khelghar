@@ -1,21 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  DEFAULT_OPTIONS,
-  DIFFICULTY_CHOICES,
-  LEVELS,
-  ROUTE_CHOICES,
-  TEAM_CHOICES,
-  TIMER_CHOICES,
-  judgeTap,
-  ropeAt,
-  stopIndexAt,
   type Action,
   type Cue,
+  DEFAULT_OPTIONS,
+  DIFFICULTY_CHOICES,
+  judgeTap,
+  LEVELS,
   type PullOptions,
+  ROUTE_CHOICES,
+  ropeAt,
+  stopIndexAt,
   type TableView,
+  TEAM_CHOICES,
+  TIMER_CHOICES,
 } from "@khelghar/chariot-pull";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
@@ -24,7 +24,7 @@ import { VoiceChat } from "@/components/voice/voice-chat";
 import type { ChariotAudio } from "./audio";
 import { JUDGE_LOOK } from "./look";
 import type { FrameState, StageView } from "./stage-view";
-import { useLocalTable, useOnlineTable, type Received, type Send } from "./use-chariot";
+import { type Received, type Send, useLocalTable, useOnlineTable } from "./use-chariot";
 
 const OPTIONS_KEY = "khelghar:chariot-pull:options";
 
@@ -61,10 +61,16 @@ export function ChariotGame() {
     const view = online.got.view;
     return (
       <div className="space-y-4">
-        {online.conn.dropped && <p className={ui.error}>Connection lost. Getting your spot back…</p>}
+        {online.conn.dropped && (
+          <p className={ui.error}>Connection lost. Getting your spot back…</p>
+        )}
         {online.notice && <p className={ui.error}>{online.notice}</p>}
         {view.phase === "lobby" && online.lobby && (
-          <WaitingRoom lobby={online.lobby} gameName="Chariot Pull" onStartWithBots={online.startWithBots} />
+          <WaitingRoom
+            lobby={online.lobby}
+            gameName="Chariot Pull"
+            onStartWithBots={online.startWithBots}
+          />
         )}
         <PullTable got={online.got} send={online.send} onLeave={online.leave} />
         <div className="mx-auto max-w-md">
@@ -86,7 +92,9 @@ export function ChariotGame() {
           else void online.enter(req, name, options);
         }}
         soloOptions={rows}
-        friendsOptions={<p className="text-sm text-muted">The host picks the route and rules in the room.</p>}
+        friendsOptions={
+          <p className="text-sm text-muted">The host picks the route and rules in the room.</p>
+        }
         soloText={`You and ${options.team - 1} bot pullers. No waiting.`}
       />
       <div className="mx-auto max-w-5xl">
@@ -105,12 +113,30 @@ function OptionRows({
   onChange: (o: PullOptions) => void;
   disabled?: boolean;
 }) {
-  const set = <K extends keyof PullOptions>(k: K) => (v: PullOptions[K]) => !disabled && onChange({ ...options, [k]: v });
+  const set =
+    <K extends keyof PullOptions>(k: K) =>
+    (v: PullOptions[K]) =>
+      !disabled && onChange({ ...options, [k]: v });
   return (
     <div className={`space-y-3 ${disabled ? "pointer-events-none opacity-70" : ""}`}>
-      <ChoiceRow label="Route" value={options.route} choices={ROUTE_CHOICES} onChange={set("route")} />
-      <ChoiceRow label="Difficulty" value={options.difficulty} choices={DIFFICULTY_CHOICES} onChange={set("difficulty")} />
-      <ChoiceRow label="Timer" value={options.timer} choices={TIMER_CHOICES} onChange={set("timer")} />
+      <ChoiceRow
+        label="Route"
+        value={options.route}
+        choices={ROUTE_CHOICES}
+        onChange={set("route")}
+      />
+      <ChoiceRow
+        label="Difficulty"
+        value={options.difficulty}
+        choices={DIFFICULTY_CHOICES}
+        onChange={set("difficulty")}
+      />
+      <ChoiceRow
+        label="Timer"
+        value={options.timer}
+        choices={TIMER_CHOICES}
+        onChange={set("timer")}
+      />
       <ChoiceRow
         label="Pullers on the ropes"
         value={options.team}
@@ -172,7 +198,14 @@ function PullTable({
   const viewRef = useRef(view);
   const themeRef = useRef(theme);
   const soundRef = useRef(soundOn);
-  const live = useRef<Live>({ round: 0, runStart: null, myPullAt: null, myAction: null, cheerAt: null, seenEvents: new Set() });
+  const live = useRef<Live>({
+    round: 0,
+    runStart: null,
+    myPullAt: null,
+    myAction: null,
+    cheerAt: null,
+    seenEvents: new Set(),
+  });
   const [hud, setHud] = useState({ t: null as number | null, beatPulse: 0 });
   const [banner, setBanner] = useState<string | null>(null);
 
@@ -186,7 +219,8 @@ function PullTable({
     return () => audioRef.current?.close();
   }, []);
   const ensureAudio = useCallback(() => {
-    if (!audioRef.current && audioMod.current) audioRef.current = new audioMod.current.ChariotAudio();
+    if (!audioRef.current && audioMod.current)
+      audioRef.current = new audioMod.current.ChariotAudio();
     const a = audioRef.current;
     if (a) {
       void a.resume();
@@ -342,7 +376,9 @@ function PullTable({
         pullers: v.seats.map((s) => {
           if (!s) return null;
           const others =
-            t !== null && t >= 0 && (cue === "pull" || cue === "left" || cue === "right") &&
+            t !== null &&
+            t >= 0 &&
+            (cue === "pull" || cue === "left" || cue === "right") &&
             s.judge !== "miss";
           return {
             name: s.name,
@@ -379,13 +415,16 @@ function PullTable({
   const t = hud.t;
   const playing = view.phase === "countdown" || view.phase === "running";
   const k = t === null ? 0 : Math.round(t / beatMs);
-  const cue: Cue | null = playing && t !== null ? (t < -beatMs / 2 ? null : cueFor(view, Math.max(0, k))) : null;
+  const cue: Cue | null =
+    playing && t !== null ? (t < -beatMs / 2 ? null : cueFor(view, Math.max(0, k))) : null;
   const countIn = playing && t !== null && t < -beatMs / 2 ? Math.ceil(-t / beatMs) : null;
   const progress = run ? Math.min(1, run.distance / view.route.length) : 0;
   const stopIdx = run ? stopIndexAt(view.route, run.distance) : 0;
   const nextStop = view.route.stops[Math.min(stopIdx + 1, view.route.stops.length - 1)];
   const secondsLeft =
-    run?.limitBeats != null && t !== null ? Math.max(0, Math.ceil(((run.limitBeats - 0.5) * beatMs - Math.max(0, t)) / 1000)) : null;
+    run?.limitBeats != null && t !== null
+      ? Math.max(0, Math.ceil(((run.limitBeats - 0.5) * beatMs - Math.max(0, t)) / 1000))
+      : null;
   const pulse = 1 + Math.max(0, 1 - hud.beatPulse * 4) * 0.08;
 
   return (
@@ -402,7 +441,10 @@ function PullTable({
             <div className="flex items-center gap-3 text-xs font-semibold text-white drop-shadow">
               <span className="whitespace-nowrap">Next: {nextStop.name}</span>
               <div className="relative h-2 flex-1 rounded-full bg-black/35">
-                <div className="h-2 rounded-full bg-amber-400" style={{ width: `${progress * 100}%` }} />
+                <div
+                  className="h-2 rounded-full bg-amber-400"
+                  style={{ width: `${progress * 100}%` }}
+                />
                 {view.route.stops.map((s) => (
                   <span
                     key={s.name}
@@ -440,7 +482,10 @@ function PullTable({
               <>
                 <p
                   className={`text-2xl font-bold ${cue === "hold" || cue === "steady" ? "text-sky-300" : "text-amber-300"}`}
-                  style={{ transform: `scale(${cue === "hold" || cue === "steady" ? 1 : pulse})`, transformOrigin: "left center" }}
+                  style={{
+                    transform: `scale(${cue === "hold" || cue === "steady" ? 1 : pulse})`,
+                    transformOrigin: "left center",
+                  }}
                 >
                   {CUE_LOOK[cue!].text}
                 </p>
@@ -459,9 +504,7 @@ function PullTable({
 
       {(playing || view.phase === "results") && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-          <span>
-            Keys: A or ← left rope, Space or ↑ pull, D or → right rope.
-          </span>
+          <span>Keys: A or ← left rope, Space or ↑ pull, D or → right rope.</span>
           {playing && (
             <button className={ui.quietButton} onClick={onLeave}>
               {solo ? "Stop" : "Leave"}
@@ -545,7 +588,9 @@ function LobbyPanel({
         </button>
       </div>
       <div className="space-y-2">
-        <h2 className="font-heading text-lg font-semibold">Rules {isHost ? "(you pick)" : "(the host picks)"}</h2>
+        <h2 className="font-heading text-lg font-semibold">
+          Rules {isHost ? "(you pick)" : "(the host picks)"}
+        </h2>
         <OptionRows
           options={view.options}
           disabled={!isHost}
@@ -578,12 +623,18 @@ function Results({
           <span className="text-muted">{"☆".repeat(3 - r.stars)}</span>
         </p>
         <h2 className="font-heading text-2xl font-bold">
-          {r.arrived ? `You pulled the chariot to ${r.lastStop}!` : `The chariot rests near ${r.lastStop} for the night`}
+          {r.arrived
+            ? `You pulled the chariot to ${r.lastStop}!`
+            : `The chariot rests near ${r.lastStop} for the night`}
         </h2>
         <p className="text-muted">
-          {r.arrived ? `${fmt(Math.round(r.seconds))} on the ropes. ` : `You got ${Math.round((r.distance / view.route.length) * 100)}% of the way. `}
+          {r.arrived
+            ? `${fmt(Math.round(r.seconds))} on the ropes. `
+            : `You got ${Math.round((r.distance / view.route.length) * 100)}% of the way. `}
           Team timing {Math.round(r.sync * 100)}%.{" "}
-          {r.steadies === 0 ? "Not one stop to steady it." : `The handlers steadied it ${r.steadies} time${r.steadies > 1 ? "s" : ""}.`}
+          {r.steadies === 0
+            ? "Not one stop to steady it."
+            : `The handlers steadied it ${r.steadies} time${r.steadies > 1 ? "s" : ""}.`}
         </p>
       </div>
       <table className="mx-auto w-full max-w-lg text-sm">
@@ -606,7 +657,9 @@ function Results({
                 </td>
                 <td className="text-center tabular-nums">{s.stats.perfect}</td>
                 <td className="text-center tabular-nums">{s.stats.good}</td>
-                <td className="text-center tabular-nums">{s.stats.miss + s.stats.wrong + s.stats.jolt}</td>
+                <td className="text-center tabular-nums">
+                  {s.stats.miss + s.stats.wrong + s.stats.jolt}
+                </td>
               </tr>
             ) : null,
           )}
@@ -645,7 +698,8 @@ function HowToPlay() {
           The more of the team pulls on the beat, the faster it rolls.
         </li>
         <li>
-          At corners, pull the <b>left</b> or <b>right</b> rope instead (A and D, or the arrow keys).
+          At corners, pull the <b>left</b> or <b>right</b> rope instead (A and D, or the arrow
+          keys).
         </li>
         <li>
           At a low wire, a bell rings and helpers lift the wire over the spire with bamboo poles.{" "}

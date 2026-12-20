@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { mkdirSync, writeFileSync } from "node:fs";
 /**
  * Cut a Gemini sprite sheet (items on flat magenta #FF00FF) into separate
  * sprites with transparent backgrounds, and pack them into one atlas per
@@ -25,13 +26,14 @@
  * sharp comes with Next.js, so nothing extra is installed.
  */
 import { createRequire } from "node:module";
-import { mkdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const webRoot = resolve(here, "../..");
-const requireFromNext = createRequire(createRequire(join(webRoot, "package.json")).resolve("next/package.json"));
+const requireFromNext = createRequire(
+  createRequire(join(webRoot, "package.json")).resolve("next/package.json"),
+);
 const sharp = requireFromNext("sharp");
 
 // ---------- arguments ----------
@@ -65,7 +67,10 @@ for (const a of args) {
 const keyDist = (r, g, b) => Math.hypot(255 - r, g, 255 - b);
 
 async function cut(file) {
-  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(file)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
   const { width: W, height: H } = info;
   const px = new Uint8ClampedArray(data);
   // Key out magenta; soften the edge and take the pink cast out of it.
@@ -110,9 +115,13 @@ async function cut(file) {
     }
   }
   // Connected items (8-neighbours), on a 2x2 grid for speed.
-  const S = 2, gw = Math.ceil(W / S), gh = Math.ceil(H / S);
+  const S = 2,
+    gw = Math.ceil(W / S),
+    gh = Math.ceil(H / S);
   const solid = new Uint8Array(gw * gh);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (px[(y * W + x) * 4 + 3] > 40) solid[((y / S) | 0) * gw + ((x / S) | 0)] = 1;
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      if (px[(y * W + x) * 4 + 3] > 40) solid[((y / S) | 0) * gw + ((x / S) | 0)] = 1;
   // Join pieces whose pixels nearly touch (a kite and its string) by growing the
   // mask a little before labelling; items further apart stay separate.
   const gap = gapOpt !== "" ? Number(gapOpt) : Math.max(2, Math.round(Math.min(gw, gh) / 220));
@@ -122,7 +131,8 @@ async function cut(file) {
       if (!solid[y * gw + x]) continue;
       for (let dy = -gap; dy <= gap; dy++)
         for (let dx = -gap; dx <= gap; dx++) {
-          const nx = x + dx, ny = y + dy;
+          const nx = x + dx,
+            ny = y + dy;
           if (nx >= 0 && ny >= 0 && nx < gw && ny < gh) grown[ny * gw + nx] = 1;
         }
     }
@@ -136,7 +146,8 @@ async function cut(file) {
     seen[i] = id;
     while (stack.length) {
       const j = stack.pop();
-      const x = j % gw, y = (j / gw) | 0;
+      const x = j % gw,
+        y = (j / gw) | 0;
       if (solid[j]) {
         box.n++;
         if (x < box.x0) box.x0 = x;
@@ -146,7 +157,8 @@ async function cut(file) {
       }
       for (let dy = -1; dy <= 1; dy++)
         for (let dx = -1; dx <= 1; dx++) {
-          const nx = x + dx, ny = y + dy;
+          const nx = x + dx,
+            ny = y + dy;
           if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue;
           const k = ny * gw + nx;
           if (grown[k] && seen[k] < 0) {
@@ -173,13 +185,17 @@ async function cut(file) {
     else rows.push({ first: b, items: [b] });
   }
   const ordered = rows.flatMap((r) => r.items.sort((a, b) => a.x0 - b.x0));
-  const keyed = await sharp(Buffer.from(px.buffer), { raw: { width: W, height: H, channels: 4 } }).png().toBuffer();
+  const keyed = await sharp(Buffer.from(px.buffer), { raw: { width: W, height: H, channels: 4 } })
+    .png()
+    .toBuffer();
   // Faint edge pixels sit in unlabelled cells; keep them when a cell next door is the item's.
   const nearOwn = (X, Y, id) => {
-    const cx = (X / S) | 0, cy2 = (Y / S) | 0;
+    const cx = (X / S) | 0,
+      cy2 = (Y / S) | 0;
     for (let dy = -1; dy <= 1; dy++)
       for (let dx = -1; dx <= 1; dx++) {
-        const nx = cx + dx, ny = cy2 + dy;
+        const nx = cx + dx,
+          ny = cy2 + dy;
         if (nx >= 0 && ny >= 0 && nx < gw && ny < gh && seen[ny * gw + nx] === id) return true;
       }
     return false;
@@ -189,15 +205,25 @@ async function cut(file) {
     H,
     keyed,
     items: ordered.map((b) => {
-      const x = Math.max(0, b.x0 * S - 2), y = Math.max(0, b.y0 * S - 2);
-      return { id: b.id, x, y, w: Math.min(W, (b.x1 + 1) * S + 2) - x, h: Math.min(H, (b.y1 + 1) * S + 2) - y };
+      const x = Math.max(0, b.x0 * S - 2),
+        y = Math.max(0, b.y0 * S - 2);
+      return {
+        id: b.id,
+        x,
+        y,
+        w: Math.min(W, (b.x1 + 1) * S + 2) - x,
+        h: Math.min(H, (b.y1 + 1) * S + 2) - y,
+      };
     }),
     /** The item's own pixels only, so a neighbour inside its box is left out. */
     async crop(it) {
       const out = new Uint8ClampedArray(it.w * it.h * 4);
       for (let yy = 0; yy < it.h; yy++)
         for (let xx = 0; xx < it.w; xx++) {
-          const X = it.x + xx, Y = it.y + yy, o = (Y * W + X) * 4, d = (yy * it.w + xx) * 4;
+          const X = it.x + xx,
+            Y = it.y + yy,
+            o = (Y * W + X) * 4,
+            d = (yy * it.w + xx) * 4;
           const lab = seen[((Y / S) | 0) * gw + ((X / S) | 0)];
           if (lab !== it.id && lab >= 0) continue;
           if (lab < 0 && !nearOwn(X, Y, it.id)) continue;
@@ -219,11 +245,28 @@ for (const gr of groups) {
   console.log(`${basename(gr.file)}: ${sheet.items.length} items`);
   if (listOnly) {
     const labels = sheet.items
-      .map((it, i) => `<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="none" stroke="#0a0" stroke-width="3"/><text x="${it.x + 6}" y="${it.y + 34}" font-size="32" font-family="sans-serif" font-weight="700" fill="#000" stroke="#fff" stroke-width="5" paint-order="stroke">${i + 1}</text>`)
+      .map(
+        (it, i) =>
+          `<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="none" stroke="#0a0" stroke-width="3"/><text x="${it.x + 6}" y="${it.y + 34}" font-size="32" font-family="sans-serif" font-weight="700" fill="#000" stroke="#fff" stroke-width="5" paint-order="stroke">${i + 1}</text>`,
+      )
       .join("");
     const out = gr.file.replace(/\.[^.]+$/, "-items.png");
-    await sharp({ create: { width: sheet.W, height: sheet.H, channels: 4, background: { r: 230, g: 230, b: 230, alpha: 1 } } })
-      .composite([{ input: sheet.keyed }, { input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${sheet.W}" height="${sheet.H}">${labels}</svg>`) }])
+    await sharp({
+      create: {
+        width: sheet.W,
+        height: sheet.H,
+        channels: 4,
+        background: { r: 230, g: 230, b: 230, alpha: 1 },
+      },
+    })
+      .composite([
+        { input: sheet.keyed },
+        {
+          input: Buffer.from(
+            `<svg xmlns="http://www.w3.org/2000/svg" width="${sheet.W}" height="${sheet.H}">${labels}</svg>`,
+          ),
+        },
+      ])
       .png()
       .toFile(out);
     console.log(`  wrote ${out}`);
@@ -246,7 +289,8 @@ for (const gr of groups) {
     const scale = Math.min(1, maxSide / Math.max(...its.map((it) => Math.max(it.w, it.h))));
     for (let i = 0; i < names.length; i++) {
       const it = its[i];
-      const w = Math.max(1, Math.round(it.w * scale)), h = Math.max(1, Math.round(it.h * scale));
+      const w = Math.max(1, Math.round(it.w * scale)),
+        h = Math.max(1, Math.round(it.h * scale));
       const buf = await (await sheet.crop(it)).resize(w, h).png().toBuffer();
       sprites.push({ name: names[i], w, h, buf });
     }
@@ -260,7 +304,9 @@ sprites.sort((a, b) => b.h - a.h);
 const area = sprites.reduce((s, p) => s + (p.w + pad) * (p.h + pad), 0);
 let AW = 256;
 while (AW * AW < area * 1.3 || AW < Math.max(...sprites.map((p) => p.w + pad * 2))) AW *= 2;
-let x = pad, y = pad, rowH = 0;
+let x = pad,
+  y = pad,
+  rowH = 0;
 for (const p of sprites) {
   if (x + p.w + pad > AW) {
     x = pad;
@@ -274,7 +320,9 @@ for (const p of sprites) {
 }
 const AH = y + rowH + pad;
 mkdirSync(outDir, { recursive: true });
-await sharp({ create: { width: AW, height: AH, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+await sharp({
+  create: { width: AW, height: AH, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+})
   .composite(sprites.map((p) => ({ input: p.buf, left: p.x, top: p.y })))
   .webp({ quality: 88, alphaQuality: 100 })
   .toFile(join(outDir, "atlas.webp"));
@@ -293,4 +341,6 @@ writeFileSync(
   `${JSON.stringify({ frames, animations, meta: { image: "atlas.webp", format: "RGBA8888", size: { w: AW, h: AH }, scale: "1" } }, null, 1)}\n`,
 );
 console.log(`Packed ${sprites.length} sprites into ${join(outDir, "atlas.webp")} (${AW}x${AH}).`);
-console.log(`Next: add "${game}": "/art/${game}/atlas.json" to ART_ATLASES and a line to lib/credits.ts.`);
+console.log(
+  `Next: add "${game}": "/art/${game}/atlas.json" to ART_ATLASES and a line to lib/credits.ts.`,
+);

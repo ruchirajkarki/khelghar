@@ -5,14 +5,14 @@
  * timers, catches, throws) lives in @khelghar/dandi-biyo's DandiTable, and
  * the randomness is decided here on the server.
  */
-import { Room, type Client } from "@colyseus/core";
+import { type Client, Room } from "@colyseus/core";
 import {
-  DandiTable,
-  SEATS,
-  cleanName,
-  makeTiming,
   type ClientMessages,
+  cleanName,
+  DandiTable,
   type JoinOptions,
+  makeTiming,
+  SEATS,
   type ServerMessages,
 } from "@khelghar/dandi-biyo";
 import type { LobbyInfo } from "@khelghar/lobby";
@@ -63,14 +63,21 @@ export class DandiBiyoRoom extends Room {
         rng: Math.random,
         changed: () => this.sendTables(),
         oops: (id, text) =>
-          this.clients.find((c) => c.sessionId === id)?.send("oops", { text } satisfies ServerMessages["oops"]),
+          this.clients
+            .find((c) => c.sessionId === id)
+            ?.send("oops", { text } satisfies ServerMessages["oops"]),
         started: () => this.lobby?.started(),
         finished: (result, table) => {
           void onGameFinished({
             game: "dandi-biyo",
             code: table.code,
             rounds: result.innings,
-            players: result.players.map((p) => ({ seat: p.seat, name: p.name, kind: p.kind, score: p.total })),
+            players: result.players.map((p) => ({
+              seat: p.seat,
+              name: p.name,
+              kind: p.kind,
+              score: p.total,
+            })),
             winners: result.winners,
           }).catch((e) => console.error("saving scores failed", e));
         },

@@ -1,35 +1,35 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
-  DEFAULT_OPTIONS,
-  HITS_CHOICES,
-  HIT_METERS,
-  INNINGS_CHOICES,
-  LANES,
-  METER_PERIOD,
-  SEATS,
-  hitsAllowed,
-  toMetres,
   type ClientMessages,
   type DandiOptions,
+  DEFAULT_OPTIONS,
   type GameView,
+  HIT_METERS,
+  HITS_CHOICES,
+  hitsAllowed,
+  INNINGS_CHOICES,
+  LANES,
   type Lane,
+  METER_PERIOD,
   type PlayEvent,
   type Quality,
+  SEATS,
+  toMetres,
   type Zone,
 } from "@khelghar/dandi-biyo";
 import type { SoundRecipe } from "@khelghar/themes";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
-import { VoiceChat } from "@/components/voice/voice-chat";
 import { useTheme } from "@/components/theme/theme-provider";
+import { VoiceChat } from "@/components/voice/voice-chat";
 import type { JoinRequest } from "@/lib/game-server";
 import { playSound } from "@/lib/sound";
 import type { Cue, FieldView } from "./field-view";
 import { Meter } from "./meter";
-import { useDandiTable, type OnlineTable } from "./use-dandi-table";
+import { type OnlineTable, useDandiTable } from "./use-dandi-table";
 
 type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => void;
 
@@ -102,10 +102,20 @@ export function DandiBiyoGame() {
           <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
             <div className="space-y-4">
               {lobby && lobby.mode === "quick" ? (
-                <WaitingRoom lobby={lobby} gameName="Dandi Biyo" onStartWithBots={t.startWithBots} />
+                <WaitingRoom
+                  lobby={lobby}
+                  gameName="Dandi Biyo"
+                  onStartWithBots={t.startWithBots}
+                />
               ) : (
                 <>
-                  {lobby && <WaitingRoom lobby={lobby} gameName="Dandi Biyo" onStartWithBots={t.startWithBots} />}
+                  {lobby && (
+                    <WaitingRoom
+                      lobby={lobby}
+                      gameName="Dandi Biyo"
+                      onStartWithBots={t.startWithBots}
+                    />
+                  )}
                   <TableLobby table={table} send={t.send} />
                 </>
               )}
@@ -118,7 +128,14 @@ export function DandiBiyoGame() {
             </div>
           </div>
         ) : (
-          <Play table={table} game={table.game} send={t.send} local={t.local} onLeave={t.leave} voice={t.local ? null : <VoiceChat grant={t.voice} onReport={t.report} />} />
+          <Play
+            table={table}
+            game={table.game}
+            send={t.send}
+            local={t.local}
+            onLeave={t.leave}
+            voice={t.local ? null : <VoiceChat grant={t.voice} onReport={t.report} />}
+          />
         )}
       </div>
     );
@@ -128,7 +145,9 @@ export function DandiBiyoGame() {
     <Entry
       busy={conn.status === "connecting"}
       error={conn.status === "error" ? conn.message : null}
-      onEnter={(req, name, rules, bots) => (req.mode === "solo" ? t.playSolo(name, bots, rules) : t.enterOnline(req, name, rules))}
+      onEnter={(req, name, rules, bots) =>
+        req.mode === "solo" ? t.playSolo(name, bots, rules) : t.enterOnline(req, name, rules)
+      }
     />
   );
 }
@@ -178,13 +197,18 @@ function Entry({
             />
             {record.dist > 0 && (
               <p className="text-sm text-muted">
-                Your longest: <span className="font-semibold text-fg">{record.dist.toFixed(1)} dandi</span> (
+                Your longest:{" "}
+                <span className="font-semibold text-fg">{record.dist.toFixed(1)} dandi</span> (
                 {toMetres(record.dist)} m)
               </p>
             )}
           </div>
         }
-        friendsOptions={<p className="text-sm text-muted">2 to 4 players take turns to bat. Bots can fill empty spots.</p>}
+        friendsOptions={
+          <p className="text-sm text-muted">
+            2 to 4 players take turns to bat. Bots can fill empty spots.
+          </p>
+        }
       />
       <div className="mx-auto max-w-5xl space-y-4">
         <details className={ui.panel}>
@@ -199,7 +223,13 @@ function Entry({
   );
 }
 
-function RulesEditor({ rules, onChange }: { rules: DandiOptions; onChange: (r: DandiOptions) => void }) {
+function RulesEditor({
+  rules,
+  onChange,
+}: {
+  rules: DandiOptions;
+  onChange: (r: DandiOptions) => void;
+}) {
   const set = (p: Partial<DandiOptions>) => onChange({ ...rules, ...p });
   const onOff = [
     { id: "on", label: "On" },
@@ -268,26 +298,30 @@ function HowToPlay() {
     <details className={`${ui.panel} text-sm`}>
       <summary className="cursor-pointer font-semibold">How to play</summary>
       <ul className="mt-3 list-disc space-y-1.5 pl-5">
-        <li>The biyo (a short peg) lies across the dulo (a small hole). Take turns to bat with the dandi (the long stick).</li>
         <li>
-          <b>Flick:</b> pick a direction, then tap when the needle is in the middle. Cleaner taps fly further and are harder to
-          catch.
+          The biyo (a short peg) lies across the dulo (a small hole). Take turns to bat with the
+          dandi (the long stick).
         </li>
         <li>
-          <b>Fielding:</b> while someone bats, pick a spot on the field. If the biyo comes down where you stand, you may catch
-          it, and their turn is over. The batter doesn&apos;t see where you stand.
+          <b>Flick:</b> pick a direction, then tap when the needle is in the middle. Cleaner taps
+          fly further and are harder to catch.
         </li>
         <li>
-          <b>Throw back:</b> the nearest fielder throws the biyo at the dulo. Within one dandi length of the hole, the batter is
-          out. The batter can swing at the throw to knock it away.
+          <b>Fielding:</b> while someone bats, pick a spot on the field. If the biyo comes down
+          where you stand, you may catch it, and their turn is over. The batter doesn&apos;t see
+          where you stand.
         </li>
         <li>
-          <b>Strike:</b> from where the biyo lies, tap to pop it up, then hit it in the air up to three times. Each meter is a
-          little faster.
+          <b>Throw back:</b> the nearest fielder throws the biyo at the dulo. Within one dandi
+          length of the hole, the batter is out. The batter can swing at the throw to knock it away.
         </li>
         <li>
-          <b>Score:</b> distance from the dulo in dandi lengths, times your hits in the air. Most points after the last turn
-          wins.
+          <b>Strike:</b> from where the biyo lies, tap to pop it up, then hit it in the air up to
+          three times. Each meter is a little faster.
+        </li>
+        <li>
+          <b>Score:</b> distance from the dulo in dandi lengths, times your hits in the air. Most
+          points after the last turn wins.
         </li>
         <li>The host can change these house rules before the game.</li>
       </ul>
@@ -306,7 +340,10 @@ function TableLobby({ table, send }: { table: OnlineTable; send: Send }) {
         <p className={ui.label}>At the dulo</p>
         <ul className="mt-2 flex flex-wrap gap-2">
           {table.players.map((p) => (
-            <li key={p.seat} className="rounded-[4px] bg-surface-2 px-3 py-1 text-sm ring-1 ring-line">
+            <li
+              key={p.seat}
+              className="rounded-[4px] bg-surface-2 px-3 py-1 text-sm ring-1 ring-line"
+            >
               {p.name}
               {p.kind === "bot" && <span className="text-muted"> (bot)</span>}
               {p.isHost && <span className="text-muted"> · host</span>}
@@ -316,7 +353,11 @@ function TableLobby({ table, send }: { table: OnlineTable; send: Send }) {
         </ul>
         {isHost && (
           <div className="mt-3 flex flex-wrap gap-2">
-            <button className={ui.quietButton} disabled={seated >= SEATS} onClick={() => send("addBot", {})}>
+            <button
+              className={ui.quietButton}
+              disabled={seated >= SEATS}
+              onClick={() => send("addBot", {})}
+            >
               Add a bot
             </button>
             <button
@@ -434,7 +475,18 @@ function Play({
       view.onCue = (c: Cue) => {
         const { theme: th, soundOn: on } = soundRef.current;
         if (!on) return;
-        const r = c === "whack" ? WHACK : c === "flick" ? th.sounds.place : c === "pop" ? th.sounds.move : c === "catch" ? th.sounds.capture : c === "out" ? OUT : THUD;
+        const r =
+          c === "whack"
+            ? WHACK
+            : c === "flick"
+              ? th.sounds.place
+              : c === "pop"
+                ? th.sounds.move
+                : c === "catch"
+                  ? th.sounds.capture
+                  : c === "out"
+                    ? OUT
+                    : THUD;
         playSound(r, c === "land" ? 0.5 : 1);
       };
       viewRef.current = view;
@@ -491,11 +543,17 @@ function Play({
     const mine = table.players.find((p) => p.seat === you);
     if (!mine) return;
     const rec = readRecord();
-    const next = { dist: Math.max(rec.dist, mine.best), score: game.phase === "finished" ? Math.max(rec.score, mine.total) : rec.score };
-    if (next.dist !== rec.dist || next.score !== rec.score) localStorage.setItem(RECORD_KEY, JSON.stringify(next));
+    const next = {
+      dist: Math.max(rec.dist, mine.best),
+      score: game.phase === "finished" ? Math.max(rec.score, mine.total) : rec.score,
+    };
+    if (next.dist !== rec.dist || next.score !== rec.score)
+      localStorage.setItem(RECORD_KEY, JSON.stringify(next));
   }, [local, you, table.players, game.phase]);
 
-  const lastScore = [...game.events].reverse().find((e): e is Extract<PlayEvent, { kind: "score" }> => e.kind === "score");
+  const lastScore = [...game.events]
+    .reverse()
+    .find((e): e is Extract<PlayEvent, { kind: "score" }> => e.kind === "score");
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_21rem]">
@@ -503,11 +561,15 @@ function Play({
         <div className={`${ui.panel} p-2`}>
           <div className="flex flex-wrap items-center justify-between gap-2 px-2 pb-2 text-sm">
             <p className="font-semibold">
-              Turn {game.inning} of {game.innings} · {game.striker === you ? "You're batting" : `${name(game.striker)} is batting`}
+              Turn {game.inning} of {game.innings} ·{" "}
+              {game.striker === you ? "You're batting" : `${name(game.striker)} is batting`}
             </p>
             <Countdown msLeft={game.msLeft} seq={game.seq} phase={game.phase} />
           </div>
-          <div ref={host} className="relative h-[52vh] min-h-[320px] w-full overflow-hidden rounded-[5px]" />
+          <div
+            ref={host}
+            className="relative h-[52vh] min-h-[320px] w-full overflow-hidden rounded-[5px]"
+          />
         </div>
         <div className={ui.panel}>
           <Actions
@@ -558,7 +620,15 @@ function Countdown({ msLeft, seq, phase }: { msLeft: number | null; seq: number;
   return <p className={`tabular-nums ${s <= 5 ? "text-danger" : "text-muted"}`}>{s}s</p>;
 }
 
-function ZonePicker({ zone, onPick, label }: { zone: Zone | null; onPick: (z: Zone) => void; label: string }) {
+function ZonePicker({
+  zone,
+  onPick,
+  label,
+}: {
+  zone: Zone | null;
+  onPick: (z: Zone) => void;
+  label: string;
+}) {
   // Deep first, so the grid reads like the field from the dulo.
   const rows = ["far", "mid", "near"] as const;
   return (
@@ -569,21 +639,34 @@ function ZonePicker({ zone, onPick, label }: { zone: Zone | null; onPick: (z: Zo
           LANES.map((l) => {
             const z = `${l}-${d}` as Zone;
             return (
-              <button key={z} type="button" className={ui.chip(zone === z)} aria-pressed={zone === z} onClick={() => onPick(z)}>
+              <button
+                key={z}
+                type="button"
+                className={ui.chip(zone === z)}
+                aria-pressed={zone === z}
+                onClick={() => onPick(z)}
+              >
                 {DEPTH_LABEL[d]} {l === "centre" ? "middle" : l}
               </button>
             );
           }),
         )}
       </div>
-      <p className="text-sm text-muted">Or tap a spot on the field. You can change it until the shot.</p>
+      <p className="text-sm text-muted">
+        Or tap a spot on the field. You can change it until the shot.
+      </p>
     </div>
   );
 }
 
 function LanePicker({ lane, onPick }: { lane: Lane; onPick: (l: Lane) => void }) {
   return (
-    <ChoiceRow label="Aim" value={lane} choices={LANES.map((l) => ({ id: l, label: LANE_LABEL[l] }))} onChange={onPick} />
+    <ChoiceRow
+      label="Aim"
+      value={lane}
+      choices={LANES.map((l) => ({ id: l, label: LANE_LABEL[l] }))}
+      onChange={onPick}
+    />
   );
 }
 
@@ -687,7 +770,14 @@ function Actions({
         </div>
       );
     }
-    if (fielding) return <ZonePicker zone={shownZone} onPick={pick} label={`Where will you stand for ${name(game.striker)}?`} />;
+    if (fielding)
+      return (
+        <ZonePicker
+          zone={shownZone}
+          onPick={pick}
+          label={`Where will you stand for ${name(game.striker)}?`}
+        />
+      );
     return <p className="text-muted">{waitLine}</p>;
   }
 
@@ -739,7 +829,14 @@ function Actions({
         />
       );
     }
-    if (fielding) return <ZonePicker zone={shownZone} onPick={pick} label={`${name(game.striker)} is about to strike. Move?`} />;
+    if (fielding)
+      return (
+        <ZonePicker
+          zone={shownZone}
+          onPick={pick}
+          label={`${name(game.striker)} is about to strike. Move?`}
+        />
+      );
     return <p className="text-muted">{waitLine}</p>;
   }
 
@@ -820,7 +917,14 @@ function Scores({ table, game }: { table: OnlineTable; game: GameView }) {
         </thead>
         <tbody>
           {table.players.map((p) => (
-            <tr key={p.seat} className={p.seat === game.striker && game.phase !== "finished" ? "font-semibold text-accent" : ""}>
+            <tr
+              key={p.seat}
+              className={
+                p.seat === game.striker && game.phase !== "finished"
+                  ? "font-semibold text-accent"
+                  : ""
+              }
+            >
               <td className="py-1">
                 {p.name}
                 {p.kind === "bot" && <span className="text-muted"> (bot)</span>}
@@ -847,4 +951,3 @@ function Scores({ table, game }: { table: OnlineTable; game: GameView }) {
     </div>
   );
 }
-

@@ -246,16 +246,28 @@ export function blocksOf(g: Grid, ch: string): { c: number; r: number; w: number
   const out: { c: number; r: number; w: number; h: number }[] = [];
   g.cells.forEach((cell, i) => {
     if (cell !== ch || seen.has(i)) return;
-    let minC = Infinity, minR = Infinity, maxC = -Infinity, maxR = -Infinity;
+    let minC = Infinity,
+      minR = Infinity,
+      maxC = -Infinity,
+      maxR = -Infinity;
     const stack = [i];
     seen.add(i);
     while (stack.length) {
       const j = stack.pop()!;
-      const c = tileCol(g, j), r = tileRow(g, j);
-      minC = Math.min(minC, c); maxC = Math.max(maxC, c);
-      minR = Math.min(minR, r); maxR = Math.max(maxR, r);
-      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-        const nc = c + dc, nr = r + dr;
+      const c = tileCol(g, j),
+        r = tileRow(g, j);
+      minC = Math.min(minC, c);
+      maxC = Math.max(maxC, c);
+      minR = Math.min(minR, r);
+      maxR = Math.max(maxR, r);
+      for (const [dc, dr] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const nc = c + dc,
+          nr = r + dr;
         if (nc < 0 || nr < 0 || nc >= g.cols || nr >= g.rows) continue;
         const n = nr * g.cols + nc;
         if (!seen.has(n) && g.cells[n] === ch) {

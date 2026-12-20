@@ -6,16 +6,16 @@
  * side at once), private (a friend joins with the code) and quick play
  * (matched with a stranger, or the computer after a short wait).
  */
-import { Room, type Client, type Delayed } from "@colyseus/core";
+import { type Client, type Delayed, Room } from "@colyseus/core";
 import {
-  LEVELS,
   applyMove,
+  type BaghchalTable,
   bestMove,
   createInitialState,
-  isLegal,
-  type BaghchalTable,
   type GameState,
+  isLegal,
   type JoinOptions,
+  LEVELS,
   type Level,
   type Move,
   type ServerMessages,
@@ -157,7 +157,12 @@ export class BaghchalRoom extends Room {
     const label = LEVELS.find((l) => l.id === this.level)!.label;
     for (const s of SIDES) {
       if (!this.seats[s]) {
-        this.seats[s] = { name: `Computer (${label})`, kind: "bot", sessionId: null, connected: true };
+        this.seats[s] = {
+          name: `Computer (${label})`,
+          kind: "bot",
+          sessionId: null,
+          connected: true,
+        };
       }
     }
     this.gs = createInitialState();
@@ -255,4 +260,3 @@ export class BaghchalRoom extends Room {
     for (const client of this.clients) client.send("table", this.tableFor(client));
   }
 }
-

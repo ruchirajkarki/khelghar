@@ -83,7 +83,8 @@ export const GAMES: GameInfo[] = [
   {
     slug: "mask-dance",
     name: "Mask Dance",
-    tagline: "Tap in time to the dhime drums and cymbals so your masked dancer spins and leaps for the Indra Jatra crowd.",
+    tagline:
+      "Tap in time to the dhime drums and cymbals so your masked dancer spins and leaps for the Indra Jatra crowd.",
     status: "playable",
     players: "Solo, or a dance-off with a friend",
     emoji: "🥁",
@@ -110,7 +111,8 @@ export const GAMES: GameInfo[] = [
   {
     slug: "everest",
     name: "Everest Climb",
-    tagline: "Lead a team up the South Col route. Share the oxygen, fix the ropes, beat the weather.",
+    tagline:
+      "Lead a team up the South Col route. Share the oxygen, fix the ropes, beat the weather.",
     status: "playable",
     players: "Co-op: solo with bot climbers, or 2 to 4 online",
     emoji: "🏔️",
@@ -128,7 +130,8 @@ export const GAMES: GameInfo[] = [
   {
     slug: "lukamari",
     name: "Lukamari",
-    tagline: "Hide and seek in an old Newari courtyard. Be a pot, a pigeon or a sleeping dog, and stay still.",
+    tagline:
+      "Hide and seek in an old Newari courtyard. Be a pot, a pigeon or a sleeping dog, and stay still.",
     status: "playable",
     players: "Online with friends or against bots, 4 players",
     emoji: "🫣",
@@ -146,7 +149,8 @@ export const GAMES: GameInfo[] = [
   {
     slug: "chungi",
     name: "Chungi",
-    tagline: "Keep the rubber-band ball in the air. Kick, knee, heel kick, and it only gets faster.",
+    tagline:
+      "Keep the rubber-band ball in the air. Kick, knee, heel kick, and it only gets faster.",
     status: "playable",
     players: "Solo for high scores, or friends take turns",
     emoji: "🦶",
@@ -155,7 +159,8 @@ export const GAMES: GameInfo[] = [
   {
     slug: "rafting",
     name: "Trishuli Rafting",
-    tagline: "Share a raft down the Trishuli. Paddle together through rapids, rocks and whirlpools.",
+    tagline:
+      "Share a raft down the Trishuli. Paddle together through rapids, rocks and whirlpools.",
     status: "playable",
     players: "1 to 4 paddlers, bots take empty seats",
     emoji: "🛶",
@@ -173,7 +178,8 @@ export const GAMES: GameInfo[] = [
   {
     slug: "pottery",
     name: "Mato",
-    tagline: "A calm pottery wheel in Bhaktapur. Shape the clay to each order, fire it under straw and paint it.",
+    tagline:
+      "A calm pottery wheel in Bhaktapur. Shape the clay to each order, fire it under straw and paint it.",
     status: "playable",
     players: "1 player, with a new daily order",
     emoji: "🏺",
@@ -191,7 +197,8 @@ export const GAMES: GameInfo[] = [
   {
     slug: "dandi-biyo",
     name: "Dandi Biyo",
-    tagline: "The village stick-and-peg game. Flick the biyo, whack it in the air, dodge the catch.",
+    tagline:
+      "The village stick-and-peg game. Flick the biyo, whack it in the air, dodge the catch.",
     status: "playable",
     players: "Alone for distance, or 2 to 4 with friends or bots",
     emoji: "🏏",
@@ -209,7 +216,8 @@ export const GAMES: GameInfo[] = [
   {
     slug: "teahouse-trail",
     name: "Teahouse Trail",
-    tagline: "Grow one little teahouse into a chain of trekking lodges, up to the glacier. Mind the porters and the monsoon.",
+    tagline:
+      "Grow one little teahouse into a chain of trekking lodges, up to the glacier. Mind the porters and the monsoon.",
     status: "playable",
     players: "1 player, saves your progress",
     emoji: "🏔️",
@@ -227,7 +235,8 @@ export const GAMES: GameInfo[] = [
   {
     slug: "antakshari",
     name: "Antakshari",
-    tagline: "Sing a song from the last letter. Friends vote, ten seconds to start, or you lose a life.",
+    tagline:
+      "Sing a song from the last letter. Friends vote, ten seconds to start, or you lose a life.",
     status: "playable",
     players: "2 to 8 friends online, over voice chat",
     emoji: "🎤",
@@ -236,7 +245,8 @@ export const GAMES: GameInfo[] = [
   {
     slug: "paragliding",
     name: "Pokhara Paragliding",
-    tagline: "Launch from Sarangkot, ride thermals, dodge birds and clouds, land on the target by Phewa Lake.",
+    tagline:
+      "Launch from Sarangkot, ride thermals, dodge birds and clouds, land on the target by Phewa Lake.",
     status: "playable",
     players: "Solo (today's sky), with friends, or quick play; bots optional",
     emoji: "🪂",
@@ -245,7 +255,8 @@ export const GAMES: GameInfo[] = [
   {
     slug: "map-pin",
     name: "Drop the Pin: Nepal",
-    tagline: "A district, peak, lake or temple: tap where it is on a blank map of Nepal. Closest pin wins.",
+    tagline:
+      "A district, peak, lake or temple: tap where it is on a blank map of Nepal. Closest pin wins.",
     status: "playable",
     players: "Solo daily and practice, quick play, or 2 to 8 friends online",
     emoji: "📍",
@@ -254,7 +265,8 @@ export const GAMES: GameInfo[] = [
   {
     slug: "lakhe-chase",
     name: "Lakhe chase",
-    tagline: "Festival tag in old Newari streets. Dodge the masked Lakhe, grab sweets, and be the last kid standing.",
+    tagline:
+      "Festival tag in old Newari streets. Dodge the masked Lakhe, grab sweets, and be the last kid standing.",
     status: "playable",
     players: "3 to 8: with bots, quick play, or friends by code",
     emoji: "👹",
@@ -263,7 +275,8 @@ export const GAMES: GameInfo[] = [
   {
     slug: "chariot-pull",
     name: "Chariot Pull",
-    tagline: "Pull the tall festival chariot through Patan's lanes as one team. Pull on the beat, steer the corners, hold under the wires.",
+    tagline:
+      "Pull the tall festival chariot through Patan's lanes as one team. Pull on the beat, steer the corners, hold under the wires.",
     status: "playable",
     players: "Co-op: solo with bot pullers, or 2 to 8 online",
     emoji: "🛕",
@@ -272,7 +285,8 @@ export const GAMES: GameInfo[] = [
   {
     slug: "safari",
     name: "Chitwan Safari",
-    tagline: "Ride a jeep through Chitwan and photograph rhinos, gharials, peacocks and, if you're lucky, a tiger.",
+    tagline:
+      "Ride a jeep through Chitwan and photograph rhinos, gharials, peacocks and, if you're lucky, a tiger.",
     status: "playable",
     players: "Solo with a daily safari, or compare albums with friends",
     emoji: "🦏",
@@ -281,7 +295,8 @@ export const GAMES: GameInfo[] = [
   {
     slug: "yatra",
     name: "Yatra",
-    tagline: "A 3D hill village like Bandipur: gather, grow your mud hut into a proud home, and get to know neighbours who remember you.",
+    tagline:
+      "A 3D hill village like Bandipur: gather, grow your mud hut into a proud home, and get to know neighbours who remember you.",
     status: "playable",
     players: "1 player (first region: Bandipur)",
     emoji: "🏡",
@@ -290,7 +305,8 @@ export const GAMES: GameInfo[] = [
   {
     slug: "khukuri-kingdoms",
     name: "Khukuri Kingdoms",
-    tagline: "A hill-fort strategy game. Grow a hill village, gather rice, timber, stone and salt, and hold the ridge against the Company.",
+    tagline:
+      "A hill-fort strategy game. Grow a hill village, gather rice, timber, stone and salt, and hold the ridge against the Company.",
     status: "playable",
     players: "Solo: a mission, or a skirmish against the computer",
     emoji: "🏯",

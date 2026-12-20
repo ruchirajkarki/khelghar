@@ -47,14 +47,14 @@ Build at your plot (the flattened terrace below the street; wooden stakes
 mark where each part goes). Parts and costs live in `PART_INFO`
 (`packages/yatra/src/home.ts`):
 
-| Part | Steps | Needs |
-| --- | --- | --- |
-| House | 1 mud hut (start) → 2 mud house → 3 stone house → 4 brick house → 5 town house | 3 needs Bishnu's help, 4 Sita's, 5 Ramesh's |
-| Kitchen garden | 1 | Kanchi Aama's help (seeds) |
-| Cattle shed | 1 | House 2 |
-| Grain store (bhakari) | 1 | nothing; raises the basket to 50 |
-| Stone water tap (dhara) | 1 | House 3 |
-| Resting platform (chautari) | 1 | House 2 |
+| Part                        | Steps                                                                          | Needs                                       |
+| --------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------- |
+| House                       | 1 mud hut (start) → 2 mud house → 3 stone house → 4 brick house → 5 town house | 3 needs Bishnu's help, 4 Sita's, 5 Ramesh's |
+| Kitchen garden              | 1                                                                              | Kanchi Aama's help (seeds)                  |
+| Cattle shed                 | 1                                                                              | House 2                                     |
+| Grain store (bhakari)       | 1                                                                              | nothing; raises the basket to 50            |
+| Stone water tap (dhara)     | 1                                                                              | House 3                                     |
+| Resting platform (chautari) | 1                                                                              | House 2                                     |
 
 Home score = the sum of all levels (max 10); the title (Mud hut → Proud hill
 home) follows it. A building that would land on you moves you to the plot's

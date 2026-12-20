@@ -4,7 +4,8 @@ import { ChungiGame } from "./chungi-game";
 
 export const metadata: Metadata = {
   title: "Chungi",
-  description: "Keep the rubber-band chungi in the air. Kick, knee, heel kick, and beat your best or your friends.",
+  description:
+    "Keep the rubber-band chungi in the air. Kick, knee, heel kick, and beat your best or your friends.",
 };
 
 export default function ChungiPage() {

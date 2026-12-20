@@ -1,30 +1,31 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
+  type AimView,
+  boardPoints,
+  type CarromRules,
   CHAT_MAX,
+  type ChatLine,
+  type ClientMessages,
   CODE_LENGTH,
   COINS_PER_COLOUR,
-  DEFAULT_RULES,
-  NAME_MAX,
-  boardPoints,
   cleanName,
   coinsLeft,
+  DEFAULT_RULES,
+  type GameState,
   matchWinners,
+  NAME_MAX,
   nearestFreeT,
   normalizeCode,
+  type SimEvent,
   sanitizeRules,
   seatsOfTeam,
   sideOfSeat,
   strikerPlace,
-  type AimView,
-  type CarromRules,
-  type ChatLine,
-  type ClientMessages,
-  type GameState,
-  type SimEvent,
   type TableView,
 } from "@khelghar/carrom";
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { lobbyUi } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
 import { useTheme } from "@/components/theme/theme-provider";
 import { VoiceChat } from "@/components/voice/voice-chat";
@@ -33,7 +34,6 @@ import type { CarromView } from "./board-view";
 import { carromLook, css } from "./look";
 import { RulesEditor, RulesList } from "./rules-editor";
 import { useCarromTable } from "./use-carrom-table";
-import { lobbyUi } from "@/components/lobby/ui";
 
 const NAME_KEY = "khelghar:name";
 const RULES_KEY = "khelghar:carrom:rules";
@@ -71,7 +71,11 @@ export function CarromGame() {
         {table.stage === "lobby" || !game ? (
           <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
             {table.lobby?.mode === "quick" ? (
-              <WaitingRoom lobby={table.lobby} gameName="Carrom" onStartWithBots={() => t.send("startWithBots", {})} />
+              <WaitingRoom
+                lobby={table.lobby}
+                gameName="Carrom"
+                onStartWithBots={() => t.send("startWithBots", {})}
+              />
             ) : (
               <Lobby table={table} send={t.send} />
             )}
@@ -93,7 +97,9 @@ export function CarromGame() {
             local={local}
             voice={local ? null : <VoiceChat grant={t.voice} onReport={t.report} />}
             onLeave={t.leave}
-            onAgain={() => lastSolo.current && t.playSolo(lastSolo.current.name, lastSolo.current.rules)}
+            onAgain={() =>
+              lastSolo.current && t.playSolo(lastSolo.current.name, lastSolo.current.rules)
+            }
           />
         )}
       </div>
@@ -194,27 +200,42 @@ function Entry({
         <div className={`${ui.panel} flex flex-col gap-3`}>
           <h2 className="text-lg font-bold">Play against bots</h2>
           <p className="flex-1 text-sm text-muted">
-            {rules.seats === 4 ? "You and three bots" : "You against a bot"}, with the rules above. No internet needed once the page is open.
+            {rules.seats === 4 ? "You and three bots" : "You against a bot"}, with the rules above.
+            No internet needed once the page is open.
           </p>
-          <button className={ui.button} disabled={!clean || busy} onClick={() => go(() => onSolo(clean, rules))}>
+          <button
+            className={ui.button}
+            disabled={!clean || busy}
+            onClick={() => go(() => onSolo(clean, rules))}
+          >
             Start a game
           </button>
         </div>
         <div className={`${ui.panel} flex flex-col gap-3`}>
           <h2 className="text-lg font-bold">Play with friends</h2>
           <p className="flex-1 text-sm text-muted">
-            Get a code and share it. The rules above come with you, and you can still change them in the lobby.
+            Get a code and share it. The rules above come with you, and you can still change them in
+            the lobby.
           </p>
-          <button className={ui.button} disabled={!clean || busy} onClick={() => go(() => onCreate(clean, rules))}>
+          <button
+            className={ui.button}
+            disabled={!clean || busy}
+            onClick={() => go(() => onCreate(clean, rules))}
+          >
             {busy ? "Connecting…" : "Make a private table"}
           </button>
         </div>
         <div className={`${ui.panel} flex flex-col gap-3`}>
           <h2 className="text-lg font-bold">Quick play</h2>
           <p className="flex-1 text-sm text-muted">
-            Join someone looking for a game, with the standard rules (one board, two players). A bot fills the seat if nobody comes.
+            Join someone looking for a game, with the standard rules (one board, two players). A bot
+            fills the seat if nobody comes.
           </p>
-          <button className={ui.button} disabled={!clean || busy} onClick={() => go(() => onQuick(clean))}>
+          <button
+            className={ui.button}
+            disabled={!clean || busy}
+            onClick={() => go(() => onQuick(clean))}
+          >
             Find a game
           </button>
         </div>
@@ -242,7 +263,8 @@ function Lobby({ table, send }: { table: TableView; send: Send }) {
   const isHost = !!me?.isHost;
   const canEdit = isHost && !table.rulesLocked;
   const [copied, setCopied] = useState(false);
-  const link = typeof window === "undefined" ? "" : `${window.location.origin}/carrom?room=${table.code}`;
+  const link =
+    typeof window === "undefined" ? "" : `${window.location.origin}/carrom?room=${table.code}`;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);
@@ -270,7 +292,10 @@ function Lobby({ table, send }: { table: TableView; send: Send }) {
         <p className={ui.label}>Seats</p>
         <ul className="mt-2 grid gap-2 sm:grid-cols-2">
           {seats.map((s, i) => (
-            <li key={i} className="flex items-center gap-2 rounded-[5px] bg-bg px-3 py-2 ring-1 ring-line">
+            <li
+              key={i}
+              className="flex items-center gap-2 rounded-[5px] bg-bg px-3 py-2 ring-1 ring-line"
+            >
               {classic && <CoinDot kind={i % 2 === 0 ? "white" : "black"} />}
               <span className="flex-1 truncate">
                 {s ? (
@@ -286,13 +311,19 @@ function Lobby({ table, send }: { table: TableView; send: Send }) {
             </li>
           ))}
         </ul>
-        {classic && table.rules.seats === 4 && <p className="mt-2 text-sm text-muted">Partners sit opposite: seats 1 and 3 play white, 2 and 4 black.</p>}
+        {classic && table.rules.seats === 4 && (
+          <p className="mt-2 text-sm text-muted">
+            Partners sit opposite: seats 1 and 3 play white, 2 and 4 black.
+          </p>
+        )}
       </div>
       {canEdit ? (
         <RulesEditor rules={table.rules} onChange={(rules) => send("setRules", { rules })} />
       ) : (
         <div>
-          <p className={ui.label}>{table.rulesLocked ? "Standard rules (quick play)" : "Rules the host picked"}</p>
+          <p className={ui.label}>
+            {table.rulesLocked ? "Standard rules (quick play)" : "Rules the host picked"}
+          </p>
           <div className="mt-2">
             <RulesList rules={table.rules} />
           </div>
@@ -303,7 +334,9 @@ function Lobby({ table, send }: { table: TableView; send: Send }) {
           Start the match
         </button>
       ) : (
-        <p className="text-center text-sm text-muted">Waiting for the host to start. The rules lock when the match starts.</p>
+        <p className="text-center text-sm text-muted">
+          Waiting for the host to start. The rules lock when the match starts.
+        </p>
       )}
     </div>
   );
@@ -354,7 +387,12 @@ function Play({
 
   const mySeat = table.mySeat;
   const viewSide = sideOfSeat(mySeat ?? 0, game.rules.seats);
-  const myTurn = mySeat !== null && game.turn === mySeat && game.phase === "aim" && table.rollingUntil === null && !rolling;
+  const myTurn =
+    mySeat !== null &&
+    game.turn === mySeat &&
+    game.phase === "aim" &&
+    table.rollingUntil === null &&
+    !rolling;
 
   // Mount the board.
   useEffect(() => {
@@ -403,7 +441,6 @@ function Play({
     if (!rec || rec.n <= seenShot.current || !view) {
       if (rec) seenShot.current = Math.max(seenShot.current, rec.n);
       if (!view?.rolling) {
-         
         setShown(game);
       }
       return;
@@ -422,7 +459,7 @@ function Play({
   const turnKey = `${game.board}:${game.shots}:${game.turn}`;
   useEffect(() => {
     if (!myTurn || mySeat === null) return;
-     
+
     setT(nearestFreeT(gameRef.current, mySeat, 0.5) ?? 0.5);
     if (soundRef.current.soundOn) playSound(soundRef.current.theme.sounds.place, 0.5);
   }, [myTurn, turnKey, mySeat]);
@@ -470,7 +507,10 @@ function Play({
             turnName={turnName}
             deadline={table.deadline}
           />
-          <div ref={boxRef} className="-mx-2 aspect-square w-[calc(100%+1rem)] max-w-[min(42rem,78vh)] select-none sm:mx-auto sm:w-full" />
+          <div
+            ref={boxRef}
+            className="-mx-2 aspect-square w-[calc(100%+1rem)] max-w-[min(42rem,78vh)] select-none sm:mx-auto sm:w-full"
+          />
           {myTurn && (
             <div className="mt-2 flex items-center gap-3 px-2">
               <span className={ui.label}>Striker</span>
@@ -491,12 +531,27 @@ function Play({
           )}
         </div>
         {(finished || boardOver) && (
-          <Result game={shown} table={table} local={local} send={send} onAgain={onAgain} onLeave={onLeave} />
+          <Result
+            game={shown}
+            table={table}
+            local={local}
+            send={send}
+            onAgain={onAgain}
+            onLeave={onLeave}
+          />
         )}
       </div>
       <div className="space-y-4">
         {voice}
-        <Score game={shown} table={table} coinCss={{ white: css(look.white.face), black: css(look.black.face), queen: css(look.queen.face) }} />
+        <Score
+          game={shown}
+          table={table}
+          coinCss={{
+            white: css(look.white.face),
+            black: css(look.black.face),
+            queen: css(look.queen.face),
+          }}
+        />
         {local ? <Notes lines={chat} /> : <Chat lines={chat} send={send} />}
         <details className={ui.panel}>
           <summary className="cursor-pointer font-semibold">Rules for this match</summary>
@@ -551,7 +606,9 @@ function TurnLine({
     <div className="flex items-center justify-between gap-2 px-2 pb-2">
       <p className={`text-sm ${myTurn ? "font-semibold text-fg" : "text-muted"}`}>{text}</p>
       {left !== null && game.phase === "aim" && !rolling && (
-        <span className={`rounded-[4px] px-2.5 py-0.5 text-sm ring-1 ${left <= 5 ? "text-danger ring-danger/50" : "ring-line"}`}>
+        <span
+          className={`rounded-[4px] px-2.5 py-0.5 text-sm ring-1 ${left <= 5 ? "text-danger ring-danger/50" : "ring-line"}`}
+        >
           {left}s
         </span>
       )}
@@ -560,7 +617,8 @@ function TurnLine({
 }
 
 function CoinDot({ kind, color }: { kind: "white" | "black" | "queen"; color?: string }) {
-  const fallback = kind === "white" ? "var(--k-text)" : kind === "black" ? "var(--k-bg)" : "var(--k-danger)";
+  const fallback =
+    kind === "white" ? "var(--k-text)" : kind === "black" ? "var(--k-bg)" : "var(--k-danger)";
   return (
     <span
       aria-hidden
@@ -587,7 +645,10 @@ function Score({
       <div className={`${ui.panel} space-y-2`}>
         <p className={ui.label}>Points · {coinsLeft(game)} coins left</p>
         {game.players.map((p, i) => (
-          <div key={i} className={`flex items-center justify-between rounded-[5px] px-3 py-2 ring-1 ${game.turn === i ? "bg-surface-2 ring-accent" : "bg-bg ring-line"}`}>
+          <div
+            key={i}
+            className={`flex items-center justify-between rounded-[5px] px-3 py-2 ring-1 ${game.turn === i ? "bg-surface-2 ring-accent" : "bg-bg ring-line"}`}
+          >
             <span className="truncate">
               <b>{p.name}</b>
               {i === youSeat && " (you)"}
@@ -613,7 +674,10 @@ function Score({
         const sunk = COINS_PER_COLOUR - coinsLeft(game, kind);
         const onTurn = seats.includes(game.turn);
         return (
-          <div key={team} className={`rounded-[5px] px-3 py-2 ring-1 ${onTurn ? "bg-surface-2 ring-accent" : "bg-bg ring-line"}`}>
+          <div
+            key={team}
+            className={`rounded-[5px] px-3 py-2 ring-1 ${onTurn ? "bg-surface-2 ring-accent" : "bg-bg ring-line"}`}
+          >
             <div className="flex items-center justify-between gap-2">
               <span className="flex min-w-0 items-center gap-2">
                 <CoinDot kind={kind} color={coinCss[kind]} />
@@ -629,7 +693,10 @@ function Score({
               </span>
               {r.pointsToWin > 0 && <span className="text-lg font-bold">{game.score[team]}</span>}
             </div>
-            <div className="mt-1.5 flex flex-wrap gap-1" aria-label={`${sunk} of 9 ${kind}s pocketed`}>
+            <div
+              className="mt-1.5 flex flex-wrap gap-1"
+              aria-label={`${sunk} of 9 ${kind}s pocketed`}
+            >
               {Array.from({ length: COINS_PER_COLOUR }, (_, i) => (
                 <span
                   key={i}
@@ -637,7 +704,9 @@ function Score({
                   style={{ background: coinCss[kind] }}
                 />
               ))}
-              {game.owed[team] > 0 && <span className="ml-1 text-xs text-danger">owes {game.owed[team]}</span>}
+              {game.owed[team] > 0 && (
+                <span className="ml-1 text-xs text-danger">owes {game.owed[team]}</span>
+              )}
             </div>
           </div>
         );
@@ -652,7 +721,9 @@ function QueenLine({ game, color }: { game: GameState; color: string }) {
   const who = (owner: number) =>
     game.rules.variant === "points"
       ? game.players[owner].name
-      : seatsOfTeam(game.rules, owner).map((s) => game.players[s].name).join(" & ");
+      : seatsOfTeam(game.rules, owner)
+          .map((s) => game.players[s].name)
+          .join(" & ");
   const text =
     q.state === "board"
       ? "The queen is still on the board."
@@ -693,7 +764,8 @@ function Result({
           {w === 0 ? "Whites" : "Blacks"} take board {game.board}: +{res?.points[w] ?? 0}
         </p>
         <p className="text-sm text-muted">
-          {res?.notes.join(", ")}. Score {game.score[0]} to {game.score[1]}. Next board starts in a moment.
+          {res?.notes.join(", ")}. Score {game.score[0]} to {game.score[1]}. Next board starts in a
+          moment.
         </p>
       </div>
     );
@@ -708,13 +780,17 @@ function Result({
     (r.variant === "classic" ? winners.includes(table.mySeat % 2) : winners.includes(table.mySeat));
   return (
     <div className={`${ui.panel} space-y-3 text-center`}>
-      <p className="font-heading text-3xl">{iWon ? "You win" : `${names.join(" & ")} ${names.length > 1 ? "win" : "wins"}`}</p>
+      <p className="font-heading text-3xl">
+        {iWon ? "You win" : `${names.join(" & ")} ${names.length > 1 ? "win" : "wins"}`}
+      </p>
       <p className="text-sm text-muted">
         {r.variant === "classic"
           ? r.pointsToWin > 0
             ? `Final score ${game.score[0]} to ${game.score[1]}.`
             : `${res?.notes.join(", ")}.`
-          : `Points: ${boardPoints(game).map((p, i) => `${game.players[i].name} ${p}`).join(", ")}.`}
+          : `Points: ${boardPoints(game)
+              .map((p, i) => `${game.players[i].name} ${p}`)
+              .join(", ")}.`}
       </p>
       <div className="flex flex-wrap justify-center gap-2">
         {local ? (
@@ -801,10 +877,17 @@ function HowToPlay() {
       <summary className="cursor-pointer font-semibold">How to play</summary>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
         <li>Slide the striker along your base line (drag it, or use the slider).</li>
-        <li>Press anywhere on the board and pull back, like a catapult. The dashed line shows where it goes; a longer pull hits harder. Let go to shoot.</li>
-        <li>Sink one of your coins (or the queen) and you shoot again. Otherwise the turn passes.</li>
+        <li>
+          Press anywhere on the board and pull back, like a catapult. The dashed line shows where it
+          goes; a longer pull hits harder. Let go to shoot.
+        </li>
+        <li>
+          Sink one of your coins (or the queen) and you shoot again. Otherwise the turn passes.
+        </li>
         <li>Striker in a pocket is a foul: you give a coin back to the centre.</li>
-        <li>Clear all your coins first to win the board. The queen must go before your last coin.</li>
+        <li>
+          Clear all your coins first to win the board. The queen must go before your last coin.
+        </li>
       </ul>
     </details>
   );

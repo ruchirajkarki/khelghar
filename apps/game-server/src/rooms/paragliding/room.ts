@@ -6,20 +6,20 @@
  * The race logic (inputs, the server's copy of every flight, scores) lives in
  * @khelghar/paragliding's GlideRace; this room only connects it to Colyseus.
  */
-import { Room, type Client } from "@colyseus/core";
+import { type Client, Room } from "@colyseus/core";
+import type { LobbyJoinOptions } from "@khelghar/lobby";
 import {
+  type ClientMessages,
+  cleanOptions,
   GlideRace,
+  type JoinOptions,
   MAX_PLAYERS,
   QUICK_SEATS,
-  cleanOptions,
-  type ClientMessages,
-  type JoinOptions,
   type ServerMessages,
 } from "@khelghar/paragliding";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 import { Lobby, type LobbyGame } from "../../lobby";
-import type { LobbyJoinOptions } from "@khelghar/lobby";
 
 const RECONNECT_SECONDS = 30;
 const MESSAGES: (keyof ClientMessages)[] = ["start", "setOptions", "input"];

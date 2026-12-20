@@ -6,8 +6,28 @@
  */
 import { useArtFrame } from "./dom";
 
-export function ArtPic({ game, name, size, className, label }: { game: string; name: string; size: number; className?: string; label?: string }) {
+export function ArtPic({
+  game,
+  name,
+  size,
+  className,
+  label,
+}: {
+  game: string;
+  name: string;
+  size: number;
+  className?: string;
+  label?: string;
+}) {
   const style = useArtFrame(game, name, size);
   if (!style) return null;
-  return <span role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={`inline-block shrink-0 ${className ?? ""}`} style={style} />;
+  return (
+    <span
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      className={`inline-block shrink-0 ${className ?? ""}`}
+      style={style}
+    />
+  );
 }

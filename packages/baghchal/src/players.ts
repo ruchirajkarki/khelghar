@@ -3,7 +3,7 @@
  * move: a human answers through clicks on the board, a bot answers here.
  * To add a computer opponent later, write a Bot and plug it into one side.
  */
-import { legalMoves, type GameState, type Move, type Side } from "./rules";
+import { type GameState, legalMoves, type Move, type Side } from "./rules";
 
 export interface Bot {
   readonly name: string;

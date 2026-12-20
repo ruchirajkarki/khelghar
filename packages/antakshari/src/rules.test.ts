@@ -1,22 +1,22 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_SETTINGS,
-  RuleError,
   castVote,
   cleanSettings,
   closeVote,
   createGame,
+  DEFAULT_SETTINGS,
   finishSong,
+  type GameState,
   nextTurn,
+  RuleError,
   removePlayer,
+  type Settings,
   singerSeat,
   startSinging,
   tooSlow,
   voteDecision,
   votesNeeded,
   winnersOf,
-  type GameState,
-  type Settings,
 } from "./rules";
 
 const settings = (s: Partial<Settings> = {}): Settings => ({ ...DEFAULT_SETTINGS, ...s });
@@ -32,7 +32,12 @@ function goodSong(g: GameState, end: string, voters: number[]) {
 
 describe("settings", () => {
   it("defaults to 10 s, 3 lives, 5 rounds, half the votes", () => {
-    expect(DEFAULT_SETTINGS).toMatchObject({ thinkSeconds: 10, lives: 3, rounds: 5, threshold: "half" });
+    expect(DEFAULT_SETTINGS).toMatchObject({
+      thinkSeconds: 10,
+      lives: 3,
+      rounds: 5,
+      threshold: "half",
+    });
   });
   it("keeps known choices and drops anything else", () => {
     expect(cleanSettings({ thinkSeconds: 15, lives: 1, alphabet: "latin" })).toMatchObject({
@@ -41,7 +46,9 @@ describe("settings", () => {
       alphabet: "latin",
       rounds: 5,
     });
-    expect(cleanSettings({ thinkSeconds: 999, lives: -1, threshold: "nope" })).toEqual(DEFAULT_SETTINGS);
+    expect(cleanSettings({ thinkSeconds: 999, lives: -1, threshold: "nope" })).toEqual(
+      DEFAULT_SETTINGS,
+    );
     expect(cleanSettings(null)).toEqual(DEFAULT_SETTINGS);
   });
 });

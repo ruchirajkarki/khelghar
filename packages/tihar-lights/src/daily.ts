@@ -1,5 +1,5 @@
 import type { Difficulty } from "./board";
-import { generate, type Generated } from "./generate";
+import { type Generated, generate } from "./generate";
 
 /** Nepal is UTC+5:45 all year (no daylight saving). */
 const NEPAL_OFFSET_MINUTES = 5 * 60 + 45;

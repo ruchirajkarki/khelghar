@@ -3,12 +3,12 @@
  * empty spot. The table logic (song, countdown, judging taps, bots) lives
  * in @khelghar/mask-dance's DanceOffTable; this room connects it to Colyseus.
  */
-import { Room, type Client } from "@colyseus/core";
+import { type Client, Room } from "@colyseus/core";
 import {
-  DanceOffTable,
-  SEATS,
   type ClientMessages,
+  DanceOffTable,
   type JoinOptions,
+  SEATS,
   type ServerMessages,
 } from "@khelghar/mask-dance";
 import { claimCode, releaseCode } from "../../codes";
@@ -43,7 +43,12 @@ export class MaskDanceRoom extends Room {
             game: "mask-dance",
             code,
             rounds: 1,
-            players: seats.map((s, i) => ({ seat: i, name: s.name, kind: s.kind, score: results[i].score })),
+            players: seats.map((s, i) => ({
+              seat: i,
+              name: s.name,
+              kind: s.kind,
+              score: results[i].score,
+            })),
             winners: winner === null ? [0, 1] : [winner],
           }).catch((e) => console.error("saving scores failed", e));
         },

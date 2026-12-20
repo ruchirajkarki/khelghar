@@ -9,7 +9,8 @@
  * and pulls are timed on it, so the beat you hear is the beat you're
  * judged on.
  */
-export type Sfx = "pull" | "perfect" | "good" | "miss" | "bell" | "cheer" | "creak" | "arrive" | "tick" | "go";
+export type Sfx =
+  "pull" | "perfect" | "good" | "miss" | "bell" | "cheer" | "creak" | "arrive" | "tick" | "go";
 
 const midiHz = (m: number) => 440 * 2 ** ((m - 69) / 12);
 

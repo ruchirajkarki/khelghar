@@ -4,10 +4,12 @@
  * If the theme system later gets a `games.lukamari` block, read it here.
  */
 import type { Kind } from "@khelghar/lukamari";
-import { toHex, type Theme } from "@khelghar/themes";
+import { type Theme, toHex } from "@khelghar/themes";
 
 export function luminance(c: number) {
-  const r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+  const r = (c >> 16) & 255,
+    g = (c >> 8) & 255,
+    b = c & 255;
   return 0.299 * r + 0.587 * g + 0.114 * b;
 }
 
@@ -69,7 +71,12 @@ export function lkLook(theme: Theme): LkLook {
   const brass = highlights.selected;
   const shade = (c: number) => mix(c, ink, 0.35);
   const lit = (c: number) => mix(c, light, 0.35);
-  const p = (main: number, detail: number): PropColours => ({ main, shade: shade(main), light: lit(main), detail });
+  const p = (main: number, detail: number): PropColours => ({
+    main,
+    shade: shade(main),
+    light: lit(main),
+    detail,
+  });
   return {
     paving: board.base,
     pavingSpeckles: board.texture,

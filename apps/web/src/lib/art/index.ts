@@ -68,13 +68,22 @@ export function lightAndVignette(
   // Top light: bands that fade downwards.
   for (let i = 0; i < steps; i++) {
     const h = (r.h * 0.45 * (steps - i)) / steps;
-    g.roundRect(r.x, r.y, r.w, h, Math.min(radius, h / 2)).fill({ color: lightColor, alpha: light / steps });
+    g.roundRect(r.x, r.y, r.w, h, Math.min(radius, h / 2)).fill({
+      color: lightColor,
+      alpha: light / steps,
+    });
   }
   // Vignette: rings that get darker towards the edge.
   const edge = Math.min(r.w, r.h) * 0.16;
   for (let i = 0; i < steps; i++) {
     const wdt = (edge * (i + 1)) / steps;
-    g.roundRect(r.x + wdt / 2, r.y + wdt / 2, r.w - wdt, r.h - wdt, Math.max(0, radius - wdt / 2)).stroke({
+    g.roundRect(
+      r.x + wdt / 2,
+      r.y + wdt / 2,
+      r.w - wdt,
+      r.h - wdt,
+      Math.max(0, radius - wdt / 2),
+    ).stroke({
       width: wdt,
       color: shadeColor,
       alpha: shade / steps,
@@ -100,11 +109,26 @@ export function bevelFrame(
   // Face.
   g.roundRect(r.x, r.y, r.w, r.h, radius).fill(face);
   // Top-left light and bottom-right dark on the face.
-  g.roundRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2, radius).stroke({ width: Math.max(1, rim * 0.12), color: 0xffffff, alpha: highlight });
-  const inner = { x: r.x + rim, y: r.y + rim, w: r.w - 2 * rim, h: r.h - 2 * rim, r: Math.max(0, radius - rim * 0.6) };
+  g.roundRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2, radius).stroke({
+    width: Math.max(1, rim * 0.12),
+    color: 0xffffff,
+    alpha: highlight,
+  });
+  const inner = {
+    x: r.x + rim,
+    y: r.y + rim,
+    w: r.w - 2 * rim,
+    h: r.h - 2 * rim,
+    r: Math.max(0, radius - rim * 0.6),
+  };
   // The opening is cut in: dark lip at the top, light lip at the bottom.
-  g.roundRect(inner.x - 1, inner.y - 1, inner.w + 2, inner.h + 2, inner.r + 1).fill(darken(face, 0.35));
-  g.roundRect(inner.x, inner.y + Math.max(1, rim * 0.08), inner.w, inner.h, inner.r).fill({ color: 0xffffff, alpha: highlight * 0.6 });
+  g.roundRect(inner.x - 1, inner.y - 1, inner.w + 2, inner.h + 2, inner.r + 1).fill(
+    darken(face, 0.35),
+  );
+  g.roundRect(inner.x, inner.y + Math.max(1, rim * 0.08), inner.w, inner.h, inner.r).fill({
+    color: 0xffffff,
+    alpha: highlight * 0.6,
+  });
   return inner;
 }
 
@@ -141,8 +165,10 @@ export function carvedBand(
     for (let i = 1; i < n; i++) {
       const x = ax + ((bx - ax) * i) / n;
       const y = ay + ((by - ay) * i) / n;
-      const ux = Math.cos(ang), uy = Math.sin(ang);
-      const nx = -uy, ny = ux;
+      const ux = Math.cos(ang),
+        uy = Math.sin(ang);
+      const nx = -uy,
+        ny = ux;
       switch (motif) {
         case "dots":
           g.circle(x, y, s * 0.55).fill({ color, alpha });
@@ -150,25 +176,55 @@ export function carvedBand(
         case "studs":
           g.circle(x + s * 0.12, y + s * 0.15, s * 0.7).fill({ color: accent, alpha: alpha * 0.8 });
           g.circle(x, y, s * 0.7).fill({ color, alpha });
-          g.circle(x - s * 0.22, y - s * 0.25, s * 0.25).fill({ color: 0xffffff, alpha: alpha * 0.45 });
+          g.circle(x - s * 0.22, y - s * 0.25, s * 0.25).fill({
+            color: 0xffffff,
+            alpha: alpha * 0.45,
+          });
           break;
         case "diamonds":
-          g.poly([x - ux * s, y - uy * s, x + nx * s * 0.9, y + ny * s * 0.9, x + ux * s, y + uy * s, x - nx * s * 0.9, y - ny * s * 0.9])
-            .fill({ color, alpha });
+          g.poly([
+            x - ux * s,
+            y - uy * s,
+            x + nx * s * 0.9,
+            y + ny * s * 0.9,
+            x + ux * s,
+            y + uy * s,
+            x - nx * s * 0.9,
+            y - ny * s * 0.9,
+          ]).fill({ color, alpha });
           g.circle(x, y, s * 0.28).fill({ color: accent, alpha });
           break;
         case "triangles":
-          g.poly([x - ux * s, y - uy * s + 0, x + ux * s, y + uy * s, x - nx * s * 1.1, y - ny * s * 1.1]).fill({ color, alpha });
+          g.poly([
+            x - ux * s,
+            y - uy * s + 0,
+            x + ux * s,
+            y + uy * s,
+            x - nx * s * 1.1,
+            y - ny * s * 1.1,
+          ]).fill({ color, alpha });
           break;
         case "petals": {
           // Lotus petal pointing outwards (away from the board).
-          const px = x - nx * s * 1.1, py = y - ny * s * 1.1;
+          const px = x - nx * s * 1.1,
+            py = y - ny * s * 1.1;
           g.moveTo(x - ux * s * 0.8 + nx * s * 0.5, y - uy * s * 0.8 + ny * s * 0.5)
-            .quadraticCurveTo(x - ux * s * 0.9 - nx * s * 0.6, y - uy * s * 0.9 - ny * s * 0.6, px, py)
-            .quadraticCurveTo(x + ux * s * 0.9 - nx * s * 0.6, y + uy * s * 0.9 - ny * s * 0.6, x + ux * s * 0.8 + nx * s * 0.5, y + uy * s * 0.8 + ny * s * 0.5)
+            .quadraticCurveTo(
+              x - ux * s * 0.9 - nx * s * 0.6,
+              y - uy * s * 0.9 - ny * s * 0.6,
+              px,
+              py,
+            )
+            .quadraticCurveTo(
+              x + ux * s * 0.9 - nx * s * 0.6,
+              y + uy * s * 0.9 - ny * s * 0.6,
+              x + ux * s * 0.8 + nx * s * 0.5,
+              y + uy * s * 0.8 + ny * s * 0.5,
+            )
             .closePath()
             .fill({ color, alpha });
-          g.moveTo(x + nx * s * 0.3, y + ny * s * 0.3).lineTo(px + nx * s * 0.25, py + ny * s * 0.25)
+          g.moveTo(x + nx * s * 0.3, y + ny * s * 0.3)
+            .lineTo(px + nx * s * 0.25, py + ny * s * 0.25)
             .stroke({ width: Math.max(1, s * 0.14), color: accent, alpha: alpha * 0.7 });
           break;
         }
@@ -176,10 +232,18 @@ export function carvedBand(
     }
   }
   // Corner rosettes.
-  for (const [x, y] of [[cx0, cy0], [cx1, cy0], [cx1, cy1], [cx0, cy1]]) {
+  for (const [x, y] of [
+    [cx0, cy0],
+    [cx1, cy0],
+    [cx1, cy1],
+    [cx0, cy1],
+  ]) {
     for (let k = 0; k < 8; k++) {
       const a = (k / 8) * Math.PI * 2;
-      g.ellipse(x + Math.cos(a) * s * 0.75, y + Math.sin(a) * s * 0.75, s * 0.42, s * 0.42).fill({ color, alpha: alpha * 0.9 });
+      g.ellipse(x + Math.cos(a) * s * 0.75, y + Math.sin(a) * s * 0.75, s * 0.42, s * 0.42).fill({
+        color,
+        alpha: alpha * 0.9,
+      });
     }
     g.circle(x, y, s * 0.55).fill({ color: accent, alpha });
     g.circle(x, y, s * 0.28).fill({ color, alpha });
@@ -191,9 +255,23 @@ export function woodGrain(
   g: Graphics,
   r: Rect,
   base: number,
-  opts: { seed?: number; lines?: number; vertical?: boolean; alpha?: number; dark?: number; light?: number } = {},
+  opts: {
+    seed?: number;
+    lines?: number;
+    vertical?: boolean;
+    alpha?: number;
+    dark?: number;
+    light?: number;
+  } = {},
 ) {
-  const { seed = 5, lines = 18, vertical = false, alpha = 0.22, dark = darken(base, 0.35), light = lighten(base, 0.18) } = opts;
+  const {
+    seed = 5,
+    lines = 18,
+    vertical = false,
+    alpha = 0.22,
+    dark = darken(base, 0.35),
+    light = lighten(base, 0.18),
+  } = opts;
   const rand = rng(seed);
   const L = vertical ? r.h : r.w;
   const across = vertical ? r.w : r.h;
@@ -233,9 +311,16 @@ export function woodGrain(
     const ky = r.y + r.h * (0.15 + rand() * 0.7);
     const kr = Math.min(r.w, r.h) * (0.012 + rand() * 0.012);
     for (let j = 3; j >= 1; j--) {
-      g.ellipse(kx, ky, kr * j * (vertical ? 0.7 : 1.6), kr * j * (vertical ? 1.6 : 0.7)).stroke({ width: 1, color: dark, alpha: alpha * 0.9 });
+      g.ellipse(kx, ky, kr * j * (vertical ? 0.7 : 1.6), kr * j * (vertical ? 1.6 : 0.7)).stroke({
+        width: 1,
+        color: dark,
+        alpha: alpha * 0.9,
+      });
     }
-    g.ellipse(kx, ky, kr * (vertical ? 0.6 : 1.1), kr * (vertical ? 1.1 : 0.6)).fill({ color: dark, alpha: alpha * 1.6 });
+    g.ellipse(kx, ky, kr * (vertical ? 0.6 : 1.1), kr * (vertical ? 1.1 : 0.6)).fill({
+      color: dark,
+      alpha: alpha * 1.6,
+    });
   }
 }
 
@@ -246,18 +331,30 @@ export function stoneTexture(
   colors: number[],
   opts: { seed?: number; speckles?: number; cracks?: number; crackColor?: number } = {},
 ) {
-  const { seed = 7, speckles = 600, cracks = 4, crackColor = darken(colors[0] ?? 0x777777, 0.5) } = opts;
+  const {
+    seed = 7,
+    speckles = 600,
+    cracks = 4,
+    crackColor = darken(colors[0] ?? 0x777777, 0.5),
+  } = opts;
   const rand = rng(seed);
   const m = Math.min(r.w, r.h);
   for (let i = 0; i < 24; i++) {
     const c = colors[i % colors.length];
     const rad = m * (0.05 + rand() * 0.11);
-    g.ellipse(r.x + rad + rand() * (r.w - 2 * rad), r.y + rad + rand() * (r.h - 2 * rad), rad * (0.8 + rand() * 0.6), rad)
-      .fill({ color: c, alpha: 0.13 });
+    g.ellipse(
+      r.x + rad + rand() * (r.w - 2 * rad),
+      r.y + rad + rand() * (r.h - 2 * rad),
+      rad * (0.8 + rand() * 0.6),
+      rad,
+    ).fill({ color: c, alpha: 0.13 });
   }
   for (let i = 0; i < speckles; i++) {
     const c = colors[i % colors.length];
-    g.circle(r.x + rand() * r.w, r.y + rand() * r.h, m * (0.0012 + rand() * 0.0028)).fill({ color: c, alpha: 0.55 });
+    g.circle(r.x + rand() * r.w, r.y + rand() * r.h, m * (0.0012 + rand() * 0.0028)).fill({
+      color: c,
+      alpha: 0.55,
+    });
   }
   for (let i = 0; i < cracks; i++) {
     let x = r.x + rand() * r.w;
@@ -291,7 +388,15 @@ export function gloss(g: Graphics, r: number, alpha = 0.3) {
 }
 
 /** A soft round glow (stacked faint circles). */
-export function glow(g: Graphics, x: number, y: number, r: number, color: number, alpha = 0.35, layers = 5) {
+export function glow(
+  g: Graphics,
+  x: number,
+  y: number,
+  r: number,
+  color: number,
+  alpha = 0.35,
+  layers = 5,
+) {
   for (let i = layers; i >= 1; i--) {
     g.circle(x, y, (r * i) / layers).fill({ color, alpha: alpha / layers });
   }
@@ -301,25 +406,43 @@ export function glow(g: Graphics, x: number, y: number, r: number, color: number
  * A dhaka-cloth strip: rows of small triangles and diamonds, the woven
  * pattern from Palpa. Colours: [ground, main, light, accent].
  */
-export function dhakaStrip(g: Graphics, r: Rect, colors: [number, number, number, number], cells = 12) {
+export function dhakaStrip(
+  g: Graphics,
+  r: Rect,
+  colors: [number, number, number, number],
+  cells = 12,
+) {
   const [ground, main, light, accent] = colors;
   g.rect(r.x, r.y, r.w, r.h).fill(ground);
   const cw = r.w / cells;
   const h = r.h;
   for (let i = 0; i < cells; i++) {
     const x = r.x + i * cw;
-    g.poly([x, r.y + h, x + cw / 2, r.y + h * 0.1, x + cw, r.y + h]).fill({ color: main, alpha: 0.9 });
-    g.poly([x + cw / 2, r.y + h * 0.42, x + cw * 0.68, r.y + h * 0.68, x + cw / 2, r.y + h * 0.94, x + cw * 0.32, r.y + h * 0.68]).fill(light);
+    g.poly([x, r.y + h, x + cw / 2, r.y + h * 0.1, x + cw, r.y + h]).fill({
+      color: main,
+      alpha: 0.9,
+    });
+    g.poly([
+      x + cw / 2,
+      r.y + h * 0.42,
+      x + cw * 0.68,
+      r.y + h * 0.68,
+      x + cw / 2,
+      r.y + h * 0.94,
+      x + cw * 0.32,
+      r.y + h * 0.68,
+    ]).fill(light);
     g.circle(x + cw / 2, r.y + h * 0.68, Math.min(cw, h) * 0.07).fill(accent);
   }
 }
 
 /** Easing helpers for tweens. */
 export const ease = {
-  outCubic: (t: number) => 1 - Math.pow(1 - t, 3),
-  inOutQuad: (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2),
+  outCubic: (t: number) => 1 - (1 - t) ** 3,
+  inOutQuad: (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2),
   outBack: (t: number) => {
-    const c1 = 1.70158, c3 = c1 + 1;
-    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    const c1 = 1.70158,
+      c3 = c1 + 1;
+    return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2;
   },
 };

@@ -6,38 +6,38 @@
  * room (one connection per player), and the web page wraps it for a solo
  * game against bots in the browser. Both give it a TableHost.
  */
-import { BOT_LINES_CAUGHT, BOT_LINES_START, BOT_NAMES, botsThink, type BotBrain } from "./bots";
+import { BOT_LINES_CAUGHT, BOT_LINES_START, BOT_NAMES, type BotBrain, botsThink } from "./bots";
 import {
-  DEFAULT_SETTINGS,
-  MIN_PLAYERS,
+  CHAT_MAX,
+  type ChatLine,
+  type ClientMessages,
+  cleanName,
+  SEATS,
+  type Snapshot,
+  type TableView,
+  TICK_MS,
+} from "./protocol";
+import {
+  type Config,
   cleanSettings,
   createGame,
+  DEFAULT_SETTINGS,
   dash,
   drainEvents,
   endRound,
+  type GameEvent,
+  type GameState,
+  type GameSummary,
+  MIN_PLAYERS,
   nextRound,
+  type Phase,
   renamePlayer,
+  type Settings,
   setStick,
   step,
   summarize,
   winners,
-  type Config,
-  type GameEvent,
-  type GameState,
-  type GameSummary,
-  type Phase,
-  type Settings,
 } from "./rules";
-import {
-  CHAT_MAX,
-  SEATS,
-  TICK_MS,
-  cleanName,
-  type ChatLine,
-  type ClientMessages,
-  type Snapshot,
-  type TableView,
-} from "./protocol";
 
 export interface Timing {
   tickMs: number;
@@ -184,7 +184,11 @@ export class LakheTable {
 
   // ---- messages from players ------------------------------------------
 
-  handle<K extends keyof ClientMessages>(clientId: string, type: K, msg: ClientMessages[K] | undefined) {
+  handle<K extends keyof ClientMessages>(
+    clientId: string,
+    type: K,
+    msg: ClientMessages[K] | undefined,
+  ) {
     const seat = this.seatOf(clientId);
     if (seat === null) return;
     const m = (msg ?? {}) as Record<string, unknown>;
@@ -195,7 +199,8 @@ export class LakheTable {
         if (!this.game) this.startWithBots();
         return;
       case "settings":
-        if (seat !== this.hostSeat) return this.host.oops(clientId, "Only the host can change the rules.");
+        if (seat !== this.hostSeat)
+          return this.host.oops(clientId, "Only the host can change the rules.");
         if (this.game) return;
         this.changeSettings(clientId, m);
         return;
@@ -361,7 +366,8 @@ export class LakheTable {
         const who = this.seats[Number(e.who)];
         const by = this.seats[Number(e.by)];
         this.note(`${by?.name ?? "The Lakhe"} caught ${who?.name ?? "a kid"}!`);
-        if (who?.kind === "bot" && this.host.rng() < 0.4) this.say(Number(e.who), this.pickLine(BOT_LINES_CAUGHT));
+        if (who?.kind === "bot" && this.host.rng() < 0.4)
+          this.say(Number(e.who), this.pickLine(BOT_LINES_CAUGHT));
       }
     }
     const snap = this.snapshot(events);
@@ -379,7 +385,9 @@ export class LakheTable {
       if (r.reason === "time") {
         this.note(names.length ? `Time! ${listNames(names)} stayed free.` : "Time!");
       } else {
-        this.note(`${listNames(names)} ${names.length > 1 ? "were" : "was"} the last kid standing!`);
+        this.note(
+          `${listNames(names)} ${names.length > 1 ? "were" : "was"} the last kid standing!`,
+        );
       }
       this.nextRoundAt = this.host.now() + this.timing.resultMs;
       this.timers.push(this.host.later(this.timing.resultMs, () => this.doNext()));

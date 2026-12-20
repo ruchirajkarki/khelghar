@@ -1,6 +1,6 @@
+import { CHIYA } from "./chiya";
 import { SOUND_SETS } from "./sounds";
 import { TIHAR_LIGHTS } from "./tihar-lights";
-import { CHIYA } from "./chiya";
 import type { Theme } from "./types";
 
 /*
@@ -58,7 +58,13 @@ export const templeStone: Theme = {
   games: {
     tiharLights: TIHAR_LIGHTS["temple-stone"],
     chiya: CHIYA["temple-stone"],
-    akshar: { correct: 0x6f8f3a, present: 0xc8922e, base: 0xb5562e, absent: 0x3d3024, text: 0xfbf3e4 },
+    akshar: {
+      correct: 0x6f8f3a,
+      present: 0xc8922e,
+      base: 0xb5562e,
+      absent: 0x3d3024,
+      text: 0xfbf3e4,
+    },
     baghchal: {
       tiger: {
         token: [0x5a2e12, 0x8a4a1d, 0xa25a24],
@@ -121,7 +127,13 @@ export const modern: Theme = {
   games: {
     tiharLights: TIHAR_LIGHTS["modern"],
     chiya: CHIYA["modern"],
-    akshar: { correct: 0x16a34a, present: 0xd4a106, base: 0xea6a1f, absent: 0x8b90a3, text: 0xffffff },
+    akshar: {
+      correct: 0x16a34a,
+      present: 0xd4a106,
+      base: 0xea6a1f,
+      absent: 0x8b90a3,
+      text: 0xffffff,
+    },
     baghchal: {
       tiger: {
         token: [0xff7a1a, 0xff8a33, 0xff8a33],
@@ -182,7 +194,13 @@ export const dhaka: Theme = {
   games: {
     tiharLights: TIHAR_LIGHTS["dhaka"],
     chiya: CHIYA["dhaka"],
-    akshar: { correct: 0x4f8a4a, present: 0xd9a13a, base: 0xc2512f, absent: 0x4a1c20, text: 0xfff5e8 },
+    akshar: {
+      correct: 0x4f8a4a,
+      present: 0xd9a13a,
+      base: 0xc2512f,
+      absent: 0x4a1c20,
+      text: 0xfff5e8,
+    },
     baghchal: {
       tiger: {
         token: [0x8a5a0e, 0xd9a23a, 0xeab955],
@@ -243,7 +261,13 @@ export const himalayanSnow: Theme = {
   games: {
     tiharLights: TIHAR_LIGHTS["himalayan-snow"],
     chiya: CHIYA["himalayan-snow"],
-    akshar: { correct: 0x2f8a5f, present: 0xd39b1d, base: 0xd2662a, absent: 0x8796aa, text: 0xffffff },
+    akshar: {
+      correct: 0x2f8a5f,
+      present: 0xd39b1d,
+      base: 0xd2662a,
+      absent: 0x8796aa,
+      text: 0xffffff,
+    },
     baghchal: {
       tiger: {
         token: [0x8a96a8, 0xdfe6ef, 0xf4f7fb],
@@ -304,7 +328,13 @@ export const night: Theme = {
   games: {
     tiharLights: TIHAR_LIGHTS["night"],
     chiya: CHIYA["night"],
-    akshar: { correct: 0x1fa58f, present: 0xc9a227, base: 0xd4693a, absent: 0x2a3350, text: 0xf4f7ff },
+    akshar: {
+      correct: 0x1fa58f,
+      present: 0xc9a227,
+      base: 0xd4693a,
+      absent: 0x2a3350,
+      text: 0xf4f7ff,
+    },
     baghchal: {
       tiger: {
         token: [0x1a0e06, 0x22140a, 0x22140a],

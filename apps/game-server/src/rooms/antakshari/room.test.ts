@@ -1,9 +1,9 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { defineServer } from "@colyseus/core";
-import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client, type Room } from "@colyseus/sdk";
+import { WebSocketTransport } from "@colyseus/ws-transport";
 import { ROOM_NAME, type TableView } from "@khelghar/antakshari";
 import type { VoiceGrant } from "@khelghar/lobby";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { rooms } from "../index";
 
 const PORT = 3100 + Math.floor(Math.random() * 200);
@@ -29,7 +29,8 @@ class Player {
   async until(check: (t: TableView) => boolean, ms = 10_000) {
     const start = Date.now();
     while (!this.table || !check(this.table)) {
-      if (Date.now() - start > ms) throw new Error(`timed out; last phase ${this.table?.game?.phase}`);
+      if (Date.now() - start > ms)
+        throw new Error(`timed out; last phase ${this.table?.game?.phase}`);
       await new Promise((r) => setTimeout(r, 20));
     }
     return this.table;

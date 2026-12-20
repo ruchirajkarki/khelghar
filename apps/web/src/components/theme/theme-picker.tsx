@@ -1,7 +1,7 @@
 "use client";
 
+import { THEMES, type Theme, toHex } from "@khelghar/themes";
 import { useEffect, useRef, useState } from "react";
-import { THEMES, toHex, type Theme } from "@khelghar/themes";
 import { useTheme } from "./theme-provider";
 
 function Swatch({ theme }: { theme: Theme }) {

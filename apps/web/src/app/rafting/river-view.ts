@@ -5,24 +5,25 @@
  * second; it plays them back a tenth of a second late and blends between
  * them, so the raft glides. Every colour comes from the theme (look.ts).
  */
-import { Application, Container, Graphics } from "pixi.js";
+
 import {
-  PHYS,
-  SEATS,
   banksAt,
+  type Course,
   centerAt,
+  type Dir,
   flowAt,
   isFront,
+  type PaddlerSnap,
+  PHYS,
+  type RaftEvent,
+  SEATS,
+  type Snap,
   sectionAt,
   sideOf,
-  type Course,
-  type Dir,
-  type PaddlerSnap,
-  type RaftEvent,
-  type Snap,
 } from "@khelghar/rafting";
 import type { Theme } from "@khelghar/themes";
-import { raftLook, type RaftLook } from "./look";
+import { Application, Container, Graphics } from "pixi.js";
+import { type RaftLook, raftLook } from "./look";
 import type { SnapStore } from "./snap-store";
 
 /** Play snapshots back this late, in seconds, to smooth out the network. */
@@ -112,7 +113,16 @@ export class RiverView {
     }
     el.appendChild(this.app.canvas);
     this.raftC.addChild(this.raftG, this.crew);
-    this.world.addChild(this.land, this.water, this.details, this.rocks, this.overlay, this.swimmers, this.raftC, this.fx);
+    this.world.addChild(
+      this.land,
+      this.water,
+      this.details,
+      this.rocks,
+      this.overlay,
+      this.swimmers,
+      this.raftC,
+      this.fx,
+    );
     this.app.stage.addChild(this.bg, this.world);
     this.app.ticker.add(this.tick);
     this.ready = true;
@@ -174,7 +184,8 @@ export class RiverView {
     } else if (e.kind === "bump") {
       this.burst(e.x, e.y, 10, 2.2, L.foam, 0.2);
     } else if (e.kind === "wave") {
-      for (let i = 0; i < 4; i++) this.burst(s.raft.x + (i - 1.5) * 1.1, e.y + 0.5, 6, 2.5 * e.power, L.foam, 0.22);
+      for (let i = 0; i < 4; i++)
+        this.burst(s.raft.x + (i - 1.5) * 1.1, e.y + 0.5, 6, 2.5 * e.power, L.foam, 0.22);
     } else if (e.kind === "overboard") {
       const p = s.paddlers[e.seat];
       this.burst(p.x, p.y, 16, 3, L.foam, 0.25);
@@ -198,7 +209,16 @@ export class RiverView {
       const a = Math.random() * Math.PI * 2;
       const v = speed * (0.4 + Math.random() * 0.6);
       const max = 0.35 + Math.random() * 0.4;
-      this.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: max, max, size: size * (0.6 + Math.random()), color });
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v,
+        life: max,
+        max,
+        size: size * (0.6 + Math.random()),
+        color,
+      });
     }
     if (this.particles.length > 300) this.particles.splice(0, this.particles.length - 300);
   }
@@ -282,12 +302,19 @@ export class RiverView {
     const cell = 3;
     const tex = L.landTexture.length ? L.landTexture : [L.land];
     for (let j = Math.floor(yMin / cell); j <= Math.ceil(yMax / cell); j++) {
-      for (let i = Math.floor((this.camX - xHalf) / cell); i <= Math.ceil((this.camX + xHalf) / cell); i++) {
+      for (
+        let i = Math.floor((this.camX - xHalf) / cell);
+        i <= Math.ceil((this.camX + xHalf) / cell);
+        i++
+      ) {
         const h = hash(i, j);
         if (h > 0.55) continue;
         const x = i * cell + hash(i, j + 7) * cell;
         const y = j * cell + hash(i + 3, j) * cell;
-        g.circle(x, y, 0.25 + h * 0.6).fill({ color: tex[Math.floor(hash(j, i) * tex.length)], alpha: 0.55 });
+        g.circle(x, y, 0.25 + h * 0.6).fill({
+          color: tex[Math.floor(hash(j, i) * tex.length)],
+          alpha: 0.55,
+        });
       }
     }
     // Sal forest and bushes, kept back from the water.
@@ -298,7 +325,11 @@ export class RiverView {
     for (let j = Math.floor(yMin / tcell) - 1; j <= Math.ceil(yMax / tcell) + 1; j++) {
       const y = j * tcell;
       const [l, r] = banksAt(c, Math.max(0, y));
-      for (let i = Math.floor((this.camX - xHalf) / tcell); i <= Math.ceil((this.camX + xHalf) / tcell); i++) {
+      for (
+        let i = Math.floor((this.camX - xHalf) / tcell);
+        i <= Math.ceil((this.camX + xHalf) / tcell);
+        i++
+      ) {
         const h = hash(i * 3 + 11, j * 5 + 7);
         const x = i * tcell + hash(i, j + 31) * tcell;
         const gapToWater = x < l ? l - x : x > r ? x - r : -1;
@@ -308,11 +339,18 @@ export class RiverView {
         trees.push({ x, y: y + hash(j, i + 5) * tcell, r: 0.9 + hash(i + 9, j) * 0.9 });
       }
     }
-    for (const t of trees) g.ellipse(t.x + 0.35, t.y - 0.45, t.r * 1.05, t.r * 0.95).fill({ color: 0x000000, alpha: 0.22 });
+    for (const t of trees)
+      g.ellipse(t.x + 0.35, t.y - 0.45, t.r * 1.05, t.r * 0.95).fill({
+        color: 0x000000,
+        alpha: 0.22,
+      });
     for (const t of trees) {
       g.circle(t.x, t.y, t.r).fill(L.treeDark);
       g.circle(t.x - t.r * 0.25, t.y + t.r * 0.2, t.r * 0.72).fill(L.tree);
-      g.circle(t.x - t.r * 0.4, t.y + t.r * 0.38, t.r * 0.3).fill({ color: L.waterLight, alpha: 0.18 });
+      g.circle(t.x - t.r * 0.4, t.y + t.r * 0.38, t.r * 0.3).fill({
+        color: L.waterLight,
+        alpha: 0.18,
+      });
     }
   }
 
@@ -361,13 +399,20 @@ export class RiverView {
         const speed = flowAt(c, fx, Math.max(0, j * gap)).vy;
         const y = j * gap + ((t * speed + hash(k, j) * gap) % gap);
         if (y < yMin || y > yMax) continue;
-        g.moveTo(fx, y).lineTo(fx, y + 1.2 + hash(j + 1, k) * 1.4).stroke({ width: 0.12, color: L.waterLight, alpha: 0.45 });
+        g.moveTo(fx, y)
+          .lineTo(fx, y + 1.2 + hash(j + 1, k) * 1.4)
+          .stroke({ width: 0.12, color: L.waterLight, alpha: 0.45 });
       }
       // Foam along both banks, pushed by the current.
-      for (const [bx, d] of [[l, 1], [r, -1]] as const) {
+      for (const [bx, d] of [
+        [l, 1],
+        [r, -1],
+      ] as const) {
         const y = j * gap + ((t * 1.2 + hash(j, 9) * gap) % gap);
         if (y < yMin || y > yMax) continue;
-        g.moveTo(bx + d * 0.15, y).quadraticCurveTo(bx + d * 0.55, y + 0.6, bx + d * 0.25, y + 1.3).stroke({ width: 0.14, color: L.foam, alpha: 0.5 });
+        g.moveTo(bx + d * 0.15, y)
+          .quadraticCurveTo(bx + d * 0.55, y + 0.6, bx + d * 0.25, y + 1.3)
+          .stroke({ width: 0.14, color: L.foam, alpha: 0.5 });
       }
       // Small riffles: a soft V pointing upstream.
       if (hash(j, 77) < 0.35) {
@@ -375,7 +420,10 @@ export class RiverView {
         const speed = flowAt(c, fx, Math.max(0, j * gap)).vy;
         const y = j * gap + ((t * speed + hash(j, 79) * gap) % gap);
         if (y >= yMin && y <= yMax) {
-          g.moveTo(fx - 0.6, y + 0.5).lineTo(fx, y).lineTo(fx + 0.6, y + 0.5).stroke({ width: 0.1, color: L.foam, alpha: 0.35, join: "round" });
+          g.moveTo(fx - 0.6, y + 0.5)
+            .lineTo(fx, y)
+            .lineTo(fx + 0.6, y + 0.5)
+            .stroke({ width: 0.1, color: L.foam, alpha: 0.35, join: "round" });
         }
       }
     }
@@ -402,7 +450,10 @@ export class RiverView {
       g.rect(h.x0, h.y - 1.4, h.x1 - h.x0, 1.4).fill({ color: L.waterDeep, alpha: 0.6 });
       for (let x = h.x0 + 0.3; x < h.x1; x += 0.7) {
         const wob = Math.sin(t * 6 + x * 2.3) * 0.25;
-        g.circle(x, h.y + 0.3 + wob, 0.45 + hash(Math.round(x * 10), Math.round(h.y)) * 0.35).fill({ color: L.foam, alpha: 0.85 });
+        g.circle(x, h.y + 0.3 + wob, 0.45 + hash(Math.round(x * 10), Math.round(h.y)) * 0.35).fill({
+          color: L.foam,
+          alpha: 0.85,
+        });
       }
     }
 
@@ -410,7 +461,9 @@ export class RiverView {
     const fy = c.length;
     if (fy > yMin && fy < yMax + 4) {
       const [l, r] = banksAt(c, fy);
-      g.moveTo(l - 2, fy).lineTo(r + 2, fy).stroke({ width: 0.08, color: L.text, alpha: 0.8 });
+      g.moveTo(l - 2, fy)
+        .lineTo(r + 2, fy)
+        .stroke({ width: 0.08, color: L.text, alpha: 0.8 });
       let i = 0;
       for (let x = l - 1.5; x < r + 1.5; x += 0.9, i++) {
         const sway = Math.sin(t * 3 + i) * 0.12;
@@ -427,12 +480,22 @@ export class RiverView {
       // Pillow of water piling up on the upstream side.
       g.circle(r.x, r.y - r.r * 0.35, r.r * 1.12).fill({ color: L.foam, alpha: 0.35 });
       // Calm eddy behind it, on the downstream side (higher y, up the screen).
-      g.ellipse(r.x, r.y + r.r * 1.1, r.r * 0.7, r.r * 0.9).fill({ color: L.waterDeep, alpha: 0.25 });
+      g.ellipse(r.x, r.y + r.r * 1.1, r.r * 0.7, r.r * 0.9).fill({
+        color: L.waterDeep,
+        alpha: 0.25,
+      });
       g.circle(r.x + 0.18, r.y - 0.2, r.r).fill(L.rockShadow);
       g.circle(r.x, r.y, r.r).fill(L.rock);
       // Wet, darker skirt where the water touches.
-      g.circle(r.x, r.y, r.r).stroke({ width: Math.max(0.08, r.r * 0.12), color: L.rockShadow, alpha: 0.6 });
-      g.circle(r.x - r.r * 0.25, r.y + r.r * 0.25, r.r * 0.45).fill({ color: L.rockLight, alpha: 0.7 });
+      g.circle(r.x, r.y, r.r).stroke({
+        width: Math.max(0.08, r.r * 0.12),
+        color: L.rockShadow,
+        alpha: 0.6,
+      });
+      g.circle(r.x - r.r * 0.25, r.y + r.r * 0.25, r.r * 0.45).fill({
+        color: L.rockLight,
+        alpha: 0.7,
+      });
       g.circle(r.x - r.r * 0.35, r.y + r.r * 0.4, r.r * 0.15).fill({ color: L.foam, alpha: 0.5 });
     }
   }
@@ -448,7 +511,10 @@ export class RiverView {
       const dy = s.guide.aimY - raft.y;
       const len = Math.hypot(dx, dy);
       for (let d = 3; d < len; d += 1.6) {
-        g.circle(raft.x + (dx / len) * d, raft.y + (dy / len) * d, 0.12).fill({ color: L.aim, alpha: 0.55 });
+        g.circle(raft.x + (dx / len) * d, raft.y + (dy / len) * d, 0.12).fill({
+          color: L.aim,
+          alpha: 0.55,
+        });
       }
     }
     // Reach ring when someone can be pulled in.
@@ -501,7 +567,8 @@ export class RiverView {
       // Paddler: shoulders and helmet.
       c.ellipse(x - side * 0.05, y, 0.36, 0.26).fill(L.raftEdge);
       c.circle(x - side * 0.05, y, 0.24).fill(L.seats[seat]);
-      if (seat === this.mySeat) c.circle(x - side * 0.05, y, 0.36).stroke({ width: 0.08, color: L.you });
+      if (seat === this.mySeat)
+        c.circle(x - side * 0.05, y, 0.36).stroke({ width: 0.08, color: L.you });
     });
   }
 
@@ -515,8 +582,12 @@ export class RiverView {
       g.circle(p.x, p.y, 0.3).fill(L.seats[seat]);
       // Arms waving.
       const a = Math.sin(this.clockT * 8 + seat) * 0.5;
-      g.moveTo(p.x - 0.25, p.y).lineTo(p.x - 0.55, p.y + 0.35 + a * 0.2).stroke({ width: 0.09, color: L.foam });
-      g.moveTo(p.x + 0.25, p.y).lineTo(p.x + 0.55, p.y + 0.35 - a * 0.2).stroke({ width: 0.09, color: L.foam });
+      g.moveTo(p.x - 0.25, p.y)
+        .lineTo(p.x - 0.55, p.y + 0.35 + a * 0.2)
+        .stroke({ width: 0.09, color: L.foam });
+      g.moveTo(p.x + 0.25, p.y)
+        .lineTo(p.x + 0.55, p.y + 0.35 - a * 0.2)
+        .stroke({ width: 0.09, color: L.foam });
       if (seat === this.mySeat) g.circle(p.x, p.y, 0.95).stroke({ width: 0.1, color: L.you });
     });
   }

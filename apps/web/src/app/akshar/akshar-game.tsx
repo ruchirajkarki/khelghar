@@ -1,39 +1,39 @@
 "use client";
 
-import Link from "next/link";
-import { lobbyUi } from "@/components/lobby/ui";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { type AksharTiles, toHex } from "@khelghar/themes";
 import {
-  CONSONANT_ROWS,
-  GUESS_ERROR_TEXT,
-  MAX_GUESSES,
-  SIGN_KEYS,
-  VOWEL_KEYS,
-  WORD_LENGTH,
   appendInput,
   backspace,
+  CONSONANT_ROWS,
   canAdd,
   currentStreak,
   fitInput,
+  type GameState,
+  GUESS_ERROR_TEXT,
+  type KeyState,
   keyStates,
+  MAX_GUESSES,
   newGame,
   parseStats,
   recordGame,
+  SIGN_KEYS,
+  type Stats,
   shareText,
   signPreview,
   splitAksharas,
   submitGuess,
-  todaysPuzzle,
-  wordChecker,
-  type GameState,
-  type KeyState,
-  type Stats,
   type TileState,
+  todaysPuzzle,
+  VOWEL_KEYS,
+  WORD_LENGTH,
+  wordChecker,
 } from "@khelghar/word-puzzle";
-import { toHex, type AksharTiles } from "@khelghar/themes";
+import Link from "next/link";
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
-import { playSound } from "@/lib/sound";
 import { frameBackground, useAtlas } from "@/lib/art/dom";
+import { playSound } from "@/lib/sound";
 
 const GAME_KEY = "khelghar-akshar-game";
 const STATS_KEY = "khelghar-akshar-stats";
@@ -42,7 +42,11 @@ const STATS_KEY = "khelghar-akshar-stats";
 function msToNextPuzzle(now = Date.now()) {
   const offset = (5 * 60 + 45) * 60_000;
   const local = new Date(now + offset);
-  const nextLocalMidnight = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + 1);
+  const nextLocalMidnight = Date.UTC(
+    local.getUTCFullYear(),
+    local.getUTCMonth(),
+    local.getUTCDate() + 1,
+  );
   return nextLocalMidnight - offset - now;
 }
 
@@ -54,11 +58,17 @@ function formatCountdown(ms: number) {
 }
 
 /** Tiles look like small wooden blocks: a lit top edge and a darker base. */
-const BLOCK = "inset 0 2px 0 rgb(255 255 255 / 0.16), inset 0 -4px 0 rgb(0 0 0 / 0.28), 0 2px 3px rgb(0 0 0 / 0.25)";
+const BLOCK =
+  "inset 0 2px 0 rgb(255 255 255 / 0.16), inset 0 -4px 0 rgb(0 0 0 / 0.28), 0 2px 3px rgb(0 0 0 / 0.25)";
 
 function tileStyle(state: TileState | undefined, tiles: AksharTiles): CSSProperties {
   if (!state) return {};
-  return { background: toHex(tiles[state]), borderColor: toHex(tiles[state]), color: toHex(tiles.text), boxShadow: BLOCK };
+  return {
+    background: toHex(tiles[state]),
+    borderColor: toHex(tiles[state]),
+    color: toHex(tiles.text),
+    boxShadow: BLOCK,
+  };
 }
 
 function keyStyle(state: KeyState | undefined, tiles: AksharTiles): CSSProperties {
@@ -90,14 +100,17 @@ export function AksharGame() {
     try {
       const raw = localStorage.getItem(GAME_KEY);
       const parsed = raw ? (JSON.parse(raw) as GameState) : null;
-      if (parsed && parsed.puzzle === today.number && parsed.answer === today.answer) saved = parsed;
+      if (parsed && parsed.puzzle === today.number && parsed.answer === today.answer)
+        saved = parsed;
     } catch {}
     /* eslint-disable react-hooks/set-state-in-effect */
     setGame(saved ?? newGame(today.number, today.answer));
     setStats(parseStats(localStorage.getItem(STATS_KEY)));
     /* eslint-enable react-hooks/set-state-in-effect */
     // The big word list loads separately, so the board shows at once.
-    void import("@khelghar/word-puzzle/guesses").then((m) => setIsWord(() => wordChecker(m.GUESS_WORDS)));
+    void import("@khelghar/word-puzzle/guesses").then((m) =>
+      setIsWord(() => wordChecker(m.GUESS_WORDS)),
+    );
   }, []);
 
   useEffect(() => {
@@ -154,7 +167,10 @@ export function AksharGame() {
       } catch {}
     }
     if (soundOn) playSound(next.status === "won" ? theme.sounds.win : theme.sounds.place, 0.6);
-    if (next.status === "won") flash(["Wow!", "Shabash!", "Ramro!", "Nice!", "Phew!", "Just in time!"][next.guesses.length - 1]!);
+    if (next.status === "won")
+      flash(
+        ["Wow!", "Shabash!", "Ramro!", "Nice!", "Phew!", "Just in time!"][next.guesses.length - 1]!,
+      );
   }, [game, typed, isWord, stats, soundOn, theme, flash]);
 
   // Physical keyboard: Enter and Backspace when the text box isn't focused.
@@ -171,7 +187,10 @@ export function AksharGame() {
 
   async function share() {
     if (!game) return;
-    const text = shareText(game, typeof window !== "undefined" ? `${window.location.origin}/akshar` : undefined);
+    const text = shareText(
+      game,
+      typeof window !== "undefined" ? `${window.location.origin}/akshar` : undefined,
+    );
     try {
       if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) {
         await navigator.share({ text });
@@ -220,7 +239,9 @@ export function AksharGame() {
             <div
               key={r}
               className={`grid grid-cols-3 gap-2 ${row.current && shake ? "animate-[akshar-shake_0.4s]" : ""} ${
-                game.status === "won" && r === game.guesses.length - 1 && revealRow === r ? "akshar-won" : ""
+                game.status === "won" && r === game.guesses.length - 1 && revealRow === r
+                  ? "akshar-won"
+                  : ""
               }`}
             >
               {Array.from({ length: WORD_LENGTH }, (_, i) => {
@@ -240,7 +261,9 @@ export function AksharGame() {
                           : "border-line bg-surface shadow-[inset_0_3px_4px_rgb(0_0_0/0.3)]"
                     }`}
                     style={{
-                      ...(!state && text && woodTile ? { ...woodTile, borderColor: "transparent", color: "#2b1d12" } : tileStyle(state, tiles)),
+                      ...(!state && text && woodTile
+                        ? { ...woodTile, borderColor: "transparent", color: "#2b1d12" }
+                        : tileStyle(state, tiles)),
                       animationDelay: state && r === revealRow ? `${i * 160}ms` : undefined,
                     }}
                   >
@@ -288,7 +311,8 @@ export function AksharGame() {
       ) : (
         <section className="rounded-md bg-surface p-5 ring-1 ring-line" lang="en">
           <p className="font-heading text-xl">
-            {game.status === "won" ? `You got it in ${game.guesses.length}!` : "Not this time."} The word was{" "}
+            {game.status === "won" ? `You got it in ${game.guesses.length}!` : "Not this time."} The
+            word was{" "}
             <span lang="ne" className="text-2xl text-accent">
               {game.answer}
             </span>
@@ -314,7 +338,11 @@ export function AksharGame() {
                   className="rounded-[3px] px-1.5 py-0.5 text-right font-semibold"
                   style={{
                     width: `${Math.max(8, (n / maxDist) * 100)}%`,
-                    background: toHex(game.status === "won" && game.guesses.length === i + 1 ? tiles.correct : tiles.absent),
+                    background: toHex(
+                      game.status === "won" && game.guesses.length === i + 1
+                        ? tiles.correct
+                        : tiles.absent,
+                    ),
                     color: toHex(tiles.text),
                   }}
                 >
@@ -325,10 +353,7 @@ export function AksharGame() {
           </div>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted">Next word in {countdown}</p>
-            <button
-              onClick={share}
-              className={lobbyUi.button}
-            >
+            <button onClick={share} className={lobbyUi.button}>
               {copied ? "Copied!" : "Share result"}
             </button>
           </div>
@@ -350,7 +375,12 @@ export function AksharGame() {
 }
 
 function stateLabel(s: TileState) {
-  return { correct: "right place", present: "in the word, other place", base: "right consonant, other vowel sign", absent: "not in the word" }[s];
+  return {
+    correct: "right place",
+    present: "in the word, other place",
+    base: "right consonant, other vowel sign",
+    absent: "not in the word",
+  }[s];
 }
 
 function Keyboard({
@@ -387,12 +417,16 @@ function Keyboard({
   );
   return (
     <div className="flex select-none flex-col gap-1.5" aria-label="Devanagari keyboard">
-      <div className="flex gap-1">
-        {SIGN_KEYS.slice(0, 10).map(signKey)}
-      </div>
+      <div className="flex gap-1">{SIGN_KEYS.slice(0, 10).map(signKey)}</div>
       <div className="flex gap-1">
         {VOWEL_KEYS.map((k) => (
-          <button key={k} className={btn} style={keyStyle(stateOf(k), tiles)} disabled={!canAdd(typed, k)} onClick={() => onKey(k)}>
+          <button
+            key={k}
+            className={btn}
+            style={keyStyle(stateOf(k), tiles)}
+            disabled={!canAdd(typed, k)}
+            onClick={() => onKey(k)}
+          >
             {k}
           </button>
         ))}
@@ -400,7 +434,13 @@ function Keyboard({
       {CONSONANT_ROWS.map((row, r) => (
         <div key={r} className="flex gap-1">
           {row.map((k) => (
-            <button key={k} className={btn} style={keyStyle(stateOf(k), tiles)} disabled={!canAdd(typed, k)} onClick={() => onKey(k)}>
+            <button
+              key={k}
+              className={btn}
+              style={keyStyle(stateOf(k), tiles)}
+              disabled={!canAdd(typed, k)}
+              onClick={() => onKey(k)}
+            >
               {k}
             </button>
           ))}
@@ -425,8 +465,9 @@ function HowToPlay({ tiles }: { tiles: AksharTiles }) {
       <summary className="cursor-pointer font-semibold">How to play</summary>
       <div className="mt-3 space-y-3 text-muted">
         <p>
-          Guess the word in six tries. Every word has three aksharas (letters as you write them, like कि or स्ते). Build each
-          one from a consonant, then a vowel sign. Use ् (halant) to join consonants.
+          Guess the word in six tries. Every word has three aksharas (letters as you write them,
+          like कि or स्ते). Build each one from a consonant, then a vowel sign. Use ् (halant) to join
+          consonants.
         </p>
         <ul className="space-y-2">
           <li className="flex items-center gap-2">
@@ -436,7 +477,8 @@ function HowToPlay({ tiles }: { tiles: AksharTiles }) {
             <SampleTile text="ता" state="present" tiles={tiles} /> In the word, somewhere else.
           </li>
           <li className="flex items-center gap-2">
-            <SampleTile text="का" state="base" tiles={tiles} /> Right consonant here, but a different vowel sign (or ँ ं).
+            <SampleTile text="का" state="base" tiles={tiles} /> Right consonant here, but a
+            different vowel sign (or ँ ं).
           </li>
           <li className="flex items-center gap-2">
             <SampleTile text="ग" state="absent" tiles={tiles} /> Not in the word.
@@ -444,7 +486,8 @@ function HowToPlay({ tiles }: { tiles: AksharTiles }) {
         </ul>
         <p>A new word comes every day at midnight, Nepal time.</p>
         <p>
-          Words come from the Nepali spell-check dictionary compiled by Madan Puraskar Pustakalaya, used under the{" "}
+          Words come from the Nepali spell-check dictionary compiled by Madan Puraskar Pustakalaya,
+          used under the{" "}
           <Link href="/credits#akshar" className="underline hover:text-fg">
             GNU LGPL 2.1
           </Link>
@@ -455,7 +498,15 @@ function HowToPlay({ tiles }: { tiles: AksharTiles }) {
   );
 }
 
-function SampleTile({ text, state, tiles }: { text: string; state: TileState; tiles: AksharTiles }) {
+function SampleTile({
+  text,
+  state,
+  tiles,
+}: {
+  text: string;
+  state: TileState;
+  tiles: AksharTiles;
+}) {
   return (
     <span
       className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border-2 border-line text-lg font-semibold"

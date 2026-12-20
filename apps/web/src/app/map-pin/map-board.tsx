@@ -1,31 +1,32 @@
 "use client";
 
+import {
+  BOARD_HEIGHT,
+  BOARD_WIDTH,
+  type Borders,
+  districtOf,
+  fromBoard,
+  type LonLat,
+  NEPAL_MAP,
+  svgPath,
+  type Target,
+  toBoard,
+} from "@khelghar/map-pin";
 /**
  * The blank map of Nepal you drop pins on. Plain SVG drawn from
  * @khelghar/map-pin's map data; every colour comes from the theme's CSS
  * variables. Tap (or click) to place your pin; zoom with the buttons, the
  * mouse wheel or a pinch-free double tap, and drag to move around.
  */
-import { useMemo, useRef, useState, type PointerEvent, type WheelEvent } from "react";
-import {
-  BOARD_HEIGHT,
-  BOARD_WIDTH,
-  NEPAL_MAP,
-  districtOf,
-  fromBoard,
-  svgPath,
-  toBoard,
-  type Borders,
-  type LonLat,
-  type Target,
-} from "@khelghar/map-pin";
+import { type PointerEvent, useMemo, useRef, useState, type WheelEvent } from "react";
 import { useAtlas } from "@/lib/art/dom";
 
 const PAD = 12;
 const ZOOMS = [1, 1.6, 2.5, 4];
 
 // Drawn once: the paths never change.
-let paths: { outline: string; provinces: string; districts: { id: string; d: string }[] } | null = null;
+let paths: { outline: string; provinces: string; districts: { id: string; d: string }[] } | null =
+  null;
 function mapPaths() {
   paths ??= {
     outline: svgPath(NEPAL_MAP.outline),
@@ -63,7 +64,9 @@ export function MapBoard({
   const svgRef = useRef<SVGSVGElement>(null);
   const [zoomIx, setZoomIx] = useState(0);
   const [center, setCenter] = useState<[number, number]>([BOARD_WIDTH / 2, BOARD_HEIGHT / 2]);
-  const drag = useRef<{ x: number; y: number; cx: number; cy: number; moved: boolean } | null>(null);
+  const drag = useRef<{ x: number; y: number; cx: number; cy: number; moved: boolean } | null>(
+    null,
+  );
 
   const zoom = ZOOMS[zoomIx];
   const vw = (BOARD_WIDTH + PAD * 2) / zoom;
@@ -124,7 +127,10 @@ export function MapBoard({
   };
 
   const answerDistrict = answer ? districtOf(answer) : undefined;
-  const answerPath = useMemo(() => (answerDistrict ? svgPath(answerDistrict.polygons) : null), [answerDistrict]);
+  const answerPath = useMemo(
+    () => (answerDistrict ? svgPath(answerDistrict.polygons) : null),
+    [answerDistrict],
+  );
 
   return (
     <div className="relative">
@@ -161,8 +167,16 @@ export function MapBoard({
             strokeLinejoin="round"
           />
         )}
-        {answerPath && <path d={answerPath} fill="none" stroke="var(--k-accent)" strokeWidth={1.6 * unit} />}
-        <path d={p.outline} fill="none" stroke="var(--k-text)" strokeWidth={1.6 * unit} strokeLinejoin="round" />
+        {answerPath && (
+          <path d={answerPath} fill="none" stroke="var(--k-accent)" strokeWidth={1.6 * unit} />
+        )}
+        <path
+          d={p.outline}
+          fill="none"
+          stroke="var(--k-text)"
+          strokeWidth={1.6 * unit}
+          strokeLinejoin="round"
+        />
 
         {answer &&
           pins.map((pin, i) => {
@@ -189,7 +203,11 @@ export function MapBoard({
       </svg>
 
       <div className="absolute right-2 top-2 flex flex-col gap-1">
-        <ZoomButton label="Zoom in" onClick={() => setZoom(zoomIx + 1)} disabled={zoomIx === ZOOMS.length - 1}>
+        <ZoomButton
+          label="Zoom in"
+          onClick={() => setZoom(zoomIx + 1)}
+          disabled={zoomIx === ZOOMS.length - 1}
+        >
           +
         </ZoomButton>
         <ZoomButton label="Zoom out" onClick={() => setZoom(zoomIx - 1)} disabled={zoomIx === 0}>
@@ -225,7 +243,17 @@ function ZoomButton({
   );
 }
 
-function PinMark({ at, unit, label, you }: { at: LonLat; unit: number; label: string; you: boolean }) {
+function PinMark({
+  at,
+  unit,
+  label,
+  you,
+}: {
+  at: LonLat;
+  unit: number;
+  label: string;
+  you: boolean;
+}) {
   const [x, y] = toBoard(at);
   const r = (you ? 6 : 5) * unit;
   const atlas = useAtlas("map-pin");
@@ -234,16 +262,23 @@ function PinMark({ at, unit, label, you }: { at: LonLat; unit: number; label: st
     <g transform={`translate(${x} ${y})`} pointerEvents="none">
       {atlas && f ? (
         // Your pin as the painted pin picture (lib/art), its point on the spot.
-        <svg x={-r * 1.1} y={-r * 3.1} width={r * 2.2} height={r * 3.1} viewBox={`${f.x} ${f.y} ${f.w} ${f.h}`} preserveAspectRatio="xMidYMax meet">
+        <svg
+          x={-r * 1.1}
+          y={-r * 3.1}
+          width={r * 2.2}
+          height={r * 3.1}
+          viewBox={`${f.x} ${f.y} ${f.w} ${f.h}`}
+          preserveAspectRatio="xMidYMax meet"
+        >
           <image href={atlas.url} width={atlas.w} height={atlas.h} />
         </svg>
       ) : (
-      <path
-        d={`M0 0 L${-r * 0.7} ${-r * 1.6} A${r} ${r} 0 1 1 ${r * 0.7} ${-r * 1.6} Z`}
-        fill={you ? "var(--k-accent)" : "var(--k-muted)"}
-        stroke="var(--k-bg)"
-        strokeWidth={1 * unit}
-      />
+        <path
+          d={`M0 0 L${-r * 0.7} ${-r * 1.6} A${r} ${r} 0 1 1 ${r * 0.7} ${-r * 1.6} Z`}
+          fill={you ? "var(--k-accent)" : "var(--k-muted)"}
+          stroke="var(--k-bg)"
+          strokeWidth={1 * unit}
+        />
       )}
       {!(atlas && f) && <circle cy={-r * 2.1} r={r * 0.35} fill="var(--k-bg)" />}
       {label && (

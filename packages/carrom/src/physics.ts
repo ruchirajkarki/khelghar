@@ -10,8 +10,8 @@ import {
   BOARD,
   COIN_MASS,
   COIN_RADIUS,
-  POCKETS,
   POCKET_RADIUS,
+  POCKETS,
   STRIKER_MASS,
   STRIKER_RADIUS,
 } from "./board";

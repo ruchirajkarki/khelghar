@@ -82,13 +82,13 @@ There are no variant rules to choose.
 
 The result is `Generated`: `{ puzzle, board, solution }`. The `solution` is the solver's answer and is what hints use.
 
-| Difficulty | Grid | Houses | Solver guesses wanted |
-| --- | --- | --- | --- |
-| gentle | 5x5 | 5 to 6 | 0 |
-| easy | 7x7 | 8 to 10 | 0 |
-| medium | 9x9 | 14 to 17 | 0 to 2 |
-| hard | 11x11 | 22 to 26 | 1 to 12 |
-| expert | 13x13 | 32 to 38 | 3 to 60 |
+| Difficulty | Grid  | Houses   | Solver guesses wanted |
+| ---------- | ----- | -------- | --------------------- |
+| gentle     | 5x5   | 5 to 6   | 0                     |
+| easy       | 7x7   | 8 to 10  | 0                     |
+| medium     | 9x9   | 14 to 17 | 0 to 2                |
+| hard       | 11x11 | 22 to 26 | 1 to 12               |
+| expert     | 13x13 | 32 to 38 | 3 to 60               |
 
 **How a puzzle is checked** (`solve(board, limit, maxNodes)` in `solver.ts`):
 

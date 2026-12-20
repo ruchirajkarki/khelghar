@@ -4,7 +4,7 @@
  * old one, so the browser (solo), the game server (online) and the tests
  * all run exactly the same kitchen.
  */
-import { getLevel, FILLING_NAMES, STYLE_NAMES, STATION_NAMES, type LevelSpec } from "./levels";
+import { FILLING_NAMES, getLevel, type LevelSpec, STATION_NAMES, STYLE_NAMES } from "./levels";
 import type {
   Cook,
   CookSlot,
@@ -203,14 +203,18 @@ export function createGame(opts: NewGame): GameState {
   // Surprises move up to 6 seconds either way, and fit a shorter test round.
   const scale = roundMs / TUNING.roundMs;
   s.schedule = level.events
-    .map((e) => ({ kind: e.kind, at: Math.round((e.at * 1000 + (rand(s) - 0.5) * 12_000) * scale) }))
+    .map((e) => ({
+      kind: e.kind,
+      at: Math.round((e.at * 1000 + (rand(s) - 0.5) * 12_000) * scale),
+    }))
     .sort((a, b) => a.at - b.at);
   return s;
 }
 
 /** A friend joins a game that's already going (online). */
 export function addPlayer(state: GameState, seat: number, name: string): GameState {
-  if (state.players.some((p) => p.seat === seat) || state.players.length >= MAX_PLAYERS) return state;
+  if (state.players.some((p) => p.seat === seat) || state.players.length >= MAX_PLAYERS)
+    return state;
   const s = clone(state);
   s.players.push(newPlayer(levelOf(s), seat, name));
   s.players.sort((a, b) => a.seat - b.seat);
@@ -262,7 +266,10 @@ function spawnOrder(s: GameState, kind: "normal" | "vip" | "rush") {
   s.orders.push(order);
   s.stats.bestCoins += TUNING.price[style] + TUNING.tipHappy * (order.vip ? TUNING.vipTipTimes : 1);
   emit(s, kind === "vip" ? "vip" : "order", {
-    text: kind === "vip" ? `A regular wants ${orderName(order).toLowerCase()}. Big tip if you're quick!` : undefined,
+    text:
+      kind === "vip"
+        ? `A regular wants ${orderName(order).toLowerCase()}. Big tip if you're quick!`
+        : undefined,
   });
 }
 
@@ -280,7 +287,8 @@ function tickCooker(s: GameState, kind: "steamer" | "fryer", dt: number) {
     }
     if (before < burnMs(kind) && slot.ms >= burnMs(kind)) {
       emit(s, "burnt", {
-        text: kind === "steamer" ? "A tray went soggy in the steamer." : "A tray burnt in the fryer.",
+        text:
+          kind === "steamer" ? "A tray went soggy in the steamer." : "A tray burnt in the fryer.",
       });
     }
   }
@@ -404,7 +412,9 @@ export function step(state: GameState, dt: number): GameState {
       s.stats.walkouts++;
       s.stats.coins += TUNING.walkoutCoins;
       emit(s, "walkout", {
-        text: o.vip ? "The regular stormed out. Bad review!" : "A customer got tired of waiting and left a bad review.",
+        text: o.vip
+          ? "The regular stormed out. Bad review!"
+          : "A customer got tired of waiting and left a bad review.",
         coins: TUNING.walkoutCoins,
       });
     }
@@ -424,7 +434,7 @@ export function step(state: GameState, dt: number): GameState {
       if (s.orders.length < TUNING.maxOrders) {
         spawnOrder(s, "normal");
         const [a, b] = levelOf(s).orderGap;
-        const gap = (a + (b - a) * Math.min(1, s.t / s.roundMs)) * 1000 / crowd(s);
+        const gap = ((a + (b - a) * Math.min(1, s.t / s.roundMs)) * 1000) / crowd(s);
         s.nextOrderAt = s.t + gap * (0.85 + 0.3 * rand(s));
       } else s.nextOrderAt = s.t + 3_000;
     }
@@ -465,7 +475,11 @@ function useCooker(s: GameState, p: PlayerState, kind: "steamer" | "fryer") {
   }
   const done = slots.filter((x) => x.tray && x.ms >= readyMs(kind)).sort((a, b) => b.ms - a.ms)[0];
   if (!done) {
-    return nope(s, p.seat, slots.some((x) => x.tray) ? "Not ready yet." : `Nothing in the ${label}.`);
+    return nope(
+      s,
+      p.seat,
+      slots.some((x) => x.tray) ? "Not ready yet." : `Nothing in the ${label}.`,
+    );
   }
   const tray = done.tray!;
   tray.cook = cookOf(kind, done.ms);
@@ -484,7 +498,13 @@ function useStation(s: GameState, p: PlayerState) {
       s.fold.taps++;
       if (s.fold.taps >= TUNING.foldTaps) {
         s.fold.taps = 0;
-        p.hand = { id: s.nextId++, filling: s.fold.filling, cook: "raw", achar: false, jhol: false };
+        p.hand = {
+          id: s.nextId++,
+          filling: s.fold.filling,
+          cook: "raw",
+          achar: false,
+          jhol: false,
+        };
         emit(s, "tray", { seat: p.seat });
       } else emit(s, "fold", { seat: p.seat });
       return;
@@ -501,7 +521,8 @@ function useStation(s: GameState, p: PlayerState) {
       if (p.hand.cook === "burnt") return nope(s, p.seat, "That tray is ruined. Bin it.");
       if (p.hand.cook !== "steamed") return nope(s, p.seat, "Jhol goes on steamed momo.");
       if (p.hand.jhol) return nope(s, p.seat, "It already has jhol.");
-      if (s.pot.servings <= 0) return nope(s, p.seat, "The pot is empty. Put the tray down and refill it.");
+      if (s.pot.servings <= 0)
+        return nope(s, p.seat, "The pot is empty. Put the tray down and refill it.");
       p.busy = { kind: "jhol", leftMs: TUNING.jholMs, totalMs: TUNING.jholMs };
       return;
     }
@@ -523,7 +544,9 @@ function useStation(s: GameState, p: PlayerState) {
         return emit(s, "wrong", { seat: p.seat, text: "No customer ordered that." });
       }
       const share = order.leftMs / order.patienceMs;
-      const tip = (share > 0.5 ? TUNING.tipHappy : share > 0.2 ? TUNING.tipOk : 0) * (order.vip ? TUNING.vipTipTimes : 1);
+      const tip =
+        (share > 0.5 ? TUNING.tipHappy : share > 0.2 ? TUNING.tipOk : 0) *
+        (order.vip ? TUNING.vipTipTimes : 1);
       const coins = TUNING.price[order.style] + tip;
       s.orders = s.orders.filter((o) => o.id !== order.id);
       p.hand = null;

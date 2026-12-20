@@ -55,8 +55,16 @@ export interface TrackInfo {
 }
 
 // Sargam steps above Sa.
-const Sa = 0, Re = 2, Ga = 4, Ma = 5, Pa = 7, Dha = 9, Ni = 11;
-const SA = 12, RE = 14, GA = 16;
+const Sa = 0,
+  Re = 2,
+  Ga = 4,
+  Ma = 5,
+  Pa = 7,
+  Dha = 9,
+  Ni = 11;
+const SA = 12,
+  RE = 14,
+  GA = 16;
 
 /** Build notes from [step, beats] pairs played one after another. null step = rest. */
 function phrase(start: number, notes: [number | null, number][]): SynthNote[] {
@@ -72,22 +80,67 @@ function phrase(start: number, notes: [number | null, number][]): SynthNote[] {
 // Original melody, 64 beats (16 bars of 4/4). Mostly Sa Re Ga Pa Dha, with a
 // touch of Ma and Ni for colour. The count-in is 4 bars of drums before it.
 const A1: [number | null, number][] = [
-  [Pa, 1], [Dha, 0.5], [Pa, 0.5], [Ga, 1], [Re, 0.5], [Ga, 0.5],
-  [Pa, 1.5], [Ga, 0.5], [Re, 1], [Sa, 1],
-  [Re, 0.5], [Ga, 0.5], [Pa, 1], [Dha, 0.5], [SA, 0.5], [Dha, 1],
-  [Pa, 2], [Ga, 1], [Re, 1],
+  [Pa, 1],
+  [Dha, 0.5],
+  [Pa, 0.5],
+  [Ga, 1],
+  [Re, 0.5],
+  [Ga, 0.5],
+  [Pa, 1.5],
+  [Ga, 0.5],
+  [Re, 1],
+  [Sa, 1],
+  [Re, 0.5],
+  [Ga, 0.5],
+  [Pa, 1],
+  [Dha, 0.5],
+  [SA, 0.5],
+  [Dha, 1],
+  [Pa, 2],
+  [Ga, 1],
+  [Re, 1],
 ];
 const A2: [number | null, number][] = [
-  [Pa, 1], [Dha, 0.5], [Pa, 0.5], [Ga, 1], [Re, 0.5], [Ga, 0.5],
-  [Pa, 1.5], [Ma, 0.5], [Ga, 1], [Re, 1],
-  [Ga, 0.5], [Pa, 0.5], [Dha, 1], [Pa, 0.5], [Ga, 0.5], [Re, 1],
-  [Sa, 3], [null, 1],
+  [Pa, 1],
+  [Dha, 0.5],
+  [Pa, 0.5],
+  [Ga, 1],
+  [Re, 0.5],
+  [Ga, 0.5],
+  [Pa, 1.5],
+  [Ma, 0.5],
+  [Ga, 1],
+  [Re, 1],
+  [Ga, 0.5],
+  [Pa, 0.5],
+  [Dha, 1],
+  [Pa, 0.5],
+  [Ga, 0.5],
+  [Re, 1],
+  [Sa, 3],
+  [null, 1],
 ];
 const B1: [number | null, number][] = [
-  [SA, 1], [RE, 0.5], [SA, 0.5], [Dha, 1], [Pa, 0.5], [Dha, 0.5],
-  [SA, 2], [Dha, 0.5], [Pa, 0.5], [Ga, 1],
-  [Pa, 0.5], [Dha, 0.5], [SA, 1], [RE, 0.5], [GA, 0.5], [RE, 1],
-  [SA, 1], [Ni, 0.5], [Dha, 0.5], [Pa, 2],
+  [SA, 1],
+  [RE, 0.5],
+  [SA, 0.5],
+  [Dha, 1],
+  [Pa, 0.5],
+  [Dha, 0.5],
+  [SA, 2],
+  [Dha, 0.5],
+  [Pa, 0.5],
+  [Ga, 1],
+  [Pa, 0.5],
+  [Dha, 0.5],
+  [SA, 1],
+  [RE, 0.5],
+  [GA, 0.5],
+  [RE, 1],
+  [SA, 1],
+  [Ni, 0.5],
+  [Dha, 0.5],
+  [Pa, 2],
 ];
 
 export const DASHAIN_PING_SONG: SynthSong = {

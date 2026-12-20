@@ -4,7 +4,8 @@ import { CarromGame } from "./carrom-game";
 
 export const metadata: Metadata = {
   title: "Carrom",
-  description: "Flick the striker, pot your coins, chase the queen. Carrom for 2 or 4, online with friends or against bots, with rules you can change.",
+  description:
+    "Flick the striker, pot your coins, chase the queen. Carrom for 2 or 4, online with friends or against bots, with rules you can change.",
 };
 
 export default function CarromPage() {

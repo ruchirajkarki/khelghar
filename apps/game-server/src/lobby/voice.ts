@@ -5,8 +5,9 @@
  * Needs LIVEKIT_URL (the address browsers use, e.g. wss://voice.khelghar.dev),
  * LIVEKIT_API_KEY and LIVEKIT_API_SECRET. Without them voice is simply off.
  */
-import { AccessToken } from "livekit-server-sdk";
+
 import type { PlayMode, VoiceGrant } from "@khelghar/lobby";
+import { AccessToken } from "livekit-server-sdk";
 
 const URL = process.env.LIVEKIT_URL ?? "";
 const KEY = process.env.LIVEKIT_API_KEY ?? "";

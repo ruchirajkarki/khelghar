@@ -7,22 +7,24 @@
  */
 import {
   BOT_LEVELS,
+  type BotLevel,
+  type CarromRules,
   COIN_VALUE_MAX,
+  describeRules,
   FOUL_PENALTY_CHOICES,
   POINTS_TO_WIN_CHOICES,
   PRESETS,
+  presetOf,
   QUEEN_BONUS_CHOICES,
   TURN_SECONDS_CHOICES,
-  describeRules,
-  presetOf,
-  type BotLevel,
-  type CarromRules,
 } from "@khelghar/carrom";
 import type { ReactNode } from "react";
 
 const chip = (on: boolean) =>
   `rounded-[4px] px-3 py-1.5 text-sm font-semibold ring-1 transition disabled:cursor-not-allowed disabled:opacity-40 ${
-    on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
+    on
+      ? "bg-accent text-accent-fg ring-accent"
+      : "bg-surface text-fg ring-line hover:ring-accent/60"
   }`;
 const label = "text-sm font-medium text-muted";
 
@@ -52,7 +54,13 @@ function Choice<T extends string | number | boolean>({
   return (
     <>
       {options.map((o) => (
-        <button key={String(o.v)} type="button" className={chip(o.v === value)} disabled={disabled} onClick={() => onPick(o.v)}>
+        <button
+          key={String(o.v)}
+          type="button"
+          className={chip(o.v === value)}
+          disabled={disabled}
+          onClick={() => onPick(o.v)}
+        >
           {o.label}
         </button>
       ))}
@@ -80,7 +88,8 @@ export function RulesEditor({
   showBots?: boolean;
   showClock?: boolean;
 }) {
-  const set = <K extends keyof CarromRules>(k: K, v: CarromRules[K]) => onChange({ ...rules, [k]: v });
+  const set = <K extends keyof CarromRules>(k: K, v: CarromRules[K]) =>
+    onChange({ ...rules, [k]: v });
   const preset = presetOf(rules);
   const classic = rules.variant === "classic";
   const num = (k: "whitePoints" | "blackPoints" | "queenPoints", title: string) => (
@@ -122,14 +131,19 @@ export function RulesEditor({
           {!preset && <span className={`${chip(true)} cursor-default`}>Custom</span>}
         </div>
         <p className="mt-1.5 text-sm text-muted">
-          {preset ? PRESETS.find((p) => p.id === preset)!.blurb : "Your own mix. Change anything below."}
+          {preset
+            ? PRESETS.find((p) => p.id === preset)!.blurb
+            : "Your own mix. Change anything below."}
         </p>
       </div>
 
       <details className="rounded-[5px] bg-bg/60 px-3 ring-1 ring-line" open={!preset}>
         <summary className="cursor-pointer py-2.5 text-sm font-semibold">Change the rules</summary>
         <div className="pb-2">
-          <Row title="Game" hint={classic ? "Whites against blacks." : "Every coin you sink is yours."}>
+          <Row
+            title="Game"
+            hint={classic ? "Whites against blacks." : "Every coin you sink is yours."}
+          >
             <Choice
               value={rules.variant}
               options={[
@@ -140,7 +154,14 @@ export function RulesEditor({
               disabled={disabled}
             />
           </Row>
-          <Row title="Players" hint={classic && rules.seats === 4 ? "Doubles: partners sit opposite." : "Bots fill empty seats."}>
+          <Row
+            title="Players"
+            hint={
+              classic && rules.seats === 4
+                ? "Doubles: partners sit opposite."
+                : "Bots fill empty seats."
+            }
+          >
             <Choice
               value={rules.seats}
               options={[
@@ -155,7 +176,10 @@ export function RulesEditor({
             <Row title="Match length" hint="One board is about five minutes.">
               <Choice
                 value={rules.pointsToWin}
-                options={POINTS_TO_WIN_CHOICES.map((v) => ({ v, label: v === 0 ? "One board" : `First to ${v}` }))}
+                options={POINTS_TO_WIN_CHOICES.map((v) => ({
+                  v,
+                  label: v === 0 ? "One board" : `First to ${v}`,
+                }))}
                 onPick={(v) => set("pointsToWin", v)}
                 disabled={disabled}
               />
@@ -168,16 +192,35 @@ export function RulesEditor({
               {num("queenPoints", "Queen")}
             </Row>
           )}
-          <Row title="Cover the queen" hint="Sink another coin on your next shot, or the queen goes back.">
-            <Choice value={rules.queenCover} options={onOff} onPick={(v) => set("queenCover", v)} disabled={disabled} />
+          <Row
+            title="Cover the queen"
+            hint="Sink another coin on your next shot, or the queen goes back."
+          >
+            <Choice
+              value={rules.queenCover}
+              options={onOff}
+              onPick={(v) => set("queenCover", v)}
+              disabled={disabled}
+            />
           </Row>
           {classic && (
-            <Row title="Own coin before the queen" hint="You can only take the queen after one of your coins.">
-              <Choice value={rules.queenAfterOwnCoin} options={onOff} onPick={(v) => set("queenAfterOwnCoin", v)} disabled={disabled} />
+            <Row
+              title="Own coin before the queen"
+              hint="You can only take the queen after one of your coins."
+            >
+              <Choice
+                value={rules.queenAfterOwnCoin}
+                options={onOff}
+                onPick={(v) => set("queenAfterOwnCoin", v)}
+                disabled={disabled}
+              />
             </Row>
           )}
           {classic && (
-            <Row title="Queen bonus" hint="Extra points for the board winner if their side covered the queen.">
+            <Row
+              title="Queen bonus"
+              hint="Extra points for the board winner if their side covered the queen."
+            >
               <Choice
                 value={rules.queenBonus}
                 options={QUEEN_BONUS_CHOICES.map((v) => ({ v, label: String(v) }))}
@@ -189,7 +232,10 @@ export function RulesEditor({
           <Row title="Striker foul" hint="Coins you give back when the striker goes in a pocket.">
             <Choice
               value={rules.foulPenalty}
-              options={FOUL_PENALTY_CHOICES.map((v) => ({ v, label: v === 0 ? "None" : `${v} coin${v > 1 ? "s" : ""}` }))}
+              options={FOUL_PENALTY_CHOICES.map((v) => ({
+                v,
+                label: v === 0 ? "None" : `${v} coin${v > 1 ? "s" : ""}`,
+              }))}
               onPick={(v) => set("foulPenalty", v)}
               disabled={disabled}
             />

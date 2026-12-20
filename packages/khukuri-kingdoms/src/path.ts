@@ -36,7 +36,8 @@ export function makeGrid(m: GameMap): Grid {
   return { w: m.w, h: m.h, blocked, elev };
 }
 
-export const free = (g: Grid, x: number, y: number) => x >= 0 && y >= 0 && x < g.w && y < g.h && g.blocked[y * g.w + x] === 0;
+export const free = (g: Grid, x: number, y: number) =>
+  x >= 0 && y >= 0 && x < g.w && y < g.h && g.blocked[y * g.w + x] === 0;
 
 /** Small binary heap keyed by f. */
 class Heap {

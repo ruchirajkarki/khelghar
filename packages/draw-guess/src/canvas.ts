@@ -102,7 +102,10 @@ export function applyOp(d: Drawing, op: DrawOp): Drawing | null {
       if (d.pointBudgetUsed + 1 > MAX_POINTS_PER_TURN) return null;
       if (d.strokes.some((s) => s.id === op.id)) return null;
       return {
-        strokes: [...d.strokes, { id: op.id, color: op.color, size: op.size, points: [op.x, op.y] }],
+        strokes: [
+          ...d.strokes,
+          { id: op.id, color: op.color, size: op.size, points: [op.x, op.y] },
+        ],
         pointBudgetUsed: d.pointBudgetUsed + 1,
       };
     }

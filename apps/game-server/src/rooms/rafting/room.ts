@@ -7,16 +7,16 @@
  * Players only send strokes and pulls; the raft's path is worked out here,
  * so everyone sees the same river and nobody can steer for someone else.
  */
-import { Room, type Client } from "@colyseus/core";
+import { type Client, Room } from "@colyseus/core";
+import type { LobbyJoinOptions } from "@khelghar/lobby";
 import {
-  RaftTable,
-  SEATS,
-  makeTiming,
   type ClientMessages,
   type JoinOptions,
+  makeTiming,
+  RaftTable,
+  SEATS,
   type ServerMessages,
 } from "@khelghar/rafting";
-import type { LobbyJoinOptions } from "@khelghar/lobby";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
 import { Lobby, type LobbyGame } from "../../lobby";
@@ -25,7 +25,14 @@ import { Lobby, type LobbyGame } from "../../lobby";
 const SPEED = Number(process.env.RAFT_SPEED ?? 1) || 1;
 const RECONNECT_SECONDS = Math.max(1, Math.round(60 / SPEED));
 
-const MESSAGES: (keyof ClientMessages)[] = ["setGrade", "start", "stroke", "pull", "chat", "playAgain"];
+const MESSAGES: (keyof ClientMessages)[] = [
+  "setGrade",
+  "start",
+  "stroke",
+  "pull",
+  "chat",
+  "playAgain",
+];
 
 export class RaftingRoom extends Room {
   maxClients = SEATS;
@@ -61,7 +68,9 @@ export class RaftingRoom extends Room {
         started: () => this.lobby.started(),
         backToLobby: () => this.lobby.backToWaiting(),
         oops: (clientId, text) =>
-          this.clients.find((c) => c.sessionId === clientId)?.send("oops", { text } satisfies ServerMessages["oops"]),
+          this.clients
+            .find((c) => c.sessionId === clientId)
+            ?.send("oops", { text } satisfies ServerMessages["oops"]),
         finished: (result, table) => {
           void onGameFinished({
             game: "rafting",

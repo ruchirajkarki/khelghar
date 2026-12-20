@@ -6,9 +6,14 @@
  */
 import {
   BUILDINGS,
+  type BuildingKind,
   CARRY,
+  type Cost,
+  type Difficulty,
   DT,
   ERAS,
+  type Era,
+  type Faction,
   GATHER,
   HIGH,
   KINGDOM_HP,
@@ -16,21 +21,16 @@ import {
   POP_MAX,
   QUEUE_MAX,
   RESOURCES,
-  START_STOCK,
-  UNITS,
-  UNIT_NAMES,
-  WAVE_SCALE,
-  type BuildingKind,
-  type Cost,
-  type Difficulty,
-  type Era,
-  type Faction,
   type Res,
+  START_STOCK,
   type Stock,
+  UNIT_NAMES,
+  UNITS,
   type UnitKind,
+  WAVE_SCALE,
 } from "./data";
-import { makeMap, tileAt, type GameMap, type Pt } from "./map";
-import { findPath, free, makeGrid, nearestFree, ringAround, type Grid } from "./path";
+import { type GameMap, makeMap, type Pt, tileAt } from "./map";
+import { findPath, free, type Grid, makeGrid, nearestFree, ringAround } from "./path";
 
 export type Mode = "mission" | "skirmish";
 export type PlayerId = 0 | 1;
@@ -100,7 +100,15 @@ export interface Player {
 }
 
 export type GameEvent =
-  | { type: "shot"; fx: number; fy: number; tx: number; ty: number; ranged: boolean; owner: PlayerId }
+  | {
+      type: "shot";
+      fx: number;
+      fy: number;
+      tx: number;
+      ty: number;
+      ranged: boolean;
+      owner: PlayerId;
+    }
   | { type: "die"; x: number; y: number; owner: PlayerId; unit: boolean }
   | { type: "built"; id: number; owner: PlayerId; kind: BuildingKind }
   | { type: "trained"; id: number; owner: PlayerId; kind: UnitKind }
@@ -201,7 +209,13 @@ export class Game {
       this.command(p, { type: "target", units: [vill[0].id], x: f1.tx + 1, y: f1.ty + 1 });
       this.command(p, { type: "target", units: [vill[1].id], x: f2.tx + 1, y: f2.ty + 1 });
       const wood = this.nearestTile(s.x + 1.5, s.y + 1.5, "forest", 14);
-      if (wood) this.command(p, { type: "target", units: [vill[2].id, vill[3].id], x: wood.x + 0.5, y: wood.y + 0.5 });
+      if (wood)
+        this.command(p, {
+          type: "target",
+          units: [vill[2].id, vill[3].id],
+          x: wood.x + 0.5,
+          y: wood.y + 0.5,
+        });
     }
     if (this.mode === "mission") {
       // A watchtower already stands at the ridge pass.
@@ -241,7 +255,8 @@ export class Game {
 
   buildingElev(b: Building) {
     let e = 0;
-    for (let y = b.ty; y < b.ty + b.size; y++) for (let x = b.tx; x < b.tx + b.size; x++) e = Math.max(e, this.elevAt(x, y));
+    for (let y = b.ty; y < b.ty + b.size; y++)
+      for (let x = b.tx; x < b.tx + b.size; x++) e = Math.max(e, this.elevAt(x, y));
     return e;
   }
 
@@ -253,7 +268,8 @@ export class Game {
 
   popCap(p: PlayerId) {
     let n = 0;
-    for (const b of this.buildings.values()) if (b.owner === p && b.done) n += BUILDINGS[b.kind].pop ?? 0;
+    for (const b of this.buildings.values())
+      if (b.owner === p && b.done) n += BUILDINGS[b.kind].pop ?? 0;
     return Math.min(POP_MAX, n);
   }
 
@@ -319,7 +335,13 @@ export class Game {
     for (let ty = y0 - maxR; ty <= y0 + maxR; ty++)
       for (let tx = x0 - maxR; tx <= x0 + maxR; tx++) {
         const t = tileAt(this.map, tx, ty);
-        if (!t || t.terrain !== terrain || t.amount <= 0 || this.unreachable.has(ty * this.map.w + tx)) continue;
+        if (
+          !t ||
+          t.terrain !== terrain ||
+          t.amount <= 0 ||
+          this.unreachable.has(ty * this.map.w + tx)
+        )
+          continue;
         if (!ringAround(this.grid, tx, ty, 1, 1).length) continue;
         const d = Math.hypot(tx + 0.5 - x, ty + 0.5 - y);
         if (d < bd) {
@@ -338,7 +360,13 @@ export class Game {
 
   // ---------------------------------------------------------------- making things
 
-  private place(owner: PlayerId, kind: BuildingKind, tx: number, ty: number, done: boolean): Building {
+  private place(
+    owner: PlayerId,
+    kind: BuildingKind,
+    tx: number,
+    ty: number,
+    done: boolean,
+  ): Building {
     const s = BUILDINGS[kind];
     const b: Building = {
       id: this.nextId++,
@@ -358,7 +386,8 @@ export class Game {
     };
     this.buildings.set(b.id, b);
     if (!s.walkable)
-      for (let y = ty; y < ty + s.size; y++) for (let x = tx; x < tx + s.size; x++) this.grid.blocked[y * this.grid.w + x] = 1;
+      for (let y = ty; y < ty + s.size; y++)
+        for (let x = tx; x < tx + s.size; x++) this.grid.blocked[y * this.grid.w + x] = 1;
     return b;
   }
 
@@ -399,7 +428,12 @@ export class Game {
       case "move": {
         for (const [i, u] of mine(c.units).entries()) {
           const off = formationOffset(i);
-          this.setOrder(u, { kind: "move", x: c.x + off.x, y: c.y + off.y, attackMove: !!c.attackMove });
+          this.setOrder(u, {
+            kind: "move",
+            x: c.x + off.x,
+            y: c.y + off.y,
+            attackMove: !!c.attackMove,
+          });
         }
         return null;
       }
@@ -409,7 +443,14 @@ export class Game {
       case "attack": {
         const t = this.get(c.target);
         if (!t || t.owner === p) return "Pick an enemy";
-        for (const u of mine(c.units)) this.setOrder(u, { kind: "attack", target: t.id, auto: false, home: { x: u.x, y: u.y }, resume: null });
+        for (const u of mine(c.units))
+          this.setOrder(u, {
+            kind: "attack",
+            target: t.id,
+            auto: false,
+            home: { x: u.x, y: u.y },
+            resume: null,
+          });
         return null;
       }
       case "target":
@@ -462,7 +503,10 @@ export class Game {
         if (!b || b.owner !== p || !b.queue.length) return null;
         const item = b.queue.pop()!;
         if (!b.queue.length) b.qTime = 0;
-        this.refund(p, item === "era" ? ERAS[(this.players[p].era + 1) as Era].cost : UNITS[item].cost);
+        this.refund(
+          p,
+          item === "era" ? ERAS[(this.players[p].era + 1) as Era].cost : UNITS[item].cost,
+        );
         return null;
       }
       case "rally": {
@@ -478,7 +522,14 @@ export class Game {
     if (!units.length) return null;
     const hit = this.entityAt(x, y, 0.6);
     if (hit && hit.owner !== p) {
-      for (const u of units) this.setOrder(u, { kind: "attack", target: hit.id, auto: false, home: { x: u.x, y: u.y }, resume: null });
+      for (const u of units)
+        this.setOrder(u, {
+          kind: "attack",
+          target: hit.id,
+          auto: false,
+          home: { x: u.x, y: u.y },
+          resume: null,
+        });
       return null;
     }
     const tile = tileAt(this.map, Math.floor(x), Math.floor(y));
@@ -492,10 +543,21 @@ export class Game {
       if (hit && isBuilding(hit) && hit.owner === p) {
         if (!hit.done) this.setOrder(u, { kind: "build", target: hit.id });
         else if (hit.kind === "field") this.farm(u, hit);
-        else if (u.carry && BUILDINGS[hit.kind].dropoff?.includes(u.carry.res)) this.setOrder(u, { kind: "gather", res: "timber", tx: -1, ty: -1, phase: "drop" });
+        else if (u.carry && BUILDINGS[hit.kind].dropoff?.includes(u.carry.res))
+          this.setOrder(u, { kind: "gather", res: "timber", tx: -1, ty: -1, phase: "drop" });
         else this.moveNear(u, x, y, i++);
-      } else if (tile && (tile.terrain === "forest" || tile.terrain === "rock") && tile.amount > 0) {
-        this.setOrder(u, { kind: "gather", res: tile.terrain === "forest" ? "timber" : "stone", tx: Math.floor(x), ty: Math.floor(y), phase: "go" });
+      } else if (
+        tile &&
+        (tile.terrain === "forest" || tile.terrain === "rock") &&
+        tile.amount > 0
+      ) {
+        this.setOrder(u, {
+          kind: "gather",
+          res: tile.terrain === "forest" ? "timber" : "stone",
+          tx: Math.floor(x),
+          ty: Math.floor(y),
+          phase: "go",
+        });
       } else this.moveNear(u, x, y, i++);
     }
     for (const u of soldiers) this.moveNear(u, x, y, i++);
@@ -522,12 +584,18 @@ export class Game {
         }
       }
     }
-    if (target) this.setOrder(u, { kind: "farm", field: target.id, phase: u.carry && u.carry.res !== "rice" ? "drop" : "go" });
+    if (target)
+      this.setOrder(u, {
+        kind: "farm",
+        field: target.id,
+        phase: u.carry && u.carry.res !== "rice" ? "drop" : "go",
+      });
     else this.moveNear(u, field.tx + 1, field.ty + 1, 0);
   }
 
   farmerOf(field: Building): Unit | undefined {
-    for (const u of this.units.values()) if (u.order.kind === "farm" && u.order.field === field.id) return u;
+    for (const u of this.units.values())
+      if (u.order.kind === "farm" && u.order.field === field.id) return u;
     return undefined;
   }
 
@@ -567,7 +635,7 @@ export class Game {
     const sp = this.map.spawn;
     const list: UnitKind[] = [...Array(k).fill("khukuri"), ...Array(a).fill("archer")];
     list.forEach((kind, i) => {
-      const t = nearestFree(this.grid, sp.x - 1 - (i % 3), sp.y - 1 + ((i / 3) | 0) % 4, 6);
+      const t = nearestFree(this.grid, sp.x - 1 - (i % 3), sp.y - 1 + (((i / 3) | 0) % 4), 6);
       if (!t) return;
       const u = this.spawn(1, kind, t.x + 0.5, t.y + 0.5);
       this.setOrder(u, { kind: "move", x: goal.x, y: goal.y, attackMove: true });
@@ -583,7 +651,11 @@ export class Game {
     if (s.salt) pl.stock.salt += s.salt * DT;
     if (s.heal) {
       for (const u of this.units.values())
-        if (u.owner === b.owner && u.hp < u.maxHp && Math.hypot(u.x - (b.tx + b.size / 2), u.y - (b.ty + b.size / 2)) <= s.heal.radius)
+        if (
+          u.owner === b.owner &&
+          u.hp < u.maxHp &&
+          Math.hypot(u.x - (b.tx + b.size / 2), u.y - (b.ty + b.size / 2)) <= s.heal.radius
+        )
           u.hp = Math.min(u.maxHp, u.hp + s.heal.rate * DT);
     }
     if (s.shoots) {
@@ -595,7 +667,9 @@ export class Game {
         for (const u of this.units.values()) {
           if (u.owner === b.owner) continue;
           const d = distToRect(u.x, u.y, b);
-          const reach = s.shoots.range + Math.min(2, Math.max(0, be - this.elevAt(u.x, u.y))) * HIGH.rangePerLevel;
+          const reach =
+            s.shoots.range +
+            Math.min(2, Math.max(0, be - this.elevAt(u.x, u.y))) * HIGH.rangePerLevel;
           if (d <= reach && d < bd) {
             bd = d;
             best = u;
@@ -604,7 +678,15 @@ export class Game {
         if (best) {
           b.cooldown = s.shoots.cooldown;
           const dmg = s.shoots.attack * rangedMul(be - this.elevAt(best.x, best.y));
-          this.events.push({ type: "shot", fx: b.tx + b.size / 2, fy: b.ty + b.size / 2 - 0.6, tx: best.x, ty: best.y, ranged: true, owner: b.owner });
+          this.events.push({
+            type: "shot",
+            fx: b.tx + b.size / 2,
+            fy: b.ty + b.size / 2 - 0.6,
+            tx: best.x,
+            ty: best.y,
+            ranged: true,
+            owner: b.owner,
+          });
           this.damage(best, dmg, b.owner);
         }
       }
@@ -630,7 +712,10 @@ export class Game {
           b.qTime = 0;
           const near = b.rally ?? { x: b.tx + b.size + 1, y: b.ty + b.size + 1 };
           const ring = ringAround(this.grid, b.tx, b.ty, b.size, b.size);
-          ring.sort((p1, p2) => Math.hypot(p1.x - near.x, p1.y - near.y) - Math.hypot(p2.x - near.x, p2.y - near.y));
+          ring.sort(
+            (p1, p2) =>
+              Math.hypot(p1.x - near.x, p1.y - near.y) - Math.hypot(p2.x - near.x, p2.y - near.y),
+          );
           const t = ring[0] ?? { x: b.tx + b.size, y: b.ty + b.size };
           const u = this.spawn(b.owner, item, t.x + 0.5, t.y + 0.5);
           pl.trained++;
@@ -650,7 +735,14 @@ export class Game {
       case "idle": {
         if (u.kind !== "villager" && (this.tick + u.id) % 5 === 0) {
           const e = this.findEnemy(u, s.sight);
-          if (e) this.setOrder(u, { kind: "attack", target: e.id, auto: true, home: { x: u.x, y: u.y }, resume: null });
+          if (e)
+            this.setOrder(u, {
+              kind: "attack",
+              target: e.id,
+              auto: true,
+              home: { x: u.x, y: u.y },
+              resume: null,
+            });
         }
         return;
       }
@@ -658,15 +750,26 @@ export class Game {
         if (o.attackMove && (this.tick + u.id) % 5 === 0) {
           const e = this.findEnemy(u, s.sight);
           if (e) {
-            this.setOrder(u, { kind: "attack", target: e.id, auto: true, home: { x: u.x, y: u.y }, resume: o });
+            this.setOrder(u, {
+              kind: "attack",
+              target: e.id,
+              auto: true,
+              home: { x: u.x, y: u.y },
+              resume: o,
+            });
             return;
           }
         }
         const gx = Math.floor(o.x);
         const gy = Math.floor(o.y);
-        const goal = free(this.grid, gx, gy) ? { x: gx, y: gy } : nearestFree(this.grid, o.x, o.y, 4);
+        const goal = free(this.grid, gx, gy)
+          ? { x: gx, y: gy }
+          : nearestFree(this.grid, o.x, o.y, 4);
         if (!goal) return this.setOrder(u, { kind: "idle" });
-        const exact = goal.x === gx && goal.y === gy ? { x: o.x, y: o.y } : { x: goal.x + 0.5, y: goal.y + 0.5 };
+        const exact =
+          goal.x === gx && goal.y === gy
+            ? { x: o.x, y: o.y }
+            : { x: goal.x + 0.5, y: goal.y + 0.5 };
         const done = this.walk(u, [goal], `m${goal.x},${goal.y}`, exact);
         if (done === "arrived" || done === "stuck") this.setOrder(u, { kind: "idle" });
         return;
@@ -720,7 +823,8 @@ export class Game {
     const d = tb ? distToRect(u.x, u.y, t) : Math.hypot(t.x - u.x, t.y - u.y);
     const myE = this.elevAt(u.x, u.y);
     const tE = tb ? this.buildingElev(t) : this.elevAt(t.x, t.y);
-    const reach = s.range + (s.ranged ? Math.min(2, Math.max(0, myE - tE)) * HIGH.rangePerLevel : 0);
+    const reach =
+      s.range + (s.ranged ? Math.min(2, Math.max(0, myE - tE)) * HIGH.rangePerLevel : 0);
     if (o.auto && Math.hypot(u.x - o.home.x, u.y - o.home.y) > s.sight + 5) return back();
     if (d <= reach + 0.05) {
       u.path = null;
@@ -734,7 +838,15 @@ export class Game {
         let dmg = s.attack * (tb ? 1 : (s.bonus?.[t.kind] ?? 1));
         dmg *= s.ranged ? rangedMul(myE - tE) : meleeMul(myE - tE);
         if (tb && s.ranged) dmg *= 0.35;
-        this.events.push({ type: "shot", fx: u.x, fy: u.y, tx, ty, ranged: s.ranged, owner: u.owner });
+        this.events.push({
+          type: "shot",
+          fx: u.x,
+          fy: u.y,
+          tx,
+          ty,
+          ranged: s.ranged,
+          owner: u.owner,
+        });
         this.damage(t, dmg, u.owner);
       }
       return;
@@ -748,7 +860,9 @@ export class Game {
       ? ringAround(this.grid, t.tx, t.ty, t.size, t.size)
       : s.ranged
         ? [{ x: Math.floor(t.x), y: Math.floor(t.y) }]
-        : ringAround(this.grid, Math.floor(t.x), Math.floor(t.y), 1, 1).concat([{ x: Math.floor(t.x), y: Math.floor(t.y) }]);
+        : ringAround(this.grid, Math.floor(t.x), Math.floor(t.y), 1, 1).concat([
+            { x: Math.floor(t.x), y: Math.floor(t.y) },
+          ]);
     const key = tb ? `a${t.id}` : `a${t.id}:${Math.floor(t.x)},${Math.floor(t.y)}`;
     const r = this.walk(u, goals, key, tb ? undefined : { x: t.x, y: t.y });
     if (r === "stuck") back();
@@ -770,7 +884,12 @@ export class Game {
         const pl = this.players[u.owner];
         pl.stock[u.carry.res] += u.carry.amount;
         pl.gathered += u.carry.amount;
-        this.events.push({ type: "deposit", owner: u.owner, res: u.carry.res, amount: u.carry.amount });
+        this.events.push({
+          type: "deposit",
+          owner: u.owner,
+          res: u.carry.res,
+          amount: u.carry.amount,
+        });
         u.carry = null;
         if (o.kind === "gather" && o.tx < 0) return this.setOrder(u, { kind: "idle" });
         o.phase = "go";
@@ -778,7 +897,11 @@ export class Game {
         u.pathKey = "";
         return;
       }
-      const r = this.walk(u, ringAround(this.grid, drop.tx, drop.ty, drop.size, drop.size), `d${drop.id}`);
+      const r = this.walk(
+        u,
+        ringAround(this.grid, drop.tx, drop.ty, drop.size, drop.size),
+        `d${drop.id}`,
+      );
       if (r === "stuck") this.setOrder(u, { kind: "idle" });
       return;
     }
@@ -797,7 +920,10 @@ export class Game {
       const cx = f.tx + 1;
       const cy = f.ty + 1;
       if (Math.hypot(u.x - cx, u.y - cy) > 0.8) {
-        const r = this.walkStraightish(u, { x: cx, y: cy }, `f${f.id}`, [{ x: f.tx, y: f.ty }, { x: f.tx + 1, y: f.ty + 1 }]);
+        const r = this.walkStraightish(u, { x: cx, y: cy }, `f${f.id}`, [
+          { x: f.tx, y: f.ty },
+          { x: f.tx + 1, y: f.ty + 1 },
+        ]);
         if (r === "stuck") this.setOrder(u, { kind: "idle" });
         return;
       }
@@ -806,7 +932,12 @@ export class Game {
     }
     const t = tileAt(this.map, o.tx, o.ty);
     if (!t || t.amount <= 0 || (t.terrain !== "forest" && t.terrain !== "rock")) {
-      const next = this.nearestTile(o.tx + 0.5, o.ty + 0.5, o.res === "timber" ? "forest" : "rock", 7);
+      const next = this.nearestTile(
+        o.tx + 0.5,
+        o.ty + 0.5,
+        o.res === "timber" ? "forest" : "rock",
+        7,
+      );
       if (next) {
         o.tx = next.x;
         o.ty = next.y;
@@ -894,10 +1025,19 @@ export class Game {
       // Idle soldiers that are hit fight back.
       if (t.kind !== "villager" && t.order.kind === "idle") {
         const a = this.findEnemy(t, UNITS[t.kind].sight + 3);
-        if (a) this.setOrder(t, { kind: "attack", target: a.id, auto: true, home: { x: t.x, y: t.y }, resume: null });
+        if (a)
+          this.setOrder(t, {
+            kind: "attack",
+            target: a.id,
+            auto: true,
+            home: { x: t.x, y: t.y },
+            resume: null,
+          });
       }
-      if ((this.tick + t.id) % 30 === 0) this.events.push({ type: "attacked", owner: t.owner, x: t.x, y: t.y });
-    } else if ((this.tick + t.id) % 30 === 0) this.events.push({ type: "attacked", owner: t.owner, x: t.tx + 1, y: t.ty + 1 });
+      if ((this.tick + t.id) % 30 === 0)
+        this.events.push({ type: "attacked", owner: t.owner, x: t.x, y: t.y });
+    } else if ((this.tick + t.id) % 30 === 0)
+      this.events.push({ type: "attacked", owner: t.owner, x: t.tx + 1, y: t.ty + 1 });
     if (t.hp > 0) return;
     this.players[by].killed++;
     this.players[t.owner].lost++;
@@ -910,7 +1050,13 @@ export class Game {
             const tile = tileAt(this.map, x, y)!;
             this.grid.blocked[y * this.grid.w + x] = tile.terrain === "grass" ? 0 : 1;
           }
-      this.events.push({ type: "die", x: t.tx + t.size / 2, y: t.ty + t.size / 2, owner: t.owner, unit: false });
+      this.events.push({
+        type: "die",
+        x: t.tx + t.size / 2,
+        y: t.ty + t.size / 2,
+        owner: t.owner,
+        unit: false,
+      });
     } else {
       this.units.delete(t.id);
       this.events.push({ type: "die", x: t.x, y: t.y, owner: t.owner, unit: true });
@@ -925,7 +1071,10 @@ export class Game {
     const next = u.path?.[0];
     const nextBlocked = !!next && !free(this.grid, Math.floor(next.x), Math.floor(next.y));
     if (u.pathKey !== key || !u.path || nextBlocked) {
-      const from = nearestFree(this.grid, u.x, u.y, 3) ?? { x: Math.floor(u.x), y: Math.floor(u.y) };
+      const from = nearestFree(this.grid, u.x, u.y, 3) ?? {
+        x: Math.floor(u.x),
+        y: Math.floor(u.y),
+      };
       const p = findPath(this.grid, from, goals);
       u.pathKey = key;
       if (!p) {
@@ -947,7 +1096,10 @@ export class Game {
       if (u.repathT > 0) return "walking";
       u.repathT = 1.5;
       u.path = null;
-      return goals.length && Math.min(...goals.map((g) => Math.hypot(g.x + 0.5 - u.x, g.y + 0.5 - u.y))) < 1.2 ? "arrived" : "stuck";
+      return goals.length &&
+        Math.min(...goals.map((g) => Math.hypot(g.x + 0.5 - u.x, g.y + 0.5 - u.y))) < 1.2
+        ? "arrived"
+        : "stuck";
     }
     if (!exact) return "arrived";
     if (Math.hypot(exact.x - u.x, exact.y - u.y) < 0.1) return "arrived";
@@ -958,7 +1110,8 @@ export class Game {
   /** Walk to a point inside a walkable area (a field). */
   private walkStraightish(u: Unit, to: Pt, key: string, area: Pt[]) {
     const goals: Pt[] = [];
-    for (let y = area[0].y; y <= area[1].y; y++) for (let x = area[0].x; x <= area[1].x; x++) goals.push({ x, y });
+    for (let y = area[0].y; y <= area[1].y; y++)
+      for (let x = area[0].x; x <= area[1].x; x++) goals.push({ x, y });
     return this.walk(u, goals, key, to);
   }
 
@@ -1060,9 +1213,12 @@ export function distToRect(x: number, y: number, b: { tx: number; ty: number; si
   return Math.hypot(dx, dy);
 }
 
-const rangedMul = (diff: number) => (diff > 0 ? 1 + HIGH.rangedUp * diff : diff < 0 ? 1 - HIGH.rangedDown : 1);
-const meleeMul = (diff: number) => (diff > 0 ? 1 + HIGH.meleeDown : diff < 0 ? 1 - HIGH.meleeUp : 1);
-export { rangedMul, meleeMul };
+const rangedMul = (diff: number) =>
+  diff > 0 ? 1 + HIGH.rangedUp * diff : diff < 0 ? 1 - HIGH.rangedDown : 1;
+const meleeMul = (diff: number) =>
+  diff > 0 ? 1 + HIGH.meleeDown : diff < 0 ? 1 - HIGH.meleeUp : 1;
+
+export { meleeMul, rangedMul };
 
 /** Spread a group's move targets into a small block so they don't pile up. */
 export function formationOffset(i: number): Pt {
@@ -1071,7 +1227,9 @@ export function formationOffset(i: number): Pt {
   const side = ring * 2 + 1;
   const k = i - (side - 2) * (side - 2);
   const pos = [] as Pt[];
-  for (let y = -ring; y <= ring; y++) for (let x = -ring; x <= ring; x++) if (Math.max(Math.abs(x), Math.abs(y)) === ring) pos.push({ x, y });
+  for (let y = -ring; y <= ring; y++)
+    for (let x = -ring; x <= ring; x++)
+      if (Math.max(Math.abs(x), Math.abs(y)) === ring) pos.push({ x, y });
   const p = pos[Math.max(0, k) % pos.length] ?? { x: 0, y: 0 };
   return { x: p.x * 0.7, y: p.y * 0.7 };
 }

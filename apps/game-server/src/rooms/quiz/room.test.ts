@@ -1,6 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client, type Room } from "@colyseus/sdk";
 import { BUILT_IN_QUESTIONS, ROOM_NAME, type RoomView } from "@khelghar/quiz";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // Run this game's timers 20x faster. Set before the room module loads.
 process.env.QUIZ_SPEED = "20";
@@ -136,7 +136,9 @@ describe("quiz rooms", () => {
     expect(host.oops).toContain("You already answered.");
     expect(host.view!.game!.myChoice).toBe(0);
     // Dipa sees that Chandra answered, but not what.
-    const dv = await friend.until((v) => v.game!.scoreboard.some((r) => r.name === "Chandra" && r.answered));
+    const dv = await friend.until((v) =>
+      v.game!.scoreboard.some((r) => r.name === "Chandra" && r.answered),
+    );
     expect(dv.game!.scoreboard.find((r) => r.name === "Chandra")!.last).toBeNull();
     // Dipa never answers; time runs out (15 s at 20x speed is 750 ms).
     const shown = await host.until((v) => v.game?.phase === "reveal", 3000);

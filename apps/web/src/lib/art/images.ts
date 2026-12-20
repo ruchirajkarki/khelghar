@@ -98,7 +98,10 @@ export async function loadArtFrames(slot: string): Promise<Texture[] | null> {
 }
 
 /** Several slots at once, by name; missing ones come back null. */
-export async function loadArtSet<K extends string>(game: string, names: readonly K[]): Promise<Record<K, Texture | null>> {
+export async function loadArtSet<K extends string>(
+  game: string,
+  names: readonly K[],
+): Promise<Record<K, Texture | null>> {
   const sheet = await sheetFor(game);
   const out = {} as Record<K, Texture | null>;
   for (const n of names) out[n] = sheet?.textures[n] ?? null;
@@ -106,7 +109,10 @@ export async function loadArtSet<K extends string>(game: string, names: readonly
 }
 
 /** Animation frames by name for one game; missing ones come back null. */
-export async function loadArtAnims<K extends string>(game: string, names: readonly K[]): Promise<Record<K, Texture[] | null>> {
+export async function loadArtAnims<K extends string>(
+  game: string,
+  names: readonly K[],
+): Promise<Record<K, Texture[] | null>> {
   const sheet = await sheetFor(game);
   const out = {} as Record<K, Texture[] | null>;
   for (const n of names) {

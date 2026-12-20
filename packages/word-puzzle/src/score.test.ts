@@ -21,7 +21,11 @@ describe("scoreGuess", () => {
   });
   it("present beats base when the exact akshara is elsewhere", () => {
     // answer: मा मि म ; guess: मि ...
-    expect(scoreGuess(["मि", "का", "ल"], ["मा", "मि", "न"])).toEqual(["present", "absent", "absent"]);
+    expect(scoreGuess(["मि", "का", "ल"], ["मा", "मि", "न"])).toEqual([
+      "present",
+      "absent",
+      "absent",
+    ]);
   });
   it("repeated aksharas only light up as many times as the answer has them", () => {
     expect(scoreGuess(["क", "क", "क"], ["ख", "क", "ग"])).toEqual(["absent", "correct", "absent"]);
@@ -29,8 +33,16 @@ describe("scoreGuess", () => {
   });
   it("a used-up copy falls back to base", () => {
     // answer has one "कि" (place 3); place 1 of answer is "का".
-    expect(scoreGuess(["कि", "कि", "ल"], ["का", "म", "कि"])).toEqual(["present", "absent", "absent"]);
-    expect(scoreGuess(["कि", "म", "कि"], ["का", "म", "कि"])).toEqual(["base", "correct", "correct"]);
+    expect(scoreGuess(["कि", "कि", "ल"], ["का", "म", "कि"])).toEqual([
+      "present",
+      "absent",
+      "absent",
+    ]);
+    expect(scoreGuess(["कि", "म", "कि"], ["का", "म", "कि"])).toEqual([
+      "base",
+      "correct",
+      "correct",
+    ]);
   });
   it("vowels of one family are base", () => {
     expect(scoreGuess(["अ", "का", "श"], ["आ", "का", "श"])).toEqual(["base", "correct", "correct"]);

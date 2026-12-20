@@ -1,26 +1,26 @@
 "use client";
 
+import {
+  type Action,
+  FILLING_NAMES,
+  type GameEvent,
+  type GameState,
+  getLevel,
+  levelOf,
+  type Results,
+  results,
+} from "@khelghar/momo-shop";
 /**
  * The playing screen, shared by solo and online games: the PixiJS kitchen,
  * the bar above it (time, coins), the buttons under it, keyboard and touch
  * controls, sounds and the short messages. Where the kitchen state comes
  * from (this browser, or the game server) is up to the Driver.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  FILLING_NAMES,
-  getLevel,
-  levelOf,
-  results,
-  type Action,
-  type GameEvent,
-  type GameState,
-  type Results,
-} from "@khelghar/momo-shop";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
-import type { KitchenView } from "./kitchen-view";
 import type { Hit } from "./kitchen-layout";
+import type { KitchenView } from "./kitchen-view";
 import { SEAT_CSS, SOUNDS, ui } from "./look";
 
 export interface Driver {
@@ -149,7 +149,8 @@ export function KitchenStage({
         for (const e of events) {
           const mine = e.seat === undefined || e.seat === d.mySeat;
           const recipe = SOUNDS[e.kind];
-          if (recipe && soundRef.current && (mine || e.kind !== "nope")) playSound(recipe, mine ? 1 : 0.5);
+          if (recipe && soundRef.current && (mine || e.kind !== "nope"))
+            playSound(recipe, mine ? 1 : 0.5);
           if (e.text && mine) setBanner({ text: e.text, id: e.id });
         }
         viewRef.current?.render(s, { mySeat: d.mySeat, events });
@@ -185,7 +186,8 @@ export function KitchenStage({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
-      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable))
+        return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const s = stateRef.current;
       const k = e.key.toLowerCase();
@@ -209,7 +211,9 @@ export function KitchenStage({
   }, []);
 
   const level = hud ? getLevel(hud.level) : null;
-  const mm = hud ? `${Math.floor(hud.secondsLeft / 60)}:${String(hud.secondsLeft % 60).padStart(2, "0")}` : "3:00";
+  const mm = hud
+    ? `${Math.floor(hud.secondsLeft / 60)}:${String(hud.secondsLeft % 60).padStart(2, "0")}`
+    : "3:00";
 
   return (
     <div className="flex flex-col gap-3">
@@ -217,7 +221,11 @@ export function KitchenStage({
         <div className="font-heading text-lg font-bold">{level?.name ?? "Kitchen"}</div>
         <div className="tabular-nums" aria-label="Time left">
           <span className={ui.label}>Time </span>
-          <span className={`text-lg font-bold ${hud && hud.secondsLeft <= 20 ? "text-danger" : ""}`}>{mm}</span>
+          <span
+            className={`text-lg font-bold ${hud && hud.secondsLeft <= 20 ? "text-danger" : ""}`}
+          >
+            {mm}
+          </span>
         </div>
         <div className="tabular-nums">
           <span className={ui.label}>Coins </span>
@@ -230,7 +238,10 @@ export function KitchenStage({
           <div className="flex flex-wrap gap-2 text-sm">
             {hud.cooks.map((c) => (
               <span key={c.seat} className="flex items-center gap-1">
-                <span className="inline-block h-3 w-3 rounded-full" style={{ background: SEAT_CSS[c.seat % 4] }} />
+                <span
+                  className="inline-block h-3 w-3 rounded-full"
+                  style={{ background: SEAT_CSS[c.seat % 4] }}
+                />
                 {c.name}
               </span>
             ))}
@@ -253,7 +264,9 @@ export function KitchenStage({
           </div>
         )}
         {overlay && (
-          <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/45 p-3">{overlay}</div>
+          <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/45 p-3">
+            {overlay}
+          </div>
         )}
       </div>
 
@@ -275,7 +288,11 @@ export function KitchenStage({
           </div>
         )}
         <div className="ml-auto flex flex-wrap gap-2">
-          <button type="button" className={ui.quietButton} onClick={() => doAction({ type: "pass" })}>
+          <button
+            type="button"
+            className={ui.quietButton}
+            onClick={() => doAction({ type: "pass" })}
+          >
             {hud?.holding ? "Put on shelf" : "Take from shelf"}
           </button>
           {hud?.dog && (
@@ -289,8 +306,8 @@ export function KitchenStage({
         Tip: turn your phone sideways for a bigger kitchen.
       </p>
       <p className="text-sm text-muted">
-        Tap a station to walk there, tap it again to use it. Keys: ← → move, Space use, ↑ shelf, ↓ shoo, 1 2 3
-        filling. Every plate needs achar; follow the arrows if you&apos;re stuck.
+        Tap a station to walk there, tap it again to use it. Keys: ← → move, Space use, ↑ shelf, ↓
+        shoo, 1 2 3 filling. Every plate needs achar; follow the arrows if you&apos;re stuck.
       </p>
     </div>
   );

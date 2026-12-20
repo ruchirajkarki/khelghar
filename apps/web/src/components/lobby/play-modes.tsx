@@ -1,5 +1,6 @@
 "use client";
 
+import { MODE_LABELS, PLAY_MODES, type PlayMode, QUICK_PLAY_WAIT_MS } from "@khelghar/lobby";
 /**
  * The shared lobby screen: three ways into any game.
  *
@@ -10,13 +11,7 @@
  * Each game passes its own extra settings (sides, difficulty, rounds) as
  * children of the card they belong to, and gets back a JoinRequest.
  */
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import {
-  MODE_LABELS,
-  PLAY_MODES,
-  QUICK_PLAY_WAIT_MS,
-  type PlayMode,
-} from "@khelghar/lobby";
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import type { JoinRequest } from "@/lib/game-server";
 import { lobbyUi as ui } from "./ui";
 
@@ -104,7 +99,10 @@ export function PlayModes({
         } divide-y divide-line md:divide-y-0 ${cols > 1 ? "md:divide-x" : ""}`}
       >
         {has("solo") && (
-          <section className="flex flex-col gap-4 py-5 md:px-5 md:first:pl-0" aria-labelledby="mode-solo">
+          <section
+            className="flex flex-col gap-4 py-5 md:px-5 md:first:pl-0"
+            aria-labelledby="mode-solo"
+          >
             <ModeHeading id="mode-solo" mode="solo" text={soloText} />
             {soloOptions}
             <button
@@ -118,7 +116,10 @@ export function PlayModes({
         )}
 
         {has("private") && (
-          <section className="flex flex-col gap-4 py-5 md:px-5 md:first:pl-0" aria-labelledby="mode-private">
+          <section
+            className="flex flex-col gap-4 py-5 md:px-5 md:first:pl-0"
+            aria-labelledby="mode-private"
+          >
             <ModeHeading id="mode-private" mode="private" />
             {friendsOptions}
             <button
@@ -142,10 +143,7 @@ export function PlayModes({
                   autoCapitalize="characters"
                   autoComplete="off"
                 />
-                <button
-                  className={ui.quietButton}
-                  disabled={busy || code.length !== CODE_LENGTH}
-                >
+                <button className={ui.quietButton} disabled={busy || code.length !== CODE_LENGTH}>
                   Join
                 </button>
               </div>
@@ -154,7 +152,10 @@ export function PlayModes({
         )}
 
         {has("quick") && (
-          <section className="flex flex-col gap-4 py-5 md:px-5 md:first:pl-0" aria-labelledby="mode-quick">
+          <section
+            className="flex flex-col gap-4 py-5 md:px-5 md:first:pl-0"
+            aria-labelledby="mode-quick"
+          >
             <ModeHeading
               id="mode-quick"
               mode="quick"

@@ -7,23 +7,24 @@
  * tells it what to show with update(), and hears taps through onTap.
  * Every colour comes from the theme (via look.ts).
  */
-import { lightAndVignette, luma } from "@/lib/art";
-import { Application, Container, Graphics, Text, type Texture } from "pixi.js";
-import { loadArtSet } from "@/lib/art/images";
-import { artSprite } from "@/lib/art/actor";
+
 import {
   BLOCKS,
-  SPOTS,
-  WORLD,
   type Block,
   type FoundView,
   type Kind,
   type PropView,
   type ResultView,
   type Rustle,
+  SPOTS,
+  WORLD,
 } from "@khelghar/lukamari";
 import type { Theme } from "@khelghar/themes";
-import { lkLook, mix, type LkLook } from "./look";
+import { Application, Container, Graphics, Text, type Texture } from "pixi.js";
+import { lightAndVignette, luma } from "@/lib/art";
+import { artSprite } from "@/lib/art/actor";
+import { loadArtSet } from "@/lib/art/images";
+import { type LkLook, lkLook, mix } from "./look";
 import { drawProp } from "./props-art";
 
 export type Mode = "watch" | "pick" | "seek";
@@ -70,7 +71,7 @@ function seeded(seed: number) {
 const easeOutBack = (t: number) => {
   const c1 = 1.6;
   const c3 = c1 + 1;
-  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2;
 };
 
 export class CourtyardView {
@@ -117,7 +118,16 @@ export class CourtyardView {
       return;
     }
     el.appendChild(this.app.canvas);
-    this.world.addChild(this.ground, this.marks, this.dust, this.propLayer, this.findLayer, this.overlay, this.hover, this.labels);
+    this.world.addChild(
+      this.ground,
+      this.marks,
+      this.dust,
+      this.propLayer,
+      this.findLayer,
+      this.overlay,
+      this.hover,
+      this.labels,
+    );
     this.app.stage.addChild(this.world);
     this.app.stage.eventMode = "static";
     this.app.stage.on("pointertap", (e) => {
@@ -136,11 +146,13 @@ export class CourtyardView {
     this.ready = true;
     this.drawGround();
     this.layout();
-    void loadArtSet("lukamari", ["boy-peek", "girl-peek", "boy-stand", "girl-stand"] as const).then((a) => {
-      if (this.destroyed || !a["boy-peek"] || !a["girl-peek"]) return;
-      this.kidArt = [a["boy-peek"], a["girl-peek"]];
-      if (this.scene) this.update(this.scene);
-    });
+    void loadArtSet("lukamari", ["boy-peek", "girl-peek", "boy-stand", "girl-stand"] as const).then(
+      (a) => {
+        if (this.destroyed || !a["boy-peek"] || !a["girl-peek"]) return;
+        this.kidArt = [a["boy-peek"], a["girl-peek"]];
+        if (this.scene) this.update(this.scene);
+      },
+    );
     if (this.scene) this.update(this.scene);
   }
 
@@ -193,7 +205,15 @@ export class CourtyardView {
         const art = new Graphics();
         root.addChild(art);
         root.position.set(SPOTS[p.spot].x, SPOTS[p.spot].y);
-        s = { spot: p.spot, root, art, kind: p.kind, born: first ? 0 : now, wiggle: -1e9, dim: false };
+        s = {
+          spot: p.spot,
+          root,
+          art,
+          kind: p.kind,
+          born: first ? 0 : now,
+          wiggle: -1e9,
+          dim: false,
+        };
         this.paint(s);
         this.sprites.set(p.spot, s);
         if (!first) this.puffs.push({ x: SPOTS[p.spot].x, y: SPOTS[p.spot].y, at: now });
@@ -256,7 +276,10 @@ export class CourtyardView {
     const { width, height } = this.app.screen;
     this.scale = Math.min(width / WORLD.width, height / WORLD.height);
     this.world.scale.set(this.scale);
-    this.world.position.set((width - WORLD.width * this.scale) / 2, (height - WORLD.height * this.scale) / 2);
+    this.world.position.set(
+      (width - WORLD.width * this.scale) / 2,
+      (height - WORLD.height * this.scale) / 2,
+    );
     this.drawLabels();
   }
 
@@ -321,9 +344,14 @@ export class CourtyardView {
     // Wrong guesses: a small cross by the prop.
     for (const id of sc.misses) {
       const { x, y } = SPOTS[id];
-      const cx = x + 22, cy = y - 22;
-      g.moveTo(cx - 7, cy - 7).lineTo(cx + 7, cy + 7).stroke({ width: 4, color: L.miss, cap: "round" });
-      g.moveTo(cx + 7, cy - 7).lineTo(cx - 7, cy + 7).stroke({ width: 4, color: L.miss, cap: "round" });
+      const cx = x + 22,
+        cy = y - 22;
+      g.moveTo(cx - 7, cy - 7)
+        .lineTo(cx + 7, cy + 7)
+        .stroke({ width: 4, color: L.miss, cap: "round" });
+      g.moveTo(cx + 7, cy - 7)
+        .lineTo(cx - 7, cy + 7)
+        .stroke({ width: 4, color: L.miss, cap: "round" });
     }
     // Found players: a kid peeking out where they were, or a token.
     for (const c of this.findLayer.removeChildren()) c.destroy();
@@ -349,9 +377,15 @@ export class CourtyardView {
       o.circle(SPOTS[spot].x, SPOTS[spot].y, r).stroke({ width: w, color, alpha: 0.95 });
     for (const p of sc.props) {
       if (p.who === undefined) continue;
-      ring(p.spot, p.who === sc.mySeat ? L.mine : L.ally, p.who === sc.mySeat ? 34 : 31, p.who === sc.mySeat ? 4.5 : 3);
+      ring(
+        p.spot,
+        p.who === sc.mySeat ? L.mine : L.ally,
+        p.who === sc.mySeat ? 34 : 31,
+        p.who === sc.mySeat ? 4.5 : 3,
+      );
     }
-    if (sc.mode === "pick" && sc.mySpot !== null && !sc.props.some((p) => p.spot === sc.mySpot)) ring(sc.mySpot, L.mine, 34, 4.5);
+    if (sc.mode === "pick" && sc.mySpot !== null && !sc.props.some((p) => p.spot === sc.mySpot))
+      ring(sc.mySpot, L.mine, 34, 4.5);
     o.visible = true;
   }
 
@@ -385,7 +419,12 @@ export class CourtyardView {
       }
       const t = new Text({
         text: name(f.seat).slice(0, 1).toUpperCase(),
-        style: { fontFamily: this.theme.fonts.heading, fontSize: 28, fontWeight: "700", fill: L.text },
+        style: {
+          fontFamily: this.theme.fonts.heading,
+          fontSize: 28,
+          fontWeight: "700",
+          fill: L.text,
+        },
         resolution: res,
       });
       t.anchor.set(0.5);
@@ -394,7 +433,8 @@ export class CourtyardView {
       label(name(f.seat), f.spot, 28, L.found);
     }
     for (const p of sc.props) {
-      if (p.who !== undefined) label(name(p.who), p.spot, 30, p.who === sc.mySeat ? L.mine : L.ally);
+      if (p.who !== undefined)
+        label(name(p.who), p.spot, 30, p.who === sc.mySeat ? L.mine : L.ally);
     }
     if (sc.mode === "pick" && sc.mySpot !== null && !sc.props.some((p) => p.spot === sc.mySpot)) {
       label("You", sc.mySpot, 30, L.mine);
@@ -428,9 +468,17 @@ export class CourtyardView {
     if (plinth && temple) this.temple(g, L, plinth, temple);
     // Afternoon light on the open courtyard and darker corners.
     for (let i = 1; i <= 6; i++) {
-      g.ellipse(WORLD.width * 0.48, WORLD.height * 0.46, WORLD.width * 0.07 * i, WORLD.height * 0.07 * i).fill({ color: 0xfff1d0, alpha: 0.012 });
+      g.ellipse(
+        WORLD.width * 0.48,
+        WORLD.height * 0.46,
+        WORLD.width * 0.07 * i,
+        WORLD.height * 0.07 * i,
+      ).fill({ color: 0xfff1d0, alpha: 0.012 });
     }
-    lightAndVignette(g, { x: 0, y: 0, w: WORLD.width, h: WORLD.height }, 0, { light: 0, shade: 0.22 });
+    lightAndVignette(g, { x: 0, y: 0, w: WORLD.width, h: WORLD.height }, 0, {
+      light: 0,
+      shade: 0.22,
+    });
   }
 
   private paving(g: Graphics, L: LkLook) {
@@ -448,14 +496,22 @@ export class CourtyardView {
       const off = (row % 2) * (slab / 2);
       for (let x = -off; x < WORLD.width; x += slab) {
         const c = tone(L.pavingSpeckles[Math.floor(r() * L.pavingSpeckles.length)]);
-        g.rect(x + 1.5, y + 1.5, slab - 3, 37).fill({ color: c, alpha: dark ? 0.25 + r() * 0.15 : 0.35 + r() * 0.3 });
+        g.rect(x + 1.5, y + 1.5, slab - 3, 37).fill({
+          color: c,
+          alpha: dark ? 0.25 + r() * 0.15 : 0.35 + r() * 0.3,
+        });
       }
-      g.moveTo(0, y).lineTo(WORLD.width, y).stroke({ width: 2, color: L.pavingJoint, alpha: dark ? 0.35 : 0.6 });
+      g.moveTo(0, y)
+        .lineTo(WORLD.width, y)
+        .stroke({ width: 2, color: L.pavingJoint, alpha: dark ? 0.35 : 0.6 });
     }
     const speckles = dark ? 160 : 700;
     for (let i = 0; i < speckles; i++) {
       const c = tone(L.pavingSpeckles[Math.floor(r() * L.pavingSpeckles.length)]);
-      g.circle(r() * WORLD.width, r() * WORLD.height, 1 + r() * 2).fill({ color: c, alpha: dark ? 0.3 : 0.6 });
+      g.circle(r() * WORLD.width, r() * WORLD.height, 1 + r() * 2).fill({
+        color: c,
+        alpha: dark ? 0.3 : 0.6,
+      });
     }
   }
 
@@ -468,7 +524,9 @@ export class CourtyardView {
       const x = b.x + 6 + r() * (b.w - 12);
       const y = b.y + 6 + r() * (b.h - 12);
       const d = (Math.floor((vertical ? y : x) / 12) % 2 === 0 ? 1 : -1) * 7;
-      g.moveTo(x - 7, y - d).lineTo(x + 7, y + d).stroke({ width: 2, color: L.brick, alpha: 0.35 });
+      g.moveTo(x - 7, y - d)
+        .lineTo(x + 7, y + d)
+        .stroke({ width: 2, color: L.brick, alpha: 0.35 });
     }
   }
 
@@ -477,7 +535,7 @@ export class CourtyardView {
     const steps = 4;
     for (let k = 1; k <= steps; k++) {
       const d = 12 + (k - 1) * 9;
-      const s = { color: L.shadow.color, alpha: (L.shadow.alpha * 0.45) / steps * 1.4 };
+      const s = { color: L.shadow.color, alpha: ((L.shadow.alpha * 0.45) / steps) * 1.4 };
       for (const f of b.faces ?? []) {
         if (f === "s") g.rect(b.x, b.y + b.h, b.w, d).fill(s);
         if (f === "n") g.rect(b.x, b.y - d, b.w, d).fill(s);
@@ -510,7 +568,10 @@ export class CourtyardView {
     }
     // A few tiles patched or mossy.
     for (let i = 0; i < Math.floor((b.w * b.h) / 6000); i++) {
-      g.rect(b.x + r() * (b.w - 20), b.y + r() * (b.h - 14), 20, 14).fill({ color: L.roofShade, alpha: 0.35 });
+      g.rect(b.x + r() * (b.w - 20), b.y + r() * (b.h - 14), 20, 14).fill({
+        color: L.roofShade,
+        alpha: 0.35,
+      });
     }
     // Ridge cap along the middle.
     if (along) g.rect(b.x, b.y + b.h / 2 - 5, b.w, 10).fill(L.roofShade);
@@ -547,27 +608,38 @@ export class CourtyardView {
         alpha: 0.8,
       });
     }
-    const px = b.x + 52, py = b.y + 58, pw = b.w - 104, ph = b.h - 96;
+    const px = b.x + 52,
+      py = b.y + 58,
+      pw = b.w - 104,
+      ph = b.h - 96;
     g.rect(px, py, pw, ph).fill(L.water);
     for (let i = 0; i < 5; i++) {
       const cy = py + 10 + i * (ph / 5);
-      g.moveTo(px + 8, cy).quadraticCurveTo(px + pw / 2, cy - 5, px + pw - 8, cy).stroke({
-        width: 1.5,
-        color: L.waterLight,
-        alpha: 0.5,
-      });
+      g.moveTo(px + 8, cy)
+        .quadraticCurveTo(px + pw / 2, cy - 5, px + pw - 8, cy)
+        .stroke({
+          width: 1.5,
+          color: L.waterLight,
+          alpha: 0.5,
+        });
     }
     // The spout and its stream.
     const sx = b.x + b.w / 2;
     g.poly([sx - 12, py - 22, sx + 12, py - 22, sx + 6, py - 4, sx - 6, py - 4]).fill(L.gold);
     g.circle(sx, py - 26, 7).fill(L.gold);
-    g.moveTo(sx, py - 4).lineTo(sx, py + 14).stroke({ width: 3, color: L.waterLight, alpha: 0.9 });
+    g.moveTo(sx, py - 4)
+      .lineTo(sx, py + 14)
+      .stroke({ width: 3, color: L.waterLight, alpha: 0.9 });
     g.circle(sx, py + 16, 6).stroke({ width: 1.5, color: L.waterLight, alpha: 0.7 });
   }
 
   private chaitya(g: Graphics, L: LkLook, b: Block) {
-    const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-    g.ellipse(cx + 4, cy + 10, b.w * 0.6, b.h * 0.35).fill({ color: L.shadow.color, alpha: L.shadow.alpha * 0.5 });
+    const cx = b.x + b.w / 2,
+      cy = b.y + b.h / 2;
+    g.ellipse(cx + 4, cy + 10, b.w * 0.6, b.h * 0.35).fill({
+      color: L.shadow.color,
+      alpha: L.shadow.alpha * 0.5,
+    });
     g.rect(b.x, b.y, b.w, b.h).fill(L.stone);
     g.rect(b.x, b.y, b.w, b.h).stroke({ width: 2, color: L.stoneShade });
     g.circle(cx, cy, b.w * 0.36).fill(L.whitewash);
@@ -580,49 +652,131 @@ export class CourtyardView {
     // Plinth: three stone steps, lit from the top left.
     for (let i = 0; i < 3; i++) {
       const inset = i * 14;
-      const x = p.x + inset, y = p.y + inset, w = p.w - inset * 2, h = p.h - inset * 2;
+      const x = p.x + inset,
+        y = p.y + inset,
+        w = p.w - inset * 2,
+        h = p.h - inset * 2;
       g.rect(x, y, w, h).fill(mix(L.stone, L.stoneShade, i * 0.18));
-      g.moveTo(x, y + h).lineTo(x, y).lineTo(x + w, y).stroke({ width: 3, color: mix(L.stone, L.whitewash, 0.4) });
-      g.moveTo(x + w, y).lineTo(x + w, y + h).lineTo(x, y + h).stroke({ width: 3, color: L.stoneShade });
+      g.moveTo(x, y + h)
+        .lineTo(x, y)
+        .lineTo(x + w, y)
+        .stroke({ width: 3, color: mix(L.stone, L.whitewash, 0.4) });
+      g.moveTo(x + w, y)
+        .lineTo(x + w, y + h)
+        .lineTo(x, y + h)
+        .stroke({ width: 3, color: L.stoneShade });
     }
     // Stairs up the south and north faces.
     for (let k = 0; k < 4; k++) {
-      g.rect(p.x + p.w / 2 - 34, p.y + p.h - 12 - k * 11, 68, 9).fill(mix(L.stone, L.stoneShade, k * 0.15));
-      g.rect(p.x + p.w / 2 - 34, p.y + 3 + k * 11, 68, 9).fill(mix(L.stone, L.stoneShade, k * 0.15));
+      g.rect(p.x + p.w / 2 - 34, p.y + p.h - 12 - k * 11, 68, 9).fill(
+        mix(L.stone, L.stoneShade, k * 0.15),
+      );
+      g.rect(p.x + p.w / 2 - 34, p.y + 3 + k * 11, 68, 9).fill(
+        mix(L.stone, L.stoneShade, k * 0.15),
+      );
     }
     // Two stone lions guarding the south stair.
     for (const dx of [-46, 46]) {
-      const x = p.x + p.w / 2 + dx, y = p.y + p.h - 24;
+      const x = p.x + p.w / 2 + dx,
+        y = p.y + p.h - 24;
       g.rect(x - 9, y - 6, 18, 18).fill(L.stoneShade);
       g.circle(x, y - 6, 8).fill(L.stone);
     }
     // Temple shadow, then three tiers of roof seen from above.
-    g.rect(t.x + 10, t.y + 14, t.w, t.h).fill({ color: L.shadow.color, alpha: L.shadow.alpha * 0.6 });
-    const cx = t.x + t.w / 2, cy = t.y + t.h / 2;
+    g.rect(t.x + 10, t.y + 14, t.w, t.h).fill({
+      color: L.shadow.color,
+      alpha: L.shadow.alpha * 0.6,
+    });
+    const cx = t.x + t.w / 2,
+      cy = t.y + t.h / 2;
     const tiers = [t.w / 2 + 16, t.w / 2 - 14, t.w / 2 - 40];
     tiers.forEach((half, i) => {
       const base = i % 2 === 0 ? L.roofShade : L.roof;
       // Four hipped faces: each a trapezoid shaded by the light from the top left.
       const inner = half - 22;
       const faces: [number[], number][] = [
-        [[cx - half, cy - half, cx + half, cy - half, cx + inner, cy - inner, cx - inner, cy - inner], 0.15],
-        [[cx - half, cy - half, cx - inner, cy - inner, cx - inner, cy + inner, cx - half, cy + half], 0.05],
-        [[cx + half, cy - half, cx + half, cy + half, cx + inner, cy + inner, cx + inner, cy - inner], -0.2],
-        [[cx - half, cy + half, cx - inner, cy + inner, cx + inner, cy + inner, cx + half, cy + half], -0.3],
+        [
+          [
+            cx - half,
+            cy - half,
+            cx + half,
+            cy - half,
+            cx + inner,
+            cy - inner,
+            cx - inner,
+            cy - inner,
+          ],
+          0.15,
+        ],
+        [
+          [
+            cx - half,
+            cy - half,
+            cx - inner,
+            cy - inner,
+            cx - inner,
+            cy + inner,
+            cx - half,
+            cy + half,
+          ],
+          0.05,
+        ],
+        [
+          [
+            cx + half,
+            cy - half,
+            cx + half,
+            cy + half,
+            cx + inner,
+            cy + inner,
+            cx + inner,
+            cy - inner,
+          ],
+          -0.2,
+        ],
+        [
+          [
+            cx - half,
+            cy + half,
+            cx - inner,
+            cy + inner,
+            cx + inner,
+            cy + inner,
+            cx + half,
+            cy + half,
+          ],
+          -0.3,
+        ],
       ];
       for (const [pts, light] of faces) {
         g.poly(pts).fill(light > 0 ? mix(base, L.roofLight, light * 3) : mix(base, L.ink, -light));
       }
       // Gilded edge, hip ridges.
-      g.rect(cx - half, cy - half, half * 2, half * 2).stroke({ width: 2.5, color: L.gold, alpha: 0.85 });
-      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-        g.moveTo(cx + sx * half, cy + sy * half).lineTo(cx + sx * inner, cy + sy * inner).stroke({
-          width: 2,
-          color: L.roofShade,
-        });
+      g.rect(cx - half, cy - half, half * 2, half * 2).stroke({
+        width: 2.5,
+        color: L.gold,
+        alpha: 0.85,
+      });
+      for (const [sx, sy] of [
+        [-1, -1],
+        [1, -1],
+        [1, 1],
+        [-1, 1],
+      ]) {
+        g.moveTo(cx + sx * half, cy + sy * half)
+          .lineTo(cx + sx * inner, cy + sy * inner)
+          .stroke({
+            width: 2,
+            color: L.roofShade,
+          });
       }
       // Little bells hang at the corners of each tier.
-      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      for (const [sx, sy] of [
+        [-1, -1],
+        [1, -1],
+        [1, 1],
+        [-1, 1],
+      ]) {
         g.circle(cx + sx * (half + 4), cy + sy * (half + 4), 3.5).fill(L.gold);
       }
     });

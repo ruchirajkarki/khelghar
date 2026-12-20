@@ -3,8 +3,9 @@
  * with colours of its own: everything comes from here, keyed by theme id.
  * If the theme system later gets a `games.pottery` block, read it here.
  */
-import type { SoundRecipe, Theme } from "@khelghar/themes";
+
 import type { PaintColor } from "@khelghar/pottery";
+import type { SoundRecipe, Theme } from "@khelghar/themes";
 
 export interface PotteryLook {
   /** Sky above the square, top to bottom. */

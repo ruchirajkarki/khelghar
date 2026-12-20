@@ -31,7 +31,12 @@ export const SHAPES: Record<ShapeId, ShapeDef> = {
     nepali: "कटोरा",
     about: "A small open bowl.",
     height: 0.55,
-    points: [[0, 0.32], [0.35, 0.52], [0.7, 0.66], [1, 0.74]],
+    points: [
+      [0, 0.32],
+      [0.35, 0.52],
+      [0.7, 0.66],
+      [1, 0.74],
+    ],
     difficulty: 1,
   },
   gamala: {
@@ -40,7 +45,13 @@ export const SHAPES: Record<ShapeId, ShapeDef> = {
     nepali: "गमला",
     about: "A flower pot with a thick rim.",
     height: 1.05,
-    points: [[0, 0.36], [0.5, 0.48], [0.86, 0.58], [0.92, 0.68], [1, 0.68]],
+    points: [
+      [0, 0.36],
+      [0.5, 0.48],
+      [0.86, 0.58],
+      [0.92, 0.68],
+      [1, 0.68],
+    ],
     difficulty: 2,
   },
   diyo: {
@@ -49,7 +60,12 @@ export const SHAPES: Record<ShapeId, ShapeDef> = {
     nepali: "दियो",
     about: "A small oil lamp, shallow and wide.",
     height: 0.34,
-    points: [[0, 0.3], [0.4, 0.46], [0.8, 0.6], [1, 0.66]],
+    points: [
+      [0, 0.3],
+      [0.4, 0.46],
+      [0.8, 0.6],
+      [1, 0.66],
+    ],
     difficulty: 2,
   },
   matka: {
@@ -58,7 +74,14 @@ export const SHAPES: Record<ShapeId, ShapeDef> = {
     nepali: "मटका",
     about: "A big round pot that keeps water cool.",
     height: 1.3,
-    points: [[0, 0.34], [0.2, 0.7], [0.48, 0.88], [0.76, 0.68], [0.9, 0.46], [1, 0.54]],
+    points: [
+      [0, 0.34],
+      [0.2, 0.7],
+      [0.48, 0.88],
+      [0.76, 0.68],
+      [0.9, 0.46],
+      [1, 0.54],
+    ],
     difficulty: 3,
   },
   ghaito: {
@@ -67,7 +90,15 @@ export const SHAPES: Record<ShapeId, ShapeDef> = {
     nepali: "घैंटो",
     about: "A water pot with a round belly and a narrow neck.",
     height: 1.5,
-    points: [[0, 0.3], [0.18, 0.58], [0.42, 0.78], [0.62, 0.68], [0.8, 0.36], [0.9, 0.3], [1, 0.42]],
+    points: [
+      [0, 0.3],
+      [0.18, 0.58],
+      [0.42, 0.78],
+      [0.62, 0.68],
+      [0.8, 0.36],
+      [0.9, 0.3],
+      [1, 0.42],
+    ],
     difficulty: 4,
   },
   kalash: {
@@ -76,7 +107,14 @@ export const SHAPES: Record<ShapeId, ShapeDef> = {
     nepali: "कलश",
     about: "A puja pot with a wide flared mouth.",
     height: 1.35,
-    points: [[0, 0.28], [0.28, 0.66], [0.52, 0.72], [0.7, 0.42], [0.84, 0.32], [1, 0.62]],
+    points: [
+      [0, 0.28],
+      [0.28, 0.66],
+      [0.52, 0.72],
+      [0.7, 0.42],
+      [0.84, 0.32],
+      [1, 0.62],
+    ],
     difficulty: 4,
   },
   surahi: {
@@ -85,7 +123,14 @@ export const SHAPES: Record<ShapeId, ShapeDef> = {
     nepali: "सुराही",
     about: "A tall water jug with a long thin neck.",
     height: 1.8,
-    points: [[0, 0.3], [0.22, 0.66], [0.42, 0.6], [0.58, 0.28], [0.86, 0.2], [1, 0.3]],
+    points: [
+      [0, 0.3],
+      [0.22, 0.66],
+      [0.42, 0.6],
+      [0.58, 0.28],
+      [0.86, 0.2],
+      [1, 0.3],
+    ],
     difficulty: 5,
   },
 };
@@ -116,7 +161,10 @@ export function curveAt(points: [number, number][], t: number): number {
   const u2 = u * u;
   const u3 = u2 * u;
   const r =
-    (2 * u3 - 3 * u2 + 1) * p1[1] + (u3 - 2 * u2 + u) * m1 + (-2 * u3 + 3 * u2) * p2[1] + (u3 - u2) * m2;
+    (2 * u3 - 3 * u2 + 1) * p1[1] +
+    (u3 - 2 * u2 + u) * m1 +
+    (-2 * u3 + 3 * u2) * p2[1] +
+    (u3 - u2) * m2;
   // Keep the curve between its two neighbouring points' range (no wild overshoot).
   const lo = Math.min(p1[1], p2[1]) - 0.06;
   const hi = Math.max(p1[1], p2[1]) + 0.06;

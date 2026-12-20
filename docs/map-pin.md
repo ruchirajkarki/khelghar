@@ -42,12 +42,12 @@ places with the same clock.
 
 ### Settings (host-customizable; defaults are the standard game)
 
-| Setting | Choices | Default |
-| --- | --- | --- |
-| Places to find | any mix of Districts, Peaks, Lakes, Temples | all four |
-| How many places | 5, 10, 15, 20 | 10 |
-| Seconds per place | 10, 15, 20, 30 | 15 |
-| Borders on the map | none, provinces, districts | provinces |
+| Setting            | Choices                                     | Default   |
+| ------------------ | ------------------------------------------- | --------- |
+| Places to find     | any mix of Districts, Peaks, Lakes, Temples | all four  |
+| How many places    | 5, 10, 15, 20                               | 10        |
+| Seconds per place  | 10, 15, 20, 30                              | 15        |
+| Borders on the map | none, provinces, districts                  | provinces |
 
 A category with fewer places than asked for gives fewer rounds (there are 15
 lakes, so "20 lakes" plays 15); places never repeat in one game.

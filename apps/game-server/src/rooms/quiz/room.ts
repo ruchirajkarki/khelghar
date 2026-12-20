@@ -6,37 +6,37 @@
  * own view (viewFor from the rules package): the question text leaves the
  * server when the question opens, and the right answer only after it closes.
  */
-import { Room, type Client, type Delayed } from "@colyseus/core";
+import { type Client, type Delayed, Room } from "@colyseus/core";
 import {
   ANSWER_MS,
-  CATEGORIES,
-  MAX_PLAYERS,
-  MIN_PLAYERS,
-  QUESTIONS_PER_GAME,
-  RuleError,
   addPlayer,
   allAnswered,
   builtInSource,
+  CATEGORIES,
+  type Category,
+  type CategoryChoice,
   cleanName,
   countFor,
   createGame,
   isCategoryChoice,
+  type JoinOptions,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
   nextQuestion,
   openQuestion,
   pickQuestions,
-  questionProblems,
-  revealAnswer,
-  submitAnswer,
-  viewFor,
-  winners,
-  type Category,
-  type CategoryChoice,
-  type JoinOptions,
+  QUESTIONS_PER_GAME,
   type Question,
   type QuestionSource,
   type QuizState,
+  questionProblems,
   type RoomView,
+  RuleError,
+  revealAnswer,
   type ServerMessages,
+  submitAnswer,
+  viewFor,
+  winners,
 } from "@khelghar/quiz";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
@@ -113,7 +113,12 @@ export class QuizRoom extends Room {
       try {
         const elapsed = Math.round((Date.now() - g.openedAt) * TIMING.speed);
         // Rules score in real seconds; tests run the clock faster.
-        this.game = submitAnswer(g, client.sessionId, Number(msg?.choice), g.openedAt + Math.min(elapsed, ANSWER_MS));
+        this.game = submitAnswer(
+          g,
+          client.sessionId,
+          Number(msg?.choice),
+          g.openedAt + Math.min(elapsed, ANSWER_MS),
+        );
       } catch (e) {
         return this.oops(client, e instanceof RuleError ? e.message : "That answer didn't count.");
       }
@@ -146,7 +151,8 @@ export class QuizRoom extends Room {
     p.connected = false;
     this.sendRooms();
     // Don't hold up the question for someone who dropped.
-    if (this.game?.phase === "question" && allAnswered(this.game, this.activeIds())) this.doReveal();
+    if (this.game?.phase === "question" && allAnswered(this.game, this.activeIds()))
+      this.doReveal();
     try {
       await this.allowReconnection(client, TIMING.reconnectSeconds);
     } catch {
@@ -174,7 +180,8 @@ export class QuizRoom extends Room {
       const next = this.players.find((x) => x.connected && !x.left);
       if (next) this.hostId = next.id;
     }
-    if (this.game?.phase === "question" && allAnswered(this.game, this.activeIds())) this.doReveal();
+    if (this.game?.phase === "question" && allAnswered(this.game, this.activeIds()))
+      this.doReveal();
     this.sendRooms();
   }
 
@@ -190,10 +197,17 @@ export class QuizRoom extends Room {
     this.players = this.players.filter((p) => !p.left);
     let questions;
     try {
-      questions = pickQuestions(this.bank, this.category, QUESTIONS_PER_GAME, Math.random, this.recent);
+      questions = pickQuestions(
+        this.bank,
+        this.category,
+        QUESTIONS_PER_GAME,
+        Math.random,
+        this.recent,
+      );
     } catch (e) {
       const host = this.clients.find((c) => c.sessionId === this.hostId);
-      if (host) this.oops(host, e instanceof RuleError ? e.message : "Couldn't deal the questions.");
+      if (host)
+        this.oops(host, e instanceof RuleError ? e.message : "Couldn't deal the questions.");
       return;
     }
     for (const q of questions) this.recent.add(q.id);

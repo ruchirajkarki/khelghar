@@ -44,7 +44,8 @@ export class TurnGame {
     if (names.length < MIN_PLAYERS || names.length > MAX_PLAYERS) {
       throw new Error(`Chungi turns need ${MIN_PLAYERS} to ${MAX_PLAYERS} players`);
     }
-    if (!Number.isInteger(turnsEach) || turnsEach < 1) throw new Error("turnsEach must be 1 or more");
+    if (!Number.isInteger(turnsEach) || turnsEach < 1)
+      throw new Error("turnsEach must be 1 or more");
     this.players = names.map((n, i) => ({ name: cleanName(n, `Player ${i + 1}`), runs: [] }));
   }
 

@@ -14,7 +14,10 @@ export const CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 export const CODE_LENGTH = 4;
 
 export function normalizeCode(input: string): string {
-  return input.toUpperCase().replace(/[^A-Z]/g, "").slice(0, CODE_LENGTH);
+  return input
+    .toUpperCase()
+    .replace(/[^A-Z]/g, "")
+    .slice(0, CODE_LENGTH);
 }
 
 export const NAME_MAX = 16;

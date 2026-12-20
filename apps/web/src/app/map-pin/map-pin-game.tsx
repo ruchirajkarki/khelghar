@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  DAILY_SETTINGS,
+  DEFAULT_SETTINGS,
+  dailyNumber,
+  MAX_POINTS,
+  nepalDateKey,
+  type Settings,
+} from "@khelghar/map-pin";
 /**
  * Drop the Pin: Nepal. Three ways to play:
  * - the daily: ten places, the same for everyone on a Nepal date,
@@ -7,7 +15,6 @@
  * - online: friends by room code, or quick play with strangers.
  */
 import { useState } from "react";
-import { DAILY_SETTINGS, DEFAULT_SETTINGS, MAX_POINTS, dailyNumber, nepalDateKey, type Settings } from "@khelghar/map-pin";
 import { ui } from "./look";
 import { OnlineGame } from "./online";
 import { HowToPlay, SettingsForm } from "./parts";
@@ -20,7 +27,10 @@ export function MapPinGame() {
   const [practice, setPractice] = useState<Settings>(DEFAULT_SETTINGS);
   const [today] = useState(nepalDateKey);
 
-  if (playing) return <SoloGame key={JSON.stringify(playing)} game={playing} onExit={() => setPlaying(null)} />;
+  if (playing)
+    return (
+      <SoloGame key={JSON.stringify(playing)} game={playing} onExit={() => setPlaying(null)} />
+    );
   if (online) {
     return (
       <div className="space-y-4">
@@ -48,22 +58,37 @@ export function MapPinGame() {
           <h2 id="mp-daily" className="text-xl font-bold">
             Daily #{dailyNumber(today)}
           </h2>
-          <p className="text-sm text-muted">Ten places, the same for everyone in Nepal today. One go each.</p>
+          <p className="text-sm text-muted">
+            Ten places, the same for everyone in Nepal today. One go each.
+          </p>
           {done && saved ? (
             <>
               <p className="text-2xl font-bold">
                 {total.toLocaleString("en")}
-                <span className="text-sm font-normal text-muted"> / {(DAILY_SETTINGS.count * MAX_POINTS).toLocaleString("en")}</span>
+                <span className="text-sm font-normal text-muted">
+                  {" "}
+                  / {(DAILY_SETTINGS.count * MAX_POINTS).toLocaleString("en")}
+                </span>
               </p>
-              <pre className="whitespace-pre-wrap font-sans text-lg">{shareText(today, saved).split("\n")[1]}</pre>
+              <pre className="whitespace-pre-wrap font-sans text-lg">
+                {shareText(today, saved).split("\n")[1]}
+              </pre>
               {days > 1 && <p className="text-sm text-muted">{days} days in a row.</p>}
-              <button className={`${ui.quietButton} mt-auto`} onClick={() => setPlaying({ kind: "daily", dateKey: today })}>
+              <button
+                className={`${ui.quietButton} mt-auto`}
+                onClick={() => setPlaying({ kind: "daily", dateKey: today })}
+              >
                 See today&apos;s places
               </button>
             </>
           ) : (
-            <button className={`${ui.button} mt-auto`} onClick={() => setPlaying({ kind: "daily", dateKey: today })}>
-              {started ? `Carry on (${saved!.points.length} of ${DAILY_SETTINGS.count})` : "Play today's daily"}
+            <button
+              className={`${ui.button} mt-auto`}
+              onClick={() => setPlaying({ kind: "daily", dateKey: today })}
+            >
+              {started
+                ? `Carry on (${saved!.points.length} of ${DAILY_SETTINGS.count})`
+                : "Play today's daily"}
             </button>
           )}
         </section>
@@ -72,9 +97,14 @@ export function MapPinGame() {
           <h2 id="mp-practice" className="text-xl font-bold">
             Practice
           </h2>
-          <p className="text-sm text-muted">Pick what to find and how fast. New places every time.</p>
+          <p className="text-sm text-muted">
+            Pick what to find and how fast. New places every time.
+          </p>
           <SettingsForm value={practice} onChange={setPractice} />
-          <button className={`${ui.button} mt-auto`} onClick={() => setPlaying({ kind: "practice", settings: practice })}>
+          <button
+            className={`${ui.button} mt-auto`}
+            onClick={() => setPlaying({ kind: "practice", settings: practice })}
+          >
             Start practice
           </button>
         </section>
@@ -84,7 +114,8 @@ export function MapPinGame() {
             Race online
           </h2>
           <p className="text-sm text-muted">
-            Everyone gets the same places at the same time. Make a room for friends, or quick play with other players.
+            Everyone gets the same places at the same time. Make a room for friends, or quick play
+            with other players.
           </p>
           <button className={`${ui.button} mt-auto`} onClick={() => setOnline(true)}>
             Play online

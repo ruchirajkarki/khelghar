@@ -94,8 +94,14 @@ export function pickQuestions(
   avoid: ReadonlySet<string> = new Set(),
 ): GameQuestion[] {
   const fresh = (qs: readonly Question[]) => [
-    ...shuffle(qs.filter((q) => !avoid.has(q.id)), rng),
-    ...shuffle(qs.filter((q) => avoid.has(q.id)), rng),
+    ...shuffle(
+      qs.filter((q) => !avoid.has(q.id)),
+      rng,
+    ),
+    ...shuffle(
+      qs.filter((q) => avoid.has(q.id)),
+      rng,
+    ),
   ];
   let picked: Question[];
   if (choice !== "mixed") {
@@ -161,7 +167,12 @@ export function openQuestion(s: QuizState, now: number): QuizState {
 export const hasAnswered = (s: QuizState, playerId: string) =>
   s.players.find((p) => p.id === playerId)?.answers[s.index] != null;
 
-export function submitAnswer(s: QuizState, playerId: string, choice: number, now: number): QuizState {
+export function submitAnswer(
+  s: QuizState,
+  playerId: string,
+  choice: number,
+  now: number,
+): QuizState {
   if (s.phase !== "question") throw new RuleError("This question is closed.");
   const player = s.players.find((p) => p.id === playerId);
   if (!player) throw new RuleError("You're not in this game.");

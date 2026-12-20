@@ -2,16 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
-  CATEGORIES,
-  DEFAULT_SETTINGS,
-  MAX_POINTS,
-  MapPinRace,
-  NEPAL_MAP,
-  POINT_PLACES,
-  REVEAL_MS,
-  TARGETS,
   botPin,
+  CATEGORIES,
   cleanSettings,
+  DEFAULT_SETTINGS,
   dailyNumber,
   dailyTargets,
   distanceKm,
@@ -20,13 +14,19 @@ import {
   haversineKm,
   inNepal,
   inPolygons,
+  type LonLat,
+  MAX_POINTS,
+  MapPinRace,
+  NEPAL_MAP,
   nepalDateKey,
+  POINT_PLACES,
   pickTargets,
   pointsFor,
+  REVEAL_MS,
   seededRandom,
+  TARGETS,
   targetById,
   toBoard,
-  type LonLat,
 } from "./index";
 
 const kathmandu = targetById("district:kathmandu")!;
@@ -47,7 +47,8 @@ describe("map data", () => {
   });
 
   it("knows well-known towns' districts", () => {
-    const at = (p: LonLat) => NEPAL_MAP.districts.filter((d) => inPolygons(p, d.polygons)).map((d) => d.id);
+    const at = (p: LonLat) =>
+      NEPAL_MAP.districts.filter((d) => inPolygons(p, d.polygons)).map((d) => d.id);
     expect(at([85.324, 27.7172])).toEqual(["kathmandu"]); // Kathmandu Durbar area
     expect(at([83.9856, 28.2096])).toEqual(["kaski"]); // Pokhara
     expect(at([87.2718, 26.4525])).toEqual(["morang"]); // Biratnagar
@@ -55,7 +56,9 @@ describe("map data", () => {
 
   it("uses the official 2020 outline, with Lipulekh, Kalapani and Limpiyadhura in Darchula", () => {
     const darchula = NEPAL_MAP.districts.find((d) => d.id === "darchula")!;
-    const northmost = Math.max(...darchula.polygons.flatMap((p) => p[0].filter((_, i) => i % 2 === 1)));
+    const northmost = Math.max(
+      ...darchula.polygons.flatMap((p) => p[0].filter((_, i) => i % 2 === 1)),
+    );
     // The older map stops near 30.25°N here; the 2020 map reaches about 30.47°N.
     expect(northmost).toBeGreaterThan(30.4);
     expect(inPolygons([81.023, 30.222], darchula.polygons)).toBe(true); // Lipulekh pass area
@@ -70,7 +73,11 @@ describe("map data", () => {
 describe("places", () => {
   it("has unique ids and every category", () => {
     expect(new Set(TARGETS.map((t) => t.id)).size).toBe(TARGETS.length);
-    for (const c of CATEGORIES) expect(TARGETS.some((t) => t.category === c.id), c.id).toBe(true);
+    for (const c of CATEGORIES)
+      expect(
+        TARGETS.some((t) => t.category === c.id),
+        c.id,
+      ).toBe(true);
   });
 
   it("puts every place in Nepal, in or on the edge of the district its source names", () => {
@@ -131,9 +138,12 @@ describe("board projection", () => {
 describe("picking places", () => {
   it("is the same for the same seed and mixes the categories", () => {
     const a = pickTargets("x", 10, DEFAULT_SETTINGS.categories);
-    expect(a.map((t) => t.id)).toEqual(pickTargets("x", 10, DEFAULT_SETTINGS.categories).map((t) => t.id));
+    expect(a.map((t) => t.id)).toEqual(
+      pickTargets("x", 10, DEFAULT_SETTINGS.categories).map((t) => t.id),
+    );
     expect(new Set(a.map((t) => t.id)).size).toBe(10);
-    for (const c of CATEGORIES) expect(a.filter((t) => t.category === c.id).length).toBeGreaterThanOrEqual(2);
+    for (const c of CATEGORIES)
+      expect(a.filter((t) => t.category === c.id).length).toBeGreaterThanOrEqual(2);
   });
 
   it("keeps to the chosen categories", () => {
@@ -146,13 +156,21 @@ describe("picking places", () => {
     expect(nepalDateKey(new Date("2026-12-19T18:15:00Z"))).toBe("2026-12-20");
     expect(nepalDateKey(new Date("2026-12-19T18:14:00Z"))).toBe("2026-12-19");
     expect(dailyNumber("2026-12-19")).toBe(1);
-    expect(dailyTargets("2026-12-20").map((t) => t.id)).toEqual(dailyTargets("2026-12-20").map((t) => t.id));
-    expect(dailyTargets("2026-12-20").map((t) => t.id)).not.toEqual(dailyTargets("2026-12-21").map((t) => t.id));
+    expect(dailyTargets("2026-12-20").map((t) => t.id)).toEqual(
+      dailyTargets("2026-12-20").map((t) => t.id),
+    );
+    expect(dailyTargets("2026-12-20").map((t) => t.id)).not.toEqual(
+      dailyTargets("2026-12-21").map((t) => t.id),
+    );
   });
 
   it("cleans settings", () => {
-    expect(cleanSettings({ count: 99, categories: ["nope"], seconds: "x", borders: "?" })).toEqual(DEFAULT_SETTINGS);
-    expect(cleanSettings({ count: 5, categories: ["peak", "lake"], seconds: 30, borders: "none" })).toEqual({
+    expect(cleanSettings({ count: 99, categories: ["nope"], seconds: "x", borders: "?" })).toEqual(
+      DEFAULT_SETTINGS,
+    );
+    expect(
+      cleanSettings({ count: 5, categories: ["peak", "lake"], seconds: 30, borders: "none" }),
+    ).toEqual({
       count: 5,
       categories: ["peak", "lake"],
       seconds: 30,
@@ -189,7 +207,11 @@ describe("the race table", () => {
     const t = table();
     t.pin(1, [85.3, 27.7], 1000);
     const view = t.viewFor(0);
-    expect(view.current).toEqual({ name: t.targets[0].name, category: t.targets[0].category, endsAt: 15_000 });
+    expect(view.current).toEqual({
+      name: t.targets[0].name,
+      category: t.targets[0].category,
+      endsAt: 15_000,
+    });
     expect(JSON.stringify(view)).not.toContain(String(t.targets[0].at[0]));
     expect(view.yourPin).toBeNull();
     expect(view.players.find((p) => p.seat === 1)?.pinned).toBe(true);
@@ -229,7 +251,11 @@ describe("the race table", () => {
     t.pin(1, [85.3, 27.7], 10);
     expect(t.allPinned()).toBe(true);
     t.closeRound(20);
-    expect(t.history[0].results.find((r) => r.seat === 0)).toMatchObject({ pin: null, km: null, points: 0 });
+    expect(t.history[0].results.find((r) => r.seat === 0)).toMatchObject({
+      pin: null,
+      km: null,
+      points: 0,
+    });
   });
 
   it("goes back to the lobby for another game", () => {

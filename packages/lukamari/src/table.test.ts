@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { LukamariTable, makeTiming, type TableHost, type TableView, type GameSummary } from "./index";
+import {
+  type GameSummary,
+  LukamariTable,
+  makeTiming,
+  type TableHost,
+  type TableView,
+} from "./index";
 
 /** A fake clock: timers run when the test moves time on. */
 function fakeHost(seed = 1) {

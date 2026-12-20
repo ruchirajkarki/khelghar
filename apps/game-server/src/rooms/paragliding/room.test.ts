@@ -1,6 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client, type Room } from "@colyseus/sdk";
-import { ROOM_NAME, SPEED, STEP_MS, type RaceView } from "@khelghar/paragliding";
+import { type RaceView, ROOM_NAME, SPEED, STEP_MS } from "@khelghar/paragliding";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const { defineServer } = await import("@colyseus/core");
 const { WebSocketTransport } = await import("@colyseus/ws-transport");
@@ -23,7 +23,8 @@ class Player {
   constructor(public room: Room) {
     room.onMessage("race", (v: RaceView) => {
       this.view = v;
-      if (v.startsInMs !== undefined && v.phase === "countdown") this.t0 = Date.now() + v.startsInMs;
+      if (v.startsInMs !== undefined && v.phase === "countdown")
+        this.t0 = Date.now() + v.startsInMs;
     });
     room.onMessage("oops", (o: { text: string }) => this.oops.push(o.text));
     room.onMessage("lobby", () => {});
@@ -44,7 +45,11 @@ const sdk = () => new Client(`ws://localhost:${PORT}`);
 describe("online paragliding race", () => {
   it("lets the host set the rules, launches friends together and flies their inputs", async () => {
     const host = new Player(
-      await sdk().create(ROOM_NAME, { name: "Subash", mode: "private", options: { course: "short" } }),
+      await sdk().create(ROOM_NAME, {
+        name: "Subash",
+        mode: "private",
+        options: { course: "short" },
+      }),
     );
     const code = (await host.until((v) => !!v.code)).code;
     expect(code).toMatch(/^[A-HJ-NP-Z]{4}$/);
@@ -55,7 +60,10 @@ describe("online paragliding race", () => {
     friend.room.send("setOptions", { wind: "strong" });
     friend.room.send("start", {});
     await new Promise((r) => setTimeout(r, 150));
-    expect(friend.oops).toEqual(["Only the host can change the rules.", "Only the host can start."]);
+    expect(friend.oops).toEqual([
+      "Only the host can change the rules.",
+      "Only the host can start.",
+    ]);
 
     host.room.send("setOptions", { wind: "calm", bots: 1 });
     await friend.until((v) => v.options.wind === "calm" && v.options.bots === 1);

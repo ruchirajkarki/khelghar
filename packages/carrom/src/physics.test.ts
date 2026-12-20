@@ -1,10 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { BOARD, POCKETS, STRIKER_RADIUS, rotatePoint, toLocalPoint, strikerSpot, type Side } from "./board";
-import { simulate, type Disc } from "./physics";
+import {
+  BOARD,
+  POCKETS,
+  rotatePoint,
+  type Side,
+  STRIKER_RADIUS,
+  strikerSpot,
+  toLocalPoint,
+} from "./board";
 import { rack } from "./game";
+import { type Disc, simulate } from "./physics";
 
-const coin = (id: number, x: number, y: number, vx = 0, vy = 0): Disc => ({ id, kind: "white", x, y, vx, vy, on: true });
-const striker = (x: number, y: number, vx: number, vy: number): Disc => ({ id: 0, kind: "striker", x, y, vx, vy, on: true });
+const coin = (id: number, x: number, y: number, vx = 0, vy = 0): Disc => ({
+  id,
+  kind: "white",
+  x,
+  y,
+  vx,
+  vy,
+  on: true,
+});
+const striker = (x: number, y: number, vx: number, vy: number): Disc => ({
+  id: 0,
+  kind: "striker",
+  x,
+  y,
+  vx,
+  vy,
+  on: true,
+});
 
 describe("board geometry", () => {
   it("turns points round the board and back exactly", () => {

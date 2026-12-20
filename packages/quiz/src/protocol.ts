@@ -16,7 +16,10 @@ export function cleanName(input: unknown): string {
 
 /** Room codes are 4 letters (shared with the other games' rooms). */
 export function normalizeCode(input: string): string {
-  return input.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+  return input
+    .toUpperCase()
+    .replace(/[^A-Z]/g, "")
+    .slice(0, 4);
 }
 
 /** Options the browser sends when it creates or joins a room. */

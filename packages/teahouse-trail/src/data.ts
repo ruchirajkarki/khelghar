@@ -25,11 +25,51 @@ export interface Stop {
 }
 
 export const STOPS: readonly Stop[] = [
-  { id: "riverside", name: "Riverside village", altitude: 1820, daysUp: 1, daysDown: 1, reach: 1, lodgeCost: 0 },
-  { id: "rhododendron", name: "Rhododendron ridge", altitude: 2640, daysUp: 2, daysDown: 1, reach: 0.85, lodgeCost: 45_000 },
-  { id: "pine", name: "Pine forest", altitude: 3210, daysUp: 3, daysDown: 2, reach: 0.62, lodgeCost: 90_000 },
-  { id: "yak", name: "Yak pastures", altitude: 3870, daysUp: 4, daysDown: 2, reach: 0.42, lodgeCost: 160_000 },
-  { id: "glacier", name: "Glacier view", altitude: 4480, daysUp: 5, daysDown: 3, reach: 0.28, lodgeCost: 260_000 },
+  {
+    id: "riverside",
+    name: "Riverside village",
+    altitude: 1820,
+    daysUp: 1,
+    daysDown: 1,
+    reach: 1,
+    lodgeCost: 0,
+  },
+  {
+    id: "rhododendron",
+    name: "Rhododendron ridge",
+    altitude: 2640,
+    daysUp: 2,
+    daysDown: 1,
+    reach: 0.85,
+    lodgeCost: 45_000,
+  },
+  {
+    id: "pine",
+    name: "Pine forest",
+    altitude: 3210,
+    daysUp: 3,
+    daysDown: 2,
+    reach: 0.62,
+    lodgeCost: 90_000,
+  },
+  {
+    id: "yak",
+    name: "Yak pastures",
+    altitude: 3870,
+    daysUp: 4,
+    daysDown: 2,
+    reach: 0.42,
+    lodgeCost: 160_000,
+  },
+  {
+    id: "glacier",
+    name: "Glacier view",
+    altitude: 4480,
+    daysUp: 5,
+    daysDown: 3,
+    reach: 0.28,
+    lodgeCost: 260_000,
+  },
 ];
 
 /** Porters won't carry above this height without warm gear. */
@@ -41,17 +81,47 @@ export const DAYS_PER_YEAR = DAYS_PER_SEASON * SEASONS.length;
 
 export const SEASON_INFO: Record<Season, { name: string; trekkers: number; note: string }> = {
   spring: { name: "Spring", trekkers: 1, note: "Rhododendrons in bloom. A busy season." },
-  monsoon: { name: "Monsoon", trekkers: 0.3, note: "Rain, leeches and landslides. Few trekkers come." },
-  autumn: { name: "Autumn", trekkers: 1.35, note: "Clear skies after the rains. The busiest season." },
+  monsoon: {
+    name: "Monsoon",
+    trekkers: 0.3,
+    note: "Rain, leeches and landslides. Few trekkers come.",
+  },
+  autumn: {
+    name: "Autumn",
+    trekkers: 1.35,
+    note: "Clear skies after the rains. The busiest season.",
+  },
   winter: { name: "Winter", trekkers: 0.4, note: "Cold and snowy, quiet up high." },
 };
 
 /** Chance of each kind of weather, by season. "storm" is a blizzard in the cold months and a cloudburst in the monsoon. */
 export const WEATHER_ODDS: Record<Season, readonly (readonly [Weather, number])[]> = {
-  spring: [["clear", 50], ["cloudy", 30], ["rain", 14], ["snow", 4], ["storm", 2]],
-  monsoon: [["clear", 10], ["cloudy", 30], ["rain", 52], ["storm", 8]],
-  autumn: [["clear", 70], ["cloudy", 20], ["rain", 5], ["snow", 3], ["storm", 2]],
-  winter: [["clear", 45], ["cloudy", 22], ["snow", 26], ["storm", 7]],
+  spring: [
+    ["clear", 50],
+    ["cloudy", 30],
+    ["rain", 14],
+    ["snow", 4],
+    ["storm", 2],
+  ],
+  monsoon: [
+    ["clear", 10],
+    ["cloudy", 30],
+    ["rain", 52],
+    ["storm", 8],
+  ],
+  autumn: [
+    ["clear", 70],
+    ["cloudy", 20],
+    ["rain", 5],
+    ["snow", 3],
+    ["storm", 2],
+  ],
+  winter: [
+    ["clear", 45],
+    ["cloudy", 22],
+    ["snow", 26],
+    ["storm", 7],
+  ],
 };
 
 export const WEATHER_INFO: Record<Weather, { name: string; trekkers: number }> = {
@@ -93,7 +163,10 @@ export function showerPrice(stop: number) {
 
 export const MAX_ROOMS = 10;
 
-export const UPGRADES: Record<Exclude<UpgradeKind, "rooms">, { names: string[]; costs: number[] }> = {
+export const UPGRADES: Record<
+  Exclude<UpgradeKind, "rooms">,
+  { names: string[]; costs: number[] }
+> = {
   kitchen: {
     names: ["Dal bhat", "Chiya and momo", "Garlic soup and apple pie", "Bakery and real coffee"],
     costs: [12_000, 30_000, 60_000],
@@ -140,8 +213,26 @@ export const DASHAIN_DAYS = 4;
 export const SEVERANCE_DAYS = 3;
 
 export const PORTER_NAMES = [
-  "Pemba", "Dawa", "Ram", "Hari", "Kami", "Lhakpa", "Mingma", "Bir", "Tenzing", "Nima",
-  "Gopal", "Krishna", "Sonam", "Phurba", "Shyam", "Dorje", "Ang", "Bishnu", "Karma", "Tashi",
+  "Pemba",
+  "Dawa",
+  "Ram",
+  "Hari",
+  "Kami",
+  "Lhakpa",
+  "Mingma",
+  "Bir",
+  "Tenzing",
+  "Nima",
+  "Gopal",
+  "Krishna",
+  "Sonam",
+  "Phurba",
+  "Shyam",
+  "Dorje",
+  "Ang",
+  "Bishnu",
+  "Karma",
+  "Tashi",
 ];
 
 /** Lodge names, one per stop. */

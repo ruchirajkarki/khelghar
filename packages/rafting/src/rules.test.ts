@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
-  GRADES,
-  PHYS,
-  RIVER_LENGTH,
   banksAt,
   botActions,
   finalTime,
+  GRADES,
   makeCourse,
   medalFor,
   newBotClock,
   newGuideMemory,
   newWorld,
+  PHYS,
   planLine,
+  RIVER_LENGTH,
   seededRng,
   step,
   type World,
@@ -40,7 +40,8 @@ describe("the river", () => {
   it("has more in it at higher grades", () => {
     const count = (g: (typeof GRADES)[number]) => {
       let n = 0;
-      for (let s = 1; s <= 20; s++) n += makeCourse(s, g).rocks.length + makeCourse(s, g).whirlpools.length;
+      for (let s = 1; s <= 20; s++)
+        n += makeCourse(s, g).rocks.length + makeCourse(s, g).whirlpools.length;
       return n;
     };
     expect(count("IV")).toBeGreaterThan(count("II"));
@@ -146,7 +147,12 @@ describe("a crew of bots", () => {
       const mem = newGuideMemory();
       const clock = newBotClock();
       const rng = seededRng(seed);
-      while (!w.finished) step(w, botActions(w, planLine(w, mem), () => true, clock, rng), rng);
+      while (!w.finished)
+        step(
+          w,
+          botActions(w, planLine(w, mem), () => true, clock, rng),
+          rng,
+        );
       expect(w.raft.y).toBeGreaterThanOrEqual(w.course.length);
       expect(finalTime(w)).toBeGreaterThan(90);
       expect(finalTime(w)).toBeLessThan(200);

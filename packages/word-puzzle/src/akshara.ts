@@ -19,12 +19,16 @@ const cp = (ch: string) => ch.codePointAt(0)!;
 
 export function isConsonant(ch: string): boolean {
   const c = cp(ch);
-  return (c >= 0x0915 && c <= 0x0939) || (c >= 0x0958 && c <= 0x095f) || (c >= 0x0978 && c <= 0x097f);
+  return (
+    (c >= 0x0915 && c <= 0x0939) || (c >= 0x0958 && c <= 0x095f) || (c >= 0x0978 && c <= 0x097f)
+  );
 }
 
 export function isIndependentVowel(ch: string): boolean {
   const c = cp(ch);
-  return (c >= 0x0904 && c <= 0x0914) || c === 0x0960 || c === 0x0961 || (c >= 0x0972 && c <= 0x0977);
+  return (
+    (c >= 0x0904 && c <= 0x0914) || c === 0x0960 || c === 0x0961 || (c >= 0x0972 && c <= 0x0977)
+  );
 }
 
 /** Dependent vowel signs (matras), e.g. ा ि ी ु ू ृ े ै ो ौ. */
@@ -49,7 +53,12 @@ export function isModifier(ch: string): boolean {
 /** Any character that can be part of an akshara. */
 export function isAksharaChar(ch: string): boolean {
   return (
-    isConsonant(ch) || isIndependentVowel(ch) || isVowelSign(ch) || isModifier(ch) || ch === HALANT || ch === NUKTA
+    isConsonant(ch) ||
+    isIndependentVowel(ch) ||
+    isVowelSign(ch) ||
+    isModifier(ch) ||
+    ch === HALANT ||
+    ch === NUKTA
   );
 }
 
@@ -82,7 +91,11 @@ export function splitAksharas(text: string): string[] {
     }
     const joins =
       cur !== "" &&
-      (isVowelSign(ch) || isModifier(ch) || ch === HALANT || ch === NUKTA || (isConsonant(ch) && prev === HALANT));
+      (isVowelSign(ch) ||
+        isModifier(ch) ||
+        ch === HALANT ||
+        ch === NUKTA ||
+        (isConsonant(ch) && prev === HALANT));
     if (joins) {
       cur += ch;
     } else {
@@ -115,14 +128,15 @@ export function isWellFormed(akshara: string): boolean {
       if (isIndependentVowel(first) || before === HALANT || sawModifier) return false;
       matras++;
     }
-    if (ch === HALANT && (isIndependentVowel(first) || isVowelSign(before) || sawModifier)) return false;
+    if (ch === HALANT && (isIndependentVowel(first) || isVowelSign(before) || sawModifier))
+      return false;
     if (isModifier(ch)) sawModifier = true;
   }
   return matras <= 1;
 }
 
 /** Long and short independent vowels share a base, like a consonant with different matras. */
-const VOWEL_FAMILY: Record<string, string> = { "आ": "अ", "ई": "इ", "ऊ": "उ", "ऐ": "ए", "औ": "ओ", "ॠ": "ऋ" };
+const VOWEL_FAMILY: Record<string, string> = { आ: "अ", ई: "इ", ऊ: "उ", ऐ: "ए", औ: "ओ", ॠ: "ऋ" };
 
 /**
  * The akshara without its vowel sign and without ँ ं ः: the consonant (or

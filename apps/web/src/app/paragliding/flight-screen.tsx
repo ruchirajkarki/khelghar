@@ -1,5 +1,6 @@
 "use client";
 
+import { CIRCLE, type Control, GLIDE, groundAt, type Score, SPEED } from "@khelghar/paragliding";
 /**
  * The flying screen, for solo and online: the sky (SkyView), the numbers a
  * pilot needs (height, climb, distance, whether you can glide to the field),
@@ -10,14 +11,6 @@
  * Touch: hold the left half of the sky to circle, the right half for speed.
  */
 import { useEffect, useRef, useState } from "react";
-import {
-  CIRCLE,
-  GLIDE,
-  SPEED,
-  groundAt,
-  type Control,
-  type Score,
-} from "@khelghar/paragliding";
 import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
 import { SOUNDS } from "./look";
@@ -57,7 +50,12 @@ export function FlightScreen({
   const view = useRef<SkyView | null>(null);
   const sessionRef = useRef(session);
   const [hud, setHud] = useState<Hud | null>(null);
-  const press = useRef({ circleKeys: new Set<string>(), speedKeys: new Set<string>(), circleTouch: 0, speedTouch: 0 });
+  const press = useRef({
+    circleKeys: new Set<string>(),
+    speedKeys: new Set<string>(),
+    circleTouch: 0,
+    speedTouch: 0,
+  });
   const [buttons, setButtons] = useState<Control>(GLIDE);
   const soundRef = useRef(soundOn);
   const landedRef = useRef(onLanded);
@@ -208,7 +206,10 @@ export function FlightScreen({
         ? { text: `Field in reach: arrive ${Math.round(h.arrival)} m high`, tone: "text-accent" }
         : h.arrival >= 0
           ? { text: "Just in reach of the field", tone: "text-fg" }
-          : { text: `Need ${Math.round(-h.arrival)} m more height: find a thermal`, tone: "text-danger" }
+          : {
+              text: `Need ${Math.round(-h.arrival)} m more height: find a thermal`,
+              tone: "text-danger",
+            }
       : null;
 
   return (
@@ -226,13 +227,20 @@ export function FlightScreen({
         />
         {h && (
           <div className="pointer-events-none absolute inset-x-3 top-12 flex flex-wrap gap-2 text-xs font-semibold sm:text-sm">
-            <Gauge label="Height" value={`${Math.round(h.alt)} m`} sub={`${Math.max(0, Math.round(h.agl))} m above ground`} />
+            <Gauge
+              label="Height"
+              value={`${Math.round(h.alt)} m`}
+              sub={`${Math.max(0, Math.round(h.agl))} m above ground`}
+            />
             <Gauge
               label="Climb"
               value={`${h.vario >= 0 ? "+" : ""}${h.vario.toFixed(1)} m/s`}
               tone={h.vario > 0.2 ? "text-accent" : h.vario < -2.5 ? "text-danger" : undefined}
             />
-            <Gauge label="To target" value={h.toGo > 0 ? `${(h.toGo / 1000).toFixed(2)} km` : "Over the field"} />
+            <Gauge
+              label="To target"
+              value={h.toGo > 0 ? `${(h.toGo / 1000).toFixed(2)} km` : "Over the field"}
+            />
             {h.birds > 0 && <Gauge label="Birds hit" value={String(h.birds)} tone="text-danger" />}
           </div>
         )}
@@ -250,7 +258,9 @@ export function FlightScreen({
         )}
       </div>
 
-      {reach && !h?.score && <p className={`text-center text-sm font-semibold ${reach.tone}`}>{reach.text}</p>}
+      {reach && !h?.score && (
+        <p className={`text-center text-sm font-semibold ${reach.tone}`}>{reach.text}</p>
+      )}
 
       {!h?.score && (
         <div className="grid grid-cols-2 gap-3">
@@ -275,7 +285,17 @@ export function FlightScreen({
   );
 }
 
-function Gauge({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: string }) {
+function Gauge({
+  label,
+  value,
+  sub,
+  tone,
+}: {
+  label: string;
+  value: string;
+  sub?: string;
+  tone?: string;
+}) {
   return (
     <div className="rounded-[5px] bg-surface/85 px-3 py-1.5 ring-1 ring-line backdrop-blur">
       <p className="text-[10px] uppercase tracking-wider text-muted">{label}</p>
@@ -320,10 +340,11 @@ function HoldButton({
 export function landingLine(s: Score): string {
   if (s.kind === "field") {
     const m = Math.abs(s.metresFromTarget);
-    return m < 3 ? "Right on the target!" : `Landed ${m} m ${s.metresFromTarget < 0 ? "short of" : "past"} the target`;
+    return m < 3
+      ? "Right on the target!"
+      : `Landed ${m} m ${s.metresFromTarget < 0 ? "short of" : "past"} the target`;
   }
   if (s.kind === "lake") return "Splash! Into Phewa Lake";
   if (s.kind === "timeout") return "Out of time";
   return "Landed short of the field";
 }
-

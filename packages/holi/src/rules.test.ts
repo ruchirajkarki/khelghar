@@ -3,36 +3,47 @@ import {
   ARENA_H,
   ARENA_W,
   BARE,
-  DT,
-  GRID_W,
-  OBSTACLES,
-  PAINTABLE,
-  PAINTABLE_COUNT,
-  RULES,
-  SPOUTS,
   botInput,
   collide,
   coverage,
   createMatch,
+  DT,
   decodeGrid,
   encodeGrid,
+  GRID_W,
+  type Input,
   insideObstacle,
+  type MatchState,
   movePlayer,
   newBotMemory,
+  OBSTACLES,
+  PAINTABLE,
+  PAINTABLE_COUNT,
   paint,
+  RULES,
+  SPOUTS,
   sanitizeInput,
   step,
   winner,
-  type Input,
-  type MatchState,
 } from "./index";
 
-const seeded = (seed = 1) => () => {
-  seed = (seed * 16807) % 2147483647;
-  return seed / 2147483647;
-};
+const seeded =
+  (seed = 1) =>
+  () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
 
-const input = (p: Partial<Input> = {}): Input => ({ seq: 1, mx: 0, my: 0, ax: 1, ay: 0, fire: false, throwAt: null, ...p });
+const input = (p: Partial<Input> = {}): Input => ({
+  seq: 1,
+  mx: 0,
+  my: 0,
+  ax: 1,
+  ay: 0,
+  fire: false,
+  throwAt: null,
+  ...p,
+});
 
 function duel(): MatchState {
   return createMatch(
@@ -44,7 +55,12 @@ function duel(): MatchState {
   );
 }
 
-function run(m: MatchState, ticks: number, inputs: (m: MatchState) => Map<number, Input>, rng = seeded()) {
+function run(
+  m: MatchState,
+  ticks: number,
+  inputs: (m: MatchState) => Map<number, Input>,
+  rng = seeded(),
+) {
   for (let i = 0; i < ticks; i++) step(m, inputs(m), rng);
 }
 
@@ -172,7 +188,13 @@ describe("a match", () => {
     b.y = a.y;
     let ticks = 0;
     while (b.dizzy === 0 && ticks++ < 100) {
-      step(m, new Map([[0, input({ fire: true, ax: 1, ay: 0 })], [4, input({ ax: -1 })]]));
+      step(
+        m,
+        new Map([
+          [0, input({ fire: true, ax: 1, ay: 0 })],
+          [4, input({ ax: -1 })],
+        ]),
+      );
       b.x = a.x + 3; // hold still
       b.y = a.y;
     }
@@ -242,7 +264,14 @@ describe("inputs from the network", () => {
   it("cleans bad values", () => {
     expect(sanitizeInput(null)).toBeNull();
     expect(sanitizeInput({ seq: -1 })).toBeNull();
-    const i = sanitizeInput({ seq: 3, mx: 50, my: 0, ax: "x", fire: "yes", throwAt: { x: 999, y: -4 } })!;
+    const i = sanitizeInput({
+      seq: 3,
+      mx: 50,
+      my: 0,
+      ax: "x",
+      fire: "yes",
+      throwAt: { x: 999, y: -4 },
+    })!;
     expect(i.mx).toBe(1);
     expect(i.ax).toBe(0);
     expect(i.fire).toBe(false);

@@ -7,13 +7,7 @@
  * PERFECT_KM is perfect. After that the score halves every HALF_KM.
  */
 import { NEPAL_MAP } from "../data/nepal-map";
-import {
-  distanceToAreaKm,
-  haversineKm,
-  inPolygons,
-  type District,
-  type LonLat,
-} from "./geo";
+import { type District, distanceToAreaKm, haversineKm, inPolygons, type LonLat } from "./geo";
 import { POINT_PLACES, type PointCategory } from "./places";
 import { seededRandom, shuffle } from "./random";
 
@@ -56,7 +50,12 @@ export const TARGETS: readonly Target[] = [
     category: "district" as const,
     at: d.label,
   })),
-  ...POINT_PLACES.map((p) => ({ id: `${p.category}:${p.id}`, name: p.name, category: p.category, at: p.at })),
+  ...POINT_PLACES.map((p) => ({
+    id: `${p.category}:${p.id}`,
+    name: p.name,
+    category: p.category,
+    at: p.at,
+  })),
 ];
 const BY_ID = new Map(TARGETS.map((t) => [t.id, t]));
 
@@ -65,7 +64,9 @@ export function targetById(id: string): Target | undefined {
 }
 
 export function districtOf(target: Target): District | undefined {
-  return target.category === "district" ? DISTRICTS.get(target.id.slice("district:".length)) : undefined;
+  return target.category === "district"
+    ? DISTRICTS.get(target.id.slice("district:".length))
+    : undefined;
 }
 
 /** Is a point on the map of Nepal? */
@@ -139,7 +140,12 @@ export function cleanSettings(x: unknown): Settings {
   const cats = Array.isArray(s.categories)
     ? CATEGORIES.map((c) => c.id).filter((id) => (s.categories as unknown[]).includes(id))
     : [];
-  return { count, seconds, borders, categories: cats.length ? cats : [...DEFAULT_SETTINGS.categories] };
+  return {
+    count,
+    seconds,
+    borders,
+    categories: cats.length ? cats : [...DEFAULT_SETTINGS.categories],
+  };
 }
 
 // ---- picking places ---------------------------------------------------
@@ -148,10 +154,22 @@ export function cleanSettings(x: unknown): Settings {
  * A set of places for a game, the same for the same seed. Categories are
  * spread out evenly (round robin) so a mixed game isn't all districts.
  */
-export function pickTargets(seed: string, count: number, categories: readonly Category[]): Target[] {
+export function pickTargets(
+  seed: string,
+  count: number,
+  categories: readonly Category[],
+): Target[] {
   const rand = seededRandom(seed);
   const cats = categories.length ? categories : DEFAULT_SETTINGS.categories;
-  const pools = new Map(cats.map((c) => [c, shuffle(TARGETS.filter((t) => t.category === c), rand)]));
+  const pools = new Map(
+    cats.map((c) => [
+      c,
+      shuffle(
+        TARGETS.filter((t) => t.category === c),
+        rand,
+      ),
+    ]),
+  );
   const order = shuffle(cats, rand);
   const out: Target[] = [];
   for (let i = 0; out.length < count && i < count * cats.length + 10; i++) {
@@ -196,7 +214,15 @@ export function resultEmoji(points: number): string {
 
 // ---- bots -------------------------------------------------------------
 
-export const BOT_NAMES = ["Bot Sagar", "Bot Pema", "Bot Anju", "Bot Kiran", "Bot Laxmi", "Bot Dawa", "Bot Hari"];
+export const BOT_NAMES = [
+  "Bot Sagar",
+  "Bot Pema",
+  "Bot Anju",
+  "Bot Kiran",
+  "Bot Laxmi",
+  "Bot Dawa",
+  "Bot Hari",
+];
 
 /**
  * Where a bot drops its pin: near the answer, off by a random distance
@@ -208,7 +234,8 @@ export function botPin(target: Target, rand: () => number, missKm = 45): LonLat 
     const km = Math.abs((rand() + rand() + rand() - 1.5) * 2) * missKm;
     const angle = rand() * Math.PI * 2;
     const lat = target.at[1] + (km * Math.sin(angle)) / 111.2;
-    const lon = target.at[0] + (km * Math.cos(angle)) / (111.2 * Math.cos((target.at[1] * Math.PI) / 180));
+    const lon =
+      target.at[0] + (km * Math.cos(angle)) / (111.2 * Math.cos((target.at[1] * Math.PI) / 180));
     const p: LonLat = [Math.round(lon * 1000) / 1000, Math.round(lat * 1000) / 1000];
     if (inNepal(p)) return p;
   }

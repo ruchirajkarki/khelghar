@@ -7,7 +7,7 @@
  * how far you got. Every bird you hit costs 60, every game second in a cloud
  * costs 8, and a landing on the speed bar (too fast) costs 100.
  */
-import { parTime, type Landing, type LandingKind } from "./flight";
+import { type Landing, type LandingKind, parTime } from "./flight";
 import type { Sky } from "./sky";
 
 export const SCORING = {
@@ -65,14 +65,18 @@ export function scoreFlight(
     seconds: Math.round(landing.t),
   };
   if (landing.kind === "field") {
-    s.accuracy = Math.round(SCORING.accuracyMax * Math.max(0, 1 - Math.abs(off) / SCORING.accuracyRange));
+    s.accuracy = Math.round(
+      SCORING.accuracyMax * Math.max(0, 1 - Math.abs(off) / SCORING.accuracyRange),
+    );
     s.made = SCORING.madeField;
     s.time = timePoints(sky, landing.t);
   } else if (landing.kind === "lake") {
     s.made = SCORING.lakeBase;
     s.time = Math.round(timePoints(sky, landing.t) / 2);
   } else {
-    s.distance = Math.round(SCORING.distanceMax * Math.max(0, Math.min(1, landing.x / sky.targetX)));
+    s.distance = Math.round(
+      SCORING.distanceMax * Math.max(0, Math.min(1, landing.x / sky.targetX)),
+    );
   }
   s.total = Math.max(0, s.accuracy + s.made + s.time + s.distance - s.birds - s.cloud - s.hard);
   return s;

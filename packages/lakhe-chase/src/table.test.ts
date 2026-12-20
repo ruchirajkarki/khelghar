@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { LakheTable, makeTiming, type TableHost } from "./table";
 import type { Snapshot } from "./protocol";
+import { LakheTable, makeTiming, type TableHost } from "./table";
 
 /** A fake clock: timers run in order as time moves on. */
 function fakeHost(seed = 7) {
@@ -44,7 +44,11 @@ function fakeHost(seed = 7) {
 describe("LakheTable", () => {
   it("a solo table against bots plays to the end, and bots catch kids", () => {
     const f = fakeHost();
-    const t = new LakheTable(f.host, { code: "SOLO", timing: makeTiming(4), settings: { rounds: 3, size: 6 } });
+    const t = new LakheTable(f.host, {
+      code: "SOLO",
+      timing: makeTiming(4),
+      settings: { rounds: 3, size: 6 },
+    });
     t.join("me", "Asha");
     t.handle("me", "start", {});
     expect(t.game!.runners).toHaveLength(6);
@@ -87,7 +91,11 @@ describe("LakheTable", () => {
 
   it("play again goes back to the lobby without the bots", () => {
     const f = fakeHost();
-    const t = new LakheTable(f.host, { code: "ABCD", timing: makeTiming(4), settings: { rounds: 1, size: 4 } });
+    const t = new LakheTable(f.host, {
+      code: "ABCD",
+      timing: makeTiming(4),
+      settings: { rounds: 1, size: 4 },
+    });
     t.join("a", "Asha");
     t.handle("a", "start", {});
     f.runUntil(() => t.game?.phase === "finished");

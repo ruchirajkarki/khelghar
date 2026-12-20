@@ -4,20 +4,27 @@
  * ones with the real physics, and plays the best. Easier bots try fewer
  * shots and have a shakier hand.
  */
-import { COIN_RADIUS, POCKETS, STRIKER_RADIUS, toLocalDir, type Vec } from "./board";
 import {
-  QUEEN_ID,
+  COIN_MASS,
+  COIN_RADIUS,
+  POCKETS,
+  STRIKER_MASS,
+  STRIKER_RADIUS,
+  toLocalDir,
+  type Vec,
+} from "./board";
+import {
   boardPoints,
   colourOfTeam,
+  type GameState,
   playShot,
+  QUEEN_ID,
+  type Shot,
   sideOf,
   strikerPlace,
   teamOf,
-  type GameState,
-  type Shot,
 } from "./game";
 import { DISC_BOUNCE, FRICTION, MAX_SPEED } from "./physics";
-import { STRIKER_MASS, COIN_MASS } from "./board";
 import type { BotLevel } from "./rules";
 
 export const BOT_NAMES = ["Kanchha", "Maili", "Dai", "Bahini", "Thulo Ba", "Sanu", "Didi", "Saila"];
@@ -58,7 +65,12 @@ function value(before: GameState, after: GameState, seat: number): number {
     const left = (g: GameState, k: string) => g.discs.filter((d) => d.on && d.kind === k).length;
     v += (left(before, mine) - left(after, mine)) * 5;
     v -= (left(before, theirs) - left(after, theirs)) * 3;
-    if (after.queen.state !== "board" && before.queen.state === "board" && after.queen.owner === team) v += 6;
+    if (
+      after.queen.state !== "board" &&
+      before.queen.state === "board" &&
+      after.queen.owner === team
+    )
+      v += 6;
     if (after.queen.state === "covered" && before.queen.state === "pending") v += 4;
     if (after.phase !== "aim" && after.score[team] > before.score[team]) v += 20;
   }
@@ -118,7 +130,10 @@ export function chooseShot(g: GameState, seat: number, level: BotLevel, rng: () 
         const toPocket = { x: p.x - c.x, y: p.y - c.y };
         const distCP = Math.sqrt(toPocket.x ** 2 + toPocket.y ** 2);
         const u = norm(toPocket);
-        const ghost = { x: c.x - u.x * (COIN_RADIUS + STRIKER_RADIUS), y: c.y - u.y * (COIN_RADIUS + STRIKER_RADIUS) };
+        const ghost = {
+          x: c.x - u.x * (COIN_RADIUS + STRIKER_RADIUS),
+          y: c.y - u.y * (COIN_RADIUS + STRIKER_RADIUS),
+        };
         const aim = { x: ghost.x - from.x, y: ghost.y - from.y };
         const distSG = Math.sqrt(aim.x ** 2 + aim.y ** 2);
         const dir = norm(aim);
@@ -135,8 +150,12 @@ export function chooseShot(g: GameState, seat: number, level: BotLevel, rng: () 
           const off = Math.abs(ox * dir.y - oy * dir.x);
           return off < COIN_RADIUS + STRIKER_RADIUS - 1;
         });
-        const guess = cos * 3 - distCP / 300 - distSG / 500 - (blocked ? 4 : 0) + (c.id === QUEEN_ID ? 1 : 0);
-        cands.push({ shot: { t, dx: dir.x, dy: dir.y, power: powerFor(distSG, distCP, cos) }, guess });
+        const guess =
+          cos * 3 - distCP / 300 - distSG / 500 - (blocked ? 4 : 0) + (c.id === QUEEN_ID ? 1 : 0);
+        cands.push({
+          shot: { t, dx: dir.x, dy: dir.y, power: powerFor(distSG, distCP, cos) },
+          guess,
+        });
       }
     }
   }
@@ -162,7 +181,10 @@ export function chooseShot(g: GameState, seat: number, level: BotLevel, rng: () 
     const from = strikerPlace(g, seat, t);
     const near = [...g.discs]
       .filter((d) => d.on && forwardOk(norm({ x: d.x - from.x, y: d.y - from.y })))
-      .sort((a, b) => (a.x - from.x) ** 2 + (a.y - from.y) ** 2 - ((b.x - from.x) ** 2 + (b.y - from.y) ** 2))[0];
+      .sort(
+        (a, b) =>
+          (a.x - from.x) ** 2 + (a.y - from.y) ** 2 - ((b.x - from.x) ** 2 + (b.y - from.y) ** 2),
+      )[0];
     const d = near ? norm({ x: near.x - from.x, y: near.y - from.y }) : toBoardForward(g, seat);
     best = { t, dx: d.x, dy: d.y, power: 0.6 };
   }
@@ -174,5 +196,11 @@ function toBoardForward(g: GameState, seat: number): Vec {
   const side = sideOf(g, seat);
   // Forward for the bottom side is up; turn it to this side.
   const local = { x: 0, y: -1 };
-  return side === 0 ? local : side === 1 ? { x: -1, y: 0 } : side === 2 ? { x: 0, y: 1 } : { x: 1, y: 0 };
+  return side === 0
+    ? local
+    : side === 1
+      ? { x: -1, y: 0 }
+      : side === 2
+        ? { x: 0, y: 1 }
+        : { x: 1, y: 0 };
 }

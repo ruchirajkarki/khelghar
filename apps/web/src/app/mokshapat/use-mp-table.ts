@@ -1,5 +1,15 @@
 "use client";
 
+import type { Room } from "@colyseus/sdk";
+import {
+  type ChatLine,
+  type ClientMessages,
+  type JoinOptions,
+  MokshapatTable,
+  type Options,
+  ROOM_NAME,
+  type TableView,
+} from "@khelghar/mokshapat";
 /**
  * A Mokshapat table, either:
  * - online, through the shared lobby (useGameRoom): a private room with a
@@ -9,18 +19,8 @@
  * Both give the screens the same table view, chat and send().
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Room } from "@colyseus/sdk";
-import {
-  MokshapatTable,
-  ROOM_NAME,
-  type ChatLine,
-  type ClientMessages,
-  type JoinOptions,
-  type Options,
-  type TableView,
-} from "@khelghar/mokshapat";
 import type { JoinRequest } from "@/lib/game-server";
-import { useGameRoom, type Connection } from "@/lib/use-game-room";
+import { type Connection, useGameRoom } from "@/lib/use-game-room";
 
 const LOCAL_ID = "me";
 

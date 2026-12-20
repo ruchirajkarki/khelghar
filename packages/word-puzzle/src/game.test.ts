@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { ANSWERS } from "../data/answers";
-import { answerFor, kathmanduDate, puzzleNumber, todaysPuzzle } from "./daily";
 import { GUESS_WORDS } from "../data/guesses";
 import { isWellFormed, normalize, splitAksharas } from "./akshara";
-import { MAX_GUESSES, WORD_LENGTH, newGame, submitGuess, wordChecker } from "./game";
+import { answerFor, kathmanduDate, puzzleNumber, todaysPuzzle } from "./daily";
+import { MAX_GUESSES, newGame, submitGuess, WORD_LENGTH, wordChecker } from "./game";
 import { appendInput, backspace, fitInput, keyStates, signPreview } from "./keyboard";
 import { shareText } from "./share";
 import { currentStreak, emptyStats, parseStats, recordGame } from "./stats";

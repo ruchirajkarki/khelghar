@@ -1,16 +1,16 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { defineServer } from "@colyseus/core";
-import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client, type Room } from "@colyseus/sdk";
+import { WebSocketTransport } from "@colyseus/ws-transport";
 import {
-  ROOM_NAME,
-  WORDS,
   type ChatLine,
   type DrawOp,
+  ROOM_NAME,
   type RoomView,
   type ServerMessages,
   type Stroke,
+  WORDS,
 } from "@khelghar/draw-guess";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { rooms } from "../index";
 
 const PORT = 2900 + Math.floor(Math.random() * 200);
@@ -62,8 +62,7 @@ class Player {
 const sdk = () => new Client(`ws://localhost:${PORT}`);
 const create = async (name: string) =>
   new Player(await sdk().create(ROOM_NAME, { name, rounds: 2, turnSeconds: 60 }));
-const join = async (code: string, name: string) =>
-  new Player(await sdk().joinById(code, { name }));
+const join = async (code: string, name: string) => new Player(await sdk().joinById(code, { name }));
 
 async function threeFriends() {
   const host = await create("Asha");
@@ -134,7 +133,9 @@ describe("draw and guess rooms", () => {
     // After guessing, g1's chat goes only to the drawer, not to g2.
     await wait(450);
     g1.room.send("chat", { text: "nice drawing" });
-    await drawer.until(() => drawer.chat.some((l) => l.text === "nice drawing" && l.kind === "solved"));
+    await drawer.until(() =>
+      drawer.chat.some((l) => l.text === "nice drawing" && l.kind === "solved"),
+    );
     await wait(150);
     expect(g2.chat.some((l) => l.text === "nice drawing")).toBe(false);
 
@@ -173,7 +174,9 @@ describe("draw and guess rooms", () => {
     const late = await join(host.view!.code, "Dipa");
     await late.until((v) => v.game?.players.length === 4);
     await wait(100);
-    expect(late.strokes).toEqual([{ id: 1, color: 3, size: 10, points: [100, 100, 120, 110, 140, 130] }]);
+    expect(late.strokes).toEqual([
+      { id: 1, color: 3, size: 10, points: [100, 100, 120, 110, 140, 130] },
+    ]);
     expect(late.view!.game!.turn!.word).toBeNull();
     await leaveAll(host, b, c, late);
   });

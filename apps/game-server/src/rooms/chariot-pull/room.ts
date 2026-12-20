@@ -4,12 +4,12 @@
  * this room connects it to Colyseus and the shared lobby (solo, private
  * room by code, quick play with bots filling in).
  */
-import { Room, type Client } from "@colyseus/core";
+import { type Client, Room } from "@colyseus/core";
 import {
   ChariotTable,
-  MAX_TEAM,
   type ClientMessages,
   type JoinOptions,
+  MAX_TEAM,
   type ServerMessages,
 } from "@khelghar/chariot-pull";
 import { claimCode, releaseCode } from "../../codes";
@@ -57,7 +57,9 @@ export class ChariotPullRoom extends Room {
           const players = table
             .viewFor(null)
             .seats.flatMap((s, seat) =>
-              s ? [{ seat, name: s.name, kind: s.kind, score: s.stats.perfect + s.stats.good }] : [],
+              s
+                ? [{ seat, name: s.name, kind: s.kind, score: s.stats.perfect + s.stats.good }]
+                : [],
             );
           void onGameFinished({
             game: "chariot-pull",
@@ -80,8 +82,7 @@ export class ChariotPullRoom extends Room {
 
   async onJoin(client: Client, options: Partial<JoinOptions>) {
     this.table.join(client.sessionId, options?.name);
-    const name =
-      this.table.viewFor(client.sessionId).seats.find((s) => s?.isYou)?.name ?? "Player";
+    const name = this.table.viewFor(client.sessionId).seats.find((s) => s?.isYou)?.name ?? "Player";
     await this.lobby.joined(client, name);
   }
 
@@ -96,8 +97,7 @@ export class ChariotPullRoom extends Room {
 
   async onReconnect(client: Client) {
     this.table.reconnect(client.sessionId);
-    const name =
-      this.table.viewFor(client.sessionId).seats.find((s) => s?.isYou)?.name ?? "Player";
+    const name = this.table.viewFor(client.sessionId).seats.find((s) => s?.isYou)?.name ?? "Player";
     await this.lobby.reconnected(client, name);
   }
 

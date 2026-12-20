@@ -1,24 +1,24 @@
 import { describe, expect, it } from "vitest";
 import {
+  allReady,
+  createGame,
   DEATH_ZONE_FROM,
+  type GameState,
+  isOver,
   MAX_STRENGTH,
+  makeWeather,
+  nextDay,
+  type Plan,
   ROLES,
   ROUTE,
   RuleError,
-  SUMMIT,
-  createGame,
-  makeWeather,
-  nextDay,
   resolveDay,
+  SUMMIT,
   setChoice,
   setReady,
-  allReady,
+  steadyBot,
   tallyPlan,
   viewFor,
-  steadyBot,
-  isOver,
-  type GameState,
-  type Plan,
   type Weather,
 } from "./index";
 
@@ -26,9 +26,16 @@ const team = () => ROLES.map((role, i) => ({ id: String(i), name: `C${i}`, role,
 const sunny = (n = 18): Weather[] => Array(n).fill("clear");
 /** rng that always returns v: 0.99 = nothing bad happens, 0 = everything does. */
 const always = (v: number) => () => v;
-const OX = "0", ROPE = "1", MEDIC = "2", GUIDE = "3";
+const OX = "0",
+  ROPE = "1",
+  MEDIC = "2",
+  GUIDE = "3";
 
-function allChoose(g: GameState, plan: Plan, extra: Record<string, Parameters<typeof setChoice>[2]> = {}) {
+function allChoose(
+  g: GameState,
+  plan: Plan,
+  extra: Record<string, Parameters<typeof setChoice>[2]> = {},
+) {
   for (const c of g.climbers) {
     if (c.turnedBack !== null) continue;
     g = setChoice(g, c.id, extra[c.id] ?? { plan, action: null });
@@ -59,7 +66,8 @@ describe("the route", () => {
       "Summit",
     ]);
     expect(ROUTE[SUMMIT].altitude).toBe(8849);
-    for (let i = 1; i < ROUTE.length; i++) expect(ROUTE[i].altitude).toBeGreaterThan(ROUTE[i - 1].altitude);
+    for (let i = 1; i < ROUTE.length; i++)
+      expect(ROUTE[i].altitude).toBeGreaterThan(ROUTE[i - 1].altitude);
     expect(ROUTE[DEATH_ZONE_FROM].id).toBe("south-col");
   });
 });
@@ -92,17 +100,23 @@ describe("choices", () => {
 
   it("keeps role actions to their role", () => {
     const g = createGame(team(), sunny());
-    expect(() => setChoice(g, MEDIC, { plan: "push", action: { kind: "fixRope" } })).toThrow(/rope fixer/);
-    expect(() => setChoice(g, ROPE, { plan: "push", action: { kind: "treat", target: OX } })).toThrow(/medic/);
-    expect(() => setChoice(g, GUIDE, { plan: "push", action: { kind: "giveBottle", to: OX } })).toThrow(/oxygen/);
+    expect(() => setChoice(g, MEDIC, { plan: "push", action: { kind: "fixRope" } })).toThrow(
+      /rope fixer/,
+    );
+    expect(() =>
+      setChoice(g, ROPE, { plan: "push", action: { kind: "treat", target: OX } }),
+    ).toThrow(/medic/);
+    expect(() =>
+      setChoice(g, GUIDE, { plan: "push", action: { kind: "giveBottle", to: OX } }),
+    ).toThrow(/oxygen/);
     expect(() => setChoice(g, ROPE, { plan: "push", action: { kind: "fixRope" } })).not.toThrow();
   });
 
   it("only fixes ropes before a hard section", () => {
     const g = createGame(team(), sunny());
-    expect(() => setChoice({ ...g, position: 2 }, ROPE, { plan: "push", action: { kind: "fixRope" } })).toThrow(
-      /doesn't need ropes/,
-    );
+    expect(() =>
+      setChoice({ ...g, position: 2 }, ROPE, { plan: "push", action: { kind: "fixRope" } }),
+    ).toThrow(/doesn't need ropes/);
   });
 
   it("needs a choice before ready, and waits for everyone", () => {
@@ -131,11 +145,17 @@ describe("voting", () => {
 
   it("picks the safer plan on a tie without the guide's vote in it", () => {
     let g = at(2);
-    g = { ...g, climbers: g.climbers.map((c) => (c.role === "guide" ? { ...c, turnedBack: 1 } : c)) };
+    g = {
+      ...g,
+      climbers: g.climbers.map((c) => (c.role === "guide" ? { ...c, turnedBack: 1 } : c)),
+    };
     g = allChoose(g, "push", { [OX]: { plan: "camp", action: null } });
     // push 2 (rope, medic) vs camp 1: majority wins.
     expect(tallyPlan(g)).toBe("push");
-    g = allChoose(g, "push", { [OX]: { plan: "camp", action: null }, [ROPE]: { plan: "rest", action: null } });
+    g = allChoose(g, "push", {
+      [OX]: { plan: "camp", action: null },
+      [ROPE]: { plan: "rest", action: null },
+    });
     expect(tallyPlan(g)).toBe("camp");
   });
 });
@@ -161,7 +181,9 @@ describe("a day on the mountain", () => {
     expect(stuck.position).toBe(0);
     expect(stuck.climbers.every((c) => c.strength < MAX_STRENGTH)).toBe(true);
 
-    const roped = allChoose(fresh, "push", { [ROPE]: { plan: "push", action: { kind: "fixRope" } } });
+    const roped = allChoose(fresh, "push", {
+      [ROPE]: { plan: "push", action: { kind: "fixRope" } },
+    });
     const g = resolveDay(roped, always(0.5));
     expect(g.position).toBe(1);
     expect(g.supplies.rope).toBe(3);
@@ -171,20 +193,29 @@ describe("a day on the mountain", () => {
   it("can't fix ropes in a storm", () => {
     const weather: Weather[] = ["storm", ...sunny(17)];
     const g0 = createGame(team(), weather);
-    const g = resolveDay(allChoose(g0, "rest", { [ROPE]: { plan: "rest", action: { kind: "fixRope" } } }), always(0.99));
+    const g = resolveDay(
+      allChoose(g0, "rest", { [ROPE]: { plan: "rest", action: { kind: "fixRope" } } }),
+      always(0.99),
+    );
     expect(g.fixed[1]).toBe(false);
     expect(g.supplies.rope).toBe(4);
   });
 
   it("heals more in camp than resting on the route", () => {
-    const tired = (g: GameState) => ({ ...g, climbers: g.climbers.map((c) => ({ ...c, strength: 3 })) });
+    const tired = (g: GameState) => ({
+      ...g,
+      climbers: g.climbers.map((c) => ({ ...c, strength: 3 })),
+    });
     expect(resolveDay(allChoose(tired(at(2)), "camp"), always(0.99)).climbers[0].strength).toBe(5);
     expect(resolveDay(allChoose(tired(at(3)), "rest"), always(0.99)).climbers[0].strength).toBe(4);
   });
 
   it("lets the medic treat frostbite", () => {
     let g = at(2);
-    g = { ...g, climbers: g.climbers.map((c) => (c.id === OX ? { ...c, frostbite: true, strength: 4 } : c)) };
+    g = {
+      ...g,
+      climbers: g.climbers.map((c) => (c.id === OX ? { ...c, frostbite: true, strength: 4 } : c)),
+    };
     g = allChoose(g, "camp", { [MEDIC]: { plan: "camp", action: { kind: "treat", target: OX } } });
     const out = resolveDay(g, always(0.99));
     expect(out.climbers[0].frostbite).toBe(false);
@@ -243,7 +274,11 @@ describe("the end", () => {
 
   it("loses when everyone has turned back", () => {
     let g = at(DEATH_ZONE_FROM + 1);
-    g = { ...g, supplies: { ...g.supplies, oxygen: 0 }, climbers: g.climbers.map((c) => ({ ...c, strength: 1 })) };
+    g = {
+      ...g,
+      supplies: { ...g.supplies, oxygen: 0 },
+      climbers: g.climbers.map((c) => ({ ...c, strength: 1 })),
+    };
     const out = resolveDay(allChoose(g, "push"), always(0.99));
     expect(out.phase).toBe("lost");
     expect(out.lostReason).toBe("team");
@@ -261,7 +296,10 @@ describe("what each climber sees", () => {
 
   it("loses the forecast when the guide turns back", () => {
     let g = createGame(team(), sunny());
-    g = { ...g, climbers: g.climbers.map((c) => (c.role === "guide" ? { ...c, turnedBack: 1 } : c)) };
+    g = {
+      ...g,
+      climbers: g.climbers.map((c) => (c.role === "guide" ? { ...c, turnedBack: 1 } : c)),
+    };
     expect(viewFor(g, GUIDE).forecast).toBeNull();
   });
 });
@@ -269,7 +307,7 @@ describe("what each climber sees", () => {
 describe("bots", () => {
   it("always make legal choices and finish a climb", () => {
     let seed = 7;
-    const rng = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+    const rng = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
     for (let run = 0; run < 30; run++) {
       let g = createGame(team(), makeWeather(18, rng));
       while (!isOver(g)) {

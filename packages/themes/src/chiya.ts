@@ -44,7 +44,13 @@ export interface ChiyaLook {
   coin: Color;
   /** Window glow (warm light inside). */
   glow: Color;
-  sounds: { pour: SoundRecipe; sale: SoundRecipe; buy: SoundRecipe; stageUp: SoundRecipe; leave: SoundRecipe };
+  sounds: {
+    pour: SoundRecipe;
+    sale: SoundRecipe;
+    buy: SoundRecipe;
+    stageUp: SoundRecipe;
+    leave: SoundRecipe;
+  };
 }
 
 /** A short liquid pour: a falling filtered noise and a low gurgle. */
@@ -73,7 +79,13 @@ const thunk = (freq: number, gain = 0.3): SoundRecipe => ({
 
 /** A calm rising run for a new stage (a shop bell, not a fanfare). */
 const rise = (base: number, wave: "sine" | "triangle" = "sine", gain = 0.12): SoundRecipe => ({
-  notes: [1, 9 / 8, 5 / 4, 3 / 2, 2].map((r, i) => ({ wave, freq: base * r, duration: 0.6, gain, at: i * 0.12 })),
+  notes: [1, 9 / 8, 5 / 4, 3 / 2, 2].map((r, i) => ({
+    wave,
+    freq: base * r,
+    duration: 0.6,
+    gain,
+    at: i * 0.12,
+  })),
 });
 
 const sigh = (freq: number, gain = 0.08): SoundRecipe => ({
@@ -82,7 +94,10 @@ const sigh = (freq: number, gain = 0.08): SoundRecipe => ({
 
 const SKINS_WARM = [0x8d5a3b, 0xa46a45, 0x6f4429, 0xb98157, 0x7c4e33];
 
-export const CHIYA: Record<"temple-stone" | "modern" | "dhaka" | "himalayan-snow" | "night", ChiyaLook> = {
+export const CHIYA: Record<
+  "temple-stone" | "modern" | "dhaka" | "himalayan-snow" | "night",
+  ChiyaLook
+> = {
   "temple-stone": {
     sky: [0xe9b77a, 0xf5dcb0],
     hills: 0x8a7a68,
@@ -102,13 +117,27 @@ export const CHIYA: Record<"temple-stone" | "modern" | "dhaka" | "himalayan-snow
     steam: 0xfff6e6,
     glass: 0xf6efe2,
     tea: 0xb06a32,
-    people: { skin: SKINS_WARM, hair: 0x1e1712, student: 0x3f5f8a, driver: 0x6f6a3a, office: 0xe9e2d2, trekker: 0xb5562e, trousers: 0x3a332c },
+    people: {
+      skin: SKINS_WARM,
+      hair: 0x1e1712,
+      student: 0x3f5f8a,
+      driver: 0x6f6a3a,
+      office: 0xe9e2d2,
+      trekker: 0xb5562e,
+      trousers: 0x3a332c,
+    },
     bubble: 0xfbf3e4,
     bubbleText: 0x2a1a10,
     patience: [0x6f8f3a, 0xd9502f],
     coin: 0xffd27a,
     glow: 0xffc45e,
-    sounds: { pour: pour(220), sale: coins(1320), buy: thunk(180), stageUp: rise(392, "triangle"), leave: sigh(330) },
+    sounds: {
+      pour: pour(220),
+      sale: coins(1320),
+      buy: thunk(180),
+      stageUp: rise(392, "triangle"),
+      leave: sigh(330),
+    },
   },
   modern: {
     sky: [0xc9dcff, 0xeef3ff],
@@ -129,13 +158,27 @@ export const CHIYA: Record<"temple-stone" | "modern" | "dhaka" | "himalayan-snow
     steam: 0xffffff,
     glass: 0xf2f5fb,
     tea: 0xc07b3d,
-    people: { skin: SKINS_WARM, hair: 0x22252e, student: 0x2563eb, driver: 0x16a34a, office: 0xf1f5f9, trekker: 0xea6a1f, trousers: 0x334155 },
+    people: {
+      skin: SKINS_WARM,
+      hair: 0x22252e,
+      student: 0x2563eb,
+      driver: 0x16a34a,
+      office: 0xf1f5f9,
+      trekker: 0xea6a1f,
+      trousers: 0x334155,
+    },
     bubble: 0xffffff,
     bubbleText: 0x1f2433,
     patience: [0x16a34a, 0xdc2626],
     coin: 0xd4a106,
     glow: 0xffd88a,
-    sounds: { pour: pour(330, 0.1), sale: coins(1568, 0.09), buy: thunk(260, 0.2), stageUp: rise(523), leave: sigh(440) },
+    sounds: {
+      pour: pour(330, 0.1),
+      sale: coins(1568, 0.09),
+      buy: thunk(260, 0.2),
+      stageUp: rise(523),
+      leave: sigh(440),
+    },
   },
   dhaka: {
     sky: [0xd97a4a, 0xf2c38f],
@@ -156,13 +199,27 @@ export const CHIYA: Record<"temple-stone" | "modern" | "dhaka" | "himalayan-snow
     steam: 0xfff3e2,
     glass: 0xfaefe0,
     tea: 0xa85a2a,
-    people: { skin: SKINS_WARM, hair: 0x1a1010, student: 0x2f4a7a, driver: 0x4f5a2a, office: 0xf5e6d0, trekker: 0xe8b04a, trousers: 0x2e2220 },
+    people: {
+      skin: SKINS_WARM,
+      hair: 0x1a1010,
+      student: 0x2f4a7a,
+      driver: 0x4f5a2a,
+      office: 0xf5e6d0,
+      trekker: 0xe8b04a,
+      trousers: 0x2e2220,
+    },
     bubble: 0xfff5e8,
     bubbleText: 0x2e1410,
     patience: [0x4f8a4a, 0xe04a3a],
     coin: 0xf2c94c,
     glow: 0xffbf5a,
-    sounds: { pour: pour(240), sale: coins(1175), buy: thunk(200), stageUp: rise(349, "triangle"), leave: sigh(300) },
+    sounds: {
+      pour: pour(240),
+      sale: coins(1175),
+      buy: thunk(200),
+      stageUp: rise(349, "triangle"),
+      leave: sigh(300),
+    },
   },
   "himalayan-snow": {
     sky: [0x8fb8e0, 0xdfeaf6],
@@ -183,13 +240,27 @@ export const CHIYA: Record<"temple-stone" | "modern" | "dhaka" | "himalayan-snow
     steam: 0xffffff,
     glass: 0xf4f8fc,
     tea: 0xb8743c,
-    people: { skin: SKINS_WARM, hair: 0x1e2228, student: 0x1f6fb2, driver: 0x8a5a2a, office: 0xeef2f6, trekker: 0xd2662a, trousers: 0x2f3a48 },
+    people: {
+      skin: SKINS_WARM,
+      hair: 0x1e2228,
+      student: 0x1f6fb2,
+      driver: 0x8a5a2a,
+      office: 0xeef2f6,
+      trekker: 0xd2662a,
+      trousers: 0x2f3a48,
+    },
     bubble: 0xffffff,
     bubbleText: 0x1e2a38,
     patience: [0x2f8a5f, 0xd2462a],
     coin: 0xd39b1d,
     glow: 0xffd27a,
-    sounds: { pour: pour(260, 0.1), sale: coins(1760, 0.08), buy: thunk(220, 0.22), stageUp: rise(587, "sine", 0.1), leave: sigh(392) },
+    sounds: {
+      pour: pour(260, 0.1),
+      sale: coins(1760, 0.08),
+      buy: thunk(220, 0.22),
+      stageUp: rise(587, "sine", 0.1),
+      leave: sigh(392),
+    },
   },
   night: {
     sky: [0x070a14, 0x1c2440],
@@ -210,12 +281,26 @@ export const CHIYA: Record<"temple-stone" | "modern" | "dhaka" | "himalayan-snow
     steam: 0xcfd8ff,
     glass: 0xe8eeff,
     tea: 0xc07b3d,
-    people: { skin: SKINS_WARM, hair: 0x0e1018, student: 0x5a7bd8, driver: 0x8a8f4a, office: 0xd8deee, trekker: 0xd4693a, trousers: 0x202840 },
+    people: {
+      skin: SKINS_WARM,
+      hair: 0x0e1018,
+      student: 0x5a7bd8,
+      driver: 0x8a8f4a,
+      office: 0xd8deee,
+      trekker: 0xd4693a,
+      trousers: 0x202840,
+    },
     bubble: 0xe8eeff,
     bubbleText: 0x0e1324,
     patience: [0x1fa58f, 0xe0504a],
     coin: 0x38e0c8,
     glow: 0xffb85a,
-    sounds: { pour: pour(200, 0.1), sale: { notes: [{ wave: "sine", freq: 880, toFreq: 1320, duration: 0.12, gain: 0.08 }] }, buy: thunk(160, 0.2), stageUp: rise(330, "sine", 0.1), leave: sigh(260) },
+    sounds: {
+      pour: pour(200, 0.1),
+      sale: { notes: [{ wave: "sine", freq: 880, toFreq: 1320, duration: 0.12, gain: 0.08 }] },
+      buy: thunk(160, 0.2),
+      stageUp: rise(330, "sine", 0.1),
+      leave: sigh(260),
+    },
   },
 };

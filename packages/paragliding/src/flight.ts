@@ -12,16 +12,16 @@
  * flight takes about two minutes.
  */
 import {
-  BIRD_HIT_RADIUS,
-  LAUNCH_ALT,
   airAt,
+  BIRD_HIT_RADIUS,
   birdAt,
   groundAt,
   inCloud,
   isField,
   isLake,
-  windAt,
+  LAUNCH_ALT,
   type Sky,
+  windAt,
 } from "./sky";
 
 /** Real milliseconds per physics step. */
@@ -161,7 +161,11 @@ export class Flight {
     const ground = groundAt(sky, this.x);
     if (this.y <= ground) {
       this.y = ground;
-      const kind: LandingKind = isLake(sky, this.x) ? "lake" : isField(sky, this.x) ? "field" : "short";
+      const kind: LandingKind = isLake(sky, this.x)
+        ? "lake"
+        : isField(sky, this.x)
+          ? "field"
+          : "short";
       this.land(kind, c === SPEED);
     } else if (this.step >= this.limit) {
       this.land("timeout", false);

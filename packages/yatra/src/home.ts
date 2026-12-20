@@ -43,48 +43,123 @@ export const PART_INFO: Record<Part, PartInfo> = {
     np: "घर",
     slot: { dx: 0.5, dz: 1.8, w: 5.2, d: 4.4 },
     steps: [
-      { level: 1, name: "Mud hut", blurb: "One room, mud walls, a thatched roof. It's a start.", cost: {} },
-      { level: 2, name: "Mud house", blurb: "A bigger mud house with a deep thatched roof and a porch.", cost: { wood: 6, clay: 8, straw: 6 } },
-      { level: 3, name: "Stone house", blurb: "Two storeys of stone with a slate roof.", cost: { wood: 8, stone: 12, clay: 4 }, needsHelpFrom: "bishnu" },
-      { level: 4, name: "Brick house", blurb: "Red brick walls and a clay tile roof.", cost: { wood: 10, clay: 14, stone: 6 }, needsHelpFrom: "sita" },
-      { level: 5, name: "Town house", blurb: "Three storeys like the houses on the bazaar street, with carved windows.", cost: { wood: 16, stone: 8, clay: 6 }, needsHelpFrom: "ramesh" },
+      {
+        level: 1,
+        name: "Mud hut",
+        blurb: "One room, mud walls, a thatched roof. It's a start.",
+        cost: {},
+      },
+      {
+        level: 2,
+        name: "Mud house",
+        blurb: "A bigger mud house with a deep thatched roof and a porch.",
+        cost: { wood: 6, clay: 8, straw: 6 },
+      },
+      {
+        level: 3,
+        name: "Stone house",
+        blurb: "Two storeys of stone with a slate roof.",
+        cost: { wood: 8, stone: 12, clay: 4 },
+        needsHelpFrom: "bishnu",
+      },
+      {
+        level: 4,
+        name: "Brick house",
+        blurb: "Red brick walls and a clay tile roof.",
+        cost: { wood: 10, clay: 14, stone: 6 },
+        needsHelpFrom: "sita",
+      },
+      {
+        level: 5,
+        name: "Town house",
+        blurb: "Three storeys like the houses on the bazaar street, with carved windows.",
+        cost: { wood: 16, stone: 8, clay: 6 },
+        needsHelpFrom: "ramesh",
+      },
     ],
   },
   garden: {
     label: "Kitchen garden",
     np: "करेसाबारी",
     slot: { dx: -4.2, dz: 0, w: 3, d: 3 },
-    steps: [{ level: 1, name: "Kitchen garden", blurb: "Mustard greens, radish and beans beside the house.", cost: { straw: 4, wood: 3 }, needsHelpFrom: "kanchi" }],
+    steps: [
+      {
+        level: 1,
+        name: "Kitchen garden",
+        blurb: "Mustard greens, radish and beans beside the house.",
+        cost: { straw: 4, wood: 3 },
+        needsHelpFrom: "kanchi",
+      },
+    ],
   },
   goth: {
     label: "Cattle shed",
     np: "गोठ",
     slot: { dx: 4.4, dz: 1.8, w: 2.6, d: 2.4 },
-    steps: [{ level: 1, name: "Cattle shed", blurb: "A shed of wood and straw for a cow and her calf.", cost: { wood: 8, straw: 6 }, needsHouse: 2 }],
+    steps: [
+      {
+        level: 1,
+        name: "Cattle shed",
+        blurb: "A shed of wood and straw for a cow and her calf.",
+        cost: { wood: 8, straw: 6 },
+        needsHouse: 2,
+      },
+    ],
   },
   bhakari: {
     label: "Grain store",
     np: "भकारी",
     slot: { dx: -4, dz: 3.6, w: 1.7, d: 1.7, round: true },
-    steps: [{ level: 1, name: "Grain store", blurb: "A woven grain bin. Your basket holds more once you have somewhere to keep things.", cost: { straw: 8, wood: 3 } }],
+    steps: [
+      {
+        level: 1,
+        name: "Grain store",
+        blurb: "A woven grain bin. Your basket holds more once you have somewhere to keep things.",
+        cost: { straw: 8, wood: 3 },
+      },
+    ],
   },
   dhara: {
     label: "Stone water tap",
     np: "धारा",
     slot: { dx: 4, dz: -3, w: 1.6, d: 1.2 },
-    steps: [{ level: 1, name: "Stone water tap", blurb: "A stone spout fed by a pipe from the spring.", cost: { stone: 10, clay: 2 }, needsHouse: 3 }],
+    steps: [
+      {
+        level: 1,
+        name: "Stone water tap",
+        blurb: "A stone spout fed by a pipe from the spring.",
+        cost: { stone: 10, clay: 2 },
+        needsHouse: 3,
+      },
+    ],
   },
   chautari: {
     label: "Resting platform",
     np: "चौतारी",
     slot: { dx: -3.8, dz: -3.8, w: 2.4, d: 2.4 },
-    steps: [{ level: 1, name: "Resting platform", blurb: "A stone platform by the path where anyone can sit and rest.", cost: { stone: 8, wood: 2 }, needsHouse: 2 }],
+    steps: [
+      {
+        level: 1,
+        name: "Resting platform",
+        blurb: "A stone platform by the path where anyone can sit and rest.",
+        cost: { stone: 8, wood: 2 },
+        needsHouse: 2,
+      },
+    ],
   },
 };
 
-export const startingHome = (): HomeLevels => ({ house: 1, garden: 0, goth: 0, bhakari: 0, dhara: 0, chautari: 0 });
+export const startingHome = (): HomeLevels => ({
+  house: 1,
+  garden: 0,
+  goth: 0,
+  bhakari: 0,
+  dhara: 0,
+  chautari: 0,
+});
 
-export const maxLevel = (part: Part) => PART_INFO[part].steps[PART_INFO[part].steps.length - 1].level;
+export const maxLevel = (part: Part) =>
+  PART_INFO[part].steps[PART_INFO[part].steps.length - 1].level;
 
 /** The next step for a part, or null when it's finished. */
 export function nextStep(part: Part, home: HomeLevels): PartStep | null {
@@ -98,11 +173,20 @@ export function homeScore(home: HomeLevels) {
 
 export const MAX_HOME_SCORE = PARTS.reduce((n, p) => n + maxLevel(p), 0);
 
-const TITLES = ["Mud hut", "Small homestead", "Homestead", "Farmstead", "Hill home", "Proud hill home"];
+const TITLES = [
+  "Mud hut",
+  "Small homestead",
+  "Homestead",
+  "Farmstead",
+  "Hill home",
+  "Proud hill home",
+];
 
 export function homeTitle(home: HomeLevels) {
   const s = homeScore(home);
-  return TITLES[Math.min(TITLES.length - 1, Math.floor(((s - 1) / (MAX_HOME_SCORE - 1)) * (TITLES.length - 1)))];
+  return TITLES[
+    Math.min(TITLES.length - 1, Math.floor(((s - 1) / (MAX_HOME_SCORE - 1)) * (TITLES.length - 1)))
+  ];
 }
 
 /** How much of each resource your basket holds. */

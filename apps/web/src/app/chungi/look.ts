@@ -40,7 +40,10 @@ export interface ChungiLook {
   bad: number;
 }
 
-type SceneBits = Pick<ChungiLook, "skyTop" | "skyLow" | "stars" | "wall" | "wallMortar" | "ground" | "groundLine">;
+type SceneBits = Pick<
+  ChungiLook,
+  "skyTop" | "skyLow" | "stars" | "wall" | "wallMortar" | "ground" | "groundLine"
+>;
 
 const SCENES: Record<string, SceneBits> = {
   "temple-stone": {

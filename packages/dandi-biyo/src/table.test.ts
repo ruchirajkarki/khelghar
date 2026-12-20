@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DandiTable, makeTiming, type TableHost } from "./table";
 import { METER_PERIOD, msForAccuracy } from "./rules";
+import { DandiTable, makeTiming, type TableHost } from "./table";
 
 /** A fake clock: timers run when time moves on. */
 function fakeHost(seed = 1) {
@@ -43,7 +43,11 @@ const perfect = (kind: keyof typeof METER_PERIOD) => msForAccuracy(1, METER_PERI
 describe("solo distance practice", () => {
   it("plays out alone with no fielders and records the best distance", () => {
     const f = fakeHost();
-    const t = new DandiTable(f.host, { code: "SOLO", timing: makeTiming(1, { solo: true }), options: { innings: 1 } });
+    const t = new DandiTable(f.host, {
+      code: "SOLO",
+      timing: makeTiming(1, { solo: true }),
+      options: { innings: 1 },
+    });
     t.join("me", "Asha");
     t.handle("me", "start", {});
     expect(t.viewFor("me").game?.phase).toBe("launch");
@@ -53,11 +57,19 @@ describe("solo distance practice", () => {
     // No fielders: straight to the strike.
     expect(t.viewFor("me").game?.phase).toBe("strike");
     f.advance(2000);
-    t.handle("me", "strike", { lane: "centre", pop: perfect("pop"), hits: [perfect("hit1"), perfect("hit2"), perfect("hit3")] });
+    t.handle("me", "strike", {
+      lane: "centre",
+      pop: perfect("pop"),
+      hits: [perfect("hit1"), perfect("hit2"), perfect("hit3")],
+    });
     const v = t.viewFor("me");
     expect(v.game?.phase).toBe("result");
     const strike = v.game!.events.find((e) => e.kind === "strike");
-    expect(strike && strike.kind === "strike" && strike.hits).toEqual(["perfect", "perfect", "perfect"]);
+    expect(strike && strike.kind === "strike" && strike.hits).toEqual([
+      "perfect",
+      "perfect",
+      "perfect",
+    ]);
     const me = v.players[0]!;
     expect(me.best).toBeGreaterThan(30);
     expect(me.total).toBe(Math.round(me.best) * 3);
@@ -68,7 +80,11 @@ describe("solo distance practice", () => {
 
   it("a fumbled pop scores only where the biyo lies", () => {
     const f = fakeHost();
-    const t = new DandiTable(f.host, { code: "SOLO", timing: makeTiming(1, { solo: true }), options: { innings: 1 } });
+    const t = new DandiTable(f.host, {
+      code: "SOLO",
+      timing: makeTiming(1, { solo: true }),
+      options: { innings: 1 },
+    });
     t.join("me", "Asha");
     t.handle("me", "start", {});
     t.handle("me", "launch", { lane: "left", ms: perfect("launch") });
@@ -83,7 +99,11 @@ describe("solo distance practice", () => {
 
   it("refuses tap times from the future", () => {
     const f = fakeHost();
-    const t = new DandiTable(f.host, { code: "SOLO", timing: makeTiming(1, { solo: true }), options: { innings: 1 } });
+    const t = new DandiTable(f.host, {
+      code: "SOLO",
+      timing: makeTiming(1, { solo: true }),
+      options: { innings: 1 },
+    });
     t.join("me", "Asha");
     t.handle("me", "start", {});
     // 60 seconds into a meter that opened just now: impossible, counts as no tap.
@@ -96,7 +116,11 @@ describe("solo distance practice", () => {
 describe("with bots", () => {
   it("bots bat, field and throw, and the game finishes on its own", () => {
     const f = fakeHost(7);
-    const t = new DandiTable(f.host, { code: "ABCD", timing: makeTiming(10), options: { innings: 3 } });
+    const t = new DandiTable(f.host, {
+      code: "ABCD",
+      timing: makeTiming(10),
+      options: { innings: 3 },
+    });
     t.join("p1", "Asha");
     t.startWithBots();
     expect(t.viewFor("p1").players).toHaveLength(4);
@@ -125,7 +149,11 @@ describe("with bots", () => {
     let caught = 0;
     for (let seed = 1; seed <= 60; seed++) {
       const f = fakeHost(seed);
-      const t = new DandiTable(f.host, { code: "ABCD", timing: makeTiming(1), options: { innings: 1 } });
+      const t = new DandiTable(f.host, {
+        code: "ABCD",
+        timing: makeTiming(1),
+        options: { innings: 1 },
+      });
       t.join("p1", "Asha");
       t.join("p2", "Bikash");
       t.handle("p1", "start", {});
@@ -141,7 +169,11 @@ describe("with bots", () => {
   it("no catches when the host turns catching off", () => {
     for (let seed = 1; seed <= 30; seed++) {
       const f = fakeHost(seed);
-      const t = new DandiTable(f.host, { code: "ABCD", timing: makeTiming(1), options: { catchOut: false, innings: 1 } });
+      const t = new DandiTable(f.host, {
+        code: "ABCD",
+        timing: makeTiming(1),
+        options: { catchOut: false, innings: 1 },
+      });
       t.join("p1", "Asha");
       t.join("p2", "Bikash");
       t.handle("p1", "start", {});
@@ -154,7 +186,11 @@ describe("with bots", () => {
 
   it("a perfect throw back with no guard puts the striker out", () => {
     const f = fakeHost(5);
-    const t = new DandiTable(f.host, { code: "ABCD", timing: makeTiming(1), options: { catchOut: false, innings: 1 } });
+    const t = new DandiTable(f.host, {
+      code: "ABCD",
+      timing: makeTiming(1),
+      options: { catchOut: false, innings: 1 },
+    });
     t.join("p1", "Asha");
     t.join("p2", "Bikash");
     t.handle("p1", "start", {});
@@ -192,7 +228,12 @@ describe("with bots", () => {
     t.handle("p1", "strike", { lane: "left", pop: perfect("pop"), hits: [perfect("hit1")] });
     expect(t.viewFor("p1").players[0]!.total).toBeGreaterThan(0);
     // Bikash bats and times out.
-    for (let i = 0; i < 200 && !(t.viewFor("p1").game!.striker === 0 && t.viewFor("p1").game!.phase === "launch"); i++) f.advance(1000);
+    for (
+      let i = 0;
+      i < 200 && !(t.viewFor("p1").game!.striker === 0 && t.viewFor("p1").game!.phase === "launch");
+      i++
+    )
+      f.advance(1000);
     expect(t.viewFor("p1").game!.striker).toBe(0);
     // Turn 2: Asha is thrown out at the dulo.
     t.handle("p2", "field", { zone: "right-far" });
@@ -223,7 +264,11 @@ describe("with bots", () => {
 
   it("someone who leaves mid-game is played by a bot", () => {
     const f = fakeHost(9);
-    const t = new DandiTable(f.host, { code: "ABCD", timing: makeTiming(10), options: { innings: 1 } });
+    const t = new DandiTable(f.host, {
+      code: "ABCD",
+      timing: makeTiming(10),
+      options: { innings: 1 },
+    });
     t.join("p1", "Asha");
     t.join("p2", "Bikash");
     t.handle("p1", "start", {});

@@ -7,7 +7,10 @@
 import type { Role } from "@khelghar/rmcs";
 import { lobbyUi } from "@/components/lobby/ui";
 
-export const ROLE_LOOK: Record<Role, { name: string; short: string; nepali: string; seal: string }> = {
+export const ROLE_LOOK: Record<
+  Role,
+  { name: string; short: string; nepali: string; seal: string }
+> = {
   raja: { name: "Raja", short: "रा", nepali: "राजा", seal: "#b07a1f" },
   mantri: { name: "Mantri", short: "म", nepali: "मन्त्री", seal: "#4d7346" },
   sipahi: { name: "Sipahi", short: "सि", nepali: "सिपाही", seal: "#3e5d86" },

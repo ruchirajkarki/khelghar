@@ -12,8 +12,9 @@
  * The state holds the secret word: only the server keeps it. Browsers get
  * `viewFor(state, playerId)`, which leaves the word out for guessers.
  */
-import { WORDS, type Word } from "./words";
+
 import { checkGuess, containsAnswer } from "./guess";
+import { WORDS, type Word } from "./words";
 
 export const ROOM_NAME = "draw-guess";
 export const MIN_PLAYERS = 3;
@@ -326,7 +327,7 @@ export function addPlayer(state: GameState, player: { id: string; name: string }
 /** A player leaves for good. Their points leave with them. */
 export function removePlayer(state: GameState, playerId: string, now: number): GameState {
   if (!state.players.some((p) => p.id === playerId)) return state;
-  let next: GameState = {
+  const next: GameState = {
     ...state,
     players: state.players.filter((p) => p.id !== playerId),
   };
@@ -393,7 +394,10 @@ export function viewFor(state: GameState, viewerId: string | null, now: number):
       drawerId: t.drawerId,
       word: seesWord ? t.word.text : null,
       also: seesWord ? t.word.also.slice(0, 3) : [],
-      mask: maskWord(t.word.text, state.phase === "drawing" ? revealed : letterIndices(t.word.text)),
+      mask: maskWord(
+        t.word.text,
+        state.phase === "drawing" ? revealed : letterIndices(t.word.text),
+      ),
       startedAt: t.startedAt,
       endsAt: t.endsAt,
       guessed: t.guessed,

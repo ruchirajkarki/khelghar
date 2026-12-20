@@ -3,14 +3,21 @@
  * (the server room, or the browser in a local game) applies them with
  * setBets + setReady like any player.
  */
-import { FACES, type Bets, type Face, type GameState, canBet } from "./rules";
+import { type Bets, canBet, FACES, type Face, type GameState } from "./rules";
 
 export interface Bot {
   readonly name: string;
   chooseBets(state: GameState, playerId: string, rng?: () => number): Bets;
 }
 
-export const BOT_NAMES = ["Hari Bot", "Sita Bot", "Ram Bot", "Gita Bot", "Bikash Bot", "Maya Bot"] as const;
+export const BOT_NAMES = [
+  "Hari Bot",
+  "Sita Bot",
+  "Ram Bot",
+  "Gita Bot",
+  "Bikash Bot",
+  "Maya Bot",
+] as const;
 
 function pick<T>(items: readonly T[], rng: () => number): T {
   return items[Math.floor(rng() * items.length) % items.length];
@@ -46,7 +53,7 @@ export const casualBot: Bot = {
     let left = budget;
     faces.forEach((face, i) => {
       const isLast = i === faces.length - 1;
-      const raw = isLast ? left : Math.floor((left / (faces.length - i)) / minBet) * minBet;
+      const raw = isLast ? left : Math.floor(left / (faces.length - i) / minBet) * minBet;
       const amount = Math.max(0, Math.min(left, raw));
       if (amount >= minBet) {
         bets[face] = (bets[face] ?? 0) + amount;

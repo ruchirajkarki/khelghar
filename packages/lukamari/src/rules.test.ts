@@ -1,21 +1,21 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_CONFIG,
-  SPOTS,
   beginSeeking,
   createGame,
+  DEFAULT_CONFIG,
   distance,
+  type GameState,
   guess,
   hide,
   isFree,
   kindsFor,
   nextRound,
+  SPOTS,
   seekerOf,
   sneak,
   summarize,
   timeUp,
   viewFor,
-  type GameState,
 } from "./index";
 
 function seeded(seed: number) {
@@ -170,8 +170,12 @@ describe("seeking", () => {
   it("lets a hider sneak nearby once the cooldown is over", () => {
     const { g } = seekingGame();
     const h = g.hiders[0];
-    const near = SPOTS.find((s) => isFree(g, s.id) && distance(s.id, h.spot!) <= DEFAULT_CONFIG.sneakRange)!;
-    const far = SPOTS.find((s) => isFree(g, s.id) && distance(s.id, h.spot!) > DEFAULT_CONFIG.sneakRange)!;
+    const near = SPOTS.find(
+      (s) => isFree(g, s.id) && distance(s.id, h.spot!) <= DEFAULT_CONFIG.sneakRange,
+    )!;
+    const far = SPOTS.find(
+      (s) => isFree(g, s.id) && distance(s.id, h.spot!) > DEFAULT_CONFIG.sneakRange,
+    )!;
     const kind = kindsFor(near.zone)[0];
     expect(() => sneak(g, h.id, near.id, kind, 1000)).toThrow(/still/);
     const t = DEFAULT_CONFIG.sneakCooldownMs;

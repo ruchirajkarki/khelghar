@@ -4,11 +4,39 @@
  * Nothing here draws, plays sound or touches the network.
  */
 import {
-  DAYS_PER_SEASON, DAYS_PER_YEAR, DASHAIN_BONUS_DAYS, DASHAIN_DAYS, DASHAIN_START, GEAR_ALTITUDE, GEAR_COST,
-  LODGE_NAMES, LOADS, MAX_LOAD, MAX_ROOMS, PORTER_NAMES, PRICE_MULT, SEASON_INFO, SEASONS, SEVERANCE_DAYS,
-  STOPS, SUPPLY_PRICE, UPGRADES, USE, WAGES, WEATHER_INFO, WEATHER_ODDS, BASE_TREKKERS,
-  altitudeCostFactor, bedPrice, mealPrice, roomCost, showerPrice,
-  type PriceLevel, type Season, type UpgradeKind, type Weather,
+  altitudeCostFactor,
+  BASE_TREKKERS,
+  bedPrice,
+  DASHAIN_BONUS_DAYS,
+  DASHAIN_DAYS,
+  DASHAIN_START,
+  DAYS_PER_SEASON,
+  DAYS_PER_YEAR,
+  GEAR_ALTITUDE,
+  GEAR_COST,
+  LOADS,
+  LODGE_NAMES,
+  MAX_LOAD,
+  MAX_ROOMS,
+  mealPrice,
+  PORTER_NAMES,
+  PRICE_MULT,
+  type PriceLevel,
+  roomCost,
+  SEASON_INFO,
+  SEASONS,
+  SEVERANCE_DAYS,
+  type Season,
+  STOPS,
+  SUPPLY_PRICE,
+  showerPrice,
+  UPGRADES,
+  type UpgradeKind,
+  USE,
+  WAGES,
+  WEATHER_INFO,
+  WEATHER_ODDS,
+  type Weather,
 } from "./data";
 import { around, dayRandom, randInt, seededRandom, weighted } from "./random";
 
@@ -112,7 +140,14 @@ export interface GameState {
   group: { lodge: number; size: number } | null;
   /** Trekkers who set off today (for drawing and the day summary). */
   trekkersToday: number;
-  stats: { guests: number; income: number; spent: number; bestNight: number; porterTrips: number; turnedAway: number };
+  stats: {
+    guests: number;
+    income: number;
+    spent: number;
+    bestNight: number;
+    porterTrips: number;
+    turnedAway: number;
+  };
   goals: string[];
   log: LogEntry[];
   /** Messages already shown once, so warnings don't repeat every day. */
@@ -198,7 +233,13 @@ export function newGame(seed = Math.floor(Math.random() * 2 ** 31)): GameState {
     trekkersToday: 0,
     stats: { guests: 0, income: 0, spent: 0, bestNight: 0, porterTrips: 0, turnedAway: 0 },
     goals: [],
-    log: [{ day: 0, tone: "info", text: "You open a little teahouse by the river. Trekkers will want a bed and dal bhat." }],
+    log: [
+      {
+        day: 0,
+        tone: "info",
+        text: "You open a little teahouse by the river. Trekkers will want a bed and dal bhat.",
+      },
+    ],
     warned: [],
   };
 }
@@ -231,7 +272,10 @@ export function beds(l: Lodge) {
 /** Stock the porters aim to keep, and the most the store room holds. */
 export function stockTarget(l: Lodge) {
   const b = beds(l);
-  const fuelPerGuest = USE.cookingFuel + (l.shower === 2 ? USE.showerFuel : 0) + (l.comfort >= 1 && l.stop >= 2 ? 0.25 : 0);
+  const fuelPerGuest =
+    USE.cookingFuel +
+    (l.shower === 2 ? USE.showerFuel : 0) +
+    (l.comfort >= 1 && l.stop >= 2 ? 0.25 : 0);
   return { food: b * 5, fuel: Math.max(4, Math.ceil(b * fuelPerGuest * 5)) };
 }
 export function storeCapacity(l: Lodge) {
@@ -277,7 +321,10 @@ export function porterNeedsGear(stop: number) {
 export function porterPosition(p: Porter, dayFraction = 0): number {
   if (p.lodge === null || p.phase === "idle" || p.phase === "home") return 0;
   const top = p.lodge + 1;
-  const done = Math.min(1, Math.max(0, (p.legDays - p.daysLeft + dayFraction) / Math.max(1, p.legDays)));
+  const done = Math.min(
+    1,
+    Math.max(0, (p.legDays - p.daysLeft + dayFraction) / Math.max(1, p.legDays)),
+  );
   return p.phase === "up" ? top * done : top * (1 - done);
 }
 
@@ -305,7 +352,10 @@ export function planLoad(s: GameState, lodgeIndex: number): { food: number; fuel
   if (roomFood + roomFuel < 5) return { food: 0, fuel: 0 };
   const needFood = Math.max(0, target.food - l.food - coming.food);
   const needFuel = Math.max(0, target.fuel - l.fuel - coming.fuel);
-  let fuelShare = needFood + needFuel > 0 ? needFuel / (needFood + needFuel) : target.fuel / (target.food + target.fuel);
+  let fuelShare =
+    needFood + needFuel > 0
+      ? needFuel / (needFood + needFuel)
+      : target.fuel / (target.food + target.fuel);
   fuelShare = Math.min(0.8, Math.max(0.15, fuelShare));
   let fuel = Math.min(roomFuel, Math.round(kg * fuelShare));
   let food = Math.min(roomFood, kg - fuel);
@@ -331,7 +381,9 @@ export function porterBlocked(s: GameState, p: Porter): string | null {
 function moraleTarget(s: GameState): number {
   const { wage, load, gear } = s.policy;
   let t = 50 + ((wage - 1600) / 400) * 22 + (MAX_LOAD - load) * 1.4;
-  const goesHigh = s.porters.some((p) => p.lodge !== null && porterNeedsGear(s.lodges[p.lodge].stop));
+  const goesHigh = s.porters.some(
+    (p) => p.lodge !== null && porterNeedsGear(s.lodges[p.lodge].stop),
+  );
   if (gear) t += 12;
   else if (goesHigh || seasonOf(s.day) === "winter") t -= 8;
   if (s.porters.length > 0 && s.porters.every((p) => p.lodge === null)) t -= 5;
@@ -392,7 +444,11 @@ export function act(state: GameState, a: Action): ActionResult {
       if (s.cash < cost) return { ok: false, reason: "Not enough money" };
       spend(s, cost);
       s.lodges.push(newLodge(stop));
-      log(s, `You open ${LODGE_NAMES[stop]} at ${STOPS[stop].name}, ${STOPS[stop].altitude.toLocaleString("en-US")} m. Send a porter with supplies.`, "good");
+      log(
+        s,
+        `You open ${LODGE_NAMES[stop]} at ${STOPS[stop].name}, ${STOPS[stop].altitude.toLocaleString("en-US")} m. Send a porter with supplies.`,
+        "good",
+      );
       break;
     }
     case "hire": {
@@ -410,7 +466,8 @@ export function act(state: GameState, a: Action): ActionResult {
       const i = s.porters.findIndex((p) => p.id === a.porter);
       if (i < 0) return { ok: false, reason: "No such porter" };
       const p = s.porters[i];
-      if (p.phase === "up") return { ok: false, reason: `${p.name} is carrying a load up. Wait until they're back.` };
+      if (p.phase === "up")
+        return { ok: false, reason: `${p.name} is carrying a load up. Wait until they're back.` };
       const pay = SEVERANCE_DAYS * s.policy.wage;
       spend(s, pay);
       s.porters.splice(i, 1);
@@ -421,7 +478,8 @@ export function act(state: GameState, a: Action): ActionResult {
       const p = s.porters.find((x) => x.id === a.porter);
       if (!p) return { ok: false, reason: "No such porter" };
       if (a.lodge !== null && !s.lodges[a.lodge]) return { ok: false, reason: "No such lodge" };
-      if (p.phase === "up") return { ok: false, reason: `${p.name} is on the way up. Change it when they're back.` };
+      if (p.phase === "up")
+        return { ok: false, reason: `${p.name} is on the way up. Change it when they're back.` };
       p.lodge = a.lodge;
       break;
     }
@@ -431,7 +489,8 @@ export function act(state: GameState, a: Action): ActionResult {
       break;
     }
     case "load": {
-      if (!(LOADS as readonly number[]).includes(a.load)) return { ok: false, reason: "Loads are 20, 25 or 30 kg" };
+      if (!(LOADS as readonly number[]).includes(a.load))
+        return { ok: false, reason: "Loads are 20, 25 or 30 kg" };
       s.policy.load = a.load;
       break;
     }
@@ -443,7 +502,11 @@ export function act(state: GameState, a: Action): ActionResult {
       spend(s, cost);
       s.policy.gear = true;
       for (const p of s.porters) p.gear = true;
-      log(s, "Warm jackets, boots and sunglasses for every porter. They can carry up high now.", "good");
+      log(
+        s,
+        "Warm jackets, boots and sunglasses for every porter. They can carry up high now.",
+        "good",
+      );
       break;
     }
     case "dashainBonus": {
@@ -468,9 +531,10 @@ function runPorters(s: GameState, rand: () => number) {
       continue;
     }
     if (p.phase === "up" || p.phase === "down") {
-      const stop = p.lodge !== null ? s.lodges[p.lodge]?.stop ?? 0 : 0;
+      const stop = p.lodge !== null ? (s.lodges[p.lodge]?.stop ?? 0) : 0;
       // Snow ahead: wait where they are.
-      if (p.phase === "up" && s.snowClosed && stop >= s.snowClosed.from && p.daysLeft <= 1) continue;
+      if (p.phase === "up" && s.snowClosed && stop >= s.snowClosed.from && p.daysLeft <= 1)
+        continue;
       p.daysLeft--;
       if (p.daysLeft > 0) continue;
       if (p.phase === "up" && p.lodge !== null) {
@@ -503,7 +567,8 @@ function runPorters(s: GameState, rand: () => number) {
     p.load = load;
     p.phase = "up";
     const stop = s.lodges[p.lodge].stop;
-    p.legDays = p.daysLeft = STOPS[stop].daysUp + (s.landslideDays > 0 ? 1 + randInt(rand, 0, 1) : 0);
+    p.legDays = p.daysLeft =
+      STOPS[stop].daysUp + (s.landslideDays > 0 ? 1 + randInt(rand, 0, 1) : 0);
   }
 }
 
@@ -524,16 +589,29 @@ function weatherEvents(s: GameState, rand: () => number) {
   }
   if (s.landslideDays > 0) {
     s.landslideDays--;
-    if (s.landslideDays === 0) log(s, "The landslide is cleared. Porters walk at their usual pace.", "good");
+    if (s.landslideDays === 0)
+      log(s, "The landslide is cleared. Porters walk at their usual pace.", "good");
   }
   if (s.weather === "storm" && season !== "monsoon") {
     const from = randInt(rand, 2, 3);
     const days = randInt(rand, 2, 3);
     s.snowClosed = { from, days: Math.max(days, s.snowClosed?.days ?? 0) };
-    log(s, `Blizzard! The trail is closed from ${STOPS[from].name} up for ${days} days. Trekkers up there are stuck, and they still need to eat.`, "bad");
-  } else if ((s.weather === "storm" || (s.weather === "rain" && rand() < 0.08)) && season === "monsoon" && s.landslideDays === 0) {
+    log(
+      s,
+      `Blizzard! The trail is closed from ${STOPS[from].name} up for ${days} days. Trekkers up there are stuck, and they still need to eat.`,
+      "bad",
+    );
+  } else if (
+    (s.weather === "storm" || (s.weather === "rain" && rand() < 0.08)) &&
+    season === "monsoon" &&
+    s.landslideDays === 0
+  ) {
     s.landslideDays = randInt(rand, 2, 4);
-    log(s, `A landslide covers part of the trail. Porter trips take longer for ${s.landslideDays} days.`, "bad");
+    log(
+      s,
+      `A landslide covers part of the trail. Porter trips take longer for ${s.landslideDays} days.`,
+      "bad",
+    );
   } else if (s.weather === "snow" && rand() < 0.25 && !s.snowClosed) {
     s.snowClosed = { from: 4, days: 1 };
     log(s, `Deep snow closes the trail at ${STOPS[4].name} for a day.`, "bad");
@@ -554,17 +632,26 @@ function dashain(s: GameState) {
     const bonus = s.porters.length * s.policy.wage * DASHAIN_BONUS_DAYS;
     spend(s, bonus);
     s.morale = Math.min(100, s.morale + 20);
-    log(s, `Dashain! Your porters go home to their families for ${DASHAIN_DAYS} days, each with a bonus of ${DASHAIN_BONUS_DAYS} days' pay.`, "good");
+    log(
+      s,
+      `Dashain! Your porters go home to their families for ${DASHAIN_DAYS} days, each with a bonus of ${DASHAIN_BONUS_DAYS} days' pay.`,
+      "good",
+    );
   } else {
     s.morale = Math.max(0, s.morale - 15);
-    log(s, `Dashain! Your porters go home for ${DASHAIN_DAYS} days. No bonus this year, and they noticed.`, "bad");
+    log(
+      s,
+      `Dashain! Your porters go home for ${DASHAIN_DAYS} days. No bonus this year, and they noticed.`,
+      "bad",
+    );
   }
 }
 
 function trekkers(s: GameState, rand: () => number) {
   const season = seasonOf(s.day);
   const fame = Math.min(1.5, 1 + s.stats.guests / 4000);
-  const mean = BASE_TREKKERS * SEASON_INFO[season].trekkers * WEATHER_INFO[s.weather].trekkers * fame;
+  const mean =
+    BASE_TREKKERS * SEASON_INFO[season].trekkers * WEATHER_INFO[s.weather].trekkers * fame;
   return around(rand, mean, 0.25);
 }
 
@@ -575,7 +662,9 @@ function groupBooking(s: GameState, rand: () => number) {
   if (rand() >= chance) return;
   const options = s.lodges
     .map((l, i) => ({ l, i }))
-    .filter(({ l }) => l.rating >= 2.5 && beds(l) >= 6 && !(s.snowClosed && l.stop >= s.snowClosed.from));
+    .filter(
+      ({ l }) => l.rating >= 2.5 && beds(l) >= 6 && !(s.snowClosed && l.stop >= s.snowClosed.from),
+    );
   if (options.length === 0) return;
   const { l, i } = options[Math.floor(rand() * options.length)];
   const size = Math.min(beds(l), randInt(rand, 6, 12));
@@ -607,7 +696,16 @@ function night(s: GameState, rand: () => number, startedToday: number) {
       const priceB = l.price === "low" ? 0.12 : l.price === "high" ? -0.12 : 0;
       const priceC = l.price === "low" ? 0.02 : l.price === "high" ? -0.03 : 0;
       const shareB = clamp(0.16 + 0.05 * l.rating + 0.02 * l.kitchen + priceB, 0.02, 0.85);
-      const shareC = clamp(0.08 + 0.05 * l.rating + (l.shower > 0 ? 0.07 : 0) + 0.05 * l.comfort + 0.02 * l.kitchen + priceC, 0.02, 0.85);
+      const shareC = clamp(
+        0.08 +
+          0.05 * l.rating +
+          (l.shower > 0 ? 0.07 : 0) +
+          0.05 * l.comfort +
+          0.02 * l.kitchen +
+          priceC,
+        0.02,
+        0.85,
+      );
       wantBackpack = around(rand, onTrail * (1 - comfortShare) * shareB, 0.3);
       wantComfort = around(rand, onTrail * comfortShare * shareC, 0.3);
       if (s.group && s.group.lodge === idx) group = s.group.size;
@@ -627,7 +725,12 @@ function night(s: GameState, rand: () => number, startedToday: number) {
     l.food = Math.max(0, l.food - fed * USE.food);
     l.fuel = Math.max(0, l.fuel - fed * USE.cookingFuel);
     // A stove in the dining room on cold nights up high.
-    const stoveOn = l.comfort >= 1 && l.stop >= 2 && (season === "winter" || season === "spring") && guests > 0 && l.fuel >= USE.stoveFuel;
+    const stoveOn =
+      l.comfort >= 1 &&
+      l.stop >= 2 &&
+      (season === "winter" || season === "spring") &&
+      guests > 0 &&
+      l.fuel >= USE.stoveFuel;
     if (stoveOn) l.fuel -= USE.stoveFuel;
 
     // Showers: comfort guests and groups all want one, backpackers half the time.
@@ -650,7 +753,11 @@ function night(s: GameState, rand: () => number, startedToday: number) {
     const fedComfort = Math.min(fed, comfort + group);
     const fedBackpack = fed - fedComfort;
     const income = Math.round(
-      guests * bed + fedBackpack * meal + fedComfort * meal * 1.35 + group * bed * 0.1 + hotShowers * shower,
+      guests * bed +
+        fedBackpack * meal +
+        fedComfort * meal * 1.35 +
+        group * bed * 0.1 +
+        hotShowers * shower,
     );
     l.guests += guests;
     nightIncome += income;
@@ -684,13 +791,32 @@ function night(s: GameState, rand: () => number, startedToday: number) {
       l.rating = clamp(l.rating * 0.88 + happy * 0.12, 0, 5);
     }
 
-    l.last = { backpackers: backpack, comfort, group, turnedAway, hungry, hotShowers, coldShowers, income, happiness: happy };
+    l.last = {
+      backpackers: backpack,
+      comfort,
+      group,
+      turnedAway,
+      hungry,
+      hotShowers,
+      coldShowers,
+      income,
+      happiness: happy,
+    };
 
-    if (hungry > 0) log(s, `${l.name} ran out of ${l.food < USE.food ? "food" : "gas for cooking"}. ${hungry} guest${hungry === 1 ? "" : "s"} went to bed hungry.`, "bad");
+    if (hungry > 0)
+      log(
+        s,
+        `${l.name} ran out of ${l.food < USE.food ? "food" : "gas for cooking"}. ${hungry} guest${hungry === 1 ? "" : "s"} went to bed hungry.`,
+        "bad",
+      );
     const left = stockTarget(l);
     if (l.food < left.food * 0.3 || l.fuel < left.fuel * 0.3) {
       const anyone = s.porters.some((p) => p.lodge === idx);
-      warnOnce(s, `low:${idx}`, `${l.name} is running low on ${l.food < left.food * 0.3 ? "food" : "gas"}.${anyone ? "" : " No porter is assigned to it."}`);
+      warnOnce(
+        s,
+        `low:${idx}`,
+        `${l.name} is running low on ${l.food < left.food * 0.3 ? "food" : "gas"}.${anyone ? "" : " No porter is assigned to it."}`,
+      );
     }
     s.stats.turnedAway += turnedAway;
   });
@@ -698,7 +824,10 @@ function night(s: GameState, rand: () => number, startedToday: number) {
   s.cash += nightIncome;
   s.stats.income += nightIncome;
   s.stats.bestNight = Math.max(s.stats.bestNight, nightIncome);
-  s.stats.guests += s.lodges.reduce((n, l) => n + (l.last ? l.last.backpackers + l.last.comfort + l.last.group : 0), 0);
+  s.stats.guests += s.lodges.reduce(
+    (n, l) => n + (l.last ? l.last.backpackers + l.last.comfort + l.last.group : 0),
+    0,
+  );
 }
 
 function porterMorale(s: GameState, rand: () => number) {
@@ -709,13 +838,22 @@ function porterMorale(s: GameState, rand: () => number) {
     if (candidates.length > 0) {
       const p = candidates[Math.floor(rand() * candidates.length)];
       s.porters = s.porters.filter((x) => x !== p);
-      log(s, `${p.name} has found better work and leaves. Low pay and heavy loads make porters go.`, "bad");
+      log(
+        s,
+        `${p.name} has found better work and leaves. Low pay and heavy loads make porters go.`,
+        "bad",
+      );
     }
   }
   if (dayOfSeason(s.day) % 5 === 0) {
     s.hireable = Math.max(s.hireable, Math.floor(1 + s.morale / 30));
   }
-  if (s.cash < 0) warnOnce(s, "cash:neg", "You're in debt. Wages and supplies still need paying, so cut costs or raise prices.");
+  if (s.cash < 0)
+    warnOnce(
+      s,
+      "cash:neg",
+      "You're in debt. Wages and supplies still need paying, so cut costs or raise prices.",
+    );
   else clearWarn(s, "cash:neg");
 }
 
@@ -758,7 +896,10 @@ export interface AwaySummary {
 }
 
 /** Play out days that passed while the player was away. */
-export function catchUp(state: GameState, days: number): { state: GameState; summary: AwaySummary } {
+export function catchUp(
+  state: GameState,
+  days: number,
+): { state: GameState; summary: AwaySummary } {
   let s = state;
   for (let i = 0; i < days; i++) s = advanceDay(s);
   return {
@@ -789,18 +930,73 @@ export interface Goal {
 }
 
 export const GOALS: readonly Goal[] = [
-  { id: "first-guests", name: "Busy kitchen", hint: "Host 20 guests.", done: (s) => s.stats.guests >= 20 },
-  { id: "menu", name: "More than dal bhat", hint: "Add chiya and momo to a menu.", done: (s) => s.lodges.some((l) => l.kitchen >= 1) },
-  { id: "hot-shower", name: "Hot water", hint: "Put in a hot shower.", done: (s) => s.lodges.some((l) => l.shower >= 1) },
-  { id: "second-lodge", name: "Up the trail", hint: "Open a second lodge.", done: (s) => s.lodges.length >= 2 },
+  {
+    id: "first-guests",
+    name: "Busy kitchen",
+    hint: "Host 20 guests.",
+    done: (s) => s.stats.guests >= 20,
+  },
+  {
+    id: "menu",
+    name: "More than dal bhat",
+    hint: "Add chiya and momo to a menu.",
+    done: (s) => s.lodges.some((l) => l.kitchen >= 1),
+  },
+  {
+    id: "hot-shower",
+    name: "Hot water",
+    hint: "Put in a hot shower.",
+    done: (s) => s.lodges.some((l) => l.shower >= 1),
+  },
+  {
+    id: "second-lodge",
+    name: "Up the trail",
+    hint: "Open a second lodge.",
+    done: (s) => s.lodges.length >= 2,
+  },
   { id: "team", name: "A real team", hint: "Have 4 porters.", done: (s) => s.porters.length >= 4 },
-  { id: "fair-boss", name: "Fair boss", hint: "Warm gear for everyone and porter morale above 75.", done: (s) => s.policy.gear && s.morale >= 75 },
-  { id: "five-star", name: "Trekkers' favourite", hint: "Get a lodge to 4.5 stars.", done: (s) => s.lodges.some((l) => l.rating >= 4.5) },
-  { id: "full-year", name: "Four seasons", hint: "Run your lodges for a whole year.", done: (s) => s.day >= DAYS_PER_YEAR },
-  { id: "yak", name: "Above the trees", hint: `Open a lodge at ${STOPS[3].name}.`, done: (s) => s.lodges.length >= 4 },
-  { id: "glacier", name: "End of the trail", hint: `Open a lodge at ${STOPS[4].name}.`, done: (s) => s.lodges.length >= 5 },
-  { id: "half-million", name: "Good seasons", hint: "Take in Rs 5,00,000 in total.", done: (s) => s.stats.income >= 500_000 },
-  { id: "legend", name: "Legend of the trail", hint: "Host 2,000 guests.", done: (s) => s.stats.guests >= 2000 },
+  {
+    id: "fair-boss",
+    name: "Fair boss",
+    hint: "Warm gear for everyone and porter morale above 75.",
+    done: (s) => s.policy.gear && s.morale >= 75,
+  },
+  {
+    id: "five-star",
+    name: "Trekkers' favourite",
+    hint: "Get a lodge to 4.5 stars.",
+    done: (s) => s.lodges.some((l) => l.rating >= 4.5),
+  },
+  {
+    id: "full-year",
+    name: "Four seasons",
+    hint: "Run your lodges for a whole year.",
+    done: (s) => s.day >= DAYS_PER_YEAR,
+  },
+  {
+    id: "yak",
+    name: "Above the trees",
+    hint: `Open a lodge at ${STOPS[3].name}.`,
+    done: (s) => s.lodges.length >= 4,
+  },
+  {
+    id: "glacier",
+    name: "End of the trail",
+    hint: `Open a lodge at ${STOPS[4].name}.`,
+    done: (s) => s.lodges.length >= 5,
+  },
+  {
+    id: "half-million",
+    name: "Good seasons",
+    hint: "Take in Rs 5,00,000 in total.",
+    done: (s) => s.stats.income >= 500_000,
+  },
+  {
+    id: "legend",
+    name: "Legend of the trail",
+    hint: "Host 2,000 guests.",
+    done: (s) => s.stats.guests >= 2000,
+  },
 ];
 
 function checkGoals(s: GameState) {
@@ -826,6 +1022,12 @@ export function rupees(n: number): string {
 export function isGameState(x: unknown): x is GameState {
   if (!x || typeof x !== "object") return false;
   const s = x as Partial<GameState>;
-  return s.v === 1 && typeof s.day === "number" && typeof s.cash === "number" && Array.isArray(s.lodges) && Array.isArray(s.porters) && s.lodges.length > 0;
+  return (
+    s.v === 1 &&
+    typeof s.day === "number" &&
+    typeof s.cash === "number" &&
+    Array.isArray(s.lodges) &&
+    Array.isArray(s.porters) &&
+    s.lodges.length > 0
+  );
 }
-

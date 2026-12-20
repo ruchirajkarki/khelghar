@@ -35,7 +35,12 @@ export function loadAtlas(game: string): Promise<Atlas | null> {
               url: base + j.meta.image,
               w: j.meta.size.w,
               h: j.meta.size.h,
-              frames: Object.fromEntries(Object.entries(j.frames as Record<string, { frame: Frame }>).map(([k, v]) => [k, v.frame])),
+              frames: Object.fromEntries(
+                Object.entries(j.frames as Record<string, { frame: Frame }>).map(([k, v]) => [
+                  k,
+                  v.frame,
+                ]),
+              ),
               animations: j.animations ?? {},
             }
           : null,
@@ -59,11 +64,17 @@ export function useAtlas(game: string): Atlas | null {
 }
 
 /** Style for one frame fitted (contain) into a box of `size` px (or w x h). */
-export function frameStyle(atlas: Atlas | null, name: string, size: number, height = size): CSSProperties | null {
+export function frameStyle(
+  atlas: Atlas | null,
+  name: string,
+  size: number,
+  height = size,
+): CSSProperties | null {
   const f = atlas?.frames[name];
   if (!atlas || !f) return null;
   const k = Math.min(size / f.w, height / f.h);
-  const w = f.w * k, h = f.h * k;
+  const w = f.w * k,
+    h = f.h * k;
   return {
     width: w,
     height: h,
@@ -74,7 +85,12 @@ export function frameStyle(atlas: Atlas | null, name: string, size: number, heig
   };
 }
 
-export function useArtFrame(game: string, name: string, size: number, height = size): CSSProperties | null {
+export function useArtFrame(
+  game: string,
+  name: string,
+  size: number,
+  height = size,
+): CSSProperties | null {
   return frameStyle(useAtlas(game), name, size, height);
 }
 
@@ -85,7 +101,8 @@ export function useArtFrame(game: string, name: string, size: number, height = s
 export function fluidFrameStyle(atlas: Atlas | null, name: string): CSSProperties | null {
   const f = atlas?.frames[name];
   if (!atlas || !f) return null;
-  const pos = (at: number, size: number, whole: number) => (whole === size ? 0 : (at / (whole - size)) * 100);
+  const pos = (at: number, size: number, whole: number) =>
+    whole === size ? 0 : (at / (whole - size)) * 100;
   return {
     width: "100%",
     aspectRatio: `${f.w} / ${f.h}`,

@@ -6,11 +6,19 @@
  * It knows nothing about the rules: the game calls sync() every frame with
  * the queue, and events() with what just happened.
  */
-import { woodGrain } from "@/lib/art";
-import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
-import { loadArtAnims } from "@/lib/art/images";
+
+import {
+  type Customer,
+  type CustomerType,
+  type ItemId,
+  type Progress,
+  type ShopEvent,
+  STAGES,
+} from "@khelghar/chiya";
 import type { ChiyaLook, Theme } from "@khelghar/themes";
-import { STAGES, type Customer, type CustomerType, type ItemId, type Progress, type ShopEvent } from "@khelghar/chiya";
+import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
+import { woodGrain } from "@/lib/art";
+import { loadArtAnims } from "@/lib/art/images";
 
 /** Signboard words per stage (Latin letters, so every device can show them). */
 const SIGN = ["CHIYA", "CHIYA PASAL", "CHIYA GHAR", "CAFÉ"];
@@ -60,8 +68,12 @@ function arc(g: Graphics, cx: number, cy: number, r: number, a0: number, a1: num
 }
 
 function mix(a: number, b: number, t: number) {
-  const ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
-  const br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
+  const ar = (a >> 16) & 255,
+    ag = (a >> 8) & 255,
+    ab = a & 255;
+  const br = (b >> 16) & 255,
+    bg = (b >> 8) & 255,
+    bb = b & 255;
   return (
     (Math.round(ar + (br - ar) * t) << 16) |
     (Math.round(ag + (bg - ag) * t) << 8) |
@@ -113,7 +125,14 @@ export class StallView {
     el.appendChild(this.app.canvas);
     this.app.canvas.style.touchAction = "manipulation";
     this.app.canvas.style.cursor = "pointer";
-    this.app.stage.addChild(this.scene, this.signLayer, this.stoveLayer, this.steam, this.people, this.fx);
+    this.app.stage.addChild(
+      this.scene,
+      this.signLayer,
+      this.stoveLayer,
+      this.steam,
+      this.people,
+      this.fx,
+    );
     this.app.stage.eventMode = "static";
     this.app.stage.hitArea = this.app.screen;
     this.app.stage.on("pointerdown", () => this.onTap());
@@ -188,7 +207,17 @@ export class StallView {
   private redraw() {
     if (!this.ready || !this.progress) return;
     const p = this.progress;
-    const key = [this.W, this.H, this.theme.id, p.stage, p.upgrades.stove, p.upgrades.bench, p.upgrades.sign, p.upgrades.wifi, p.upgrades.radio].join("|");
+    const key = [
+      this.W,
+      this.H,
+      this.theme.id,
+      p.stage,
+      p.upgrades.stove,
+      p.upgrades.bench,
+      p.upgrades.sign,
+      p.upgrades.wifi,
+      p.upgrades.radio,
+    ].join("|");
     if (key === this.sceneKey) return;
     this.sceneKey = key;
     this.drawScene();
@@ -204,19 +233,27 @@ export class StallView {
     // Sky in soft bands.
     const bands = 36;
     for (let i = 0; i < bands; i++) {
-      g.rect(0, (i * this.groundY) / bands, W, this.groundY / bands + 1).fill(mix(L.sky[0], L.sky[1], i / (bands - 1)));
+      g.rect(0, (i * this.groundY) / bands, W, this.groundY / bands + 1).fill(
+        mix(L.sky[0], L.sky[1], i / (bands - 1)),
+      );
     }
     if (L.skyDots.length) {
       const r = rng(7);
       for (let i = 0; i < 40; i++) {
-        g.circle(r() * W, r() * this.groundY * 0.6, (0.2 + r() * 0.35) * u).fill({ color: L.skyDots[i % L.skyDots.length], alpha: 0.5 + r() * 0.5 });
+        g.circle(r() * W, r() * this.groundY * 0.6, (0.2 + r() * 0.35) * u).fill({
+          color: L.skyDots[i % L.skyDots.length],
+          alpha: 0.5 + r() * 0.5,
+        });
       }
     }
     // Far mountains, pale with haze, behind the hills.
     const rf = rng(19);
     g.moveTo(0, this.groundY - 26 * u);
     for (let x = 0; x <= W + 30 * u; x += 18 * u) g.lineTo(x, this.groundY - (24 + rf() * 22) * u);
-    g.lineTo(W, this.groundY).lineTo(0, this.groundY).closePath().fill(mix(L.hills, L.sky[1], 0.55));
+    g.lineTo(W, this.groundY)
+      .lineTo(0, this.groundY)
+      .closePath()
+      .fill(mix(L.hills, L.sky[1], 0.55));
     // Hills on the skyline (always the same shape).
     const r = rng(3);
     g.moveTo(0, this.groundY - 18 * u);
@@ -224,20 +261,30 @@ export class StallView {
     g.lineTo(W, this.groundY).lineTo(0, this.groundY).closePath().fill(L.hills);
     g.moveTo(0, this.groundY - 8 * u);
     for (let x = 0; x <= W + 20 * u; x += 14 * u) g.lineTo(x, this.groundY - (5 + r() * 8) * u);
-    g.lineTo(W, this.groundY).lineTo(0, this.groundY).closePath().fill(mix(L.hills, L.street, 0.45));
+    g.lineTo(W, this.groundY)
+      .lineTo(0, this.groundY)
+      .closePath()
+      .fill(mix(L.hills, L.street, 0.45));
 
     // Street: a stone kerb, worn tarmac with patches, and the centre line.
     g.rect(0, this.groundY, W, H - this.groundY).fill(L.street);
     g.rect(0, this.groundY, W, 2.2 * u).fill(mix(L.street, 0xffffff, 0.12));
-    for (let x = 0; x < W; x += 9 * u) g.rect(x, this.groundY, 0.3 * u, 2.2 * u).fill({ color: 0x000000, alpha: 0.18 });
+    for (let x = 0; x < W; x += 9 * u)
+      g.rect(x, this.groundY, 0.3 * u, 2.2 * u).fill({ color: 0x000000, alpha: 0.18 });
     const rs = rng(29);
     for (let i = 0; i < 26; i++) {
-      g.ellipse(rs() * W, this.groundY + (4 + rs() * (H - this.groundY - 6 * u) / u) * u, (2 + rs() * 6) * u, (0.5 + rs()) * u).fill({
+      g.ellipse(
+        rs() * W,
+        this.groundY + (4 + (rs() * (H - this.groundY - 6 * u)) / u) * u,
+        (2 + rs() * 6) * u,
+        (0.5 + rs()) * u,
+      ).fill({
         color: rs() < 0.5 ? 0x000000 : 0xffffff,
         alpha: 0.05,
       });
     }
-    for (let x = u * 2; x < W; x += 12 * u) g.rect(x, this.groundY + 12 * u, 6 * u, 0.8 * u).fill(L.streetLine);
+    for (let x = u * 2; x < W; x += 12 * u)
+      g.rect(x, this.groundY + 12 * u, 6 * u, 0.8 * u).fill(L.streetLine);
     g.rect(0, this.groundY + 2.2 * u, W, 0.8 * u).fill(mix(L.street, 0x000000, 0.25));
 
     if (p.stage === 0) this.drawCart(g);
@@ -252,11 +299,14 @@ export class StallView {
     }
     // Radio on the counter.
     if (p.upgrades.radio > 0) {
-      const rx = this.counterX + 1.5 * u, ry = this.counterTop - 5 * u;
+      const rx = this.counterX + 1.5 * u,
+        ry = this.counterTop - 5 * u;
       g.roundRect(rx, ry, 7 * u, 4.6 * u, 0.8 * u).fill(L.woodDark);
       g.circle(rx + 2.2 * u, ry + 2.3 * u, 1.4 * u).fill(mix(L.woodDark, L.wood, 0.6));
       g.rect(rx + 4.4 * u, ry + 1.2 * u, 1.8 * u, 0.5 * u).fill(L.sign.text);
-      g.moveTo(rx + 6 * u, ry).lineTo(rx + 8.5 * u, ry - 4 * u).stroke({ width: 0.3 * u, color: L.woodDark });
+      g.moveTo(rx + 6 * u, ry)
+        .lineTo(rx + 8.5 * u, ry - 4 * u)
+        .stroke({ width: 0.3 * u, color: L.woodDark });
     }
     this.layoutStoves();
   }
@@ -265,8 +315,10 @@ export class StallView {
   private stoveSpots: { x: number; y: number }[] = [];
 
   private drawCart(g: Graphics) {
-    const L = this.look, u = this.u;
-    const x = this.counterX, w = Math.min(46 * u, this.W - x - 3 * u);
+    const L = this.look,
+      u = this.u;
+    const x = this.counterX,
+      w = Math.min(46 * u, this.W - x - 3 * u);
     const top = this.groundY - 26 * u;
     this.counterTop = top;
     // Awning poles and striped awning.
@@ -293,8 +345,10 @@ export class StallView {
   }
 
   private drawShop(g: Graphics, stage: number) {
-    const L = this.look, u = this.u;
-    const x = this.stallX, right = this.W + 2 * u;
+    const L = this.look,
+      u = this.u;
+    const x = this.stallX,
+      right = this.W + 2 * u;
     const w = right - x;
     const storeys = stage >= 2 ? 2 : 1;
     const wallTop = this.groundY - (storeys === 2 ? 66 : 48) * u;
@@ -302,24 +356,41 @@ export class StallView {
     this.counterTop = top;
     // Walls, with a shaded side edge and a soft light from the left.
     g.rect(x, wallTop, w, this.groundY - wallTop).fill(L.wall);
-    for (let i = 0; i < 6; i++) g.rect(x, wallTop, w, (this.groundY - wallTop) * (0.25 * (6 - i)) / 6).fill({ color: 0x000000, alpha: 0.025 });
+    for (let i = 0; i < 6; i++)
+      g.rect(x, wallTop, w, ((this.groundY - wallTop) * (0.25 * (6 - i))) / 6).fill({
+        color: 0x000000,
+        alpha: 0.025,
+      });
     g.rect(x, wallTop, 2.2 * u, this.groundY - wallTop).fill(L.wallShade);
     // Brick lines on the tea house.
     if (stage === 2) {
-      for (let y = wallTop + 3 * u; y < this.groundY; y += 3 * u) g.rect(x, y, w, 0.25 * u).fill({ color: L.wallShade, alpha: 0.5 });
+      for (let y = wallTop + 3 * u; y < this.groundY; y += 3 * u)
+        g.rect(x, y, w, 0.25 * u).fill({ color: L.wallShade, alpha: 0.5 });
     }
     // Roof.
     if (stage === 1) {
       // Tin roof with ridges.
-      g.moveTo(x - 4 * u, wallTop).lineTo(right, wallTop - 8 * u).lineTo(right, wallTop + 2 * u).lineTo(x - 4 * u, wallTop + 3 * u).closePath().fill(L.roof);
+      g.moveTo(x - 4 * u, wallTop)
+        .lineTo(right, wallTop - 8 * u)
+        .lineTo(right, wallTop + 2 * u)
+        .lineTo(x - 4 * u, wallTop + 3 * u)
+        .closePath()
+        .fill(L.roof);
       for (let rx = x; rx < right; rx += 3 * u) {
         const t = (rx - x + 4 * u) / (right - x + 4 * u);
-        g.moveTo(rx, wallTop - t * 8 * u + 3 * u * (1 - t)).lineTo(rx, wallTop + 2.6 * u).stroke({ width: 0.3 * u, color: mix(L.roof, 0x000000, 0.3) });
+        g.moveTo(rx, wallTop - t * 8 * u + 3 * u * (1 - t))
+          .lineTo(rx, wallTop + 2.6 * u)
+          .stroke({ width: 0.3 * u, color: mix(L.roof, 0x000000, 0.3) });
       }
     } else {
       // Sloped tile roof with a wooden strut (tea house) or a flat café parapet.
       if (stage === 2) {
-        g.moveTo(x - 6 * u, wallTop + 2 * u).lineTo(x + 6 * u, wallTop - 8 * u).lineTo(right, wallTop - 8 * u).lineTo(right, wallTop + 2 * u).closePath().fill(L.roof);
+        g.moveTo(x - 6 * u, wallTop + 2 * u)
+          .lineTo(x + 6 * u, wallTop - 8 * u)
+          .lineTo(right, wallTop - 8 * u)
+          .lineTo(right, wallTop + 2 * u)
+          .closePath()
+          .fill(L.roof);
         g.rect(x - 6 * u, wallTop + 2 * u, right - x + 6 * u, 1.2 * u).fill(L.woodDark);
       } else {
         g.rect(x - 2 * u, wallTop - 4 * u, right - x + 2 * u, 5 * u).fill(L.roof);
@@ -329,17 +400,27 @@ export class StallView {
     // Upstairs carved windows (tea house and café).
     if (storeys === 2) {
       const winY = wallTop + 8 * u;
-      for (let wx = x + 8 * u; wx + 12 * u < right; wx += 18 * u) this.carvedWindow(g, wx, winY, 12 * u, 14 * u, stage);
+      for (let wx = x + 8 * u; wx + 12 * u < right; wx += 18 * u)
+        this.carvedWindow(g, wx, winY, 12 * u, 14 * u, stage);
     }
     // Shop opening behind the counter, glowing warm.
     const openTop = top - 22 * u;
     g.rect(x + 4 * u, openTop, w - 6 * u, 22 * u).fill(mix(L.wallShade, 0x000000, 0.35));
-    g.rect(x + 4 * u, openTop, w - 6 * u, 22 * u).fill({ color: L.glow, alpha: stage === 3 ? 0.35 : 0.18 });
+    g.rect(x + 4 * u, openTop, w - 6 * u, 22 * u).fill({
+      color: L.glow,
+      alpha: stage === 3 ? 0.35 : 0.18,
+    });
     // Hanging lamps in the café.
     if (stage === 3) {
       for (let lx = x + 14 * u; lx < right - 6 * u; lx += 16 * u) {
-        g.moveTo(lx, openTop).lineTo(lx, openTop + 2 * u).stroke({ width: 0.25 * u, color: L.woodDark });
-        g.moveTo(lx - 2 * u, openTop + 3.6 * u).lineTo(lx, openTop + 1.8 * u).lineTo(lx + 2 * u, openTop + 3.6 * u).closePath().fill(L.woodDark);
+        g.moveTo(lx, openTop)
+          .lineTo(lx, openTop + 2 * u)
+          .stroke({ width: 0.25 * u, color: L.woodDark });
+        g.moveTo(lx - 2 * u, openTop + 3.6 * u)
+          .lineTo(lx, openTop + 1.8 * u)
+          .lineTo(lx + 2 * u, openTop + 3.6 * u)
+          .closePath()
+          .fill(L.woodDark);
         g.circle(lx, openTop + 4 * u, 0.9 * u).fill(L.glow);
         g.circle(lx, openTop + 4.4 * u, 3 * u).fill({ color: L.glow, alpha: 0.16 });
       }
@@ -352,23 +433,40 @@ export class StallView {
     // Counter, with wood grain and a shadow on the street in front.
     g.rect(x + 2 * u, this.groundY, w, 2.5 * u).fill({ color: 0x000000, alpha: 0.18 });
     g.rect(x + 2 * u, top, w, this.groundY - top).fill(L.wood);
-    woodGrain(g, { x: x + 2 * u, y: top, w, h: this.groundY - top }, L.wood, { seed: 6, lines: 12, alpha: 0.16 });
+    woodGrain(g, { x: x + 2 * u, y: top, w, h: this.groundY - top }, L.wood, {
+      seed: 6,
+      lines: 12,
+      alpha: 0.16,
+    });
     g.rect(x + u, top - 1.4 * u, w, 1.8 * u).fill(L.woodDark);
-    for (let px = x + 6 * u; px < right; px += 10 * u) g.rect(px, top + 3 * u, 0.4 * u, this.groundY - top - 5 * u).fill({ color: L.woodDark, alpha: 0.6 });
+    for (let px = x + 6 * u; px < right; px += 10 * u)
+      g.rect(px, top + 3 * u, 0.4 * u, this.groundY - top - 5 * u).fill({
+        color: L.woodDark,
+        alpha: 0.6,
+      });
     // Wi-Fi sign.
     if (this.progress!.upgrades.wifi > 0) {
-      const wx = right - 10 * u, wy = openTop + 4 * u;
-      for (let i = 3; i >= 1; i--) arc(g, wx, wy + 4 * u, i * 1.3 * u, Math.PI * 1.25, Math.PI * 1.75).stroke({ width: 0.5 * u, color: L.sign.text });
+      const wx = right - 10 * u,
+        wy = openTop + 4 * u;
+      for (let i = 3; i >= 1; i--)
+        arc(g, wx, wy + 4 * u, i * 1.3 * u, Math.PI * 1.25, Math.PI * 1.75).stroke({
+          width: 0.5 * u,
+          color: L.sign.text,
+        });
       g.circle(wx, wy + 4 * u, 0.5 * u).fill(L.sign.text);
     }
     const n = STAGES[stage].maxStoves;
     const span = Math.min(w - 16 * u, n * 14 * u);
-    this.stoveSpots = Array.from({ length: n }, (_, i) => ({ x: x + 10 * u + (span / n) * (i + 0.5), y: top }));
+    this.stoveSpots = Array.from({ length: n }, (_, i) => ({
+      x: x + 10 * u + (span / n) * (i + 0.5),
+      y: top,
+    }));
     this.shelf(g, x + 12 * u + span, top - 18 * u, Math.min(right - x - span - 16 * u, 24 * u));
   }
 
   private awning(g: Graphics, x: number, y: number, w: number, h: number) {
-    const L = this.look, u = this.u;
+    const L = this.look,
+      u = this.u;
     const stripe = 4 * u;
     let i = 0;
     for (let sx = x; sx < x + w; sx += stripe, i++) {
@@ -382,17 +480,24 @@ export class StallView {
 
   private signs: Text[] = [];
   private signboard(g: Graphics, cx: number, cy: number, w: number, stage: number) {
-    const L = this.look, u = this.u;
+    const L = this.look,
+      u = this.u;
     const h = 7 * u;
     g.roundRect(cx - w / 2, cy - h / 2, w, h, u).fill(L.sign.board);
-    g.roundRect(cx - w / 2 + 0.6 * u, cy - h / 2 + 0.6 * u, w - 1.2 * u, h - 1.2 * u, 0.6 * u).stroke({ width: 0.3 * u, color: L.sign.text, alpha: 0.6 });
+    g.roundRect(
+      cx - w / 2 + 0.6 * u,
+      cy - h / 2 + 0.6 * u,
+      w - 1.2 * u,
+      h - 1.2 * u,
+      0.6 * u,
+    ).stroke({ width: 0.3 * u, color: L.sign.text, alpha: 0.6 });
     for (const t of this.signs) t.destroy();
     this.signs = [];
     const t = new Text({
       text: SIGN[stage],
       style: {
         fontFamily: this.theme.fonts.heading,
-        fontSize: Math.max(10, 4 * u * (1 + 0.15 * (this.progress?.upgrades.sign ?? 0) / 6)),
+        fontSize: Math.max(10, 4 * u * (1 + (0.15 * (this.progress?.upgrades.sign ?? 0)) / 6)),
         fontWeight: "700",
         fill: L.sign.text,
         letterSpacing: 0.5 * u,
@@ -406,27 +511,34 @@ export class StallView {
   }
 
   private carvedWindow(g: Graphics, x: number, y: number, w: number, h: number, stage: number) {
-    const L = this.look, u = this.u;
+    const L = this.look,
+      u = this.u;
     g.rect(x - u, y - u, w + 2 * u, h + 2 * u).fill(L.woodDark);
-    g.rect(x, y, w, h).fill(stage === 3 ? { color: L.glow, alpha: 0.75 } : mix(L.woodDark, L.glow, 0.35));
+    g.rect(x, y, w, h).fill(
+      stage === 3 ? { color: L.glow, alpha: 0.75 } : mix(L.woodDark, L.glow, 0.35),
+    );
     // Lattice.
     for (let i = 1; i < 4; i++) g.rect(x + (w * i) / 4 - 0.2 * u, y, 0.4 * u, h).fill(L.wood);
     for (let i = 1; i < 4; i++) g.rect(x, y + (h * i) / 4 - 0.2 * u, w, 0.4 * u).fill(L.wood);
     // Carved lintel.
     g.rect(x - 2 * u, y - 2.4 * u, w + 4 * u, 1.6 * u).fill(L.wood);
-    for (let i = 0; i < 6; i++) g.circle(x - u + ((w + 2 * u) * i) / 5, y - 1.6 * u, 0.45 * u).fill(L.woodDark);
+    for (let i = 0; i < 6; i++)
+      g.circle(x - u + ((w + 2 * u) * i) / 5, y - 1.6 * u, 0.45 * u).fill(L.woodDark);
   }
 
   /** Jars and glasses on a shelf. */
   private shelf(g: Graphics, x: number, y: number, w: number) {
     if (w < 6 * this.u) return;
-    const L = this.look, u = this.u;
+    const L = this.look,
+      u = this.u;
     g.rect(x, y - 0.6 * u, w, 0.8 * u).fill(L.woodDark);
     let i = 0;
     for (let jx = x + u; jx + 3 * u < x + w; jx += 4 * u, i++) {
       if (i % 2 === 0) {
         g.roundRect(jx, y - 5 * u, 3 * u, 4.4 * u, 0.6 * u).fill({ color: L.glass, alpha: 0.85 });
-        g.roundRect(jx + 0.3 * u, y - 3 * u, 2.4 * u, 2.2 * u, 0.4 * u).fill(i % 4 === 0 ? L.tea : L.awning[1 % L.awning.length]);
+        g.roundRect(jx + 0.3 * u, y - 3 * u, 2.4 * u, 2.2 * u, 0.4 * u).fill(
+          i % 4 === 0 ? L.tea : L.awning[1 % L.awning.length],
+        );
         g.rect(jx - 0.2 * u, y - 5.6 * u, 3.4 * u, 0.9 * u).fill(L.woodDark);
       } else {
         this.glass(g, jx + 1.5 * u, y - 0.6 * u, 1, true);
@@ -435,11 +547,29 @@ export class StallView {
   }
 
   /** A small chiya glass standing on (cx, bottom). */
-  private glass(g: Graphics, cx: number, bottom: number, scale: number, full: boolean, dark = false) {
-    const L = this.look, u = this.u * scale;
-    g.moveTo(cx - 1.3 * u, bottom - 3.6 * u).lineTo(cx + 1.3 * u, bottom - 3.6 * u).lineTo(cx + u, bottom).lineTo(cx - u, bottom).closePath().fill({ color: L.glass, alpha: 0.9 });
+  private glass(
+    g: Graphics,
+    cx: number,
+    bottom: number,
+    scale: number,
+    full: boolean,
+    dark = false,
+  ) {
+    const L = this.look,
+      u = this.u * scale;
+    g.moveTo(cx - 1.3 * u, bottom - 3.6 * u)
+      .lineTo(cx + 1.3 * u, bottom - 3.6 * u)
+      .lineTo(cx + u, bottom)
+      .lineTo(cx - u, bottom)
+      .closePath()
+      .fill({ color: L.glass, alpha: 0.9 });
     if (full) {
-      g.moveTo(cx - 1.15 * u, bottom - 2.8 * u).lineTo(cx + 1.15 * u, bottom - 2.8 * u).lineTo(cx + 0.95 * u, bottom - 0.3 * u).lineTo(cx - 0.95 * u, bottom - 0.3 * u).closePath().fill(dark ? mix(L.tea, 0x000000, 0.55) : L.tea);
+      g.moveTo(cx - 1.15 * u, bottom - 2.8 * u)
+        .lineTo(cx + 1.15 * u, bottom - 2.8 * u)
+        .lineTo(cx + 0.95 * u, bottom - 0.3 * u)
+        .lineTo(cx - 0.95 * u, bottom - 0.3 * u)
+        .closePath()
+        .fill(dark ? mix(L.tea, 0x000000, 0.55) : L.tea);
     }
   }
 
@@ -451,7 +581,8 @@ export class StallView {
 
   private drawStoves(t: number) {
     const g = this.stoveLayer;
-    const L = this.look, u = this.u;
+    const L = this.look,
+      u = this.u;
     g.clear();
     if (!this.progress) return;
     const owned = 1 + this.progress.upgrades.stove;
@@ -462,23 +593,38 @@ export class StallView {
       const by = s.y - 4.4 * u;
       if (!have) {
         // An empty spot waiting for a stove.
-        g.roundRect(s.x - bw / 2, by, bw, 4.2 * u, 0.6 * u).stroke({ width: 0.3 * u, color: L.woodDark, alpha: 0.5 });
+        g.roundRect(s.x - bw / 2, by, bw, 4.2 * u, 0.6 * u).stroke({
+          width: 0.3 * u,
+          color: L.woodDark,
+          alpha: 0.5,
+        });
         return;
       }
       g.roundRect(s.x - bw / 2, by, bw, 4.2 * u, 0.6 * u).fill(L.stove);
-      g.rect(s.x - bw / 2 + u, by + 1.2 * u, bw - 2 * u, 0.5 * u).fill({ color: L.flame, alpha: 0.35 });
+      g.rect(s.x - bw / 2 + u, by + 1.2 * u, bw - 2 * u, 0.5 * u).fill({
+        color: L.flame,
+        alpha: 0.35,
+      });
       // Flame: flickers, bigger while brewing.
       const flick = 0.75 + 0.25 * Math.sin(t * 14 + i * 2) + (busy ? 0.35 : 0);
       for (let f = -1; f <= 1; f++) {
         const fh = (1.4 + (f === 0 ? 0.8 : 0)) * u * flick;
-        g.moveTo(s.x + f * 1.6 * u - 0.8 * u, by).quadraticCurveTo(s.x + f * 1.6 * u, by - fh * 1.8, s.x + f * 1.6 * u + 0.8 * u, by).closePath().fill({ color: L.flame, alpha: 0.9 });
+        g.moveTo(s.x + f * 1.6 * u - 0.8 * u, by)
+          .quadraticCurveTo(s.x + f * 1.6 * u, by - fh * 1.8, s.x + f * 1.6 * u + 0.8 * u, by)
+          .closePath()
+          .fill({ color: L.flame, alpha: 0.9 });
       }
       // Kettle.
       const ky = by - 2.2 * u;
       g.ellipse(s.x, ky - 2.4 * u, 3.6 * u, 3 * u).fill(L.kettle);
       g.rect(s.x - 3.2 * u, ky - 0.6 * u, 6.4 * u, 0.8 * u).fill(mix(L.kettle, 0x000000, 0.25));
-      g.moveTo(s.x + 3 * u, ky - 3 * u).lineTo(s.x + 6.2 * u, ky - 5.6 * u).stroke({ width: 0.9 * u, color: L.kettle, cap: "round" });
-      arc(g, s.x - 0.2 * u, ky - 5.2 * u, 2.4 * u, Math.PI * 1.05, Math.PI * 1.95).stroke({ width: 0.5 * u, color: mix(L.kettle, 0x000000, 0.35) });
+      g.moveTo(s.x + 3 * u, ky - 3 * u)
+        .lineTo(s.x + 6.2 * u, ky - 5.6 * u)
+        .stroke({ width: 0.9 * u, color: L.kettle, cap: "round" });
+      arc(g, s.x - 0.2 * u, ky - 5.2 * u, 2.4 * u, Math.PI * 1.05, Math.PI * 1.95).stroke({
+        width: 0.5 * u,
+        color: mix(L.kettle, 0x000000, 0.35),
+      });
       g.circle(s.x, ky - 5.4 * u, 0.6 * u).fill(mix(L.kettle, 0x000000, 0.35));
     });
   }
@@ -489,7 +635,12 @@ export class StallView {
     g.circle(0, 0, (big ? 2.2 : 1.4) * u).fill({ color: this.look.steam, alpha: 0.7 });
     g.position.set(x, y);
     this.steam.addChild(g);
-    this.puffs.push({ g, life: 1, vx: (Math.random() - 0.3) * 4 * u, vy: -(6 + Math.random() * 5) * u });
+    this.puffs.push({
+      g,
+      life: 1,
+      vx: (Math.random() - 0.3) * 4 * u,
+      vy: -(6 + Math.random() * 5) * u,
+    });
   }
 
   // ---- people ------------------------------------------------------------
@@ -516,11 +667,27 @@ export class StallView {
       pic.scale.set((33 * this.u) / frames[0].height);
       root.addChildAt(pic, 0);
     }
-    return { id: c.id, root, body, bubble, bubbleBg, ring, x, targetX: x, leaving: 0, happy: false, bob: Math.random() * 6, item: c.item, pic, frames };
+    return {
+      id: c.id,
+      root,
+      body,
+      bubble,
+      bubbleBg,
+      ring,
+      x,
+      targetX: x,
+      leaving: 0,
+      happy: false,
+      bob: Math.random() * 6,
+      item: c.item,
+      pic,
+      frames,
+    };
   }
 
   private drawPerson(g: Graphics, type: CustomerType, id: number) {
-    const L = this.look, u = this.u;
+    const L = this.look,
+      u = this.u;
     const skin = L.people.skin[id % L.people.skin.length];
     const shirt = L.people[type];
     const dark = mix(shirt, 0x000000, 0.35);
@@ -538,7 +705,13 @@ export class StallView {
     // Arms.
     g.roundRect(2.4 * u, -19.5 * u, 1.6 * u, 9 * u, 0.8 * u).fill(mix(shirt, 0x000000, 0.12));
     if (type === "office") {
-      g.moveTo(-0.5 * u, -20.6 * u).lineTo(0.5 * u, -20.6 * u).lineTo(0.8 * u, -13 * u).lineTo(0, -12 * u).lineTo(-0.8 * u, -13 * u).closePath().fill(L.awning[0]);
+      g.moveTo(-0.5 * u, -20.6 * u)
+        .lineTo(0.5 * u, -20.6 * u)
+        .lineTo(0.8 * u, -13 * u)
+        .lineTo(0, -12 * u)
+        .lineTo(-0.8 * u, -13 * u)
+        .closePath()
+        .fill(L.awning[0]);
       // Laptop bag.
       g.roundRect(3 * u, -12 * u, 4.4 * u, 3.4 * u, 0.5 * u).fill(L.people.trousers);
     }
@@ -561,16 +734,22 @@ export class StallView {
   }
 
   private drawBubble(g: Graphics, item: ItemId) {
-    const L = this.look, u = this.u;
+    const L = this.look,
+      u = this.u;
     const y = -38 * u;
     g.roundRect(-4.6 * u, y - 4.2 * u, 9.2 * u, 8.4 * u, 2.4 * u).fill(L.bubble);
-    g.moveTo(-1.2 * u, y + 4 * u).lineTo(0, y + 6 * u).lineTo(1.2 * u, y + 4 * u).closePath().fill(L.bubble);
+    g.moveTo(-1.2 * u, y + 4 * u)
+      .lineTo(0, y + 6 * u)
+      .lineTo(1.2 * u, y + 4 * u)
+      .closePath()
+      .fill(L.bubble);
     this.icon(g, item, 0, y);
   }
 
   /** Small picture of each menu item, centred on (x, y). */
   private icon(g: Graphics, item: ItemId, x: number, y: number) {
-    const L = this.look, u = this.u;
+    const L = this.look,
+      u = this.u;
     const ink = L.bubbleText;
     switch (item) {
       case "dudh-chiya":
@@ -588,11 +767,24 @@ export class StallView {
       case "biskut":
         g.circle(x, y, 2.7 * u).fill(0xd9a85a);
         g.circle(x, y, 2.7 * u).stroke({ width: 0.3 * u, color: mix(0xd9a85a, 0x000000, 0.3) });
-        for (const [dx, dy] of [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]]) g.circle(x + dx * 1.1 * u, y + dy * 1.1 * u, 0.3 * u).fill(mix(0xd9a85a, 0x000000, 0.4));
+        for (const [dx, dy] of [
+          [-1, -1],
+          [1, -1],
+          [0, 0],
+          [-1, 1],
+          [1, 1],
+        ])
+          g.circle(x + dx * 1.1 * u, y + dy * 1.1 * u, 0.3 * u).fill(mix(0xd9a85a, 0x000000, 0.4));
         break;
       case "samosa":
-        g.moveTo(x, y - 2.8 * u).lineTo(x + 3 * u, y + 2.2 * u).lineTo(x - 3 * u, y + 2.2 * u).closePath().fill(0xcf9440);
-        g.moveTo(x, y - 2.8 * u).lineTo(x + 0.4 * u, y + 2.2 * u).stroke({ width: 0.3 * u, color: mix(0xcf9440, 0x000000, 0.35) });
+        g.moveTo(x, y - 2.8 * u)
+          .lineTo(x + 3 * u, y + 2.2 * u)
+          .lineTo(x - 3 * u, y + 2.2 * u)
+          .closePath()
+          .fill(0xcf9440);
+        g.moveTo(x, y - 2.8 * u)
+          .lineTo(x + 0.4 * u, y + 2.2 * u)
+          .stroke({ width: 0.3 * u, color: mix(0xcf9440, 0x000000, 0.35) });
         break;
       case "sel-roti":
         g.circle(x, y, 2.8 * u).stroke({ width: 1.3 * u, color: 0xb8742e });
@@ -600,7 +792,10 @@ export class StallView {
         break;
       case "coffee":
         g.roundRect(x - 2.4 * u, y - 1.8 * u, 4 * u, 4 * u, 0.6 * u).fill(L.glass);
-        arc(g, x + 1.8 * u, y, 1.2 * u, -Math.PI / 2, Math.PI / 2).stroke({ width: 0.5 * u, color: L.glass });
+        arc(g, x + 1.8 * u, y, 1.2 * u, -Math.PI / 2, Math.PI / 2).stroke({
+          width: 0.5 * u,
+          color: L.glass,
+        });
         g.rect(x - 2 * u, y - 1.4 * u, 3.2 * u, 0.9 * u).fill(mix(L.tea, 0x000000, 0.5));
         g.ellipse(x - 0.4 * u, y + 2.4 * u, 3.4 * u, 0.6 * u).fill(mix(L.glass, ink, 0.25));
         break;
@@ -630,12 +825,18 @@ export class StallView {
       const y = -38 * u;
       if (i < stoveCount || c.done > 0) {
         const f = c.done / c.work;
-        g.roundRect(-4.6 * u, y + 5 * u, 9.2 * u, 1.2 * u, 0.6 * u).fill({ color: 0x000000, alpha: 0.25 });
+        g.roundRect(-4.6 * u, y + 5 * u, 9.2 * u, 1.2 * u, 0.6 * u).fill({
+          color: 0x000000,
+          alpha: 0.25,
+        });
         g.roundRect(-4.6 * u, y + 5 * u, 9.2 * u * f, 1.2 * u, 0.6 * u).fill(this.look.tea);
       } else {
         const f = Math.max(0, c.patience / c.maxPatience);
         const col = f > 0.35 ? this.look.patience[0] : this.look.patience[1];
-        arc(g, 0, y, 5.6 * u, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f).stroke({ width: 0.7 * u, color: col });
+        arc(g, 0, y, 5.6 * u, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f).stroke({
+          width: 0.7 * u,
+          color: col,
+        });
       }
     });
     for (const [id, p] of this.persons) {
@@ -710,7 +911,8 @@ export class StallView {
     // Steam from kettles that are brewing.
     const owned = 1 + this.progress.upgrades.stove;
     this.stoveSpots.forEach((s, i) => {
-      if (i < owned && i < this.queue.length && Math.random() < dt * 3) this.puff(s.x + 6 * u, s.y - 12 * u);
+      if (i < owned && i < this.queue.length && Math.random() < dt * 3)
+        this.puff(s.x + 6 * u, s.y - 12 * u);
     });
     // People walk to their spot, or off the left edge.
     const speed = 40 * u;
@@ -731,7 +933,9 @@ export class StallView {
       p.bob += dt * (walking ? 12 : 2);
       p.root.position.set(p.x, this.groundY - (walking ? Math.abs(Math.sin(p.bob)) * 0.9 * u : 0));
       p.root.scale.x = p.leaving ? -1 : 1;
-      if (p.pic && p.frames) p.pic.texture = p.frames[p.happy ? (walking && Math.sin(p.bob) > 0.6 ? 2 : 1) : walking ? 3 : 0];
+      if (p.pic && p.frames)
+        p.pic.texture =
+          p.frames[p.happy ? (walking && Math.sin(p.bob) > 0.6 ? 2 : 1) : walking ? 3 : 0];
       p.bubble.scale.x = p.leaving ? -1 : 1;
       p.bubble.y = Math.sin(p.bob * 0.5) * 0.4 * u;
     }

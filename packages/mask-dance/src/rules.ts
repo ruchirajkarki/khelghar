@@ -103,7 +103,8 @@ export const LEAP_EVERY = 16;
 export function danceMove(run: Run, note: Note, judgment: Judgment, comboAfter: number): Move {
   if (judgment === "miss") return "stumble";
   if (comboAfter > 0 && comboAfter % LEAP_EVERY === 0) return "leap";
-  if (note.pair !== null && run.results[note.pair] !== null && run.results[note.pair] !== "miss") return "spin";
+  if (note.pair !== null && run.results[note.pair] !== null && run.results[note.pair] !== "miss")
+    return "spin";
   if (note.lane === "cymbal") return "maskToss";
   return run.foot === "left" ? "stepLeft" : "stepRight";
 }
@@ -129,7 +130,8 @@ function settle(run: Run, note: Note, judgment: Judgment, offset: number | null)
 
 function nextInLane(run: Run, lane: Lane): Note | null {
   const ids = run.byLane[lane];
-  while (run.cursor[lane] < ids.length && run.results[ids[run.cursor[lane]]] !== null) run.cursor[lane]++;
+  while (run.cursor[lane] < ids.length && run.results[ids[run.cursor[lane]]] !== null)
+    run.cursor[lane]++;
   const id = ids[run.cursor[lane]];
   return id === undefined ? null : run.notes[id];
 }
@@ -140,7 +142,11 @@ export function advance(run: Run, songTime: number): HitEvent[] {
   const events: HitEvent[] = [];
   run.clock = Math.max(run.clock, songTime);
   for (const lane of ["drum", "cymbal"] as const) {
-    for (let n = nextInLane(run, lane); n && n.time + WINDOWS.ok < songTime; n = nextInLane(run, lane)) {
+    for (
+      let n = nextInLane(run, lane);
+      n && n.time + WINDOWS.ok < songTime;
+      n = nextInLane(run, lane)
+    ) {
       events.push(settle(run, n, "miss", null));
     }
   }
@@ -161,8 +167,10 @@ export function tap(run: Run, lane: Lane, songTime: number): TapResult {
   const note = nextInLane(run, lane);
   if (!note) return { missed, hit: null };
   const offset = songTime - note.time;
-  if (Math.abs(offset) <= WINDOWS.ok) return { missed, hit: settle(run, note, judge(offset), offset) };
-  if (offset < 0 && -offset <= EARLY_MISS) return { missed, hit: settle(run, note, "miss", offset) };
+  if (Math.abs(offset) <= WINDOWS.ok)
+    return { missed, hit: settle(run, note, judge(offset), offset) };
+  if (offset < 0 && -offset <= EARLY_MISS)
+    return { missed, hit: settle(run, note, "miss", offset) };
   return { missed, hit: null };
 }
 

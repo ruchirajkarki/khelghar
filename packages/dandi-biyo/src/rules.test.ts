@@ -1,16 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_OPTIONS,
-  HOLE_OUT,
-  METER_PERIOD,
-  ZONES,
   cleanOptions,
+  DEFAULT_OPTIONS,
   depthOf,
   driftLane,
   guardKnock,
+  HOLE_OUT,
   hitDistance,
   hitsAllowed,
   launchDistance,
+  METER_PERIOD,
   meterAccuracy,
   meterPos,
   msForAccuracy,
@@ -18,6 +17,7 @@ import {
   scoreInnings,
   throwLanding,
   toMetres,
+  ZONES,
   zoneOf,
 } from "./rules";
 
@@ -126,8 +126,22 @@ describe("house rules", () => {
     expect(cleanOptions({ innings: 4, maxHits: "x", scoring: "lol" })).toEqual(DEFAULT_OPTIONS);
   });
   it("keeps valid choices", () => {
-    const o = cleanOptions({ innings: 5, catchOut: false, throwBack: false, maxHits: 1, scoring: "distance", holeOutLosesAll: true });
-    expect(o).toEqual({ innings: 5, catchOut: false, throwBack: false, maxHits: 1, scoring: "distance", holeOutLosesAll: true });
+    const o = cleanOptions({
+      innings: 5,
+      catchOut: false,
+      throwBack: false,
+      maxHits: 1,
+      scoring: "distance",
+      holeOutLosesAll: true,
+    });
+    expect(o).toEqual({
+      innings: 5,
+      catchOut: false,
+      throwBack: false,
+      maxHits: 1,
+      scoring: "distance",
+      holeOutLosesAll: true,
+    });
   });
   it("changes only what is sent", () => {
     const base = cleanOptions({ innings: 5 });

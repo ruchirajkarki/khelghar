@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { LEVELS, START, STEADY_BEATS, judgeTap, stars, stepBeat } from "./pull";
 import type { Judge } from "./protocol";
+import { judgeTap, LEVELS, START, STEADY_BEATS, stars, stepBeat } from "./pull";
 
 const normal = LEVELS.normal;
 
@@ -26,11 +26,20 @@ const all = (j: Judge, n = 6) => Array.from({ length: n }, () => j);
 describe("moving the chariot", () => {
   it("goes fastest when everyone pulls together", () => {
     let p = START;
-    for (let i = 0; i < 10; i++) p = stepBeat(p, "pull", all("perfect"), [5, 5, 5, 5, 5, 5], normal, false).physics;
+    for (let i = 0; i < 10; i++)
+      p = stepBeat(p, "pull", all("perfect"), [5, 5, 5, 5, 5, 5], normal, false).physics;
     expect(p.speed).toBeGreaterThan(0.95);
     expect(p.sway).toBe(0);
     let q = START;
-    for (let i = 0; i < 10; i++) q = stepBeat(q, "pull", ["perfect", "perfect", "miss", "miss", "good", "poor"], [0, 0, 50, 140], normal, false).physics;
+    for (let i = 0; i < 10; i++)
+      q = stepBeat(
+        q,
+        "pull",
+        ["perfect", "perfect", "miss", "miss", "good", "poor"],
+        [0, 0, 50, 140],
+        normal,
+        false,
+      ).physics;
     expect(q.speed).toBeLessThan(p.speed);
     expect(q.distance).toBeLessThan(p.distance);
   });
@@ -39,14 +48,22 @@ describe("moving the chariot", () => {
     let p = START;
     let steadied = false;
     for (let i = 0; i < 30 && !steadied; i++) {
-      const out = stepBeat(p, "pull", all("miss", 3).concat(all("poor", 3)), [-150, 0, 150], normal, false);
+      const out = stepBeat(
+        p,
+        "pull",
+        all("miss", 3).concat(all("poor", 3)),
+        [-150, 0, 150],
+        normal,
+        false,
+      );
       p = out.physics;
       steadied = out.steadyStarted;
     }
     expect(steadied).toBe(true);
     expect(p.speed).toBe(0);
     expect(p.steadyLeft).toBe(STEADY_BEATS);
-    for (let i = 0; i < STEADY_BEATS; i++) p = stepBeat(p, "steady", all("rest"), [], normal, false).physics;
+    for (let i = 0; i < STEADY_BEATS; i++)
+      p = stepBeat(p, "steady", all("rest"), [], normal, false).physics;
     expect(p.steadyLeft).toBe(0);
     expect(p.sway).toBeLessThan(0.5);
   });

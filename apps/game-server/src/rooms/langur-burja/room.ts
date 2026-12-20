@@ -7,15 +7,15 @@
  * betting closes, so nobody can fake or foresee a roll.
  */
 import { randomInt } from "node:crypto";
-import { Room, type Client } from "@colyseus/core";
+import { type Client, Room } from "@colyseus/core";
 import {
+  type ClientMessages,
   DICE_COUNT,
   FACES,
-  LbTable,
-  SEATS,
-  makeTiming,
-  type ClientMessages,
   type JoinOptions,
+  LbTable,
+  makeTiming,
+  SEATS,
   type ServerMessages,
 } from "@khelghar/langur-burja";
 import { claimCode, releaseCode } from "../../codes";

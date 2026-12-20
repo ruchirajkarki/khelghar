@@ -4,7 +4,8 @@ import { TeahouseGame } from "./teahouse-game";
 
 export const metadata: Metadata = {
   title: "Teahouse Trail",
-  description: "A trekking lodge tycoon: grow one little teahouse into a chain of lodges up a mountain trail.",
+  description:
+    "A trekking lodge tycoon: grow one little teahouse into a chain of lodges up a mountain trail.",
 };
 
 export default function TeahouseTrailPage() {

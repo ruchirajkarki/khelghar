@@ -32,9 +32,36 @@ export interface GradeInfo {
 }
 
 export const GRADE_INFO: Record<Grade, GradeInfo> = {
-  II: { grade: "II", label: "Grade II", blurb: "Gentle. Good for learning to paddle together.", current: 3.0, density: 0.6, wave: 0.55, swirl: 0.65, par: 152 },
-  III: { grade: "III", label: "Grade III", blurb: "Proper rapids. You will need to steer.", current: 3.8, density: 1, wave: 1, swirl: 1, par: 135 },
-  IV: { grade: "IV", label: "Grade IV", blurb: "Big water. Paddle hard and stay in the boat.", current: 4.5, density: 1.35, wave: 1.4, swirl: 1.3, par: 125 },
+  II: {
+    grade: "II",
+    label: "Grade II",
+    blurb: "Gentle. Good for learning to paddle together.",
+    current: 3.0,
+    density: 0.6,
+    wave: 0.55,
+    swirl: 0.65,
+    par: 152,
+  },
+  III: {
+    grade: "III",
+    label: "Grade III",
+    blurb: "Proper rapids. You will need to steer.",
+    current: 3.8,
+    density: 1,
+    wave: 1,
+    swirl: 1,
+    par: 135,
+  },
+  IV: {
+    grade: "IV",
+    label: "Grade IV",
+    blurb: "Big water. Paddle hard and stay in the boat.",
+    current: 4.5,
+    density: 1.35,
+    wave: 1.4,
+    swirl: 1.3,
+    par: 125,
+  },
 };
 
 export type SectionKind = "putin" | "rocks" | "waves" | "whirlpools" | "takeout";
@@ -117,7 +144,14 @@ export function makeCourse(seed: number, grade: Grade = DEFAULT_GRADE): Course {
 
   let y = 0;
   const sections: Section[] = PLAN.map((p) => {
-    const s = { kind: p.kind, name: p.name, from: y, to: y + p.length, width: p.width, flow: p.flow };
+    const s = {
+      kind: p.kind,
+      name: p.name,
+      from: y,
+      to: y + p.length,
+      width: p.width,
+      flow: p.flow,
+    };
     y += p.length;
     return s;
   });
@@ -163,14 +197,16 @@ export function sectionAt(course: Course, y: number): Section {
 /** The middle of the river at y. Starts at x = 0. */
 export function centerAt(course: Course, y: number): number {
   let x = 0;
-  for (const b of course.bends) x += b.amp * (Math.sin((y / b.wave) * Math.PI * 2 + b.phase) - Math.sin(b.phase));
+  for (const b of course.bends)
+    x += b.amp * (Math.sin((y / b.wave) * Math.PI * 2 + b.phase) - Math.sin(b.phase));
   return x;
 }
 
 /** Slope of the middle line (dx/dy), for the current following the bends. */
 export function centerSlope(course: Course, y: number): number {
   let d = 0;
-  for (const b of course.bends) d += b.amp * Math.cos((y / b.wave) * Math.PI * 2 + b.phase) * ((Math.PI * 2) / b.wave);
+  for (const b of course.bends)
+    d += b.amp * Math.cos((y / b.wave) * Math.PI * 2 + b.phase) * ((Math.PI * 2) / b.wave);
   return d;
 }
 
@@ -214,7 +250,8 @@ export function flowAt(course: Course, x: number, y: number): { vx: number; vy: 
   const half = widthAt(course, y) / 2;
   const off = Math.min(1, Math.abs(x - c) / half);
   // Fastest in the middle, slower near the banks.
-  const vy = course.info.current * blend(course, Math.max(0, y), (s) => s.flow) * (1 - 0.4 * off * off);
+  const vy =
+    course.info.current * blend(course, Math.max(0, y), (s) => s.flow) * (1 - 0.4 * off * off);
   return { vx: vy * centerSlope(course, y), vy };
 }
 

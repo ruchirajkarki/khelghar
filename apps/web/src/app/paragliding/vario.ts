@@ -9,7 +9,8 @@ function audio(): AudioContext | null {
   if (typeof window === "undefined") return null;
   if (!ctx) {
     const AC =
-      window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return null;
     ctx = new AC();
   }
@@ -40,7 +41,14 @@ export class Vario {
     }
   }
 
-  private beep(ac: AudioContext, t: number, freq: number, len: number, wave: OscillatorType, gain: number) {
+  private beep(
+    ac: AudioContext,
+    t: number,
+    freq: number,
+    len: number,
+    wave: OscillatorType,
+    gain: number,
+  ) {
     const osc = ac.createOscillator();
     const amp = ac.createGain();
     osc.type = wave;

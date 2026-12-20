@@ -6,7 +6,7 @@
  * nudged toward the theme. If the Theme type later gets `games.mokshapat`,
  * read it here.
  */
-import { toHex, type Theme } from "@khelghar/themes";
+import { type Theme, toHex } from "@khelghar/themes";
 
 export function luminance(c: number) {
   const r = (c >> 16) & 255,

@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
+import { COURSES, cleanOptions, DEFAULT_OPTIONS } from "./options";
+import { dailySeed, kathmanduDateKey } from "./random";
 import {
-  FIELD_ALT,
-  LAKE_ALT,
-  LAUNCH_ALT,
   airAt,
   birdAt,
+  FIELD_ALT,
   groundAt,
   inCloud,
+  LAKE_ALT,
+  LAUNCH_ALT,
   makeSky,
   windAt,
 } from "./sky";
-import { cleanOptions, COURSES, DEFAULT_OPTIONS } from "./options";
-import { dailySeed, kathmanduDateKey } from "./random";
 
 describe("sky", () => {
   it("is the same for the same seed and options", () => {

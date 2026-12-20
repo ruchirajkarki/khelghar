@@ -9,11 +9,11 @@
  * life, and the next singer gets the same letter. No lives left: out.
  */
 import {
+  type Alphabet,
   canonicalLetter,
   choicesAfter,
   isAlphabet,
   randomStartLetter,
-  type Alphabet,
 } from "./letters";
 
 export class RuleError extends Error {}
@@ -53,10 +53,16 @@ const pick = <T>(choices: readonly T[], x: unknown, fallback: T): T =>
 
 /** Settings from the browser, with anything unknown replaced by the default. */
 export function cleanSettings(input: unknown, base: Settings = DEFAULT_SETTINGS): Settings {
-  const s = (input && typeof input === "object" ? input : {}) as Partial<Record<keyof Settings, unknown>>;
+  const s = (input && typeof input === "object" ? input : {}) as Partial<
+    Record<keyof Settings, unknown>
+  >;
   return {
     alphabet: isAlphabet(s.alphabet) ? s.alphabet : base.alphabet,
-    thinkSeconds: pick(THINK_CHOICES, s.thinkSeconds, base.thinkSeconds as (typeof THINK_CHOICES)[number]),
+    thinkSeconds: pick(
+      THINK_CHOICES,
+      s.thinkSeconds,
+      base.thinkSeconds as (typeof THINK_CHOICES)[number],
+    ),
     lives: pick(LIVES_CHOICES, s.lives, base.lives as (typeof LIVES_CHOICES)[number]),
     rounds: pick(ROUND_CHOICES, s.rounds, base.rounds as (typeof ROUND_CHOICES)[number]),
     threshold: pick(
@@ -130,7 +136,13 @@ export function createGame(
   if (new Set(seats).size !== seats.length) throw new RuleError("A seat can only play once.");
   return {
     settings,
-    players: seats.map((seat) => ({ seat, lives: settings.lives, songs: 0, out: false, left: false })),
+    players: seats.map((seat) => ({
+      seat,
+      lives: settings.lives,
+      songs: 0,
+      out: false,
+      left: false,
+    })),
     turn: 0,
     round: 1,
     phase: "think",
@@ -158,13 +170,15 @@ export function startSinging(s: GameState, letter?: string | null): GameState {
         ? s.choices[0]
         : null
       : canonicalLetter(s.settings.alphabet, letter);
-  if (!chosen || !s.choices.includes(chosen)) throw new RuleError("Pick one of the offered letters.");
+  if (!chosen || !s.choices.includes(chosen))
+    throw new RuleError("Pick one of the offered letters.");
   return { ...s, phase: "sing", letter: chosen };
 }
 
 /** The singer didn't start in time: a life lost, same letter for the next singer. */
 export function tooSlow(s: GameState): GameState {
-  if (s.phase !== "think") throw new RuleError("Only a singer who hasn't started can run out of time.");
+  if (s.phase !== "think")
+    throw new RuleError("Only a singer who hasn't started can run out of time.");
   return endTurn(s, "too-slow", s.choices, 0, 0);
 }
 
@@ -172,7 +186,11 @@ export function tooSlow(s: GameState): GameState {
  * The singer is done and says which letter the song ended on (null if they
  * didn't say). Everyone in `voters` but the singer votes.
  */
-export function finishSong(s: GameState, endLetter: string | null, voters: readonly number[]): GameState {
+export function finishSong(
+  s: GameState,
+  endLetter: string | null,
+  voters: readonly number[],
+): GameState {
   if (s.phase !== "sing") throw new RuleError("Nobody is singing.");
   let end: string | null = null;
   if (endLetter != null) {
@@ -206,7 +224,12 @@ export function tally(s: GameState) {
   const cast = s.voters.filter((v) => v in s.votes);
   const yes = cast.filter((v) => s.votes[v]).length;
   const no = cast.length - yes;
-  return { yes, no, waiting: s.voters.length - cast.length, needed: votesNeeded(s.settings.threshold, s.voters.length) };
+  return {
+    yes,
+    no,
+    waiting: s.voters.length - cast.length,
+    needed: votesNeeded(s.settings.threshold, s.voters.length),
+  };
 }
 
 /**
@@ -236,7 +259,13 @@ export function closeVote(s: GameState, rng: () => number = Math.random): GameSt
   return endTurn(s, "voted-down", s.letter ? [s.letter] : s.choices, yes, no);
 }
 
-function endTurn(s: GameState, outcome: Outcome, nextChoices: string[], yes: number, no: number): GameState {
+function endTurn(
+  s: GameState,
+  outcome: Outcome,
+  nextChoices: string[],
+  yes: number,
+  no: number,
+): GameState {
   const seat = singerSeat(s);
   let knockedOut = false;
   const players = s.players.map((p) => {
@@ -281,8 +310,10 @@ export function removePlayer(s: GameState, seat: number): GameState {
     delete votes[seat];
     next = { ...next, voters: next.voters.filter((v) => v !== seat), votes };
   }
-  const singing = singerSeat(s) === seat && (s.phase === "think" || s.phase === "sing" || s.phase === "vote");
-  if (singing) next = endTurn(next, "left", s.letter && s.phase !== "think" ? [s.letter] : s.choices, 0, 0);
+  const singing =
+    singerSeat(s) === seat && (s.phase === "think" || s.phase === "sing" || s.phase === "vote");
+  if (singing)
+    next = endTurn(next, "left", s.letter && s.phase !== "think" ? [s.letter] : s.choices, 0, 0);
   return next;
 }
 

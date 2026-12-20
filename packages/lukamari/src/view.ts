@@ -2,8 +2,9 @@
  * What one player may see of a game. The server sends each player only
  * this; bots get the same view as a person in their seat.
  */
-import { hidersLeft, seekerOf, totalRounds, type GameState } from "./rules";
+
 import type { GameView, PropView } from "./protocol";
+import { type GameState, hidersLeft, seekerOf, totalRounds } from "./rules";
 
 const seatOf = (id: string) => Number(id);
 
@@ -23,7 +24,11 @@ export function viewFor(g: GameState, playerId: string | null): GameView {
     for (const h of g.hiders) {
       if (h.found || h.spot === null || h.kind === null) continue;
       // The seeker gets a plain prop: same shape as a decoy, no hint who is inside.
-      props.push(onHiderSide || over ? { spot: h.spot, kind: h.kind, who: seatOf(h.id) } : { spot: h.spot, kind: h.kind });
+      props.push(
+        onHiderSide || over
+          ? { spot: h.spot, kind: h.kind, who: seatOf(h.id) }
+          : { spot: h.spot, kind: h.kind },
+      );
     }
     props.sort((a, b) => a.spot - b.spot);
   }
@@ -46,7 +51,9 @@ export function viewFor(g: GameState, playerId: string | null): GameView {
     hideEndsAt: g.hideEndsAt,
     seekStartedAt: g.seekStartedAt,
     seekEndsAt: g.seekEndsAt,
-    me: mine ? { spot: mine.spot, kind: mine.kind, found: mine.found, nextSneakAt: mine.nextSneakAt } : null,
+    me: mine
+      ? { spot: mine.spot, kind: mine.kind, found: mine.found, nextSneakAt: mine.nextSneakAt }
+      : null,
     scores: g.players.map((p) => p.score),
     lastResult:
       over && r
@@ -54,7 +61,12 @@ export function viewFor(g: GameState, playerId: string | null): GameView {
             seekerSeat: seatOf(r.seekerId),
             allFound: r.allFound,
             points: g.players.map((p) => r.points[p.id] ?? 0),
-            hiders: r.hiders.map((h) => ({ seat: seatOf(h.id), spot: h.spot, kind: h.kind, found: h.found })),
+            hiders: r.hiders.map((h) => ({
+              seat: seatOf(h.id),
+              spot: h.spot,
+              kind: h.kind,
+              found: h.found,
+            })),
           }
         : null,
   };

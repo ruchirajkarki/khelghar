@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { RaftTable, TICK_MS, makeTiming, type ChatLine, type RunResult, type Snap, type TableHost } from "./index";
+import {
+  type ChatLine,
+  makeTiming,
+  RaftTable,
+  type RunResult,
+  type Snap,
+  type TableHost,
+  TICK_MS,
+} from "./index";
 
 /** A table on a fake clock we drive by hand. */
 function setup() {
@@ -31,7 +39,16 @@ function setup() {
       loop();
     }
   };
-  return { table, snaps, chat, oops, tick, changes: () => changes, result: () => result, running: () => loop !== null };
+  return {
+    table,
+    snaps,
+    chat,
+    oops,
+    tick,
+    changes: () => changes,
+    result: () => result,
+    running: () => loop !== null,
+  };
 }
 
 describe("a raft table", () => {
@@ -58,10 +75,17 @@ describe("a raft table", () => {
     expect(table.phase).toBe("running");
     expect(snaps[0].t).toBeLessThan(0);
     // A stroke sent before the start horn is ignored.
-    expect(snaps.flatMap((s) => s.events).some((e) => e.kind === "stroke" && e.seat === 0)).toBe(false);
+    expect(snaps.flatMap((s) => s.events).some((e) => e.kind === "stroke" && e.seat === 0)).toBe(
+      false,
+    );
     table.handle("a", "stroke", { dir: 1 });
     tick(1);
-    expect(snaps.at(-1)!.events).toContainEqual({ kind: "stroke", seat: 0, dir: 1, synced: expect.any(Boolean) });
+    expect(snaps.at(-1)!.events).toContainEqual({
+      kind: "stroke",
+      seat: 0,
+      dir: 1,
+      synced: expect.any(Boolean),
+    });
   });
 
   it("runs to the beach, gives a result and can go again with the same people", () => {
@@ -87,7 +111,12 @@ describe("a raft table", () => {
     tick(80);
     table.drop("a");
     tick(60);
-    expect(snaps.slice(-60).flatMap((s) => s.events).some((e) => e.kind === "stroke" && e.seat === 0)).toBe(true);
+    expect(
+      snaps
+        .slice(-60)
+        .flatMap((s) => s.events)
+        .some((e) => e.kind === "stroke" && e.seat === 0),
+    ).toBe(true);
     table.reconnect("a");
     expect(table.seats[0]!.connected).toBe(true);
   });

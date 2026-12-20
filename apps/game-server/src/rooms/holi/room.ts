@@ -10,13 +10,13 @@
  *
  * In a private room a friend who arrives mid-match takes over a bot.
  */
-import { Room, type Client } from "@colyseus/core";
+import { type Client, Room } from "@colyseus/core";
 import {
-  HoliTable,
-  SEATS,
-  makeTiming,
   type ClientMessages,
+  HoliTable,
   type JoinOptions,
+  makeTiming,
+  SEATS,
   type ServerMessages,
 } from "@khelghar/holi";
 import { claimCode, releaseCode } from "../../codes";
@@ -29,7 +29,14 @@ const SPEED = Number(process.env.HOLI_SPEED ?? 1) || 1;
 const MATCH_SECONDS = Number(process.env.HOLI_MATCH_SECONDS ?? 180) || 180;
 const RECONNECT_SECONDS = 30;
 
-const MESSAGES: (keyof ClientMessages)[] = ["setTeam", "setSize", "start", "input", "chat", "playAgain"];
+const MESSAGES: (keyof ClientMessages)[] = [
+  "setTeam",
+  "setSize",
+  "start",
+  "input",
+  "chat",
+  "playAgain",
+];
 
 export class HoliRoom extends Room {
   maxClients = SEATS;
@@ -67,7 +74,9 @@ export class HoliRoom extends Room {
         },
         chat: (line) => this.broadcast("chat", line satisfies ServerMessages["chat"]),
         oops: (clientId, text) =>
-          this.clients.find((c) => c.sessionId === clientId)?.send("oops", { text } satisfies ServerMessages["oops"]),
+          this.clients
+            .find((c) => c.sessionId === clientId)
+            ?.send("oops", { text } satisfies ServerMessages["oops"]),
         started: () => this.lobby?.started(),
         backToLobby: () => this.lobby?.backToWaiting(),
         finished: (result, t) => {
@@ -82,7 +91,9 @@ export class HoliRoom extends Room {
               score: Math.round(result.coverage[p.team] * 100),
             })),
             winners:
-              result.winner === "draw" ? [] : result.players.filter((p) => p.team === result.winner).map((p) => p.seat),
+              result.winner === "draw"
+                ? []
+                : result.players.filter((p) => p.team === result.winner).map((p) => p.seat),
           }).catch((e) => console.error("saving scores failed", e));
         },
       },
