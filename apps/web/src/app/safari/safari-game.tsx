@@ -45,6 +45,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { StageFit, StageSplit, useGameStage } from "@/components/game-stage";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
@@ -293,10 +294,11 @@ function RideStage({ trail, startAt, canShoot, onShot, viewRef, overlay }: RideP
   }, [shoot]);
 
   return (
-    <div
-      className="relative mx-auto w-full overflow-hidden rounded-md ring-1 ring-line"
-      // Fit the whole jungle on a laptop screen: never taller than the window allows.
-      style={{ maxWidth: "max(20rem, calc((100svh - 13rem) * 5 / 3))" }}
+    <StageFit
+      ratio={VIEW_W / VIEW_H}
+      reserve="11rem"
+      normalClassName="relative mx-auto w-full overflow-hidden rounded-md ring-1 ring-line"
+      className="relative overflow-hidden rounded-md ring-1 ring-line"
     >
       <div
         ref={boxRef}
@@ -327,7 +329,7 @@ function RideStage({ trail, startAt, canShoot, onShot, viewRef, overlay }: RideP
       <p className="hidden p-2 text-center text-xs text-muted portrait:block sm:portrait:hidden">
         Turn your phone sideways for a bigger jungle.
       </p>
-    </div>
+    </StageFit>
   );
 }
 
@@ -469,12 +471,13 @@ function SoloRide({
     [roll, shutter, trail.lengthMs],
   );
 
+  const { full } = useGameStage();
   const album = scoreAlbum(photos);
   const tigerMissed =
     trail.sightings.some((s) => s.species === "tiger") &&
     !album.best.some((b) => b.species === "tiger");
   return (
-    <div className="space-y-4">
+    <div className={full ? "flex min-h-0 flex-1 flex-col gap-3" : "space-y-4"}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold">
           {daily ? `Today's safari #${dailyNumber(today)}` : "Free ride"}
@@ -718,88 +721,28 @@ function OnlineSafari({ online }: { online: ReturnType<typeof useOnline> }) {
     [roll, canRide, send, shutter],
   );
 
+  const { full } = useGameStage();
   const waiting = trip.phase === "lobby";
   const serverScore = scoreAlbum(trip.yourPhotos).total;
   const filmLeft = film - trip.yourPhotos.length;
-
-  return (
-    <div className="space-y-4">
+  const banners = (
+    <>
       {room.conn.status === "in-room" && room.conn.dropped && (
         <p className={ui.error}>Connection lost. Getting your seat back…</p>
       )}
       {room.notice && <p className={ui.error}>{room.notice}</p>}
-      <div className="grid gap-4 lg:grid-cols-[1fr_18rem]">
-        <div className="space-y-4">
-          {waiting && lobby && (lobby.mode === "quick" || isHost) && (
-            <WaitingRoom
-              lobby={lobby}
-              gameName="Chitwan Safari"
-              onStartWithBots={room.startWithBots}
-            />
-          )}
-          {waiting && lobby?.mode !== "quick" && (
-            <div className={`${ui.panel} space-y-3`}>
-              {isHost ? (
-                <>
-                  <RulesPicker
-                    rules={trip.rules}
-                    onChange={(r) => send("setRules", { rules: r })}
-                  />
-                  <button className={ui.button} onClick={() => send("start", {})}>
-                    Start the safari
-                  </button>
-                </>
-              ) : (
-                <>
-                  <p className="text-sm text-muted">{rulesText(trip.rules)}</p>
-                  <p>Waiting for the host to start the safari…</p>
-                </>
-              )}
-            </div>
-          )}
+    </>
+  );
 
-          {!waiting && (
-            <>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-semibold">Safari {trip.trip}</p>
-                <Hud
-                  timeLeft={t === null ? 0 : trip.lengthMs - Math.max(0, t)}
-                  film={Math.max(0, filmLeft)}
-                  score={serverScore}
-                  toast={toast}
-                />
-              </div>
-              <RideStage
-                trail={trail}
-                startAt={riding ? startAt : null}
-                canShoot={trip.phase === "running" && canRide && t !== null && t <= trip.lengthMs}
-                onShot={onShot}
-                viewRef={viewRef}
-                overlay={
-                  trip.phase === "countdown" && t !== null && t < 0 ? (
-                    <BigText>The jeep leaves in {Math.ceil(-t / 1000)}…</BigText>
-                  ) : riding && !canRide ? (
-                    <BigText>You&apos;ll ride on the next safari</BigText>
-                  ) : riding && t !== null && t > trip.lengthMs ? (
-                    <BigText>Developing the photos…</BigText>
-                  ) : null
-                }
-              />
-            </>
-          )}
-
-          {trip.phase === "results" && trail && (
-            <Results
-              trip={trip}
-              trail={trail}
-              viewRef={viewRef}
-              isHost={isHost}
-              onAgain={() => send("start", {})}
-            />
-          )}
-        </div>
-
-        <div className="space-y-4">
+  return (
+    <StageSplit
+      asideWidth="18rem"
+      top={
+        (room.conn.status === "in-room" && room.conn.dropped) || room.notice ? banners : undefined
+      }
+      mainClassName={full ? "flex min-h-0 flex-1 flex-col gap-3" : "space-y-4"}
+      aside={
+        <>
           <Scoreboard trip={trip} />
           <TableTalk
             lines={room.talk.lines}
@@ -811,9 +754,70 @@ function OnlineSafari({ online }: { online: ReturnType<typeof useOnline> }) {
           <button className={`${ui.quietButton} w-full`} onClick={room.leave}>
             Leave the jeep
           </button>
+        </>
+      }
+    >
+      {waiting && lobby && (lobby.mode === "quick" || isHost) && (
+        <WaitingRoom lobby={lobby} gameName="Chitwan Safari" onStartWithBots={room.startWithBots} />
+      )}
+      {waiting && lobby?.mode !== "quick" && (
+        <div className={`${ui.panel} space-y-3`}>
+          {isHost ? (
+            <>
+              <RulesPicker rules={trip.rules} onChange={(r) => send("setRules", { rules: r })} />
+              <button className={ui.button} onClick={() => send("start", {})}>
+                Start the safari
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-muted">{rulesText(trip.rules)}</p>
+              <p>Waiting for the host to start the safari…</p>
+            </>
+          )}
         </div>
-      </div>
-    </div>
+      )}
+
+      {!waiting && (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-semibold">Safari {trip.trip}</p>
+            <Hud
+              timeLeft={t === null ? 0 : trip.lengthMs - Math.max(0, t)}
+              film={Math.max(0, filmLeft)}
+              score={serverScore}
+              toast={toast}
+            />
+          </div>
+          <RideStage
+            trail={trail}
+            startAt={riding ? startAt : null}
+            canShoot={trip.phase === "running" && canRide && t !== null && t <= trip.lengthMs}
+            onShot={onShot}
+            viewRef={viewRef}
+            overlay={
+              trip.phase === "countdown" && t !== null && t < 0 ? (
+                <BigText>The jeep leaves in {Math.ceil(-t / 1000)}…</BigText>
+              ) : riding && !canRide ? (
+                <BigText>You&apos;ll ride on the next safari</BigText>
+              ) : riding && t !== null && t > trip.lengthMs ? (
+                <BigText>Developing the photos…</BigText>
+              ) : null
+            }
+          />
+        </>
+      )}
+
+      {trip.phase === "results" && trail && (
+        <Results
+          trip={trip}
+          trail={trail}
+          viewRef={viewRef}
+          isHost={isHost}
+          onAgain={() => send("start", {})}
+        />
+      )}
+    </StageSplit>
   );
 }
 

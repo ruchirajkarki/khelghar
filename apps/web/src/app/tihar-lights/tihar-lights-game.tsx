@@ -20,6 +20,7 @@ import {
   setLink,
 } from "@khelghar/tihar-lights";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { StageFit, StageSplit, useGameStage } from "@/components/game-stage";
 import { ThemeRow } from "@/components/theme/theme-picker";
 import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
@@ -82,6 +83,7 @@ function openPuzzle(mode: Mode, progress: Progress): Play {
 
 /** Rendered only in the browser (see tihar-lights-loader), so it can read the date and saved progress directly. */
 export function TiharLightsGame() {
+  const { full } = useGameStage();
   const [today] = useState(() => nepalDateKey());
   const [progress, setProgress] = useState(loadProgress);
   // First visit starts on level 1 (gentle); after that, today's puzzle.
@@ -301,11 +303,132 @@ export function TiharLightsGame() {
   };
 
   return (
-    <div className="flex w-full flex-col items-center gap-6 lg:flex-row lg:items-start lg:justify-center">
-      <div className="relative w-full max-w-[640px]">
+    <StageSplit
+      asideWidth="20rem"
+      className="flex w-full flex-col items-center gap-6 lg:flex-row lg:items-start lg:justify-center"
+      mainClassName={
+        full
+          ? "flex min-h-0 flex-1 flex-col items-center justify-center"
+          : "relative w-full max-w-[640px]"
+      }
+      asideClassName="w-full max-w-[640px] space-y-4 lg:w-80"
+      aside={
+        <>
+          <div className="grid grid-cols-2 gap-1 rounded-full bg-surface-2 p-1 ring-1 ring-line">
+            <button
+              onClick={() => setMode({ kind: "daily", date: today })}
+              className={`rounded-[4px] px-3 py-1.5 text-sm font-semibold ${mode.kind === "daily" ? "bg-accent text-accent-fg" : "text-muted hover:text-fg"}`}
+            >
+              Today&apos;s puzzle
+            </button>
+            <button
+              onClick={() =>
+                setMode({ kind: "level", level: Math.max(1, progress.levelsDone + 1) })
+              }
+              className={`rounded-[4px] px-3 py-1.5 text-sm font-semibold ${mode.kind === "level" ? "bg-accent text-accent-fg" : "text-muted hover:text-fg"}`}
+            >
+              Levels
+            </button>
+          </div>
+
+          <div className="rounded-md bg-surface p-4 ring-1 ring-line">
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="text-lg font-semibold">{title}</p>
+              <p className="text-sm text-muted" aria-label="Time">
+                {formatTime(seconds)}
+              </p>
+            </div>
+            <p className="text-xs text-muted">
+              {DIFFICULTY_NAME[diff]}
+              {mode.kind === "daily"
+                ? ` · ${WEEKDAY[new Date(`${mode.date}T00:00:00Z`).getUTCDay()]}`
+                : ""}{" "}
+              · {total} houses
+            </p>
+            <div className="mt-3 flex items-center gap-2">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
+                <div
+                  className="h-full rounded-full bg-accent transition-all"
+                  style={{ width: `${(lit / total) * 100}%` }}
+                />
+              </div>
+              <span className="text-xs text-muted">
+                {lit}/{total} lit
+              </span>
+            </div>
+            <p
+              className={`mt-3 text-sm ${over && !solved && !note ? "text-danger" : "text-muted"}`}
+              aria-live="polite"
+            >
+              {message}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2">
+            <ActionButton onClick={undo} disabled={!history.length || solved}>
+              Undo
+            </ActionButton>
+            <ActionButton onClick={giveHint} disabled={solved}>
+              Hint
+            </ActionButton>
+            <ActionButton onClick={restart} disabled={solved}>
+              Clear
+            </ActionButton>
+          </div>
+
+          {mode.kind === "level" && (
+            <LevelPath
+              progress={progress}
+              current={mode.level}
+              onPick={(level) => setMode({ kind: "level", level })}
+            />
+          )}
+
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-medium text-muted">Theme</p>
+            <button
+              onClick={() => setSoundOn(!soundOn)}
+              aria-pressed={soundOn}
+              className="rounded-[4px] bg-surface-2 px-3 py-1 text-xs font-semibold ring-1 ring-line hover:brightness-110"
+            >
+              {soundOn ? "Sound on" : "Sound off"}
+            </button>
+          </div>
+          <ThemeRow />
+
+          <details className="rounded-md bg-surface p-4 text-sm text-muted ring-1 ring-line">
+            <summary className="cursor-pointer font-semibold text-fg">How to play</summary>
+            <ul className="mt-3 list-disc space-y-1.5 pl-4">
+              <li>Each house shows how many light strings must reach it.</li>
+              <li>Strings run straight across or down to the next house in line.</li>
+              <li>Two houses can share one or two strings, never more.</li>
+              <li>Strings can&apos;t cross each other.</li>
+              <li>When a house has exactly its number, its diyo lights up.</li>
+              <li>Win when every house is lit and they all join into one neighbourhood.</li>
+              <li>Tap the gap between two houses to go 1, 2, then no strings.</li>
+            </ul>
+            <p className="mt-3">
+              Every puzzle has exactly one answer, so it can always be worked out without guessing.
+              The daily puzzle is the same for everyone and changes at midnight in Nepal. It is
+              gentler early in the week and hardest on Saturday.
+            </p>
+          </details>
+        </>
+      }
+    >
+      <StageFit
+        ratio={1}
+        reserve="7rem"
+        normalClassName="relative w-full max-w-[640px]"
+        className="relative"
+      >
         <div
           ref={containerRef}
-          className="aspect-square w-full overflow-hidden rounded-md ring-1 ring-line"
+          className={
+            full
+              ? "h-full w-full overflow-hidden rounded-md ring-1 ring-line"
+              : "aspect-square w-full overflow-hidden rounded-md ring-1 ring-line"
+          }
           aria-label="Tihar Lights puzzle"
         />
         {solved && (
@@ -356,108 +479,8 @@ export function TiharLightsGame() {
             </div>
           </div>
         )}
-      </div>
-
-      <aside className="w-full max-w-[640px] space-y-4 lg:w-80">
-        <div className="grid grid-cols-2 gap-1 rounded-full bg-surface-2 p-1 ring-1 ring-line">
-          <button
-            onClick={() => setMode({ kind: "daily", date: today })}
-            className={`rounded-[4px] px-3 py-1.5 text-sm font-semibold ${mode.kind === "daily" ? "bg-accent text-accent-fg" : "text-muted hover:text-fg"}`}
-          >
-            Today&apos;s puzzle
-          </button>
-          <button
-            onClick={() => setMode({ kind: "level", level: Math.max(1, progress.levelsDone + 1) })}
-            className={`rounded-[4px] px-3 py-1.5 text-sm font-semibold ${mode.kind === "level" ? "bg-accent text-accent-fg" : "text-muted hover:text-fg"}`}
-          >
-            Levels
-          </button>
-        </div>
-
-        <div className="rounded-md bg-surface p-4 ring-1 ring-line">
-          <div className="flex items-baseline justify-between gap-2">
-            <p className="text-lg font-semibold">{title}</p>
-            <p className="text-sm text-muted" aria-label="Time">
-              {formatTime(seconds)}
-            </p>
-          </div>
-          <p className="text-xs text-muted">
-            {DIFFICULTY_NAME[diff]}
-            {mode.kind === "daily"
-              ? ` · ${WEEKDAY[new Date(`${mode.date}T00:00:00Z`).getUTCDay()]}`
-              : ""}{" "}
-            · {total} houses
-          </p>
-          <div className="mt-3 flex items-center gap-2">
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
-              <div
-                className="h-full rounded-full bg-accent transition-all"
-                style={{ width: `${(lit / total) * 100}%` }}
-              />
-            </div>
-            <span className="text-xs text-muted">
-              {lit}/{total} lit
-            </span>
-          </div>
-          <p
-            className={`mt-3 text-sm ${over && !solved && !note ? "text-danger" : "text-muted"}`}
-            aria-live="polite"
-          >
-            {message}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-3 gap-2">
-          <ActionButton onClick={undo} disabled={!history.length || solved}>
-            Undo
-          </ActionButton>
-          <ActionButton onClick={giveHint} disabled={solved}>
-            Hint
-          </ActionButton>
-          <ActionButton onClick={restart} disabled={solved}>
-            Clear
-          </ActionButton>
-        </div>
-
-        {mode.kind === "level" && (
-          <LevelPath
-            progress={progress}
-            current={mode.level}
-            onPick={(level) => setMode({ kind: "level", level })}
-          />
-        )}
-
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-sm font-medium text-muted">Theme</p>
-          <button
-            onClick={() => setSoundOn(!soundOn)}
-            aria-pressed={soundOn}
-            className="rounded-[4px] bg-surface-2 px-3 py-1 text-xs font-semibold ring-1 ring-line hover:brightness-110"
-          >
-            {soundOn ? "Sound on" : "Sound off"}
-          </button>
-        </div>
-        <ThemeRow />
-
-        <details className="rounded-md bg-surface p-4 text-sm text-muted ring-1 ring-line">
-          <summary className="cursor-pointer font-semibold text-fg">How to play</summary>
-          <ul className="mt-3 list-disc space-y-1.5 pl-4">
-            <li>Each house shows how many light strings must reach it.</li>
-            <li>Strings run straight across or down to the next house in line.</li>
-            <li>Two houses can share one or two strings, never more.</li>
-            <li>Strings can&apos;t cross each other.</li>
-            <li>When a house has exactly its number, its diyo lights up.</li>
-            <li>Win when every house is lit and they all join into one neighbourhood.</li>
-            <li>Tap the gap between two houses to go 1, 2, then no strings.</li>
-          </ul>
-          <p className="mt-3">
-            Every puzzle has exactly one answer, so it can always be worked out without guessing.
-            The daily puzzle is the same for everyone and changes at midnight in Nepal. It is
-            gentler early in the week and hardest on Saturday.
-          </p>
-        </details>
-      </aside>
-    </div>
+      </StageFit>
+    </StageSplit>
   );
 }
 

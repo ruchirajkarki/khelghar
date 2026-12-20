@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  BOARD_H,
+  BOARD_W,
   BRUSH_SIZES,
   CHAT_MAX,
   type ChatLine,
@@ -19,7 +21,8 @@ import {
   TURN_SECONDS_CHOICES,
   type TurnSecondsChoice,
 } from "@khelghar/draw-guess";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { StageFit, StageSplit, useGameStage } from "@/components/game-stage";
 import { TableTalk } from "@/components/talk/table-talk";
 import { ArtPic } from "@/lib/art/pic";
 import { Board } from "./board";
@@ -59,28 +62,43 @@ export function DrawGuessGame() {
   }, [notice, clearNotice]);
 
   if (conn.status === "in-room" && view) {
-    return (
-      <div className="space-y-4">
+    const banners = (
+      <>
         {conn.dropped && <p className={ui.notice}>Connection lost. Getting your place back…</p>}
         {notice && <p className={ui.error}>{notice}</p>}
-        {view.stage === "lobby" || !view.game ? (
-          <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
-            <Lobby view={view} send={room.send} />
-            <div className="space-y-4">
+      </>
+    );
+    const voice = (
+      /* Guessing happens in the game's own chat; this adds voice. */
+      <TableTalk lines={[]} chat={false} voice={room.voice} onReport={room.report} />
+    );
+    if (view.stage === "lobby" || !view.game) {
+      return (
+        <StageSplit
+          asideWidth="20rem"
+          top={conn.dropped || notice ? banners : undefined}
+          aside={
+            <>
+              {voice}
               <Chat room={room} placeholder="Say hello" />
               <button className={`${ui.quietButton} w-full`} onClick={room.leave}>
                 Leave the room
               </button>
-            </div>
-          </div>
-        ) : (
-          <Play room={room} view={view} game={view.game} />
-        )}
-        <div className="mx-auto max-w-md">
-          {/* Guessing happens in the game's own chat; this adds voice. */}
-          <TableTalk lines={[]} chat={false} voice={room.voice} onReport={room.report} />
-        </div>
-      </div>
+            </>
+          }
+        >
+          <Lobby view={view} send={room.send} />
+        </StageSplit>
+      );
+    }
+    return (
+      <Play
+        room={room}
+        view={view}
+        game={view.game}
+        voice={voice}
+        banners={conn.dropped || notice ? banners : undefined}
+      />
     );
   }
 
@@ -357,7 +375,20 @@ function useNow(active: boolean) {
   return now;
 }
 
-function Play({ room, view, game }: { room: Room; view: RoomView; game: GameView }) {
+function Play({
+  room,
+  view,
+  game,
+  voice,
+  banners,
+}: {
+  room: Room;
+  view: RoomView;
+  game: GameView;
+  voice: ReactNode;
+  banners?: ReactNode;
+}) {
+  const { full } = useGameStage();
   const turn = game.turn;
   const isDrawer = !!game.you?.isDrawer;
   const drawing = game.phase === "drawing";
@@ -370,23 +401,54 @@ function Play({ room, view, game }: { room: Room; view: RoomView; game: GameView
   const drawerName = game.players.find((p) => p.id === turn?.drawerId)?.name ?? "Someone";
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
-      <div className="space-y-3">
-        <div className={`${ui.panel} flex flex-wrap items-center justify-between gap-3`}>
-          <p className="text-sm text-muted">
-            Round {game.round} of {game.rounds}
-          </p>
-          <WordLine game={game} />
-          <p
-            className={`min-w-14 text-right text-2xl font-bold ${
-              drawing && secondsLeft <= 10 ? "text-danger" : "text-fg"
-            }`}
-            aria-label="Seconds left"
-          >
-            {drawing ? secondsLeft : "–"}
-          </p>
-        </div>
+    <StageSplit
+      asideWidth="20rem"
+      top={banners}
+      mainClassName={full ? "flex min-h-0 flex-1 flex-col gap-3" : "space-y-3"}
+      aside={
+        <>
+          {voice}
+          <Scores game={game} />
+          <Chat
+            room={room}
+            placeholder={
+              !drawing
+                ? "Chat"
+                : isDrawer
+                  ? "Chat (no giving the word away!)"
+                  : game.you?.hasGuessed
+                    ? "You got it! Chat with others who did"
+                    : "Type your guess"
+            }
+          />
+          <WhisperToast whisper={room.whisper} />
+          <button className={`${ui.quietButton} w-full`} onClick={room.leave}>
+            Leave the room
+          </button>
+        </>
+      }
+    >
+      <div className={`${ui.panel} flex flex-wrap items-center justify-between gap-3`}>
+        <p className="text-sm text-muted">
+          Round {game.round} of {game.rounds}
+        </p>
+        <WordLine game={game} />
+        <p
+          className={`min-w-14 text-right text-2xl font-bold ${
+            drawing && secondsLeft <= 10 ? "text-danger" : "text-fg"
+          }`}
+          aria-label="Seconds left"
+        >
+          {drawing ? secondsLeft : "–"}
+        </p>
+      </div>
 
+      <StageFit
+        ratio={BOARD_W / BOARD_H}
+        reserve="14rem"
+        normalClassName="w-full"
+        className="w-full"
+      >
         <Board
           drawing={room.drawing}
           canDraw={isDrawer && drawing}
@@ -404,39 +466,19 @@ function Play({ room, view, game }: { room: Room; view: RoomView; game: GameView
             </p>
           )}
         </Board>
+      </StageFit>
 
-        {isDrawer && drawing && (
-          <Tools
-            color={color}
-            size={size}
-            onColor={setColor}
-            onSize={setSize}
-            onUndo={() => room.draw({ t: "undo" })}
-            onClear={() => room.draw({ t: "clear" })}
-          />
-        )}
-      </div>
-
-      <div className="space-y-4">
-        <Scores game={game} />
-        <Chat
-          room={room}
-          placeholder={
-            !drawing
-              ? "Chat"
-              : isDrawer
-                ? "Chat (no giving the word away!)"
-                : game.you?.hasGuessed
-                  ? "You got it! Chat with others who did"
-                  : "Type your guess"
-          }
+      {isDrawer && drawing && (
+        <Tools
+          color={color}
+          size={size}
+          onColor={setColor}
+          onSize={setSize}
+          onUndo={() => room.draw({ t: "undo" })}
+          onClear={() => room.draw({ t: "clear" })}
         />
-        <WhisperToast whisper={room.whisper} />
-        <button className={`${ui.quietButton} w-full`} onClick={room.leave}>
-          Leave the room
-        </button>
-      </div>
-    </div>
+      )}
+    </StageSplit>
   );
 }
 

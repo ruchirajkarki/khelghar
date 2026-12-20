@@ -4,13 +4,12 @@
  * Table talk: voice and chat beside every online game, the same everywhere.
  *
  * - Wide screens (lg and up): a voice panel and a chat panel in the game's
- *   side column, where TableTalk is placed.
- * - Phones and tablets: nothing in the page flow (so the game keeps the
- *   screen). A small dock floats in the corner instead: the mic button and a
- *   chat button with an unread count. New lines pop up as short bubbles over
- *   the game and fade; the chat button opens a sheet over the lower part of
- *   the screen, so the game stays in view above it, and the sheet rides
- *   above the on-screen keyboard.
+ *   sidebar (either inline inside StageSplit or portaled into GameStage's
+ *   full-screen desktop sidebar).
+ * - Phones and tablets (< lg): nothing in the page flow (so the game keeps
+ *   the screen). A floating dock with mic + chat button (and unread badge)
+ *   floats over the game; in full screen it portals into GameStage's overlay,
+ *   starts clear of bottom controls, and can be dragged anywhere.
  * - Quick messages (QUICK_TALK) send with one tap.
  *
  * Lines come from the shared lobby's "talk" stream (useGameRoom / useTalk) or
@@ -18,7 +17,18 @@
  * read-only (solo games: the table's notes and bot lines).
  */
 import { QUICK_TALK, TALK_MAX, type TalkLine, type VoiceGrant } from "@khelghar/lobby";
-import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type FormEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
+import { useGameStage, useInsideStageSidebar } from "@/components/game-stage";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { useVoice, type Voice } from "@/components/voice/use-voice";
 import { MicButton, VoiceDetails, VoicePanel } from "@/components/voice/voice-chat";
@@ -26,6 +36,18 @@ import { MicButton, VoiceDetails, VoicePanel } from "@/components/voice/voice-ch
 export type ShownLine = TalkLine & { mine?: boolean };
 
 const BUBBLE_MS = 4500;
+
+function useIsDesktop() {
+  const [desktop, setDesktop] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return desktop;
+}
 
 export function TableTalk({
   lines,
@@ -46,17 +68,50 @@ export function TableTalk({
   chat?: boolean;
 }) {
   const voice = useVoice(grant, onReport);
+  const stage = useGameStage();
+  const insideSidebar = useInsideStageSidebar();
+  const isDesktop = useIsDesktop();
   const shown = useMemo(
     () => lines.map((l) => ({ ...l, mine: l.mine ?? (!!meId && l.from === meId) })),
     [lines, meId],
   );
+
+  const shouldPortalDesktop =
+    stage.full &&
+    isDesktop &&
+    stage.sidebarEl !== null &&
+    !insideSidebar &&
+    (chat || voice.available);
+
+  const { registerPortaledSidebar } = stage;
+  useEffect(() => {
+    if (!shouldPortalDesktop) return;
+    return registerPortaledSidebar();
+  }, [shouldPortalDesktop, registerPortaledSidebar]);
+
+  const desktopContent = (
+    <div
+      className={
+        stage.full
+          ? "hidden lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:gap-4"
+          : "hidden space-y-4 lg:block"
+      }
+    >
+      <VoicePanel voice={voice} />
+      {chat && <ChatPanel lines={shown} onSay={onSay} fill={stage.full} />}
+    </div>
+  );
+
+  const dockNode = <Dock lines={shown} onSay={onSay} voice={voice} chat={chat} full={stage.full} />;
+
   return (
     <>
-      <div className="hidden space-y-4 lg:block">
-        <VoicePanel voice={voice} />
-        {chat && <ChatPanel lines={shown} onSay={onSay} />}
-      </div>
-      <Dock lines={shown} onSay={onSay} voice={voice} chat={chat} />
+      {shouldPortalDesktop && stage.sidebarEl
+        ? createPortal(desktopContent, stage.sidebarEl)
+        : desktopContent}
+      {stage.full && stage.overlayEl
+        ? createPortal(dockNode, stage.overlayEl)
+        : !stage.full && dockNode}
       <div ref={voice.audioRef} hidden />
     </>
   );
@@ -64,11 +119,21 @@ export function TableTalk({
 
 // ---- wide screens -------------------------------------------------------------
 
-function ChatPanel({ lines, onSay }: { lines: ShownLine[]; onSay?: (text: string) => void }) {
+function ChatPanel({
+  lines,
+  onSay,
+  fill = false,
+}: {
+  lines: ShownLine[];
+  onSay?: (text: string) => void;
+  fill?: boolean;
+}) {
   return (
-    <div className="flex flex-col gap-2 border-t border-line pt-3">
+    <div
+      className={`flex flex-col gap-2 border-t border-line pt-3 ${fill ? "min-h-0 flex-1" : ""}`}
+    >
       <p className={ui.label}>{onSay ? "Chat" : "Table talk"}</p>
-      <Lines lines={lines} className="h-44" />
+      <Lines lines={lines} className={fill ? "min-h-24 flex-1" : "h-44"} />
       {onSay && <QuickTalk onSay={onSay} />}
       {onSay && <SayBox onSay={onSay} />}
     </div>
@@ -185,16 +250,23 @@ function Dock({
   onSay,
   voice,
   chat,
+  full,
 }: {
   lines: ShownLine[];
   onSay?: (text: string) => void;
   voice: Voice;
   chat: boolean;
+  full: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState(0);
   const [bubbles, setBubbles] = useState<ShownLine[]>([]);
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
   const firstCount = useRef<number | null>(null);
+  const clusterRef = useRef<HTMLDivElement>(null);
+  const dragOrigin = useRef<{ ox: number; oy: number; pw: number; ph: number } | null>(null);
   const inset = useKeyboardInset(open);
 
   // Count what arrives while the sheet is closed: others' words, not notes.
@@ -227,62 +299,208 @@ function Dock({
     if (open) setBubbles([]);
   }, [open]);
 
-  // Opening the sheet lifts the game to the top of the screen, so the sheet
-  // covers what's below the game rather than the game itself.
+  // Outside full screen, opening the sheet lifts the game above the sheet.
   useEffect(() => {
-    if (!open) return;
+    if (!open || full) return;
     const stage = document.querySelector("[data-game-stage]");
     requestAnimationFrame(() => stage?.scrollIntoView({ block: "start", behavior: "smooth" }));
-  }, [open]);
+  }, [open, full]);
+
+  // Reset manual dock position when leaving full screen, and clamp on resize.
+  useEffect(() => {
+    if (!full) {
+      setPos(null);
+      return;
+    }
+    const clampCurrent = () => {
+      setPos((cur) => {
+        if (!cur) return cur;
+        const el = clusterRef.current;
+        const parent = el?.parentElement;
+        if (!el || !parent) return cur;
+        const maxX = Math.max(8, parent.clientWidth - el.offsetWidth - 8);
+        const maxY = Math.max(8, parent.clientHeight - el.offsetHeight - 8);
+        return {
+          x: Math.max(8, Math.min(cur.x, maxX)),
+          y: Math.max(8, Math.min(cur.y, maxY)),
+        };
+      });
+    };
+    window.addEventListener("resize", clampCurrent);
+    return () => window.removeEventListener("resize", clampCurrent);
+  }, [full]);
+
+  const clampPos = useCallback((x: number, y: number) => {
+    const el = clusterRef.current;
+    const parent = el?.parentElement;
+    if (!el || !parent) return { x, y };
+    const maxX = Math.max(8, parent.clientWidth - el.offsetWidth - 8);
+    const maxY = Math.max(8, parent.clientHeight - el.offsetHeight - 8);
+    return { x: Math.max(8, Math.min(x, maxX)), y: Math.max(8, Math.min(y, maxY)) };
+  }, []);
+
+  const onHandleDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    if (!full || e.button !== 0) return;
+    const el = clusterRef.current;
+    const parent = el?.parentElement;
+    if (!el || !parent) return;
+    const er = el.getBoundingClientRect();
+    const pr = parent.getBoundingClientRect();
+    dragOrigin.current = {
+      ox: e.clientX - er.left + pr.left,
+      oy: e.clientY - er.top + pr.top,
+      pw: pr.width,
+      ph: pr.height,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragging(true);
+  };
+
+  const onHandleMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const d = dragOrigin.current;
+    if (!d || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    setPos(clampPos(e.clientX - d.ox, e.clientY - d.oy));
+  };
+
+  const onHandleUp = () => {
+    if (!dragOrigin.current) return;
+    dragOrigin.current = null;
+    setDragging(false);
+  };
+
+  const onHandleKey = (e: ReactKeyboardEvent<HTMLButtonElement>) => {
+    if (!full) return;
+    const step = 16;
+    const delta: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    };
+    const d = delta[e.key];
+    if (!d) return;
+    e.preventDefault();
+    const el = clusterRef.current;
+    const parent = el?.parentElement;
+    if (!el || !parent) return;
+    const pr = parent.getBoundingClientRect();
+    const er = el.getBoundingClientRect();
+    const base = pos ?? { x: er.left - pr.left, y: er.top - pr.top };
+    const next = clampPos(base.x + d[0], base.y + d[1]);
+    setPos(next);
+    setAnnouncement("Dock moved");
+  };
 
   if (!chat && !voice.available) return null;
 
+  // In full screen, bubbles drop below when the dock sits in the upper half.
+  const inUpperHalf =
+    full &&
+    (pos === null ||
+      pos.y < (clusterRef.current?.parentElement?.clientHeight ?? window.innerHeight) / 2);
+
+  const bubbleNodes = bubbles.map((b) => (
+    <button
+      type="button"
+      key={b.id}
+      onClick={() => setOpen(true)}
+      className="k-talk-bubble max-w-[78vw] rounded-[6px] bg-surface/95 px-3 py-1.5 text-left text-sm shadow-lg ring-1 ring-line backdrop-blur"
+    >
+      <b>{b.name}: </b>
+      {b.text}
+    </button>
+  ));
+
+  const controlsRow = (
+    <div className="flex items-center gap-1.5">
+      {full && (
+        <button
+          type="button"
+          onPointerDown={onHandleDown}
+          onPointerMove={onHandleMove}
+          onPointerUp={onHandleUp}
+          onPointerCancel={onHandleUp}
+          onLostPointerCapture={onHandleUp}
+          onKeyDown={onHandleKey}
+          aria-label="Move chat and mic dock. Use arrow keys to move."
+          className={`flex h-11 w-7 items-center justify-center rounded-[6px] bg-surface/90 text-muted shadow-lg ring-1 ring-line backdrop-blur touch-none ${
+            dragging ? "cursor-grabbing text-fg" : "cursor-grab"
+          }`}
+          style={{ WebkitUserSelect: "none", userSelect: "none" }}
+        >
+          <GripIcon />
+        </button>
+      )}
+      {voice.available && <DockMic voice={voice} />}
+      {chat && (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="relative flex h-11 items-center gap-1.5 rounded-[6px] bg-surface/95 px-3 text-sm font-semibold shadow-lg ring-1 ring-line backdrop-blur"
+          aria-label={unread ? `Chat, ${unread} new` : "Chat"}
+        >
+          <ChatIcon />
+          Chat
+          {unread > 0 && (
+            <span className="absolute -top-1.5 -right-1.5 min-w-5 rounded-[5px] bg-accent px-1 text-center text-xs leading-5 text-accent-fg">
+              {unread > 9 ? "9+" : unread}
+            </span>
+          )}
+        </button>
+      )}
+    </div>
+  );
+
   return (
-    <div className="lg:hidden">
+    <div className={full ? "contents" : "lg:hidden"}>
+      <div className="sr-only" aria-live="polite">
+        {announcement}
+      </div>
       {!open && (
         <div
-          className="fixed right-3 z-40 flex flex-col items-end gap-2"
-          style={{ bottom: "calc(env(safe-area-inset-bottom) + 0.75rem)" }}
+          ref={clusterRef}
+          className={`${
+            full ? "pointer-events-auto absolute z-10" : "fixed right-3 z-40"
+          } flex flex-col items-end gap-2`}
+          style={
+            full
+              ? pos
+                ? { left: pos.x, top: pos.y }
+                : { top: "0.5rem", right: "0.75rem" }
+              : { bottom: "calc(env(safe-area-inset-bottom) + 0.75rem)" }
+          }
         >
-          {bubbles.map((b) => (
-            <button
-              type="button"
-              key={b.id}
-              onClick={() => setOpen(true)}
-              className="k-talk-bubble max-w-[78vw] rounded-[6px] bg-surface/95 px-3 py-1.5 text-left text-sm shadow-lg ring-1 ring-line backdrop-blur"
-            >
-              <b>{b.name}: </b>
-              {b.text}
-            </button>
-          ))}
-          <div className="flex gap-2">
-            {voice.available && <DockMic voice={voice} />}
-            {chat && (
-              <button
-                type="button"
-                onClick={() => setOpen(true)}
-                className="relative flex h-11 items-center gap-1.5 rounded-[6px] bg-surface px-3 text-sm font-semibold shadow-lg ring-1 ring-line"
-                aria-label={unread ? `Chat, ${unread} new` : "Chat"}
-              >
-                <ChatIcon />
-                Chat
-                {unread > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-5 rounded-[5px] bg-accent px-1 text-center text-xs leading-5 text-accent-fg">
-                    {unread > 9 ? "9+" : unread}
-                  </span>
-                )}
-              </button>
-            )}
-          </div>
+          {inUpperHalf ? (
+            <>
+              {controlsRow}
+              {bubbleNodes}
+            </>
+          ) : (
+            <>
+              {bubbleNodes}
+              {controlsRow}
+            </>
+          )}
         </div>
       )}
-      {/* Room to scroll the game up above the open sheet. */}
-      {open && <div aria-hidden className="h-[55dvh]" />}
+      {/* Outside full screen, leave room to scroll the game up above the open sheet. */}
+      {open && !full && <div aria-hidden className="h-[55dvh]" />}
+      {open && full && (
+        <button
+          type="button"
+          aria-label="Close chat"
+          onClick={() => setOpen(false)}
+          className="pointer-events-auto absolute inset-0 bg-black/25"
+        />
+      )}
       {open && (
         <section
-          className="fixed inset-x-0 z-40 flex max-h-[55dvh] flex-col gap-2 rounded-t-[10px] border-t border-line bg-surface px-3 pt-2 shadow-[0_-8px_24px_rgba(0,0,0,0.25)]"
+          className={`${
+            full ? "pointer-events-auto absolute inset-x-0 z-10" : "fixed inset-x-0 z-40"
+          } flex max-h-[min(58dvh,26rem)] flex-col gap-2 rounded-t-[10px] border-t border-line bg-surface/95 px-3 pt-2.5 shadow-[0_-8px_24px_rgba(0,0,0,0.28)] backdrop-blur`}
           style={{
             bottom: inset,
+            maxHeight: inset ? `calc(100% - ${inset}px - 0.5rem)` : undefined,
             paddingBottom: inset ? "0.5rem" : "calc(env(safe-area-inset-bottom) + 0.5rem)",
           }}
           aria-label="Table talk"
@@ -325,12 +543,25 @@ function DockMic({ voice }: { voice: Voice }) {
       disabled={!voice.joined}
       aria-pressed={voice.micOn}
       aria-label={voice.micOn ? "Mic on, tap to mute" : "Mic off, tap to talk"}
-      className={`flex h-11 w-11 items-center justify-center rounded-[6px] shadow-lg ring-1 transition disabled:opacity-50 ${
-        voice.micOn ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-muted ring-line"
+      className={`flex h-11 w-11 items-center justify-center rounded-[6px] shadow-lg ring-1 backdrop-blur transition disabled:opacity-50 ${
+        voice.micOn ? "bg-accent text-accent-fg ring-accent" : "bg-surface/95 text-muted ring-line"
       } ${voice.micOn && voice.speaking ? "ring-4" : ""}`}
     >
       <MicIcon off={!voice.micOn} />
     </button>
+  );
+}
+
+function GripIcon() {
+  return (
+    <svg viewBox="0 0 12 20" className="h-4 w-3" fill="currentColor" aria-hidden>
+      <circle cx="3.5" cy="4" r="1.3" />
+      <circle cx="8.5" cy="4" r="1.3" />
+      <circle cx="3.5" cy="10" r="1.3" />
+      <circle cx="8.5" cy="10" r="1.3" />
+      <circle cx="3.5" cy="16" r="1.3" />
+      <circle cx="8.5" cy="16" r="1.3" />
+    </svg>
   );
 }
 

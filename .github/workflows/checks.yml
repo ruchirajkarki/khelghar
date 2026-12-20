@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -34,10 +36,18 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
       - name: Tests
-        run: pnpm test
+        run: pnpm test && pnpm test:release
       - name: Build
         run: pnpm build
         env:
           # Placeholders so the build can load the auth config.
           BETTER_AUTH_SECRET: ci-build-only-placeholder-secret-0123456789
           DATABASE_URL: postgres://ci:ci@localhost:5432/ci
+      - name: Preview unreleased release notes
+        if: >-
+          (github.event_name == 'push' && github.ref == 'refs/heads/development') ||
+          (github.event_name == 'pull_request' && github.base_ref == 'production')
+        continue-on-error: true
+        run: |
+          git fetch origin production --tags --force || true
+          pnpm -s release:preview --summary || true

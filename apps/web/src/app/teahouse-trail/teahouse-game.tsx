@@ -39,6 +39,7 @@ import {
 } from "@khelghar/teahouse-trail";
 import Link from "next/link";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { StageSplit, useGameStage } from "@/components/game-stage";
 import { useTheme } from "@/components/theme/theme-provider";
 import { clearSave, createSaver, loadSave } from "@/lib/game-save";
 import { playSound } from "@/lib/sound";
@@ -125,6 +126,7 @@ type Modal = { kind: "intro" } | { kind: "away"; summary: AwaySummary } | null;
 
 export function TeahouseGame() {
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const [game, setGame] = useState<GameState | null>(null);
   const [loading, setLoading] = useState(true);
   const [signedIn, setSignedIn] = useState(false);
@@ -326,91 +328,116 @@ export function TeahouseGame() {
     );
   }
 
+  const footerRow = game && (
+    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+      <span>
+        {signedIn ? (
+          "Saved on this device and to your account."
+        ) : (
+          <>
+            Saved on this device.{" "}
+            <Link href="/sign-in" className="underline hover:text-fg">
+              Log in
+            </Link>{" "}
+            to keep your lodges on your account too.
+          </>
+        )}{" "}
+        Rupees here are play money only.
+      </span>
+      <ConfirmButton
+        label="Start over"
+        confirm="Sure? This wipes your lodges"
+        onConfirm={() => void startOver()}
+      />
+    </div>
+  );
+
   return (
-    <div className="space-y-3">
-      {game && <TopBar game={game} speed={speed} setSpeed={setSpeed} />}
-
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="relative overflow-hidden rounded-[5px] border border-line bg-surface">
-          <div ref={containerRef} className="aspect-[5/4] w-full sm:aspect-[16/10]" />
-          {game && <NightStrip game={game} />}
-          {toast && (
-            <div className="absolute inset-x-0 top-3 mx-auto w-fit max-w-[90%] rounded-[4px] bg-surface-2 px-4 py-1.5 text-sm shadow ring-1 ring-line">
-              {toast}
+    <StageSplit
+      asideWidth="22.5rem"
+      top={game && <TopBar game={game} speed={speed} setSpeed={setSpeed} />}
+      mainClassName={full ? "flex min-h-0 flex-1 flex-col gap-3" : "min-w-0 space-y-3"}
+      aside={
+        <>
+          {game && (
+            <div
+              className={`rounded-[5px] border border-line bg-surface ${
+                full ? "flex min-h-0 flex-1 flex-col" : ""
+              }`}
+            >
+              <div className="flex shrink-0 border-b border-line text-sm">
+                {(["lodge", "porters", "goals", "diary"] as const).map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => setTab(t)}
+                    className={`flex-1 px-2 py-2.5 font-semibold capitalize ${tab === t ? "border-b-2 border-accent text-fg" : "text-muted hover:text-fg"}`}
+                  >
+                    {t === "lodge"
+                      ? "Lodges"
+                      : t === "porters"
+                        ? `Porters (${game.porters.length})`
+                        : t === "goals"
+                          ? `Goals ${game.goals.length}/${GOALS.length}`
+                          : "Diary"}
+                  </button>
+                ))}
+              </div>
+              <div
+                className={
+                  full ? "min-h-0 flex-1 overflow-y-auto p-3" : "max-h-[560px] overflow-y-auto p-3"
+                }
+              >
+                {tab === "lodge" && (
+                  <LodgesTab
+                    game={game}
+                    selected={selected}
+                    setSelected={setSelected}
+                    doAct={doAct}
+                  />
+                )}
+                {tab === "porters" && <PortersTab game={game} doAct={doAct} />}
+                {tab === "goals" && <GoalsTab game={game} />}
+                {tab === "diary" && <DiaryTab game={game} />}
+              </div>
             </div>
           )}
-          {modal && (
-            <div className="absolute inset-0 flex items-center justify-center bg-bg/70 p-4 backdrop-blur-[2px]">
-              {modal.kind === "intro" ? (
-                <Intro onStart={start} />
-              ) : (
-                <Away summary={modal.summary} onClose={() => setModal(null)} />
-              )}
-            </div>
-          )}
-        </div>
-
-        {game && (
-          <div className="rounded-[5px] border border-line bg-surface">
-            <div className="flex border-b border-line text-sm">
-              {(["lodge", "porters", "goals", "diary"] as const).map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setTab(t)}
-                  className={`flex-1 px-2 py-2.5 font-semibold capitalize ${tab === t ? "border-b-2 border-accent text-fg" : "text-muted hover:text-fg"}`}
-                >
-                  {t === "lodge"
-                    ? "Lodges"
-                    : t === "porters"
-                      ? `Porters (${game.porters.length})`
-                      : t === "goals"
-                        ? `Goals ${game.goals.length}/${GOALS.length}`
-                        : "Diary"}
-                </button>
-              ))}
-            </div>
-            <div className="max-h-[560px] overflow-y-auto p-3">
-              {tab === "lodge" && (
-                <LodgesTab
-                  game={game}
-                  selected={selected}
-                  setSelected={setSelected}
-                  doAct={doAct}
-                />
-              )}
-              {tab === "porters" && <PortersTab game={game} doAct={doAct} />}
-              {tab === "goals" && <GoalsTab game={game} />}
-              {tab === "diary" && <DiaryTab game={game} />}
-            </div>
+          <HowToPlay />
+        </>
+      }
+    >
+      <div
+        className={
+          full
+            ? "relative flex min-h-[48dvh] flex-1 flex-col overflow-hidden rounded-[5px] border border-line bg-surface lg:min-h-[240px]"
+            : "relative overflow-hidden rounded-[5px] border border-line bg-surface"
+        }
+      >
+        <div
+          ref={containerRef}
+          className={
+            full
+              ? "min-h-[48dvh] w-full flex-1 lg:min-h-[240px]"
+              : "aspect-[5/4] w-full sm:aspect-[16/10]"
+          }
+        />
+        {game && <NightStrip game={game} />}
+        {toast && (
+          <div className="absolute inset-x-0 top-3 mx-auto w-fit max-w-[90%] rounded-[4px] bg-surface-2 px-4 py-1.5 text-sm shadow ring-1 ring-line">
+            {toast}
+          </div>
+        )}
+        {modal && (
+          <div className="absolute inset-0 flex items-center justify-center bg-bg/70 p-4 backdrop-blur-[2px]">
+            {modal.kind === "intro" ? (
+              <Intro onStart={start} />
+            ) : (
+              <Away summary={modal.summary} onClose={() => setModal(null)} />
+            )}
           </div>
         )}
       </div>
-
-      {game && (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-          <span>
-            {signedIn ? (
-              "Saved on this device and to your account."
-            ) : (
-              <>
-                Saved on this device.{" "}
-                <Link href="/sign-in" className="underline hover:text-fg">
-                  Log in
-                </Link>{" "}
-                to keep your lodges on your account too.
-              </>
-            )}{" "}
-            Rupees here are play money only.
-          </span>
-          <ConfirmButton
-            label="Start over"
-            confirm="Sure? This wipes your lodges"
-            onConfirm={() => void startOver()}
-          />
-        </div>
-      )}
-      <HowToPlay />
-    </div>
+      {footerRow}
+    </StageSplit>
   );
 }
 

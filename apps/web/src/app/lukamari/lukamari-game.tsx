@@ -12,6 +12,7 @@ import {
 } from "@khelghar/lukamari";
 import type { Theme } from "@khelghar/themes";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { StageFit, StageSplit, useGameStage } from "@/components/game-stage";
 import { PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
@@ -66,6 +67,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 
 
 export function LukamariGame() {
   const t = useLkTable();
+  const { full } = useGameStage();
   const { conn, table, notice, clearNotice } = t;
 
   useEffect(() => {
@@ -75,27 +77,19 @@ export function LukamariGame() {
   }, [notice, clearNotice]);
 
   if (conn.status === "in-room" && table) {
-    return (
-      <div className="space-y-4">
+    const banners = (
+      <>
         {conn.dropped && <p className={ui.notice}>Connection lost. Getting your place back…</p>}
         {notice && <p className={ui.error}>{notice}</p>}
-        <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
-          <div className="min-w-0 space-y-4">
-            {table.stage === "lobby" || !table.game ? (
-              t.lobby ? (
-                <WaitingRoom
-                  lobby={t.lobby}
-                  gameName="Lukamari"
-                  onStartWithBots={t.startWithBots}
-                />
-              ) : (
-                <p className={ui.notice}>Getting the courtyard ready…</p>
-              )
-            ) : (
-              <Play table={table} game={table.game} send={t.send} />
-            )}
-          </div>
-          <div className="space-y-4">
+      </>
+    );
+    return (
+      <StageSplit
+        asideWidth="20rem"
+        top={conn.dropped || notice ? banners : undefined}
+        mainClassName={full ? "flex min-h-0 flex-1 flex-col gap-3" : "min-w-0 space-y-4"}
+        aside={
+          <>
             <Scores table={table} />
             <TableTalk
               lines={fromSeatLines(t.chat, table.mySeat)}
@@ -106,9 +100,19 @@ export function LukamariGame() {
             <button className={`${ui.quietButton} w-full`} onClick={t.leave}>
               Leave the courtyard
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      >
+        {table.stage === "lobby" || !table.game ? (
+          t.lobby ? (
+            <WaitingRoom lobby={t.lobby} gameName="Lukamari" onStartWithBots={t.startWithBots} />
+          ) : (
+            <p className={ui.notice}>Getting the courtyard ready…</p>
+          )
+        ) : (
+          <Play table={table} game={table.game} send={t.send} />
+        )}
+      </StageSplit>
     );
   }
 
@@ -135,6 +139,7 @@ export function LukamariGame() {
 
 function Play({ table, game, send }: { table: TableView; game: GameView; send: Send }) {
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const { now, offset } = useTableClock(table);
   const [sneaking, setSneaking] = useState(false);
   const [nextKind, setNextKind] = useState<Kind | null>(null);
@@ -226,7 +231,7 @@ function Play({ table, game, send }: { table: TableView; game: GameView; send: S
   const urgent = game.phase === "seeking" && left !== null && left <= 20;
 
   return (
-    <div className="space-y-3">
+    <div className={full ? "flex min-h-0 flex-1 flex-col gap-3" : "space-y-3"}>
       <div
         className={`${ui.panel} flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3`}
       >
@@ -248,7 +253,12 @@ function Play({ table, game, send }: { table: TableView; game: GameView; send: S
         </div>
       </div>
 
-      <div className="relative mx-auto aspect-square w-full max-w-[40rem] overflow-hidden rounded-md ring-1 ring-line">
+      <StageFit
+        ratio={1}
+        reserve="13rem"
+        normalClassName="relative mx-auto aspect-square w-full max-w-[40rem] overflow-hidden rounded-md ring-1 ring-line"
+        className="relative overflow-hidden rounded-md ring-1 ring-line"
+      >
         <Courtyard theme={theme} scene={scene} onTap={onTap} />
         {blind && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-bg/85 p-6 text-center backdrop-blur-sm">
@@ -257,7 +267,7 @@ function Play({ table, game, send }: { table: TableView; game: GameView; send: S
             <p className="mt-4 text-6xl font-bold tabular-nums">{left ?? ""}</p>
           </div>
         )}
-      </div>
+      </StageFit>
 
       <Controls
         table={table}

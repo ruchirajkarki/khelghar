@@ -11,6 +11,7 @@ import { CIRCLE, type Control, GLIDE, groundAt, type Score, SPEED } from "@khelg
  * Touch: hold the left half of the sky to circle, the right half for speed.
  */
 import { useEffect, useRef, useState } from "react";
+import { useGameStage } from "@/components/game-stage";
 import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
 import { SOUNDS } from "./look";
@@ -46,6 +47,7 @@ export function FlightScreen({
   extra?: React.ReactNode;
 }) {
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const holder = useRef<HTMLDivElement>(null);
   const view = useRef<SkyView | null>(null);
   const sessionRef = useRef(session);
@@ -213,11 +215,21 @@ export function FlightScreen({
       : null;
 
   return (
-    <div className="space-y-3">
-      <div className="relative overflow-hidden rounded-md ring-1 ring-line">
+    <div className={full ? "flex min-h-0 flex-1 flex-col gap-3" : "space-y-3"}>
+      <div
+        className={
+          full
+            ? "relative flex min-h-[56dvh] flex-1 flex-col overflow-hidden rounded-md ring-1 ring-line lg:min-h-[260px]"
+            : "relative overflow-hidden rounded-md ring-1 ring-line"
+        }
+      >
         <div
           ref={holder}
-          className="h-[62vh] min-h-[340px] w-full select-none sm:h-[520px]"
+          className={
+            full
+              ? "min-h-[56dvh] w-full flex-1 select-none lg:min-h-[260px]"
+              : "h-[62vh] min-h-[340px] w-full select-none sm:h-[520px]"
+          }
           onPointerDown={(e) => onDown(e)}
           onPointerUp={onUp}
           onPointerCancel={onUp}

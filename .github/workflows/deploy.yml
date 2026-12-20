@@ -104,3 +104,96 @@ jobs:
           echo "The site did not answer 200 after the deploy (last: $code)."
           echo "Roll back: push an earlier commit to production, or deploy/production/deploy.sh <sha>."
           exit 1
+
+  publish-release:
+    needs: [checks, deploy]
+    if: >-
+      github.ref == 'refs/heads/production' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      packages: write
+      pull-requests: write
+    env:
+      HUSKY: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Tag deployed commit and publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin --tags --force
+
+          VERSION=$(node -p "require('./package.json').version")
+          if ! [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Invalid production SemVer version in package.json: $VERSION" >&2
+            exit 1
+          fi
+          TAG="v$VERSION"
+
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            EXISTING_SHA=$(git rev-list -n 1 "refs/tags/$TAG")
+            if [ "$EXISTING_SHA" != "$GITHUB_SHA" ]; then
+              echo "Tag $TAG already exists at $EXISTING_SHA; skipping tag push."
+            fi
+          else
+            git tag -a "$TAG" "$GITHUB_SHA" -m "Release $TAG"
+            git push origin "refs/tags/$TAG"
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "GitHub Release $TAG already exists."
+          else
+            if NOTES=$(pnpm -s release:extract-notes "$VERSION" 2>/dev/null); then
+              {
+                echo "$NOTES"
+                echo ""
+                echo "---"
+                echo ""
+                echo "- **Deployed Commit:** \`${GITHUB_SHA}\`"
+                echo "- **Deploy Run:** ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+              } > /tmp/release-notes.md
+              gh release create "$TAG" --title "$TAG" --notes-file /tmp/release-notes.md
+            else
+              gh release create "$TAG" --title "$TAG" --generate-notes
+            fi
+          fi
+      - name: Open back-sync PR -> development when ahead
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v$VERSION"
+          SYNC_BRANCH="sync/production-${TAG}"
+          git fetch origin development
+          if git merge-base --is-ancestor "$GITHUB_SHA" origin/development; then
+            echo "origin/development already contains $GITHUB_SHA; no back-sync PR needed."
+            exit 0
+          fi
+          git fetch origin "${SYNC_BRANCH}:refs/remotes/origin/${SYNC_BRANCH}" 2>/dev/null || true
+          git push --force-with-lease origin "${GITHUB_SHA}:refs/heads/${SYNC_BRANCH}"
+          OPEN_COUNT=$(gh pr list --base development --head "$SYNC_BRANCH" --state open --json number --jq 'length')
+          if [ "$OPEN_COUNT" -eq 0 ]; then
+            BODY=$(printf 'Back-syncs deployed production release `%s` (`%s`), including `package.json`, `CHANGELOG.md`, and tag ancestry, into `development`.\n\n> **Merge via "Create a merge commit"** (do not squash) so commit ancestry remains intact.\n' "$TAG" "$GITHUB_SHA")
+            gh pr create \
+              --base development \
+              --head "$SYNC_BRANCH" \
+              --title "chore(sync): back-merge production ${TAG} into development" \
+              --body "$BODY"
+          else
+            echo "Back-sync PR $SYNC_BRANCH -> development already open."
+          fi

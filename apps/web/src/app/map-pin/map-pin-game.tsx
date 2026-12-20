@@ -15,6 +15,7 @@ import {
  * - online: friends by room code, or quick play with strangers.
  */
 import { useState } from "react";
+import { useGameStage } from "@/components/game-stage";
 import { ui } from "./look";
 import { OnlineGame } from "./online";
 import { HowToPlay, SettingsForm } from "./parts";
@@ -22,6 +23,7 @@ import { dailyDone, dailyResult, shareText, streak } from "./progress";
 import { SoloGame, type SoloKind } from "./solo";
 
 export function MapPinGame() {
+  const { full } = useGameStage();
   const [playing, setPlaying] = useState<SoloKind | null>(null);
   const [online, setOnline] = useState(false);
   const [practice, setPractice] = useState<Settings>(DEFAULT_SETTINGS);
@@ -33,14 +35,18 @@ export function MapPinGame() {
     );
   if (online) {
     return (
-      <div className="space-y-4">
-        <button className={ui.quietButton} onClick={() => setOnline(false)}>
-          ← Daily and practice
-        </button>
-        <OnlineGame />
-        <div className="mx-auto max-w-5xl">
-          <HowToPlay />
+      <div className={full ? "flex min-h-0 flex-1 flex-col gap-3" : "space-y-4"}>
+        <div>
+          <button className={ui.quietButton} onClick={() => setOnline(false)}>
+            ← Daily and practice
+          </button>
         </div>
+        <OnlineGame />
+        {!full && (
+          <div className="mx-auto max-w-5xl">
+            <HowToPlay />
+          </div>
+        )}
       </div>
     );
   }

@@ -27,6 +27,7 @@ import {
 } from "@khelghar/khukuri-kingdoms";
 import type { SoundRecipe } from "@khelghar/themes";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useGameStage } from "@/components/game-stage";
 import { ChoiceRow } from "@/components/lobby/play-modes";
 import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
@@ -147,6 +148,7 @@ const taskOf = (u: Unit) => {
 
 export function KhukuriKingdomsGame() {
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const [screen, setScreen] = useState<Screen>("menu");
   const [mode, setMode] = useState<Mode>("mission");
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
@@ -736,9 +738,20 @@ export function KhukuriKingdomsGame() {
   const era = hud?.era ?? 1;
 
   return (
-    <div className="space-y-3">
-      <div className="relative overflow-hidden rounded-md bg-surface-2 ring-1 ring-line">
-        <div ref={containerRef} className="h-[58vh] min-h-[360px] w-full md:h-[620px]" />
+    <div className={full ? "flex min-h-0 flex-1 flex-col gap-2" : "space-y-3"}>
+      <div
+        className={
+          full
+            ? "relative flex min-h-[240px] flex-1 flex-col overflow-hidden rounded-md bg-surface-2 ring-1 ring-line"
+            : "relative overflow-hidden rounded-md bg-surface-2 ring-1 ring-line"
+        }
+      >
+        <div
+          ref={containerRef}
+          className={
+            full ? "min-h-[240px] w-full flex-1" : "h-[58vh] min-h-[360px] w-full md:h-[620px]"
+          }
+        />
         {/* Top bar: resources, people, era, clock. */}
         <div className="pointer-events-none absolute inset-x-2 top-2 flex flex-wrap items-center gap-1.5">
           {stock &&
@@ -887,7 +900,9 @@ export function KhukuriKingdomsGame() {
       </div>
 
       {/* Bottom panel: what's selected and what it can do. */}
-      <div className={`${ui.panel} space-y-3`}>
+      <div
+        className={`${ui.panel} space-y-3 ${full ? "shrink-0 max-h-[34dvh] overflow-y-auto" : ""}`}
+      >
         <div className="flex flex-wrap gap-2">
           <button type="button" className={ui.quiet} onClick={selectIdle}>
             Idle villager{hud ? ` (${hud.idle})` : ""}

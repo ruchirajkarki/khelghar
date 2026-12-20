@@ -14,11 +14,18 @@ Domain for now: `khelghar.ruchirajkarki.info.np`, a subdomain of the owner's own
 ## Branches and the pipeline
 
 - `development` (the default branch): all work lands here. Every push and pull request runs **Checks** (`.github/workflows/checks.yml`): `pnpm check:ci`, typecheck, tests, build.
-- `production`: what runs live. Every push (normally a merge or pull request from `development`) runs **Deploy** (`.github/workflows/deploy.yml`):
+- `production`: what runs live. Every push (normally a merge or pull request from `development` or `release/vX.Y.Z`) runs **Deploy** (`.github/workflows/deploy.yml`):
   1. the same checks (a failure stops everything),
   2. the images `khelghar-web`, `khelghar-migrate`, `khelghar-game-server` into GHCR (`ghcr.io/ruchirajkarki/<name>:<sha>` and `:latest`, private), with the public URLs from the Actions variables baked into the site,
   3. `deploy/production/deploy.sh <sha>` over SSH to ktm as `subash`, with a deploy-only key (secret `KTM_SSH_KEY`, host keys in `KTM_KNOWN_HOSTS`; the key's line in ktm's `~/.ssh/authorized_keys` is marked `github-actions-khelghar-deploy`, port and agent forwarding off),
-  4. a check that the site answers 200.
+  4. a check that the site answers 200,
+  5. **Publish Release**: creates annotated git tag `vX.Y.Z` on the deployed SHA, publishes a GitHub Release with notes extracted from `CHANGELOG.md` (`.github/release.yml` as fallback), and opens a `sync/production-vX.Y.Z` back-merge PR into `development` if `development` is behind.
+
+## Release notes and versioning
+
+- Root `package.json` holds the SemVer version; `CHANGELOG.md` follows Keep a Changelog 1.1.0 (`cliff.toml` is kept in sync for optional `git-cliff` runs).
+- Preview unreleased notes and next SemVer bump locally: `pnpm release:preview`
+- Prepare a release (`package.json` + `CHANGELOG.md`): `pnpm release:prepare` (or trigger **Prepare Production Release** in GitHub Actions), then `pnpm release:validate` before merging to `production`.
 - One deploy runs at a time. **Rollback**: push or revert `production` to an earlier commit (that redeploys it), or run `deploy/production/deploy.sh <sha>` from a dev machine.
 - Actions variables: `KTM_HOST`, `KTM_USER`, `PUBLIC_SITE_URL`, `PUBLIC_GAME_SERVER_URL`, `PUBLIC_LIVEKIT_URL`.
 

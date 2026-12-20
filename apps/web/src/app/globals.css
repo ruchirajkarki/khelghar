@@ -43,11 +43,37 @@ h3,
   outline-offset: 2px;
 }
 
-/* Full-screen game stage (components/game-page). The CSS fallback is for
+/* Full-screen game stage (components/game-stage). The CSS fallback is for
    browsers without the Fullscreen API, like Safari on iPhone. */
 html.k-stage-fill,
 html.k-stage-fill body {
   overflow: hidden;
+}
+
+/* Aspect-locked game boards inside full-screen GameStage: fit width on phones
+   and dynamically fill the exact container rectangle on desktop (lg+). */
+.k-stage-fit-wrap {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+}
+.k-stage-fit-box {
+  width: min(100%, calc((100dvh - var(--k-fs-reserve, 9rem)) * var(--k-ratio, 1)));
+  aspect-ratio: var(--k-ratio, 1);
+}
+@media (min-width: 1024px) {
+  .k-stage-fit-wrap {
+    flex: 1 1 0%;
+    min-height: 0;
+    height: 100%;
+    container-type: size;
+  }
+  .k-stage-fit-box {
+    width: min(100cqi, calc(100cqb * var(--k-ratio, 1)));
+    height: min(100cqb, calc(100cqi / var(--k-ratio, 1)));
+    aspect-ratio: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

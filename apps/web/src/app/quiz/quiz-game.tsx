@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 // Few computers ship a Limbu (Sirijonga) font; this one is only loaded on this page.
 import "@fontsource/noto-sans-limbu/400.css";
 import {
@@ -17,6 +17,7 @@ import {
   type RoomView,
   type ScoreLine,
 } from "@khelghar/quiz";
+import { StageSplit } from "@/components/game-stage";
 import { lobbyUi } from "@/components/lobby/ui";
 import { TableTalk } from "@/components/talk/table-talk";
 import { ArtPic } from "@/lib/art/pic";
@@ -63,25 +64,41 @@ export function QuizGame() {
   }, [notice, clearNotice]);
 
   if (conn.status === "in-room" && view) {
-    return (
-      <div className="space-y-4">
+    const banners = (
+      <>
         {conn.dropped && <p className={ui.notice}>Connection lost. Getting your place back…</p>}
         {notice && <p className={ui.error}>{notice}</p>}
-        {view.stage === "lobby" ? (
-          <Lobby view={view} send={room.send} onLeave={room.leave} />
-        ) : (
-          <Play view={view} skew={room.skew} send={room.send} onLeave={room.leave} />
-        )}
-        <div className="mx-auto max-w-md">
-          <TableTalk
-            lines={room.talk.lines}
-            meId={room.talk.meId}
-            onSay={room.talk.say}
-            voice={room.voice}
-            onReport={room.report}
-          />
-        </div>
-      </div>
+      </>
+    );
+    const talk = (
+      <TableTalk
+        lines={room.talk.lines}
+        meId={room.talk.meId}
+        onSay={room.talk.say}
+        voice={room.voice}
+        onReport={room.report}
+      />
+    );
+    if (view.stage === "lobby") {
+      return (
+        <Lobby
+          view={view}
+          send={room.send}
+          onLeave={room.leave}
+          talk={talk}
+          banners={conn.dropped || notice ? banners : undefined}
+        />
+      );
+    }
+    return (
+      <Play
+        view={view}
+        skew={room.skew}
+        send={room.send}
+        onLeave={room.leave}
+        talk={talk}
+        banners={conn.dropped || notice ? banners : undefined}
+      />
     );
   }
 
@@ -196,7 +213,19 @@ function Entry({
 
 // ---- lobby ----------------------------------------------------------------
 
-function Lobby({ view, send, onLeave }: { view: RoomView; send: Send; onLeave: () => void }) {
+function Lobby({
+  view,
+  send,
+  onLeave,
+  talk,
+  banners,
+}: {
+  view: RoomView;
+  send: Send;
+  onLeave: () => void;
+  talk: ReactNode;
+  banners?: ReactNode;
+}) {
   const me = view.players.find((p) => p.isYou);
   const isHost = !!me?.isHost;
   const here = view.players.filter((p) => p.connected).length;
@@ -214,79 +243,84 @@ function Lobby({ view, send, onLeave }: { view: RoomView; send: Send; onLeave: (
   };
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-4 lg:grid-cols-[1fr_18rem]">
-      <div className="space-y-4">
-        <div className={`${ui.panel} flex flex-wrap items-center justify-between gap-3`}>
-          <div>
-            <p className={ui.label}>Room code</p>
-            <p className="font-mono text-4xl font-bold tracking-[0.3em]">{view.code}</p>
-          </div>
-          <button className={ui.quietButton} onClick={share}>
-            {copied ? "Link copied" : "Copy invite link"}
-          </button>
-        </div>
-        <div className={`${ui.panel} space-y-3`}>
-          <p className={ui.label}>Category {isHost ? "(you pick)" : "(the host picks)"}</p>
-          <div className="flex flex-wrap gap-2">
-            {CHOICES.map((c) => (
-              <button
-                key={c}
-                className={ui.chip(c === view.category)}
-                disabled={!isHost || view.counts[c] < 10}
-                onClick={() => send("setCategory", { category: c })}
-              >
-                {choiceLabel(c)}
-              </button>
-            ))}
-          </div>
-          <p className="text-sm text-muted">
-            {view.category === "mixed"
-              ? "A bit of everything: places, history, festivals, food, sport, wildlife, daily life and languages."
-              : CATEGORY_INFO[view.category].blurb}
-            {" · "}10 questions, 15 seconds each.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          {isHost ? (
-            <button
-              className={ui.button}
-              disabled={here < MIN_PLAYERS}
-              onClick={() => send("start", {})}
-            >
-              Start the quiz
-            </button>
-          ) : (
-            <p className="text-muted">Waiting for the host to start…</p>
-          )}
-          {isHost && here < MIN_PLAYERS && (
-            <p className="text-sm text-muted">
-              Share the code: you need at least {MIN_PLAYERS} players.
+    <StageSplit
+      asideWidth="18rem"
+      className="mx-auto grid max-w-5xl gap-4 lg:grid-cols-[1fr_18rem]"
+      top={banners}
+      aside={
+        <>
+          <div className={ui.panel}>
+            <p className={ui.label}>
+              Players {view.players.length}/{MAX_PLAYERS}
             </p>
-          )}
+            <ul className="mt-2 space-y-1.5">
+              {view.players.map((p) => (
+                <li key={p.id} className="flex items-center justify-between gap-2">
+                  <span className={p.connected ? "" : "text-muted"}>
+                    {p.name}
+                    {p.isYou && <span className="text-muted"> (you)</span>}
+                  </span>
+                  {p.isHost && <span className="text-xs text-muted">host</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+          {talk}
+          <button className={`${ui.quietButton} w-full`} onClick={onLeave}>
+            Leave the room
+          </button>
+        </>
+      }
+    >
+      <div className={`${ui.panel} flex flex-wrap items-center justify-between gap-3`}>
+        <div>
+          <p className={ui.label}>Room code</p>
+          <p className="font-mono text-4xl font-bold tracking-[0.3em]">{view.code}</p>
         </div>
-      </div>
-      <div className="space-y-4">
-        <div className={ui.panel}>
-          <p className={ui.label}>
-            Players {view.players.length}/{MAX_PLAYERS}
-          </p>
-          <ul className="mt-2 space-y-1.5">
-            {view.players.map((p) => (
-              <li key={p.id} className="flex items-center justify-between gap-2">
-                <span className={p.connected ? "" : "text-muted"}>
-                  {p.name}
-                  {p.isYou && <span className="text-muted"> (you)</span>}
-                </span>
-                {p.isHost && <span className="text-xs text-muted">host</span>}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <button className={`${ui.quietButton} w-full`} onClick={onLeave}>
-          Leave the room
+        <button className={ui.quietButton} onClick={share}>
+          {copied ? "Link copied" : "Copy invite link"}
         </button>
       </div>
-    </div>
+      <div className={`${ui.panel} space-y-3`}>
+        <p className={ui.label}>Category {isHost ? "(you pick)" : "(the host picks)"}</p>
+        <div className="flex flex-wrap gap-2">
+          {CHOICES.map((c) => (
+            <button
+              key={c}
+              className={ui.chip(c === view.category)}
+              disabled={!isHost || view.counts[c] < 10}
+              onClick={() => send("setCategory", { category: c })}
+            >
+              {choiceLabel(c)}
+            </button>
+          ))}
+        </div>
+        <p className="text-sm text-muted">
+          {view.category === "mixed"
+            ? "A bit of everything: places, history, festivals, food, sport, wildlife, daily life and languages."
+            : CATEGORY_INFO[view.category].blurb}
+          {" · "}10 questions, 15 seconds each.
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        {isHost ? (
+          <button
+            className={ui.button}
+            disabled={here < MIN_PLAYERS}
+            onClick={() => send("start", {})}
+          >
+            Start the quiz
+          </button>
+        ) : (
+          <p className="text-muted">Waiting for the host to start…</p>
+        )}
+        {isHost && here < MIN_PLAYERS && (
+          <p className="text-sm text-muted">
+            Share the code: you need at least {MIN_PLAYERS} players.
+          </p>
+        )}
+      </div>
+    </StageSplit>
   );
 }
 
@@ -308,11 +342,15 @@ function Play({
   skew,
   send,
   onLeave,
+  talk,
+  banners,
 }: {
   view: RoomView;
   skew: number;
   send: Send;
   onLeave: () => void;
+  talk: ReactNode;
+  banners?: ReactNode;
 }) {
   const g = view.game!;
   const now = useNow(view.deadline !== null) + skew;
@@ -320,36 +358,41 @@ function Play({
   const isHost = view.players.some((p) => p.isYou && p.isHost);
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-4 lg:grid-cols-[1fr_18rem]">
-      <div className="min-w-0 space-y-4">
-        {g.phase === "finished" ? (
-          <Final game={g} isHost={isHost} send={send} />
-        ) : (
-          <>
-            <div className="flex items-center justify-between gap-3 text-sm">
-              <span className={ui.label}>
-                Question {g.index + 1} of {g.total} · {CATEGORY_INFO[g.category].name}
-              </span>
-              {g.phase === "question" && (
-                <span className="text-lg font-bold tabular-nums">{Math.ceil(left / 1000)}</span>
-              )}
-            </div>
-            {g.phase === "question" && <TimeBar left={left} />}
-            {g.phase === "ready" ? (
-              <GetReady game={g} />
-            ) : (
-              <QuestionCard game={g} you={view.you} send={send} />
+    <StageSplit
+      asideWidth="18rem"
+      className="mx-auto grid max-w-5xl gap-4 lg:grid-cols-[1fr_18rem]"
+      top={banners}
+      aside={
+        <>
+          <Scoreboard game={g} you={view.you} />
+          {talk}
+          <button className={`${ui.quietButton} w-full`} onClick={onLeave}>
+            Leave the room
+          </button>
+        </>
+      }
+    >
+      {g.phase === "finished" ? (
+        <Final game={g} isHost={isHost} send={send} />
+      ) : (
+        <>
+          <div className="flex items-center justify-between gap-3 text-sm">
+            <span className={ui.label}>
+              Question {g.index + 1} of {g.total} · {CATEGORY_INFO[g.category].name}
+            </span>
+            {g.phase === "question" && (
+              <span className="text-lg font-bold tabular-nums">{Math.ceil(left / 1000)}</span>
             )}
-          </>
-        )}
-      </div>
-      <div className="space-y-4">
-        <Scoreboard game={g} you={view.you} />
-        <button className={`${ui.quietButton} w-full`} onClick={onLeave}>
-          Leave the room
-        </button>
-      </div>
-    </div>
+          </div>
+          {g.phase === "question" && <TimeBar left={left} />}
+          {g.phase === "ready" ? (
+            <GetReady game={g} />
+          ) : (
+            <QuestionCard game={g} you={view.you} send={send} />
+          )}
+        </>
+      )}
+    </StageSplit>
   );
 }
 

@@ -18,6 +18,7 @@ import {
   type TableView,
 } from "@khelghar/ludo";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { StageFit, StageSplit, useGameStage } from "@/components/game-stage";
 import { PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
@@ -55,6 +56,7 @@ function useLook() {
 
 export function LudoGame() {
   const t = useLudoTable();
+  const { full } = useGameStage();
   const { conn, table, notice: oops, clearNotice } = t;
   const local = t.mode === "local";
 
@@ -66,21 +68,19 @@ export function LudoGame() {
 
   if (conn.status === "in-room" && table) {
     const waiting = table.stage === "lobby" || !table.game;
-    return (
-      <div className="space-y-4">
+    const banners = (
+      <>
         {conn.dropped && <p className={notice}>Connection lost. Getting your seat back…</p>}
         {oops && <p className={ui.error}>{oops}</p>}
-        <div className="grid gap-4 lg:grid-cols-[1fr_19rem]">
-          <div className="min-w-0 space-y-4">
-            {waiting && table.lobby && table.lobby.mode === "quick" ? (
-              <WaitingRoom lobby={table.lobby} gameName="Ludo" onStartWithBots={t.startWithBots} />
-            ) : waiting ? (
-              <Lobby table={table} send={t.send} local={local} />
-            ) : (
-              <Play table={table} game={table.game!} send={t.send} />
-            )}
-          </div>
-          <div className="space-y-4">
+      </>
+    );
+    return (
+      <StageSplit
+        asideWidth="19rem"
+        top={conn.dropped || oops ? banners : undefined}
+        mainClassName={full ? "flex min-h-0 flex-1 flex-col gap-3" : "min-w-0 space-y-4"}
+        aside={
+          <>
             <Seats table={table} />
             <TableTalk
               lines={fromSeatLines(t.chat, table.mySeat)}
@@ -91,9 +91,17 @@ export function LudoGame() {
             <button type="button" className={`${ui.quietButton} w-full`} onClick={t.leave}>
               Leave the table
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      >
+        {waiting && table.lobby && table.lobby.mode === "quick" ? (
+          <WaitingRoom lobby={table.lobby} gameName="Ludo" onStartWithBots={t.startWithBots} />
+        ) : waiting ? (
+          <Lobby table={table} send={t.send} local={local} />
+        ) : (
+          <Play table={table} game={table.game!} send={t.send} />
+        )}
+      </StageSplit>
     );
   }
 
@@ -310,6 +318,7 @@ function rollText(game: GameState): string {
 
 function Play({ table, game, send }: { table: TableView; game: GameState; send: Send }) {
   const { soundOn } = useTheme();
+  const { full } = useGameStage();
   const look = useLook();
   const mySeat = table.mySeat;
   const now = useNow(true);
@@ -354,7 +363,7 @@ function Play({ table, game, send }: { table: TableView; game: GameState; send: 
   const roller = game.lastRoll?.player ?? game.turn;
 
   return (
-    <div className="space-y-3">
+    <div className={full ? "flex min-h-0 flex-1 flex-col gap-3" : "space-y-3"}>
       <BoardCanvas
         table={table}
         game={game}
@@ -524,7 +533,12 @@ function BoardCanvas({
   }, [ready, choosing, game, table.mySeat]);
 
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[min(100%,calc(100dvh-9rem))]">
+    <StageFit
+      ratio={1}
+      reserve="10rem"
+      normalClassName="relative mx-auto aspect-square w-full max-w-[min(100%,calc(100dvh-9rem))]"
+      className="relative"
+    >
       <div
         ref={hostRef}
         className="h-full w-full touch-manipulation"
@@ -537,7 +551,7 @@ function BoardCanvas({
         grabCorner={canRoll && table.mySeat !== null ? game.players[table.mySeat].corner : null}
         onThrow={onRoll}
       />
-    </div>
+    </StageFit>
   );
 }
 

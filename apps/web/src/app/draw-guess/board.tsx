@@ -12,6 +12,7 @@ import {
  * Everyone sees the shared strokes; only the drawer can add to them.
  */
 import { type PointerEvent, useEffect, useRef } from "react";
+import { useGameStage } from "@/components/game-stage";
 import { PAPER, PEN_COLORS } from "./look";
 import type { SharedDrawing } from "./use-draw-guess-room";
 
@@ -57,6 +58,7 @@ export function Board({
   /** Shown on top of the board (turn results and so on). */
   children?: React.ReactNode;
 }) {
+  const { full } = useGameStage();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -145,11 +147,14 @@ export function Board({
   };
 
   return (
-    <div ref={wrapRef} className="relative w-full overflow-hidden rounded-md ring-1 ring-line">
+    <div
+      ref={wrapRef}
+      className={`relative w-full overflow-hidden rounded-md ring-1 ring-line ${full ? "h-full" : ""}`}
+    >
       <canvas
         ref={canvasRef}
-        className={`block w-full touch-none ${canDraw ? "cursor-crosshair" : "cursor-default"}`}
-        style={{ aspectRatio: `${BOARD_W} / ${BOARD_H}` }}
+        className={`block touch-none ${full ? "h-full w-full" : "w-full"} ${canDraw ? "cursor-crosshair" : "cursor-default"}`}
+        style={full ? undefined : { aspectRatio: `${BOARD_W} / ${BOARD_H}` }}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}

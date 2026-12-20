@@ -1,0 +1,37 @@
+# Configuration for GitHub's "Automatically generated release notes"
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+      - sync
+    authors:
+      - renovate[bot]
+      - dependabot[bot]
+  categories:
+    - title: "Breaking Changes"
+      labels:
+        - breaking-change
+        - semver-major
+    - title: "Added"
+      labels:
+        - feat
+        - enhancement
+        - semver-minor
+    - title: "Fixed"
+      labels:
+        - fix
+        - bug
+        - semver-patch
+    - title: "Security"
+      labels:
+        - security
+    - title: "Documentation"
+      labels:
+        - documentation
+        - docs
+    - title: "Dependencies"
+      labels:
+        - dependencies
+    - title: "Other Changes"
+      labels:
+        - "*"

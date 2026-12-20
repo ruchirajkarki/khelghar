@@ -20,6 +20,7 @@ import {
 } from "@khelghar/dandi-biyo";
 import type { SoundRecipe } from "@khelghar/themes";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { StageSplit, useGameStage } from "@/components/game-stage";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
@@ -94,33 +95,19 @@ export function DandiBiyoGame() {
 
   if (conn.status === "in-room" && table) {
     const lobby = table.lobby;
-    return (
-      <div className="space-y-4">
+    const banners = (
+      <>
         {conn.dropped && <p className={notice}>Connection lost. Getting your place back…</p>}
         {oops && <p className={ui.error}>{oops}</p>}
-        {table.stage === "lobby" || !table.game ? (
-          <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
-            <div className="space-y-4">
-              {lobby && lobby.mode === "quick" ? (
-                <WaitingRoom
-                  lobby={lobby}
-                  gameName="Dandi Biyo"
-                  onStartWithBots={t.startWithBots}
-                />
-              ) : (
-                <>
-                  {lobby && (
-                    <WaitingRoom
-                      lobby={lobby}
-                      gameName="Dandi Biyo"
-                      onStartWithBots={t.startWithBots}
-                    />
-                  )}
-                  <TableLobby table={table} send={t.send} />
-                </>
-              )}
-            </div>
-            <div className="space-y-4">
+      </>
+    );
+    if (table.stage === "lobby" || !table.game) {
+      return (
+        <StageSplit
+          asideWidth="20rem"
+          top={conn.dropped || oops ? banners : undefined}
+          aside={
+            <>
               {!t.local && (
                 <TableTalk
                   lines={t.talk.lines}
@@ -133,29 +120,46 @@ export function DandiBiyoGame() {
               <button className={`${ui.quietButton} w-full`} onClick={t.leave}>
                 Leave the table
               </button>
-            </div>
-          </div>
-        ) : (
-          <Play
-            table={table}
-            game={table.game}
-            send={t.send}
-            local={t.local}
-            onLeave={t.leave}
-            voice={
-              t.local ? null : (
-                <TableTalk
-                  lines={t.talk.lines}
-                  meId={t.talk.meId}
-                  onSay={t.talk.say}
-                  voice={t.voice}
-                  onReport={t.report}
+            </>
+          }
+        >
+          {lobby && lobby.mode === "quick" ? (
+            <WaitingRoom lobby={lobby} gameName="Dandi Biyo" onStartWithBots={t.startWithBots} />
+          ) : (
+            <>
+              {lobby && (
+                <WaitingRoom
+                  lobby={lobby}
+                  gameName="Dandi Biyo"
+                  onStartWithBots={t.startWithBots}
                 />
-              )
-            }
-          />
-        )}
-      </div>
+              )}
+              <TableLobby table={table} send={t.send} />
+            </>
+          )}
+        </StageSplit>
+      );
+    }
+    return (
+      <Play
+        table={table}
+        game={table.game}
+        send={t.send}
+        local={t.local}
+        banners={conn.dropped || oops ? banners : undefined}
+        onLeave={t.leave}
+        voice={
+          t.local ? null : (
+            <TableTalk
+              lines={t.talk.lines}
+              meId={t.talk.meId}
+              onSay={t.talk.say}
+              voice={t.voice}
+              onReport={t.report}
+            />
+          )
+        }
+      />
     );
   }
 
@@ -432,6 +436,7 @@ function Play({
   game,
   send,
   local,
+  banners,
   onLeave,
   voice,
 }: {
@@ -439,10 +444,12 @@ function Play({
   game: GameView;
   send: Send;
   local: boolean;
+  banners?: ReactNode;
   onLeave: () => void;
   voice: ReactNode;
 }) {
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const you = table.you;
   const names = useMemo(() => new Map(table.players.map((p) => [p.seat, p.name])), [table.players]);
   const name = (s: number) => names.get(s) ?? "?";
@@ -574,50 +581,58 @@ function Play({
     .find((e): e is Extract<PlayEvent, { kind: "score" }> => e.kind === "score");
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_21rem]">
-      <div className="min-w-0 space-y-4">
-        <div className={`${ui.panel} p-2`}>
-          <div className="flex flex-wrap items-center justify-between gap-2 px-2 pb-2 text-sm">
-            <p className="font-semibold">
-              Turn {game.inning} of {game.innings} ·{" "}
-              {game.striker === you ? "You're batting" : `${name(game.striker)} is batting`}
-            </p>
-            <Countdown msLeft={game.msLeft} seq={game.seq} phase={game.phase} />
-          </div>
-          <div
-            ref={host}
-            className="relative h-[52vh] min-h-[320px] w-full overflow-hidden rounded-[5px]"
-          />
+    <StageSplit
+      asideWidth="21rem"
+      top={banners}
+      mainClassName={full ? "flex min-h-0 flex-1 flex-col gap-3" : "min-w-0 space-y-4"}
+      aside={
+        <>
+          <Scores table={table} game={game} />
+          {voice}
+          <p className="px-1 text-xs text-muted">{rulesSummary(table.options)}</p>
+          <HowToPlay />
+          <button className={`${ui.quietButton} w-full`} onClick={onLeave}>
+            {local ? "Stop playing" : "Leave the table"}
+          </button>
+        </>
+      }
+    >
+      <div className={`${ui.panel} p-2 ${full ? "flex min-h-0 flex-1 flex-col" : ""}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-2 pb-2 text-sm">
+          <p className="font-semibold">
+            Turn {game.inning} of {game.innings} ·{" "}
+            {game.striker === you ? "You're batting" : `${name(game.striker)} is batting`}
+          </p>
+          <Countdown msLeft={game.msLeft} seq={game.seq} phase={game.phase} />
         </div>
-        <div className={ui.panel}>
-          <Actions
-            key={`${turnKey}-${game.phase}`}
-            game={game}
-            you={you}
-            send={send}
-            settled={settled}
-            name={name}
-            fielding={fielding}
-            shownZone={shownZone}
-            pick={pick}
-            maxHits={table.options.maxHits}
-            lastScore={lastScore}
-            isHost={you !== null && you === table.hostSeat}
-            local={local}
-            onLeave={onLeave}
-          />
-        </div>
+        <div
+          ref={host}
+          className={
+            full
+              ? "relative min-h-[52dvh] w-full flex-1 overflow-hidden rounded-[5px] lg:min-h-[240px]"
+              : "relative h-[52vh] min-h-[320px] w-full overflow-hidden rounded-[5px]"
+          }
+        />
       </div>
-      <div className="space-y-4">
-        <Scores table={table} game={game} />
-        {voice}
-        <p className="px-1 text-xs text-muted">{rulesSummary(table.options)}</p>
-        <HowToPlay />
-        <button className={`${ui.quietButton} w-full`} onClick={onLeave}>
-          {local ? "Stop playing" : "Leave the table"}
-        </button>
+      <div className={`${ui.panel} ${full ? "shrink-0" : ""}`}>
+        <Actions
+          key={`${turnKey}-${game.phase}`}
+          game={game}
+          you={you}
+          send={send}
+          settled={settled}
+          name={name}
+          fielding={fielding}
+          shownZone={shownZone}
+          pick={pick}
+          maxHits={table.options.maxHits}
+          lastScore={lastScore}
+          isHost={you !== null && you === table.hostSeat}
+          local={local}
+          onLeave={onLeave}
+        />
       </div>
-    </div>
+    </StageSplit>
   );
 }
 

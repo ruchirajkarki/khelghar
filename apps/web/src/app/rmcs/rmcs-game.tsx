@@ -12,6 +12,7 @@ import {
   winners,
 } from "@khelghar/rmcs";
 import { useEffect, useState } from "react";
+import { StageSplit } from "@/components/game-stage";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
 import { fromSeatLines, TableTalk } from "@/components/talk/table-talk";
@@ -32,25 +33,18 @@ export function RmcsGame() {
   }, [room.notice, room.clearNotice]);
 
   if (conn.status === "in-room" && table) {
-    return (
-      <div className="space-y-4">
+    const banners = (
+      <>
         {conn.dropped && <p className={ui.notice}>Connection lost. Getting your seat back…</p>}
         {room.notice && <p className={ui.error}>{room.notice}</p>}
-        <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
-          <div className="space-y-4">
-            {table.stage === "lobby" && table.lobby.mode !== "private" ? (
-              <WaitingRoom
-                lobby={table.lobby}
-                gameName="Raja Mantri Chor Sipahi"
-                onStartWithBots={room.startWithBots}
-              />
-            ) : table.stage === "lobby" ? (
-              <Lobby table={table} send={room.send} />
-            ) : (
-              <Play table={table} send={room.send} />
-            )}
-          </div>
-          <div className="space-y-4">
+      </>
+    );
+    return (
+      <StageSplit
+        asideWidth="20rem"
+        top={conn.dropped || room.notice ? banners : undefined}
+        aside={
+          <>
             <TableTalk
               lines={fromSeatLines(room.chat, table.mySeat)}
               onSay={(text) => room.send("chat", { text })}
@@ -60,9 +54,21 @@ export function RmcsGame() {
             <button className={`${ui.quietButton} w-full`} onClick={room.leave}>
               Leave the table
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      >
+        {table.stage === "lobby" && table.lobby.mode !== "private" ? (
+          <WaitingRoom
+            lobby={table.lobby}
+            gameName="Raja Mantri Chor Sipahi"
+            onStartWithBots={room.startWithBots}
+          />
+        ) : table.stage === "lobby" ? (
+          <Lobby table={table} send={room.send} />
+        ) : (
+          <Play table={table} send={room.send} />
+        )}
+      </StageSplit>
     );
   }
 

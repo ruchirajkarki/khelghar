@@ -18,6 +18,7 @@ import {
   type TrackInfo,
 } from "@khelghar/ping";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { StageSplit, useGameStage } from "@/components/game-stage";
 import { lobbyUi } from "@/components/lobby/ui";
 import { TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
@@ -67,6 +68,7 @@ interface Live {
 
 export function PingGame() {
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const [mode, setMode] = useState<Mode>("solo");
   const [phase, setPhase] = useState<Phase>("idle");
   const [hud, setHud] = useState<Hud>({
@@ -339,113 +341,119 @@ export function PingGame() {
   }, []);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
-      <div className="space-y-3">
-        <div className="flex gap-2">
-          <button
-            className={ui.tab(mode === "solo")}
-            onClick={() => switchMode("solo")}
-            disabled={busy}
-          >
-            Solo
-          </button>
-          <button
-            className={ui.tab(mode === "online")}
-            onClick={() => switchMode("online")}
-            disabled={busy}
-          >
-            Race with friends
-          </button>
-        </div>
-
-        <div
-          className="relative aspect-[3/4] w-full select-none overflow-hidden rounded-md ring-1 ring-line sm:aspect-[4/3]"
-          onPointerDown={(e) => {
-            if (busy) {
-              e.preventDefault();
-              tap();
-            }
-          }}
-        >
-          <div ref={containerRef} className="absolute inset-0" />
-          {phase !== "idle" && (
-            <div className="pointer-events-none absolute left-3 top-3 space-y-1 rounded-[5px] bg-black/45 px-3 py-2 text-white">
-              <p className="text-2xl font-bold tabular-nums">
-                {phase === "countin" ? "Ready…" : `${hud.secondsLeft}s`}
-              </p>
-              <p className="text-sm tabular-nums">Height {formatHeight(hud.nowCm)}</p>
-              <p className="text-sm tabular-nums">Highest {formatHeight(hud.peakCm)}</p>
-              {phase !== "done" && hud.streak >= 4 && (
-                <p className="text-sm font-semibold text-yellow-300">{hud.streak} in a row!</p>
-              )}
-            </div>
+    <StageSplit
+      asideWidth="20rem"
+      mainClassName={full ? "flex min-h-0 flex-1 flex-col gap-3" : "space-y-3"}
+      aside={
+        <>
+          {mode === "solo" ? (
+            <SoloPanel best={best} track={getTrack(DEFAULT_TRACK_ID)} />
+          ) : (
+            <RacePanel
+              room={room}
+              linkCode={linkCode}
+              result={result}
+              phase={phase}
+              ensureAudio={ensureAudio}
+            />
           )}
-          {mode === "solo" && (phase === "idle" || phase === "done") && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/30 p-4">
-              <div className="max-w-sm space-y-3 rounded-md bg-surface/95 p-5 text-center ring-1 ring-line">
-                {result ? (
-                  <ResultText result={result} newBest={newBest} />
-                ) : (
-                  <>
-                    <h2 className="font-heading text-xl font-semibold">Swing the ping</h2>
-                    <p className="text-sm text-muted">
-                      Tap, click or press space on every beat to pump higher. Off-beat taps and
-                      missed beats lose height. Thirty seconds, then see how high you went.
-                    </p>
-                  </>
-                )}
-                <button className={ui.button} onClick={startSolo}>
-                  {result ? "Swing again" : "Start"}
-                </button>
-                {!soundOn && (
-                  <p className="text-xs text-muted">
-                    Sound is off. Turn it on in the header to hear the beat.
-                  </p>
-                )}
-              </div>
-            </div>
+          {room.conn.status === "in-room" && (
+            <TableTalk
+              lines={room.talk.lines}
+              meId={room.talk.meId}
+              onSay={room.talk.say}
+              voice={room.voice}
+              onReport={room.report}
+            />
           )}
-        </div>
-
+          <HowToPlay />
+        </>
+      }
+    >
+      <div className="flex gap-2">
         <button
-          className={`${ui.button} w-full py-4 text-lg sm:hidden`}
-          disabled={!busy}
-          onPointerDown={(e) => {
+          className={ui.tab(mode === "solo")}
+          onClick={() => switchMode("solo")}
+          disabled={busy}
+        >
+          Solo
+        </button>
+        <button
+          className={ui.tab(mode === "online")}
+          onClick={() => switchMode("online")}
+          disabled={busy}
+        >
+          Race with friends
+        </button>
+      </div>
+
+      <div
+        className={
+          full
+            ? "relative min-h-[56dvh] w-full flex-1 select-none overflow-hidden rounded-md ring-1 ring-line lg:min-h-[260px]"
+            : "relative aspect-[3/4] w-full select-none overflow-hidden rounded-md ring-1 ring-line sm:aspect-[4/3]"
+        }
+        onPointerDown={(e) => {
+          if (busy) {
             e.preventDefault();
             tap();
-          }}
-        >
-          Pump!
-        </button>
-        <p className="hidden text-sm text-muted sm:block">
-          Press space, or tap the picture, on the beat.
-        </p>
+          }
+        }}
+      >
+        <div ref={containerRef} className="absolute inset-0" />
+        {phase !== "idle" && (
+          <div className="pointer-events-none absolute left-3 top-3 space-y-1 rounded-[5px] bg-black/45 px-3 py-2 text-white">
+            <p className="text-2xl font-bold tabular-nums">
+              {phase === "countin" ? "Ready…" : `${hud.secondsLeft}s`}
+            </p>
+            <p className="text-sm tabular-nums">Height {formatHeight(hud.nowCm)}</p>
+            <p className="text-sm tabular-nums">Highest {formatHeight(hud.peakCm)}</p>
+            {phase !== "done" && hud.streak >= 4 && (
+              <p className="text-sm font-semibold text-yellow-300">{hud.streak} in a row!</p>
+            )}
+          </div>
+        )}
+        {mode === "solo" && (phase === "idle" || phase === "done") && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/30 p-4">
+            <div className="max-w-sm space-y-3 rounded-md bg-surface/95 p-5 text-center ring-1 ring-line">
+              {result ? (
+                <ResultText result={result} newBest={newBest} />
+              ) : (
+                <>
+                  <h2 className="font-heading text-xl font-semibold">Swing the ping</h2>
+                  <p className="text-sm text-muted">
+                    Tap, click or press space on every beat to pump higher. Off-beat taps and missed
+                    beats lose height. Thirty seconds, then see how high you went.
+                  </p>
+                </>
+              )}
+              <button className={ui.button} onClick={startSolo}>
+                {result ? "Swing again" : "Start"}
+              </button>
+              {!soundOn && (
+                <p className="text-xs text-muted">
+                  Sound is off. Turn it on in the header to hear the beat.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
-      <div className="space-y-4">
-        {mode === "solo" ? (
-          <SoloPanel best={best} track={getTrack(DEFAULT_TRACK_ID)} />
-        ) : (
-          <RacePanel
-            room={room}
-            linkCode={linkCode}
-            result={result}
-            phase={phase}
-            ensureAudio={ensureAudio}
-          />
-        )}
-        {room.conn.status === "in-room" && (
-          <TableTalk
-            lines={room.talk.lines}
-            meId={room.talk.meId}
-            onSay={room.talk.say}
-            voice={room.voice}
-            onReport={room.report}
-          />
-        )}
-        <HowToPlay />
-      </div>
-    </div>
+      <button
+        className={`${ui.button} w-full py-4 text-lg sm:hidden`}
+        disabled={!busy}
+        onPointerDown={(e) => {
+          e.preventDefault();
+          tap();
+        }}
+      >
+        Pump!
+      </button>
+      <p className="hidden text-sm text-muted sm:block">
+        Press space, or tap the picture, on the beat.
+      </p>
+    </StageSplit>
   );
 }
 

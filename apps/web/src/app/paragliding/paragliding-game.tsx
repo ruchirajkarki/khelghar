@@ -30,6 +30,7 @@ import {
  * server through the shared lobby.
  */
 import { useEffect, useMemo, useState } from "react";
+import { StageSplit, useGameStage } from "@/components/game-stage";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
@@ -299,6 +300,7 @@ function SoloFlight({
     setAttempt((a) => a + 1);
   };
 
+  const { full } = useGameStage();
   const ranked = results
     ? [...results].sort(
         (a, b) => b.score.total - a.score.total || a.score.seconds - b.score.seconds,
@@ -306,7 +308,7 @@ function SoloFlight({
     : null;
 
   return (
-    <div className="space-y-4">
+    <div className={full ? "flex min-h-0 flex-1 flex-col gap-3" : "space-y-4"}>
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
         <span>
           {setup.sky === "today" ? `Today's sky (${kathmanduDateKey()})` : "A new sky"} ·{" "}
@@ -372,6 +374,7 @@ function SoloFlight({
 // ---- online ---------------------------------------------------------------
 
 function OnlineRace({ room, view }: { room: GlideRoom; view: RaceView }) {
+  const { full } = useGameStage();
   const me = view.pilots.find((p) => p.isYou);
   const isHost = !!me?.isHost;
   const { conn, notice, clearNotice } = room;
@@ -383,66 +386,22 @@ function OnlineRace({ room, view }: { room: GlideRoom; view: RaceView }) {
   }, [notice, clearNotice]);
 
   const flying = view.phase === "countdown" || view.phase === "flying";
-
-  return (
-    <div className="space-y-4">
+  const banners = (
+    <>
       {conn.status === "in-room" && conn.dropped && (
         <p className={ui.error}>Connection lost. Getting your place back…</p>
       )}
       {notice && <p className={ui.error}>{notice}</p>}
-      <div className="grid gap-4 lg:grid-cols-[1fr_18rem]">
-        <div className="space-y-4">
-          {view.phase === "lobby" && room.lobby && room.lobby.mode === "quick" && (
-            <WaitingRoom
-              lobby={room.lobby}
-              gameName="Pokhara Paragliding"
-              onStartWithBots={room.startWithBots}
-            />
-          )}
-          {view.phase === "lobby" && room.lobby?.mode !== "quick" && (
-            <>
-              {room.lobby && (
-                <WaitingRoom
-                  lobby={room.lobby}
-                  gameName="Pokhara Paragliding"
-                  onStartWithBots={room.startWithBots}
-                />
-              )}
-              <RoomRules view={view} isHost={isHost} room={room} />
-            </>
-          )}
-          {flying && me?.inRace && <OnlineFlight room={room} view={view} />}
-          {flying && !me?.inRace && (
-            <p className={`${ui.panel} text-center`}>
-              A flight is in the air. You&apos;ll launch with everyone in the next one.
-            </p>
-          )}
-          {view.phase === "results" && (
-            <div className={`${ui.panel} space-y-3`}>
-              <h2 className="font-heading text-xl font-semibold">Results</h2>
-              <ResultsTable
-                rows={view.pilots
-                  .filter((p) => p.score)
-                  .map((p) => ({
-                    id: p.id,
-                    place: p.place ?? 0,
-                    name: p.isYou ? `${p.name} (you)` : p.name,
-                    colour: p.colour,
-                    score: p.score!,
-                    isBot: p.isBot,
-                  }))}
-              />
-              {isHost ? (
-                <div className="space-y-3 border-t border-line pt-3">
-                  <RoomRules view={view} isHost room={room} compact />
-                </div>
-              ) : (
-                <p className="text-sm text-muted">Waiting for the host to start the next flight.</p>
-              )}
-            </div>
-          )}
-        </div>
-        <aside className="space-y-4">
+    </>
+  );
+
+  return (
+    <StageSplit
+      asideWidth="18rem"
+      top={(conn.status === "in-room" && conn.dropped) || notice ? banners : undefined}
+      mainClassName={full ? "flex min-h-0 flex-1 flex-col gap-3" : "space-y-4"}
+      aside={
+        <>
           <Pilots view={view} />
           <TableTalk
             lines={room.talk.lines}
@@ -454,9 +413,59 @@ function OnlineRace({ room, view }: { room: GlideRoom; view: RaceView }) {
           <button className={`${ui.quietButton} w-full`} onClick={room.leave}>
             Leave the race
           </button>
-        </aside>
-      </div>
-    </div>
+        </>
+      }
+    >
+      {view.phase === "lobby" && room.lobby && room.lobby.mode === "quick" && (
+        <WaitingRoom
+          lobby={room.lobby}
+          gameName="Pokhara Paragliding"
+          onStartWithBots={room.startWithBots}
+        />
+      )}
+      {view.phase === "lobby" && room.lobby?.mode !== "quick" && (
+        <>
+          {room.lobby && (
+            <WaitingRoom
+              lobby={room.lobby}
+              gameName="Pokhara Paragliding"
+              onStartWithBots={room.startWithBots}
+            />
+          )}
+          <RoomRules view={view} isHost={isHost} room={room} />
+        </>
+      )}
+      {flying && me?.inRace && <OnlineFlight room={room} view={view} />}
+      {flying && !me?.inRace && (
+        <p className={`${ui.panel} text-center`}>
+          A flight is in the air. You&apos;ll launch with everyone in the next one.
+        </p>
+      )}
+      {view.phase === "results" && (
+        <div className={`${ui.panel} space-y-3`}>
+          <h2 className="font-heading text-xl font-semibold">Results</h2>
+          <ResultsTable
+            rows={view.pilots
+              .filter((p) => p.score)
+              .map((p) => ({
+                id: p.id,
+                place: p.place ?? 0,
+                name: p.isYou ? `${p.name} (you)` : p.name,
+                colour: p.colour,
+                score: p.score!,
+                isBot: p.isBot,
+              }))}
+          />
+          {isHost ? (
+            <div className="space-y-3 border-t border-line pt-3">
+              <RoomRules view={view} isHost room={room} compact />
+            </div>
+          ) : (
+            <p className="text-sm text-muted">Waiting for the host to start the next flight.</p>
+          )}
+        </div>
+      )}
+    </StageSplit>
   );
 }
 

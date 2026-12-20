@@ -19,6 +19,7 @@ import {
  * places for everyone on a Nepal date) and practice (your own rules).
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { StageSplit, useGameStage } from "@/components/game-stage";
 import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
 import { kmText, ui } from "./look";
@@ -31,6 +32,7 @@ export type SoloKind =
 
 export function SoloGame({ game, onExit }: { game: SoloKind; onExit: () => void }) {
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const settings = game.kind === "daily" ? DAILY_SETTINGS : game.settings;
   const [targets] = useState<Target[]>(() =>
     game.kind === "daily"
@@ -111,80 +113,84 @@ export function SoloGame({ game, onExit }: { game: SoloKind; onExit: () => void 
   const total = results.reduce((a, b) => a + b.points, 0);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_18rem]">
-      <div className="space-y-3">
-        <PlacePrompt
-          name={target.name}
-          category={target.category}
-          round={round}
-          rounds={targets.length}
-          msLeft={stage === "pinning" ? msLeft : null}
-          totalMs={settings.seconds * 1000}
-        />
-        <div className={`${ui.panel} p-2`}>
-          <MapBoard
-            borders={settings.borders}
-            pending={pending}
-            answer={stage === "reveal" ? target : null}
-            pins={stage === "reveal" && last?.pin ? [{ at: last.pin, label: "", kind: "you" }] : []}
-            onPick={stage === "pinning" ? pick : undefined}
-          />
+    <StageSplit
+      asideWidth="18rem"
+      mainClassName={full ? "flex min-h-0 flex-1 flex-col gap-3" : "space-y-3"}
+      asideClassName={full ? "space-y-3" : `${ui.panel} h-fit space-y-3`}
+      aside={
+        <div className={full ? "space-y-3" : ""}>
+          <p className={ui.label}>
+            {game.kind === "daily" ? `Daily #${dailyNumber(game.dateKey)}` : "Practice"}
+          </p>
+          <p className="text-3xl font-bold">
+            {total.toLocaleString("en")}
+            <span className="text-base font-normal text-muted">
+              {" "}
+              / {(targets.length * MAX_POINTS).toLocaleString("en")}
+            </span>
+          </p>
+          <ol className="space-y-1 text-sm">
+            {results.map((r, i) => (
+              <li key={i} className="flex justify-between gap-2">
+                <span className="truncate">
+                  {resultEmoji(r.points)} {targets[i].name}
+                </span>
+                <span className="text-muted">{r.points}</span>
+              </li>
+            ))}
+          </ol>
+          <button className={`${ui.quietButton} w-full`} onClick={onExit}>
+            {game.kind === "daily" ? "Stop (carry on later today)" : "Stop practice"}
+          </button>
         </div>
-        {stage === "pinning" ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <button className={ui.button} disabled={!pending} onClick={() => lockIn(pending)}>
-              Drop pin
-            </button>
-            <p className="text-sm text-muted">
-              {outside
-                ? "That's outside Nepal. Tap on the map."
-                : pending
-                  ? "Happy with it? Drop it."
-                  : "Tap the map to place your pin."}
-            </p>
-          </div>
-        ) : (
-          <div
-            className={`${ui.panel} flex flex-wrap items-center justify-between gap-3`}
-            role="status"
-          >
-            <p className="text-lg">
-              <span className="mr-2">{resultEmoji(last.points)}</span>
-              <strong>{target.name}</strong>: {kmText(last.km)} ·{" "}
-              <strong className="text-accent">{last.points} points</strong>
-            </p>
-            <button className={ui.button} onClick={next} autoFocus>
-              {round + 1 >= targets.length ? "See your score" : "Next place"}
-            </button>
-          </div>
-        )}
+      }
+    >
+      <PlacePrompt
+        name={target.name}
+        category={target.category}
+        round={round}
+        rounds={targets.length}
+        msLeft={stage === "pinning" ? msLeft : null}
+        totalMs={settings.seconds * 1000}
+      />
+      <div className={`${ui.panel} p-2 ${full ? "flex min-h-0 flex-1 flex-col" : ""}`}>
+        <MapBoard
+          borders={settings.borders}
+          pending={pending}
+          answer={stage === "reveal" ? target : null}
+          pins={stage === "reveal" && last?.pin ? [{ at: last.pin, label: "", kind: "you" }] : []}
+          onPick={stage === "pinning" ? pick : undefined}
+        />
       </div>
-      <aside className={`${ui.panel} h-fit space-y-3`}>
-        <p className={ui.label}>
-          {game.kind === "daily" ? `Daily #${dailyNumber(game.dateKey)}` : "Practice"}
-        </p>
-        <p className="text-3xl font-bold">
-          {total.toLocaleString("en")}
-          <span className="text-base font-normal text-muted">
-            {" "}
-            / {(targets.length * MAX_POINTS).toLocaleString("en")}
-          </span>
-        </p>
-        <ol className="space-y-1 text-sm">
-          {results.map((r, i) => (
-            <li key={i} className="flex justify-between gap-2">
-              <span className="truncate">
-                {resultEmoji(r.points)} {targets[i].name}
-              </span>
-              <span className="text-muted">{r.points}</span>
-            </li>
-          ))}
-        </ol>
-        <button className={`${ui.quietButton} w-full`} onClick={onExit}>
-          {game.kind === "daily" ? "Stop (carry on later today)" : "Stop practice"}
-        </button>
-      </aside>
-    </div>
+      {stage === "pinning" ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <button className={ui.button} disabled={!pending} onClick={() => lockIn(pending)}>
+            Drop pin
+          </button>
+          <p className="text-sm text-muted">
+            {outside
+              ? "That's outside Nepal. Tap on the map."
+              : pending
+                ? "Happy with it? Drop it."
+                : "Tap the map to place your pin."}
+          </p>
+        </div>
+      ) : (
+        <div
+          className={`${ui.panel} flex flex-wrap items-center justify-between gap-3`}
+          role="status"
+        >
+          <p className="text-lg">
+            <span className="mr-2">{resultEmoji(last.points)}</span>
+            <strong>{target.name}</strong>: {kmText(last.km)} ·{" "}
+            <strong className="text-accent">{last.points} points</strong>
+          </p>
+          <button className={ui.button} onClick={next} autoFocus>
+            {round + 1 >= targets.length ? "See your score" : "Next place"}
+          </button>
+        </div>
+      )}
+    </StageSplit>
   );
 }
 

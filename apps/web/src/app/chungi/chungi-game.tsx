@@ -15,6 +15,7 @@ import {
 } from "@khelghar/chungi";
 import type { SoundRecipe } from "@khelghar/themes";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { StageSplit, useGameStage } from "@/components/game-stage";
 import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
@@ -110,6 +111,7 @@ const endLine = (r: RunResult) =>
 
 export function ChungiGame() {
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const [mode, setMode] = useState<Mode>("solo");
   const [phase, setPhaseState] = useState<Phase>("idle");
   const [hud, setHud] = useState<Hud>(EMPTY_HUD);
@@ -388,279 +390,291 @@ export function ChungiGame() {
   const running = phase === "running";
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            className={ui.tab(mode === "solo")}
-            onClick={() => switchMode("solo")}
-            disabled={running}
-          >
-            Solo
-          </button>
-          <button
-            className={ui.tab(mode === "turns")}
-            onClick={() => switchMode("turns")}
-            disabled={running}
-          >
-            Take turns
-          </button>
-          {mode === "turns" && g && !running && (
-            <button className={ui.quietButton} onClick={() => switchMode("turns")}>
-              New game
-            </button>
-          )}
-        </div>
-
-        <div className="relative overflow-hidden rounded-md ring-1 ring-line">
-          <div
-            ref={containerRef}
-            className="h-[58vh] max-h-[560px] min-h-[340px] w-full touch-manipulation select-none"
-            onPointerDown={(e) => {
-              if (phaseRef.current === "running") {
-                e.preventDefault();
-                kick("kick");
-              }
-            }}
-          />
-
-          {/* Score strip */}
-          {(running || phase === "over") && (
-            <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3">
-              <div className="rounded-[5px] bg-black/45 px-3 py-1.5 text-white">
-                <div className="text-3xl font-bold leading-none tabular-nums">{hud.kicks}</div>
-                <div className="text-xs opacity-80">kicks</div>
-              </div>
-              {hud.called && running && (
-                <div className="animate-pulse rounded-[5px] bg-accent px-4 py-2 font-heading text-lg font-bold text-accent-fg shadow">
-                  {KICKS[hud.called].label}!
+    <StageSplit
+      asideWidth="20rem"
+      className="grid gap-4 lg:grid-cols-[1fr_320px]"
+      mainClassName={full ? "flex min-h-0 flex-1 flex-col gap-3" : "flex flex-col gap-3"}
+      asideClassName="flex flex-col gap-4"
+      aside={
+        <>
+          {mode === "solo" ? (
+            <div className={ui.panel}>
+              <div className={ui.label}>Your best</div>
+              <div className="mt-1 flex items-baseline gap-4">
+                <div>
+                  <span className="text-2xl font-bold tabular-nums">{best.score}</span>{" "}
+                  <span className="text-sm text-muted">points</span>
                 </div>
-              )}
-              <div className="rounded-[5px] bg-black/45 px-3 py-1.5 text-right text-white">
-                <div className="text-2xl font-bold leading-none tabular-nums">{hud.score}</div>
-                <div className="text-xs opacity-80">
-                  points{hud.multiplier > 1 ? ` · x${hud.multiplier}` : ""}
+                <div>
+                  <span className="text-2xl font-bold tabular-nums">{best.kicks}</span>{" "}
+                  <span className="text-sm text-muted">kicks</span>
                 </div>
               </div>
+              <p className="mt-1 text-xs text-muted">Saved on this device.</p>
             </div>
-          )}
-
-          {/* Overlays */}
-          {!running && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/35 p-4">
-              <div className="w-full max-w-sm rounded-md bg-surface p-5 text-fg shadow-xl ring-1 ring-line">
-                {phase === "idle" && (
-                  <div className="text-center">
-                    <h2 className="font-heading text-2xl font-bold">Keep it up</h2>
-                    <p className="mt-2 text-sm text-muted">
-                      Kick when the chungi comes down to your foot. It gets faster. Land the trick
-                      the game calls for big points.
-                    </p>
-                    <button className={`${ui.button} mt-4`} onClick={startRun}>
-                      Toss the chungi
-                    </button>
-                  </div>
-                )}
-
-                {phase === "setup" && (
-                  <div>
-                    <h2 className="font-heading text-xl font-bold">Who&apos;s playing?</h2>
-                    <p className="mt-1 text-sm text-muted">
-                      Pass the phone round. Highest total wins.
-                    </p>
-                    <div className="mt-3 flex flex-col gap-2">
-                      {names.map((n, i) => (
-                        <div key={i} className="flex gap-2">
-                          <input
-                            className={ui.input}
-                            value={n}
-                            maxLength={NAME_MAX}
-                            placeholder={`Player ${i + 1}`}
-                            onChange={(e) =>
-                              setNames(names.map((x, j) => (j === i ? e.target.value : x)))
-                            }
-                          />
-                          {names.length > MIN_PLAYERS && (
-                            <button
-                              className={ui.quietButton}
-                              aria-label={`Remove player ${i + 1}`}
-                              onClick={() => setNames(names.filter((_, j) => j !== i))}
-                            >
-                              ✕
-                            </button>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                    {names.length < MAX_PLAYERS && (
-                      <button
-                        className={`${ui.quietButton} mt-2`}
-                        onClick={() => setNames([...names, ""])}
-                      >
-                        + Add player
-                      </button>
-                    )}
-                    <div className="mt-4">
-                      <div className={ui.label}>Turns each</div>
-                      <div className="mt-1 flex gap-2">
-                        {TURN_CHOICES.map((n) => (
-                          <button
-                            key={n}
-                            className={ui.tab(turnsEach === n)}
-                            onClick={() => setTurnsEach(n)}
-                          >
-                            {n}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <button className={`${ui.button} mt-4 w-full`} onClick={beginTurns}>
-                      Start
-                    </button>
-                  </div>
-                )}
-
-                {phase === "ready" && g && (
-                  <div className="text-center">
-                    <div className={ui.label}>
-                      Round {g.round} of {g.turnsEach}
-                    </div>
-                    <h2 className="mt-1 font-heading text-2xl font-bold">
-                      {g.currentName}&apos;s turn
-                    </h2>
-                    <p className="mt-2 text-sm text-muted">
-                      {g.leaderTotal > 0
-                        ? `Score to beat: ${g.leaderTotal} points.`
-                        : "First one up. Set the score to beat."}
-                    </p>
-                    <button className={`${ui.button} mt-4`} onClick={startRun}>
-                      Toss the chungi
-                    </button>
-                  </div>
-                )}
-
-                {phase === "over" && result && (
-                  <div className="text-center">
-                    <p className="text-sm text-muted">{endLine(result)}</p>
-                    <div className="mt-1 font-heading text-4xl font-bold">{result.score}</div>
-                    <div className="text-sm text-muted">points</div>
-                    {newBest && <div className="mt-2 font-semibold text-accent">New best!</div>}
-                    <RunStats r={result} />
-                    {mode === "solo" ? (
-                      <button className={`${ui.button} mt-4`} onClick={startRun}>
-                        Go again
-                      </button>
-                    ) : (
-                      g && (
-                        <button className={`${ui.button} mt-4`} onClick={nextTurn}>
-                          Pass to {g.currentName}
-                        </button>
-                      )
-                    )}
-                  </div>
-                )}
-
-                {phase === "final" && g && (
-                  <div className="text-center">
-                    <div className={ui.label}>Game over</div>
-                    <h2 className="mt-1 font-heading text-2xl font-bold">
-                      {g.winners.length > 1
-                        ? `${g.winners.map((w) => w.name).join(" and ")} share it!`
-                        : `${g.winners[0]?.name} wins!`}
-                    </h2>
-                    {result && (
-                      <p className="mt-1 text-sm text-muted">
-                        Last turn: {result.score} points, {result.kicks} kicks.
-                      </p>
-                    )}
-                    <Standings rows={standings} />
-                    <div className="mt-4 flex justify-center gap-2">
-                      <button className={ui.button} onClick={beginTurns}>
-                        Play again
-                      </button>
-                      <button className={ui.quietButton} onClick={() => switchMode("turns")}>
-                        Change players
-                      </button>
-                    </div>
-                  </div>
-                )}
+          ) : (
+            g && (
+              <div className={ui.panel}>
+                <div className={ui.label}>Scores</div>
+                <Standings rows={standings} current={phase === "final" ? undefined : g.current} />
               </div>
-            </div>
+            )
           )}
-        </div>
-
-        {/* Kick buttons: big for thumbs on a phone. */}
-        <div className="grid grid-cols-3 gap-2">
-          {BUTTONS.map((b) => (
-            <button
-              key={b.kind}
-              className={`touch-manipulation select-none rounded-md px-2 py-4 font-heading text-lg font-bold ring-1 transition active:scale-95 disabled:opacity-40 ${
-                hud.called === b.kind && running
-                  ? "bg-accent text-accent-fg ring-accent"
-                  : "bg-surface-2 text-fg ring-line"
-              }`}
-              disabled={!running}
-              onPointerDown={(e) => {
-                e.preventDefault();
-                kick(b.kind);
-              }}
-            >
-              {b.label}
-              <span className="mt-0.5 hidden text-xs font-normal text-muted sm:block">
-                {b.keys}
-              </span>
-            </button>
-          ))}
-        </div>
+          <div className={ui.panel}>
+            <div className={ui.label}>How to play</div>
+            <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-sm text-muted">
+              <li>
+                Kick as the chungi comes down to your foot. Tap the picture, the Kick button, or
+                press Space.
+              </li>
+              <li>One swing per kick: too early and you miss, too late and it drops.</li>
+              <li>Each kick makes it a little faster.</li>
+              <li>
+                <span className="text-fg">Knee</span> is a short, quick juggle.{" "}
+                <span className="text-fg">Heel</span> is a kick behind your back that sends it high.
+                Tricks score more but need sharper timing.
+              </li>
+              <li>When the game calls a trick, land it on the next kick for triple points.</li>
+              <li>
+                Perfect kicks in a row raise your multiplier, up to x4. Sloppy kicks push the chungi
+                sideways.
+              </li>
+            </ul>
+          </div>
+        </>
+      }
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          className={ui.tab(mode === "solo")}
+          onClick={() => switchMode("solo")}
+          disabled={running}
+        >
+          Solo
+        </button>
+        <button
+          className={ui.tab(mode === "turns")}
+          onClick={() => switchMode("turns")}
+          disabled={running}
+        >
+          Take turns
+        </button>
+        {mode === "turns" && g && !running && (
+          <button className={ui.quietButton} onClick={() => switchMode("turns")}>
+            New game
+          </button>
+        )}
       </div>
 
-      <aside className="flex flex-col gap-4">
-        {mode === "solo" ? (
-          <div className={ui.panel}>
-            <div className={ui.label}>Your best</div>
-            <div className="mt-1 flex items-baseline gap-4">
-              <div>
-                <span className="text-2xl font-bold tabular-nums">{best.score}</span>{" "}
-                <span className="text-sm text-muted">points</span>
+      <div
+        className={
+          full
+            ? "relative flex min-h-[56dvh] flex-1 flex-col overflow-hidden rounded-md ring-1 ring-line lg:min-h-[260px]"
+            : "relative overflow-hidden rounded-md ring-1 ring-line"
+        }
+      >
+        <div
+          ref={containerRef}
+          className={
+            full
+              ? "min-h-[56dvh] w-full flex-1 touch-manipulation select-none lg:min-h-[260px]"
+              : "h-[58vh] max-h-[560px] min-h-[340px] w-full touch-manipulation select-none"
+          }
+          onPointerDown={(e) => {
+            if (phaseRef.current === "running") {
+              e.preventDefault();
+              kick("kick");
+            }
+          }}
+        />
+
+        {/* Score strip */}
+        {(running || phase === "over") && (
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3">
+            <div className="rounded-[5px] bg-black/45 px-3 py-1.5 text-white">
+              <div className="text-3xl font-bold leading-none tabular-nums">{hud.kicks}</div>
+              <div className="text-xs opacity-80">kicks</div>
+            </div>
+            {hud.called && running && (
+              <div className="animate-pulse rounded-[5px] bg-accent px-4 py-2 font-heading text-lg font-bold text-accent-fg shadow">
+                {KICKS[hud.called].label}!
               </div>
-              <div>
-                <span className="text-2xl font-bold tabular-nums">{best.kicks}</span>{" "}
-                <span className="text-sm text-muted">kicks</span>
+            )}
+            <div className="rounded-[5px] bg-black/45 px-3 py-1.5 text-right text-white">
+              <div className="text-2xl font-bold leading-none tabular-nums">{hud.score}</div>
+              <div className="text-xs opacity-80">
+                points{hud.multiplier > 1 ? ` · x${hud.multiplier}` : ""}
               </div>
             </div>
-            <p className="mt-1 text-xs text-muted">Saved on this device.</p>
           </div>
-        ) : (
-          g && (
-            <div className={ui.panel}>
-              <div className={ui.label}>Scores</div>
-              <Standings rows={standings} current={phase === "final" ? undefined : g.current} />
-            </div>
-          )
         )}
-        <div className={ui.panel}>
-          <div className={ui.label}>How to play</div>
-          <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-sm text-muted">
-            <li>
-              Kick as the chungi comes down to your foot. Tap the picture, the Kick button, or press
-              Space.
-            </li>
-            <li>One swing per kick: too early and you miss, too late and it drops.</li>
-            <li>Each kick makes it a little faster.</li>
-            <li>
-              <span className="text-fg">Knee</span> is a short, quick juggle.{" "}
-              <span className="text-fg">Heel</span> is a kick behind your back that sends it high.
-              Tricks score more but need sharper timing.
-            </li>
-            <li>When the game calls a trick, land it on the next kick for triple points.</li>
-            <li>
-              Perfect kicks in a row raise your multiplier, up to x4. Sloppy kicks push the chungi
-              sideways.
-            </li>
-          </ul>
-        </div>
-      </aside>
-    </div>
+
+        {/* Overlays */}
+        {!running && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/35 p-4">
+            <div className="w-full max-w-sm rounded-md bg-surface p-5 text-fg shadow-xl ring-1 ring-line">
+              {phase === "idle" && (
+                <div className="text-center">
+                  <h2 className="font-heading text-2xl font-bold">Keep it up</h2>
+                  <p className="mt-2 text-sm text-muted">
+                    Kick when the chungi comes down to your foot. It gets faster. Land the trick the
+                    game calls for big points.
+                  </p>
+                  <button className={`${ui.button} mt-4`} onClick={startRun}>
+                    Toss the chungi
+                  </button>
+                </div>
+              )}
+
+              {phase === "setup" && (
+                <div>
+                  <h2 className="font-heading text-xl font-bold">Who&apos;s playing?</h2>
+                  <p className="mt-1 text-sm text-muted">
+                    Pass the phone round. Highest total wins.
+                  </p>
+                  <div className="mt-3 flex flex-col gap-2">
+                    {names.map((n, i) => (
+                      <div key={i} className="flex gap-2">
+                        <input
+                          className={ui.input}
+                          value={n}
+                          maxLength={NAME_MAX}
+                          placeholder={`Player ${i + 1}`}
+                          onChange={(e) =>
+                            setNames(names.map((x, j) => (j === i ? e.target.value : x)))
+                          }
+                        />
+                        {names.length > MIN_PLAYERS && (
+                          <button
+                            className={ui.quietButton}
+                            aria-label={`Remove player ${i + 1}`}
+                            onClick={() => setNames(names.filter((_, j) => j !== i))}
+                          >
+                            ✕
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                  {names.length < MAX_PLAYERS && (
+                    <button
+                      className={`${ui.quietButton} mt-2`}
+                      onClick={() => setNames([...names, ""])}
+                    >
+                      + Add player
+                    </button>
+                  )}
+                  <div className="mt-4">
+                    <div className={ui.label}>Turns each</div>
+                    <div className="mt-1 flex gap-2">
+                      {TURN_CHOICES.map((n) => (
+                        <button
+                          key={n}
+                          className={ui.tab(turnsEach === n)}
+                          onClick={() => setTurnsEach(n)}
+                        >
+                          {n}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <button className={`${ui.button} mt-4 w-full`} onClick={beginTurns}>
+                    Start
+                  </button>
+                </div>
+              )}
+
+              {phase === "ready" && g && (
+                <div className="text-center">
+                  <div className={ui.label}>
+                    Round {g.round} of {g.turnsEach}
+                  </div>
+                  <h2 className="mt-1 font-heading text-2xl font-bold">
+                    {g.currentName}&apos;s turn
+                  </h2>
+                  <p className="mt-2 text-sm text-muted">
+                    {g.leaderTotal > 0
+                      ? `Score to beat: ${g.leaderTotal} points.`
+                      : "First one up. Set the score to beat."}
+                  </p>
+                  <button className={`${ui.button} mt-4`} onClick={startRun}>
+                    Toss the chungi
+                  </button>
+                </div>
+              )}
+
+              {phase === "over" && result && (
+                <div className="text-center">
+                  <p className="text-sm text-muted">{endLine(result)}</p>
+                  <div className="mt-1 font-heading text-4xl font-bold">{result.score}</div>
+                  <div className="text-sm text-muted">points</div>
+                  {newBest && <div className="mt-2 font-semibold text-accent">New best!</div>}
+                  <RunStats r={result} />
+                  {mode === "solo" ? (
+                    <button className={`${ui.button} mt-4`} onClick={startRun}>
+                      Go again
+                    </button>
+                  ) : (
+                    g && (
+                      <button className={`${ui.button} mt-4`} onClick={nextTurn}>
+                        Pass to {g.currentName}
+                      </button>
+                    )
+                  )}
+                </div>
+              )}
+
+              {phase === "final" && g && (
+                <div className="text-center">
+                  <div className={ui.label}>Game over</div>
+                  <h2 className="mt-1 font-heading text-2xl font-bold">
+                    {g.winners.length > 1
+                      ? `${g.winners.map((w) => w.name).join(" and ")} share it!`
+                      : `${g.winners[0]?.name} wins!`}
+                  </h2>
+                  {result && (
+                    <p className="mt-1 text-sm text-muted">
+                      Last turn: {result.score} points, {result.kicks} kicks.
+                    </p>
+                  )}
+                  <Standings rows={standings} />
+                  <div className="mt-4 flex justify-center gap-2">
+                    <button className={ui.button} onClick={beginTurns}>
+                      Play again
+                    </button>
+                    <button className={ui.quietButton} onClick={() => switchMode("turns")}>
+                      Change players
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Kick buttons: big for thumbs on a phone. */}
+      <div className="grid shrink-0 grid-cols-3 gap-2">
+        {BUTTONS.map((b) => (
+          <button
+            key={b.kind}
+            className={`touch-manipulation select-none rounded-md px-2 py-4 font-heading text-lg font-bold ring-1 transition active:scale-95 disabled:opacity-40 ${
+              hud.called === b.kind && running
+                ? "bg-accent text-accent-fg ring-accent"
+                : "bg-surface-2 text-fg ring-line"
+            }`}
+            disabled={!running}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              kick(b.kind);
+            }}
+          >
+            {b.label}
+            <span className="mt-0.5 hidden text-xs font-normal text-muted sm:block">{b.keys}</span>
+          </button>
+        ))}
+      </div>
+    </StageSplit>
   );
 }
 

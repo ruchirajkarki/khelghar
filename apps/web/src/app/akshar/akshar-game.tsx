@@ -30,6 +30,7 @@ import {
 } from "@khelghar/word-puzzle";
 import Link from "next/link";
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useGameStage } from "@/components/game-stage";
 import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
 import { frameBackground, useAtlas } from "@/lib/art/dom";
@@ -78,6 +79,7 @@ function keyStyle(state: KeyState | undefined, tiles: AksharTiles): CSSPropertie
 
 export function AksharGame() {
   const { theme, soundOn } = useTheme();
+  const { full } = useGameStage();
   const tiles = theme.games.akshar;
   // The painted wooden block (lib/art) behind letters being typed.
   const woodTile = frameBackground(useAtlas("akshar"), "tile");
@@ -223,7 +225,10 @@ export function AksharGame() {
   const maxDist = Math.max(1, ...stats.distribution);
 
   return (
-    <div className="flex flex-col gap-4" lang="ne">
+    <div
+      className={`flex flex-col gap-4 ${full ? "mx-auto my-auto w-full max-w-xl" : ""}`}
+      lang="ne"
+    >
       <div className="relative">
         {message && (
           <div

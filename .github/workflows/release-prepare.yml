@@ -1,0 +1,88 @@
+name: Prepare Production Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Semantic version bump strategy when version override is empty
+        required: true
+        type: choice
+        default: auto
+        options:
+          - auto
+          - patch
+          - minor
+          - major
+      version:
+        description: Optional explicit SemVer override (e.g. 0.2.0 or 1.0.0)
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: khelghar-release-prepare
+  cancel-in-progress: false
+
+jobs:
+  prepare-release:
+    name: Prepare release PR -> production
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: development
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Fetch production branch and tags
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin production --tags --force
+          if ! git merge-base --is-ancestor origin/production HEAD; then
+            git merge --no-edit origin/production
+          fi
+      - name: Compute next version and update CHANGELOG.md
+        id: prep
+        run: |
+          BUMP_JSON=$(pnpm -s release:bump --base origin/production --bump "${{ inputs.bump }}" ${INPUT_VER:+--version "$INPUT_VER"})
+          NEXT_VERSION=$(node -e "const d = JSON.parse(process.argv[1]); console.log(d.nextVersion);" "$BUMP_JSON")
+          pnpm release:prepare --base origin/production --bump "${{ inputs.bump }}" ${INPUT_VER:+--version "$INPUT_VER"}
+          pnpm check
+          pnpm release:validate --base origin/production
+          echo "version=$NEXT_VERSION" >> "$GITHUB_OUTPUT"
+          echo "branch=release/v$NEXT_VERSION" >> "$GITHUB_OUTPUT"
+        env:
+          INPUT_VER: ${{ inputs.version }}
+      - name: Commit and open PR -> production
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH="${{ steps.prep.outputs.branch }}"
+          VERSION="${{ steps.prep.outputs.version }}"
+          git checkout -b "$BRANCH"
+          git add package.json CHANGELOG.md
+          git commit -m "chore(release): prepare v${VERSION}"
+          git push -u origin "$BRANCH"
+          NOTES=$(pnpm -s release:extract-notes "$VERSION")
+          {
+            echo "## Release \`v${VERSION}\`"
+            echo ""
+            echo "$NOTES"
+            echo ""
+            echo "> Merge via **Create a merge commit** (do not squash) so git tag ancestry and Changelog remain aligned."
+          } > /tmp/pr-body.md
+          gh pr create \
+            --base production \
+            --head "$BRANCH" \
+            --title "release: v${VERSION}" \
+            --body-file /tmp/pr-body.md

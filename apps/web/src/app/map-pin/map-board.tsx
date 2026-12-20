@@ -19,6 +19,7 @@ import {
  * mouse wheel or a pinch-free double tap, and drag to move around.
  */
 import { type PointerEvent, useMemo, useRef, useState, type WheelEvent } from "react";
+import { StageFit, useGameStage } from "@/components/game-stage";
 import { useAtlas } from "@/lib/art/dom";
 
 const PAD = 12;
@@ -60,6 +61,7 @@ export function MapBoard({
   onPick?: (at: LonLat) => void;
   disabled?: boolean;
 }) {
+  const { full } = useGameStage();
   const p = mapPaths();
   const svgRef = useRef<SVGSVGElement>(null);
   const [zoomIx, setZoomIx] = useState(0);
@@ -133,12 +135,19 @@ export function MapBoard({
   );
 
   return (
-    <div className="relative">
+    <StageFit
+      ratio={(BOARD_WIDTH + PAD * 2) / (BOARD_HEIGHT + PAD * 2)}
+      reserve="15rem"
+      normalClassName="relative"
+      className="relative"
+    >
       <svg
         ref={svgRef}
         viewBox={viewBox}
-        className={`block w-full touch-none select-none ${onPick && !disabled ? "cursor-crosshair" : ""}`}
-        style={{ aspectRatio: `${BOARD_WIDTH + PAD * 2} / ${BOARD_HEIGHT + PAD * 2}` }}
+        className={`block touch-none select-none ${full ? "h-full w-full" : "w-full"} ${onPick && !disabled ? "cursor-crosshair" : ""}`}
+        style={
+          full ? undefined : { aspectRatio: `${BOARD_WIDTH + PAD * 2} / ${BOARD_HEIGHT + PAD * 2}` }
+        }
         role="img"
         aria-label="Map of Nepal. Tap where the place is."
         onPointerDown={onPointerDown}
@@ -214,7 +223,7 @@ export function MapBoard({
           −
         </ZoomButton>
       </div>
-    </div>
+    </StageFit>
   );
 }
 
