@@ -85,6 +85,7 @@ packages/themes/     shared theme system (board, pieces, colours, fonts, sounds)
 ## Docker and hosting
 
 - `docker compose up -d --build` from the repo root runs everything: `postgres` (data in the `pgdata` volume), `migrate` (runs Drizzle migrations, then exits), `web` (Next.js standalone, port 3000), `game-server` (Colyseus, port 2567) and `livekit` (voice, ports 7880, 7881/tcp, 50000-50100/udp).
+- Hot reload in Docker: `docker compose -f docker-compose.yml -f compose.dev.yml up --build --watch` runs the site with `next dev` and the game server with `tsx watch`, and Compose Watch syncs edits into the containers (containers keep their own Linux `node_modules`; a package.json or lockfile change rebuilds). It replaces the production web and game-server containers of the same project; `docker compose up -d --build` goes back.
 - Settings live in a root `.env` copied from `.env.example`. `PUBLIC_*_URL` values are baked into the browser code at build time, so rebuild `web` after changing them.
 - Dockerfiles: `apps/web/Dockerfile` (targets `runner` and `migrate`) and `apps/game-server/Dockerfile`, both built from the repo root. LiveKit config: `deploy/livekit.yaml`.
 - Builds use `pnpm install --frozen-lockfile`: after changing any package.json, run `pnpm install` so `pnpm-lock.yaml` is current.

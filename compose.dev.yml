@@ -1,0 +1,60 @@
+# Khelghar for development: the same stack as docker-compose.yml, but the site
+# runs `next dev` and the game server runs `tsx watch`, and Compose Watch copies
+# your edits into the containers as you save, so pages and rooms reload.
+#
+#   docker compose -f docker-compose.yml -f compose.dev.yml up --build --watch
+#
+# Same project name as the production stack, so this replaces its web and
+# game-server containers (Postgres data and LiveKit stay). To go back:
+#   docker compose up -d --build
+#
+# The containers keep their own node_modules (Linux builds of sharp, esbuild
+# and the like), so source files are synced, not bind-mounted. Changing a
+# package.json or the lockfile rebuilds the image.
+
+services:
+  web:
+    build:
+      target: deps
+    command: ["pnpm", "--filter", "@khelghar/web", "exec", "next", "dev", "--hostname", "0.0.0.0"]
+    environment:
+      NODE_ENV: development
+      NEXT_PUBLIC_GAME_SERVER_URL: ${PUBLIC_GAME_SERVER_URL:-ws://localhost:2567}
+      NEXT_PUBLIC_LIVEKIT_URL: ${PUBLIC_LIVEKIT_URL:-ws://localhost:7880}
+    restart: "no"
+    develop:
+      watch:
+        - action: sync
+          path: ./apps/web
+          target: /app/apps/web
+          ignore: [node_modules/, .next/, AGENTS.md]
+        - action: sync
+          path: ./packages
+          target: /app/packages
+          ignore: ["**/node_modules/", "**/reports/", "**/.stryker-tmp/"]
+        - action: rebuild
+          path: ./pnpm-lock.yaml
+        - action: rebuild
+          path: ./apps/web/package.json
+
+  game-server:
+    build:
+      target: deps
+    working_dir: /app/apps/game-server
+    command: ["node_modules/.bin/tsx", "watch", "src/index.ts"]
+    environment:
+      NODE_ENV: development
+    restart: "no"
+    develop:
+      watch:
+        - action: sync
+          path: ./apps/game-server/src
+          target: /app/apps/game-server/src
+        - action: sync
+          path: ./packages
+          target: /app/packages
+          ignore: ["**/node_modules/", "**/reports/", "**/.stryker-tmp/"]
+        - action: rebuild
+          path: ./pnpm-lock.yaml
+        - action: rebuild
+          path: ./apps/game-server/package.json
