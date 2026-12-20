@@ -1,0 +1,23 @@
+{
+  "name": "@khelghar/ludo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ludo rules with house rules: pure TypeScript, shared by the web game, the game server and bots.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "mutate": "stryker run ../../stryker.config.mjs"
+  },
+  "dependencies": {
+    "@khelghar/lobby": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}

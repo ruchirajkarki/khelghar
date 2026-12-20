@@ -34,6 +34,7 @@ const nextConfig: NextConfig = {
     "@khelghar/rafting",
     "@khelghar/pottery",
     "@khelghar/mokshapat",
+    "@khelghar/ludo",
     "@khelghar/safari",
   ],
   // The strategy game was first built as Gadhi; keep its old address working.

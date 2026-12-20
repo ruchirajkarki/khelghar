@@ -98,6 +98,13 @@ const PICKS = {
     ["pin", 0.66, 0.36, 0.56],
   ],
   "mask-dance": [["mask-red", 0.5, 0.5, 0.86]],
+  // Ludo has no atlas of its own: Mokshapat's pawns and die.
+  ludo: [
+    ["mokshapat/die", 0.7, 0.62, 0.42],
+    ["mokshapat/pawn-red", 0.28, 0.56, 0.6],
+    ["mokshapat/pawn-green", 0.47, 0.5, 0.66],
+    ["mokshapat/pawn-blue", 0.38, 0.66, 0.5],
+  ],
   mokshapat: [
     ["ladder-m", 0.4, 0.5, 0.76],
     ["snake-s", 0.62, 0.52, 0.7],

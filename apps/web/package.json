@@ -27,6 +27,7 @@
     "@khelghar/rmcs": "workspace:*",
     "@khelghar/draw-guess": "workspace:*",
     "@khelghar/langur-burja": "workspace:*",
+    "@khelghar/ludo": "workspace:*",
     "@khelghar/mokshapat": "workspace:*",
     "@khelghar/momo-shop": "workspace:*",
     "@khelghar/lukamari": "workspace:*",

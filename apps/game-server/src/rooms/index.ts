@@ -16,6 +16,7 @@ import { ROOM_NAME as EVEREST } from "@khelghar/everest";
 import { ROOM_NAME as HOLI } from "@khelghar/holi";
 import { ROOM_NAME as LAKHE_CHASE } from "@khelghar/lakhe-chase";
 import { ROOM_NAME as LANGUR_BURJA } from "@khelghar/langur-burja";
+import { ROOM_NAME as LUDO } from "@khelghar/ludo";
 import { ROOM_NAME as LUKAMARI } from "@khelghar/lukamari";
 import { ROOM_NAME as MAP_PIN } from "@khelghar/map-pin";
 import { ROOM_NAME as MASK_DANCE } from "@khelghar/mask-dance";
@@ -38,6 +39,7 @@ import { EverestRoom } from "./everest/room";
 import { HoliRoom } from "./holi/room";
 import { LakheChaseRoom } from "./lakhe-chase/room";
 import { LangurBurjaRoom } from "./langur-burja/room";
+import { LudoRoom } from "./ludo/room";
 import { LukamariRoom } from "./lukamari/room";
 import { MapPinRoom } from "./map-pin/room";
 import { MaskDanceRoom } from "./mask-dance/room";
@@ -72,4 +74,5 @@ export const rooms = {
   [CARROM]: lobbyRoom(CarromRoom),
   [MAP_PIN]: lobbyRoom(MapPinRoom),
   [LAKHE_CHASE]: lobbyRoom(LakheChaseRoom),
+  [LUDO]: lobbyRoom(LudoRoom),
 };

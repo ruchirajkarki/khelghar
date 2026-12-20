@@ -183,6 +183,16 @@ export const GAMES: GameInfo[] = [
     tags: ["board", "friends", "solo"],
   },
   {
+    slug: "ludo",
+    name: "Ludo",
+    tagline:
+      "Race your tokens home and send rivals back to their yard, by your own house rules: partners, blocks, capture to go home.",
+    status: "playable",
+    players: "2 to 4: with bots, quick play, or friends by code",
+    emoji: "🎲",
+    tags: ["board", "friends", "solo"],
+  },
+  {
     slug: "pottery",
     name: "Mato",
     tagline:

@@ -38,6 +38,7 @@ before changing the game, and update the doc in the same change.
 | Chariot Pull                          | [chariot-pull.md](chariot-pull.md)         | Playable                |
 | Khukuri Kingdoms (hill-fort strategy) | [khukuri-kingdoms.md](khukuri-kingdoms.md) | First playable slice    |
 | Chitwan Safari                        | [safari.md](safari.md)                     | Playable                |
+| Ludo                                  | [ludo.md](ludo.md)                         | Playable                |
 
 New game? Copy the section layout from any doc above into `docs/<game>.md`
 and add a row here.
