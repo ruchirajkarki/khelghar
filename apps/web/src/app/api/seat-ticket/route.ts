@@ -1,12 +1,31 @@
-// GET /api/seat-ticket: a short-lived signed ticket that tells the game
-// server which account is sitting down. Guests get { ticket: null } and play
-// as before; the ticket only links reports and bans to accounts.
+// GET /api/seat-ticket?game=<slug>: a short-lived signed ticket saying which
+// account is sitting down at that game. The game server needs one for games
+// that aren't open to everyone (beta groups, switched off), and uses it to
+// link reports to accounts. Guests get { ticket: null }: they can only join
+// games open to everyone. A player who may not play the game gets 403.
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
+import { accessFor } from "@/lib/game-access";
+import { GAMES } from "@/lib/games";
 import { signSeatTicket } from "@/lib/internal";
 
-export async function GET() {
+const SLUGS = new Set(GAMES.map((g) => g.slug));
+const noStore = { "cache-control": "no-store" };
+
+export async function GET(req: Request) {
+  const game = new URL(req.url).searchParams.get("game") ?? "";
+  if (game && !SLUGS.has(game)) return Response.json({ error: "Unknown game" }, { status: 400 });
   const session = await auth.api.getSession({ headers: await headers() });
-  const ticket = session ? signSeatTicket(session.user.id) : null;
-  return Response.json({ ticket }, { headers: { "cache-control": "no-store" } });
+  if (!session) return Response.json({ ticket: null }, { headers: noStore });
+
+  if (game) {
+    const access = (await accessFor(session.user)).check(game);
+    if (!access.ok) {
+      return Response.json(
+        { ticket: null, error: "This game isn't open to you." },
+        { status: 403, headers: noStore },
+      );
+    }
+  }
+  return Response.json({ ticket: signSeatTicket(session.user.id, game) }, { headers: noStore });
 }

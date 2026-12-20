@@ -7,6 +7,8 @@ const LINKS = [
   { href: "/admin/players", label: "Players" },
   { href: "/admin/reports", label: "Reports" },
   { href: "/admin/rooms", label: "Live rooms" },
+  { href: "/admin/games", label: "Games" },
+  { href: "/admin/groups", label: "Groups" },
 ];
 
 /** Section tabs under the admin heading; the open count sits beside Reports. */

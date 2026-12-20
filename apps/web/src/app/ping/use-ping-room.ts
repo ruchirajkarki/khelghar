@@ -7,6 +7,7 @@ import { type ClientMessages, type JoinOptions, type RaceView, ROOM_NAME } from 
  * race view and brings a player back after a dropped connection or reload.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { withSeatTicket } from "@/lib/game-server";
 import { useTableExtras } from "@/lib/use-talk";
 
 const SAVED = "khelghar:ping:seat";
@@ -105,7 +106,9 @@ export function usePingRoom(onRace: (view: RaceView, receivedAt: number) => void
       setConn({ status: "connecting" });
       try {
         const options: JoinOptions = { name };
-        attach(await (await sdkClient()).create(ROOM_NAME, options));
+        attach(
+          await (await sdkClient()).create(ROOM_NAME, await withSeatTicket(ROOM_NAME, options)),
+        );
       } catch (e) {
         setConn({ status: "error", message: friendlyError(e) });
       }
@@ -118,7 +121,7 @@ export function usePingRoom(onRace: (view: RaceView, receivedAt: number) => void
       setConn({ status: "connecting" });
       try {
         const options: JoinOptions = { name };
-        attach(await (await sdkClient()).joinById(code, options));
+        attach(await (await sdkClient()).joinById(code, await withSeatTicket(ROOM_NAME, options)));
       } catch (e) {
         setConn({ status: "error", message: friendlyError(e, code) });
       }

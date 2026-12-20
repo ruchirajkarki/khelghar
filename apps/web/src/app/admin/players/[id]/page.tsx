@@ -1,14 +1,25 @@
-import { aliasedTable, desc, eq } from "drizzle-orm";
+import { aliasedTable, asc, desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { lobbyUi } from "@/components/lobby/ui";
 import { db } from "@/db";
-import { account, adminAudit, playerReport, session, user } from "@/db/schema";
+import {
+  account,
+  adminAudit,
+  gamePlayerBlock,
+  playerGroup,
+  playerGroupMember,
+  playerReport,
+  session,
+  user,
+} from "@/db/schema";
 import { canActOn, requireStaff } from "@/lib/admin";
 import { can, ROLE_NAMES, roleOf } from "@/lib/permissions";
 import { ActionForm } from "../../_ui/action-form";
 import { ago, fmtDate, fmtTime, gameLabel, ROLE_LABEL } from "../../_ui/format";
+import { MANAGED_GAMES } from "../../_ui/game-access";
 import { banPlayer, setPlayerRole, signOutEverywhere, unbanPlayer } from "../../actions";
+import { addToGroup, blockGame, removeFromGroup, unblockGame } from "../../game-actions";
 
 /** The primary button in the danger colour, for a ban. */
 const dangerButton = lobbyUi.button
@@ -40,50 +51,65 @@ export default async function PlayerPage({
   if (!p) notFound();
 
   const actor = aliasedTable(user, "actor");
-  const [sessions, logins, against, filed, history] = await Promise.all([
-    db
-      .select({
-        id: session.id,
-        updatedAt: session.updatedAt,
-        userAgent: session.userAgent,
-        expiresAt: session.expiresAt,
-      })
-      .from(session)
-      .where(eq(session.userId, id))
-      .orderBy(desc(session.updatedAt)),
-    db.select({ providerId: account.providerId }).from(account).where(eq(account.userId, id)),
-    db
-      .select()
-      .from(playerReport)
-      .where(eq(playerReport.reportedUserId, id))
-      .orderBy(desc(playerReport.createdAt))
-      .limit(50),
-    db
-      .select({
-        id: playerReport.id,
-        game: playerReport.game,
-        reportedName: playerReport.reportedName,
-        createdAt: playerReport.createdAt,
-        status: playerReport.status,
-      })
-      .from(playerReport)
-      .where(eq(playerReport.reporterUserId, id))
-      .orderBy(desc(playerReport.createdAt))
-      .limit(20),
-    db
-      .select({
-        id: adminAudit.id,
-        action: adminAudit.action,
-        detail: adminAudit.detail,
-        createdAt: adminAudit.createdAt,
-        actorName: actor.name,
-      })
-      .from(adminAudit)
-      .leftJoin(actor, eq(actor.id, adminAudit.actorId))
-      .where(eq(adminAudit.targetUserId, id))
-      .orderBy(desc(adminAudit.createdAt))
-      .limit(30),
-  ]);
+  const [sessions, logins, against, filed, history, groupsIn, allGroups, hiddenGames] =
+    await Promise.all([
+      db
+        .select({
+          id: session.id,
+          updatedAt: session.updatedAt,
+          userAgent: session.userAgent,
+          expiresAt: session.expiresAt,
+        })
+        .from(session)
+        .where(eq(session.userId, id))
+        .orderBy(desc(session.updatedAt)),
+      db.select({ providerId: account.providerId }).from(account).where(eq(account.userId, id)),
+      db
+        .select()
+        .from(playerReport)
+        .where(eq(playerReport.reportedUserId, id))
+        .orderBy(desc(playerReport.createdAt))
+        .limit(50),
+      db
+        .select({
+          id: playerReport.id,
+          game: playerReport.game,
+          reportedName: playerReport.reportedName,
+          createdAt: playerReport.createdAt,
+          status: playerReport.status,
+        })
+        .from(playerReport)
+        .where(eq(playerReport.reporterUserId, id))
+        .orderBy(desc(playerReport.createdAt))
+        .limit(20),
+      db
+        .select({
+          id: adminAudit.id,
+          action: adminAudit.action,
+          detail: adminAudit.detail,
+          createdAt: adminAudit.createdAt,
+          actorName: actor.name,
+        })
+        .from(adminAudit)
+        .leftJoin(actor, eq(actor.id, adminAudit.actorId))
+        .where(eq(adminAudit.targetUserId, id))
+        .orderBy(desc(adminAudit.createdAt))
+        .limit(30),
+      db
+        .select({ id: playerGroup.id, name: playerGroup.name })
+        .from(playerGroupMember)
+        .innerJoin(playerGroup, eq(playerGroup.id, playerGroupMember.groupId))
+        .where(eq(playerGroupMember.userId, id))
+        .orderBy(asc(playerGroup.name)),
+      db
+        .select({ id: playerGroup.id, name: playerGroup.name })
+        .from(playerGroup)
+        .orderBy(asc(playerGroup.name)),
+      db
+        .select({ slug: gamePlayerBlock.slug, reason: gamePlayerBlock.reason })
+        .from(gamePlayerBlock)
+        .where(eq(gamePlayerBlock.userId, id)),
+    ]);
 
   const role = roleOf(p.role);
   const self = staff.id === p.id;
@@ -277,6 +303,128 @@ export default async function PlayerPage({
         </div>
       )}
 
+      <section aria-labelledby="access" className="mt-12">
+        <h3 id="access" className="text-xl">
+          Games and groups
+        </h3>
+        <div className="mt-3 grid gap-8 lg:grid-cols-2">
+          <div>
+            <h4 className={lobbyUi.label}>Groups</h4>
+            {groupsIn.length === 0 ? (
+              <p className="mt-1 text-sm text-muted">Not in any group.</p>
+            ) : (
+              <ul className="mt-1 text-sm">
+                {groupsIn.map((g) => (
+                  <li key={g.id} className="flex flex-wrap items-center gap-3 py-1">
+                    <Link
+                      href={`/admin/groups/${g.id}`}
+                      className="font-semibold hover:text-accent"
+                    >
+                      {g.name}
+                    </Link>
+                    {can(staff.role, { group: ["manage"] }) && (
+                      <ActionForm
+                        action={removeFromGroup}
+                        hidden={{ groupId: g.id, userId: p.id }}
+                        submit="Remove"
+                        submitClass="text-sm text-muted hover:text-fg"
+                      />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {can(staff.role, { group: ["manage"] }) &&
+              allGroups.some((g) => !groupsIn.some((x) => x.id === g.id)) && (
+                <ActionForm
+                  action={addToGroup}
+                  hidden={{ who: p.id }}
+                  submit="Add to group"
+                  submitClass={lobbyUi.quietButton}
+                  className="mt-3 flex flex-wrap items-center gap-2"
+                >
+                  <label htmlFor="groupId" className="sr-only">
+                    Group
+                  </label>
+                  <select
+                    id="groupId"
+                    name="groupId"
+                    className={`${lobbyUi.input} max-w-xs py-2 text-sm`}
+                  >
+                    {allGroups
+                      .filter((g) => !groupsIn.some((x) => x.id === g.id))
+                      .map((g) => (
+                        <option key={g.id} value={g.id}>
+                          {g.name}
+                        </option>
+                      ))}
+                  </select>
+                </ActionForm>
+              )}
+          </div>
+          <div>
+            <h4 className={lobbyUi.label}>Games hidden from {p.name}</h4>
+            {hiddenGames.length === 0 ? (
+              <p className="mt-1 text-sm text-muted">None.</p>
+            ) : (
+              <ul className="mt-1 text-sm">
+                {hiddenGames.map((h) => (
+                  <li key={h.slug} className="flex flex-wrap items-center gap-3 py-1">
+                    <Link
+                      href={`/admin/games/${h.slug}`}
+                      className="font-semibold hover:text-accent"
+                    >
+                      {MANAGED_GAMES.find((g) => g.slug === h.slug)?.name ?? h.slug}
+                    </Link>
+                    {h.reason && <span className="text-muted">{h.reason}</span>}
+                    {mayAct && (
+                      <ActionForm
+                        action={unblockGame}
+                        hidden={{ slug: h.slug, userId: p.id }}
+                        submit="Show again"
+                        submitClass="text-sm text-muted hover:text-fg"
+                      />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {mayAct && (
+              <ActionForm
+                action={blockGame}
+                hidden={{ userId: p.id }}
+                submit="Hide game"
+                submitClass={lobbyUi.quietButton}
+                className="mt-3 flex flex-wrap items-center gap-2"
+              >
+                <label htmlFor="slug" className="sr-only">
+                  Game
+                </label>
+                <select id="slug" name="slug" className={`${lobbyUi.input} max-w-xs py-2 text-sm`}>
+                  {MANAGED_GAMES.filter((g) => !hiddenGames.some((h) => h.slug === g.slug)).map(
+                    (g) => (
+                      <option key={g.slug} value={g.slug}>
+                        {g.name}
+                      </option>
+                    ),
+                  )}
+                </select>
+                <label htmlFor="block-reason" className="sr-only">
+                  Reason
+                </label>
+                <input
+                  id="block-reason"
+                  name="reason"
+                  maxLength={300}
+                  placeholder="Reason (staff only)"
+                  className={`${lobbyUi.input} w-auto flex-1 py-2 text-sm`}
+                />
+              </ActionForm>
+            )}
+          </div>
+        </div>
+      </section>
+
       <section aria-labelledby="against" className="mt-12">
         <h3 id="against" className="text-xl">
           Reports about {p.name} <span className="text-muted">({against.length})</span>
@@ -356,6 +504,10 @@ const ACTION_LABEL: Record<string, string> = {
   "session.revoke-all": "Signed out everywhere",
   "report.resolve": "Report handled",
   "report.dismiss": "Report dismissed",
+  "game.block": "Game hidden",
+  "game.unblock": "Game shown again",
+  "group.add": "Added to group",
+  "group.remove": "Removed from group",
 };
 
 function Item({ label, children }: { label: string; children: React.ReactNode }) {

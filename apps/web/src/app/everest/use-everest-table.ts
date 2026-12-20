@@ -21,6 +21,7 @@ import {
  * Both give the screens the same table view, chat and send().
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { withSeatTicket } from "@/lib/game-server";
 import { useTableExtras } from "@/lib/use-talk";
 
 const SAVED = "khelghar:everest:seat";
@@ -138,7 +139,9 @@ export function useEverestTable() {
       setConn({ status: "connecting" });
       try {
         const options: JoinOptions = { name, role };
-        attach(await (await sdkClient()).create(ROOM_NAME, options));
+        attach(
+          await (await sdkClient()).create(ROOM_NAME, await withSeatTicket(ROOM_NAME, options)),
+        );
       } catch (e) {
         setConn({ status: "error", message: friendlyError(e) });
       }
@@ -151,7 +154,7 @@ export function useEverestTable() {
       setConn({ status: "connecting" });
       try {
         const options: JoinOptions = { name, role };
-        attach(await (await sdkClient()).joinById(code, options));
+        attach(await (await sdkClient()).joinById(code, await withSeatTicket(ROOM_NAME, options)));
       } catch (e) {
         setConn({ status: "error", message: friendlyError(e, code) });
       }
@@ -164,7 +167,12 @@ export function useEverestTable() {
     async (name: string, role: Role) => {
       setConn({ status: "connecting" });
       try {
-        attach(await (await sdkClient()).joinOrCreate(ROOM_NAME, { name, role, quick: true }));
+        attach(
+          await (await sdkClient()).joinOrCreate(
+            ROOM_NAME,
+            await withSeatTicket(ROOM_NAME, { name, role, quick: true }),
+          ),
+        );
       } catch (e) {
         setConn({ status: "error", message: friendlyError(e) });
       }

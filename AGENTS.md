@@ -25,7 +25,7 @@ packages/themes/     shared theme system (board, pieces, colours, fonts, sounds)
 
 ## Admin area
 
-- `/admin` (overview, players, reports, live rooms) for admins and moderators: Better Auth's admin plugin, roles in `apps/web/src/lib/permissions.ts`, first admin from `ADMIN_EMAILS`. The site and game server share `KHELGHAR_INTERNAL_SECRET` for seat tickets, saved reports and the game server's `/admin/rooms`. Full doc: `docs/admin.md`. Every admin page and server action starts with `requireStaff()`.
+- `/admin` (overview, players, reports, live rooms) for admins and moderators: Better Auth's admin plugin, roles in `apps/web/src/lib/permissions.ts`, first admin from `ADMIN_EMAILS`. The site and game server share `KHELGHAR_INTERNAL_SECRET` for seat tickets, saved reports and the game server's `/admin/rooms`. Full doc: `docs/admin.md`. Every admin page and server action starts with `requireStaff()`. Game access (everyone / chosen groups / switched off, player groups, per-player hides) lives in `apps/web/src/lib/game-access.ts` and is enforced by `apps/web/src/proxy.ts`, the home page, `/api/seat-ticket` and the game server's `guardRooms()`; a new game needs nothing for it (no row = open to everyone).
 
 ## Rules for working here
 

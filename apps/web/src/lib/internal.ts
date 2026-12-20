@@ -25,13 +25,26 @@ function sign(purpose: string, payload: string) {
   return createHmac("sha256", SECRET).update(`${purpose}:${payload}`).digest("base64url");
 }
 
-/** A short-lived signed ticket naming the signed-in account, for joining a table. */
-export function signSeatTicket(userId: string): string | null {
+/**
+ * A short-lived signed ticket: "account `userId` may sit at `game`". The game
+ * server needs one for games that aren't open to everyone (see game-access.ts).
+ */
+export function signSeatTicket(userId: string, game: string): string | null {
   if (!internalEnabled) return null;
   const payload = Buffer.from(
-    JSON.stringify({ uid: userId, exp: Date.now() + SEAT_TICKET_MS }),
+    JSON.stringify({ uid: userId, g: game, exp: Date.now() + SEAT_TICKET_MS }),
   ).toString("base64url");
   return `${payload}.${sign("seat", payload)}`;
+}
+
+/** Tell the game server the access rules changed, so it stops using its cached copy. */
+export async function refreshGameServerAccess(): Promise<void> {
+  if (!internalEnabled) return;
+  try {
+    await gameServer("/admin/access/refresh", { method: "POST" });
+  } catch {
+    // It re-reads the rules every few seconds anyway.
+  }
 }
 
 /** True when the request carries `Authorization: Bearer <secret>`. */

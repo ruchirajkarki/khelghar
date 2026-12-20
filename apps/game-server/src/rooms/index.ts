@@ -4,6 +4,8 @@
  * Rooms that use the shared lobby (solo / private / quick play) register with
  * lobbyRoom() instead of defineRoom(), so quick play only matches quick-play
  * rooms. See "Plugging a game into the lobby" in AGENTS.md.
+ * guardRooms() checks seat tickets and game access (beta groups, switched
+ * off) for every room; see access.ts.
  */
 import { defineRoom } from "@colyseus/core";
 import { ROOM_NAME as ANTAKSHARI } from "@khelghar/antakshari";
@@ -28,6 +30,7 @@ import { ROOM_NAME as QUIZ } from "@khelghar/quiz";
 import { ROOM_NAME as RAFTING } from "@khelghar/rafting";
 import { ROOM_NAME as RMCS } from "@khelghar/rmcs";
 import { ROOM_NAME as SAFARI } from "@khelghar/safari";
+import { guardRooms } from "../access";
 import { lobbyRoom } from "../lobby";
 import { AntakshariRoom } from "./antakshari/room";
 import { BaghchalRoom } from "./baghchal/room";
@@ -52,7 +55,7 @@ import { RaftingRoom } from "./rafting/room";
 import { RmcsRoom } from "./rmcs/room";
 import { SafariRoom } from "./safari/room";
 
-export const rooms = {
+export const rooms = guardRooms({
   [BAGHCHAL]: lobbyRoom(BaghchalRoom),
   [RMCS]: lobbyRoom(RmcsRoom),
   [LANGUR_BURJA]: defineRoom(LangurBurjaRoom),
@@ -75,4 +78,4 @@ export const rooms = {
   [MAP_PIN]: lobbyRoom(MapPinRoom),
   [LAKHE_CHASE]: lobbyRoom(LakheChaseRoom),
   [LUDO]: lobbyRoom(LudoRoom),
-};
+});

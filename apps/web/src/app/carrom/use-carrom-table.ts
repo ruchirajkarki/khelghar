@@ -21,6 +21,7 @@ import type { VoiceGrant } from "@khelghar/lobby";
  * Both give the screens the same table view, chat and send().
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { withSeatTicket } from "@/lib/game-server";
 
 const SAVED = "khelghar:carrom:seat";
 const LOCAL_ID = "me";
@@ -131,7 +132,9 @@ export function useCarromTable() {
       setConn({ status: "connecting" });
       try {
         const options: JoinOptions = { name, rules, mode: "private" };
-        attach(await (await sdkClient()).create(ROOM_NAME, options));
+        attach(
+          await (await sdkClient()).create(ROOM_NAME, await withSeatTicket(ROOM_NAME, options)),
+        );
       } catch (e) {
         setConn({ status: "error", message: friendlyError(e) });
       }
@@ -144,7 +147,7 @@ export function useCarromTable() {
       setConn({ status: "connecting" });
       try {
         const options: JoinOptions = { name };
-        attach(await (await sdkClient()).joinById(code, options));
+        attach(await (await sdkClient()).joinById(code, await withSeatTicket(ROOM_NAME, options)));
       } catch (e) {
         setConn({ status: "error", message: friendlyError(e, code) });
       }
@@ -157,7 +160,12 @@ export function useCarromTable() {
       setConn({ status: "connecting" });
       try {
         const options: JoinOptions = { name, mode: "quick" };
-        attach(await (await sdkClient()).joinOrCreate(ROOM_NAME, options));
+        attach(
+          await (await sdkClient()).joinOrCreate(
+            ROOM_NAME,
+            await withSeatTicket(ROOM_NAME, options),
+          ),
+        );
       } catch (e) {
         setConn({ status: "error", message: friendlyError(e) });
       }
