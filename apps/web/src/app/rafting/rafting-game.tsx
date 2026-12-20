@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  CHAT_MAX,
-  type ChatLine,
   type ClientMessages,
   DEFAULT_GRADE,
   fmtTime,
@@ -19,20 +17,12 @@ import {
   type TableView,
 } from "@khelghar/rafting";
 import type { Theme } from "@khelghar/themes";
-import {
-  type FormEvent,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
+import { fromSeatLines, TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
-import { VoiceChat } from "@/components/voice/voice-chat";
 import type { JoinRequest } from "@/lib/game-server";
 import { playSound } from "@/lib/sound";
 import { css, raftLook, SOUNDS } from "./look";
@@ -91,9 +81,13 @@ export function RaftingGame() {
           <Run table={table} store={t.store} send={t.send} leave={t.leave} online={online} />
         )}
         {online && (
-          <div className="grid gap-4 md:grid-cols-2">
-            <VoiceChat grant={t.voice} onReport={t.report} />
-            <Chat lines={t.chat} send={t.send} />
+          <div className="mx-auto max-w-md">
+            <TableTalk
+              lines={fromSeatLines(t.chat, table.mySeat)}
+              onSay={(text) => t.send("chat", { text })}
+              voice={t.voice}
+              onReport={t.report}
+            />
           </div>
         )}
         {quickWait && (
@@ -685,37 +679,3 @@ function useRunSounds(store: SnapStore, mySeat: number | null, soundOn: boolean,
 }
 
 // ---- chat ---------------------------------------------------------------------------
-
-function Chat({ lines, send }: { lines: ChatLine[]; send: Send }) {
-  const [text, setText] = useState("");
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const t = text.trim();
-    if (!t) return;
-    send("chat", { text: t });
-    setText("");
-  };
-  return (
-    <div className={`${ui.panel} space-y-2`}>
-      <p className={ui.label}>Raft chat</p>
-      <div className="max-h-36 space-y-0.5 overflow-y-auto text-sm">
-        {lines.slice(-12).map((l) => (
-          <p key={l.id} className={l.seat === null ? "text-muted italic" : ""}>
-            {l.seat !== null && <b>{l.name}: </b>}
-            {l.text}
-          </p>
-        ))}
-      </div>
-      <form onSubmit={submit} className="flex gap-2">
-        <input
-          className={ui.input}
-          value={text}
-          maxLength={CHAT_MAX}
-          placeholder="Say something to the crew"
-          onChange={(e) => setText(e.target.value)}
-        />
-        <button className={ui.quietButton}>Send</button>
-      </form>
-    </div>
-  );
-}

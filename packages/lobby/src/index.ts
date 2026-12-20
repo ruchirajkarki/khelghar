@@ -62,10 +62,53 @@ export interface ReportMessage {
 
 export const REPORT_REASON_MAX = 200;
 
+/**
+ * Table talk: the chat beside every game. Players type (or tap a quick
+ * message); games add notes ("Ram Bot rolled a 6") and bot banter.
+ */
+export interface TalkLine {
+  id: string;
+  /** ms since epoch. */
+  at: number;
+  kind: "player" | "bot" | "note";
+  /** Who said it (players and bots); notes have none. */
+  name: string | null;
+  /** The sender's session id, so a browser can tell its own lines. */
+  from: string | null;
+  text: string;
+}
+
+/** Longest line a player can send. */
+export const TALK_MAX = 160;
+/** Lines kept for people who join later. */
+export const TALK_HISTORY = 50;
+
+/** One-tap messages, so most table talk needs no typing. */
+export const QUICK_TALK = [
+  "Ramro!",
+  "Well played",
+  "Your turn",
+  "Hurry up!",
+  "Sorry!",
+  "Haha",
+  "Good game",
+  "One more?",
+] as const;
+
+/** Tidy what a player typed: one line, no runs of spaces, capped length. */
+export function cleanTalk(text: unknown): string {
+  if (typeof text !== "string") return "";
+  return text.replace(/\s+/g, " ").trim().slice(0, TALK_MAX);
+}
+
 /** Shared lobby messages, server to browser. Games add their own. */
 export type LobbyServerMessages = {
   lobby: LobbyInfo;
   voice: VoiceGrant;
+  /** A new line of table talk. */
+  talk: TalkLine;
+  /** Recent table talk, sent when you sit down. */
+  talkHistory: TalkLine[];
 };
 
 /** Shared lobby messages, browser to server. */
@@ -73,6 +116,8 @@ export type LobbyClientMessages = {
   report: ReportMessage;
   /** Quick play or private room: start now, bots fill the empty seats. */
   startWithBots: Record<string, never>;
+  /** Say something at the table. */
+  talk: { text: string };
 };
 
 /** Words for each mode, so every game's lobby reads the same. */

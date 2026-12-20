@@ -14,6 +14,7 @@ import {
  * code, or join a friend's. Taps are batched and sent a few times a second.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTableExtras } from "@/lib/use-talk";
 
 const SAVED = "khelghar:mask-dance:seat";
 const FLUSH_MS = 150;
@@ -63,9 +64,11 @@ export function useDanceRoom() {
     setConn({ status: "idle" });
   }, []);
 
+  const extras = useTableExtras();
   const attach = useCallback(
     (room: Room) => {
       roomRef.current = room;
+      extras.attach(room);
       sessionStorage.setItem(SAVED, room.reconnectionToken);
       setConn({ status: "in-room", dropped: false });
       room.onMessage("table", (t: TableView) => {
@@ -81,11 +84,12 @@ export function useDanceRoom() {
       room.onLeave(() => {
         if (roomRef.current !== room) return;
         roomRef.current = null;
+        extras.detach();
         sessionStorage.removeItem(SAVED);
         reset();
       });
     },
-    [reset],
+    [reset, extras.attach, extras.detach],
   );
 
   // After a reload, try to get our seat back (once).
@@ -163,5 +167,19 @@ export function useDanceRoom() {
 
   const clearNotice = useCallback(() => setNotice(null), []);
 
-  return { conn, table, receivedAt, notice, clearNotice, create, join, send, queueTap, leave };
+  return {
+    voice: extras.voice,
+    talk: extras.talk,
+    report: extras.report,
+    conn,
+    table,
+    receivedAt,
+    notice,
+    clearNotice,
+    create,
+    join,
+    send,
+    queueTap,
+    leave,
+  };
 }

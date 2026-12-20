@@ -20,6 +20,7 @@ import {
 } from "@khelghar/langur-burja";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
+import { listenForReports, sendVoice } from "../../lobby";
 
 /** LB_SPEED=10 makes every timer 10x faster (tests). */
 const SPEED = Number(process.env.LB_SPEED ?? 1) || 1;
@@ -36,11 +37,14 @@ const MESSAGES: (keyof ClientMessages)[] = [
 ];
 
 export class LangurBurjaRoom extends Room {
+  /** Names by session, for voice tickets on reconnect. */
+  private talkNames = new Map<string, string>();
   maxClients = SEATS;
 
   private table!: LbTable;
 
   onCreate(options: Partial<JoinOptions>) {
+    listenForReports(this, "langur-burja");
     const code = claimCode();
     this.roomId = code;
     this.table = new LbTable(
@@ -84,6 +88,7 @@ export class LangurBurjaRoom extends Room {
     this.table.join(client.sessionId, options?.name);
     client.send("chatHistory", this.table.chatLines satisfies ServerMessages["chatHistory"]);
     this.sendTables();
+    this.welcome(client, String(options?.name || "Player"));
   }
 
   async onDrop(client: Client) {
@@ -96,11 +101,13 @@ export class LangurBurjaRoom extends Room {
   }
 
   onReconnect(client: Client) {
+    this.welcome(client, this.talkNames.get(client.sessionId) ?? "Player");
     this.table.reconnect(client.sessionId);
     client.send("chatHistory", this.table.chatLines satisfies ServerMessages["chatHistory"]);
   }
 
   onLeave(client: Client) {
+    this.talkNames.delete(client.sessionId);
     this.table.leave(client.sessionId);
   }
 
@@ -114,5 +121,12 @@ export class LangurBurjaRoom extends Room {
     for (const client of this.clients) {
       client.send("table", this.table.viewFor(client.sessionId) satisfies ServerMessages["table"]);
     }
+  }
+
+  /** Voice ticket (and table talk) for someone at the table, as lobby games get. */
+  private welcome(client: Client, name: string) {
+    this.talkNames.set(client.sessionId, name);
+
+    void sendVoice(client, { game: "langur-burja", code: this.roomId, name, mode: "private" });
   }
 }

@@ -22,6 +22,7 @@ import {
  * after a page reload or a dropped connection.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTableExtras } from "@/lib/use-talk";
 
 const SAVED = "khelghar:draw-guess:seat";
 
@@ -98,9 +99,11 @@ export function useDrawGuessRoom() {
   const roomRef = useRef<Room | null>(null);
   const [drawing] = useState(() => new SharedDrawing());
 
+  const extras = useTableExtras();
   const attach = useCallback(
     (room: Room) => {
       roomRef.current = room;
+      extras.attach(room);
       sessionStorage.setItem(SAVED, room.reconnectionToken);
       setConn({ status: "in-room", dropped: false });
       room.onMessage("room", (v: RoomView) => setView(v));
@@ -120,6 +123,7 @@ export function useDrawGuessRoom() {
       room.onLeave(() => {
         if (roomRef.current !== room) return;
         roomRef.current = null;
+        extras.detach();
         sessionStorage.removeItem(SAVED);
         setView(null);
         setChat([]);
@@ -127,7 +131,7 @@ export function useDrawGuessRoom() {
         setConn({ status: "idle" });
       });
     },
-    [drawing],
+    [drawing, extras.attach, extras.detach],
   );
 
   // After a reload, try to get our place back (once, even under Strict Mode).
@@ -199,6 +203,9 @@ export function useDrawGuessRoom() {
   const clearNotice = useCallback(() => setNotice(null), []);
 
   return {
+    voice: extras.voice,
+    talk: extras.talk,
+    report: extras.report,
     conn,
     view,
     chat,

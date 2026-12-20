@@ -103,6 +103,7 @@ export function useOnlineTable() {
     conn: room.conn,
     lobby: room.lobby,
     voice: room.voice,
+    talk: room.talk,
     notice: room.notice,
     clearNotice: room.clearNotice,
     got,

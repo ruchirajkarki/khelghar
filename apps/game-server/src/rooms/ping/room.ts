@@ -13,16 +13,23 @@ import {
 } from "@khelghar/ping";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
+import { listenForReports, sendVoice, Talk } from "../../lobby";
 
 const RECONNECT_SECONDS = 30;
 const MESSAGES: (keyof ClientMessages)[] = ["start", "tap"];
 
 export class PingRoom extends Room {
+  /** Names by session, for voice tickets on reconnect. */
+  private talkNames = new Map<string, string>();
+  /** Table talk (chat), the same as in lobby games. */
+  private talk!: Talk;
   maxClients = MAX_PLAYERS;
 
   private race!: PingRace;
 
   onCreate() {
+    listenForReports(this, "ping");
+    this.talk = new Talk(this);
     const code = claimCode();
     this.roomId = code;
     this.race = new PingRace(
@@ -61,6 +68,7 @@ export class PingRoom extends Room {
 
   onJoin(client: Client, options: Partial<JoinOptions>) {
     this.race.join(client.sessionId, options?.name);
+    this.welcome(client, String(options?.name || "Player"));
   }
 
   async onDrop(client: Client) {
@@ -73,10 +81,13 @@ export class PingRoom extends Room {
   }
 
   onReconnect(client: Client) {
+    this.welcome(client, this.talkNames.get(client.sessionId) ?? "Player");
     this.race.reconnect(client.sessionId);
   }
 
   onLeave(client: Client) {
+    this.talkNames.delete(client.sessionId);
+    this.talk.unseat(client);
     this.race.leave(client.sessionId);
   }
 
@@ -89,5 +100,12 @@ export class PingRoom extends Room {
     for (const client of this.clients) {
       client.send("race", this.race.viewFor(client.sessionId) satisfies ServerMessages["race"]);
     }
+  }
+
+  /** Voice ticket (and table talk) for someone at the table, as lobby games get. */
+  private welcome(client: Client, name: string) {
+    this.talkNames.set(client.sessionId, name);
+    this.talk.seat(client, name);
+    void sendVoice(client, { game: "ping", code: this.roomId, name, mode: "private" });
   }
 }

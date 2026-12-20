@@ -40,6 +40,7 @@ import {
 } from "@khelghar/quiz";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
+import { listenForReports, sendVoice, Talk } from "../../lobby";
 import { TIMING } from "./timing";
 
 /**
@@ -67,6 +68,10 @@ interface Player {
 }
 
 export class QuizRoom extends Room {
+  /** Names by session, for voice tickets on reconnect. */
+  private talkNames = new Map<string, string>();
+  /** Table talk (chat), the same as in lobby games. */
+  private talk!: Talk;
   maxClients = MAX_PLAYERS;
 
   private code = "";
@@ -82,6 +87,8 @@ export class QuizRoom extends Room {
   private timers: Delayed[] = [];
 
   async onCreate(options: Partial<JoinOptions>) {
+    listenForReports(this, "quiz");
+    this.talk = new Talk(this);
     this.code = claimCode();
     this.roomId = this.code;
     if (isCategoryChoice(options?.category)) this.category = options.category;
@@ -143,6 +150,7 @@ export class QuizRoom extends Room {
       this.game = addPlayer(this.game, { id: client.sessionId, name });
     }
     this.sendRooms();
+    this.welcome(client, name);
   }
 
   async onDrop(client: Client) {
@@ -161,6 +169,7 @@ export class QuizRoom extends Room {
   }
 
   onReconnect(client: Client) {
+    this.welcome(client, this.talkNames.get(client.sessionId) ?? "Player");
     const p = this.player(client.sessionId);
     if (!p) return;
     p.connected = true;
@@ -168,6 +177,8 @@ export class QuizRoom extends Room {
   }
 
   onLeave(client: Client) {
+    this.talkNames.delete(client.sessionId);
+    this.talk.unseat(client);
     const p = this.player(client.sessionId);
     if (!p) return;
     p.connected = false;
@@ -337,5 +348,12 @@ export class QuizRoom extends Room {
     for (const client of this.clients) {
       client.send("room", this.viewFor(client.sessionId) satisfies ServerMessages["room"]);
     }
+  }
+
+  /** Voice ticket (and table talk) for someone at the table, as lobby games get. */
+  private welcome(client: Client, name: string) {
+    this.talkNames.set(client.sessionId, name);
+    this.talk.seat(client, name);
+    void sendVoice(client, { game: "quiz", code: this.roomId, name, mode: "private" });
   }
 }

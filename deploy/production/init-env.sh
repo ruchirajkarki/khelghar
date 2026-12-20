@@ -21,6 +21,10 @@ POSTGRES_PASSWORD=$(openssl rand -hex 24)
 BETTER_AUTH_SECRET=$(openssl rand -hex 32)
 LIVEKIT_API_KEY=khelghar
 LIVEKIT_API_SECRET=$(openssl rand -hex 32)
+# Admin area: comma-separated emails that are always admin, and the secret
+# shared by the site and the game server.
+ADMIN_EMAILS=
+KHELGHAR_INTERNAL_SECRET=$(openssl rand -hex 32)
 # Optional: Google sign-in (redirect URI https://$domain/api/auth/callback/google)
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=

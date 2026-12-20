@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  CHAT_MAX,
-  type ChatLine,
   type ClientMessages,
   distance,
   type GameView,
@@ -13,12 +11,12 @@ import {
   type TableView,
 } from "@khelghar/lukamari";
 import type { Theme } from "@khelghar/themes";
-import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
+import { fromSeatLines, TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
-import { VoiceChat } from "@/components/voice/voice-chat";
 import { playSound } from "@/lib/sound";
 import type { CourtyardView, Mode, Scene } from "./courtyard-view";
 import { useLkTable } from "./use-lk-table";
@@ -99,8 +97,12 @@ export function LukamariGame() {
           </div>
           <div className="space-y-4">
             <Scores table={table} />
-            {conn.mode === "online" && <VoiceChat grant={t.voice} onReport={t.report} />}
-            <Chat lines={t.chat} send={t.send} online={conn.mode === "online"} />
+            <TableTalk
+              lines={fromSeatLines(t.chat, table.mySeat)}
+              onSay={conn.mode === "online" ? (text) => t.send("chat", { text }) : undefined}
+              voice={conn.mode === "online" ? t.voice : null}
+              onReport={t.report}
+            />
             <button className={`${ui.quietButton} w-full`} onClick={t.leave}>
               Leave the courtyard
             </button>
@@ -521,47 +523,6 @@ function Scores({ table }: { table: TableView }) {
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-function Chat({ lines, send, online }: { lines: ChatLine[]; send: Send; online: boolean }) {
-  const [text, setText] = useState("");
-  const listRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [lines]);
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const clean = text.trim();
-    if (!clean) return;
-    send("chat", { text: clean });
-    setText("");
-  };
-  return (
-    <div className={`${ui.panel} flex flex-col gap-2`}>
-      <p className={ui.label}>{online ? "Chat" : "What's happening"}</p>
-      <div ref={listRef} className="h-40 space-y-1 overflow-y-auto text-sm">
-        {lines.map((l) => (
-          <p key={l.id} className={l.seat === null ? "text-muted italic" : ""}>
-            {l.seat !== null && <b>{l.name}: </b>}
-            {l.text}
-          </p>
-        ))}
-      </div>
-      {online && (
-        <form onSubmit={submit} className="flex gap-2">
-          <input
-            className={ui.input}
-            value={text}
-            maxLength={CHAT_MAX}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Say something…"
-            aria-label="Chat message"
-          />
-          <button className={ui.quietButton}>Send</button>
-        </form>
-      )}
     </div>
   );
 }

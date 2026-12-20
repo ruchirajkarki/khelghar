@@ -1,227 +1,58 @@
 "use client";
 
-import type { VoiceGrant } from "@khelghar/lobby";
-import type { Room as LkRoom, RemoteParticipant } from "livekit-client";
 /**
- * Voice chat for any game's table, over LiveKit. The game server hands each
- * player a ticket ("voice" message) when they sit down; this panel joins the
- * table's voice room with it.
- *
- * - With friends (private rooms) your mic starts on; with strangers (quick
- *   play) it starts muted and you choose to talk.
- * - Mute anyone just for yourself, block them (muted for the rest of the
- *   visit), or report them to us.
- * - Solo games and servers without LiveKit simply show no voice.
+ * Voice chat views. The connection lives in useVoice (one per table); these
+ * draw it. Most games show voice through TableTalk (components/talk), which
+ * puts it in the side panel on wide screens and in the dock on phones.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import type { VoiceGrant } from "@khelghar/lobby";
 import { lobbyUi as ui } from "@/components/lobby/ui";
+import { useVoice, type Voice } from "./use-voice";
 
-type Person = { id: string; name: string; speaking: boolean; micOn: boolean };
-
-type Status =
-  { kind: "off" } | { kind: "connecting" } | { kind: "on" } | { kind: "error"; text: string };
-
-const BLOCKED_KEY = "khelghar:voice-blocked";
-
-function blockedNames(): Set<string> {
-  try {
-    return new Set(JSON.parse(sessionStorage.getItem(BLOCKED_KEY) ?? "[]"));
-  } catch {
-    return new Set();
-  }
+/** Mic button: filled when on. */
+export function MicButton({ voice, compact = false }: { voice: Voice; compact?: boolean }) {
+  return (
+    <button
+      type="button"
+      className={
+        voice.micOn
+          ? ui.button.replace(
+              "px-5 py-2.5",
+              compact ? "px-3 py-1.5 text-sm" : "px-4 py-1.5 text-sm",
+            )
+          : `${ui.quietButton} ${compact ? "px-3 py-1.5" : ""}`
+      }
+      onClick={() => void voice.toggleMic()}
+      disabled={!voice.joined}
+      aria-pressed={voice.micOn}
+    >
+      {voice.micOn ? "Mic on" : "Mic off"}
+    </button>
+  );
 }
 
-export function VoiceChat({
-  grant,
-  onReport,
-}: {
-  grant: VoiceGrant | null;
-  /** Send a report about a player (the shared lobby's "report" message). */
-  onReport: (name: string, reason: string) => void;
-}) {
-  const [status, setStatus] = useState<Status>({ kind: "off" });
-  const [micOn, setMicOn] = useState(false);
-  const [joined, setJoined] = useState(false);
-  const [needsTap, setNeedsTap] = useState(false);
-  const [people, setPeople] = useState<Person[]>([]);
-  const [mutedByMe, setMutedByMe] = useState<Set<string>>(new Set());
-  const [blocked, setBlocked] = useState<Set<string>>(() => new Set());
-  const [reported, setReported] = useState<Set<string>>(new Set());
-  const roomRef = useRef<LkRoom | null>(null);
-  const audioRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only storage, once
-    setBlocked(blockedNames());
-  }, []);
-
-  const refresh = useCallback(() => {
-    const room = roomRef.current;
-    if (!room) return;
-    const list: Person[] = [...room.remoteParticipants.values()].map((p) => ({
-      id: p.identity,
-      name: p.name || "Player",
-      speaking: p.isSpeaking,
-      micOn: p.isMicrophoneEnabled,
-    }));
-    setPeople(list);
-    setNeedsTap(!room.canPlaybackAudio);
-  }, []);
-
-  // Join the table's voice room when a ticket arrives; leave on unmount.
-  const token = grant?.enabled ? grant.token : null;
-  useEffect(() => {
-    if (!grant?.enabled) return;
-    let cancelled = false;
-    let room: LkRoom | null = null;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- connecting to an outside system
-    setStatus({ kind: "connecting" });
-    (async () => {
-      const lk = await import("livekit-client");
-      if (cancelled) return;
-      room = new lk.Room({
-        audioCaptureDefaults: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
-      roomRef.current = room;
-      room
-        .on(lk.RoomEvent.TrackSubscribed, (track, _pub, participant) => {
-          if (track.kind !== lk.Track.Kind.Audio) return;
-          const el = track.attach();
-          el.dataset.identity = participant.identity;
-          audioRef.current?.appendChild(el);
-          if (blockedNames().has(participant.name ?? "")) participant.setVolume(0);
-        })
-        .on(lk.RoomEvent.TrackUnsubscribed, (track) => {
-          track.detach().forEach((el) => el.remove());
-        })
-        .on(lk.RoomEvent.ParticipantConnected, refresh)
-        .on(lk.RoomEvent.ParticipantDisconnected, refresh)
-        .on(lk.RoomEvent.ActiveSpeakersChanged, refresh)
-        .on(lk.RoomEvent.TrackMuted, refresh)
-        .on(lk.RoomEvent.TrackUnmuted, refresh)
-        .on(lk.RoomEvent.AudioPlaybackStatusChanged, refresh)
-        .on(lk.RoomEvent.Disconnected, () => {
-          if (!cancelled) setStatus({ kind: "error", text: "Voice chat disconnected." });
-        });
-      try {
-        await room.connect(grant.url, grant.token);
-        if (cancelled) return;
-        setJoined(true);
-        setStatus({ kind: "on" });
-        if (!grant.startMuted) {
-          try {
-            await room.localParticipant.setMicrophoneEnabled(true);
-            setMicOn(true);
-          } catch {
-            setStatus({ kind: "error", text: "Allow the microphone in your browser to talk." });
-          }
-        }
-        refresh();
-      } catch {
-        if (!cancelled) setStatus({ kind: "error", text: "Voice chat isn't reachable right now." });
-      }
-    })();
-    return () => {
-      cancelled = true;
-      void room?.disconnect();
-      roomRef.current = null;
-      setPeople([]);
-      setMicOn(false);
-      setJoined(false);
-    };
-    // A new token means a new ticket; the rest of grant comes with it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token, refresh]);
-
-  const toggleMic = async () => {
-    const room = roomRef.current;
-    if (!room) return;
-    try {
-      await room.localParticipant.setMicrophoneEnabled(!micOn);
-      setMicOn(!micOn);
-      if (status.kind === "error") setStatus({ kind: "on" });
-    } catch {
-      setStatus({ kind: "error", text: "Allow the microphone in your browser to talk." });
-    }
-  };
-
-  const participant = (id: string): RemoteParticipant | undefined =>
-    roomRef.current?.remoteParticipants.get(id);
-
-  const toggleMute = (p: Person) => {
-    const next = new Set(mutedByMe);
-    if (next.has(p.id)) next.delete(p.id);
-    else next.add(p.id);
-    setMutedByMe(next);
-    participant(p.id)?.setVolume(next.has(p.id) || blocked.has(p.name) ? 0 : 1);
-  };
-
-  const block = (p: Person) => {
-    const next = new Set(blocked);
-    next.add(p.name);
-    setBlocked(next);
-    sessionStorage.setItem(BLOCKED_KEY, JSON.stringify([...next]));
-    participant(p.id)?.setVolume(0);
-  };
-
-  const report = (p: Person) => {
-    const reason = window.prompt(`What did ${p.name} do? (optional)`) ?? null;
-    if (reason === null) return;
-    onReport(p.name, reason.trim());
-    setReported(new Set(reported).add(p.id));
-    block(p);
-  };
-
-  if (!grant) return null;
-  if (!grant.enabled) {
-    if (grant.reason === "solo") return null;
-    return (
-      <div className={`${ui.panel} text-sm text-muted`}>
-        <p className={ui.label}>Voice chat</p>
-        <p className="mt-1">Voice chat isn&apos;t set up on this server yet.</p>
-      </div>
-    );
-  }
-
+/** Status lines and the people on voice, with mute, block and report. */
+export function VoiceDetails({ voice }: { voice: Voice }) {
+  const { status } = voice;
   return (
-    <div className={`${ui.panel} space-y-3`} aria-label="Voice chat">
-      <div className="flex items-center justify-between gap-2">
-        <p className={ui.label}>Voice chat</p>
-        <button
-          className={
-            micOn ? ui.button.replace("px-5 py-2.5", "px-4 py-1.5 text-sm") : ui.quietButton
-          }
-          onClick={toggleMic}
-          disabled={!joined}
-          aria-pressed={micOn}
-        >
-          {micOn ? "Mic on" : "Mic off"}
-        </button>
-      </div>
+    <div className="space-y-2">
       {status.kind === "connecting" && <p className="text-sm text-muted">Joining voice…</p>}
       {status.kind === "error" && <p className="text-sm text-danger">{status.text}</p>}
-      {status.kind === "on" && grant.startMuted && !micOn && (
+      {status.kind === "on" && voice.startMuted && !voice.micOn && (
         <p className="text-xs text-muted">
           You&apos;re muted. Playing with strangers, everyone starts muted.
         </p>
       )}
-      {needsTap && (
-        <button
-          className={`${ui.quietButton} w-full`}
-          onClick={() => roomRef.current?.startAudio()}
-        >
+      {voice.needsTap && (
+        <button type="button" className={`${ui.quietButton} w-full`} onClick={voice.startAudio}>
           Tap to hear the others
         </button>
       )}
-      {people.length > 0 ? (
+      {voice.people.length > 0 ? (
         <ul className="space-y-2">
-          {people.map((p) => {
-            const isBlocked = blocked.has(p.name);
-            const muted = mutedByMe.has(p.id) || isBlocked;
+          {voice.people.map((p) => {
+            const blocked = voice.isBlocked(p);
+            const muted = voice.isMuted(p);
             return (
               <li key={p.id} className="flex items-center gap-2 text-sm">
                 <span
@@ -233,27 +64,33 @@ export function VoiceChat({
                 <span className="min-w-0 flex-1 truncate">
                   {p.name}
                   {!p.micOn && <span className="text-muted"> · mic off</span>}
-                  {isBlocked && <span className="text-muted"> · blocked</span>}
+                  {blocked && <span className="text-muted"> · blocked</span>}
                 </span>
-                {!isBlocked && (
+                {!blocked && (
                   <button
+                    type="button"
                     className="text-xs text-muted hover:text-fg"
-                    onClick={() => toggleMute(p)}
+                    onClick={() => voice.toggleMute(p)}
                   >
                     {muted ? "Unmute" : "Mute"}
                   </button>
                 )}
-                {!isBlocked && (
-                  <button className="text-xs text-muted hover:text-fg" onClick={() => block(p)}>
+                {!blocked && (
+                  <button
+                    type="button"
+                    className="text-xs text-muted hover:text-fg"
+                    onClick={() => voice.block(p)}
+                  >
                     Block
                   </button>
                 )}
                 <button
+                  type="button"
                   className="text-xs text-muted hover:text-danger disabled:opacity-50"
-                  onClick={() => report(p)}
-                  disabled={reported.has(p.id)}
+                  onClick={() => voice.report(p)}
+                  disabled={voice.isReported(p)}
                 >
-                  {reported.has(p.id) ? "Reported" : "Report"}
+                  {voice.isReported(p) ? "Reported" : "Report"}
                 </button>
               </li>
             );
@@ -262,7 +99,45 @@ export function VoiceChat({
       ) : (
         status.kind === "on" && <p className="text-sm text-muted">Nobody else is on voice yet.</p>
       )}
-      <div ref={audioRef} hidden />
     </div>
+  );
+}
+
+/** The whole voice panel (for wide screens). */
+export function VoicePanel({ voice }: { voice: Voice }) {
+  if (!voice.available) {
+    if (!voice.offReason || voice.offReason === "solo") return null;
+    return (
+      <div className={`${ui.panel} text-sm text-muted`}>
+        <p className={ui.label}>Voice chat</p>
+        <p className="mt-1">Voice chat isn&apos;t set up on this server yet.</p>
+      </div>
+    );
+  }
+  return (
+    <div className={`${ui.panel} space-y-3`} aria-label="Voice chat">
+      <div className="flex items-center justify-between gap-2">
+        <p className={ui.label}>Voice chat</p>
+        <MicButton voice={voice} />
+      </div>
+      <VoiceDetails voice={voice} />
+    </div>
+  );
+}
+
+/** Stand-alone voice panel: its own connection. Prefer TableTalk. */
+export function VoiceChat({
+  grant,
+  onReport,
+}: {
+  grant: VoiceGrant | null;
+  onReport: (name: string, reason: string) => void;
+}) {
+  const voice = useVoice(grant, onReport);
+  return (
+    <>
+      <VoicePanel voice={voice} />
+      <div ref={voice.audioRef} hidden />
+    </>
   );
 }

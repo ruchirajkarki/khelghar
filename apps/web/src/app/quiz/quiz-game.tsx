@@ -18,6 +18,7 @@ import {
   type ScoreLine,
 } from "@khelghar/quiz";
 import { lobbyUi } from "@/components/lobby/ui";
+import { TableTalk } from "@/components/talk/table-talk";
 import { ArtPic } from "@/lib/art/pic";
 import { useQuizRoom } from "./use-quiz-room";
 
@@ -71,6 +72,15 @@ export function QuizGame() {
         ) : (
           <Play view={view} skew={room.skew} send={room.send} onLeave={room.leave} />
         )}
+        <div className="mx-auto max-w-md">
+          <TableTalk
+            lines={room.talk.lines}
+            meId={room.talk.meId}
+            onSay={room.talk.say}
+            voice={room.voice}
+            onReport={room.report}
+          />
+        </div>
       </div>
     );
   }

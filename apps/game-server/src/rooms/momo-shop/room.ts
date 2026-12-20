@@ -24,6 +24,7 @@ import {
 } from "@khelghar/momo-shop";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
+import { listenForReports, sendVoice, Talk } from "../../lobby";
 
 /** MOMO_ROUND_MS shortens rounds (tests). */
 const ROUND_MS = Number(process.env.MOMO_ROUND_MS) || undefined;
@@ -38,6 +39,10 @@ interface Seat {
 }
 
 export class MomoShopRoom extends Room {
+  /** Names by session, for voice tickets on reconnect. */
+  private talkNames = new Map<string, string>();
+  /** Table talk (chat), the same as in lobby games. */
+  private talk!: Talk;
   maxClients = MAX_PLAYERS;
 
   private code = "";
@@ -49,6 +54,8 @@ export class MomoShopRoom extends Room {
   private reported = false;
 
   onCreate(options: Partial<JoinOptions>) {
+    listenForReports(this, "momo-shop");
+    this.talk = new Talk(this);
     this.code = claimCode();
     this.roomId = this.code;
     if (isLevelId(options?.level)) this.level = options.level;
@@ -93,6 +100,7 @@ export class MomoShopRoom extends Room {
     if (this.game && this.game.phase !== "done") this.game = addPlayer(this.game, seat, name);
     this.sendRooms();
     if (this.game) client.send("game", this.game satisfies ServerMessages["game"]);
+    this.welcome(client, name);
   }
 
   async onDrop(client: Client) {
@@ -108,6 +116,7 @@ export class MomoShopRoom extends Room {
   }
 
   onReconnect(client: Client) {
+    this.welcome(client, this.talkNames.get(client.sessionId) ?? "Player");
     const seat = this.seatOfClient(client);
     if (seat === null) return;
     this.seats[seat]!.connected = true;
@@ -115,6 +124,8 @@ export class MomoShopRoom extends Room {
   }
 
   onLeave(client: Client) {
+    this.talkNames.delete(client.sessionId);
+    this.talk.unseat(client);
     const seat = this.seatOfClient(client);
     if (seat === null) return;
     this.seats[seat] = null;
@@ -206,5 +217,12 @@ export class MomoShopRoom extends Room {
     for (const client of this.clients) {
       client.send("room", this.roomFor(this.seatOfClient(client)));
     }
+  }
+
+  /** Voice ticket (and table talk) for someone at the table, as lobby games get. */
+  private welcome(client: Client, name: string) {
+    this.talkNames.set(client.sessionId, name);
+    this.talk.seat(client, name);
+    void sendVoice(client, { game: "momo-shop", code: this.roomId, name, mode: "private" });
   }
 }

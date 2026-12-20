@@ -4,7 +4,6 @@ import {
   type AimView,
   boardPoints,
   type CarromRules,
-  CHAT_MAX,
   type ChatLine,
   type ClientMessages,
   CODE_LENGTH,
@@ -27,8 +26,8 @@ import {
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { lobbyUi } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
+import { fromSeatLines, TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
-import { VoiceChat } from "@/components/voice/voice-chat";
 import { playSound } from "@/lib/sound";
 import type { CarromView } from "./board-view";
 import { carromLook, css } from "./look";
@@ -80,8 +79,12 @@ export function CarromGame() {
               <Lobby table={table} send={t.send} />
             )}
             <div className="space-y-4">
-              {!local && <VoiceChat grant={t.voice} onReport={t.report} />}
-              <Chat lines={t.chat} send={t.send} />
+              <TableTalk
+                lines={fromSeatLines(t.chat, table.mySeat)}
+                onSay={(text) => t.send("chat", { text })}
+                voice={local ? null : t.voice}
+                onReport={t.report}
+              />
               <button className={`${ui.quietButton} w-full`} onClick={t.leave}>
                 Leave the table
               </button>
@@ -95,7 +98,14 @@ export function CarromGame() {
             aim={t.aim}
             chat={t.chat}
             local={local}
-            voice={local ? null : <VoiceChat grant={t.voice} onReport={t.report} />}
+            voice={
+              <TableTalk
+                lines={fromSeatLines(t.chat, table.mySeat)}
+                onSay={local ? undefined : (text) => t.send("chat", { text })}
+                voice={local ? null : t.voice}
+                onReport={t.report}
+              />
+            }
             onLeave={t.leave}
             onAgain={() =>
               lastSolo.current && t.playSolo(lastSolo.current.name, lastSolo.current.rules)
@@ -552,7 +562,6 @@ function Play({
             queen: css(look.queen.face),
           }}
         />
-        {local ? <Notes lines={chat} /> : <Chat lines={chat} send={send} />}
         <details className={ui.panel}>
           <summary className="cursor-pointer font-semibold">Rules for this match</summary>
           <div className="mt-2">
@@ -808,65 +817,6 @@ function Result({
           Leave
         </button>
       </div>
-    </div>
-  );
-}
-
-function Notes({ lines }: { lines: ChatLine[] }) {
-  const listRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [lines]);
-  return (
-    <div className={`${ui.panel} flex flex-col gap-2`}>
-      <p className={ui.label}>Table</p>
-      <div ref={listRef} className="h-40 space-y-1 overflow-y-auto text-sm">
-        {lines.map((l) => (
-          <p key={l.id} className={l.seat === null ? "text-muted" : ""}>
-            {l.seat !== null && <b>{l.name}: </b>}
-            {l.text}
-          </p>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function Chat({ lines, send }: { lines: ChatLine[]; send: Send }) {
-  const [text, setText] = useState("");
-  const listRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [lines]);
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const clean = text.trim();
-    if (!clean) return;
-    send("chat", { text: clean });
-    setText("");
-  };
-  return (
-    <div className={`${ui.panel} flex flex-col gap-2`}>
-      <p className={ui.label}>Table talk</p>
-      <div ref={listRef} className="h-40 space-y-1 overflow-y-auto text-sm">
-        {lines.map((l) => (
-          <p key={l.id} className={l.seat === null ? "text-muted italic" : ""}>
-            {l.seat !== null && <b>{l.name}: </b>}
-            {l.text}
-          </p>
-        ))}
-      </div>
-      <form onSubmit={submit} className="flex gap-2">
-        <input
-          className={ui.input}
-          value={text}
-          maxLength={CHAT_MAX}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Say something…"
-          aria-label="Chat message"
-        />
-        <button className={ui.quietButton}>Send</button>
-      </form>
     </div>
   );
 }

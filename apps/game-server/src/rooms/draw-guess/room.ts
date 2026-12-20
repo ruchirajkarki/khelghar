@@ -38,6 +38,7 @@ import {
 } from "@khelghar/draw-guess";
 import { claimCode, releaseCode } from "../../codes";
 import { onGameFinished } from "../../hooks";
+import { listenForReports, sendVoice } from "../../lobby";
 
 /** Speed-up for tests: DRAW_GUESS_SPEED=10 makes the server's waits 10x shorter. */
 const SPEED = Math.max(0.01, Number(process.env.DRAW_GUESS_SPEED ?? 1) || 1);
@@ -70,6 +71,8 @@ interface StoredLine {
 }
 
 export class DrawGuessRoom extends Room {
+  /** Names by session, for voice tickets on reconnect. */
+  private talkNames = new Map<string, string>();
   maxClients = MAX_PLAYERS;
 
   private code = "";
@@ -87,6 +90,7 @@ export class DrawGuessRoom extends Room {
   private random = Math.random;
 
   onCreate(options: Partial<JoinOptions>) {
+    listenForReports(this, "draw-guess");
     this.code = claimCode();
     this.roomId = this.code;
     if (isRoundChoice(options?.rounds)) this.rounds = options.rounds;
@@ -179,6 +183,7 @@ export class DrawGuessRoom extends Room {
       this.game ? `${name} joined the game. They'll draw later this round.` : `${name} joined.`,
     );
     this.sendRooms();
+    this.welcome(client, name);
   }
 
   async onDrop(client: Client) {
@@ -194,6 +199,7 @@ export class DrawGuessRoom extends Room {
   }
 
   onReconnect(client: Client) {
+    this.welcome(client, this.talkNames.get(client.sessionId) ?? "Player");
     const me = this.personOf(client);
     if (!me) return;
     me.connected = true;
@@ -203,6 +209,7 @@ export class DrawGuessRoom extends Room {
   }
 
   onLeave(client: Client) {
+    this.talkNames.delete(client.sessionId);
     const me = this.personOf(client);
     if (!me) return;
     this.people = this.people.filter((p) => p !== me);
@@ -410,5 +417,12 @@ export class DrawGuessRoom extends Room {
       const candidate = `${name.slice(0, 13)} ${n}`;
       if (!taken.has(candidate.toLowerCase())) return candidate;
     }
+  }
+
+  /** Voice ticket (and table talk) for someone at the table, as lobby games get. */
+  private welcome(client: Client, name: string) {
+    this.talkNames.set(client.sessionId, name);
+
+    void sendVoice(client, { game: "draw-guess", code: this.roomId, name, mode: "private" });
   }
 }

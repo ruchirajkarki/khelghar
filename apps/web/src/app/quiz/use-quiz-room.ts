@@ -14,6 +14,7 @@ import {
  * a player back after a reload or a dropped connection.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTableExtras } from "@/lib/use-talk";
 
 const SAVED = "khelghar:quiz:seat";
 
@@ -56,28 +57,34 @@ export function useQuizRoom() {
   const [notice, setNotice] = useState<string | null>(null);
   const roomRef = useRef<Room | null>(null);
 
-  const attach = useCallback((room: Room) => {
-    roomRef.current = room;
-    sessionStorage.setItem(SAVED, room.reconnectionToken);
-    setConn({ status: "in-room", dropped: false });
-    room.onMessage("room", (v: RoomView) => {
-      setSkew(v.serverNow - Date.now());
-      setView(v);
-    });
-    room.onMessage("oops", ({ text }: { text: string }) => setNotice(text));
-    room.onDrop(() => setConn({ status: "in-room", dropped: true }));
-    room.onReconnect(() => {
+  const extras = useTableExtras();
+  const attach = useCallback(
+    (room: Room) => {
+      roomRef.current = room;
+      extras.attach(room);
       sessionStorage.setItem(SAVED, room.reconnectionToken);
       setConn({ status: "in-room", dropped: false });
-    });
-    room.onLeave(() => {
-      if (roomRef.current !== room) return;
-      roomRef.current = null;
-      sessionStorage.removeItem(SAVED);
-      setView(null);
-      setConn({ status: "idle" });
-    });
-  }, []);
+      room.onMessage("room", (v: RoomView) => {
+        setSkew(v.serverNow - Date.now());
+        setView(v);
+      });
+      room.onMessage("oops", ({ text }: { text: string }) => setNotice(text));
+      room.onDrop(() => setConn({ status: "in-room", dropped: true }));
+      room.onReconnect(() => {
+        sessionStorage.setItem(SAVED, room.reconnectionToken);
+        setConn({ status: "in-room", dropped: false });
+      });
+      room.onLeave(() => {
+        if (roomRef.current !== room) return;
+        roomRef.current = null;
+        extras.detach();
+        sessionStorage.removeItem(SAVED);
+        setView(null);
+        setConn({ status: "idle" });
+      });
+    },
+    [extras.attach, extras.detach],
+  );
 
   // After a reload, try to get our place back (once, even under Strict Mode).
   const triedRef = useRef(false);
@@ -135,5 +142,18 @@ export function useQuizRoom() {
   const leave = useCallback(() => void roomRef.current?.leave(), []);
   const clearNotice = useCallback(() => setNotice(null), []);
 
-  return { conn, view, skew, notice, clearNotice, create, join, send, leave };
+  return {
+    voice: extras.voice,
+    talk: extras.talk,
+    report: extras.report,
+    conn,
+    view,
+    skew,
+    notice,
+    clearNotice,
+    create,
+    join,
+    send,
+    leave,
+  };
 }

@@ -2,7 +2,7 @@ import { defineServer } from "@colyseus/core";
 import { Client, type Room } from "@colyseus/sdk";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { ROOM_NAME as BAGHCHAL, type BaghchalTable } from "@khelghar/baghchal";
-import type { VoiceGrant } from "@khelghar/lobby";
+import type { TalkLine, VoiceGrant } from "@khelghar/lobby";
 import { ROOM_NAME as RMCS, type TableView } from "@khelghar/rmcs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { rooms } from "../rooms";
@@ -21,7 +21,10 @@ const sdk = () => new Client(`ws://localhost:${PORT}`);
 class Seat<T> {
   table: T | null = null;
   voice: VoiceGrant | null = null;
+  talk: TalkLine[] = [];
   constructor(public room: Room) {
+    room.onMessage("talk", (l: TalkLine) => this.talk.push(l));
+    room.onMessage("talkHistory", (ls: TalkLine[]) => (this.talk = [...ls]));
     room.onMessage("table", (t: T) => (this.table = t));
     room.onMessage("voice", (v: VoiceGrant) => (this.voice = v));
     room.onMessage("lobby", () => {});
@@ -130,5 +133,44 @@ describe("shared lobby", () => {
     const t = await me.until((t) => t.stage === "playing");
     expect(t.seats.filter((s) => s?.kind === "bot")).toHaveLength(3);
     await me.room.leave();
+  });
+
+  it("table talk reaches everyone, is tidied, rate limited and kept for late joiners", async () => {
+    const host = new Seat<TableView>(await sdk().create(RMCS, { name: "Hari", mode: "private" }));
+    const code = host.room.roomId;
+    const guest = new Seat<TableView>(await sdk().joinById(code, { name: "Sita" }));
+    const waitFor = async (seat: Seat<TableView>, n: number) => {
+      const start = Date.now();
+      while (seat.talk.length < n) {
+        if (Date.now() - start > 5000) throw new Error("timed out");
+        await new Promise((r) => setTimeout(r, 20));
+      }
+    };
+
+    host.room.send("talk", { text: "  Ramro!   khel   " });
+    await waitFor(guest, 1);
+    expect(guest.talk[0]).toMatchObject({ kind: "player", name: "Hari", text: "Ramro! khel" });
+    expect(guest.talk[0].from).toBe(host.room.sessionId);
+
+    // Six quick lines from one person: the sixth is dropped.
+    for (let i = 1; i <= 6; i++) guest.room.send("talk", { text: `line ${i}` });
+    await waitFor(host, 6);
+    await new Promise((r) => setTimeout(r, 200));
+    expect(host.talk.filter((l) => l.name === "Sita").map((l) => l.text)).toEqual([
+      "line 1",
+      "line 2",
+      "line 3",
+      "line 4",
+      "line 5",
+    ]);
+
+    // Someone who sits down later gets what was said.
+    const late = new Seat<TableView>(await sdk().joinById(code, { name: "Ram" }));
+    await waitFor(late, 6);
+    expect(late.talk.map((l) => l.text)).toContain("Ramro! khel");
+
+    await late.room.leave();
+    await guest.room.leave();
+    await host.room.leave();
   });
 });

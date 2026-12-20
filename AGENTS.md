@@ -23,6 +23,10 @@ packages/<game>/     pure TypeScript rules per game, with tests (no rendering, n
 packages/themes/     shared theme system (board, pieces, colours, fonts, sounds)
 ```
 
+## Admin area
+
+- `/admin` (overview, players, reports, live rooms) for admins and moderators: Better Auth's admin plugin, roles in `apps/web/src/lib/permissions.ts`, first admin from `ADMIN_EMAILS`. The site and game server share `KHELGHAR_INTERNAL_SECRET` for seat tickets, saved reports and the game server's `/admin/rooms`. Full doc: `docs/admin.md`. Every admin page and server action starts with `requireStaff()`.
+
 ## Rules for working here
 
 - Never run `pnpm install` (or builds) inside `/mnt/project-files/games-site/`: that folder has a 50,000-file limit. Copy the repo to your own workspace, install and build there, and copy only source changes back.
@@ -88,6 +92,7 @@ packages/themes/     shared theme system (board, pieces, colours, fonts, sounds)
 
 - `docker compose up -d --build` from the repo root runs everything: `postgres` (data in the `pgdata` volume), `migrate` (runs Drizzle migrations, then exits), `web` (Next.js standalone, port 3000), `game-server` (Colyseus, port 2567) and `livekit` (voice, ports 7880, 7881/tcp, 50000-50100/udp).
 - Hot reload in Docker: `docker compose -f docker-compose.yml -f compose.dev.yml up --build --watch` runs the site with `next dev` and the game server with `tsx watch`, and Compose Watch syncs edits into the containers (containers keep their own Linux `node_modules`; a package.json or lockfile change rebuilds). It replaces the production web and game-server containers of the same project; `docker compose up -d --build` goes back.
+- Local voice: LiveKit advertises `LIVEKIT_NODE_IP` (default `127.0.0.1`, for browsers on the same machine). To test from a phone on the tailnet, set it to the machine's Tailscale IP, serve the site, game server and LiveKit over HTTPS with `tailscale serve` (8443, 8444, 8445) and rebuild `web` with those `PUBLIC_*_URL`s (mics need HTTPS).
 - Settings live in a root `.env` copied from `.env.example`. `PUBLIC_*_URL` values are baked into the browser code at build time, so rebuild `web` after changing them.
 - Dockerfiles: `apps/web/Dockerfile` (targets `runner` and `migrate`) and `apps/game-server/Dockerfile`, both built from the repo root. LiveKit config: `deploy/livekit.yaml`.
 - Builds use `pnpm install --frozen-lockfile`: after changing any package.json, run `pnpm install` so `pnpm-lock.yaml` is current.
@@ -103,7 +108,7 @@ Nobody should need friends to play. Every game offers up to three ways in, from 
 - **Private room**: a hidden room with a 4-letter code; friends join by code or `?room=CODE` link. The host can still start with bots.
 - **Quick play**: matched with strangers via `joinOrCreate`. If the table isn't full after 20 s (`QUICK_PLAY_WAIT_MS`), bots fill the empty seats and the game starts. A started quick-play table is locked, so strangers never land mid-game.
 
-Pieces: `packages/lobby` (types: `PlayMode`, `LobbyInfo`, `VoiceGrant`, `MODE_LABELS`), `apps/game-server/src/lobby` (`Lobby` class, `lobbyRoom()`, voice tickets), `apps/web/src/components/lobby` (`PlayModes`, `ChoiceRow`, `WaitingRoom`), `apps/web/src/lib/use-game-room.ts` (connect, reconnect, lobby and voice messages) and `apps/web/src/components/voice/voice-chat.tsx`.
+Pieces: `packages/lobby` (types: `PlayMode`, `LobbyInfo`, `VoiceGrant`, `TalkLine`, `QUICK_TALK`, `MODE_LABELS`), `apps/game-server/src/lobby` (`Lobby` class, `lobbyRoom()`, `Talk`, voice tickets, `sendVoice`, `listenForReports`), `apps/web/src/components/lobby` (`PlayModes`, `ChoiceRow`, `WaitingRoom`), `apps/web/src/lib/use-game-room.ts` (connect, reconnect, lobby, voice and talk messages), `apps/web/src/lib/use-talk.ts` (`useTalk`, `useTableExtras`) and `apps/web/src/components/talk/table-talk.tsx` (`TableTalk`).
 
 ### Plugging a game into the lobby
 
@@ -121,11 +126,27 @@ Browser (your route in `apps/web/src/app/<game>/`):
 1. `const room = useGameRoom(ROOM_NAME, { onAttach, onLeft })`; listen for your own messages in `onAttach`.
 2. Before joining, render `<PlayModes onEnter={(req, name) => room.enter(req, { name, ...yourOptions })} />`. Pass `modes={["solo"]}` etc. to offer fewer ways in; put settings in `soloOptions` / `friendsOptions` (use `ChoiceRow`).
 3. While your table isn't playing yet (quick play or private), render `<WaitingRoom lobby={table.lobby} gameName="…" onStartWithBots={() => room.send("startWithBots")} />` (or keep your own private-room screen, like RMCS).
-4. Show `<VoiceChat grant={room.voice} onReport={(name, reason) => room.send("report", { name, reason })} />` beside the game.
+4. Show `<TableTalk lines={room.talk.lines} meId={room.talk.meId} onSay={room.talk.say} voice={room.voice} onReport={room.report} />` in the game's side column (see "Table talk" below). Don't add a chat or voice panel of your own.
 
 Wired in so far: Baghchal, Raja Mantri Chor Sipahi, Lukamari, Carrom and Ludo (among others). Still to wire (their threads were building them when the lobby landed): Langur Burja (has its own local solo + code rooms, no quick play yet), draw and guess, quiz battle, Everest, mask dance, ping and the other online games. Solo-only games (word puzzle, etc.) need nothing.
 
 Bot games never count toward rank; only games with real people do.
+
+### Table talk (voice and chat, every online game)
+
+Every online game shows voice and chat through one component, `TableTalk` (`apps/web/src/components/talk/table-talk.tsx`), so they look and work the same everywhere:
+
+- Wide screens (lg and up): a voice panel and a chat panel where TableTalk is placed (the game's side column).
+- Phones and tablets: nothing in the page flow; a dock floats in the corner (mic button, chat button with an unread count), new lines pop up as short bubbles over the game, and the chat button opens a sheet over the lower part of the screen that scrolls the game up into view and rides above the keyboard.
+- One-tap quick messages (`QUICK_TALK` in `packages/lobby`).
+- One voice connection per table (`useVoice` in `components/voice/use-voice.ts`), shared by both layouts.
+
+Where the lines come from:
+
+- Lobby games: the shared `Talk` (`apps/game-server/src/lobby/talk.ts`) in every `Lobby` (`"talk"` from the browser, `"talk"` / `"talkHistory"` to it; tidied with `cleanTalk`, 5 lines per 8 s per person, last 50 kept for late joiners). Games add notes and bot lines with `this.lobby.talk.say("note" | "bot", text, name?)`. `useGameRoom` exposes `talk` and `report`.
+- Games with their own chat in their table (carrom, holi, lakhe chase, ludo, lukamari, mokshapat, rafting, rmcs, everest, langur burja) keep it (bot banter, notes) and pass it through `fromSeatLines(lines, mySeat)` with `onSay={(text) => send("chat", { text })}`.
+- Rooms without the shared lobby (draw and guess, everest, langur burja, mask dance, momo shop, ping, quiz): the server calls `listenForReports(this, game)` in onCreate and sends voice tickets with `sendVoice` on join and reconnect; rooms without their own chat also make a `Talk` and call `seat()` / `unseat()`. The browser hook uses `useTableExtras()` (attach / detach with the room) for voice, talk and report.
+- Draw and guess keeps its guess box (the chat is the game) and uses `TableTalk chat={false}` for voice only. Solo games pass no `onSay`: the chat shows the table's notes read-only.
 
 ### Voice chat
 

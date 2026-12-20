@@ -16,8 +16,8 @@ import {
 import { useEffect, useState } from "react";
 import { PlayModes } from "@/components/lobby/play-modes";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
+import { TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
-import { VoiceChat } from "@/components/voice/voice-chat";
 import { playSound } from "@/lib/sound";
 import { CATEGORY_ICON, categoryLabel, kmText, ui } from "./look";
 import { type BoardPin, MapBoard } from "./map-board";
@@ -62,7 +62,13 @@ export function OnlineGame() {
           </div>
           <div className="space-y-4">
             <Scoreboard table={table} />
-            <VoiceChat grant={room.voice} onReport={room.report} />
+            <TableTalk
+              lines={room.talk.lines}
+              meId={room.talk.meId}
+              onSay={room.talk.say}
+              voice={room.voice}
+              onReport={room.report}
+            />
             <button className={`${ui.quietButton} w-full`} onClick={room.leave}>
               Leave the table
             </button>

@@ -143,6 +143,7 @@ export function GameStage({
 
       <div
         ref={stage}
+        data-game-stage
         data-stage={mode}
         className={
           full

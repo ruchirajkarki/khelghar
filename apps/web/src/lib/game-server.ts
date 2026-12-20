@@ -31,6 +31,24 @@ export function friendlyError(e: unknown, code?: string): string {
   return text || "Something went wrong. Try again.";
 }
 
+/**
+ * A signed note saying which account is joining (null for guests). It lets
+ * reports and bans name the account behind a seat. Never blocks joining.
+ */
+async function fetchSeatTicket(): Promise<string | null> {
+  try {
+    const res = await fetch("/api/seat-ticket", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!res.ok) return null;
+    const { ticket } = (await res.json()) as { ticket: string | null };
+    return typeof ticket === "string" ? ticket : null;
+  } catch {
+    return null;
+  }
+}
+
 /** How the lobby asks the server for a table in each mode. */
 export type JoinRequest =
   | { mode: "solo" }
@@ -50,7 +68,8 @@ export async function joinTable(
   req: JoinRequest,
   options: Record<string, unknown>,
 ) {
-  const client = await sdkClient();
+  const [client, seatTicket] = await Promise.all([sdkClient(), fetchSeatTicket()]);
+  if (seatTicket) options = { ...options, seatTicket };
   const mode: PlayMode = req.mode;
   if (req.mode === "private" && req.code) return client.joinById(req.code, options);
   if (req.mode === "quick") return client.joinOrCreate(roomName, { ...options, mode });

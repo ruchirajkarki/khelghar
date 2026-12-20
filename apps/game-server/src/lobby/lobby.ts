@@ -5,12 +5,16 @@
  *   matchmaking, joined by code only) and quick play (matched with strangers;
  *   after QUICK_PLAY_WAIT_MS bots fill the empty seats),
  * - voice chat tickets (LiveKit) for each person who joins,
- * - player reports.
+ * - table talk (chat): `lobby.talk.say()` adds the game's notes and bot lines,
+ * - player reports (saved on the site with the accounts involved),
+ * - who is seated, for the admin area's live rooms list,
+ * - seat tickets: unless the room writes its own onAuth, the lobby checks the
+ *   browser's `seatTicket` so `client.auth.userId` is the account (or null).
  *
  * A game's room implements LobbyGame (four small methods) and calls the
  * Lobby at a few points. See "Plugging a game into the lobby" in AGENTS.md.
  */
-import type { Client, Delayed, Room } from "@colyseus/core";
+import { type Client, type Delayed, Room } from "@colyseus/core";
 import {
   isPlayMode,
   type LobbyInfo,
@@ -18,10 +22,10 @@ import {
   type LobbyServerMessages,
   type PlayMode,
   QUICK_PLAY_WAIT_MS,
-  REPORT_REASON_MAX,
-  type ReportMessage,
 } from "@khelghar/lobby";
-import { onPlayerReported } from "../hooks";
+import { userIdOf, verifySeatTicket } from "../seat-ticket";
+import { listenForReports } from "./reports";
+import { Talk } from "./talk";
 import { voiceGrant } from "./voice";
 
 /** What a game's room tells the lobby. */
@@ -44,8 +48,12 @@ const QUICK_WAIT =
 
 export class Lobby {
   readonly mode: PlayMode;
+  /** The table's chat. Games add notes and bot lines with talk.say(). */
+  readonly talk: Talk;
   private botsAt: number | null = null;
   private timer: Delayed | null = null;
+  /** People seated now, by session id (for reports and the live rooms list). */
+  private people = new Map<string, { name: string; userId: string | null }>();
 
   constructor(
     private room: Room,
@@ -54,6 +62,13 @@ export class Lobby {
     options: LobbyJoinOptions | undefined,
   ) {
     this.mode = isPlayMode(options?.mode) ? options.mode : "private";
+    this.talk = new Talk(room);
+    // Built in onCreate, before anyone joins, so this covers every join.
+    // An instance property beats the base class's do-nothing onAuth.
+    if (!hasOwnAuth(room)) {
+      room.onAuth = (_client, joinOptions: { seatTicket?: unknown } | undefined) =>
+        verifySeatTicket(joinOptions?.seatTicket);
+    }
   }
 
   /** Call at the end of onCreate, after roomId is set to the room's code. */
@@ -61,21 +76,9 @@ export class Lobby {
     // Only quick-play rooms can be found by matchmaking. Solo and private
     // rooms are joined by code alone.
     if (this.mode !== "quick") await this.room.setPrivate(true);
-    await this.room.setMetadata({ mode: this.mode });
+    await this.publish();
 
-    this.room.onMessage("report", (client, msg: Partial<ReportMessage>) => {
-      const name = typeof msg?.name === "string" ? msg.name.slice(0, 40) : "";
-      const reason = typeof msg?.reason === "string" ? msg.reason.slice(0, REPORT_REASON_MAX) : "";
-      if (!name) return;
-      void onPlayerReported({
-        game: this.gameName,
-        code: this.room.roomId,
-        mode: this.mode,
-        by: client.sessionId,
-        name,
-        reason,
-      }).catch((e) => console.error("saving report failed", e));
-    });
+    listenForReports(this.room, this.gameName, this.mode, this.people);
 
     this.room.onMessage("startWithBots", () => {
       if (this.mode === "solo" || this.game.isPlaying()) return;
@@ -85,6 +88,9 @@ export class Lobby {
 
   /** Call after a person has taken a seat. */
   async joined(client: Client, name: string) {
+    this.talk.seat(client, name);
+    this.people.set(client.sessionId, { name, userId: userIdOf(client) });
+    void this.publish();
     client.send(
       "voice",
       (await voiceGrant({
@@ -105,6 +111,7 @@ export class Lobby {
 
   /** Call after a person has left for good. */
   left() {
+    void this.publish();
     if (this.game.isPlaying()) return;
     if (this.game.humanCount() === 0) this.cancelTimer();
     this.changed();
@@ -165,6 +172,17 @@ export class Lobby {
     if (this.game.isPlaying()) this.started();
   }
 
+  /** Matchmaking metadata, read by the admin area's live rooms list (replaced, never merged). */
+  private async publish() {
+    // Forget anyone no longer connected; a returning player is added back by reconnected().
+    const here = new Set(this.room.clients.map((c) => c.sessionId));
+    for (const id of this.people.keys()) if (!here.has(id)) this.people.delete(id);
+    await this.room.setMetadata({
+      mode: this.mode,
+      players: [...this.people.values()],
+    } as never);
+  }
+
   private cancelTimer() {
     this.timer?.clear();
     this.timer = null;
@@ -175,4 +193,14 @@ export class Lobby {
     this.room.broadcast("lobby", this.info() satisfies LobbyServerMessages["lobby"]);
     this.game.changed();
   }
+}
+
+/** Did the game's own room class write an onAuth? Then leave it alone. */
+function hasOwnAuth(room: Room): boolean {
+  let proto = Object.getPrototypeOf(room);
+  while (proto && proto !== Room.prototype) {
+    if (Object.hasOwn(proto, "onAuth")) return true;
+    proto = Object.getPrototypeOf(proto);
+  }
+  return false;
 }

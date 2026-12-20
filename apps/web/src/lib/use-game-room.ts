@@ -4,7 +4,8 @@ import type { Room } from "@colyseus/sdk";
 import type { LobbyInfo, VoiceGrant } from "@khelghar/lobby";
 /**
  * One connection to a game's table on the game server, for any game.
- * Handles the shared lobby's messages (lobby status, voice ticket, refusals),
+ * Handles the shared lobby's messages (lobby status, voice ticket, table
+ * talk, refusals),
  * brings a player back to their seat after a reload or a dropped
  * connection, and leaves cleanly when the page goes away.
  *
@@ -12,6 +13,7 @@ import type { LobbyInfo, VoiceGrant } from "@khelghar/lobby";
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { friendlyError, type JoinRequest, joinTable, sdkClient } from "./game-server";
+import { useTalk } from "./use-talk";
 
 export type Connection =
   | { status: "idle" }
@@ -37,6 +39,7 @@ export function useGameRoom(
   const [voice, setVoice] = useState<VoiceGrant | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const roomRef = useRef<Room | null>(null);
+  const talk = useTalk();
   const hooks = useRef({ onAttach, onLeft });
   useEffect(() => {
     hooks.current = { onAttach, onLeft };
@@ -50,6 +53,7 @@ export function useGameRoom(
       room.onMessage("lobby", (info: LobbyInfo) => setLobby(info));
       room.onMessage("voice", (v: VoiceGrant) => setVoice(v));
       room.onMessage("oops", ({ text }: { text: string }) => setNotice(text));
+      talk.attach(room);
       hooks.current.onAttach?.(room);
       room.onDrop(() => setConn({ status: "in-room", dropped: true }));
       room.onReconnect(() => {
@@ -62,11 +66,12 @@ export function useGameRoom(
         sessionStorage.removeItem(saved);
         setLobby(null);
         setVoice(null);
+        talk.detach();
         hooks.current.onLeft?.();
         setConn({ status: "idle" });
       });
     },
-    [saved],
+    [saved, talk.attach, talk.detach],
   );
 
   // After a reload, try to get our seat back (once, even under Strict Mode).
@@ -116,5 +121,23 @@ export function useGameRoom(
 
   const clearNotice = useCallback(() => setNotice(null), []);
 
-  return { conn, lobby, voice, notice, clearNotice, enter, send, leave, roomRef };
+  const report = useCallback(
+    (name: string, reason: string) => roomRef.current?.send("report", { name, reason }),
+    [],
+  );
+
+  return {
+    conn,
+    lobby,
+    voice,
+    notice,
+    clearNotice,
+    enter,
+    send,
+    leave,
+    roomRef,
+    /** Table talk: lines, my session id, and say(). */
+    talk: { lines: talk.lines, meId: talk.meId, say: talk.say },
+    report,
+  };
 }

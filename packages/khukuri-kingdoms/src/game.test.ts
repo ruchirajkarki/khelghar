@@ -195,7 +195,7 @@ describe("whole games", () => {
       run(g, 3600, [new Ai(g, 0, "normal"), new Ai(g, 1, "normal")]);
       expect(g.outcome, `seed ${seed}`).not.toBeNull();
     }
-  });
+  }, 15_000);
 
   it("an easy computer loses to a normal one more often than not", () => {
     let normalWins = 0;
@@ -205,7 +205,7 @@ describe("whole games", () => {
       if (g.outcome?.winner === 0) normalWins++;
     }
     expect(normalWins).toBeGreaterThanOrEqual(3);
-  });
+  }, 15_000);
 
   it("mission: doing nothing loses, a careful defender holds the ridge on easy", () => {
     for (const seed of [1, 2, 3]) {

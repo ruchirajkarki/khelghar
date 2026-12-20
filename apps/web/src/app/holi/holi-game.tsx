@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  CHAT_MAX,
   type ChatLine,
   type ClientMessages,
   DEFAULT_TEAM_SIZE,
@@ -21,8 +20,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ChoiceRow, PlayModes } from "@/components/lobby/play-modes";
 import { lobbyUi } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
+import { fromSeatLines, TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
-import { VoiceChat } from "@/components/voice/voice-chat";
 import type { JoinRequest } from "@/lib/game-server";
 import { playSound } from "@/lib/sound";
 import type { ArenaView } from "./arena-view";
@@ -78,8 +77,12 @@ export function HoliGame() {
 
   const side = online && (
     <div className="space-y-4">
-      <VoiceChat grant={h.voice} onReport={h.report} />
-      <Chat lines={h.chat} send={h.send} />
+      <TableTalk
+        lines={fromSeatLines(h.chat, table.mySeat)}
+        onSay={(text) => h.send("chat", { text })}
+        voice={h.voice}
+        onReport={h.report}
+      />
     </div>
   );
 
@@ -118,7 +121,12 @@ export function HoliGame() {
           />
           {online && (
             <div className="mx-auto max-w-md">
-              <VoiceChat grant={h.voice} onReport={h.report} />
+              <TableTalk
+                lines={fromSeatLines(h.chat, table.mySeat)}
+                onSay={(text) => h.send("chat", { text })}
+                voice={h.voice}
+                onReport={h.report}
+              />
             </div>
           )}
         </>
@@ -330,44 +338,6 @@ function Lobby({
           <p className="text-muted">Waiting for the host to start…</p>
         )}
       </div>
-    </div>
-  );
-}
-
-function Chat({ lines, send }: { lines: ChatLine[]; send: Send }) {
-  const [text, setText] = useState("");
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    box.current?.scrollTo({ top: box.current.scrollHeight });
-  }, [lines]);
-  return (
-    <div className={`${ui.panel} flex max-h-[28rem] flex-col`}>
-      <p className={ui.label}>Chat</p>
-      <div ref={box} className="mt-2 flex-1 space-y-1 overflow-y-auto text-sm">
-        {lines.map((l) => (
-          <p key={l.id} className={l.seat === null ? "text-muted italic" : ""}>
-            {l.seat !== null && <span className="font-semibold">{l.name}: </span>}
-            {l.text}
-          </p>
-        ))}
-      </div>
-      <form
-        className="mt-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!text.trim()) return;
-          send("chat", { text });
-          setText("");
-        }}
-      >
-        <input
-          className={ui.input}
-          placeholder="Say something"
-          maxLength={CHAT_MAX}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-        />
-      </form>
     </div>
   );
 }

@@ -20,6 +20,7 @@ import {
   type TurnSecondsChoice,
 } from "@khelghar/draw-guess";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { TableTalk } from "@/components/talk/table-talk";
 import { ArtPic } from "@/lib/art/pic";
 import { Board } from "./board";
 import { PEN_COLORS, ui } from "./look";
@@ -75,6 +76,10 @@ export function DrawGuessGame() {
         ) : (
           <Play room={room} view={view} game={view.game} />
         )}
+        <div className="mx-auto max-w-md">
+          {/* Guessing happens in the game's own chat; this adds voice. */}
+          <TableTalk lines={[]} chat={false} voice={room.voice} onReport={room.report} />
+        </div>
       </div>
     );
   }

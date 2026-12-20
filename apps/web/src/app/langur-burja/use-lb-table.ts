@@ -20,6 +20,7 @@ import {
  * Both give the screens the same table view, chat and send().
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTableExtras } from "@/lib/use-talk";
 
 const SAVED = "khelghar:langur-burja:seat";
 const LOCAL_ID = "me";
@@ -78,9 +79,11 @@ export function useLbTable() {
 
   // ---- online --------------------------------------------------------
 
+  const extras = useTableExtras();
   const attach = useCallback(
     (room: Room) => {
       roomRef.current = room;
+      extras.attach(room);
       sessionStorage.setItem(SAVED, room.reconnectionToken);
       setConn({ status: "in-room", mode: "online", dropped: false });
       room.onMessage("table", (t: TableView) => setTable(t));
@@ -95,11 +98,12 @@ export function useLbTable() {
       room.onLeave(() => {
         if (roomRef.current !== room) return;
         roomRef.current = null;
+        extras.detach();
         sessionStorage.removeItem(SAVED);
         reset();
       });
     },
-    [reset],
+    [reset, extras.attach, extras.detach],
   );
 
   // After a reload, try to get our online seat back (once).
@@ -206,5 +210,19 @@ export function useLbTable() {
 
   const clearNotice = useCallback(() => setNotice(null), []);
 
-  return { conn, table, chat, notice, clearNotice, create, join, playLocal, send, leave };
+  return {
+    voice: extras.voice,
+    talk: extras.talk,
+    report: extras.report,
+    conn,
+    table,
+    chat,
+    notice,
+    clearNotice,
+    create,
+    join,
+    playLocal,
+    send,
+    leave,
+  };
 }

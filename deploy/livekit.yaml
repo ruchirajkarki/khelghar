@@ -6,7 +6,10 @@ rtc:
   tcp_port: 7881
   port_range_start: 50000
   port_range_end: 50100
-  # Finds the server's public IP so players can connect. Needed on the VPS.
-  use_external_ip: true
+  # The address browsers send audio to comes from --node-ip (LIVEKIT_NODE_IP
+  # in .env, default 127.0.0.1: browsers on this machine). For phones on your
+  # Tailscale network, set it to this machine's tailnet IP. Production uses
+  # deploy/production/livekit.yaml instead.
+  use_external_ip: false
 logging:
   level: info

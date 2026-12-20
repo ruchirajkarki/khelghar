@@ -83,6 +83,10 @@ services:
       LIVEKIT_URL: wss://voice.${SITE_DOMAIN}
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+      # Admin area: who is admin, and the private link to the game server.
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      KHELGHAR_INTERNAL_SECRET: ${KHELGHAR_INTERNAL_SECRET:-}
+      GAME_SERVER_INTERNAL_URL: http://game-server:2567
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -96,6 +100,9 @@ services:
       LIVEKIT_URL: wss://voice.${SITE_DOMAIN}
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+      # Seat tickets, saved reports and /admin/rooms (shared with web).
+      KHELGHAR_INTERNAL_SECRET: ${KHELGHAR_INTERNAL_SECRET:-}
+      SITE_INTERNAL_URL: http://web:3000
     mem_limit: 768m
 
   # Voice chat. Signalling goes through Caddy (wss://voice.<domain>); audio
