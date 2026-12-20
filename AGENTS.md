@@ -93,7 +93,8 @@ packages/themes/     shared theme system (board, pieces, colours, fonts, sounds)
 - Dockerfiles: `apps/web/Dockerfile` (targets `runner` and `migrate`) and `apps/game-server/Dockerfile`, both built from the repo root. LiveKit config: `deploy/livekit.yaml`.
 - Builds use `pnpm install --frozen-lockfile`: after changing any package.json, run `pnpm install` so `pnpm-lock.yaml` is current.
 - A new server-side app gets its own Dockerfile and compose service the same way. Don't deploy without the owner's go-ahead.
-- Production runs on ktm at `khelghar.ruchirajkarki.info.np` (site), `play.khelghar.ruchirajkarki.info.np` (game server) and `voice.khelghar.ruchirajkarki.info.np` (LiveKit): GitHub Actions (`.github/workflows/images.yml`) builds the images into GHCR on every push to `main`; `deploy/production/` (compose with Caddy, daily Postgres backups, memory caps) runs them; `deploy/production/deploy.sh [sha]` deploys or rolls back. Full guide and the owner's one-time steps: `docs/hosting.md`.
+- Branches: `development` is the default branch, where all work lands (there is no `main`); `production` is what runs live. Every push to `development` and every pull request runs the Checks workflow (`.github/workflows/checks.yml`: lint, typecheck, tests, build). Every push to `production` (normally a merge or PR from `development`) runs Deploy (`.github/workflows/deploy.yml`): the same checks, then the images into GHCR, then `deploy/production/deploy.sh <sha>` over SSH to ktm (deploy-only key in the `KTM_SSH_KEY` secret), then a check that the site answers. Merging into `production` is the owner's go-ahead to deploy; never push to `production` without it.
+- Production runs on ktm at `khelghar.ruchirajkarki.info.np` (site), `play.khelghar.ruchirajkarki.info.np` (game server) and `voice.khelghar.ruchirajkarki.info.np` (LiveKit) from `deploy/production/` (compose with Caddy, daily Postgres backups, memory caps). Roll back by pushing an earlier commit to `production` or with `deploy/production/deploy.sh <sha>`. Full guide: `docs/hosting.md`.
 
 ## Shared lobby: solo, private room, quick play (every game)
 
@@ -212,5 +213,5 @@ Numbers are the order the games were started. Every game has a route `apps/web/s
 
 ## Owner preferences
 
-- Ask the owner before deploying, buying anything, or changing hosting.
+- Ask the owner before deploying (merging or pushing to `production` deploys), buying anything, or changing hosting.
 - Keep this file up to date when decisions change.

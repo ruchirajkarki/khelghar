@@ -1,19 +1,25 @@
 #!/usr/bin/env bash
 # Deploys Khelghar to the ktm VPS from a dev machine.
-#   deploy/production/deploy.sh            # the commit at origin/main
+#   deploy/production/deploy.sh            # the commit at origin/production
 #   deploy/production/deploy.sh <sha>      # a given build (rollback)
 #
 # The images for that commit must already be built by the "Images" workflow
-# (.github/workflows/images.yml). This copies the compose files to the server,
+# (.github/workflows/deploy.yml). This copies the compose files to the server,
 # makes .env there on the first run, pulls the images and restarts.
-# Ask the owner before running it: it changes the live site.
+# Normally the Deploy workflow runs this on every push to production; run it
+# by hand only to roll back or when GitHub Actions is down. It changes the
+# live site.
 set -euo pipefail
 host=${KHELGHAR_HOST:-ktm}
 dir=${KHELGHAR_DIR:-khelghar}
 here=$(cd "$(dirname "$0")" && pwd)
 
-git -C "$here" fetch -q origin main
-tag=${1:-$(git -C "$here" rev-parse origin/main)}
+if [[ -n ${1:-} ]]; then
+  tag=$1
+else
+  git -C "$here" fetch -q origin production
+  tag=$(git -C "$here" rev-parse origin/production)
+fi
 echo "Deploying $tag to $host:~/$dir"
 
 ssh "$host" "mkdir -p ~/$dir/backups"

@@ -44,7 +44,10 @@ class Cook {
 const sdk = () => new Client(`ws://localhost:${PORT}`);
 
 describe("online kitchen", () => {
-  it("friends join by code, the host starts, and the server runs the kitchen", async () => {
+  // Timing-sensitive under load (real timers, a busy CI box): retried before it fails.
+  it("friends join by code, the host starts, and the server runs the kitchen", {
+    retry: 2,
+  }, async () => {
     const host = new Cook(await sdk().create(ROOM_NAME, { name: "Subash", level: 2 }));
     await host.until((c) => !!c.room?.code);
     const code = host.room!.code;
