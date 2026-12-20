@@ -1,0 +1,141 @@
+{
+ "frames": {
+  "kid-0": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 248,
+    "h": 432
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 432
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 432
+   }
+  },
+  "kid-2": {
+   "frame": {
+    "x": 252,
+    "y": 2,
+    "w": 308,
+    "h": 424
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 308,
+    "h": 424
+   },
+   "sourceSize": {
+    "w": 308,
+    "h": 424
+   }
+  },
+  "kid-3": {
+   "frame": {
+    "x": 562,
+    "y": 2,
+    "w": 316,
+    "h": 420
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 316,
+    "h": 420
+   },
+   "sourceSize": {
+    "w": 316,
+    "h": 420
+   }
+  },
+  "kid-1": {
+   "frame": {
+    "x": 2,
+    "y": 436,
+    "w": 290,
+    "h": 418
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 290,
+    "h": 418
+   },
+   "sourceSize": {
+    "w": 290,
+    "h": 418
+   }
+  },
+  "ball": {
+   "frame": {
+    "x": 294,
+    "y": 436,
+    "w": 166,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 166,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 166,
+    "h": 166
+   }
+  },
+  "dust": {
+   "frame": {
+    "x": 462,
+    "y": 436,
+    "w": 226,
+    "h": 146
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 226,
+    "h": 146
+   },
+   "sourceSize": {
+    "w": 226,
+    "h": 146
+   }
+  }
+ },
+ "animations": {
+  "kid": [
+   "kid-0",
+   "kid-1",
+   "kid-2",
+   "kid-3"
+  ]
+ },
+ "meta": {
+  "image": "atlas.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 856
+  },
+  "scale": "1"
+ }
+}

@@ -48,7 +48,7 @@ export function PlacePrompt({
           Place {round + 1} of {rounds} · {CATEGORY_ICON[category]} {categoryLabel(category)}
         </p>
         {msLeft !== null && (
-          <p className={`font-mono text-lg font-bold ${msLeft < 4000 ? "text-danger" : "text-fg"}`} aria-live="off">
+          <p className={`text-lg font-bold ${msLeft < 4000 ? "text-danger" : "text-fg"}`} aria-live="off">
             {Math.ceil(msLeft / 1000)}s
           </p>
         )}

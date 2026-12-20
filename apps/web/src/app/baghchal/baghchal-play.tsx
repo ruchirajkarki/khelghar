@@ -30,8 +30,8 @@ import { BaghchalGame } from "./baghchal-game";
 
 type SideChoice = Side | "random";
 const SIDE_CHOICES: { id: SideChoice; label: string }[] = [
-  { id: "goat", label: "🐐 Goats" },
-  { id: "tiger", label: "🐯 Tigers" },
+  { id: "goat", label: "Goats" },
+  { id: "tiger", label: "Tigers" },
   { id: "random", label: "Random" },
 ];
 

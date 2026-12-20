@@ -4,7 +4,8 @@
  * game gives it a function that returns what to show each frame, and it
  * draws from that. Colours follow the current theme.
  */
-import { Application, Container, Graphics, Text } from "pixi.js";
+import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
+import { loadArtAnims } from "@/lib/art/images";
 import { MAX_DEG, ROPE_M, heightCm } from "@khelghar/ping";
 import type { Theme } from "@khelghar/themes";
 
@@ -134,6 +135,9 @@ export class SwingView {
   private frame = new Graphics();
   private swing = new Container();
   private swingArt = new Graphics();
+  /** Rider pictures (lib/art/images.ts): hanging, swinging back, swinging forward. */
+  private riderTex: Texture[] | null = null;
+  private rider = new Sprite();
   private garland = new Graphics();
   private scale = new Graphics();
   private beatRing = new Graphics();
@@ -165,7 +169,9 @@ export class SwingView {
     }
     el.appendChild(this.app.canvas);
     this.app.canvas.style.touchAction = "manipulation";
-    this.swing.addChild(this.swingArt);
+    this.rider.anchor.set(0.42, 0.88);
+    this.rider.visible = false;
+    this.swing.addChild(this.swingArt, this.rider);
     this.app.stage.addChild(
       this.back,
       this.kites,
@@ -179,6 +185,11 @@ export class SwingView {
     );
     this.app.renderer.on("resize", () => this.layout());
     this.app.ticker.add((tk) => this.tick(tk.deltaMS));
+    void loadArtAnims("ping", ["child"] as const).then((a) => {
+      if (this.destroyed || !a.child || a.child.length < 3) return;
+      this.riderTex = a.child;
+      this.drawSwingArt();
+    });
     this.ready = true;
     this.layout();
   }
@@ -258,6 +269,13 @@ export class SwingView {
     for (const [x, y] of tops) {
       const d = (base - y) * 0.22;
       g.poly([x, y, x + d * 0.8, y + d, x + d * 0.3, y + d * 0.8, x - d * 0.2, y + d * 1.05, x - d * 0.8, y + d]).fill(p.snow);
+      // Shadowed east face of each peak.
+      g.poly([x, y, x + 30 + d * 0.5, base - (base - y) * 0.45, x + d * 0.4, base]).fill({ color: 0x000000, alpha: 0.08 });
+    }
+    // Haze in the valley, so the hills stand in front of the mountains.
+    for (let i = 0; i < 8; i++) {
+      const y = base - (h * 0.12 * (8 - i)) / 8;
+      g.rect(0, y, w, base - y).fill({ color: p.skyBottom, alpha: 0.05 });
     }
     // Hills.
     const hill = (y0: number, amp: number, color: number, seed: number) => {
@@ -272,9 +290,19 @@ export class SwingView {
     };
     hill(h * 0.66, h * 0.05, p.hillFar, 3);
     hill(h * 0.76, h * 0.04, p.hillNear, 11);
-    // Ground with marigold patches.
+    // Ground with grass tufts and marigold patches.
     g.rect(0, ground, w, h - ground).fill(p.ground);
     g.rect(0, ground, w, 3).fill(p.groundLine);
+    for (let i = 0; i < 6; i++) {
+      g.rect(0, ground + 3 + i * 3, w, 3).fill({ color: 0x000000, alpha: 0.05 - i * 0.008 });
+    }
+    for (let i = 0; i < 60; i++) {
+      const x = r() * w;
+      const y = ground + 6 + r() * (h - ground - 8);
+      const t = 3 + r() * 4;
+      g.moveTo(x - 2, y).lineTo(x - 3, y - t).moveTo(x, y).lineTo(x, y - t * 1.2).moveTo(x + 2, y).lineTo(x + 3, y - t);
+    }
+    g.stroke({ width: 1.2, color: p.hillNear, alpha: 0.55 });
     for (let i = 0; i < 26; i++) {
       const x = r() * w;
       const y = ground + 8 + r() * (h - ground - 14);
@@ -291,14 +319,34 @@ export class SwingView {
     const g = this.frame.clear();
     const topY = py - rope * 0.08;
     const pole = (x0: number, color: number, width: number) => {
-      g.moveTo(x0, ground + 4).lineTo(px, topY).stroke({ width, color, cap: "round" });
-      // Bamboo nodes along the pole.
+      const y0 = ground + 4;
+      const len = Math.hypot(px - x0, topY - y0);
+      // Unit vectors along and across the pole.
+      const ux = (px - x0) / len, uy = (topY - y0) / len;
+      const nx = -uy, ny = ux;
+      g.moveTo(x0, y0).lineTo(px, topY).stroke({ width, color, cap: "round" });
+      // Shade on one side, a shine on the other: a round cane.
+      const side = x0 < px ? 1 : -1;
+      g.moveTo(x0 + nx * width * 0.28 * side, y0 + ny * width * 0.28 * side)
+        .lineTo(px + nx * width * 0.28 * side, topY + ny * width * 0.28 * side)
+        .stroke({ width: width * 0.35, color: lerpColor(color, 0x000000, 0.3), alpha: 0.6, cap: "round" });
+      g.moveTo(x0 - nx * width * 0.22 * side, y0 - ny * width * 0.22 * side)
+        .lineTo(px - nx * width * 0.22 * side, topY - ny * width * 0.22 * side)
+        .stroke({ width: width * 0.18, color: lerpColor(color, 0xffffff, 0.35), alpha: 0.55, cap: "round" });
+      // Bamboo nodes: a ring across the cane every so often.
       for (let k = 1; k < 9; k++) {
         const t = k / 9;
         const x = x0 + (px - x0) * t;
-        const y = ground + 4 + (topY - ground - 4) * t;
-        g.circle(x, y, width * 0.55).fill(p.node);
+        const y = y0 + (topY - y0) * t;
+        g.moveTo(x - nx * width * 0.6, y - ny * width * 0.6)
+          .lineTo(x + nx * width * 0.6, y + ny * width * 0.6)
+          .stroke({ width: Math.max(1.5, width * 0.28), color: p.node, cap: "round" });
+        g.moveTo(x - nx * width * 0.5 + ux * width * 0.25, y - ny * width * 0.5 + uy * width * 0.25)
+          .lineTo(x + nx * width * 0.5 + ux * width * 0.25, y + ny * width * 0.5 + uy * width * 0.25)
+          .stroke({ width: Math.max(1, width * 0.1), color: lerpColor(color, 0xffffff, 0.3), alpha: 0.6 });
       }
+      // A foot of trodden earth where it stands.
+      g.ellipse(x0, y0 + 1, width * 1.4, width * 0.4).fill({ color: p.groundLine, alpha: 0.8 });
     };
     const spread = rope * 1.25;
     pole(px - spread * 0.8, p.bambooDark, Math.max(5, rope * 0.035));
@@ -318,6 +366,14 @@ export class SwingView {
     this.swing.position.set(px, py);
     const s = rope / 10; // one unit
     g.moveTo(0, 0).lineTo(0, rope).stroke({ width: Math.max(2, s * 0.25), color: p.rope });
+    if (this.riderTex) {
+      // The rider picture brings its own seat; it is posed in tick().
+      this.rider.visible = true;
+      this.rider.texture = this.riderTex[0];
+      this.rider.scale.set((s * 7) / this.riderTex[0].height);
+      this.rider.position.set(0, rope + s * 0.35);
+      return;
+    }
     // Seat plank.
     g.roundRect(-s * 1.3, rope - s * 0.1, s * 2.6, s * 0.45, s * 0.15).fill(p.seat);
     // Rider: legs forward, body upright, hands on the rope.
@@ -373,6 +429,12 @@ export class SwingView {
     const t = f.t ?? this.idleClock;
     const angle = this.shownDeg * Math.cos((Math.PI * t) / f.interval);
     this.swing.rotation = (-angle * Math.PI) / 180;
+    if (this.riderTex) {
+      // Legs tucked on the way back, stretched out going forward.
+      const swingVel = -Math.sin((Math.PI * t) / f.interval) * this.shownDeg;
+      const k = this.shownDeg < 4 ? 0 : swingVel > this.shownDeg * 0.25 ? 2 : swingVel < -this.shownDeg * 0.25 ? 1 : 0;
+      this.rider.texture = this.riderTex[k];
+    }
 
     // Kites drift in the sky.
     const kg = this.kites.clear();

@@ -3,7 +3,9 @@
  * given (it knows the rules only through the shared package) and reports
  * taps as a Hit. Everything is drawn in code: no image files.
  */
-import { Application, Container, Graphics, Text, TextStyle } from "pixi.js";
+import { darken, lighten, lightAndVignette, luma, rng, woodGrain } from "@/lib/art";
+import { Application, Container, Graphics, Sprite, Text, TextStyle, type Texture } from "pixi.js";
+import { loadArtSet } from "@/lib/art/images";
 import {
   FILLING_NAMES,
   STATION_NAMES,
@@ -247,6 +249,11 @@ export class KitchenView {
   private topLabels = new Container();
   private pool = new Map<string, { t: Text; key: string }>();
   private used = new Set<string>();
+  /** Customer face pictures (lib/art/images.ts), reused frame to frame by key. */
+  private pics = new Container();
+  private picPool = new Map<string, Sprite>();
+  private picUsed = new Set<string>();
+  private faces: Record<"face-happy" | "face-waiting" | "face-impatient" | "face-angry", Texture | null> | null = null;
   private look: KitchenLook;
   private bgKey = "";
   private floats: Float[] = [];
@@ -278,10 +285,34 @@ export class KitchenView {
     el.appendChild(this.app.canvas);
     this.app.canvas.style.touchAction = "manipulation";
     this.app.canvas.style.display = "block";
-    this.root.addChild(this.bg, this.g, this.labels, this.top, this.topLabels);
+    this.root.addChild(this.bg, this.g, this.pics, this.labels, this.top, this.topLabels);
     this.app.stage.addChild(this.root);
     this.app.canvas.addEventListener("pointerdown", this.pointer);
     this.ready = true;
+    void loadArtSet("momo-shop", ["face-happy", "face-waiting", "face-impatient", "face-angry"] as const).then((a) => {
+      if (!this.destroyed && a["face-happy"]) this.faces = a;
+    });
+  }
+
+  /** A customer's face picture by how patient they still are; false if there is none. */
+  private facePic(key: string, x: number, y: number, r: number, share: number): boolean {
+    const f = this.faces;
+    if (!f) return false;
+    const tex = share > 0.5 ? f["face-happy"] : share > 0.25 ? f["face-waiting"] : share > 0.1 ? f["face-impatient"] : f["face-angry"];
+    if (!tex) return false;
+    let sp = this.picPool.get(key);
+    if (!sp) {
+      sp = new Sprite();
+      sp.anchor.set(0.5);
+      this.pics.addChild(sp);
+      this.picPool.set(key, sp);
+    }
+    sp.texture = tex;
+    sp.scale.set((r * 2.5) / Math.max(tex.width, tex.height));
+    sp.position.set(x, y - r * 0.15);
+    sp.visible = true;
+    this.picUsed.add(key);
+    return true;
   }
 
   setTheme(theme: Theme) {
@@ -353,6 +384,7 @@ export class KitchenView {
     const sc = this.app.screen.width / W;
     this.root.scale.set(sc);
     this.used.clear();
+    this.picUsed.clear();
 
     const level = levelOf(s);
     const key = `${level.id}|${this.look.wall}|${this.look.floor}`;
@@ -424,6 +456,13 @@ export class KitchenView {
       this.label("count-sub", level.place, W / 2, H / 2 + 60, 26, 0xffffff, { top: true });
     }
 
+    for (const [k, sp] of this.picPool) {
+      if (this.picUsed.has(k)) continue;
+      if (k.startsWith("o-")) {
+        sp.destroy();
+        this.picPool.delete(k);
+      } else sp.visible = false;
+    }
     for (const [k, entry] of this.pool) {
       if (this.used.has(k)) continue;
       // Labels for orders and floating coins come and go: free them.
@@ -442,12 +481,19 @@ export class KitchenView {
     const level = levelOf(s);
     bg.clear();
     bg.rect(0, 0, W, COUNTER_TOP).fill(L.wall);
-    // Tiles on the back wall.
+    // Bricks on the back wall, each a slightly different tone.
+    const rand = rng(21);
     for (let y = 132; y < COUNTER_TOP; y += 30) {
       for (let x = (y / 30) % 2 ? 0 : -24; x < W; x += 48) {
-        bg.roundRect(x + 2, y + 2, 44, 26, 3).fill(L.wallTile);
+        const tone = rand();
+        const c = tone < 0.33 ? darken(L.wallTile, 0.08) : tone < 0.66 ? L.wallTile : lighten(L.wallTile, 0.06);
+        bg.roundRect(x + 2, y + 2, 44, 26, 3).fill(c);
+        bg.rect(x + 4, y + 3, 40, 2).fill({ color: 0xffffff, alpha: 0.05 });
       }
     }
+    // Soot from the stoves darkens the wall towards the top.
+    const soot = luma(L.wall) > 0.6 ? 0.015 : 0.035;
+    for (let i = 0; i < 6; i++) bg.rect(0, 0, W, 132 + (COUNTER_TOP - 132) * (0.18 * (6 - i)) / 6).fill({ color: 0x000000, alpha: soot });
     bg.rect(0, 126, W, 6).fill(L.wallTrim);
     // Order rail.
     bg.rect(8, 6, W - 16, 5).fill(METAL.mid);
@@ -476,20 +522,32 @@ export class KitchenView {
     bg.rect(SHELF.x + SHELF.w - 30, SHELF.y + SHELF.h, 10, 16).fill(WOOD.dark);
     // Counter along the stations.
     bg.rect(0, COUNTER_TOP, W, 16).fill(L.counterTop);
-    bg.rect(0, COUNTER_FRONT, W, STATION_Y + STATION_H - COUNTER_FRONT).fill(L.counterFront);
-    for (let x = 30; x < W; x += 90) {
-      bg.moveTo(x, COUNTER_FRONT + 6).lineTo(x + 50, COUNTER_FRONT + 6).stroke({ width: 1, color: WOOD.dark, alpha: 0.35 });
-    }
+    bg.rect(0, COUNTER_TOP, W, 3).fill({ color: 0xffffff, alpha: 0.18 });
+    const front = { x: 0, y: COUNTER_FRONT, w: W, h: STATION_Y + STATION_H - COUNTER_FRONT };
+    bg.rect(front.x, front.y, front.w, front.h).fill(L.counterFront);
+    woodGrain(bg, front, L.counterFront, { seed: 4, lines: 10, alpha: 0.18 });
     // Floor.
     const fy = STATION_Y + STATION_H;
     bg.rect(0, fy, W, H - fy).fill(L.floor);
+    // Stone flags of slightly different tones.
+    for (let y = fy; y < H; y += 52) {
+      for (let x = ((y - fy) / 52) % 2 ? -52 : 0; x < W; x += 104) {
+        const tone = rand();
+        if (tone > 0.6) bg.rect(x + 1, y + 1, 102, 50).fill({ color: tone > 0.8 ? 0xffffff : 0x000000, alpha: 0.04 });
+      }
+    }
     for (let y = fy; y < H; y += 52) {
       bg.moveTo(0, y).lineTo(W, y).stroke({ width: 1, color: L.floorLine, alpha: 0.6 });
       for (let x = ((y - fy) / 52) % 2 ? 0 : 52; x < W; x += 104) {
         bg.moveTo(x, y).lineTo(x, y + 52).stroke({ width: 1, color: L.floorLine, alpha: 0.6 });
       }
     }
-    bg.rect(0, fy, W, 8).fill({ color: 0x000000, alpha: 0.15 });
+    // Shadow under the counter, and the warm light of the kitchen on the floor.
+    for (let i = 0; i < 5; i++) bg.rect(0, fy, W, 4 + i * 5).fill({ color: 0x000000, alpha: 0.05 });
+    for (let i = 1; i <= 5; i++) {
+      bg.ellipse(W / 2, fy + (H - fy) * 0.45, W * 0.12 * i, (H - fy) * 0.12 * i).fill({ color: 0xffe2a8, alpha: 0.012 });
+    }
+    lightAndVignette(bg, { x: 0, y: 0, w: W, h: H }, 0, { light: 0, shade: luma(L.floor) > 0.6 ? 0.07 : 0.18 });
   }
 
   private drawSign(s: GameState) {
@@ -515,7 +573,7 @@ export class KitchenView {
       g.roundRect(x, r.y + 2, r.w, 8, 4).fill(band);
       g.circle(x + r.w / 2, r.y + 8, 3).fill(METAL.dark);
       const mood: Mood = share > 0.5 ? "happy" : share > 0.2 ? "ok" : "cross";
-      drawFace(g, x + 28, r.y + 40, 18, o.face, mood, o.vip);
+      if (!this.facePic(`o-f-${o.id}`, x + 28, r.y + 40, 18, share)) drawFace(g, x + 28, r.y + 40, 18, o.face, mood, o.vip);
       drawTray(g, x + r.w - 40, r.y + 44, 0.62, dishFor(o), now);
       this.label(`o-a-${o.id}`, FILLING_NAMES[o.filling], x + 10, r.y + 76, 14, PAPER.ink, { ax: 0, bold: true });
       this.label(`o-b-${o.id}`, STYLE_NAMES[o.style], x + 10, r.y + 92, 13, mix(PAPER.ink, PAPER.face, 0.3), { ax: 0 });
@@ -681,7 +739,8 @@ export class KitchenView {
         for (let k = 0; k < waiting; k++) {
           const o = s.orders[k];
           const share = o.leftMs / o.patienceMs;
-          drawFace(g, r.x + 30 + k * ((r.w - 60) / 2), r.y + 56, 13, o.face, share > 0.5 ? "happy" : share > 0.2 ? "ok" : "cross", o.vip);
+          const fx = r.x + 30 + k * ((r.w - 60) / 2);
+          if (!this.facePic(`serve-${k}`, fx, r.y + 56, 13, share)) drawFace(g, fx, r.y + 56, 13, o.face, share > 0.5 ? "happy" : share > 0.2 ? "ok" : "cross", o.vip);
         }
         g.rect(r.x + 8, r.y + 76, r.w - 16, 16).fill(WOOD.mid);
         g.circle(cx, r.y + 76, 9).fill(0xd4a017);

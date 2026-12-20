@@ -36,6 +36,7 @@ import { playSound } from "@/lib/sound";
 import type { MountainView } from "./mountain-view";
 import { css, everestLook } from "./look";
 import { useEverestTable } from "./use-everest-table";
+import { lobbyUi } from "@/components/lobby/ui";
 
 const NAME_KEY = "khelghar:name";
 const ROLE_KEY = "khelghar:everest:role";
@@ -44,20 +45,17 @@ type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]
 
 /** Page pieces, built from the site theme's tokens. */
 const ui = {
-  panel: "rounded-2xl bg-surface p-4 ring-1 ring-line",
-  button:
-    "rounded-full bg-accent px-5 py-2.5 font-semibold text-accent-fg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40",
-  quietButton:
-    "rounded-full bg-surface-2 px-4 py-2 text-sm font-semibold text-fg transition hover:opacity-80 disabled:opacity-40",
-  input:
-    "w-full rounded-xl bg-bg px-3 py-2.5 text-fg ring-1 ring-line outline-none placeholder:text-muted/60 focus:ring-accent",
+  panel: lobbyUi.panel,
+  button: lobbyUi.button,
+  quietButton: lobbyUi.quietButton,
+  input: lobbyUi.input,
   chip: (on: boolean) =>
-    `rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 transition disabled:cursor-not-allowed disabled:opacity-40 ${
+    `rounded-[4px] px-3.5 py-1.5 text-sm font-semibold ring-1 transition disabled:cursor-not-allowed disabled:opacity-40 ${
       on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
     }`,
-  label: "text-xs font-semibold uppercase tracking-wider text-muted",
-  notice: "rounded-xl bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
-  error: "rounded-xl bg-danger/10 px-4 py-2 text-sm text-danger ring-1 ring-danger/40",
+  label: lobbyUi.label,
+  notice: "rounded-[5px] bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
+  error: lobbyUi.error,
 };
 
 const PLAN_LABEL: Record<Plan, string> = { push: "Push on", rest: "Rest", camp: "Set up camp" };
@@ -192,7 +190,7 @@ function Entry({
               type="button"
               key={r}
               onClick={() => setRole(r)}
-              className={`flex items-start gap-3 rounded-xl p-3 text-left ring-1 transition ${
+              className={`flex items-start gap-3 rounded-[5px] p-3 text-left ring-1 transition ${
                 role === r ? "bg-surface-2 ring-accent" : "bg-bg ring-line hover:ring-accent/60"
               }`}
             >
@@ -279,7 +277,7 @@ function Lobby({ table, send }: { table: TableView; send: Send }) {
         {ROLES.map((r, i) => {
           const s = table.seats[i];
           return (
-            <div key={r} className="flex items-center gap-3 rounded-xl bg-bg p-3 ring-1 ring-line">
+            <div key={r} className="flex items-center gap-3 rounded-[5px] bg-bg p-3 ring-1 ring-line">
               <RoleDot role={r} />
               <div className="min-w-0 flex-1">
                 <p className={ui.label}>{ROLE_INFO[r].name}</p>
@@ -349,7 +347,7 @@ function Play({ table, game, send, local }: { table: TableView; game: GameView; 
           </p>
         </div>
         {deathZone && !over && (
-          <p className="rounded-full bg-danger/10 px-3 py-1 text-sm font-semibold text-danger ring-1 ring-danger/40">
+          <p className="rounded-[4px] bg-danger/10 px-3 py-1 text-sm font-semibold text-danger ring-1 ring-danger/40">
             Death zone: a bottle of oxygen each, every day
           </p>
         )}
@@ -409,7 +407,7 @@ function Mountain({ game }: { game: GameView }) {
   }, [game, mounted]);
 
   return (
-    <div className="overflow-hidden rounded-2xl ring-1 ring-line">
+    <div className="overflow-hidden rounded-md ring-1 ring-line">
       <div ref={boxRef} className="h-[300px] w-full sm:h-[400px]" aria-label="The mountain and the team's position" />
     </div>
   );
@@ -442,7 +440,7 @@ function PlanPanel({ table, game, me, send }: { table: TableView; game: GameView
                 key={p}
                 disabled={disabled}
                 onClick={() => choose({ plan: p })}
-                className={`rounded-xl p-3 text-left ring-1 transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                className={`rounded-[5px] p-3 text-left ring-1 transition disabled:cursor-not-allowed disabled:opacity-40 ${
                   plan === p ? "bg-accent text-accent-fg ring-accent" : "bg-bg ring-line hover:ring-accent/60"
                 }`}
               >
@@ -473,7 +471,7 @@ function PlanPanel({ table, game, me, send }: { table: TableView; game: GameView
           {team.map((c) => (
             <span
               key={c.id}
-              className={`rounded-full px-2.5 py-1 text-xs ring-1 ${game.ready[c.id] ? "bg-surface-2 ring-accent/60" : "ring-line text-muted"}`}
+              className={`rounded-[4px] px-2.5 py-1 text-xs ring-1 ${game.ready[c.id] ? "bg-surface-2 ring-accent/60" : "ring-line text-muted"}`}
             >
               {c.name}: {game.choices[c.id] ? PLAN_LABEL[game.choices[c.id].plan] : "thinking"}
               {game.ready[c.id] ? " ✓" : ""}
@@ -500,7 +498,7 @@ function RoleActions({
 }) {
   const team = game.climbers.filter(isActive);
   const wrap = (title: string, body: ReactNode) => (
-    <div className="rounded-xl bg-bg p-3 ring-1 ring-line">
+    <div className="rounded-[5px] bg-bg p-3 ring-1 ring-line">
       <p className="flex items-center gap-2">
         <RoleDot role={me.role} small />
         <span className={ui.label}>
@@ -600,7 +598,7 @@ function RoleActions({
     <>
       <div className="flex flex-wrap gap-3">
         {(game.forecast ?? []).map((w, i) => (
-          <span key={i} className="flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-sm ring-1 ring-line">
+          <span key={i} className="flex items-center gap-1.5 rounded-[4px] bg-surface px-3 py-1 text-sm ring-1 ring-line">
             <WeatherIcon w={w} /> Day {game.day + i + 1}: {WEATHER_LABEL[w]}
           </span>
         ))}
@@ -854,7 +852,7 @@ function Tag({ children, tone }: { children: ReactNode; tone?: "danger" | "accen
       : tone === "accent"
         ? "bg-accent text-accent-fg ring-accent"
         : "bg-surface-2 text-fg ring-line";
-  return <span className={`rounded-full px-2 py-0.5 ring-1 ${cls}`}>{children}</span>;
+  return <span className={`rounded-[4px] px-2 py-0.5 ring-1 ${cls}`}>{children}</span>;
 }
 
 function WeatherIcon({ w }: { w: Weather }) {

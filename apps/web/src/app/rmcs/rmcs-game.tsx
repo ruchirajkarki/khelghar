@@ -19,6 +19,7 @@ import {
   type TableView,
 } from "@khelghar/rmcs";
 import { ROLE_LOOK, ui } from "./look";
+import { ChitArt, RoleTag } from "./chit-art";
 import styles from "./rmcs.module.css";
 import { useRmcsRoom } from "./use-rmcs-room";
 
@@ -285,7 +286,7 @@ function Play({ table, send }: { table: TableView; send: Send }) {
             </div>
           ) : (
             <p className="text-center text-fg">
-              {ROLE_LOOK.raja.emoji} {name(g.rajaSeat)} is the Raja. Waiting for the call…
+              {name(g.rajaSeat)} is the Raja. Waiting for the call…
             </p>
           ))}
 
@@ -300,14 +301,14 @@ function Play({ table, send }: { table: TableView; send: Send }) {
                     className={`${ui.button} py-4 text-lg`}
                     onClick={() => send("guess", { seat: s })}
                   >
-                    {ROLE_LOOK.chor.emoji} {name(s)}
+                    {name(s)}
                   </button>
                 ))}
               </div>
             </div>
           ) : (
             <p className="text-center text-fg">
-              {ROLE_LOOK.mantri.emoji} {name(g.mantriSeat)} is the Mantri and is choosing.{" "}
+              {name(g.mantriSeat)} is the Mantri and is choosing.{" "}
               {g.myRole === "chor" || g.myRole === "sipahi"
                 ? "Keep a straight face and bluff in the chat!"
                 : "Watch the chat for clues."}
@@ -348,14 +349,12 @@ function MyChit({ view }: { view: PlayerView }) {
   }
   const look = ROLE_LOOK[view.myRole];
   return (
-    <div
-      key={`${view.round}`}
-      className={`${styles.chit} flex aspect-[3/4] flex-col items-center justify-center rounded-2xl bg-gradient-to-br p-4 shadow-xl ring-2 ring-white/20 ${look.chit}`}
-    >
-      <p className="text-xs font-semibold uppercase tracking-widest opacity-70">Your chit</p>
-      <p className="mt-2 text-6xl">{look.emoji}</p>
-      <p className="mt-2 text-2xl font-black">{look.name}</p>
-      <p className="text-sm font-semibold opacity-80">{POINTS[view.myRole]} pts</p>
+    <div key={`${view.round}`} className={`${styles.chit} flex flex-col items-center`}>
+      <ChitArt role={view.myRole} className="w-full max-w-44 drop-shadow-[0_8px_10px_rgb(0_0_0/0.35)]" />
+      <p className="mt-2 font-heading text-2xl">
+        {look.name} <span className="text-base text-muted">{look.nepali}</span>
+      </p>
+      <p className="text-sm text-muted">{POINTS[view.myRole]} points</p>
     </div>
   );
 }
@@ -383,12 +382,10 @@ function SeatCard({ seat, table, view }: { seat: number; table: TableView; view:
           </p>
         </div>
         {known ? (
-          <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${ROLE_LOOK[known].tag}`}>
-            {ROLE_LOOK[known].emoji} {ROLE_LOOK[known].name}
-          </span>
+          <RoleTag role={known} />
         ) : suspect ? (
-          <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-bold text-fg">
-            ❓ Chor or Sipahi
+          <span className="rounded-[3px] bg-surface-2 px-2 py-0.5 text-xs font-semibold text-fg ring-1 ring-inset ring-line">
+            Chor or Sipahi
           </span>
         ) : null}
       </div>
@@ -399,7 +396,7 @@ function SeatCard({ seat, table, view }: { seat: number; table: TableView; view:
         )}
       </div>
       {accused && (
-        <p className="absolute -top-2 right-3 rounded-full bg-danger text-white px-2 text-xs font-bold">
+        <p className="absolute -top-2 right-3 rounded-[3px] bg-danger px-2 text-xs font-semibold text-bg">
           Accused
         </p>
       )}
@@ -411,24 +408,20 @@ function Final({ table, send, isHost }: { table: TableView; send: Send; isHost: 
   const g = table.game!;
   const order = standings(g.scores);
   const best = new Set(winners(g.scores));
-  const medals = ["🥇", "🥈", "🥉", ""];
   return (
-    <div className={`${ui.panel} space-y-4 text-center`}>
-      <p className="text-4xl">🏆</p>
-      <h2 className="font-heading text-2xl font-bold">
+    <div className={`${ui.panel} space-y-4`}>
+      <h2 className="font-heading text-3xl">
         {[...best].map((s) => table.seats[s]?.name).join(" and ")}{" "}
         {best.size > 1 ? "win!" : "wins!"}
       </h2>
-      <ol className="mx-auto max-w-sm space-y-2 text-left">
+      <ol className="max-w-sm divide-y divide-line border-y border-line">
         {order.map((seat, i) => (
           <li
             key={seat}
-            className={`flex items-center justify-between rounded-xl px-4 py-2 ${
-              best.has(seat) ? "bg-accent/15 ring-1 ring-accent/50" : "bg-bg"
-            }`}
+            className={`flex items-center justify-between py-2 ${best.has(seat) ? "font-semibold text-accent" : ""}`}
           >
             <span>
-              <span className="mr-2">{medals[i]}</span>
+              <span className="mr-3 inline-block w-4 text-right tabular-nums text-muted">{i + 1}</span>
               {table.seats[seat]?.name}
               {table.seats[seat]?.isYou && <span className="ml-1 text-xs text-muted">(you)</span>}
             </span>
@@ -472,7 +465,7 @@ function Chat({ lines, table, send }: { lines: ChatLine[]; table: TableView; sen
     <div className={`${ui.panel} flex flex-col`}>
       <p className={ui.label}>Chat</p>
       <div ref={listRef} className="mt-2 h-64 space-y-1.5 overflow-y-auto pr-1 text-sm lg:h-80">
-        {lines.length === 0 && <p className="text-muted">Say hi 👋</p>}
+        {lines.length === 0 && <p className="text-muted">Say hi</p>}
         {lines.map((l) =>
           l.seat === null ? (
             <p key={l.id} className="text-xs italic text-muted">

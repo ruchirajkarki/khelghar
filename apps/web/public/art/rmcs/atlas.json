@@ -1,0 +1,267 @@
+{
+ "frames": {
+  "hand-3": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 270,
+    "h": 274
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 270,
+    "h": 274
+   },
+   "sourceSize": {
+    "w": 270,
+    "h": 274
+   }
+  },
+  "raja": {
+   "frame": {
+    "x": 274,
+    "y": 2,
+    "w": 222,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 222,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 222,
+    "h": 256
+   }
+  },
+  "mantri": {
+   "frame": {
+    "x": 498,
+    "y": 2,
+    "w": 222,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 222,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 222,
+    "h": 256
+   }
+  },
+  "chor": {
+   "frame": {
+    "x": 722,
+    "y": 2,
+    "w": 222,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 222,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 222,
+    "h": 256
+   }
+  },
+  "sipahi": {
+   "frame": {
+    "x": 2,
+    "y": 278,
+    "w": 220,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 220,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 220,
+    "h": 256
+   }
+  },
+  "hand-2": {
+   "frame": {
+    "x": 224,
+    "y": 278,
+    "w": 264,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 256
+   }
+  },
+  "hand-1": {
+   "frame": {
+    "x": 490,
+    "y": 278,
+    "w": 234,
+    "h": 254
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 234,
+    "h": 254
+   },
+   "sourceSize": {
+    "w": 234,
+    "h": 254
+   }
+  },
+  "hand-0": {
+   "frame": {
+    "x": 726,
+    "y": 278,
+    "w": 244,
+    "h": 228
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 244,
+    "h": 228
+   },
+   "sourceSize": {
+    "w": 244,
+    "h": 228
+   }
+  },
+  "folded-0": {
+   "frame": {
+    "x": 2,
+    "y": 536,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   }
+  },
+  "folded-1": {
+   "frame": {
+    "x": 208,
+    "y": 536,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   }
+  },
+  "folded-2": {
+   "frame": {
+    "x": 414,
+    "y": 536,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   }
+  },
+  "folded-3": {
+   "frame": {
+    "x": 620,
+    "y": 536,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   }
+  }
+ },
+ "animations": {
+  "folded": [
+   "folded-0",
+   "folded-1",
+   "folded-2",
+   "folded-3"
+  ],
+  "hand": [
+   "hand-0",
+   "hand-1",
+   "hand-2",
+   "hand-3"
+  ]
+ },
+ "meta": {
+  "image": "atlas.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 694
+  },
+  "scale": "1"
+ }
+}

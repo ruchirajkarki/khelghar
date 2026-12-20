@@ -76,17 +76,19 @@ export function PlayModes({
   const has = (m: PlayMode) => modes.includes(m);
   const needsName = has("private") || has("quick");
 
+  const cols = modes.length;
+
   return (
-    <div className="mx-auto max-w-5xl space-y-4">
+    <div className="mx-auto max-w-5xl">
       {needsName && (
-        <div className={ui.panel}>
-          <label className={ui.label} htmlFor="lobby-name">
+        <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+          <label className="shrink-0 font-heading text-lg" htmlFor="lobby-name">
             Your name
           </label>
           <input
             id="lobby-name"
-            className={`${ui.input} mt-2 text-lg`}
-            placeholder="What should other players call you?"
+            className={`${ui.input} max-w-sm text-lg`}
+            placeholder="What should others call you?"
             maxLength={NAME_MAX}
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -95,13 +97,18 @@ export function PlayModes({
         </div>
       )}
 
-      <div className={`grid gap-4 ${modes.length === 3 ? "md:grid-cols-3" : "sm:grid-cols-2"}`}>
+      {/* Three ways in, side by side, divided by rules rather than boxed in cards. */}
+      <div
+        className={`grid border-y border-line ${
+          cols === 3 ? "md:grid-cols-3" : cols === 2 ? "sm:grid-cols-2" : ""
+        } divide-y divide-line md:divide-y-0 ${cols > 1 ? "md:divide-x" : ""}`}
+      >
         {has("solo") && (
-          <section className={`${ui.panel} flex flex-col gap-4`} aria-labelledby="mode-solo">
-            <ModeHeading id="mode-solo" icon="🧘" mode="solo" text={soloText} />
+          <section className="flex flex-col gap-4 py-5 md:px-5 md:first:pl-0" aria-labelledby="mode-solo">
+            <ModeHeading id="mode-solo" mode="solo" text={soloText} />
             {soloOptions}
             <button
-              className={`${ui.button} mt-auto`}
+              className={`${ui.button} mt-auto self-start`}
               disabled={busy}
               onClick={() => go({ mode: "solo" })}
             >
@@ -111,21 +118,23 @@ export function PlayModes({
         )}
 
         {has("private") && (
-          <section className={`${ui.panel} flex flex-col gap-4`} aria-labelledby="mode-private">
-            <ModeHeading id="mode-private" icon="🤝" mode="private" />
+          <section className="flex flex-col gap-4 py-5 md:px-5 md:first:pl-0" aria-labelledby="mode-private">
+            <ModeHeading id="mode-private" mode="private" />
             {friendsOptions}
             <button
-              className={ui.button}
+              className={`${has("solo") ? ui.secondaryButton : ui.button} self-start`}
               disabled={busy}
               onClick={() => go({ mode: "private" })}
             >
               Make a room
             </button>
-            <form className="mt-auto space-y-2 border-t border-line pt-4" onSubmit={join}>
-              <p className="text-sm text-muted">Got a code from a friend?</p>
-              <div className="flex gap-2">
+            <form className="mt-auto space-y-2 pt-2" onSubmit={join}>
+              <label className={ui.label} htmlFor="lobby-code">
+                Got a code from a friend?
+              </label>
+              <div className="flex max-w-xs gap-2">
                 <input
-                  aria-label="Room code"
+                  id="lobby-code"
                   className={`${ui.input} text-center font-mono text-xl tracking-[0.4em] uppercase`}
                   placeholder="ABCD"
                   value={code}
@@ -145,10 +154,9 @@ export function PlayModes({
         )}
 
         {has("quick") && (
-          <section className={`${ui.panel} flex flex-col gap-4`} aria-labelledby="mode-quick">
+          <section className="flex flex-col gap-4 py-5 md:px-5 md:first:pl-0" aria-labelledby="mode-quick">
             <ModeHeading
               id="mode-quick"
-              icon="⚡"
               mode="quick"
               text={
                 quickText ??
@@ -158,7 +166,7 @@ export function PlayModes({
               }
             />
             <button
-              className={`${ui.button} mt-auto`}
+              className={`${has("solo") || has("private") ? ui.secondaryButton : ui.button} mt-auto self-start`}
               disabled={busy}
               onClick={() => go({ mode: "quick" })}
             >
@@ -168,32 +176,19 @@ export function PlayModes({
         )}
       </div>
 
-      {busy && <p className="text-center text-sm text-muted">Connecting…</p>}
-      {error && <p className={`${ui.error} text-center`}>{error}</p>}
+      {busy && <p className="mt-4 text-sm text-muted">Connecting…</p>}
+      {error && <p className={`${ui.error} mt-4`}>{error}</p>}
     </div>
   );
 }
 
-function ModeHeading({
-  id,
-  icon,
-  mode,
-  text,
-}: {
-  id: string;
-  icon: string;
-  mode: PlayMode;
-  text?: string;
-}) {
+function ModeHeading({ id, mode, text }: { id: string; mode: PlayMode; text?: string }) {
   return (
     <div>
-      <h2 id={id} className="font-heading text-lg font-semibold">
-        <span aria-hidden className="mr-2">
-          {icon}
-        </span>
+      <h2 id={id} className="text-xl">
         {MODE_LABELS[mode].title}
       </h2>
-      <p className="text-sm text-muted">{text ?? MODE_LABELS[mode].blurb}</p>
+      <p className="mt-1 text-sm text-muted">{text ?? MODE_LABELS[mode].blurb}</p>
     </div>
   );
 }
@@ -213,7 +208,7 @@ export function ChoiceRow<T extends string | number>({
   return (
     <div>
       <p className={ui.label}>{label}</p>
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label={label}>
         {choices.map((c) => (
           <button
             type="button"

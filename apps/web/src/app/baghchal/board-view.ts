@@ -4,10 +4,24 @@
  * from the current Theme. The React component tells it what to show, and it
  * reports which board point was tapped.
  */
-import { Application, Container, Graphics } from "pixi.js";
+import { Application, Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { POINTS, LINES, colOf, rowOf, type Piece } from "@khelghar/baghchal";
 import type { PieceStyle, Theme } from "@khelghar/themes";
 import { drawEmblem, drawToken } from "./pieces";
+import {
+  bevelFrame,
+  carvedBand,
+  darken,
+  gloss,
+  lighten,
+  lightAndVignette,
+  luma,
+  metalStud,
+  softShadow,
+  type BandMotif,
+} from "@/lib/art";
+import { boardPictureFits, loadArtAnims, loadArtSet } from "@/lib/art/images";
+import { ArtActor } from "@/lib/art/actor";
 
 export interface BoardHighlights {
   /** Pieces the current player can pick up. */
@@ -36,18 +50,29 @@ const EMPTY: BoardHighlights = {
   trapped: [],
 };
 
-/** Small seeded random numbers, so textures look the same on every redraw. */
-function rng(seed: number) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 2 ** 32;
-  };
-}
+import { rng } from "@/lib/art";
+
+/** The carved motif on each surface's rim. */
+const RIM_MOTIF: Record<Theme["board"]["surface"], BandMotif> = {
+  stone: "petals",
+  flat: "dots",
+  fabric: "triangles",
+  snow: "dots",
+  night: "studs",
+};
 
 export class BoardView {
   private app = new Application();
   private boardLayer = new Graphics();
+  /** Optional board picture (see lib/art/images.ts), between surface and lines. */
+  private boardArt = new Container();
+  private linesLayer = new Graphics();
+  /** Pictures from the Baghchal atlas, once loaded (null keeps the drawn art). */
+  private art: { board: Texture | null; tiger: Texture[] | null; goat: Texture[] | null } = {
+    board: null,
+    tiger: null,
+    goat: null,
+  };
   private overlay = new Graphics();
   private pieces = new Container();
   private effects = new Container();
@@ -77,7 +102,7 @@ export class BoardView {
     }
     el.appendChild(this.app.canvas);
     this.app.canvas.style.touchAction = "none";
-    this.app.stage.addChild(this.boardLayer, this.overlay, this.pieces, this.effects);
+    this.app.stage.addChild(this.boardLayer, this.boardArt, this.linesLayer, this.overlay, this.pieces, this.effects);
     this.app.stage.eventMode = "static";
     this.app.stage.hitArea = this.app.screen;
     this.app.stage.on("pointertap", (e) => {
@@ -92,6 +117,14 @@ export class BoardView {
     this.app.renderer.on("resize", () => this.redrawAll());
     this.ready = true;
     this.redrawAll();
+    // Pictures, when the atlas has them, replace the drawn art once loaded.
+    void Promise.all([loadArtSet("baghchal", ["board"] as const), loadArtAnims("baghchal", ["tiger", "goat"] as const)]).then(
+      ([set, anims]) => {
+        if (this.destroyed || (!set.board && !anims.tiger && !anims.goat)) return;
+        this.art = { board: set.board, tiger: anims.tiger, goat: anims.goat };
+        this.redrawAll();
+      },
+    );
   }
 
   destroy() {
@@ -119,8 +152,16 @@ export class BoardView {
   private get margin() {
     return this.size * 0.14;
   }
+  /** The board picture is used on the default theme only (its look is stone). */
+  private get pictureBoard() {
+    return !!this.art.board && boardPictureFits(this.theme.id);
+  }
+  /** Where the grid sits, as shares of the board: the picture has its own. */
+  private get grid() {
+    return this.pictureBoard ? { x0: 0.165, y0: 0.165, span: 0.656 } : { x0: 0.14, y0: 0.14, span: 0.72 };
+  }
   private get cell() {
-    return (this.size - 2 * this.margin) / 4;
+    return (this.size * this.grid.span) / 4;
   }
   private get pieceRadius() {
     return this.cell * this.theme.pieces.size;
@@ -133,8 +174,8 @@ export class BoardView {
   }
   private xy(p: number) {
     return {
-      x: this.originX + this.margin + colOf(p) * this.cell,
-      y: this.originY + this.margin + rowOf(p) * this.cell,
+      x: this.originX + this.size * this.grid.x0 + colOf(p) * this.cell,
+      y: this.originY + this.size * this.grid.y0 + rowOf(p) * this.cell,
     };
   }
   private pointNear(x: number, y: number): number | null {
@@ -172,47 +213,68 @@ export class BoardView {
   private drawBoard() {
     const b = this.theme.board;
     const g = this.boardLayer.clear();
+    const lg = this.linesLayer.clear();
     const S = this.size;
     const pad = S * 0.025;
-    const x0 = this.originX + pad;
-    const y0 = this.originY + pad;
-    const w = S - 2 * pad;
+    const outer = { x: this.originX + pad, y: this.originY + pad, w: S - 2 * pad, h: S - 2 * pad };
     const r = S * b.cornerRadius;
-    const rimW = S * 0.03;
+    const rimW = S * 0.045;
 
-    // Drop shadow, rim, and the playing surface.
-    g.roundRect(x0, y0 + S * 0.014, w, w, r).fill({ color: 0x000000, alpha: 0.35 });
-    g.roundRect(x0, y0, w, w, r).fill(b.rimShadow);
-    g.roundRect(x0, y0, w, w - S * 0.008, r).fill(b.rim);
-    const ix = x0 + rimW;
-    const iy = y0 + rimW;
-    const iw = w - 2 * rimW;
-    const ir = Math.max(0, r - rimW * 0.5);
-    g.roundRect(ix, iy, iw, iw, ir).fill(b.base);
-
-    const area = { x: ix, y: iy, w: iw, r: ir };
-    switch (b.surface) {
-      case "stone":
-        this.paintStone(g, area);
-        break;
-      case "flat":
-        this.paintFlat(g, area);
-        break;
-      case "fabric":
-        this.paintFabric(g, area);
-        break;
-      case "snow":
-        this.paintSnow(g, area);
-        break;
-      case "night":
-        this.paintNight(g, area);
-        break;
+    for (const c of this.boardArt.removeChildren()) c.destroy();
+    if (this.pictureBoard && this.art.board) {
+      // The carved stone board picture: it brings its own rim, lines and sockets.
+      const sq = { x: this.originX + S * 0.01, y: this.originY + S * 0.01, w: S * 0.98, h: S * 0.98 };
+      softShadow(g, sq, S * 0.02, { alpha: 0.5, spread: S * 0.03 });
+      const sp = new Sprite(this.art.board);
+      sp.position.set(this.originX, this.originY);
+      sp.width = S;
+      sp.height = S;
+      this.boardArt.addChild(sp);
+      lightAndVignette(lg, sq, S * 0.02, { light: 0.06, shade: 0.12 });
+      return;
     }
 
-    // Inner edge: a thin dark line and a light line, like a bevel.
-    g.roundRect(ix, iy, iw, iw, ir).stroke({ width: S * 0.004, color: b.rimShadow, alpha: 0.7 });
+    // Shadow on the table, then a raised, bevelled rim with a carved band.
+    softShadow(g, outer, r, { alpha: 0.5, spread: S * 0.03 });
+    const inner = bevelFrame(g, outer, r, rimW, b.rim, { edge: b.rimShadow, depth: S * 0.012 });
+    const bandColor = luma(b.rim) > 0.55 ? darken(b.rim, 0.28) : lighten(b.rim, 0.22);
+    carvedBand(g, { x: outer.x + rimW * 0.12, y: outer.y + rimW * 0.12, w: outer.w - rimW * 0.24, h: outer.h - rimW * 0.24 }, rimW * 0.76, bandColor, RIM_MOTIF[b.surface], {
+      alpha: 0.55,
+      accent: b.rimShadow,
+    });
 
-    this.drawLines(g);
+    g.roundRect(inner.x, inner.y, inner.w, inner.h, inner.r).fill(b.base);
+    const area = { x: inner.x, y: inner.y, w: inner.w, r: inner.r };
+
+    {
+      switch (b.surface) {
+        case "stone":
+          this.paintStone(g, area);
+          break;
+        case "flat":
+          this.paintFlat(g, area);
+          break;
+        case "fabric":
+          this.paintFabric(g, area);
+          break;
+        case "snow":
+          this.paintSnow(g, area);
+          break;
+        case "night":
+          this.paintNight(g, area);
+          break;
+      }
+    }
+
+    // Lamp light from the top left and darker corners.
+    const night = b.surface === "night";
+    lightAndVignette(lg, { x: inner.x, y: inner.y, w: inner.w, h: inner.h }, inner.r, {
+      light: night ? 0.05 : 0.12,
+      shade: night ? 0.35 : luma(b.base) > 0.7 ? 0.1 : 0.26,
+    });
+    lg.roundRect(inner.x, inner.y, inner.w, inner.h, inner.r).stroke({ width: S * 0.004, color: b.rimShadow, alpha: 0.7 });
+
+    this.drawLines(lg);
   }
 
   private paintStone(g: Graphics, a: { x: number; y: number; w: number }) {
@@ -361,8 +423,10 @@ export class BoardView {
         g.stroke({ width: w, color: b.line, cap: "round" });
         for (let p = 0; p < POINTS; p++) {
           const { x, y } = this.xy(p);
-          g.circle(x + w * 0.4, y + w * 0.4, pointRadius * 1.25).fill({ color: b.lineAccent, alpha: 0.6 });
-          g.circle(x, y, pointRadius * 1.25).fill(b.point);
+          // Cut socket with a small brass stud in it.
+          g.circle(x, y, pointRadius * 1.9).fill({ color: b.lineAccent, alpha: 0.35 });
+          g.circle(x - w * 0.15, y - w * 0.15, pointRadius * 1.7).fill({ color: b.point, alpha: 0.9 });
+          metalStud(g, x, y, pointRadius * 0.95, this.theme.ui.accent);
         }
         break;
       case "double":
@@ -453,8 +517,23 @@ export class BoardView {
       kind === "T" ? this.theme.games.baghchal.tiger : this.theme.games.baghchal.goat;
     const piece = new Container();
     const g = new Graphics();
-    drawToken(g, this.pieceRadius, style, this.theme.pieces);
-    drawEmblem(g, kind === "T" ? "tiger" : "goat", this.pieceRadius, style, this.theme.pieces);
+    const r = this.pieceRadius;
+    const frames = kind === "T" ? this.art.tiger : this.art.goat;
+    if (frames) {
+      // A picture piece on its round base: shadow, then the figure standing on
+      // the point. It holds its resting pose; moves play the walk frames.
+      g.ellipse(0, r * 0.55, r * 0.95, r * 0.36).fill({ color: 0x000000, alpha: 0.32 });
+      piece.addChild(g);
+      const actor = new ArtActor(frames, { height: r * 2.3, fps: 8, bob: 0.03, rest: 0, cycle: kind === "T" ? [1, 2] : [1, 2, 3] });
+      actor.moving = false;
+      actor.y = r * 0.75;
+      actor.label = "actor";
+      piece.addChild(actor);
+      return piece;
+    }
+    drawToken(g, r, style, this.theme.pieces);
+    drawEmblem(g, kind === "T" ? "tiger" : "goat", r, style, this.theme.pieces);
+    if (this.theme.pieces.finish === "carved") gloss(g, r, 0.22);
     piece.addChild(g);
     return piece;
   }
@@ -470,7 +549,11 @@ export class BoardView {
 
       if (animate && animate.to === p) {
         if (animate.from === undefined) this.animatePlace(piece);
-        else this.animateSlide(piece, this.xy(animate.from), { x, y });
+        else {
+          // A capture is a leap: the tiger holds its leaping pose over the goat.
+          if (animate.over !== undefined) (piece.getChildByLabel("actor") as ArtActor | null)?.hold(3);
+          this.animateSlide(piece, this.xy(animate.from), { x, y });
+        }
       }
     });
     if (animate?.over !== undefined) this.animateCapture(animate.over);
@@ -501,6 +584,23 @@ export class BoardView {
   }
 
   private animateSlide(piece: Container, from: { x: number; y: number }, to: { x: number; y: number }) {
+    const actor = piece.getChildByLabel("actor") as ArtActor | null;
+    if (actor) {
+      // A picture piece walks: frames play over a slower slide, facing the way it goes.
+      actor.moving = true;
+      actor.restart();
+      if (to.x < from.x) actor.scale.x = -1;
+      this.tween(piece, 420, (t) => {
+        const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        piece.position.set(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
+        if (t >= 1) {
+          actor.moving = false;
+          actor.release();
+          actor.scale.x = 1;
+        }
+      });
+      return;
+    }
     this.tween(piece, 200, (t) => {
       const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       piece.position.set(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);

@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
+  apexMetres,
   BASE_FLIGHT_MS,
   CALLED_TRICK_FACTOR,
   ChungiRun,
+  IGNORE_AFTER_LAUNCH_MS,
   KICKS,
   MAX_DRIFT,
   MIN_FLIGHT_MS,
-  PERFECT_BONUS,
-  TOSS_MS,
-  IGNORE_AFTER_LAUNCH_MS,
-  apexMetres,
   multiplierFor,
+  PERFECT_BONUS,
   plainFlight,
+  TOSS_MS,
 } from "./index";
 
 /** Kick perfectly on every contact, `n` times. */
@@ -54,9 +54,18 @@ describe("kicking", () => {
   it("grades perfect and good by distance from contact", () => {
     const run = new ChungiRun(1);
     const [e1] = run.kick(TOSS_MS + 10, "kick");
-    expect(e1).toMatchObject({ type: "kick", grade: "perfect", points: KICKS.kick.points + PERFECT_BONUS });
+    expect(e1).toMatchObject({
+      type: "kick",
+      grade: "perfect",
+      points: KICKS.kick.points + PERFECT_BONUS,
+    });
     const [e2] = run.kick(run.contactAt - 80, "kick");
-    expect(e2).toMatchObject({ type: "kick", grade: "good", points: KICKS.kick.points, offsetMs: -80 });
+    expect(e2).toMatchObject({
+      type: "kick",
+      grade: "good",
+      points: KICKS.kick.points,
+      offsetMs: -80,
+    });
     expect(run.kicks).toBe(2);
   });
 
@@ -91,7 +100,9 @@ describe("kicking", () => {
     run.kick(TOSS_MS, "kick");
     expect(run.kick(TOSS_MS + IGNORE_AFTER_LAUNCH_MS - 10, "kick")).toEqual([]);
     expect(run.whiffed).toBe(false);
-    expect(run.kick(TOSS_MS + IGNORE_AFTER_LAUNCH_MS + 10, "kick")).toEqual([{ type: "whiff", kind: "kick" }]);
+    expect(run.kick(TOSS_MS + IGNORE_AFTER_LAUNCH_MS + 10, "kick")).toEqual([
+      { type: "whiff", kind: "kick" },
+    ]);
   });
 
   it("trick windows are tighter than a plain kick", () => {
@@ -146,7 +157,8 @@ describe("called tricks", () => {
     expect(ev).toMatchObject({
       type: "kick",
       called: true,
-      points: (KICKS[kind].points * CALLED_TRICK_FACTOR + PERFECT_BONUS) * multiplierFor(streak + 1),
+      points:
+        (KICKS[kind].points * CALLED_TRICK_FACTOR + PERFECT_BONUS) * multiplierFor(streak + 1),
     });
     expect(run.calledLanded).toBe(1);
     expect(run.tricks).toBe(1);
@@ -158,7 +170,8 @@ describe("called tricks", () => {
       const run = new ChungiRun(seed);
       const out: string[] = [];
       for (let i = 0; i < 40; i++)
-        for (const e of run.kick(run.contactAt, "kick")) if (e.type === "call") out.push(`${i}:${e.kind}`);
+        for (const e of run.kick(run.contactAt, "kick"))
+          if (e.type === "call") out.push(`${i}:${e.kind}`);
       return out.join(",");
     };
     expect(calls(42)).toBe(calls(42));
@@ -174,5 +187,87 @@ describe("a long perfect run", () => {
     expect(run.kicks).toBe(200);
     expect(run.flightMs).toBeCloseTo(MIN_FLIGHT_MS, 6);
     expect(run.result()).toMatchObject({ kicks: 200, perfects: 200, bestPerfectStreak: 200 });
+  });
+});
+
+// Edges and totals that mutation testing (StrykerJS) showed were unchecked.
+describe("window edges and totals", () => {
+  it("a kick right on the edge of a window still counts", () => {
+    for (const kind of ["kick", "knee", "heel"] as const) {
+      const spec = KICKS[kind];
+      const early = new ChungiRun(1);
+      expect(early.kick(TOSS_MS - spec.goodMs, kind)[0]).toMatchObject({
+        type: "kick",
+        grade: "good",
+      });
+      const late = new ChungiRun(1);
+      expect(late.kick(TOSS_MS + spec.goodMs, kind)[0]).toMatchObject({
+        type: "kick",
+        grade: "good",
+      });
+      const past = new ChungiRun(1);
+      expect(past.kick(TOSS_MS - spec.goodMs - 1, kind)[0]).toEqual({ type: "whiff", kind });
+      const edge = new ChungiRun(1);
+      expect(edge.kick(TOSS_MS - spec.perfectMs, kind)[0]).toMatchObject({ grade: "perfect" });
+      const justOff = new ChungiRun(1);
+      expect(justOff.kick(TOSS_MS + spec.perfectMs + 1, kind)[0]).toMatchObject({ grade: "good" });
+    }
+  });
+
+  it("an early good kick drifts the ball the other way from a late one", () => {
+    const run = new ChungiRun(1);
+    run.kick(run.contactAt - 80, "kick");
+    expect(run.drift).toBe(-1);
+    run.kick(run.contactAt - 80, "kick");
+    expect(run.drift).toBe(-2);
+    run.kick(run.contactAt, "kick");
+    expect(run.drift).toBe(-1);
+  });
+
+  it("adds every kick's points to the score", () => {
+    const run = new ChungiRun(1);
+    let sum = 0;
+    for (let i = 0; i < 12; i++) {
+      for (const e of run.kick(run.contactAt + (i % 3 === 0 ? 60 : 0), "kick"))
+        if (e.type === "kick") sum += e.points;
+    }
+    expect(sum).toBeGreaterThan(0);
+    expect(run.score).toBe(sum);
+    expect(run.result().score).toBe(sum);
+  });
+
+  it("judges a tap exactly at the end of the double-tap grace", () => {
+    const run = new ChungiRun(1);
+    run.kick(TOSS_MS, "kick");
+    expect(run.canKick(TOSS_MS + IGNORE_AFTER_LAUNCH_MS - 1)).toBe(false);
+    expect(run.canKick(TOSS_MS + IGNORE_AFTER_LAUNCH_MS)).toBe(true);
+  });
+
+  it("keeps the ball up until the very last moment of the widest window", () => {
+    const run = new ChungiRun(1);
+    const last = TOSS_MS + Math.max(KICKS.kick.goodMs, KICKS.knee.goodMs, KICKS.heel.goodMs);
+    expect(run.update(last)).toEqual([]);
+    expect(run.update(last + 1)).toEqual([{ type: "end", reason: "dropped" }]);
+  });
+
+  it("pays no called-trick bonus for the other trick", () => {
+    const run = new ChungiRun(7);
+    while (!run.called) run.kick(run.contactAt, "kick");
+    const other = run.called === "knee" ? "heel" : "knee";
+    const streak = run.perfectStreak;
+    const [ev] = run.kick(run.contactAt, other);
+    expect(ev).toMatchObject({
+      type: "kick",
+      called: false,
+      points: (KICKS[other].points + PERFECT_BONUS) * multiplierFor(streak + 1),
+    });
+    expect(run.calledLanded).toBe(0);
+  });
+
+  it("no trick is called before the first call", () => {
+    const run = new ChungiRun(3);
+    expect(run.called).toBeNull();
+    const [ev] = run.kick(run.contactAt, "knee");
+    expect(ev).toMatchObject({ type: "kick", called: false });
   });
 });

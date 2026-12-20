@@ -1,0 +1,379 @@
+{
+ "frames": {
+  "board": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 468,
+    "h": 468
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 468,
+    "h": 468
+   },
+   "sourceSize": {
+    "w": 468,
+    "h": 468
+   }
+  },
+  "ring-2": {
+   "frame": {
+    "x": 472,
+    "y": 2,
+    "w": 128,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 128
+   }
+  },
+  "goat-2": {
+   "frame": {
+    "x": 602,
+    "y": 2,
+    "w": 106,
+    "h": 118
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 118
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 118
+   }
+  },
+  "ring-3": {
+   "frame": {
+    "x": 710,
+    "y": 2,
+    "w": 116,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 116,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 116,
+    "h": 114
+   }
+  },
+  "goat-0": {
+   "frame": {
+    "x": 828,
+    "y": 2,
+    "w": 104,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 112
+   }
+  },
+  "tiger-3": {
+   "frame": {
+    "x": 2,
+    "y": 472,
+    "w": 128,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 108
+   }
+  },
+  "goat-1": {
+   "frame": {
+    "x": 132,
+    "y": 472,
+    "w": 108,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 108,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 108,
+    "h": 108
+   }
+  },
+  "ring-1": {
+   "frame": {
+    "x": 242,
+    "y": 472,
+    "w": 108,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 108,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 108,
+    "h": 108
+   }
+  },
+  "goat-3": {
+   "frame": {
+    "x": 352,
+    "y": 472,
+    "w": 124,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 102
+   }
+  },
+  "tiger-0": {
+   "frame": {
+    "x": 478,
+    "y": 472,
+    "w": 92,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 100
+   }
+  },
+  "tiger-2": {
+   "frame": {
+    "x": 572,
+    "y": 472,
+    "w": 144,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 100
+   }
+  },
+  "ring-0": {
+   "frame": {
+    "x": 718,
+    "y": 472,
+    "w": 90,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 90,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 90,
+    "h": 92
+   }
+  },
+  "dust-2": {
+   "frame": {
+    "x": 810,
+    "y": 472,
+    "w": 118,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 118,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 118,
+    "h": 92
+   }
+  },
+  "dust-1": {
+   "frame": {
+    "x": 2,
+    "y": 582,
+    "w": 114,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 84
+   }
+  },
+  "dust-0": {
+   "frame": {
+    "x": 118,
+    "y": 582,
+    "w": 96,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 82
+   }
+  },
+  "tiger-1": {
+   "frame": {
+    "x": 216,
+    "y": 582,
+    "w": 142,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 142,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 142,
+    "h": 76
+   }
+  },
+  "dust-3": {
+   "frame": {
+    "x": 360,
+    "y": 582,
+    "w": 110,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 66
+   }
+  }
+ },
+ "animations": {
+  "tiger": [
+   "tiger-0",
+   "tiger-1",
+   "tiger-2",
+   "tiger-3"
+  ],
+  "goat": [
+   "goat-0",
+   "goat-1",
+   "goat-2",
+   "goat-3"
+  ],
+  "ring": [
+   "ring-0",
+   "ring-1",
+   "ring-2",
+   "ring-3"
+  ],
+  "dust": [
+   "dust-0",
+   "dust-1",
+   "dust-2",
+   "dust-3"
+  ]
+ },
+ "meta": {
+  "image": "atlas.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 668
+  },
+  "scale": "1"
+ }
+}

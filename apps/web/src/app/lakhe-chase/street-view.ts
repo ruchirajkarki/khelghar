@@ -8,7 +8,8 @@
  * It knows nothing about the rules or the network. Each frame it asks the
  * Motion for poses. Every colour comes from the theme (via look.ts).
  */
-import { Application, Container, Graphics, Text } from "pixi.js";
+import { lightAndVignette } from "@/lib/art";
+import { Application, Container, Graphics, Text, type Texture } from "pixi.js";
 import {
   TILE,
   blocksOf,
@@ -20,7 +21,9 @@ import {
   type Snapshot,
 } from "@khelghar/lakhe-chase";
 import type { Theme } from "@khelghar/themes";
-import { makeKid, makeLakhe, makeSweet, type Figure } from "./art";
+import { makeKid, makeLakhe, makePictureRunner, makeSweet, type Figure } from "./art";
+import { loadArtAnims } from "@/lib/art/images";
+import type { ArtActor } from "@/lib/art/actor";
 import { lcLook, mix, type LcLook } from "./look";
 import type { Motion } from "./motion";
 
@@ -39,6 +42,8 @@ interface RunnerSprite {
   fig: Figure;
   label: Text;
   walk: number;
+  /** Set when the runner is a picture (lib/art/images.ts). */
+  actor?: ArtActor;
 }
 
 interface Burst {
@@ -62,6 +67,8 @@ export class StreetView {
   private look: LcLook;
   private grid: Grid | null = null;
   private runners = new Map<number, RunnerSprite>();
+  /** Kid and Lakhe run cycles from the picture atlas, once loaded. */
+  private runArt: { kid: Texture[]; lakhe: Texture[] } | null = null;
   private sweets = new Map<number, Container>();
   private bursts: Burst[] = [];
   private names: string[] = [];
@@ -92,8 +99,14 @@ export class StreetView {
     el.appendChild(this.app.canvas);
     this.app.canvas.style.touchAction = "none";
     this.world.addChild(this.ground, this.sweetLayer, this.runnerLayer, this.bunting, this.fxLayer, this.labelLayer);
-    this.app.stage.addChild(this.world, this.screenUi);
+    this.app.stage.addChild(this.world, this.vignette, this.screenUi);
     this.ready = true;
+    void loadArtAnims("lakhe-chase", ["kid", "lakhe"] as const).then((a) => {
+      if (this.destroyed || !a.kid || !a.lakhe) return;
+      this.runArt = { kid: a.kid, lakhe: a.lakhe };
+      // Redraw every runner as a picture on the next frame.
+      for (const r of this.runners.values()) r.kind = "";
+    });
     this.unsub = this.motion.onSnap((s) => this.onSnap(s));
     this.app.ticker.add(() => this.frame());
     if (this.grid) this.drawGround();
@@ -338,11 +351,22 @@ export class StreetView {
     const have = this.runners.get(seat);
     if (have && have.kind === kind) return have;
     const cloth = this.look.cloth[seat % this.look.cloth.length]!;
-    const fig = kind === "lakhe" ? makeLakhe(this.look) : makeKid(this.look, cloth, kind === "masked");
+    let actor: ArtActor | undefined;
+    let fig: Figure;
+    if (this.runArt) {
+      // Pictures: the Lakhe, a masked helper (the Lakhe a little smaller), or a kid.
+      const pic =
+        kind === "kid"
+          ? makePictureRunner(this.look, this.runArt.kid, 32, cloth)
+          : makePictureRunner(this.look, this.runArt.lakhe, kind === "lakhe" ? 42 : 34, cloth);
+      actor = pic.actor;
+      fig = pic;
+    } else fig = kind === "lakhe" ? makeLakhe(this.look) : makeKid(this.look, cloth, kind === "masked");
     if (have) {
       have.fig.root.destroy({ children: true });
       have.fig = fig;
       have.kind = kind;
+      have.actor = actor;
       this.runnerLayer.addChild(fig.root);
       return have;
     }
@@ -360,12 +384,21 @@ export class StreetView {
     label.resolution = 2;
     this.labelLayer.addChild(label);
     this.runnerLayer.addChild(fig.root);
-    const sprite = { seat, kind, fig, label, walk: 0 };
+    const sprite: RunnerSprite = { seat, kind, fig, label, walk: 0, actor };
     this.runners.set(seat, sprite);
     return sprite;
   }
 
+  /** Darker screen edges, redrawn when the canvas changes size. */
+  private vignette = new Graphics();
+  private vignetteSize = "";
+
   private frame() {
+    const vs = `${this.app.screen.width}x${this.app.screen.height}`;
+    if (vs !== this.vignetteSize) {
+      this.vignetteSize = vs;
+      lightAndVignette(this.vignette.clear(), { x: 0, y: 0, w: this.app.screen.width, h: this.app.screen.height }, 0, { light: 0, shade: 0.28 });
+    }
     if (!this.grid) return;
     const now = performance.now();
     const poses = this.motion.poses();
@@ -410,6 +443,7 @@ export class StreetView {
       f.legL.y = 2 + swing * 0.6;
       f.legR.y = 2 - swing * 0.6;
       const lakhe = p.snap.l === 1;
+      if (sp.actor) sp.actor.moving = p.moving;
       // The Lakhe sways in a dance even standing still; kids bob as they run.
       f.body.rotation = lakhe ? Math.sin(now / 260 + p.snap.i) * 0.12 : p.moving ? Math.sin(sp.walk) * 0.06 : 0;
       f.body.y = p.moving ? -Math.abs(Math.sin(sp.walk)) * 1.5 : 0;

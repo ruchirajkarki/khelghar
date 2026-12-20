@@ -1,0 +1,241 @@
+{
+ "frames": {
+  "climber-0": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 140,
+    "h": 278
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 278
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 278
+   }
+  },
+  "climber-2": {
+   "frame": {
+    "x": 144,
+    "y": 2,
+    "w": 190,
+    "h": 278
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 190,
+    "h": 278
+   },
+   "sourceSize": {
+    "w": 190,
+    "h": 278
+   }
+  },
+  "climber-1": {
+   "frame": {
+    "x": 336,
+    "y": 2,
+    "w": 208,
+    "h": 268
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 268
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 268
+   }
+  },
+  "climber-3": {
+   "frame": {
+    "x": 546,
+    "y": 2,
+    "w": 242,
+    "h": 252
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 242,
+    "h": 252
+   },
+   "sourceSize": {
+    "w": 242,
+    "h": 252
+   }
+  },
+  "flag": {
+   "frame": {
+    "x": 790,
+    "y": 2,
+    "w": 120,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 196
+   }
+  },
+  "axe": {
+   "frame": {
+    "x": 2,
+    "y": 282,
+    "w": 182,
+    "h": 182
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 182,
+    "h": 182
+   },
+   "sourceSize": {
+    "w": 182,
+    "h": 182
+   }
+  },
+  "oxygen": {
+   "frame": {
+    "x": 186,
+    "y": 282,
+    "w": 166,
+    "h": 176
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 166,
+    "h": 176
+   },
+   "sourceSize": {
+    "w": 166,
+    "h": 176
+   }
+  },
+  "rope": {
+   "frame": {
+    "x": 354,
+    "y": 282,
+    "w": 174,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 174,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 174,
+    "h": 166
+   }
+  },
+  "crevasse": {
+   "frame": {
+    "x": 530,
+    "y": 282,
+    "w": 360,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 360,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 360,
+    "h": 164
+   }
+  },
+  "prayer-flags": {
+   "frame": {
+    "x": 2,
+    "y": 466,
+    "w": 364,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 364,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 364,
+    "h": 156
+   }
+  },
+  "ledge": {
+   "frame": {
+    "x": 368,
+    "y": 466,
+    "w": 302,
+    "h": 152
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 302,
+    "h": 152
+   },
+   "sourceSize": {
+    "w": 302,
+    "h": 152
+   }
+  }
+ },
+ "animations": {
+  "climber": [
+   "climber-0",
+   "climber-1",
+   "climber-2",
+   "climber-3"
+  ]
+ },
+ "meta": {
+  "image": "atlas.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 624
+  },
+  "scale": "1"
+ }
+}

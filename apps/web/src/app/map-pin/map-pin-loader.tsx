@@ -8,5 +8,5 @@ import dynamic from "next/dynamic";
  */
 export const MapPinLoader = dynamic(() => import("./map-pin-game").then((m) => m.MapPinGame), {
   ssr: false,
-  loading: () => <div className="h-96 w-full animate-pulse rounded-2xl bg-surface" />,
+  loading: () => <div className="h-96 w-full animate-pulse rounded-md bg-surface" />,
 });

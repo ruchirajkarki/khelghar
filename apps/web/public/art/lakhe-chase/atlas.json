@@ -1,0 +1,227 @@
+{
+ "frames": {
+  "stall": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 462,
+    "h": 286
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 462,
+    "h": 286
+   },
+   "sourceSize": {
+    "w": 462,
+    "h": 286
+   }
+  },
+  "lakhe-0": {
+   "frame": {
+    "x": 466,
+    "y": 2,
+    "w": 214,
+    "h": 258
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 214,
+    "h": 258
+   },
+   "sourceSize": {
+    "w": 214,
+    "h": 258
+   }
+  },
+  "kid-0": {
+   "frame": {
+    "x": 682,
+    "y": 2,
+    "w": 188,
+    "h": 258
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 188,
+    "h": 258
+   },
+   "sourceSize": {
+    "w": 188,
+    "h": 258
+   }
+  },
+  "lakhe-2": {
+   "frame": {
+    "x": 2,
+    "y": 290,
+    "w": 216,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 216,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 216,
+    "h": 256
+   }
+  },
+  "lakhe-3": {
+   "frame": {
+    "x": 220,
+    "y": 290,
+    "w": 214,
+    "h": 252
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 214,
+    "h": 252
+   },
+   "sourceSize": {
+    "w": 214,
+    "h": 252
+   }
+  },
+  "kid-2": {
+   "frame": {
+    "x": 436,
+    "y": 290,
+    "w": 202,
+    "h": 252
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 202,
+    "h": 252
+   },
+   "sourceSize": {
+    "w": 202,
+    "h": 252
+   }
+  },
+  "kid-3": {
+   "frame": {
+    "x": 640,
+    "y": 290,
+    "w": 208,
+    "h": 250
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 250
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 250
+   }
+  },
+  "lakhe-1": {
+   "frame": {
+    "x": 2,
+    "y": 548,
+    "w": 188,
+    "h": 246
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 188,
+    "h": 246
+   },
+   "sourceSize": {
+    "w": 188,
+    "h": 246
+   }
+  },
+  "kid-1": {
+   "frame": {
+    "x": 192,
+    "y": 548,
+    "w": 164,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 240
+   }
+  },
+  "baskets": {
+   "frame": {
+    "x": 358,
+    "y": 548,
+    "w": 430,
+    "h": 230
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 430,
+    "h": 230
+   },
+   "sourceSize": {
+    "w": 430,
+    "h": 230
+   }
+  }
+ },
+ "animations": {
+  "lakhe": [
+   "lakhe-0",
+   "lakhe-1",
+   "lakhe-2",
+   "lakhe-3"
+  ],
+  "kid": [
+   "kid-0",
+   "kid-1",
+   "kid-2",
+   "kid-3"
+  ]
+ },
+ "meta": {
+  "image": "atlas.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 796
+  },
+  "scale": "1"
+ }
+}

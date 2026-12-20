@@ -5,7 +5,8 @@
  * It knows nothing about the rules beyond reading the game state. Colours
  * come from the current theme (see look.ts).
  */
-import { Application, Container, Graphics, Text } from "pixi.js";
+import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
+import { loadArtAnims } from "@/lib/art/images";
 import {
   STOPS, beds, porterPosition, seasonOf, type GameState, type Lodge,
 } from "@khelghar/teahouse-trail";
@@ -44,6 +45,10 @@ export class TrailView {
   private lodgesG = new Graphics();
   private dyn = new Graphics();
   private labels = new Container();
+  /** Trekker and porter pictures (lib/art/images.ts), pooled frame to frame. */
+  private walkers = new Container();
+  private walkerArt: { trekker: Texture[]; porter: Texture[] } | null = null;
+  private walkerCount = 0;
   private ready = false;
   private destroyed = false;
   private clock = 0;
@@ -79,11 +84,14 @@ export class TrailView {
     el.appendChild(this.app.canvas);
     this.app.canvas.style.touchAction = "manipulation";
     this.app.canvas.style.display = "block";
-    this.app.stage.addChild(this.back, this.lodgesG, this.dyn, this.labels);
+    this.app.stage.addChild(this.back, this.lodgesG, this.walkers, this.dyn, this.labels);
     this.app.stage.eventMode = "static";
     this.app.stage.on("pointertap", (e) => this.pick(e.global.x, e.global.y));
     this.app.renderer.on("resize", () => this.layout());
     this.app.ticker.add((tk) => this.tick(tk.deltaMS));
+    void loadArtAnims("teahouse-trail", ["trekker", "porter"] as const).then((a) => {
+      if (!this.destroyed && a.trekker && a.porter) this.walkerArt = { trekker: a.trekker, porter: a.porter };
+    });
     this.ready = true;
     this.layout();
   }
@@ -230,10 +238,26 @@ export class TrailView {
       pts.push(w, h);
       g.poly(pts).fill(color);
     };
+    // Valley haze between the far peaks and each ridge.
+    const haze = (from: number) => {
+      for (let i = 0; i < 6; i++) g.rect(0, h * (from - 0.02 * i), w, h * 0.12).fill({ color: sz.skyLow, alpha: 0.05 });
+    };
+    haze(0.42);
     ridge(0.4, 0.03, 1, sz.ridgeFar);
+    haze(0.5);
     ridge(0.5, 0.035, 4, sz.ridgeNear);
     // The slope the trail climbs: high on the right, low on the left.
     g.poly([0, h, 0, h * 0.74, w * 0.2, h * 0.68, w * 0.45, h * 0.56, w * 0.7, h * 0.4, w, h * 0.3, w, h]).fill(sz.ground);
+    // Tufts of grass and stones on the slope.
+    for (let i = 0; i < 90; i++) {
+      const x = hash(i * 13 + 5) * w;
+      const yTop = h * (0.74 - (x / w) * 0.44);
+      const y = yTop + hash(i * 17 + 3) * (h - yTop);
+      if (this.nearTrail(x, y, u * 1.5)) continue;
+      if (i % 5 === 0) g.ellipse(x, y, u * 0.6, u * 0.3).fill({ color: L.stoneShade, alpha: 0.35 });
+      else g.moveTo(x - u * 0.4, y).lineTo(x - u * 0.2, y - u * 0.7).moveTo(x, y).lineTo(x + u * 0.1, y - u * 0.9).moveTo(x + u * 0.4, y).lineTo(x + u * 0.5, y - u * 0.6);
+    }
+    g.stroke({ width: Math.max(1, u * 0.15), color: mix(sz.ground, 0x000000, 0.25), alpha: 0.4 });
     // Terraced fields low down.
     for (let i = 0; i < 7; i++) {
       const y = h * (0.86 + i * 0.022);
@@ -248,7 +272,10 @@ export class TrailView {
       if (this.nearTrail(x, y, u * 4)) continue;
       const r = u * (0.9 + hash(i) * 0.8);
       if (y > h * 0.8) continue;
+      g.ellipse(x + r * 0.5, y + r * 0.15, r * 1.1, r * 0.35).fill({ color: 0x000000, alpha: 0.18 });
       g.poly([x, y - r * 2.6, x - r, y, x + r, y]).fill(L.pine);
+      // Sunlit left side of the pine.
+      g.poly([x, y - r * 2.6, x - r, y, x - r * 0.1, y]).fill({ color: 0xffffff, alpha: 0.08 });
       if (season === "winter") g.poly([x, y - r * 2.6, x - r * 0.45, y - r * 1.4, x + r * 0.45, y - r * 1.4]).fill({ color: L.snow, alpha: 0.85 });
       if (season === "spring" && i % 2 === 0) {
         // A rhododendron bush in flower beside the pine.
@@ -420,8 +447,26 @@ export class TrailView {
 
   // ------------------------------------------------------------ moving things
 
+  /** Place one walking picture; frames step with `phase`. */
+  private walker(frames: Texture[], x: number, y: number, phase: number, flip: boolean) {
+    let sp = this.walkers.children[this.walkerCount] as Sprite | undefined;
+    if (!sp) {
+      sp = new Sprite();
+      sp.anchor.set(0.5, 1);
+      this.walkers.addChild(sp);
+    }
+    this.walkerCount++;
+    const tex = frames[Math.floor(Math.abs(phase)) % frames.length];
+    sp.texture = tex;
+    const k = (this.u * 3.4) / tex.height;
+    sp.scale.set(flip ? -k : k, k);
+    sp.position.set(x, y);
+    sp.visible = true;
+  }
+
   private drawDyn(frame: TrailFrame) {
     const g = this.dyn.clear();
+    this.walkerCount = 0;
     const L = this.look;
     const { w, h, u } = this;
     const s = frame.state;
@@ -466,7 +511,8 @@ export class TrailView {
         if (prog >= 1 && !down) continue;
         const p = this.at(t);
         const off = (hash(seed + 9) - 0.5) * u * 0.8;
-        this.drawTrekker(g, p.x + off, p.y, L.jackets[i % L.jackets.length], time + i);
+        if (this.walkerArt) this.walker(this.walkerArt.trekker, p.x + off, p.y, (time + i) * 5, down);
+        else this.drawTrekker(g, p.x + off, p.y, L.jackets[i % L.jackets.length], time + i);
       }
     }
 
@@ -483,8 +529,10 @@ export class TrailView {
         pos = this.at(porterPosition(p, f));
       }
       const loaded = p.phase === "up";
-      this.drawPorter(g, pos.x, pos.y, loaded, p.phase === "idle" ? 0 : time * 6 + p.id);
+      if (this.walkerArt) this.walker(this.walkerArt.porter, pos.x, pos.y, p.phase === "idle" ? 0 : (time * 6 + p.id) * 0.8, !loaded);
+      else this.drawPorter(g, pos.x, pos.y, loaded, p.phase === "idle" ? 0 : time * 6 + p.id);
     }
+    this.walkers.children.forEach((c, i) => (c.visible = i < this.walkerCount));
 
     // Smoke from busy lodges, lit windows at night.
     s.lodges.forEach((l, i) => {

@@ -10,12 +10,12 @@ export async function UserMenu() {
   if (!session) {
     return (
       <nav className="flex items-center gap-2 text-sm">
-        <Link href="/sign-in" className="rounded-full px-3 py-1.5 text-muted hover:text-fg">
+        <Link href="/sign-in" className="px-2 py-1.5 text-muted hover:text-fg">
           Log in
         </Link>
         <Link
           href="/sign-up"
-          className="rounded-full bg-accent px-3 py-1.5 font-semibold text-accent-fg hover:brightness-110"
+          className="rounded-[5px] bg-accent px-3 py-1.5 font-semibold text-accent-fg shadow-[inset_0_-2px_0_rgb(0_0_0/0.22)] hover:brightness-110"
         >
           Sign up
         </Link>

@@ -8,7 +8,8 @@
  * It knows no rules. Each frame it reads the FlightSession and draws.
  * Colours follow the site theme (look.ts).
  */
-import { Application, Container, Graphics, Text } from "pixi.js";
+import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
+import { loadArtAnims, loadArtSet } from "@/lib/art/images";
 import {
   CIRCLE,
   FIELD_ALT,
@@ -39,12 +40,20 @@ const hash = (n: number) => {
   return (h >>> 0) / 4294967296;
 };
 
+/** Mix two 0xRRGGBB colours. */
+const mixHex = (a: number, b: number, t: number) => {
+  const ch = (c: number, sh: number) => (c >> sh) & 255;
+  const m = (sh: number) => Math.round(ch(a, sh) + (ch(b, sh) - ch(a, sh)) * t);
+  return (m(16) << 16) | (m(8) << 8) | m(0);
+};
+
 const PRAYER_FLAGS = [0x2a6fd8, 0xffffff, 0xd8332a, 0x2f9e5a, 0xf2c200];
 
 interface PilotSprite {
   box: Container;
   art: Graphics;
-  label: Text;
+  /** Name tag: a dark pill with crisp white text above the glider. */
+  label: Container;
   colour: number;
 }
 
@@ -55,6 +64,10 @@ export class SkyView {
   private hills = new Graphics();
   private world = new Graphics();
   private pilotsLayer = new Container();
+  /** Glider, bird and cloud pictures (lib/art/images.ts). */
+  private art: { wing: Texture; pilot: Texture; birds: Texture[] | null; clouds: Texture[] } | null = null;
+  private skyArt = new Container();
+  private nSky = 0;
   private overlay = new Graphics();
   private big: Text;
   private ready = false;
@@ -91,9 +104,23 @@ export class SkyView {
     el.appendChild(this.app.canvas);
     this.app.canvas.style.touchAction = "none";
     this.app.canvas.style.display = "block";
-    this.app.stage.addChild(this.back, this.peaks, this.hills, this.world, this.pilotsLayer, this.overlay, this.big);
+    this.app.stage.addChild(this.back, this.peaks, this.hills, this.world, this.skyArt, this.pilotsLayer, this.overlay, this.big);
     this.app.renderer.on("resize", () => this.layout());
     this.app.ticker.add((tk) => this.tick(tk.deltaMS));
+    void Promise.all([
+      loadArtSet("paragliding", ["wing-0", "pilot-0", "cloud-a", "cloud-b", "cloud-c"] as const),
+      loadArtAnims("paragliding", ["bird"] as const),
+    ]).then(([set, anims]) => {
+      if (this.destroyed || !set["wing-0"] || !set["pilot-0"]) return;
+      const clouds = [set["cloud-a"], set["cloud-b"], set["cloud-c"]].filter((t): t is Texture => !!t);
+      this.art = { wing: set["wing-0"], pilot: set["pilot-0"], birds: anims.bird, clouds };
+      // Rebuild the gliders as pictures.
+      for (const sp of this.sprites.values()) {
+        sp.box.destroy({ children: true });
+        sp.label.destroy({ children: true });
+      }
+      this.sprites.clear();
+    });
     this.ready = true;
     this.layout();
   }
@@ -184,6 +211,7 @@ export class SkyView {
     const { width: w, height: h } = this.app.screen;
     const g = this.world.clear();
     const o = this.overlay.clear();
+    this.nSky = 0;
     const hg = this.hills.clear();
     if (!s) {
       this.big.text = "";
@@ -208,8 +236,9 @@ export class SkyView {
     this.peaks.x = -progress * (this.peaksWidth - w);
     this.peaks.y = Math.max(-h * 0.15, Math.min(h * 0.1, (me.y - 1400) * S * 0.08));
 
-    // Mid hills (parallax).
+    // Mid hills (parallax), with valley haze between them.
     this.drawHills(hg, camX * S * 0.25, h * 0.7, h * 0.12, p.hillFar, 1);
+    for (let i = 0; i < 5; i++) hg.rect(0, h * (0.66 + i * 0.03), w, h * 0.1).fill({ color: 0xffffff, alpha: 0.025 });
     this.drawHills(hg, camX * S * 0.45, h * 0.8, h * 0.1, p.hillNear, 2);
 
     // Thermals: warm shimmer and rising specks, under their clouds.
@@ -250,6 +279,16 @@ export class SkyView {
       const midY = sy((c.bottom + c.top) / 2);
       const rw = c.halfWidth * S;
       const rh = ((c.top - c.bottom) / 2) * S;
+      const pics = this.art?.clouds;
+      if (pics?.length) {
+        // A painted cloud picture over its shade.
+        g.ellipse(cx, sy(c.bottom) - rh * 0.25, rw, rh * 0.35).fill({ color: p.cloudShade, alpha: 0.6 });
+        const cl = this.skySprite(pics[ci % pics.length]);
+        cl.width = rw * 2.2;
+        cl.height = rh * 2.2;
+        cl.position.set(cx, midY);
+        return;
+      }
       g.ellipse(cx, sy(c.bottom) - rh * 0.25, rw, rh * 0.35).fill(p.cloudShade);
       for (let i = 0; i < 7; i++) {
         const k = i / 6 - 0.5;
@@ -268,6 +307,16 @@ export class SkyView {
       const big = b.kind === "circling";
       const span = (big ? 13 : 9) * Math.max(0.8, S * 1.2);
       const flap = Math.sin(this.realClock * (big ? 5 : 9) + bi * 1.3);
+      const birds = this.art?.birds;
+      if (birds) {
+        // A painted bird, flapping through its frames.
+        const fi = Math.floor(this.realClock * (big ? 5 : 9) + bi) % birds.length;
+        const bd = this.skySprite(birds[fi]);
+        const k = (span * 2.2) / birds[fi].width;
+        bd.scale.set(pos.facing < 0 ? -k : k, k);
+        bd.position.set(X, Y);
+        return;
+      }
       g.moveTo(X - span, Y - flap * span * 0.45)
         .quadraticCurveTo(X - span * 0.45, Y - span * 0.45, X, Y)
         .quadraticCurveTo(X + span * 0.45, Y - span * 0.45, X + span, Y - flap * span * 0.45)
@@ -275,6 +324,7 @@ export class SkyView {
       if (big) g.circle(X + pos.facing * 2, Y + 1, 2.2).fill(p.bird);
     });
 
+    this.skyArt.children.forEach((c, i) => (c.visible = i < this.nSky));
     this.drawPilots(s, sx, sy, S);
     this.drawOverlay(o, s, me, w, h);
   }
@@ -288,7 +338,17 @@ export class SkyView {
       pts.push(x, y);
     }
     pts.push(w + 20, h);
+    // Haze just above the ridge, the hill, then a lit crest line and shaded folds.
     g.poly(pts).fill(color);
+    for (let i = 2; i < pts.length - 4; i += 2) {
+      g.moveTo(pts[i], pts[i + 1]).lineTo(pts[i + 2], pts[i + 3]);
+    }
+    g.stroke({ width: 2, color: 0xffffff, alpha: 0.12 });
+    for (let k = 0; k < 6; k++) {
+      const x = ((k * 211 + seed * 97 - shift * 0.9) % (w + 200) + w + 200) % (w + 200) - 100;
+      g.poly([x, base - amp * 0.4, x + amp * 0.8, base + amp * 0.6, x - amp * 0.3, base + amp * 0.7]).fill({ color: 0x000000, alpha: 0.06 });
+    }
+    for (let i = 0; i < 4; i++) g.rect(0, base + amp * (0.2 + i * 0.25), w + 20, h).fill({ color: 0x000000, alpha: 0.025 });
   }
 
   private drawTerrain(
@@ -385,6 +445,21 @@ export class SkyView {
     }
   }
 
+  /** The next pooled sky picture (birds, clouds). */
+  private skySprite(tex: Texture): Sprite {
+    let sp = this.skyArt.children[this.nSky] as Sprite | undefined;
+    if (!sp) {
+      sp = new Sprite();
+      sp.anchor.set(0.5);
+      this.skyArt.addChild(sp);
+    }
+    this.nSky++;
+    sp.texture = tex;
+    sp.visible = true;
+    sp.rotation = 0;
+    return sp;
+  }
+
   private sprite(p: SessionPilot): PilotSprite {
     let sp = this.sprites.get(p.id);
     if (sp && sp.colour === p.colour) return sp;
@@ -412,11 +487,36 @@ export class SkyView {
     art.roundRect(-4, 4, 9, 9, 3).fill(0x2e2e3a);
     art.circle(1, 2, 3.2).fill(0xf0c8a0);
     box.addChild(art);
-    const label = new Text({
+    if (this.art) {
+      // Painted wing, tinted towards the pilot's own canopy colour so gliders
+      // stay apart, with lines down to the painted pilot.
+      art.clear();
+      for (const lx of [-0.4, -0.18, 0.18, 0.4]) art.moveTo(lx * 50, -18).lineTo(0, 4);
+      art.stroke({ width: 0.8, color: 0x333333, alpha: 0.7 });
+      const wing = new Sprite(this.art.wing);
+      wing.anchor.set(0.5);
+      wing.scale.set(54 / this.art.wing.width);
+      wing.y = -22;
+      wing.tint = mixHex(c.main, 0xffffff, 0.35);
+      const pilot = new Sprite(this.art.pilot);
+      pilot.anchor.set(0.5, 0.2);
+      pilot.scale.set(20 / this.art.pilot.height);
+      pilot.y = 2;
+      box.addChild(wing, pilot);
+    }
+    // A solid pill instead of a soft outline, so the name stays sharp on any sky.
+    const label = new Container();
+    const name = new Text({
       text: p.isYou ? "You" : p.name,
-      style: { fontFamily: "system-ui, sans-serif", fontSize: 12, fontWeight: "700", fill: 0xffffff, stroke: { color: 0x000000, width: 3, alpha: 0.5 } },
+      style: { fontFamily: "system-ui, sans-serif", fontSize: 12, fontWeight: "700", fill: 0xffffff },
     });
-    label.anchor.set(0.5, 1);
+    name.anchor.set(0.5, 0.5);
+    const tw = Math.ceil(name.width) + 10;
+    const th = Math.ceil(name.height) + 2;
+    const pill = new Graphics().roundRect(-tw / 2, -th, tw, th, th / 2).fill({ color: 0x111111, alpha: p.isYou ? 0.78 : 0.6 });
+    if (p.isYou) pill.roundRect(-tw / 2, -th, tw, th, th / 2).stroke({ width: 1.5, color: p.colour });
+    name.position.set(0, Math.round(-th / 2));
+    label.addChild(pill, name);
     this.pilotsLayer.addChild(box, label);
     sp = { box, art, label, colour: p.colour };
     this.sprites.set(p.id, sp);
@@ -429,7 +529,7 @@ export class SkyView {
     for (const [id, sp] of this.sprites) {
       if (!live.has(id)) {
         sp.box.destroy({ children: true });
-        sp.label.destroy();
+        sp.label.destroy({ children: true });
         this.sprites.delete(id);
       }
     }
@@ -456,12 +556,23 @@ export class SkyView {
       sp.box.rotation = rot;
       sp.box.scale.set(k * flip, k);
       sp.box.alpha = p.isYou ? 1 : 0.85;
-      sp.label.position.set(X, Y - 36 * k);
+      sp.label.position.set(Math.round(X), Math.round(Y - 36 * k));
       sp.label.visible = !p.landed || p.isYou;
       sp.label.alpha = p.isYou ? 1 : 0.8;
       if (p.isYou) {
         sp.box.parent?.addChild(sp.box);
         sp.label.parent?.addChild(sp.label);
+      }
+    }
+    // Two gliders side by side made their name tags pile up into a blur:
+    // hide any other tag that would sit on top of yours.
+    const mine = pilots.find((p) => p.isYou);
+    const myTag = mine ? this.sprites.get(mine.id)?.label : undefined;
+    if (myTag?.visible) {
+      for (const p of pilots) {
+        if (p.isYou) continue;
+        const tag = this.sprites.get(p.id)?.label;
+        if (tag && Math.abs(tag.x - myTag.x) < 70 && Math.abs(tag.y - myTag.y) < 20) tag.visible = false;
       }
     }
   }

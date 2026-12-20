@@ -290,6 +290,30 @@ export class RiverView {
         g.circle(x, y, 0.25 + h * 0.6).fill({ color: tex[Math.floor(hash(j, i) * tex.length)], alpha: 0.55 });
       }
     }
+    // Sal forest and bushes, kept back from the water.
+    const c = this.course;
+    if (!c) return;
+    const tcell = 2.6;
+    const trees: { x: number; y: number; r: number }[] = [];
+    for (let j = Math.floor(yMin / tcell) - 1; j <= Math.ceil(yMax / tcell) + 1; j++) {
+      const y = j * tcell;
+      const [l, r] = banksAt(c, Math.max(0, y));
+      for (let i = Math.floor((this.camX - xHalf) / tcell); i <= Math.ceil((this.camX + xHalf) / tcell); i++) {
+        const h = hash(i * 3 + 11, j * 5 + 7);
+        const x = i * tcell + hash(i, j + 31) * tcell;
+        const gapToWater = x < l ? l - x : x > r ? x - r : -1;
+        if (gapToWater < 2.2) continue;
+        // Thicker forest further from the river.
+        if (h > Math.min(0.6, 0.08 + gapToWater * 0.045)) continue;
+        trees.push({ x, y: y + hash(j, i + 5) * tcell, r: 0.9 + hash(i + 9, j) * 0.9 });
+      }
+    }
+    for (const t of trees) g.ellipse(t.x + 0.35, t.y - 0.45, t.r * 1.05, t.r * 0.95).fill({ color: 0x000000, alpha: 0.22 });
+    for (const t of trees) {
+      g.circle(t.x, t.y, t.r).fill(L.treeDark);
+      g.circle(t.x - t.r * 0.25, t.y + t.r * 0.2, t.r * 0.72).fill(L.tree);
+      g.circle(t.x - t.r * 0.4, t.y + t.r * 0.38, t.r * 0.3).fill({ color: L.waterLight, alpha: 0.18 });
+    }
   }
 
   private riverPath(yMin: number, yMax: number, inset: number) {
@@ -312,9 +336,15 @@ export class RiverView {
   private drawWater(yMin: number, yMax: number) {
     const L = this.look;
     const g = this.water.clear();
+    // Sand and gravel beach, a wet band, then the water getting deeper to the middle.
+    g.poly(this.riverPath(yMin, yMax, -0.16)).fill({ color: L.sand, alpha: 0.85 });
     g.poly(this.riverPath(yMin, yMax, -0.06)).fill(L.shore);
     g.poly(this.riverPath(yMin, yMax, 0)).fill(L.water);
-    g.poly(this.riverPath(yMin, yMax, 0.45)).fill({ color: L.waterDeep, alpha: 0.35 });
+    g.poly(this.riverPath(yMin, yMax, 0.04)).fill({ color: L.waterLight, alpha: 0.25 });
+    g.poly(this.riverPath(yMin, yMax, 0.08)).fill(L.water);
+    g.poly(this.riverPath(yMin, yMax, 0.3)).fill({ color: L.waterDeep, alpha: 0.2 });
+    g.poly(this.riverPath(yMin, yMax, 0.5)).fill({ color: L.waterDeep, alpha: 0.25 });
+    g.poly(this.riverPath(yMin, yMax, 0.72)).fill({ color: L.waterDeep, alpha: 0.2 });
   }
 
   private drawDetails(yMin: number, yMax: number, t: number) {
@@ -332,6 +362,21 @@ export class RiverView {
         const y = j * gap + ((t * speed + hash(k, j) * gap) % gap);
         if (y < yMin || y > yMax) continue;
         g.moveTo(fx, y).lineTo(fx, y + 1.2 + hash(j + 1, k) * 1.4).stroke({ width: 0.12, color: L.waterLight, alpha: 0.45 });
+      }
+      // Foam along both banks, pushed by the current.
+      for (const [bx, d] of [[l, 1], [r, -1]] as const) {
+        const y = j * gap + ((t * 1.2 + hash(j, 9) * gap) % gap);
+        if (y < yMin || y > yMax) continue;
+        g.moveTo(bx + d * 0.15, y).quadraticCurveTo(bx + d * 0.55, y + 0.6, bx + d * 0.25, y + 1.3).stroke({ width: 0.14, color: L.foam, alpha: 0.5 });
+      }
+      // Small riffles: a soft V pointing upstream.
+      if (hash(j, 77) < 0.35) {
+        const fx = l + 2 + hash(j, 78) * Math.max(0.1, r - l - 4);
+        const speed = flowAt(c, fx, Math.max(0, j * gap)).vy;
+        const y = j * gap + ((t * speed + hash(j, 79) * gap) % gap);
+        if (y >= yMin && y <= yMax) {
+          g.moveTo(fx - 0.6, y + 0.5).lineTo(fx, y).lineTo(fx + 0.6, y + 0.5).stroke({ width: 0.1, color: L.foam, alpha: 0.35, join: "round" });
+        }
       }
     }
 
@@ -381,9 +426,14 @@ export class RiverView {
       if (r.y + r.r < yMin || r.y - r.r > yMax) continue;
       // Pillow of water piling up on the upstream side.
       g.circle(r.x, r.y - r.r * 0.35, r.r * 1.12).fill({ color: L.foam, alpha: 0.35 });
+      // Calm eddy behind it, on the downstream side (higher y, up the screen).
+      g.ellipse(r.x, r.y + r.r * 1.1, r.r * 0.7, r.r * 0.9).fill({ color: L.waterDeep, alpha: 0.25 });
       g.circle(r.x + 0.18, r.y - 0.2, r.r).fill(L.rockShadow);
       g.circle(r.x, r.y, r.r).fill(L.rock);
+      // Wet, darker skirt where the water touches.
+      g.circle(r.x, r.y, r.r).stroke({ width: Math.max(0.08, r.r * 0.12), color: L.rockShadow, alpha: 0.6 });
       g.circle(r.x - r.r * 0.25, r.y + r.r * 0.25, r.r * 0.45).fill({ color: L.rockLight, alpha: 0.7 });
+      g.circle(r.x - r.r * 0.35, r.y + r.r * 0.4, r.r * 0.15).fill({ color: L.foam, alpha: 0.5 });
     }
   }
 

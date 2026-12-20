@@ -1,0 +1,114 @@
+{
+ "frames": {
+  "bell": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 214,
+    "h": 292
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 214,
+    "h": 292
+   },
+   "sourceSize": {
+    "w": 214,
+    "h": 292
+   }
+  },
+  "star": {
+   "frame": {
+    "x": 218,
+    "y": 2,
+    "w": 282,
+    "h": 284
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 282,
+    "h": 284
+   },
+   "sourceSize": {
+    "w": 282,
+    "h": 284
+   }
+  },
+  "tile": {
+   "frame": {
+    "x": 502,
+    "y": 2,
+    "w": 262,
+    "h": 264
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 262,
+    "h": 264
+   },
+   "sourceSize": {
+    "w": 262,
+    "h": 264
+   }
+  },
+  "tile-gold": {
+   "frame": {
+    "x": 2,
+    "y": 296,
+    "w": 260,
+    "h": 264
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 264
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 264
+   }
+  },
+  "tile-faded": {
+   "frame": {
+    "x": 264,
+    "y": 296,
+    "w": 262,
+    "h": 264
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 262,
+    "h": 264
+   },
+   "sourceSize": {
+    "w": 262,
+    "h": 264
+   }
+  }
+ },
+ "animations": {},
+ "meta": {
+  "image": "atlas.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 562
+  },
+  "scale": "1"
+ }
+}

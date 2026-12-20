@@ -36,11 +36,11 @@ before changing the game, and update the doc in the same change.
 | Dandi Biyo | [dandi-biyo.md](dandi-biyo.md) | Playable |
 | Drop the Pin: Nepal | [map-pin.md](map-pin.md) | Playable |
 | Chariot Pull | [chariot-pull.md](chariot-pull.md) | Playable |
-| Gadhi (hill-fort strategy) | [gadhi.md](gadhi.md) | First playable slice |
+| Khukuri Kingdoms (hill-fort strategy) | [khukuri-kingdoms.md](khukuri-kingdoms.md) | First playable slice |
 | Chitwan Safari | [safari.md](safari.md) | Playable |
 
 New game? Copy the section layout from any doc above into `docs/<game>.md`
 and add a row here.
 
-Shared systems: themes and categories are described in `AGENTS.md`; Docker
+Site look and full screen: [design.md](design.md). Mutation testing (do the tests catch broken rules?): [mutation-testing.md](mutation-testing.md). Shared systems: themes and categories are described in `AGENTS.md`; Docker
 and setup in the root `README.md`.

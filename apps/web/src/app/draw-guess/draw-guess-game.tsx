@@ -23,6 +23,10 @@ import {
 import { Board } from "./board";
 import { PEN_COLORS, ui } from "./look";
 import { useDrawGuessRoom, type Whisper } from "./use-draw-guess-room";
+import { ArtPic } from "@/lib/art/pic";
+
+/** Painted paint pots (lib/art) for the pen colours that have one. */
+const POT_FOR: Record<string, string> = { Red: "pot-red", Orange: "pot-orange", Yellow: "pot-yellow", Green: "pot-green", Blue: "pot-blue", Eraser: "eraser" };
 
 const NAME_KEY = "khelghar:name";
 const CODE_LENGTH = 4;
@@ -277,7 +281,7 @@ function Lobby({ view, send }: { view: RoomView; send: Send }) {
         </p>
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
           {view.people.map((p) => (
-            <li key={p.id} className="rounded-xl bg-surface-2 px-3 py-2">
+            <li key={p.id} className="rounded-[5px] bg-surface-2 px-3 py-2">
               <span className="font-semibold">{p.name}</span>
               {p.isYou && <span className="ml-1 text-sm text-muted">(you)</span>}
               <span className="ml-2 text-xs text-muted">
@@ -351,7 +355,7 @@ function Play({ room, view, game }: { room: Room; view: RoomView; game: GameView
           </p>
           <WordLine game={game} />
           <p
-            className={`min-w-14 text-right font-mono text-2xl font-bold ${
+            className={`min-w-14 text-right text-2xl font-bold ${
               drawing && secondsLeft <= 10 ? "text-danger" : "text-fg"
             }`}
             aria-label="Seconds left"
@@ -475,7 +479,11 @@ function Tools({
             }`}
             style={{ background: c.css }}
           >
-            {i === 0 && <span className="text-xs text-stone-700">⌫</span>}
+            {POT_FOR[c.name] ? (
+              <ArtPic game="draw-guess" name={POT_FOR[c.name]} size={28} />
+            ) : (
+              i === 0 && <span className="text-xs text-stone-700">⌫</span>
+            )}
           </button>
         ))}
       </div>
@@ -518,7 +526,7 @@ function TurnResult({ game }: { game: GameView }) {
         : "Time's up!";
   return (
     <div className="absolute inset-0 grid place-items-center bg-bg/75 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-2xl bg-surface p-5 text-center ring-1 ring-line">
+      <div className="w-full max-w-sm rounded-md bg-surface p-5 text-center ring-1 ring-line">
         <p className="text-sm text-muted">{why} The word was</p>
         <p className="font-heading text-3xl font-bold text-accent">{turn.word}</p>
         <ul className="mt-4 space-y-1 text-left text-sm">
@@ -546,13 +554,13 @@ function FinalScores({ game, isHost, onAgain }: { game: GameView; isHost: boolea
   const top = sorted[0]?.score ?? 0;
   return (
     <div className="absolute inset-0 grid place-items-center bg-bg/80 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-2xl bg-surface p-5 text-center ring-1 ring-line">
+      <div className="w-full max-w-sm rounded-md bg-surface p-5 text-center ring-1 ring-line">
         <p className="font-heading text-2xl font-bold">Game over</p>
         <ol className="mt-4 space-y-1.5 text-left">
           {sorted.map((p) => (
             <li key={p.id} className="flex justify-between">
               <span className={p.score === top ? "font-bold text-accent" : ""}>
-                {p.score === top ? "🏆 " : ""}
+                {p.score === top ? "Leading · " : ""}
                 {p.name}
               </span>
               <span className="font-semibold">{p.score}</span>
@@ -590,11 +598,11 @@ function Scores({ game }: { game: GameView }) {
                 }`}
               >
                 <span className="truncate">
-                  {isDrawer && <span title="Drawing">✏️ </span>}
+                  {isDrawer && <span className="text-accent">drawing · </span>}
                   {guessed && <span title="Guessed it">✓ </span>}
                   {p.name}
                 </span>
-                <span className="font-mono font-semibold">{p.score}</span>
+                <span className="font-semibold">{p.score}</span>
               </li>
             );
           })}
@@ -669,7 +677,7 @@ function WhisperToast({ whisper }: { whisper: Whisper | null }) {
         ? "bg-surface-2 text-fg ring-1 ring-accent"
         : "bg-danger/15 text-danger ring-1 ring-danger/40";
   return (
-    <p role="status" className={`rounded-xl px-4 py-2 text-sm font-semibold ${tone}`}>
+    <p role="status" className={`rounded-[5px] px-4 py-2 text-sm font-semibold ${tone}`}>
       {shown.text}
     </p>
   );

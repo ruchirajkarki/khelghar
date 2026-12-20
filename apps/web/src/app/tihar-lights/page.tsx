@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { GamePage } from "@/components/game-page";
 import { TiharLightsLoader } from "./tihar-lights-loader";
 
 export const metadata: Metadata = {
@@ -9,17 +9,11 @@ export const metadata: Metadata = {
 
 export default function TiharLightsPage() {
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-      <div className="mb-6">
-        <Link href="/" className="text-sm text-muted hover:text-fg">
-          ← All games
-        </Link>
-        <h1 className="mt-1 text-3xl font-bold">Tihar Lights</h1>
-        <p className="text-muted">
-          String lights between the houses until every diyo glows. A new puzzle every day.
-        </p>
-      </div>
+    <GamePage
+      title="Tihar Lights"
+      blurb="String lights between the houses until every diyo glows. A new puzzle every day."
+    >
       <TiharLightsLoader />
-    </main>
+    </GamePage>
   );
 }

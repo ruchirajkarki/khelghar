@@ -3,11 +3,13 @@
  * tumbling roll. It knows nothing about bets or rules: the React component
  * tells it what to show. Every color comes from the theme (via look.ts).
  */
-import { Application, Container, Graphics, GraphicsContext } from "pixi.js";
+import { Application, Container, Graphics, GraphicsContext, Sprite, type Texture } from "pixi.js";
 import { DICE_COUNT, FACES, type Face } from "@khelghar/langur-burja";
 import type { Theme } from "@khelghar/themes";
 import { faceSvg } from "./faces";
 import { css, lbLook, mix, type LbLook } from "./look";
+import { darken, dhakaStrip, lighten, lightAndVignette, luma, softShadow } from "@/lib/art";
+import { boardPictureFits, loadArtSet } from "@/lib/art/images";
 
 interface Die {
   root: Container;
@@ -15,6 +17,8 @@ interface Die {
   glow: Graphics;
   body: Graphics;
   icon: Graphics;
+  /** The die picture for the face shown, when the atlas has one. */
+  pic: Sprite;
   face: Face | null;
 }
 
@@ -52,6 +56,15 @@ const easeOutBack = (t: number) => {
 export class DiceView {
   private app = new Application();
   private mat = new Graphics();
+  /** Optional mat picture (lib/art/images.ts) and the light drawn over it. */
+  private matArt = new Container();
+  private matTop = new Graphics();
+  private matTexture: Texture | null = null;
+  /** Die pictures by face (lib/art/images.ts); drawn dice when missing. */
+  private faceArt = new Map<Face, Texture>();
+  /** Little puffs where dice land. */
+  private puffs = new Graphics();
+  private puffList: { x: number; y: number; t0: number }[] = [];
   private diceLayer = new Container();
   private dice: Die[] = [];
   private look: LbLook;
@@ -85,7 +98,7 @@ export class DiceView {
       return;
     }
     el.appendChild(this.app.canvas);
-    this.app.stage.addChild(this.mat, this.diceLayer);
+    this.app.stage.addChild(this.mat, this.matArt, this.matTop, this.puffs, this.diceLayer);
     this.buildIcons();
     for (let i = 0; i < DICE_COUNT; i++) {
       const root = new Container();
@@ -95,9 +108,12 @@ export class DiceView {
         glow: new Graphics(),
         body: new Graphics(),
         icon: new Graphics(),
+        pic: new Sprite(),
         face: null,
       };
-      root.addChild(die.shadow, die.glow, die.body, die.icon);
+      die.pic.anchor.set(0.5);
+      die.pic.visible = false;
+      root.addChild(die.shadow, die.glow, die.body, die.icon, die.pic);
       this.diceLayer.addChild(root);
       this.dice.push(die);
     }
@@ -105,6 +121,15 @@ export class DiceView {
     this.app.ticker.add(this.tick);
     this.ready = true;
     this.layout();
+    // The sheet's rug is drawn in perspective, so the mat stays drawn; a flat
+    // top-down "mat-flat" picture would be used on the default theme.
+    void loadArtSet("langur-burja", ["mat-flat", ...FACES] as const).then((set) => {
+      if (this.destroyed) return;
+      this.matTexture = set["mat-flat"];
+      for (const f of FACES) if (set[f]) this.faceArt.set(f, set[f]);
+      for (const d of this.dice) this.setFace(d, d.face, true);
+      this.layout();
+    });
   }
 
   destroy() {
@@ -179,6 +204,15 @@ export class DiceView {
     const ctx = face ? this.icons.get(face) : undefined;
     d.icon.visible = !!ctx;
     if (ctx) d.icon.context = ctx;
+    // A die picture brings its own cube and symbol; blank dice stay drawn.
+    const tex = face ? this.faceArt.get(face) : undefined;
+    d.pic.visible = !!tex;
+    d.body.visible = !tex;
+    if (tex) {
+      d.icon.visible = false;
+      d.pic.texture = tex;
+      d.pic.scale.set((this.dieSize * 1.12) / Math.max(tex.width, tex.height));
+    }
   }
 
   private layout() {
@@ -214,44 +248,109 @@ export class DiceView {
     const { mat, look } = this;
     const w = this.width;
     const h = this.height;
-    const r = Math.min(w, h) * 0.06;
+    const r = Math.min(w, h) * 0.05;
+    const m = Math.min(w, h);
     mat.clear();
-    mat.roundRect(0, 4, w, h - 4, r).fill(look.rimShadow);
-    mat.roundRect(0, 0, w, h - 4, r).fill(look.rim);
-    const inset = Math.max(6, Math.min(w, h) * 0.035);
-    mat.roundRect(inset, inset, w - inset * 2, h - 4 - inset * 2, r * 0.7).fill(look.mat);
-    // A soft speckle, the same on every redraw.
-    const rand = seeded(42);
-    const n = Math.round((w * h) / 900);
-    for (let i = 0; i < n; i++) {
-      const c = look.matTexture[i % Math.max(1, look.matTexture.length)] ?? look.mat;
-      mat
-        .circle(inset * 1.5 + rand() * (w - inset * 3), inset * 1.5 + rand() * (h - inset * 3), 0.6 + rand() * 1.6)
-        .fill({ color: c, alpha: 0.5 });
+    const top = this.matTop.clear();
+    const box = { x: m * 0.02, y: m * 0.015, w: w - m * 0.04, h: h - m * 0.05 };
+    softShadow(mat, box, r, { alpha: 0.45, spread: m * 0.035 });
+    // Rim: a low wooden tray edge.
+    mat.roundRect(box.x, box.y + m * 0.012, box.w, box.h, r).fill(look.rimShadow);
+    mat.roundRect(box.x, box.y, box.w, box.h, r).fill(look.rim);
+    mat.roundRect(box.x + 1, box.y + 1, box.w - 2, box.h - 2, r).stroke({ width: Math.max(1, m * 0.006), color: 0xffffff, alpha: 0.18 });
+    const inset = Math.max(6, m * 0.04);
+    const cloth = { x: box.x + inset, y: box.y + inset, w: box.w - inset * 2, h: box.h - inset * 2 };
+    const cr = r * 0.6;
+    mat.roundRect(cloth.x - 1, cloth.y - 1, cloth.w + 2, cloth.h + 2, cr + 1).fill(darken(look.rim, 0.4));
+    mat.roundRect(cloth.x, cloth.y, cloth.w, cloth.h, cr).fill(look.mat);
+
+    for (const c of this.matArt.removeChildren()) c.destroy();
+    if (this.matTexture && boardPictureFits(this.theme.id)) {
+      const sp = new Sprite(this.matTexture);
+      sp.position.set(cloth.x, cloth.y);
+      sp.width = cloth.w;
+      sp.height = cloth.h;
+      const mask = new Graphics().roundRect(cloth.x, cloth.y, cloth.w, cloth.h, cr).fill(0xffffff);
+      sp.mask = mask;
+      this.matArt.addChild(sp, mask);
+    } else {
+      // Woven cloth: fine threads both ways, then a soft speckle.
+      const thread = luma(look.mat) > 0.5 ? darken(look.mat, 0.12) : lighten(look.mat, 0.08);
+      const step = Math.max(3, m * 0.012);
+      for (let x = cloth.x + step; x < cloth.x + cloth.w; x += step) mat.moveTo(x, cloth.y).lineTo(x, cloth.y + cloth.h);
+      mat.stroke({ width: 1, color: thread, alpha: 0.35 });
+      for (let y = cloth.y + step; y < cloth.y + cloth.h; y += step) mat.moveTo(cloth.x, y).lineTo(cloth.x + cloth.w, y);
+      mat.stroke({ width: 1, color: thread, alpha: 0.22 });
+      const rand = seeded(42);
+      const n = Math.round((w * h) / 1400);
+      for (let i = 0; i < n; i++) {
+        const c = look.matTexture[i % Math.max(1, look.matTexture.length)] ?? look.mat;
+        mat.circle(cloth.x + rand() * cloth.w, cloth.y + rand() * cloth.h, 0.6 + rand() * 1.4).fill({ color: c, alpha: 0.35 });
+      }
+      // Dhaka border woven into the cloth, top and bottom.
+      const band = Math.max(8, m * 0.05);
+      const cells = Math.max(6, Math.round(cloth.w / (band * 1.1)));
+      const dk: [number, number, number, number] = [
+        darken(look.mat, 0.35),
+        look.faceColor.heart,
+        look.die,
+        look.faceColor.crown,
+      ];
+      const bx = cloth.x + cr * 0.6;
+      const bw = cloth.w - cr * 1.2;
+      dhakaStrip(mat, { x: bx, y: cloth.y + band * 0.35, w: bw, h: band }, dk, cells);
+      dhakaStrip(mat, { x: bx, y: cloth.y + cloth.h - band * 1.35, w: bw, h: band }, dk, cells);
+      mat.rect(bx, cloth.y + band * 0.35, bw, band).stroke({ width: 1, color: darken(look.mat, 0.5), alpha: 0.5 });
+      mat.rect(bx, cloth.y + cloth.h - band * 1.35, bw, band).stroke({ width: 1, color: darken(look.mat, 0.5), alpha: 0.5 });
     }
-    // A thin double border, like the edge of a cloth mat.
-    mat
-      .roundRect(inset * 1.8, inset * 1.8, w - inset * 3.6, h - 4 - inset * 3.6, r * 0.5)
-      .stroke({ color: mix(look.mat, look.rimShadow, 0.5), width: 1.5, alpha: 0.7 });
+    lightAndVignette(top, cloth, cr, { light: 0.1, shade: luma(look.mat) > 0.7 ? 0.12 : 0.3 });
   }
 
   private drawDie(d: Die) {
     const s = this.dieSize;
     const { look } = this;
     const r = s * 0.2;
+    const depth = s * 0.09;
+    // Soft two-layer shadow, offset down-right.
     d.shadow.clear();
-    d.shadow.roundRect(-s / 2 + s * 0.06, -s / 2 + s * 0.12, s, s, r).fill({ color: 0x000000, alpha: 0.35 });
+    d.shadow.roundRect(-s / 2 + s * 0.02, -s / 2 + s * 0.1, s * 1.04, s * 1.02, r * 1.1).fill({ color: 0x000000, alpha: 0.18 });
+    d.shadow.roundRect(-s / 2 + s * 0.05, -s / 2 + s * 0.08, s, s, r).fill({ color: 0x000000, alpha: 0.28 });
     d.body.clear();
-    d.body.roundRect(-s / 2, -s / 2, s, s, r).fill(look.dieEdge);
-    d.body.roundRect(-s / 2 + s * 0.04, -s / 2 + s * 0.03, s * 0.92, s * 0.88, r * 0.85).fill(look.die);
+    // The cube's lower side shows below its top face (seen a little from above).
+    d.body.roundRect(-s / 2, -s / 2 + depth, s, s - depth * 0.2, r).fill(darken(look.dieEdge, 0.25));
+    d.body.roundRect(-s / 2, -s / 2, s, s - depth, r).fill(look.dieEdge);
+    // Top face with a bevel: light top-left edge, then the face.
+    d.body.roundRect(-s / 2 + s * 0.035, -s / 2 + s * 0.03, s * 0.93, s * 0.86 - depth, r * 0.85).fill(lighten(look.die, 0.12));
+    d.body.roundRect(-s / 2 + s * 0.06, -s / 2 + s * 0.06, s * 0.88, s * 0.8 - depth, r * 0.75).fill(look.die);
     d.body
-      .roundRect(-s / 2 + s * 0.1, -s / 2 + s * 0.07, s * 0.8, s * 0.2, r * 0.5)
-      .fill({ color: 0xffffff, alpha: 0.12 });
+      .roundRect(-s / 2 + s * 0.12, -s / 2 + s * 0.08, s * 0.62, s * 0.12, r * 0.4)
+      .fill({ color: 0xffffff, alpha: 0.16 });
     d.glow.clear();
-    d.glow.roundRect(-s / 2 - 5, -s / 2 - 5, s + 10, s + 10, r + 4).stroke({ color: look.hit, width: 4 });
-    const iconSize = s * 0.6;
+    // Paid out: a warm halo and a firm outline.
+    for (let k = 3; k >= 1; k--) {
+      const e = k * s * 0.035;
+      d.glow.roundRect(-s / 2 - e, -s / 2 - e, s + 2 * e, s + 2 * e, r + e).fill({ color: look.hit, alpha: 0.1 });
+    }
+    d.glow.roundRect(-s / 2 - s * 0.05, -s / 2 - s * 0.05, s * 1.1, s * 1.1, r * 1.15).stroke({ color: look.hit, width: Math.max(2, s * 0.05) });
+    const iconSize = s * 0.56;
     d.icon.scale.set(iconSize / 100);
-    d.icon.position.set(-iconSize / 2, -iconSize / 2 - s * 0.02);
+    d.icon.position.set(-iconSize / 2, -iconSize / 2 - depth * 0.55);
+    if (d.pic.texture && d.pic.visible) d.pic.scale.set((s * 1.12) / Math.max(d.pic.texture.width, d.pic.texture.height));
+  }
+
+  private drawPuffs(now: number) {
+    const g = this.puffs.clear();
+    const s = this.dieSize;
+    this.puffList = this.puffList.filter((p) => now - p.t0 < 420);
+    for (const p of this.puffList) {
+      const t = (now - p.t0) / 420;
+      const e = 1 - Math.pow(1 - t, 3);
+      g.ellipse(p.x, p.y + s * 0.45, s * (0.5 + 0.5 * e), s * (0.14 + 0.12 * e)).stroke({
+        width: Math.max(1, s * 0.04 * (1 - t)),
+        color: this.look.die,
+        alpha: 0.5 * (1 - t),
+      });
+    }
   }
 
   private placeAtRest() {
@@ -268,9 +367,10 @@ export class DiceView {
   }
 
   private tick = () => {
+    const now = performance.now();
+    if (this.puffList.length) this.drawPuffs(now);
     const a = this.anim;
     if (!a) return;
-    const now = performance.now();
     const elapsed = now - a.start;
     let allDone = true;
     this.dice.forEach((d, i) => {
@@ -297,6 +397,7 @@ export class DiceView {
         this.restAngles[i] = a.settle[i];
         d.root.scale.set(1);
         this.setFace(d, a.faces[i]);
+        this.puffList.push({ x: slot.x, y: slot.y, t0: now });
         a.onLand(i);
       }
     });

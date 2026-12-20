@@ -46,7 +46,7 @@ export function MapPinGame() {
       <div className="grid gap-4 md:grid-cols-3">
         <section className={`${ui.panel} flex flex-col gap-3`} aria-labelledby="mp-daily">
           <h2 id="mp-daily" className="text-xl font-bold">
-            📅 Daily #{dailyNumber(today)}
+            Daily #{dailyNumber(today)}
           </h2>
           <p className="text-sm text-muted">Ten places, the same for everyone in Nepal today. One go each.</p>
           {done && saved ? (
@@ -70,7 +70,7 @@ export function MapPinGame() {
 
         <section className={`${ui.panel} flex flex-col gap-3`} aria-labelledby="mp-practice">
           <h2 id="mp-practice" className="text-xl font-bold">
-            🧭 Practice
+            Practice
           </h2>
           <p className="text-sm text-muted">Pick what to find and how fast. New places every time.</p>
           <SettingsForm value={practice} onChange={setPractice} />
@@ -81,7 +81,7 @@ export function MapPinGame() {
 
         <section className={`${ui.panel} flex flex-col gap-3`} aria-labelledby="mp-online">
           <h2 id="mp-online" className="text-xl font-bold">
-            🤝 Race online
+            Race online
           </h2>
           <p className="text-sm text-muted">
             Everyone gets the same places at the same time. Make a room for friends, or quick play with other players.

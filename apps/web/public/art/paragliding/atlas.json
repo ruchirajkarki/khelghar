@@ -1,0 +1,460 @@
+{
+ "frames": {
+  "thermal": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 138,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 138,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 138,
+    "h": 164
+   }
+  },
+  "bird-0": {
+   "frame": {
+    "x": 142,
+    "y": 2,
+    "w": 150,
+    "h": 126
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 126
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 126
+   }
+  },
+  "target": {
+   "frame": {
+    "x": 294,
+    "y": 2,
+    "w": 258,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 258,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 258,
+    "h": 120
+   }
+  },
+  "bird-2": {
+   "frame": {
+    "x": 554,
+    "y": 2,
+    "w": 158,
+    "h": 116
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 116
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 116
+   }
+  },
+  "boat": {
+   "frame": {
+    "x": 714,
+    "y": 2,
+    "w": 254,
+    "h": 116
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 254,
+    "h": 116
+   },
+   "sourceSize": {
+    "w": 254,
+    "h": 116
+   }
+  },
+  "bird-1": {
+   "frame": {
+    "x": 2,
+    "y": 168,
+    "w": 156,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 156,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 156,
+    "h": 108
+   }
+  },
+  "wing-1": {
+   "frame": {
+    "x": 160,
+    "y": 168,
+    "w": 166,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 166,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 166,
+    "h": 104
+   }
+  },
+  "wing-2": {
+   "frame": {
+    "x": 328,
+    "y": 168,
+    "w": 164,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 104
+   }
+  },
+  "pilot-1": {
+   "frame": {
+    "x": 494,
+    "y": 168,
+    "w": 80,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 102
+   }
+  },
+  "cloud-a": {
+   "frame": {
+    "x": 576,
+    "y": 168,
+    "w": 220,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 220,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 220,
+    "h": 102
+   }
+  },
+  "cloud-c": {
+   "frame": {
+    "x": 798,
+    "y": 168,
+    "w": 188,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 188,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 188,
+    "h": 96
+   }
+  },
+  "bank-1": {
+   "frame": {
+    "x": 2,
+    "y": 278,
+    "w": 142,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 142,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 142,
+    "h": 94
+   }
+  },
+  "cloud-b": {
+   "frame": {
+    "x": 146,
+    "y": 278,
+    "w": 220,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 220,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 220,
+    "h": 94
+   }
+  },
+  "pilot-0": {
+   "frame": {
+    "x": 368,
+    "y": 278,
+    "w": 72,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 90
+   }
+  },
+  "bank-2": {
+   "frame": {
+    "x": 442,
+    "y": 278,
+    "w": 138,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 138,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 138,
+    "h": 88
+   }
+  },
+  "bankpilot-2": {
+   "frame": {
+    "x": 582,
+    "y": 278,
+    "w": 62,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 62,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 62,
+    "h": 86
+   }
+  },
+  "bank-0": {
+   "frame": {
+    "x": 646,
+    "y": 278,
+    "w": 142,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 142,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 142,
+    "h": 84
+   }
+  },
+  "bankpilot-0": {
+   "frame": {
+    "x": 790,
+    "y": 278,
+    "w": 54,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 54,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 54,
+    "h": 82
+   }
+  },
+  "pilot-2": {
+   "frame": {
+    "x": 846,
+    "y": 278,
+    "w": 78,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 80
+   }
+  },
+  "bankpilot-1": {
+   "frame": {
+    "x": 926,
+    "y": 278,
+    "w": 64,
+    "h": 78
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 78
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 78
+   }
+  },
+  "wing-0": {
+   "frame": {
+    "x": 2,
+    "y": 374,
+    "w": 174,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 174,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 174,
+    "h": 76
+   }
+  }
+ },
+ "animations": {
+  "wing": [
+   "wing-0",
+   "wing-1",
+   "wing-2"
+  ],
+  "pilot": [
+   "pilot-0",
+   "pilot-1",
+   "pilot-2"
+  ],
+  "bank": [
+   "bank-0",
+   "bank-1",
+   "bank-2"
+  ],
+  "bankpilot": [
+   "bankpilot-0",
+   "bankpilot-1",
+   "bankpilot-2"
+  ],
+  "bird": [
+   "bird-0",
+   "bird-1",
+   "bird-2"
+  ]
+ },
+ "meta": {
+  "image": "atlas.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 452
+  },
+  "scale": "1"
+ }
+}

@@ -4,6 +4,18 @@ Khelghar ("house of games") is a fun side project: a website of Nepali-flavoured
 
 Full product plan (games, rules, progression): https://claude.ai/artifact/Rc5JDT3qZC7Jgnry9r5EGx
 
+## Remaining tasks (Dec 20, 2026)
+
+Work still open. If you pick this up from another agent or after a usage limit stopped the last one, start here, tick items off, and keep this list current. Build, test and mutate in your own copy, never in the shared folder.
+
+1. **Mutation testing on the rest of the packages.** 10 of 24 remaining packages done (scores in `docs/mutation-testing.md`); about 14 left. Run each, add tests where survivors show real gaps (never change game rules), then check tests and typecheck and update `docs/mutation-testing.md`.
+2. **Screenshot check of the new art.** All 29 games, phone and desktop, Temple Stone and Night themes (116 shots; 13 were taken before the last stop). Look for pink sprite edges, missing or stretched sprites, and freezes. Also the Everest shots (start, partway up, summit) in `docs/screenshots/everest`. Report problems; don't fix them in the same pass.
+3. **Repo-wide Biome reformat.** `pnpm check` across the repo (about 450 files), then `pnpm check:ci` must pass. Re-run it after items 1 and 2 copy changes back, so their files are formatted too.
+4. **Drop the Pin map terms.** Check the Survey Department (dos.gov.np) terms for the 2020 map; waits on the owner allowing that site.
+5. **Push to GitHub (`ruchirajkarki/khelghar`, main).** Only after the owner says to push. Not pushed yet: Khukuri Kingdoms rename and minimap fix, Chungi scale, Everest/paragliding/carrom fixes, redesign and full-screen button, Biome and Husky, drawn art for all 29 games, Gemini sprites in 26 games plus credit, Stryker setup and new tests. Push from a fresh copy that is green (install, typecheck, tests, build).
+
+Kept as drawn art on purpose (the Gemini sheet didn't match the game's view): rafting, Lukamari's hiding spots, the carrom board and the chariot.
+
 ## Stack
 
 - pnpm monorepo. Next.js (App Router, TypeScript) site in `apps/web`.
@@ -31,8 +43,32 @@ packages/themes/     shared theme system (board, pieces, colours, fonts, sounds)
 - No hardcoded visuals in games: read everything from the current theme. 5 themes for now: Temple Stone (default, earthy and traditional), Modern, Dhaka, Himalayan Snow, Night.
 - Hidden information (chits, dice rolls, the word to draw) is decided on the server and never sent to clients that shouldn't see it.
 - Every game ships with tests for its rules package; keep `pnpm install`, typecheck, build and tests green.
-- Visual style the owner wants: earthy and traditional, not childish.
+- Visual style the owner wants: earthy and traditional, not childish, and never looking AI-generated (see `docs/design.md`).
 - Credits: the site is going public. Any outside asset, data set, word list, text sample, image, font, sound or music that a game uses must be added to `apps/web/src/lib/credits.ts` (shown on `/credits`) in the same change, with who made it, where it came from, its license and what we changed. Only use material whose license allows a public site; when unsure, leave it out and ask the owner. Licensed data that must stay separable (like the LGPL word lists in `packages/word-puzzle/data`) lives in its own `data/` folder with the license text and a README of source and changes. Code, art and music made for Khelghar need no entry.
+
+## Lint, format and hooks
+
+- Biome is the only linter and formatter (one `biome.json` at the root). No Prettier, no ESLint; don't add either.
+- Run from the repo root in your own workspace: `pnpm lint` (lint only), `pnpm check` (lint + format + sort imports, writes fixes), `pnpm format`, and `pnpm check:ci` (no writes, fails on any problem).
+- Husky runs a pre-commit hook (`.husky/pre-commit` -> lint-staged -> `biome check --write` on staged files only). It fixes formatting and import order itself and blocks the commit on errors it can't fix. Hooks install on `pnpm install` through the `prepare` script.
+- Older code still has lint warnings (button `type`, hook dependencies, array index keys and similar). They don't block commits; fix them in files you touch when it's safe.
+- Generated and licensed files are ignored by Biome: build output, `apps/web/public`, `apps/web/drizzle/meta`, `packages/*/data`, screenshots and the lockfile.
+
+## Mutation testing (StrykerJS)
+
+- StrykerJS checks whether a package's tests would notice a broken rule: it makes small changes ("mutants") to the source, such as flipping `<` to `<=` or deleting a line, and runs the tests. A mutant the tests don't catch has "survived".
+- Set up for every `packages/*` package: shared config `stryker.config.mjs` at the root (Vitest runner, TypeScript checker so only mutants that compile count, constant data skipped), plus `vitest.stryker.config.mjs`, which only raises the test timeout while mutating.
+- Run one package: `pnpm --filter @khelghar/<game> mutate` (about 2 to 20 minutes). One file: add `--mutate src/rules.ts`. Every package: `pnpm mutate` (one after another; hours).
+- Reports: `packages/<game>/reports/mutation/index.html` (and `mutation.json`). Git ignores them and `.stryker-tmp/`.
+- Never run it inside the shared folder `/mnt/project-files`: like installs and builds, it makes thousands of files. Run it in your own copy.
+- When a survivor shows a rule no test checks, add a test. Never change a game rule just to kill a mutant. Survivors in bot chat lines, AI weights, flavour text and room/table glue matter less than ones in `rules.ts`.
+- Latest scores and what was fixed: `docs/mutation-testing.md`.
+
+## Design and full screen
+
+- Read `docs/design.md` before adding or changing any UI. Short version: no emoji as icons, no grid of identical icon cards, no pill buttons, one primary button per screen, sentence-case labels, theme tokens only, fonts from `apps/web/src/app/fonts.css` (Mukta, Rozha One, Martel; all cover Devanagari).
+- Every game page uses `<GamePage title native? blurb width? landscape? after?>` from `apps/web/src/components/game-page.tsx`. It gives the back link, title and the shared full-screen button (Fullscreen API, CSS fill fallback on iPhone, Esc to leave). Canvases must resize from their container on `resize`.
+- Use the control styles in `apps/web/src/components/lobby/ui.ts` (`button`, `secondaryButton`, `quietButton`, `chip`, `input`, `label`) instead of writing your own.
 
 ## Using themes
 
@@ -42,6 +78,15 @@ packages/themes/     shared theme system (board, pieces, colours, fonts, sounds)
 - Sounds are synth recipes in the theme, played with `playSound()` from `apps/web/src/lib/sound.ts`. No audio files.
 - The chosen theme is saved in localStorage (`khelghar-theme`); an inline script applies it before paint. Saving it on the account comes later.
 - To add a game's pieces to themes, add a key under `games` in the `Theme` type and fill it in for every theme.
+
+## Game art (art kit, pictures, sprite sheets)
+
+- Shared drawing helpers for PixiJS games live in `apps/web/src/lib/art/index.ts`: `softShadow`, `lightAndVignette`, `bevelFrame`, `carvedBand` (petals, dots, triangles, studs), `woodGrain`, `stoneTexture`, `metalStud`, `gloss`, `glow`, `dhakaStrip`, colour helpers (`mix`, `lighten`, `darken`, `luma`) and `rng`. Use them so games share one finish; pass colours from the theme, never fixed ones.
+- Pictures: every game has a sprite atlas from the Gemini sheets (`apps/web/public/art/<game>/atlas.webp` + `atlas.json`, one pair per game, listed in `ART_ATLASES` in `apps/web/src/lib/art/images.ts`). Load with `loadArtSet(game, names)` / `loadArtAnims(game, names)` (Pixi), `loadAtlas` / `useAtlas` / `frameStyle` / `ArtPic` (HTML games, `lib/art/dom.ts`, `lib/art/pic.tsx`). Everything returns null when missing, and the game keeps its drawn art: always keep that fallback.
+- Motion: `ArtActor` (`lib/art/actor.ts`) steps through pose frames and blends each into the next, with a bob; `artSprite` anchors a picture at its feet; `stretchBetween` lays a diagonal picture (ladder, snake) between two points. Whole boards and mats are painted in one look, so only use them on the default theme (`boardPictureFits`).
+- Where pictures stay out: Rafting (the sheet is not top-down like the river), Lukamari's hiding props (they are a different set), Carrom's board and the Chariot (their geometry drives the game). Player colours still come from the theme: pictures that would hide them get a coloured tag, a tint or the nearest colour variant.
+- Gemini sheets (items on flat magenta, prompts in `docs/sprite-prompts.md`, raw sheets in `art-src/gemini/`, never in `public/`): `apps/web/scripts/art/pack-all.sh` re-cuts every sheet with the frame names. For one sheet, number its items with `node apps/web/scripts/art/pack-sheet.mjs <game> <sheet> --list`, then pack with names (`walk*4` for animation frames, `-` to skip, `--gap 0` when neighbours touch). Add new games to `ART_ATLASES`; the Gemini line in `lib/credits.ts` covers them.
+- Game screens follow `docs/design.md`: shared `lobbyUi` controls, no emoji as icons (draw them or use words), small radii, sentence-case labels.
 
 ## Game categories
 
@@ -134,7 +179,7 @@ Numbers are the order the games were started. Every game has a route `apps/web/s
 26. Drop the Pin: Nepal, route `/map-pin`. The game names a district, peak, lake or temple; you tap where it is on a blank SVG map of Nepal (tap to place, Drop pin to lock; zoom buttons, wheel, double tap, drag). A district counts anywhere inside it; a point is perfect within 3 km; 1000 points, halving every 50 km. Daily (10 places by the Kathmandu date, #1 = 2026-12-19, one go, localStorage `khelghar-map-pin`) and practice run in the browser; online race in room `apps/game-server/src/rooms/map-pin` (shared lobby: private by code with host rules: categories, 5/10/15/20 places, 10/15/20/30 s, borders none/provinces/districts; quick play on the standard rules, bots fill to 4). The server never sends where a place is or anyone's pin until the place closes, and scores every pin. Rules, places, map data and the `MapPinRace` table in `packages/map-pin`; map data is generated by `packages/map-pin/scripts/build-map-data.py`, and every place must name its source and pass the in-its-district test. The map is Nepal's official 2020 outline (Lipulekh, Kalapani, Limpiyadhura); keep it that way. Map credited to the nepali-geo-pro-max package (MIT); the owner chose to go public with it (19 Dec 2026). See `packages/map-pin/data/README.md`. Colours from the theme's CSS variables. Doc: `docs/map-pin.md`.
 27. Chariot Pull: a co-op rhythm game, route `/chariot-pull`, inspired by the Rato Machhindranath Jatra (a living festival in Patan: keep it respectful; show the teamwork and crowds, never the deity or rituals, and never show the chariot tipping, breaking or anyone hurt; a gentle sway and a pause to steady it is the limit). 2 to 8 pullers tap on the beat of an original synth band: Pull, or the Left/Right rope at corners, and Hold (no tap) for 2 beats under low wires while helpers lift them. Team timing sets speed; misses, wrong ropes, jolts and narrow lanes add sway; full sway stops the chariot for 4 beats. Stops are the real route in order (Pulchowk to Jawalakhel; `route.ts`), the obstacles between them are made up from a seed. Host rules (defaults first): route festival/short/full, difficulty normal/easy/hard, timer normal/none/tight, team 6/2/4/8. Rules, bots and the `ChariotTable` (judges beat k `resolveDelay` after it, sets the cue for k + 2) in `packages/chariot-pull`; room `apps/game-server/src/rooms/chariot-pull` (shared lobby); solo runs the table in the browser. Browsers send `tap {t, action}` with t in ms by their own audio clock, like Dashain Ping. PixiJS street and chariot in `stage-view.ts`, palettes per theme id in `look.ts` (no `games.chariotPull` theme key yet), band and effects in `audio.ts`. Re-run the package tests after tuning `LEVELS` or `stepBeat`. Doc: `docs/chariot-pull.md`.
 28. Yatra: a low-poly 3D village adventure, route `/yatra`, solo, no server. First region: a hill village in the style of Bandipur (ridge-top flagstone bazaar, town houses, rice terraces, forest; made up, not a map). Gather wood, stone, clay and straw from spots that refill in real time; build your home at your plot (house: mud hut → mud house → stone → brick → town house, plus garden, cattle shed, grain store, stone tap, resting platform); six villagers with requests whose help unlocks building steps, and who remember you (times met, days away, friendship, your house when they last saw it; daily gift once friends). Doorways to carrom, chungi and Mato. Pure rules, regions, walking/collision and save check in `packages/yatra` (`act(state, action, now)`, `targetAt`, `walk`, `isYatraState`; tests include a flood fill that every spot is reachable and a scripted player who builds everything, so re-run them after changing the region, costs or yields). Three.js scene in `apps/web/src/app/yatra/world-view.ts`: static scenery merged into one mesh per colour for cheap phones, no shadows or textures; colours per theme id in `look.ts` (no `games.yatra` theme key yet). Saves through the shared solo-game save (game id `yatra`). New regions go in `packages/yatra/src/regions` (`REGIONS`); festivals wait on a checked calendar table (`festivals.ts`). Doc and next steps: `docs/yatra.md`.
-29. Gadhi: a hill-fort real-time strategy game, route `/gadhi`, solo in the browser (no server yet). Our own design with Nepali flavour, genre mechanics only (never copy Age of Empires names, art or UI). Rice (terraces), timber, stone, salt (salt market); villagers, khukuri soldiers, archers; three eras (hill settlement, trade town, kingdom); ridge forts; high ground gives ranged reach and damage. The enemy is the East India Company (Anglo-Nepal war), never Nepali cities or communities against each other; keep history respectful and checked. Mission "Hold the ridge" (8 waves, made-up village) and skirmish vs `Ai`. Deterministic fixed-step `Game` with commands in `packages/gadhi` (re-run its tests after tuning `data.ts` or `ai.ts`: they play whole games bot vs bot); PixiJS map and input in `apps/web/src/app/gadhi/world-view.ts`, colours per theme id in `look.ts` (no `games.gadhi` theme key yet). Doc: `docs/gadhi.md`.
+29. Khukuri Kingdoms (first built as Gadhi; `/gadhi` redirects): a hill-fort real-time strategy game, route `/khukuri-kingdoms`, solo in the browser (no server yet). Our own design with Nepali flavour, genre mechanics only (never copy Age of Empires names, art or UI). Rice (terraces), timber, stone, salt (salt market); villagers, khukuri soldiers, archers; three eras (hill settlement, trade town, kingdom); ridge forts; high ground gives ranged reach and damage. The enemy is the East India Company (Anglo-Nepal war), never Nepali cities or communities against each other; keep history respectful and checked. Mission "Hold the ridge" (8 waves, made-up village) and skirmish vs `Ai`. Deterministic fixed-step `Game` with commands in `packages/khukuri-kingdoms` (re-run its tests after tuning `data.ts` or `ai.ts`: they play whole games bot vs bot); PixiJS map and input in `apps/web/src/app/khukuri-kingdoms/world-view.ts`, colours per theme id in `look.ts` (no `games.khukuriKingdoms` theme key yet). Doc: `docs/khukuri-kingdoms.md`.
 
 ## Content rules (owner's decisions)
 

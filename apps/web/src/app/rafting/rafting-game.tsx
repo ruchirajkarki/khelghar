@@ -30,24 +30,22 @@ import type { RiverView } from "./river-view";
 import type { SnapStore } from "./snap-store";
 import { useRaftTable } from "./use-raft-table";
 import type { JoinRequest } from "@/lib/game-server";
+import { lobbyUi } from "@/components/lobby/ui";
 
 type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => void;
 
 const ui = {
-  panel: "rounded-2xl bg-surface p-4 ring-1 ring-line",
-  button:
-    "rounded-full bg-accent px-5 py-2.5 font-semibold text-accent-fg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40",
-  quietButton:
-    "rounded-full bg-surface-2 px-4 py-2 text-sm font-semibold text-fg transition hover:opacity-80 disabled:opacity-40",
-  input:
-    "w-full rounded-xl bg-bg px-3 py-2.5 text-fg ring-1 ring-line outline-none placeholder:text-muted/60 focus:ring-accent",
+  panel: lobbyUi.panel,
+  button: lobbyUi.button,
+  quietButton: lobbyUi.quietButton,
+  input: lobbyUi.input,
   chip: (on: boolean) =>
-    `rounded-full px-4 py-1.5 text-sm font-semibold ring-1 transition ${
+    `rounded-[4px] px-4 py-1.5 text-sm font-semibold ring-1 transition ${
       on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
     }`,
-  label: "text-xs font-semibold uppercase tracking-wider text-muted",
-  notice: "rounded-xl bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
-  error: "rounded-xl bg-danger/10 px-4 py-2 text-sm text-danger ring-1 ring-danger/40",
+  label: lobbyUi.label,
+  notice: "rounded-[5px] bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
+  error: lobbyUi.error,
 };
 
 const SEAT_NAMES = ["Front left", "Front right", "Back left", "Back right"];
@@ -203,7 +201,7 @@ function Lobby({ table, online, send, leave }: { table: TableView; online: boole
       )}
       <div className="grid grid-cols-2 gap-2">
         {table.seats.map((s, i) => (
-          <div key={i} className="rounded-xl bg-bg px-3 py-2 ring-1 ring-line">
+          <div key={i} className="rounded-[5px] bg-bg px-3 py-2 ring-1 ring-line">
             <p className={ui.label}>{SEAT_NAMES[i]}</p>
             <p className="font-semibold">
               {s ? s.name : <span className="text-muted">Bot will paddle</span>}
@@ -255,7 +253,7 @@ function Run({
   const finished = table.phase === "finished";
   return (
     <div className="space-y-3">
-      <div className="relative overflow-hidden rounded-2xl ring-1 ring-line">
+      <div className="relative overflow-hidden rounded-md ring-1 ring-line">
         <RiverCanvas theme={theme} store={store} course={course} mySeat={table.mySeat} />
         <Hud store={store} table={table} course={course} />
       </div>
@@ -327,13 +325,13 @@ function Hud({ store, table, course }: { store: SnapStore; table: TableView; cou
   return (
     <div className="pointer-events-none absolute inset-0 flex flex-col p-2 sm:p-3">
       <div className="flex items-start justify-between gap-2">
-        <div className="rounded-xl bg-bg/80 px-3 py-1.5 text-sm ring-1 ring-line backdrop-blur">
+        <div className="rounded-[5px] bg-bg/80 px-3 py-1.5 text-sm ring-1 ring-line backdrop-blur">
           <p className="font-semibold">{section.name}</p>
           <div className="mt-1 h-1.5 w-28 overflow-hidden rounded-full bg-surface-2 sm:w-40">
             <div className="h-full bg-accent" style={{ width: `${progress * 100}%` }} />
           </div>
         </div>
-        <div className="rounded-xl bg-bg/80 px-3 py-1.5 text-right text-sm tabular-nums ring-1 ring-line backdrop-blur">
+        <div className="rounded-[5px] bg-bg/80 px-3 py-1.5 text-right text-sm tabular-nums ring-1 ring-line backdrop-blur">
           <p className="font-heading text-lg font-bold">{fmtTime(Math.max(0, snap.t) + snap.penalty)}</p>
           <p className="text-muted">
             {GRADE_INFO[table.grade].label} · {snap.bumps} knocks
@@ -342,12 +340,12 @@ function Hud({ store, table, course }: { store: SnapStore; table: TableView; cou
       </div>
       <div className="mt-2 flex justify-center">
         {counting ? (
-          <p className="rounded-2xl bg-bg/85 px-6 py-2 font-heading text-4xl font-bold ring-1 ring-line">
+          <p className="rounded-md bg-bg/85 px-6 py-2 font-heading text-4xl font-bold ring-1 ring-line">
             {Math.ceil(-snap.t) || "Go!"}
           </p>
         ) : (
           table.phase === "running" && (
-            <p className="rounded-full bg-bg/85 px-4 py-1.5 text-center text-base font-bold ring-1 ring-accent/60 sm:text-lg">
+            <p className="rounded-[4px] bg-bg/85 px-4 py-1.5 text-center text-base font-bold ring-1 ring-accent/60 sm:text-lg">
               {call}
             </p>
           )
@@ -415,7 +413,7 @@ function Controls({
     return () => window.removeEventListener("keydown", onKey);
   }, [stroke, pull]);
 
-  const big = "select-none rounded-2xl px-4 py-5 text-lg font-bold transition active:scale-95 disabled:opacity-40";
+  const big = "select-none rounded-md px-4 py-5 text-lg font-bold transition active:scale-95 disabled:opacity-40";
   const hint = (c: SideCall) => (myCall === c ? "ring-4 ring-accent" : "ring-1 ring-line");
 
   return (

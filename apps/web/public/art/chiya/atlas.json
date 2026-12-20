@@ -1,0 +1,479 @@
+{
+ "frames": {
+  "oldman-0": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 90,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 90,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 90,
+    "h": 166
+   }
+  },
+  "oldman-1": {
+   "frame": {
+    "x": 94,
+    "y": 2,
+    "w": 68,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 68,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 68,
+    "h": 166
+   }
+  },
+  "oldman-2": {
+   "frame": {
+    "x": 164,
+    "y": 2,
+    "w": 80,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 166
+   }
+  },
+  "tourist-0": {
+   "frame": {
+    "x": 246,
+    "y": 2,
+    "w": 94,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 94,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 94,
+    "h": 166
+   }
+  },
+  "tourist-1": {
+   "frame": {
+    "x": 342,
+    "y": 2,
+    "w": 94,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 94,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 94,
+    "h": 166
+   }
+  },
+  "tourist-2": {
+   "frame": {
+    "x": 438,
+    "y": 2,
+    "w": 90,
+    "h": 166
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 90,
+    "h": 166
+   },
+   "sourceSize": {
+    "w": 90,
+    "h": 166
+   }
+  },
+  "oldman-3": {
+   "frame": {
+    "x": 530,
+    "y": 2,
+    "w": 100,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 100,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 100,
+    "h": 164
+   }
+  },
+  "tourist-3": {
+   "frame": {
+    "x": 632,
+    "y": 2,
+    "w": 112,
+    "h": 164
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 164
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 164
+   }
+  },
+  "porter-0": {
+   "frame": {
+    "x": 746,
+    "y": 2,
+    "w": 128,
+    "h": 158
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 158
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 158
+   }
+  },
+  "porter-1": {
+   "frame": {
+    "x": 876,
+    "y": 2,
+    "w": 124,
+    "h": 158
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 158
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 158
+   }
+  },
+  "porter-2": {
+   "frame": {
+    "x": 2,
+    "y": 170,
+    "w": 110,
+    "h": 158
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 158
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 158
+   }
+  },
+  "porter-3": {
+   "frame": {
+    "x": 114,
+    "y": 170,
+    "w": 128,
+    "h": 158
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 158
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 158
+   }
+  },
+  "student-0": {
+   "frame": {
+    "x": 244,
+    "y": 170,
+    "w": 70,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 156
+   }
+  },
+  "student-1": {
+   "frame": {
+    "x": 316,
+    "y": 170,
+    "w": 104,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 104,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 104,
+    "h": 156
+   }
+  },
+  "student-2": {
+   "frame": {
+    "x": 422,
+    "y": 170,
+    "w": 84,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 156
+   }
+  },
+  "student-3": {
+   "frame": {
+    "x": 508,
+    "y": 170,
+    "w": 102,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 102,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 102,
+    "h": 156
+   }
+  },
+  "kettle": {
+   "frame": {
+    "x": 612,
+    "y": 170,
+    "w": 130,
+    "h": 138
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 138
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 138
+   }
+  },
+  "table": {
+   "frame": {
+    "x": 744,
+    "y": 170,
+    "w": 194,
+    "h": 136
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 194,
+    "h": 136
+   },
+   "sourceSize": {
+    "w": 194,
+    "h": 136
+   }
+  },
+  "stove": {
+   "frame": {
+    "x": 2,
+    "y": 330,
+    "w": 94,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 94,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 94,
+    "h": 128
+   }
+  },
+  "glass": {
+   "frame": {
+    "x": 98,
+    "y": 330,
+    "w": 84,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 120
+   }
+  },
+  "selroti": {
+   "frame": {
+    "x": 184,
+    "y": 330,
+    "w": 130,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 104
+   }
+  },
+  "biscuits": {
+   "frame": {
+    "x": 316,
+    "y": 330,
+    "w": 156,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 156,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 156,
+    "h": 88
+   }
+  }
+ },
+ "animations": {
+  "student": [
+   "student-0",
+   "student-1",
+   "student-2",
+   "student-3"
+  ],
+  "oldman": [
+   "oldman-0",
+   "oldman-1",
+   "oldman-2",
+   "oldman-3"
+  ],
+  "porter": [
+   "porter-0",
+   "porter-1",
+   "porter-2",
+   "porter-3"
+  ],
+  "tourist": [
+   "tourist-0",
+   "tourist-1",
+   "tourist-2",
+   "tourist-3"
+  ]
+ },
+ "meta": {
+  "image": "atlas.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 460
+  },
+  "scale": "1"
+ }
+}

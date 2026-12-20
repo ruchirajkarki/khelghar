@@ -18,32 +18,31 @@ import {
   type ScoreLine,
 } from "@khelghar/quiz";
 import { useQuizRoom } from "./use-quiz-room";
+import { lobbyUi } from "@/components/lobby/ui";
+import { ArtPic } from "@/lib/art/pic";
 
 const NAME_KEY = "khelghar:name";
 const LETTERS = ["A", "B", "C", "D"];
 
 /** Colors come from the site theme (globals.css), never from the game. */
 const ui = {
-  panel: "rounded-2xl bg-surface p-4 ring-1 ring-line",
-  button:
-    "rounded-full bg-accent px-5 py-2.5 font-semibold text-accent-fg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40",
-  quietButton:
-    "rounded-full bg-surface-2 px-4 py-2 text-sm font-semibold text-fg transition hover:opacity-80 disabled:opacity-40",
-  input:
-    "w-full rounded-xl bg-bg px-3 py-2.5 text-fg ring-1 ring-line outline-none placeholder:text-muted/60 focus:ring-accent",
+  panel: lobbyUi.panel,
+  button: lobbyUi.button,
+  quietButton: lobbyUi.quietButton,
+  input: lobbyUi.input,
   chip: (on: boolean) =>
-    `rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 transition disabled:opacity-40 ${
+    `rounded-[4px] px-3.5 py-1.5 text-sm font-semibold ring-1 transition disabled:opacity-40 ${
       on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
     }`,
-  label: "text-xs font-semibold uppercase tracking-wider text-muted",
-  notice: "rounded-xl bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
-  error: "rounded-xl bg-danger/10 px-4 py-2 text-sm text-danger ring-1 ring-danger/40",
+  label: lobbyUi.label,
+  notice: "rounded-[5px] bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
+  error: lobbyUi.error,
 };
 
 const CHOICES: CategoryChoice[] = ["mixed", ...CATEGORIES];
 
 const choiceLabel = (c: CategoryChoice) =>
-  c === "mixed" ? "🎯 Mixed" : `${CATEGORY_INFO[c].emoji} ${CATEGORY_INFO[c].name}`;
+  c === "mixed" ? "Mixed" : CATEGORY_INFO[c].name;
 
 /** Fonts for samples whose script most computers don't have. */
 const sampleFont = (lang?: string) =>
@@ -295,10 +294,10 @@ function Play({ view, skew, send, onLeave }: { view: RoomView; skew: number; sen
           <>
             <div className="flex items-center justify-between gap-3 text-sm">
               <span className={ui.label}>
-                Question {g.index + 1} of {g.total} · {CATEGORY_INFO[g.category].emoji}{" "}
+                Question {g.index + 1} of {g.total} ·{" "}
                 {CATEGORY_INFO[g.category].name}
               </span>
-              {g.phase === "question" && <span className="font-mono text-lg font-bold">{Math.ceil(left / 1000)}</span>}
+              {g.phase === "question" && <span className="text-lg font-bold tabular-nums">{Math.ceil(left / 1000)}</span>}
             </div>
             {g.phase === "question" && <TimeBar left={left} />}
             {g.phase === "ready" ? <GetReady game={g} /> : <QuestionCard game={g} you={view.you} send={send} />}
@@ -331,8 +330,7 @@ function GetReady({ game }: { game: QuizView }) {
   const info = CATEGORY_INFO[game.category];
   return (
     <div className={`${ui.panel} py-16 text-center`}>
-      <p className="text-6xl">{info.emoji}</p>
-      <p className="mt-4 text-2xl font-bold">{info.name}</p>
+      <p className="font-heading text-4xl">{info.name}</p>
       <p className="mt-1 text-muted">Question {game.index + 1} is coming…</p>
     </div>
   );
@@ -345,7 +343,7 @@ function QuestionCard({ game, you, send }: { game: QuizView; you: string; send: 
   const answered = game.scoreboard.filter((r) => r.answered).length;
 
   const style = (i: number) => {
-    const base = "flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left font-semibold ring-1 transition";
+    const base = "flex w-full items-center gap-3 rounded-md px-4 py-3.5 text-left font-semibold ring-1 transition";
     if (revealed) {
       if (i === game.answer) return `${base} bg-accent text-accent-fg ring-accent`;
       if (i === game.myChoice) return `${base} bg-danger/15 text-danger ring-danger/60`;
@@ -364,7 +362,7 @@ function QuestionCard({ game, you, send }: { game: QuizView; you: string; send: 
           <p
             lang={q.sample.lang}
             style={sampleFont(q.sample.lang)}
-            className="rounded-xl bg-bg px-4 py-6 text-3xl leading-relaxed ring-1 ring-line sm:text-4xl"
+            className="rounded-[5px] bg-bg px-4 py-6 text-3xl leading-relaxed ring-1 ring-line sm:text-4xl"
           >
             {q.sample.text}
           </p>
@@ -378,14 +376,15 @@ function QuestionCard({ game, you, send }: { game: QuizView; you: string; send: 
             disabled={revealed || game.myChoice !== null}
             onClick={() => send("answer", { index: game.index, choice: i })}
           >
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-bg/40 text-sm">{LETTERS[i]}</span>
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[4px] bg-bg/40 text-sm font-semibold">{LETTERS[i]}</span>
             <span>{opt}</span>
           </button>
         ))}
       </div>
       {revealed ? (
         <div className={`${ui.panel} space-y-1`}>
-          <p className="text-lg font-bold">
+          <p className="flex items-center gap-2 text-lg font-bold">
+            {mine?.last && <ArtPic game="quiz" name={mine.last.correct ? "right" : "wrong"} size={32} />}
             {mine?.last?.correct
               ? `Right! +${mine.last.points}`
               : mine?.last
@@ -419,7 +418,7 @@ function Scoreboard({ game, you }: { game: QuizView; you: string }) {
               <span className="text-muted">{r.rank}.</span> {r.name}
               {game.phase === "question" && r.answered && <span className="ml-1 text-xs text-muted">✓</span>}
             </span>
-            <span className="font-mono font-semibold">
+            <span className="font-semibold">
               {revealed && r.last?.points ? <span className="mr-1 text-xs text-accent">+{r.last.points}</span> : null}
               {r.score}
             </span>
@@ -434,10 +433,12 @@ function Final({ game, isHost, send }: { game: QuizView; isHost: boolean; send: 
   const top = game.scoreboard.filter((r) => r.rank === 1);
   return (
     <div className={`${ui.panel} space-y-5 py-8 text-center`}>
-      <p className="text-6xl">🏆</p>
       <div>
+        <div className="mx-auto mb-2 w-fit">
+          <ArtPic game="quiz" name="trophy" size={88} />
+        </div>
         <p className={ui.label}>Winner{top.length > 1 ? "s" : ""}</p>
-        <p className="text-3xl font-bold">{top.map((r) => r.name).join(" & ")}</p>
+        <p className="font-heading text-4xl">{top.map((r) => r.name).join(" & ")}</p>
         <p className="text-muted">{top[0]?.score ?? 0} points</p>
       </div>
       <ol className="mx-auto max-w-sm space-y-1 text-left">

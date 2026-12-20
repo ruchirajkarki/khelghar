@@ -1,0 +1,314 @@
+{
+ "frames": {
+  "boy-stand": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 112,
+    "h": 262
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 262
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 262
+   }
+  },
+  "girl-stand": {
+   "frame": {
+    "x": 116,
+    "y": 2,
+    "w": 120,
+    "h": 258
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 258
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 258
+   }
+  },
+  "boy-run": {
+   "frame": {
+    "x": 238,
+    "y": 2,
+    "w": 176,
+    "h": 248
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 248
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 248
+   }
+  },
+  "tree": {
+   "frame": {
+    "x": 416,
+    "y": 2,
+    "w": 222,
+    "h": 246
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 222,
+    "h": 246
+   },
+   "sourceSize": {
+    "w": 222,
+    "h": 246
+   }
+  },
+  "boy-seek": {
+   "frame": {
+    "x": 640,
+    "y": 2,
+    "w": 114,
+    "h": 244
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 114,
+    "h": 244
+   },
+   "sourceSize": {
+    "w": 114,
+    "h": 244
+   }
+  },
+  "door": {
+   "frame": {
+    "x": 756,
+    "y": 2,
+    "w": 192,
+    "h": 244
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 192,
+    "h": 244
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 244
+   }
+  },
+  "girl-run": {
+   "frame": {
+    "x": 2,
+    "y": 266,
+    "w": 178,
+    "h": 242
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 178,
+    "h": 242
+   },
+   "sourceSize": {
+    "w": 178,
+    "h": 242
+   }
+  },
+  "girl-seek": {
+   "frame": {
+    "x": 182,
+    "y": 266,
+    "w": 118,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 118,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 118,
+    "h": 240
+   }
+  },
+  "boy-peek": {
+   "frame": {
+    "x": 302,
+    "y": 266,
+    "w": 138,
+    "h": 238
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 138,
+    "h": 238
+   },
+   "sourceSize": {
+    "w": 138,
+    "h": 238
+   }
+  },
+  "girl-peek": {
+   "frame": {
+    "x": 442,
+    "y": 266,
+    "w": 130,
+    "h": 232
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 130,
+    "h": 232
+   },
+   "sourceSize": {
+    "w": 130,
+    "h": 232
+   }
+  },
+  "haystack": {
+   "frame": {
+    "x": 574,
+    "y": 266,
+    "w": 208,
+    "h": 232
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 208,
+    "h": 232
+   },
+   "sourceSize": {
+    "w": 208,
+    "h": 232
+   }
+  },
+  "tank": {
+   "frame": {
+    "x": 784,
+    "y": 266,
+    "w": 206,
+    "h": 220
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 206,
+    "h": 220
+   },
+   "sourceSize": {
+    "w": 206,
+    "h": 220
+   }
+  },
+  "boy-crouch": {
+   "frame": {
+    "x": 2,
+    "y": 510,
+    "w": 110,
+    "h": 196
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 196
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 196
+   }
+  },
+  "basket": {
+   "frame": {
+    "x": 114,
+    "y": 510,
+    "w": 174,
+    "h": 190
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 174,
+    "h": 190
+   },
+   "sourceSize": {
+    "w": 174,
+    "h": 190
+   }
+  },
+  "girl-crouch": {
+   "frame": {
+    "x": 290,
+    "y": 510,
+    "w": 120,
+    "h": 186
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 186
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 186
+   }
+  }
+ },
+ "animations": {},
+ "meta": {
+  "image": "atlas.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 708
+  },
+  "scale": "1"
+ }
+}

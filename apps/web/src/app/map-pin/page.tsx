@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { GamePage } from "@/components/game-page";
 import { MapPinLoader } from "./map-pin-loader";
 
 export const metadata: Metadata = {
@@ -10,17 +10,11 @@ export const metadata: Metadata = {
 
 export default function MapPinPage() {
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-      <div className="mb-6">
-        <Link href="/" className="text-sm text-muted hover:text-fg">
-          ← All games
-        </Link>
-        <h1 className="mt-1 text-3xl font-bold">Drop the Pin: Nepal</h1>
-        <p className="text-muted">
-          A district, a peak, a lake or a temple: tap where it is on the blank map. Closest pin wins.
-        </p>
-      </div>
+    <GamePage
+      title="Drop the Pin: Nepal"
+      blurb="A district, a peak, a lake or a temple: tap where it is on the blank map. Closest pin wins."
+    >
       <MapPinLoader />
-    </main>
+    </GamePage>
   );
 }

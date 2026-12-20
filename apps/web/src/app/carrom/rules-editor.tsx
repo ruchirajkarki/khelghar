@@ -21,10 +21,10 @@ import {
 import type { ReactNode } from "react";
 
 const chip = (on: boolean) =>
-  `rounded-full px-3 py-1.5 text-sm font-semibold ring-1 transition disabled:cursor-not-allowed disabled:opacity-40 ${
+  `rounded-[4px] px-3 py-1.5 text-sm font-semibold ring-1 transition disabled:cursor-not-allowed disabled:opacity-40 ${
     on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
   }`;
-const label = "text-xs font-semibold uppercase tracking-wider text-muted";
+const label = "text-sm font-medium text-muted";
 
 function Row({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
@@ -126,7 +126,7 @@ export function RulesEditor({
         </p>
       </div>
 
-      <details className="rounded-xl bg-bg/60 px-3 ring-1 ring-line" open={!preset}>
+      <details className="rounded-[5px] bg-bg/60 px-3 ring-1 ring-line" open={!preset}>
         <summary className="cursor-pointer py-2.5 text-sm font-semibold">Change the rules</summary>
         <div className="pb-2">
           <Row title="Game" hint={classic ? "Whites against blacks." : "Every coin you sink is yours."}>

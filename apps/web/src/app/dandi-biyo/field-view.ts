@@ -7,7 +7,10 @@
  * events to animate (play), and hears back taps on the field (onPick) and
  * moments worth a sound (onCue).
  */
-import { Application, Container, Graphics, Text } from "pixi.js";
+import { lightAndVignette } from "@/lib/art";
+import { Application, Container, Graphics, Text, type Texture } from "pixi.js";
+import { loadArtAnims } from "@/lib/art/images";
+import { artSprite } from "@/lib/art/actor";
 import type { Theme } from "@khelghar/themes";
 import {
   DEPTHS,
@@ -58,6 +61,8 @@ export class FieldView {
   private zones = new Container();
   private marks = new Container();
   private people = new Container();
+  /** Batter pictures (lib/art/images.ts): ready, lift, swing, cheer. */
+  private batter: Texture[] | null = null;
   private ball = new Graphics();
   private shadow = new Graphics();
   private popups = new Container();
@@ -98,6 +103,11 @@ export class FieldView {
     this.app.ticker.add((tk) => this.tick(tk.deltaMS));
     this.ready = true;
     this.layout();
+    void loadArtAnims("dandi-biyo", ["batter"] as const).then((a) => {
+      if (this.destroyed || !a.batter || a.batter.length < 4) return;
+      this.batter = a.batter;
+      this.drawPeople();
+    });
   }
 
   destroy() {
@@ -287,6 +297,12 @@ export class FieldView {
     const L = this.look;
     const g = this.ground.clear();
     g.rect(0, top, w, h - top).fill(L.grass);
+    // Broad stripes of lighter and darker grass, wider towards the front.
+    for (let i = 0; i < 8; i++) {
+      const y0 = top + (h - top) * (i / 8) ** 1.3;
+      const y1 = top + (h - top) * ((i + 1) / 8) ** 1.3;
+      if (i % 2 === 0) g.rect(0, y0, w, y1 - y0).fill({ color: L.grassDark, alpha: 0.12 });
+    }
     // The playing fan: trodden, a little muddier.
     const edge: { x: number; y: number }[] = [];
     for (let d = 0; d <= VIS; d += 1.5) edge.push(this.at(-1.5, d));
@@ -312,8 +328,11 @@ export class FieldView {
     g.rect(sx - 1.5, sy - hw * 0.95, 3, hw * 0.3).fill(L.dandi);
     for (const [tx, ts] of [[w * 0.26, 0.6], [w * 0.7, 0.8], [w * 0.95, 0.5]] as const) {
       g.rect(tx - 2, top - hw * 0.1 * ts, 4, hw * 0.4 * ts).fill(L.dandi);
+      g.ellipse(tx + hw * 0.1 * ts, top + 2, hw * 0.3 * ts, hw * 0.06 * ts).fill({ color: L.shadow, alpha: 0.35 });
       g.circle(tx, top - hw * 0.35 * ts, hw * 0.35 * ts).fill(L.tree);
+      g.circle(tx - hw * 0.1 * ts, top - hw * 0.45 * ts, hw * 0.18 * ts).fill({ color: 0xffffff, alpha: 0.1 });
     }
+    lightAndVignette(g, { x: 0, y: top, w, h: h - top }, 0, { light: 0, shade: 0.22 });
     // Distance marks every 5 dandi.
     this.marks.removeChildren().forEach((c) => c.destroy());
     const lines = new Graphics();
@@ -426,6 +445,18 @@ export class FieldView {
   private striker(x: number, y: number, s: number, color: number) {
     const L = this.look;
     const k = Math.max(0.55, s) * 1.3;
+    if (this.batter) {
+      // Batter picture: ready crouch at rest, the swing while a strike plays,
+      // with the striker's seat colour as a small tag at their feet.
+      const g = new Graphics();
+      g.ellipse(x, y + 2, 14 * k, 4.5 * k).fill({ color: L.shadow, alpha: 0.25 });
+      g.circle(x - 13 * k, y + 1, 3.5 * k).fill(color).stroke({ width: 1, color: L.shadow });
+      this.people.addChild(g);
+      const b = artSprite(this.batter[this.busy ? 2 : 0], 52 * k);
+      b.position.set(x, y + 3);
+      this.people.addChild(b);
+      return;
+    }
     const g = new Graphics();
     g.ellipse(x, y + 2, 12 * k, 4 * k).fill({ color: L.shadow, alpha: 0.25 });
     g.moveTo(x, y).lineTo(x - 5 * k, y - 16 * k).stroke({ width: 3 * k, color: L.shadow });

@@ -28,25 +28,23 @@ import type { ArenaView } from "./arena-view";
 import { HOLI_SOUNDS, css, holiLook } from "./look";
 import { useHoli, type Controls } from "./use-holi";
 import type { ClientWorld } from "./world";
+import { lobbyUi } from "@/components/lobby/ui";
 
 type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => void;
 
 /** Page pieces, built from the site theme's tokens. */
 const ui = {
-  panel: "rounded-2xl bg-surface p-4 ring-1 ring-line",
-  button:
-    "rounded-full bg-accent px-5 py-2.5 font-semibold text-accent-fg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40",
-  quietButton:
-    "rounded-full bg-surface-2 px-4 py-2 text-sm font-semibold text-fg transition hover:opacity-80 disabled:opacity-40",
-  input:
-    "w-full rounded-xl bg-bg px-3 py-2.5 text-fg ring-1 ring-line outline-none placeholder:text-muted/60 focus:ring-accent",
+  panel: lobbyUi.panel,
+  button: lobbyUi.button,
+  quietButton: lobbyUi.quietButton,
+  input: lobbyUi.input,
   chip: (on: boolean) =>
-    `rounded-full px-4 py-1.5 text-sm font-semibold ring-1 transition ${
+    `rounded-[4px] px-4 py-1.5 text-sm font-semibold ring-1 transition ${
       on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
     }`,
-  label: "text-xs font-semibold uppercase tracking-wider text-muted",
-  notice: "rounded-xl bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
-  error: "rounded-xl bg-danger/10 px-4 py-2 text-sm text-danger ring-1 ring-danger/40",
+  label: lobbyUi.label,
+  notice: "rounded-[5px] bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
+  error: lobbyUi.error,
 };
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
@@ -278,7 +276,7 @@ function Lobby({
               {Array.from({ length: table.teamSize }, (_, k) => {
                 const s = table.seats[t * SEATS_PER_TEAM + k];
                 return (
-                  <li key={k} className="flex items-center justify-between rounded-xl bg-bg px-3 py-2 ring-1 ring-line">
+                  <li key={k} className="flex items-center justify-between rounded-[5px] bg-bg px-3 py-2 ring-1 ring-line">
                     <span className={s ? "font-semibold" : "text-muted"}>
                       {s ? s.name : "A bot plays here"}
                       {s?.isYou && <span className="ml-2 text-xs text-muted">(you)</span>}
@@ -656,7 +654,7 @@ function Match({
             {TEAM_NAMES[0]} {pct(share[0])}
             {myTeam === 0 && <span className="ml-1 text-muted">(you)</span>}
           </span>
-          <span className="font-mono text-xl text-fg">
+          <span className="text-xl tabular-nums text-fg">
             {hud?.phase === "countdown" ? "Get ready" : clockText(hud?.clock ?? RULES.matchSeconds)}
           </span>
           <span style={{ color: css(look.team[1]) }}>
@@ -672,7 +670,7 @@ function Match({
       </div>
 
       <div
-        className="relative h-[calc(100svh-11rem)] max-h-[44rem] min-h-[22rem] w-full touch-none overflow-hidden rounded-2xl bg-bg ring-1 ring-line select-none"
+        className="relative h-[calc(100svh-11rem)] max-h-[44rem] min-h-[22rem] w-full touch-none overflow-hidden rounded-md bg-bg ring-1 ring-line select-none"
         onContextMenu={(e) => e.preventDefault()}
       >
         <div
@@ -693,7 +691,7 @@ function Match({
 
         {/* Tank and soak meters. */}
         {hud && myTeam !== null && (
-          <div className="pointer-events-none absolute bottom-3 left-3 w-40 space-y-1.5 rounded-xl bg-bg/70 p-2 text-xs font-semibold text-fg ring-1 ring-line backdrop-blur-sm">
+          <div className="pointer-events-none absolute bottom-3 left-3 w-40 space-y-1.5 rounded-[5px] bg-bg/70 p-2 text-xs font-semibold text-fg ring-1 ring-line backdrop-blur-sm">
             <Meter label="Tank" value={hud.water} color={css(look.water)} />
             <Meter
               label={hud.dizzy > 0 ? "Dizzy!" : "Soaked"}
@@ -704,7 +702,7 @@ function Match({
         )}
         {touch && !over && (
           <button
-            className="absolute right-4 bottom-4 size-16 rounded-full font-bold shadow-lg ring-2 ring-fg/40 active:scale-95"
+            className="absolute right-4 bottom-4 size-16 rounded-full text-sm font-semibold shadow-lg ring-2 ring-fg/40 active:scale-95"
             style={{ background: css(look.team[myTeam ?? 0]), color: css(look.textOnDark) }}
             onTouchStart={(e) => {
               e.stopPropagation();
@@ -713,7 +711,7 @@ function Match({
             disabled={(hud?.water ?? 0) < RULES.balloonCost}
             aria-label="Throw a balloon"
           >
-            🎈
+            Balloon
           </button>
         )}
         {hud?.phase === "countdown" && (

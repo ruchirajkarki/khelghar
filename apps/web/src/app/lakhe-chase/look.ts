@@ -65,15 +65,20 @@ export function lcLook(theme: Theme): LcLook {
   const { ui, board, highlights, pieces } = theme;
   const ink = luminance(ui.text) < luminance(ui.background) ? ui.text : ui.background;
   const light = luminance(ui.text) > luminance(ui.background) ? ui.text : ui.background;
-  const roof = mix(ui.danger, board.rimShadow, 0.42);
-  const brick = mix(ui.danger, board.rim, 0.55);
+  // Dark themes (Night): the board texture is a starry speckle, which made the
+  // streets read as sky. There the streets get lighter, calmer stone and the
+  // roofs go darker, so the paths you can run on stand out.
+  const dark = luminance(board.base) < 64;
+  const roof = dark ? mix(mix(ui.danger, board.rimShadow, 0.42), ink, 0.45) : mix(ui.danger, board.rimShadow, 0.42);
+  const brick = dark ? mix(mix(ui.danger, board.rim, 0.55), light, 0.12) : mix(ui.danger, board.rim, 0.55);
   const mask = mix(ui.danger, 0xc0302a, 0.5);
+  const stone = dark ? mix(mix(board.base, board.rim, 0.35), light, 0.2) : mix(board.base, board.rim, 0.25);
   return {
     brick,
     brickJoint: mix(brick, ink, 0.35),
-    stone: mix(board.base, board.rim, 0.25),
-    stoneJoint: mix(board.base, board.rimShadow, 0.45),
-    stoneSpeckles: board.texture,
+    stone,
+    stoneJoint: dark ? mix(stone, ink, 0.3) : mix(board.base, board.rimShadow, 0.45),
+    stoneSpeckles: dark ? board.texture.map((c) => mix(c, stone, 0.8)) : board.texture,
     roof,
     roofShade: mix(roof, ink, 0.3),
     roofLight: mix(roof, light, 0.18),

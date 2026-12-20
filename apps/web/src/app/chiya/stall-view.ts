@@ -6,7 +6,9 @@
  * It knows nothing about the rules: the game calls sync() every frame with
  * the queue, and events() with what just happened.
  */
-import { Application, Container, Graphics, Text } from "pixi.js";
+import { woodGrain } from "@/lib/art";
+import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
+import { loadArtAnims } from "@/lib/art/images";
 import type { ChiyaLook, Theme } from "@khelghar/themes";
 import { STAGES, type Customer, type CustomerType, type ItemId, type Progress, type ShopEvent } from "@khelghar/chiya";
 
@@ -27,6 +29,9 @@ interface Person {
   happy: boolean;
   bob: number;
   item: ItemId;
+  /** Picture customer (lib/art/images.ts): standing, holding a glass, drinking, walking. */
+  pic?: Sprite;
+  frames?: Texture[];
 }
 
 interface Puff {
@@ -76,6 +81,7 @@ export class StallView {
   private destroyed = false;
   private progress: Progress | null = null;
   private persons = new Map<number, Person>();
+  private customerArt: Partial<Record<CustomerType, Texture[]>> | null = null;
   private puffs: Puff[] = [];
   private floaters: Floater[] = [];
   private queue: readonly Customer[] = [];
@@ -116,6 +122,16 @@ export class StallView {
       this.redraw();
     });
     this.app.ticker.add((t) => this.frame(t.deltaMS / 1000));
+    void loadArtAnims("chiya", ["student", "oldman", "porter", "tourist"] as const).then((a) => {
+      if (this.destroyed || !a.student) return;
+      // Which picture customer stands in for which kind of customer.
+      this.customerArt = {
+        student: a.student,
+        office: a.oldman ?? a.student,
+        driver: a.porter ?? a.student,
+        trekker: a.tourist ?? a.student,
+      };
+    });
     this.ready = true;
     this.redraw();
   }
@@ -186,7 +202,7 @@ export class StallView {
     g.clear();
 
     // Sky in soft bands.
-    const bands = 12;
+    const bands = 36;
     for (let i = 0; i < bands; i++) {
       g.rect(0, (i * this.groundY) / bands, W, this.groundY / bands + 1).fill(mix(L.sky[0], L.sky[1], i / (bands - 1)));
     }
@@ -196,6 +212,11 @@ export class StallView {
         g.circle(r() * W, r() * this.groundY * 0.6, (0.2 + r() * 0.35) * u).fill({ color: L.skyDots[i % L.skyDots.length], alpha: 0.5 + r() * 0.5 });
       }
     }
+    // Far mountains, pale with haze, behind the hills.
+    const rf = rng(19);
+    g.moveTo(0, this.groundY - 26 * u);
+    for (let x = 0; x <= W + 30 * u; x += 18 * u) g.lineTo(x, this.groundY - (24 + rf() * 22) * u);
+    g.lineTo(W, this.groundY).lineTo(0, this.groundY).closePath().fill(mix(L.hills, L.sky[1], 0.55));
     // Hills on the skyline (always the same shape).
     const r = rng(3);
     g.moveTo(0, this.groundY - 18 * u);
@@ -205,10 +226,19 @@ export class StallView {
     for (let x = 0; x <= W + 20 * u; x += 14 * u) g.lineTo(x, this.groundY - (5 + r() * 8) * u);
     g.lineTo(W, this.groundY).lineTo(0, this.groundY).closePath().fill(mix(L.hills, L.street, 0.45));
 
-    // Street.
+    // Street: a stone kerb, worn tarmac with patches, and the centre line.
     g.rect(0, this.groundY, W, H - this.groundY).fill(L.street);
+    g.rect(0, this.groundY, W, 2.2 * u).fill(mix(L.street, 0xffffff, 0.12));
+    for (let x = 0; x < W; x += 9 * u) g.rect(x, this.groundY, 0.3 * u, 2.2 * u).fill({ color: 0x000000, alpha: 0.18 });
+    const rs = rng(29);
+    for (let i = 0; i < 26; i++) {
+      g.ellipse(rs() * W, this.groundY + (4 + rs() * (H - this.groundY - 6 * u) / u) * u, (2 + rs() * 6) * u, (0.5 + rs()) * u).fill({
+        color: rs() < 0.5 ? 0x000000 : 0xffffff,
+        alpha: 0.05,
+      });
+    }
     for (let x = u * 2; x < W; x += 12 * u) g.rect(x, this.groundY + 12 * u, 6 * u, 0.8 * u).fill(L.streetLine);
-    g.rect(0, this.groundY, W, 0.8 * u).fill(mix(L.street, 0x000000, 0.25));
+    g.rect(0, this.groundY + 2.2 * u, W, 0.8 * u).fill(mix(L.street, 0x000000, 0.25));
 
     if (p.stage === 0) this.drawCart(g);
     else this.drawShop(g, p.stage);
@@ -270,8 +300,9 @@ export class StallView {
     const wallTop = this.groundY - (storeys === 2 ? 66 : 48) * u;
     const top = this.groundY - 22 * u;
     this.counterTop = top;
-    // Walls, with a shaded side edge.
+    // Walls, with a shaded side edge and a soft light from the left.
     g.rect(x, wallTop, w, this.groundY - wallTop).fill(L.wall);
+    for (let i = 0; i < 6; i++) g.rect(x, wallTop, w, (this.groundY - wallTop) * (0.25 * (6 - i)) / 6).fill({ color: 0x000000, alpha: 0.025 });
     g.rect(x, wallTop, 2.2 * u, this.groundY - wallTop).fill(L.wallShade);
     // Brick lines on the tea house.
     if (stage === 2) {
@@ -318,8 +349,10 @@ export class StallView {
     // Signboard above the awning.
     const signW = Math.min(w * 0.7, 40 * u);
     this.signboard(g, x + 4 * u + (w - 6 * u) / 2, openTop - 12 * u, signW, stage);
-    // Counter.
+    // Counter, with wood grain and a shadow on the street in front.
+    g.rect(x + 2 * u, this.groundY, w, 2.5 * u).fill({ color: 0x000000, alpha: 0.18 });
     g.rect(x + 2 * u, top, w, this.groundY - top).fill(L.wood);
+    woodGrain(g, { x: x + 2 * u, y: top, w, h: this.groundY - top }, L.wood, { seed: 6, lines: 12, alpha: 0.16 });
     g.rect(x + u, top - 1.4 * u, w, 1.8 * u).fill(L.woodDark);
     for (let px = x + 6 * u; px < right; px += 10 * u) g.rect(px, top + 3 * u, 0.4 * u, this.groundY - top - 5 * u).fill({ color: L.woodDark, alpha: 0.6 });
     // Wi-Fi sign.
@@ -474,7 +507,16 @@ export class StallView {
     this.people.addChild(root);
     const x = -10 * this.u;
     root.position.set(x, this.groundY);
-    return { id: c.id, root, body, bubble, bubbleBg, ring, x, targetX: x, leaving: 0, happy: false, bob: Math.random() * 6, item: c.item };
+    const frames = this.customerArt?.[c.type];
+    let pic: Sprite | undefined;
+    if (frames && frames.length >= 4) {
+      body.visible = false;
+      pic = new Sprite(frames[0]);
+      pic.anchor.set(0.5, 1);
+      pic.scale.set((33 * this.u) / frames[0].height);
+      root.addChildAt(pic, 0);
+    }
+    return { id: c.id, root, body, bubble, bubbleBg, ring, x, targetX: x, leaving: 0, happy: false, bob: Math.random() * 6, item: c.item, pic, frames };
   }
 
   private drawPerson(g: Graphics, type: CustomerType, id: number) {
@@ -689,6 +731,7 @@ export class StallView {
       p.bob += dt * (walking ? 12 : 2);
       p.root.position.set(p.x, this.groundY - (walking ? Math.abs(Math.sin(p.bob)) * 0.9 * u : 0));
       p.root.scale.x = p.leaving ? -1 : 1;
+      if (p.pic && p.frames) p.pic.texture = p.frames[p.happy ? (walking && Math.sin(p.bob) > 0.6 ? 2 : 1) : walking ? 3 : 0];
       p.bubble.scale.x = p.leaving ? -1 : 1;
       p.bubble.y = Math.sin(p.bob * 0.5) * 0.4 * u;
     }

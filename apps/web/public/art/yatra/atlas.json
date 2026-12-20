@@ -1,0 +1,174 @@
+{
+ "frames": {
+  "earth": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 266,
+    "h": 268
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 266,
+    "h": 268
+   },
+   "sourceSize": {
+    "w": 266,
+    "h": 268
+   }
+  },
+  "plaster": {
+   "frame": {
+    "x": 270,
+    "y": 2,
+    "w": 268,
+    "h": 268
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 268,
+    "h": 268
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 268
+   }
+  },
+  "slate": {
+   "frame": {
+    "x": 540,
+    "y": 2,
+    "w": 268,
+    "h": 268
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 268,
+    "h": 268
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 268
+   }
+  },
+  "tiles": {
+   "frame": {
+    "x": 2,
+    "y": 272,
+    "w": 270,
+    "h": 268
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 270,
+    "h": 268
+   },
+   "sourceSize": {
+    "w": 270,
+    "h": 268
+   }
+  },
+  "stone": {
+   "frame": {
+    "x": 274,
+    "y": 272,
+    "w": 270,
+    "h": 268
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 270,
+    "h": 268
+   },
+   "sourceSize": {
+    "w": 270,
+    "h": 268
+   }
+  },
+  "thatch": {
+   "frame": {
+    "x": 546,
+    "y": 272,
+    "w": 268,
+    "h": 268
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 268,
+    "h": 268
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 268
+   }
+  },
+  "wood": {
+   "frame": {
+    "x": 2,
+    "y": 542,
+    "w": 268,
+    "h": 268
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 268,
+    "h": 268
+   },
+   "sourceSize": {
+    "w": 268,
+    "h": 268
+   }
+  },
+  "terraces": {
+   "frame": {
+    "x": 272,
+    "y": 542,
+    "w": 270,
+    "h": 268
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 270,
+    "h": 268
+   },
+   "sourceSize": {
+    "w": 270,
+    "h": 268
+   }
+  }
+ },
+ "animations": {},
+ "meta": {
+  "image": "atlas.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 812
+  },
+  "scale": "1"
+ }
+}

@@ -41,7 +41,7 @@ export function AuthForm({
   }
 
   return (
-    <div className="mx-auto w-full max-w-sm rounded-2xl bg-surface p-6 ring-1 ring-line">
+    <div className="mx-auto w-full max-w-sm rounded-md bg-surface p-6 ring-1 ring-line">
       <h1 className="text-2xl font-bold">
         {isSignUp ? "Create your account" : "Welcome back"}
       </h1>
@@ -69,7 +69,7 @@ export function AuthForm({
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded-full bg-accent py-2.5 font-semibold text-accent-fg hover:brightness-110 disabled:opacity-60"
+          className="w-full rounded-[5px] bg-accent py-2.5 shadow-[inset_0_-2px_0_rgb(0_0_0/0.22)] font-semibold text-accent-fg hover:brightness-110 disabled:opacity-60"
         >
           {pending ? "Please wait…" : isSignUp ? "Sign up" : "Log in"}
         </button>
@@ -80,7 +80,7 @@ export function AuthForm({
           onClick={() =>
             authClient.signIn.social({ provider: "google", callbackURL: "/" })
           }
-          className="mt-3 w-full rounded-full bg-surface-2 py-2.5 font-semibold text-fg ring-1 ring-line hover:brightness-110"
+          className="mt-3 w-full rounded-[5px] py-2.5 font-semibold text-fg ring-1 ring-inset ring-line hover:bg-surface-2"
         >
           Continue with Google
         </button>
@@ -109,7 +109,7 @@ function Field({
       <input
         required
         {...props}
-        className="mt-1 w-full rounded-lg bg-surface-2 px-3 py-2 text-fg outline-none ring-1 ring-line focus:ring-accent"
+        className="mt-1 w-full rounded-[5px] bg-bg px-3 py-2.5 text-fg outline-none ring-1 ring-inset ring-line focus:ring-2 focus:ring-accent"
       />
     </label>
   );

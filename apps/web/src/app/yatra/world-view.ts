@@ -13,6 +13,7 @@ import {
   type Building, type HomeLevels, type Part, type Region, type ResourceNode, type Surface, type Tree, type VillagerDef,
 } from "@khelghar/yatra";
 import type { YatraLook } from "./look";
+import { loadAtlas } from "@/lib/art/dom";
 
 export interface ViewFrame {
   player: { x: number; z: number; facing: number; moving: boolean; working: boolean };
@@ -69,7 +70,9 @@ class Batch {
     const g = geo.index ? geo.toNonIndexed() : geo.clone();
     geo.dispose();
     if (g.getAttribute("uv")) g.deleteAttribute("uv");
+    if (g.getAttribute("normal")) g.deleteAttribute("normal");
     g.applyMatrix4(m);
+    planarUV(g);
     const key = `${color}:${emissive}`;
     let b = this.buckets.get(key);
     if (!b) this.buckets.set(key, (b = { color, emissive, geos: [] }));
@@ -83,10 +86,107 @@ class Batch {
       for (const g of b.geos) g.dispose();
       if (!merged) continue;
       const mat = new THREE.MeshLambertMaterial({ color: b.color, flatShading: true, emissive: b.emissive });
-      group.add(new THREE.Mesh(merged, mat));
+      const mesh = new THREE.Mesh(merged, mat);
+      mesh.userData.baseColor = b.color;
+      group.add(mesh);
     }
     return group;
   }
+}
+
+/**
+ * World-space UVs from the side each face looks to (top, front or side), two
+ * units to one repeat, so the seamless textures keep one size on every wall
+ * and roof. Flat normals come with it, as the meshes are flat shaded anyway.
+ */
+function planarUV(g: THREE.BufferGeometry) {
+  g.computeVertexNormals();
+  const pos = g.getAttribute("position");
+  const nor = g.getAttribute("normal");
+  const uv = new Float32Array(pos.count * 2);
+  const k = 0.5;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i));
+    if (ny >= nx && ny >= nz) {
+      uv[i * 2] = x * k;
+      uv[i * 2 + 1] = z * k;
+    } else if (nx >= nz) {
+      uv[i * 2] = z * k;
+      uv[i * 2 + 1] = y * k;
+    } else {
+      uv[i * 2] = x * k;
+      uv[i * 2 + 1] = y * k;
+    }
+  }
+  g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+}
+
+/** Seamless surface pictures from the Yatra atlas (lib/art), by frame name. */
+type SurfaceName = "earth" | "plaster" | "slate" | "tiles" | "stone" | "thatch" | "wood";
+const SURFACES: SurfaceName[] = ["earth", "plaster", "slate", "tiles", "stone", "thatch", "wood"];
+
+async function loadSurfaces(): Promise<Map<SurfaceName, THREE.Texture>> {
+  const out = new Map<SurfaceName, THREE.Texture>();
+  const atlas = await loadAtlas("yatra");
+  if (!atlas) return out;
+  const img = new Image();
+  img.src = atlas.url;
+  try {
+    await img.decode();
+  } catch {
+    return out;
+  }
+  for (const name of SURFACES) {
+    const f = atlas.frames[name];
+    if (!f) continue;
+    // Trim the edge a little: the cut-out keeps a soft border.
+    const inset = Math.round(Math.min(f.w, f.h) * 0.04);
+    const size = 256;
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    c.getContext("2d")?.drawImage(img, f.x + inset, f.y + inset, f.w - inset * 2, f.h - inset * 2, 0, 0, size, size);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    out.set(name, t);
+  }
+  return out;
+}
+
+/** Which surface picture goes on which of the look's colours. */
+function surfaceFor(L: YatraLook): Map<number, SurfaceName> {
+  return new Map<number, SurfaceName>([
+    [L.plaster, "plaster"],
+    [L.tile, "tiles"],
+    [L.slate, "slate"],
+    [L.stoneWall, "stone"],
+    [L.wood, "wood"],
+    [L.woodDark, "wood"],
+    [L.thatch, "thatch"],
+    [L.mud, "earth"],
+    [L.redClay, "earth"],
+  ]);
+}
+
+/** Put the surface pictures on every batched mesh whose colour has one. */
+function applySurfaces(root: THREE.Object3D, L: YatraLook, tex: Map<SurfaceName, THREE.Texture>) {
+  if (!tex.size) return;
+  const byColor = surfaceFor(L);
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    const base = mesh.userData?.baseColor as number | undefined;
+    if (base === undefined) return;
+    const name = byColor.get(base);
+    const t = name ? tex.get(name) : undefined;
+    const mat = mesh.material as THREE.MeshLambertMaterial;
+    if (!t || mat.map === t) return;
+    mat.map = t;
+    // Keep the theme's colour as a tint, lifted so the picture shows through.
+    mat.color.setHex(base).lerp(new THREE.Color(0xffffff), 0.55);
+    mat.needsUpdate = true;
+  });
 }
 
 function disposeTree(obj: THREE.Object3D) {
@@ -436,7 +536,14 @@ export class WorldView {
     this.scene.add(this.ring);
     this.buildAll();
     this.resize();
+    void loadSurfaces().then((tex) => {
+      this.surfaces = tex;
+      applySurfaces(this.scene, this.look, tex);
+    });
   }
+
+  /** Seamless surface pictures, once loaded; applied again after each rebuild. */
+  private surfaces = new Map<SurfaceName, THREE.Texture>();
 
   get canvas() {
     return this.renderer?.domElement ?? null;
@@ -591,6 +698,25 @@ export class WorldView {
       const onPlatform = R.buildings.some((b) => b.kind === "chautari" && Math.hypot(b.x - t.x, b.z - t.z) < 0.5);
       tree(batch, L, t, R.height(t.x, t.z) + (onPlatform ? 0.85 : 0));
     }
+    // Soft round shadows under trees, one merged mesh (cheap on phones; no real shadows).
+    const blobs: THREE.BufferGeometry[] = [];
+    for (const t of R.trees) {
+      const r = (t.kind === "pipal" ? 2.6 : t.kind === "banana" ? 0.9 : 1.2) * t.scale;
+      const geo = new THREE.CircleGeometry(r, 14);
+      geo.rotateX(-Math.PI / 2);
+      geo.translate(t.x + 0.25 * t.scale, R.height(t.x, t.z) + 0.05, t.z + 0.25 * t.scale);
+      blobs.push(geo);
+    }
+    const mergedBlobs = blobs.length ? mergeGeometries(blobs, false) : null;
+    for (const b of blobs) b.dispose();
+    if (mergedBlobs) {
+      const shadowMesh = new THREE.Mesh(
+        mergedBlobs,
+        new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.16, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
+      );
+      shadowMesh.renderOrder = 1;
+      this.staticGroup.add(shadowMesh);
+    }
     // Mini game props: a carrom table, a chungi on the ground, a potter's wheel.
     for (const s of R.spots) {
       const y = R.height(s.x, s.z);
@@ -616,6 +742,7 @@ export class WorldView {
       this.staticGroup.add(disc);
     }
     this.staticGroup.add(batch.build());
+    applySurfaces(this.staticGroup, this.look, this.surfaces);
     this.staticGroup.add(farScenery(L));
   }
 
@@ -731,6 +858,7 @@ export class WorldView {
       homePart(batch, L, part, level, base);
     }
     this.homeGroup.add(batch.build());
+    applySurfaces(this.homeGroup, this.look, this.surfaces);
   }
 }
 

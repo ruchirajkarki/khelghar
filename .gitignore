@@ -45,3 +45,7 @@ next-env.d.ts
 .task-notes/
 dist/
 .turbo/
+
+# mutation testing (StrykerJS)
+reports/mutation/
+.stryker-tmp/

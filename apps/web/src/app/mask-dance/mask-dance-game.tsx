@@ -261,7 +261,7 @@ export function MaskDanceGame() {
 
       <div
         ref={boxRef}
-        className="relative h-[min(68vh,540px)] min-h-[340px] w-full touch-none overflow-hidden rounded-2xl bg-surface ring-1 ring-line select-none"
+        className="relative h-[min(68vh,540px)] min-h-[340px] w-full touch-none overflow-hidden rounded-md bg-surface ring-1 ring-line select-none"
         aria-label="Mask dance stage"
       />
 
@@ -338,7 +338,7 @@ function Hud({ stats, names }: { stats: DancerStats[]; names: string[] }) {
   return (
     <div className={`grid gap-3 ${stats.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
       {stats.map((s, i) => (
-        <div key={i} className="rounded-xl bg-surface px-3 py-2 ring-1 ring-line">
+        <div key={i} className="rounded-[5px] bg-surface px-3 py-2 ring-1 ring-line">
           <div className="flex items-baseline justify-between gap-2">
             <span className="truncate text-sm text-muted">{names[i] ?? ""}</span>
             <span className="font-heading text-xl font-bold tabular-nums">{s.score.toLocaleString()}</span>
@@ -379,10 +379,15 @@ function Pads({
         onTap(dancer, lane);
       }}
       onContextMenu={(e) => e.preventDefault()}
-      className="flex h-24 flex-1 touch-none flex-col items-center justify-center rounded-2xl font-heading text-base font-bold shadow-md sm:text-lg select-none active:scale-[0.97] sm:h-28"
+      className="relative flex h-24 flex-1 touch-none flex-col items-center justify-center overflow-hidden rounded-md font-heading text-lg select-none shadow-[inset_0_-5px_0_rgb(0_0_0/0.25),0_3px_6px_rgb(0_0_0/0.3)] transition-transform active:translate-y-0.5 active:shadow-[inset_0_-2px_0_rgb(0_0_0/0.25)] sm:h-28 sm:text-xl"
       style={{
-        background: lane === "drum" ? drum : cymbal,
-        border: `4px solid ${lane === "drum" ? drumRim : cymbalRim}`,
+        // Drum: a stretched skin with a darker centre patch and laced rim.
+        // Cymbal: brass with turned rings and a shine.
+        background:
+          lane === "drum"
+            ? `radial-gradient(circle at 50% 50%, transparent 0 30%, color-mix(in srgb, ${drumRim} 50%, transparent) 31% 33%, transparent 34%), radial-gradient(ellipse at 40% 35%, color-mix(in srgb, ${drum} 80%, white) 0%, ${drum} 55%, color-mix(in srgb, ${drum} 75%, black) 100%)`
+            : `repeating-radial-gradient(circle at 50% 50%, transparent 0 7px, rgb(0 0 0 / 0.07) 7px 8px), radial-gradient(ellipse at 35% 30%, color-mix(in srgb, ${cymbal} 55%, white) 0%, ${cymbal} 45%, color-mix(in srgb, ${cymbal} 70%, black) 100%)`,
+        border: `4px ${lane === "drum" ? "dashed" : "solid"} ${lane === "drum" ? drumRim : cymbalRim}`,
         color: readableOn(lane === "drum" ? drum : cymbal),
       }}
     >
@@ -440,7 +445,7 @@ function Choice<T extends string>({
             type="button"
             onClick={() => onChange(o.value)}
             aria-pressed={value === o.value}
-            className={`rounded-xl px-3 py-2 text-left text-sm ring-1 ${
+            className={`rounded-[5px] px-3 py-2 text-left text-sm ring-1 ${
               value === o.value ? "bg-accent text-accent-fg ring-accent" : "bg-surface-2 ring-line hover:brightness-110"
             }`}
           >
@@ -495,7 +500,7 @@ function Menu(props: {
 }) {
   const song = getSong(props.songId);
   return (
-    <div className="grid gap-5 rounded-2xl bg-surface p-5 ring-1 ring-line">
+    <div className="grid gap-5 rounded-md bg-surface p-5 ring-1 ring-line">
       <Choice
         label="How to play"
         value={props.mode}
@@ -539,7 +544,7 @@ function Menu(props: {
         </p>
         <button
           onClick={props.onStart}
-          className="rounded-xl bg-accent px-6 py-3 font-heading text-lg font-bold text-accent-fg hover:brightness-110"
+          className="rounded-[5px] bg-accent px-6 py-3 font-heading text-lg font-bold text-accent-fg hover:brightness-110"
         >
           Start dancing
         </button>
@@ -550,7 +555,7 @@ function Menu(props: {
 
 function ResultCard({ name, r, winner }: { name: string; r: RunSummary; winner?: boolean }) {
   return (
-    <div className={`rounded-xl bg-surface-2 p-4 ring-1 ${winner ? "ring-accent" : "ring-line"}`}>
+    <div className={`rounded-[5px] bg-surface-2 p-4 ring-1 ${winner ? "ring-accent" : "ring-line"}`}>
       <div className="flex items-baseline justify-between gap-2">
         <span className="truncate font-semibold">{name}</span>
         <span className="font-heading text-4xl font-bold">{r.grade}</span>
@@ -595,7 +600,7 @@ function Results(props: {
   const two = results.length > 1;
   const winner = two ? (props.winnerOverride !== undefined ? props.winnerOverride : danceOffWinner(results[0], results[1])) : null;
   return (
-    <div className="grid gap-4 rounded-2xl bg-surface p-5 ring-1 ring-line">
+    <div className="grid gap-4 rounded-md bg-surface p-5 ring-1 ring-line">
       <div>
         <h2 className="font-heading text-2xl font-bold">
           {two ? (winner === null ? "It's a draw!" : `${names[winner]} wins the dance-off!`) : crowdLine(results[0])}
@@ -612,12 +617,12 @@ function Results(props: {
       </div>
       <div className="flex flex-wrap gap-3">
         {props.onAgain && (
-          <button onClick={props.onAgain} className="rounded-xl bg-accent px-5 py-2.5 font-bold text-accent-fg hover:brightness-110">
+          <button onClick={props.onAgain} className="rounded-[5px] bg-accent px-5 py-2.5 font-bold text-accent-fg hover:brightness-110">
             {props.againLabel ?? "Dance again"}
           </button>
         )}
         {props.onMenu && (
-          <button onClick={props.onMenu} className="rounded-xl bg-surface-2 px-5 py-2.5 ring-1 ring-line hover:brightness-110">
+          <button onClick={props.onMenu} className="rounded-[5px] bg-surface-2 px-5 py-2.5 ring-1 ring-line hover:brightness-110">
             Choose another song
           </button>
         )}
@@ -654,7 +659,7 @@ function Online(props: {
   };
 
   return (
-    <div className="grid gap-5 rounded-2xl bg-surface p-5 ring-1 ring-line">
+    <div className="grid gap-5 rounded-md bg-surface p-5 ring-1 ring-line">
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-heading text-xl font-bold">Dance-off online</h2>
         <button onClick={() => props.setMode("solo")} className="text-sm text-muted hover:text-fg">
@@ -679,7 +684,7 @@ function Online(props: {
             localStorage.setItem(NAME_KEY, props.name);
             void room.create(props.name || "Dancer", props.songId, props.difficulty);
           }}
-          className="rounded-xl bg-accent px-5 py-2.5 font-bold text-accent-fg hover:brightness-110 disabled:opacity-60"
+          className="rounded-[5px] bg-accent px-5 py-2.5 font-bold text-accent-fg hover:brightness-110 disabled:opacity-60"
         >
           Make a room
         </button>
@@ -690,13 +695,13 @@ function Online(props: {
               value={code}
               onChange={(e) => setCode(normalizeCode(e.target.value))}
               placeholder="ABCD"
-              className="w-28 rounded-lg bg-surface-2 px-3 py-2 font-mono uppercase tracking-widest ring-1 ring-line"
+              className="w-28 rounded-[5px] bg-surface-2 px-3 py-2 font-mono uppercase tracking-widest ring-1 ring-line"
             />
           </label>
           <button
             type="submit"
             disabled={code.length !== 4 || room.conn.status === "connecting"}
-            className="rounded-xl bg-surface-2 px-4 py-2 ring-1 ring-line hover:brightness-110 disabled:opacity-60"
+            className="rounded-[5px] bg-surface-2 px-4 py-2 ring-1 ring-line hover:brightness-110 disabled:opacity-60"
           >
             Join
           </button>
@@ -759,7 +764,7 @@ function OnlineRoom({
   }
 
   return (
-    <div className="grid gap-4 rounded-2xl bg-surface p-5 ring-1 ring-line">
+    <div className="grid gap-4 rounded-md bg-surface p-5 ring-1 ring-line">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm text-muted">Room code</p>
@@ -771,7 +776,7 @@ function OnlineRoom({
       </div>
       <ul className="grid gap-2 sm:grid-cols-2">
         {table.seats.map((s, i) => (
-          <li key={i} className="rounded-xl bg-surface-2 px-3 py-2 ring-1 ring-line">
+          <li key={i} className="rounded-[5px] bg-surface-2 px-3 py-2 ring-1 ring-line">
             {s ? (
               <>
                 <span className="font-semibold">{s.name}</span>
@@ -801,7 +806,7 @@ function OnlineRoom({
                 onGesture();
                 room.send("start", {});
               }}
-              className="rounded-xl bg-accent px-6 py-3 font-heading text-lg font-bold text-accent-fg hover:brightness-110"
+              className="rounded-[5px] bg-accent px-6 py-3 font-heading text-lg font-bold text-accent-fg hover:brightness-110"
             >
               Start the dance-off
             </button>

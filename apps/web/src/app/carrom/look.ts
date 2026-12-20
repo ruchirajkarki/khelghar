@@ -58,9 +58,19 @@ export function carromLook(theme: Theme): CarromLook {
   });
   return {
     // Carved themes get a warm, wooden board; flat and neon ones keep their own surface.
-    frame: glow ? board.rim : mix(board.rim, ui.accent, pieces.finish === "carved" ? 0.22 : 0),
+    frame: glow
+      ? board.rim
+      : pieces.finish === "carved"
+        ? mix(mix(ui.accent, 0x000000, 0.55), board.rim, 0.3)
+        : board.rim,
     frameEdge: board.rimShadow,
-    surface: pieces.finish === "carved" ? mix(board.base, ui.accent, 0.3) : board.base,
+    // Stone themes get a pale plywood surface, like a real board.
+    surface:
+      board.surface === "stone"
+        ? mix(mix(ui.accent, 0xffffff, 0.5), board.base, 0.25)
+        : pieces.finish === "carved"
+          ? mix(board.base, ui.accent, 0.3)
+          : board.base,
     surfaceGrain: board.texture.length ? board.texture : [mix(board.base, dark, 0.08)],
     line: board.line,
     lineAccent: board.lineAccent,

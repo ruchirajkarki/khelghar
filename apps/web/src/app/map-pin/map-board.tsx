@@ -19,6 +19,7 @@ import {
   type LonLat,
   type Target,
 } from "@khelghar/map-pin";
+import { useAtlas } from "@/lib/art/dom";
 
 const PAD = 12;
 const ZOOMS = [1, 1.6, 2.5, 4];
@@ -227,15 +228,24 @@ function ZoomButton({
 function PinMark({ at, unit, label, you }: { at: LonLat; unit: number; label: string; you: boolean }) {
   const [x, y] = toBoard(at);
   const r = (you ? 6 : 5) * unit;
+  const atlas = useAtlas("map-pin");
+  const f = you ? atlas?.frames.pin : undefined;
   return (
     <g transform={`translate(${x} ${y})`} pointerEvents="none">
+      {atlas && f ? (
+        // Your pin as the painted pin picture (lib/art), its point on the spot.
+        <svg x={-r * 1.1} y={-r * 3.1} width={r * 2.2} height={r * 3.1} viewBox={`${f.x} ${f.y} ${f.w} ${f.h}`} preserveAspectRatio="xMidYMax meet">
+          <image href={atlas.url} width={atlas.w} height={atlas.h} />
+        </svg>
+      ) : (
       <path
         d={`M0 0 L${-r * 0.7} ${-r * 1.6} A${r} ${r} 0 1 1 ${r * 0.7} ${-r * 1.6} Z`}
         fill={you ? "var(--k-accent)" : "var(--k-muted)"}
         stroke="var(--k-bg)"
         strokeWidth={1 * unit}
       />
-      <circle cy={-r * 2.1} r={r * 0.35} fill="var(--k-bg)" />
+      )}
+      {!(atlas && f) && <circle cy={-r * 2.1} r={r * 0.35} fill="var(--k-bg)" />}
       {label && (
         <text
           y={-r * 3.4}

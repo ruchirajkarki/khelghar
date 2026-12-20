@@ -244,7 +244,7 @@ function RideStage({ trail, startAt, canShoot, onShot, viewRef, overlay }: RideP
 
   return (
     <div
-      className="relative mx-auto w-full overflow-hidden rounded-2xl ring-1 ring-line"
+      className="relative mx-auto w-full overflow-hidden rounded-md ring-1 ring-line"
       // Fit the whole jungle on a laptop screen: never taller than the window allows.
       style={{ maxWidth: "max(20rem, calc((100svh - 13rem) * 5 / 3))" }}
     >
@@ -281,7 +281,7 @@ function Hud({ timeLeft, film, score, toast }: { timeLeft: number; film: number;
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
       <span className="font-semibold tabular-nums">⏱ {Math.max(0, Math.ceil(timeLeft / 1000))} s</span>
-      <span className="font-semibold tabular-nums">📷 {film} left</span>
+      <span className="font-semibold tabular-nums">{film} shots left</span>
       <span className="font-semibold tabular-nums">Album {score}</span>
       <span className="min-h-5 text-muted" aria-live="polite">
         {toast}
@@ -292,7 +292,7 @@ function Hud({ timeLeft, film, score, toast }: { timeLeft: number; film: number;
 
 function BigText({ children }: { children: ReactNode }) {
   return (
-    <p className="rounded-2xl bg-bg/75 px-5 py-3 text-center font-heading text-2xl font-bold text-fg sm:text-4xl">
+    <p className="rounded-md bg-bg/75 px-5 py-3 text-center font-heading text-2xl font-bold text-fg sm:text-4xl">
       {children}
     </p>
   );
@@ -512,7 +512,7 @@ function PhotoCard({ photo, trail, viewRef, counts }: { photo: Photo; trail: Tra
 
   const sp = photo.species ? getSpecies(photo.species) : null;
   return (
-    <figure className="overflow-hidden rounded-xl bg-surface ring-1 ring-line">
+    <figure className="overflow-hidden rounded-[5px] bg-surface ring-1 ring-line">
       <div className="aspect-[13/9] w-full bg-surface-2">
         {src && (
           // eslint-disable-next-line @next/next/no-img-element -- a photo drawn in the browser
@@ -708,7 +708,7 @@ function Scoreboard({ trip }: { trip: TripView }) {
             </span>
             {trip.phase !== "lobby" && (
               <span className="tabular-nums text-muted">
-                {p.score} · {p.shotsTaken} 📷
+                {p.score} · {p.shotsTaken} shots
               </span>
             )}
           </li>

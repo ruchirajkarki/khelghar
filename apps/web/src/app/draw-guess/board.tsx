@@ -139,7 +139,7 @@ export function Board({
   };
 
   return (
-    <div ref={wrapRef} className="relative w-full overflow-hidden rounded-2xl ring-1 ring-line">
+    <div ref={wrapRef} className="relative w-full overflow-hidden rounded-md ring-1 ring-line">
       <canvas
         ref={canvasRef}
         className={`block w-full touch-none ${canDraw ? "cursor-crosshair" : "cursor-default"}`}

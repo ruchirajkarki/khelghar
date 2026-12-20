@@ -23,7 +23,48 @@ const SPEEDS = [
   { v: 4, label: "Very fast", icon: "▶▶▶" },
 ] as const;
 
-const WEATHER_ICON: Record<Weather, string> = { clear: "☀️", cloudy: "⛅", rain: "🌧️", snow: "❄️", storm: "⛈️" };
+/** Small drawn weather marks (no emoji), in the text colour. */
+function WeatherIcon({ w, className = "inline-block size-4 align-[-2px]" }: { w: Weather; className?: string }) {
+  const cloud = <path d="M6 15a4 4 0 0 1 .6-7.95A5 5 0 0 1 16 8.5a3.3 3.3 0 0 1 .5 6.5Z" fill="currentColor" opacity="0.85" />;
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-label={WEATHER_INFO[w].name} role="img">
+      {w === "clear" && (
+        <g stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none">
+          <circle cx="12" cy="12" r="4.2" fill="currentColor" />
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+            <path key={a} d="M12 2.5v2.5" transform={`rotate(${a} 12 12)`} />
+          ))}
+        </g>
+      )}
+      {w === "cloudy" && (
+        <>
+          <circle cx="15.5" cy="7.5" r="3.5" fill="currentColor" opacity="0.5" />
+          {cloud}
+        </>
+      )}
+      {w === "rain" && (
+        <>
+          {cloud}
+          <path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </>
+      )}
+      {w === "snow" && (
+        <>
+          {cloud}
+          {[8, 12, 16].map((x) => (
+            <circle key={x} cx={x} cy="20" r="1.3" fill="currentColor" />
+          ))}
+        </>
+      )}
+      {w === "storm" && (
+        <>
+          {cloud}
+          <path d="M12.5 15.5l-2.5 4h2.5l-1.5 3.5" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinejoin="round" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 type Tab = "lodge" | "porters" | "goals" | "diary";
 type Modal = { kind: "intro" } | { kind: "away"; summary: AwaySummary } | null;
@@ -221,7 +262,7 @@ export function TeahouseGame() {
   };
 
   if (loading) {
-    return <div className="rounded-xl border border-line bg-surface p-8 text-center text-muted">Walking up to your teahouse…</div>;
+    return <div className="rounded-[5px] border border-line bg-surface p-8 text-center text-muted">Walking up to your teahouse…</div>;
   }
 
   return (
@@ -229,11 +270,11 @@ export function TeahouseGame() {
       {game && <TopBar game={game} speed={speed} setSpeed={setSpeed} />}
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="relative overflow-hidden rounded-xl border border-line bg-surface">
+        <div className="relative overflow-hidden rounded-[5px] border border-line bg-surface">
           <div ref={containerRef} className="aspect-[5/4] w-full sm:aspect-[16/10]" />
           {game && <NightStrip game={game} />}
           {toast && (
-            <div className="absolute inset-x-0 top-3 mx-auto w-fit max-w-[90%] rounded-full bg-surface-2 px-4 py-1.5 text-sm shadow ring-1 ring-line">
+            <div className="absolute inset-x-0 top-3 mx-auto w-fit max-w-[90%] rounded-[4px] bg-surface-2 px-4 py-1.5 text-sm shadow ring-1 ring-line">
               {toast}
             </div>
           )}
@@ -245,7 +286,7 @@ export function TeahouseGame() {
         </div>
 
         {game && (
-          <div className="rounded-xl border border-line bg-surface">
+          <div className="rounded-[5px] border border-line bg-surface">
             <div className="flex border-b border-line text-sm">
               {(["lodge", "porters", "goals", "diary"] as const).map((t) => (
                 <button
@@ -296,16 +337,19 @@ export function TeahouseGame() {
 function TopBar({ game, speed, setSpeed }: { game: GameState; speed: number; setSpeed: (n: number) => void }) {
   const season = seasonOf(game.day);
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-surface px-3 py-2">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[5px] border border-line bg-surface px-3 py-2">
       <div className="text-sm">
         <div className="font-semibold">
           {SEASON_INFO[season].name}, day {dayOfSeason(game.day) + 1}
           <span className="font-normal text-muted"> · year {yearOf(game.day)}</span>
         </div>
         <div className="text-muted">
-          {WEATHER_ICON[game.weather]} {WEATHER_INFO[game.weather].name}
+          <WeatherIcon w={game.weather} /> {WEATHER_INFO[game.weather].name}
           <span className="ml-2 text-xs">
-            then {game.forecast.map((w) => WEATHER_ICON[w]).join(" ")}
+            then{" "}
+            {game.forecast.map((w, i) => (
+              <WeatherIcon key={i} w={w} className="ml-0.5 inline-block size-3.5 align-[-2px]" />
+            ))}
           </span>
         </div>
       </div>
@@ -682,7 +726,7 @@ function DiaryTab({ game }: { game: GameState }) {
 
 function Intro({ onStart }: { onStart: () => void }) {
   return (
-    <div className="max-w-md rounded-xl bg-surface p-5 text-sm shadow-lg ring-1 ring-line">
+    <div className="max-w-md rounded-[5px] bg-surface p-5 text-sm shadow-lg ring-1 ring-line">
       <h2 className="font-heading text-xl font-bold">Your teahouse on the trail</h2>
       <p className="mt-2 text-muted">
         You have a two-room teahouse by the river, one porter and {rupees(25_000)}. Trekkers walk past every day wanting a bed,
@@ -703,7 +747,7 @@ function Intro({ onStart }: { onStart: () => void }) {
 
 function Away({ summary, onClose }: { summary: AwaySummary; onClose: () => void }) {
   return (
-    <div className="max-w-sm rounded-xl bg-surface p-5 text-sm shadow-lg ring-1 ring-line">
+    <div className="max-w-sm rounded-[5px] bg-surface p-5 text-sm shadow-lg ring-1 ring-line">
       <h2 className="font-heading text-xl font-bold">While you were away</h2>
       <p className="mt-2 text-muted">
         {summary.days} day{summary.days === 1 ? "" : "s"} passed on the trail. Your lodges hosted {summary.guests} guests and took in {rupees(summary.income)}.
@@ -719,7 +763,7 @@ function Away({ summary, onClose }: { summary: AwaySummary; onClose: () => void 
 
 function HowToPlay() {
   return (
-    <details className="rounded-xl border border-line bg-surface p-3 text-sm">
+    <details className="rounded-[5px] border border-line bg-surface p-3 text-sm">
       <summary className="cursor-pointer font-semibold">How to play</summary>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">
         <li>Each day trekkers set off up the trail. Each night some sleep at your lodges, if you have beds free.</li>
@@ -738,7 +782,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   return (
     <button
       onClick={onClick}
-      className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-line ${on ? "bg-accent text-accent-fg" : "bg-surface-2 text-muted hover:text-fg"}`}
+      className={`rounded-[4px] px-3 py-1 text-xs font-semibold ring-1 ring-line ${on ? "bg-accent text-accent-fg" : "bg-surface-2 text-muted hover:text-fg"}`}
     >
       {children}
     </button>

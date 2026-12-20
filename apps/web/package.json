@@ -6,7 +6,6 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
@@ -53,7 +52,7 @@
     "@khelghar/antakshari": "workspace:*",
     "@khelghar/paragliding": "workspace:*",
     "@khelghar/map-pin": "workspace:*",
-    "@khelghar/gadhi": "workspace:*",
+    "@khelghar/khukuri-kingdoms": "workspace:*",
     "@khelghar/yatra": "workspace:*",
     "three": "^0.187.0"
   },
@@ -65,8 +64,6 @@
     "@types/react-dom": "^19",
     "dotenv": "^18.0.10",
     "drizzle-kit": "^0.31.11",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "@types/three": "^0.187.0"

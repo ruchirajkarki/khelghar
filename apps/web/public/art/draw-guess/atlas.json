@@ -1,0 +1,214 @@
+{
+ "frames": {
+  "easel": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 154,
+    "h": 208
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 154,
+    "h": 208
+   },
+   "sourceSize": {
+    "w": 154,
+    "h": 208
+   }
+  },
+  "brush": {
+   "frame": {
+    "x": 158,
+    "y": 2,
+    "w": 174,
+    "h": 204
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 174,
+    "h": 204
+   },
+   "sourceSize": {
+    "w": 174,
+    "h": 204
+   }
+  },
+  "paper": {
+   "frame": {
+    "x": 334,
+    "y": 2,
+    "w": 164,
+    "h": 200
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 164,
+    "h": 200
+   },
+   "sourceSize": {
+    "w": 164,
+    "h": 200
+   }
+  },
+  "pencil": {
+   "frame": {
+    "x": 500,
+    "y": 2,
+    "w": 180,
+    "h": 194
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 194
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 194
+   }
+  },
+  "pot-red": {
+   "frame": {
+    "x": 682,
+    "y": 2,
+    "w": 174,
+    "h": 194
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 174,
+    "h": 194
+   },
+   "sourceSize": {
+    "w": 174,
+    "h": 194
+   }
+  },
+  "pot-yellow": {
+   "frame": {
+    "x": 2,
+    "y": 212,
+    "w": 174,
+    "h": 194
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 174,
+    "h": 194
+   },
+   "sourceSize": {
+    "w": 174,
+    "h": 194
+   }
+  },
+  "pot-blue": {
+   "frame": {
+    "x": 178,
+    "y": 212,
+    "w": 176,
+    "h": 194
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 194
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 194
+   }
+  },
+  "pot-green": {
+   "frame": {
+    "x": 356,
+    "y": 212,
+    "w": 174,
+    "h": 194
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 174,
+    "h": 194
+   },
+   "sourceSize": {
+    "w": 174,
+    "h": 194
+   }
+  },
+  "pot-orange": {
+   "frame": {
+    "x": 532,
+    "y": 212,
+    "w": 174,
+    "h": 194
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 174,
+    "h": 194
+   },
+   "sourceSize": {
+    "w": 174,
+    "h": 194
+   }
+  },
+  "eraser": {
+   "frame": {
+    "x": 708,
+    "y": 212,
+    "w": 174,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 174,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 174,
+    "h": 168
+   }
+  }
+ },
+ "animations": {},
+ "meta": {
+  "image": "atlas.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 408
+  },
+  "scale": "1"
+ }
+}

@@ -1,0 +1,635 @@
+{
+ "frames": {
+  "deer-0": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 122,
+    "h": 132
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 122,
+    "h": 132
+   },
+   "sourceSize": {
+    "w": 122,
+    "h": 132
+   }
+  },
+  "deer-2": {
+   "frame": {
+    "x": 126,
+    "y": 2,
+    "w": 136,
+    "h": 130
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 136,
+    "h": 130
+   },
+   "sourceSize": {
+    "w": 136,
+    "h": 130
+   }
+  },
+  "jeep-2": {
+   "frame": {
+    "x": 264,
+    "y": 2,
+    "w": 196,
+    "h": 124
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 124
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 124
+   }
+  },
+  "peacock-2": {
+   "frame": {
+    "x": 462,
+    "y": 2,
+    "w": 144,
+    "h": 124
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 124
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 124
+   }
+  },
+  "elephant-0": {
+   "frame": {
+    "x": 608,
+    "y": 2,
+    "w": 176,
+    "h": 118
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 118
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 118
+   }
+  },
+  "elephant-2": {
+   "frame": {
+    "x": 786,
+    "y": 2,
+    "w": 188,
+    "h": 118
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 188,
+    "h": 118
+   },
+   "sourceSize": {
+    "w": 188,
+    "h": 118
+   }
+  },
+  "elephant-1": {
+   "frame": {
+    "x": 2,
+    "y": 136,
+    "w": 178,
+    "h": 116
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 178,
+    "h": 116
+   },
+   "sourceSize": {
+    "w": 178,
+    "h": 116
+   }
+  },
+  "jeeptop-2": {
+   "frame": {
+    "x": 182,
+    "y": 136,
+    "w": 202,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 202,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 202,
+    "h": 112
+   }
+  },
+  "jeep-0": {
+   "frame": {
+    "x": 386,
+    "y": 136,
+    "w": 200,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 110
+   }
+  },
+  "jeep-1": {
+   "frame": {
+    "x": 588,
+    "y": 136,
+    "w": 200,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 110
+   }
+  },
+  "peacock-0": {
+   "frame": {
+    "x": 790,
+    "y": 136,
+    "w": 176,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 110
+   }
+  },
+  "peacock-1": {
+   "frame": {
+    "x": 2,
+    "y": 254,
+    "w": 152,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 152,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 152,
+    "h": 108
+   }
+  },
+  "grass-l": {
+   "frame": {
+    "x": 156,
+    "y": 254,
+    "w": 182,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 182,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 182,
+    "h": 108
+   }
+  },
+  "jeeptop-1": {
+   "frame": {
+    "x": 340,
+    "y": 254,
+    "w": 200,
+    "h": 104
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 104
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 104
+   }
+  },
+  "rhino-0": {
+   "frame": {
+    "x": 542,
+    "y": 254,
+    "w": 184,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 102
+   }
+  },
+  "rhino-1": {
+   "frame": {
+    "x": 728,
+    "y": 254,
+    "w": 188,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 188,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 188,
+    "h": 102
+   }
+  },
+  "rhino-2": {
+   "frame": {
+    "x": 2,
+    "y": 364,
+    "w": 186,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 186,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 186,
+    "h": 102
+   }
+  },
+  "jeeptop-0": {
+   "frame": {
+    "x": 190,
+    "y": 364,
+    "w": 200,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 100
+   }
+  },
+  "frame-a": {
+   "frame": {
+    "x": 392,
+    "y": 364,
+    "w": 154,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 154,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 154,
+    "h": 100
+   }
+  },
+  "frame-b": {
+   "frame": {
+    "x": 548,
+    "y": 364,
+    "w": 156,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 156,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 156,
+    "h": 100
+   }
+  },
+  "grass-m": {
+   "frame": {
+    "x": 706,
+    "y": 364,
+    "w": 144,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 98
+   }
+  },
+  "tiger-1": {
+   "frame": {
+    "x": 2,
+    "y": 468,
+    "w": 190,
+    "h": 90
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 190,
+    "h": 90
+   },
+   "sourceSize": {
+    "w": 190,
+    "h": 90
+   }
+  },
+  "deer-1": {
+   "frame": {
+    "x": 194,
+    "y": 468,
+    "w": 140,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 88
+   }
+  },
+  "tiger-0": {
+   "frame": {
+    "x": 336,
+    "y": 468,
+    "w": 190,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 190,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 190,
+    "h": 86
+   }
+  },
+  "tiger-2": {
+   "frame": {
+    "x": 528,
+    "y": 468,
+    "w": 202,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 202,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 202,
+    "h": 86
+   }
+  },
+  "grass-s": {
+   "frame": {
+    "x": 732,
+    "y": 468,
+    "w": 102,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 102,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 102,
+    "h": 84
+   }
+  },
+  "croc-1": {
+   "frame": {
+    "x": 2,
+    "y": 560,
+    "w": 266,
+    "h": 72
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 266,
+    "h": 72
+   },
+   "sourceSize": {
+    "w": 266,
+    "h": 72
+   }
+  },
+  "croc-2": {
+   "frame": {
+    "x": 270,
+    "y": 560,
+    "w": 236,
+    "h": 66
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 236,
+    "h": 66
+   },
+   "sourceSize": {
+    "w": 236,
+    "h": 66
+   }
+  },
+  "croc-0": {
+   "frame": {
+    "x": 508,
+    "y": 560,
+    "w": 242,
+    "h": 62
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 242,
+    "h": 62
+   },
+   "sourceSize": {
+    "w": 242,
+    "h": 62
+   }
+  }
+ },
+ "animations": {
+  "jeep": [
+   "jeep-0",
+   "jeep-1",
+   "jeep-2"
+  ],
+  "jeeptop": [
+   "jeeptop-0",
+   "jeeptop-1",
+   "jeeptop-2"
+  ],
+  "rhino": [
+   "rhino-0",
+   "rhino-1",
+   "rhino-2"
+  ],
+  "tiger": [
+   "tiger-0",
+   "tiger-1",
+   "tiger-2"
+  ],
+  "elephant": [
+   "elephant-0",
+   "elephant-1",
+   "elephant-2"
+  ],
+  "deer": [
+   "deer-0",
+   "deer-1",
+   "deer-2"
+  ],
+  "peacock": [
+   "peacock-0",
+   "peacock-1",
+   "peacock-2"
+  ],
+  "croc": [
+   "croc-0",
+   "croc-1",
+   "croc-2"
+  ]
+ },
+ "meta": {
+  "image": "atlas.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 634
+  },
+  "scale": "1"
+ }
+}

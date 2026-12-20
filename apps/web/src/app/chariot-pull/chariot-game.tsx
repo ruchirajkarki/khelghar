@@ -394,7 +394,7 @@ function PullTable({
         <LobbyPanel view={view} isHost={isHost} send={send} onLeave={onLeave} />
       )}
 
-      <div className="relative overflow-hidden rounded-2xl ring-1 ring-line">
+      <div className="relative overflow-hidden rounded-md ring-1 ring-line">
         <div ref={containerRef} className="h-[min(110vw,30rem)] w-full sm:h-[30rem]" />
 
         {run && (
@@ -427,13 +427,13 @@ function PullTable({
         )}
 
         {banner && playing && (
-          <p className="pointer-events-none absolute inset-x-0 top-16 mx-auto w-fit max-w-[90%] rounded-full bg-black/60 px-4 py-1.5 text-center text-sm font-semibold text-white">
+          <p className="pointer-events-none absolute inset-x-0 top-16 mx-auto w-fit max-w-[90%] rounded-[4px] bg-black/60 px-4 py-1.5 text-center text-sm font-semibold text-white">
             {banner}
           </p>
         )}
 
         {playing && (countIn !== null || cue) && (
-          <div className="pointer-events-none absolute bottom-3 left-3 rounded-2xl bg-black/55 px-4 py-2 text-white">
+          <div className="pointer-events-none absolute bottom-3 left-3 rounded-md bg-black/55 px-4 py-2 text-white">
             {countIn !== null ? (
               <p className="text-3xl font-bold tabular-nums">{countIn}</p>
             ) : (
@@ -484,7 +484,7 @@ function PullButtons({ onPull, cue }: { onPull: (a: Action) => void; cue: Cue | 
         onPull(a);
       }}
       onContextMenu={(e) => e.preventDefault()}
-      className={`select-none rounded-2xl px-3 py-5 text-lg font-bold ring-1 transition active:scale-95 sm:py-6 ${
+      className={`select-none rounded-md px-3 py-5 text-lg font-bold ring-1 transition active:scale-95 sm:py-6 ${
         cue === a ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line"
       }`}
       style={{ touchAction: "manipulation" }}

@@ -44,20 +44,19 @@ import { playSound } from "@/lib/sound";
 import { WheelAudio } from "./audio";
 import { SOUNDS, potteryLook } from "./look";
 import type { PotFrame, Scene, WheelView } from "./wheel-view";
+import { lobbyUi } from "@/components/lobby/ui";
 
 const PROGRESS_KEY = "khelghar:mato:progress";
 
 const ui = {
-  panel: "rounded-2xl bg-surface p-4 ring-1 ring-line",
-  button:
-    "rounded-full bg-accent px-5 py-2.5 font-semibold text-accent-fg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40",
-  quietButton:
-    "rounded-full bg-surface-2 px-4 py-2 text-sm font-semibold text-fg ring-1 ring-line transition hover:opacity-80 disabled:opacity-40",
+  panel: lobbyUi.panel,
+  button: lobbyUi.button,
+  quietButton: lobbyUi.quietButton,
   chip: (on: boolean) =>
-    `rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 transition ${
+    `rounded-[4px] px-3.5 py-1.5 text-sm font-semibold ring-1 transition ${
       on ? "bg-accent text-accent-fg ring-accent" : "bg-surface-2 text-fg ring-line hover:ring-accent/60"
     }`,
-  label: "text-xs font-semibold uppercase tracking-wider text-muted",
+  label: lobbyUi.label,
 };
 
 type Phase = "menu" | Scene;
@@ -500,7 +499,7 @@ export function PotteryGame() {
       <div className="space-y-3">
         <div
           ref={containerRef}
-          className="relative h-[min(62vh,520px)] min-h-[360px] w-full select-none overflow-hidden rounded-2xl ring-1 ring-line"
+          className="relative h-[min(62vh,520px)] min-h-[360px] w-full select-none overflow-hidden rounded-md ring-1 ring-line"
           style={{ background: toHex(look.ground), touchAction: "none" }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -517,18 +516,18 @@ export function PotteryGame() {
           }
         >
           {phase === "shape" && (
-            <div className="pointer-events-none absolute left-3 top-3 rounded-xl bg-bg/80 px-3 py-1.5 text-sm font-semibold text-fg ring-1 ring-line">
+            <div className="pointer-events-none absolute left-3 top-3 rounded-[5px] bg-bg/80 px-3 py-1.5 text-sm font-semibold text-fg ring-1 ring-line">
               Match: {liveScore}%
             </div>
           )}
           {phase === "fire" && (
-            <div className="pointer-events-none absolute left-3 top-3 rounded-xl bg-bg/80 px-3 py-1.5 text-sm font-semibold text-fg ring-1 ring-line">
+            <div className="pointer-events-none absolute left-3 top-3 rounded-[5px] bg-bg/80 px-3 py-1.5 text-sm font-semibold text-fg ring-1 ring-line">
               {heatWord} {heatInfo.lit && <span className="text-muted">· {Math.ceil(heatInfo.left)}s</span>}
             </div>
           )}
           {phase === "menu" && (
             <div className="pointer-events-none absolute inset-x-0 top-3 text-center">
-              <span className="rounded-xl bg-bg/80 px-3 py-1.5 text-sm font-semibold text-fg ring-1 ring-line">
+              <span className="rounded-[5px] bg-bg/80 px-3 py-1.5 text-sm font-semibold text-fg ring-1 ring-line">
                 Pick an order to start throwing
               </span>
             </div>
@@ -664,13 +663,13 @@ export function PotteryGame() {
                       key={n}
                       disabled={!open}
                       onClick={() => startOrder({ kind: "level", n })}
-                      className={`flex flex-col items-center rounded-xl px-1 py-2 text-sm ring-1 transition ${
+                      className={`flex flex-col items-center rounded-[5px] px-1 py-2 text-sm ring-1 transition ${
                         open ? "bg-surface-2 ring-line hover:ring-accent" : "bg-surface-2/40 text-muted ring-line/50"
                       }`}
                       aria-label={open ? `Order ${n}, ${stars} stars` : `Order ${n}, locked`}
                     >
                       <span className="font-bold">{n}</span>
-                      <span className="text-xs text-accent">{open ? starText(stars) : "🔒"}</span>
+                      <span className="text-xs text-accent">{open ? starText(stars) : "Locked"}</span>
                     </button>
                   );
                 })}

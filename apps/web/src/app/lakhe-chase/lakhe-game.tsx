@@ -222,7 +222,7 @@ function Lobby({ table, send }: { table: TableView; send: Send }) {
         <p className={ui.label}>At the table</p>
         <ul className="mt-2 flex flex-wrap gap-2">
           {seated.map((seat, i) => (
-            <li key={i} className={`rounded-full px-3 py-1 text-sm ring-1 ring-line ${seat ? "bg-surface-2" : "text-muted"}`}>
+            <li key={i} className={`rounded-[4px] px-3 py-1 text-sm ring-1 ring-line ${seat ? "bg-surface-2" : "text-muted"}`}>
               {seat ? `${seat.name}${seat.isHost ? " (host)" : ""}${seat.isYou ? " · you" : ""}` : "bot"}
             </li>
           ))}

@@ -3,10 +3,17 @@ import { TIHAR_LIGHTS } from "./tihar-lights";
 import { CHIYA } from "./chiya";
 import type { Theme } from "./types";
 
-const SERIF = 'Iowan Old Style, "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif';
-const SANS = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
-const ROUNDED = 'ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, sans-serif';
-const MONO = 'ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace';
+/*
+ * Fonts are self-hosted from apps/web/public/fonts (SIL OFL, see /credits).
+ * All three cover Devanagari as well as Latin, so Nepali text matches.
+ *   Rozha One: high-contrast display face, like carved temple lettering.
+ *   Martel: sturdy serif for headings.
+ *   Mukta: the body face in every theme.
+ * Keep the system fallbacks: canvases and slow connections use them first.
+ */
+const ROZHA = '"Rozha One", "Palatino Linotype", Palatino, Georgia, serif';
+const MARTEL = 'Martel, Georgia, "Times New Roman", serif';
+const MUKTA = 'Mukta, "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
 
 /** 1. Carved stone board, wooden pieces, warm lamp light. The default. */
 export const templeStone: Theme = {
@@ -24,7 +31,7 @@ export const templeStone: Theme = {
     border: 0x4a3828,
     danger: 0xe0644a,
   },
-  fonts: { heading: SERIF, body: SANS },
+  fonts: { heading: ROZHA, body: MUKTA },
   board: {
     surface: "stone",
     base: 0x9c9182,
@@ -71,44 +78,44 @@ export const templeStone: Theme = {
   },
 };
 
-/** 2. Bright, clean and flat. */
+/** 2. Bright and flat: warm paper, ink and sindoor red. */
 export const modern: Theme = {
   id: "modern",
   name: "Modern",
-  description: "Bright, clean and flat.",
+  description: "Bright and flat, on warm paper with a sindoor red.",
   ui: {
-    background: 0xf5f6fa,
-    surface: 0xffffff,
-    surfaceRaised: 0xeef0f6,
-    text: 0x14161f,
-    textMuted: 0x5f6475,
-    accent: 0x4f46e5,
-    accentText: 0xffffff,
-    border: 0xdfe2ec,
-    danger: 0xe11d48,
+    background: 0xf6f2ec,
+    surface: 0xfffcf7,
+    surfaceRaised: 0xede6dc,
+    text: 0x1f1b16,
+    textMuted: 0x6b6258,
+    accent: 0xc0392b,
+    accentText: 0xfff8f1,
+    border: 0xded5c8,
+    danger: 0xa8231a,
   },
-  fonts: { heading: ROUNDED, body: SANS },
+  fonts: { heading: MUKTA, body: MUKTA },
   board: {
     surface: "flat",
-    base: 0xffffff,
-    texture: [0xf1f3f9],
-    rim: 0xe4e7f0,
-    rimShadow: 0xc8cddc,
+    base: 0xfffcf7,
+    texture: [0xf3eee6],
+    rim: 0xe6ddd0,
+    rimShadow: 0xcbbfae,
     lineStyle: "plain",
-    line: 0xc3c8d8,
-    lineAccent: 0xffffff,
+    line: 0xc9bdac,
+    lineAccent: 0xfffcf7,
     lineWidth: 0.008,
-    point: 0x9aa1b6,
+    point: 0x9a8d7c,
     cornerRadius: 0.06,
   },
-  pieces: { finish: "flat", shadow: { color: 0x1e2340, alpha: 0.18 }, size: 0.34 },
+  pieces: { finish: "flat", shadow: { color: 0x2a1f14, alpha: 0.18 }, size: 0.34 },
   highlights: {
-    selectable: 0x4f46e5,
-    selected: 0x4f46e5,
-    move: 0x10b981,
-    capture: 0xf43f5e,
-    lastMove: 0x6366f1,
-    placeHint: 0x10b981,
+    selectable: 0xc0392b,
+    selected: 0xc0392b,
+    move: 0x2f7d5b,
+    capture: 0x1f1b16,
+    lastMove: 0xd9895a,
+    placeHint: 0x2f7d5b,
   },
   sounds: SOUND_SETS.crisp,
   games: {
@@ -148,7 +155,7 @@ export const dhaka: Theme = {
     border: 0x5a2228,
     danger: 0xff6b5b,
   },
-  fonts: { heading: '"Trebuchet MS", "Gill Sans", "Segoe UI", sans-serif', body: SANS },
+  fonts: { heading: ROZHA, body: MUKTA },
   board: {
     surface: "fabric",
     base: 0xa3202a,
@@ -209,7 +216,7 @@ export const himalayanSnow: Theme = {
     border: 0xc3d5e8,
     danger: 0xc2410c,
   },
-  fonts: { heading: '"Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif', body: SANS },
+  fonts: { heading: MARTEL, body: MUKTA },
   board: {
     surface: "snow",
     base: 0xeef5fc,
@@ -254,44 +261,44 @@ export const himalayanSnow: Theme = {
   },
 };
 
-/** 5. Dark board, glowing pieces. */
+/** 5. Dark board under the stars, lit by diyo lamps. */
 export const night: Theme = {
   id: "night",
   name: "Night",
-  description: "A dark board under the stars, with glowing pieces.",
+  description: "A dark board under the stars, lit by warm diyo lamps.",
   ui: {
-    background: 0x070a14,
-    surface: 0x0e1424,
-    surfaceRaised: 0x161e34,
-    text: 0xe4ecff,
-    textMuted: 0x8a97b8,
-    accent: 0x38e0c8,
-    accentText: 0x04110f,
-    border: 0x222d4a,
-    danger: 0xff5d8f,
+    background: 0x0e0f18,
+    surface: 0x161824,
+    surfaceRaised: 0x1f2230,
+    text: 0xeee7d8,
+    textMuted: 0x9c97a6,
+    accent: 0xf0b13e,
+    accentText: 0x1c1305,
+    border: 0x2d3042,
+    danger: 0xff7a6b,
   },
-  fonts: { heading: MONO, body: SANS },
+  fonts: { heading: MARTEL, body: MUKTA },
   board: {
     surface: "night",
     base: 0x0b1020,
-    texture: [0x1a2440, 0xffffff, 0x38e0c8],
+    texture: [0x1d2033, 0xfff6e0, 0xf0b13e],
     rim: 0x141c33,
     rimShadow: 0x000000,
     lineStyle: "glow",
-    line: 0x5d7cff,
-    lineAccent: 0x5d7cff,
+    line: 0xc99a4a,
+    lineAccent: 0xf0b13e,
     lineWidth: 0.006,
-    point: 0x9fb2ff,
+    point: 0xe8c98a,
     cornerRadius: 0.035,
   },
   pieces: { finish: "glow", shadow: { color: 0x000000, alpha: 0 }, size: 0.34 },
   highlights: {
-    selectable: 0x38e0c8,
-    selected: 0x38e0c8,
-    move: 0x38e0c8,
-    capture: 0xff5d8f,
-    lastMove: 0x9fb2ff,
-    placeHint: 0x5d7cff,
+    selectable: 0xf0b13e,
+    selected: 0xffd27a,
+    move: 0x9ccf7e,
+    capture: 0xff7a6b,
+    lastMove: 0xe8c98a,
+    placeHint: 0xc99a4a,
   },
   sounds: SOUND_SETS.synth,
   games: {
@@ -307,8 +314,8 @@ export const night: Theme = {
       },
       goat: {
         token: [0x06141a, 0x0a1d24, 0x0a1d24],
-        ring: 0x38e0c8,
-        emblem: 0x38e0c8,
+        ring: 0xe9e2d0,
+        emblem: 0xe9e2d0,
         emblemDetail: 0x0a1d24,
       },
     },

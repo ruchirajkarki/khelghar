@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { lobbyUi } from "@/components/lobby/ui";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   CONSONANT_ROWS,
@@ -32,6 +33,7 @@ import {
 import { toHex, type AksharTiles } from "@khelghar/themes";
 import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
+import { frameBackground, useAtlas } from "@/lib/art/dom";
 
 const GAME_KEY = "khelghar-akshar-game";
 const STATS_KEY = "khelghar-akshar-stats";
@@ -51,9 +53,12 @@ function formatCountdown(ms: number) {
   return `${h}h ${String(m).padStart(2, "0")}m`;
 }
 
+/** Tiles look like small wooden blocks: a lit top edge and a darker base. */
+const BLOCK = "inset 0 2px 0 rgb(255 255 255 / 0.16), inset 0 -4px 0 rgb(0 0 0 / 0.28), 0 2px 3px rgb(0 0 0 / 0.25)";
+
 function tileStyle(state: TileState | undefined, tiles: AksharTiles): CSSProperties {
   if (!state) return {};
-  return { background: toHex(tiles[state]), borderColor: toHex(tiles[state]), color: toHex(tiles.text) };
+  return { background: toHex(tiles[state]), borderColor: toHex(tiles[state]), color: toHex(tiles.text), boxShadow: BLOCK };
 }
 
 function keyStyle(state: KeyState | undefined, tiles: AksharTiles): CSSProperties {
@@ -64,6 +69,8 @@ function keyStyle(state: KeyState | undefined, tiles: AksharTiles): CSSPropertie
 export function AksharGame() {
   const { theme, soundOn } = useTheme();
   const tiles = theme.games.akshar;
+  // The painted wooden block (lib/art) behind letters being typed.
+  const woodTile = frameBackground(useAtlas("akshar"), "tile");
   const [game, setGame] = useState<GameState | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
   const [typed, setTyped] = useState("");
@@ -72,6 +79,8 @@ export function AksharGame() {
   const [countdown, setCountdown] = useState("");
   const [copied, setCopied] = useState(false);
   const [shake, setShake] = useState(false);
+  /** The row that was just checked, so only it turns over. */
+  const [revealRow, setRevealRow] = useState<number | null>(null);
   const messageTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Load today's puzzle, any saved progress and stats (this browser only for now).
@@ -131,6 +140,7 @@ export function AksharGame() {
       return;
     }
     const next = result.state;
+    setRevealRow(next.guesses.length - 1);
     setGame(next);
     setTyped("");
     try {
@@ -176,7 +186,7 @@ export function AksharGame() {
   }
 
   if (!game || !stats) {
-    return <div className="h-[32rem] animate-pulse rounded-2xl bg-surface" />;
+    return <div className="h-[32rem] animate-pulse rounded-md bg-surface" />;
   }
 
   const typedTiles = splitAksharas(typed);
@@ -209,7 +219,9 @@ export function AksharGame() {
           {rows.map((row, r) => (
             <div
               key={r}
-              className={`grid grid-cols-3 gap-2 ${row.current && shake ? "animate-[akshar-shake_0.4s]" : ""}`}
+              className={`grid grid-cols-3 gap-2 ${row.current && shake ? "animate-[akshar-shake_0.4s]" : ""} ${
+                game.status === "won" && r === game.guesses.length - 1 && revealRow === r ? "akshar-won" : ""
+              }`}
             >
               {Array.from({ length: WORD_LENGTH }, (_, i) => {
                 const text = row.tiles[i] ?? "";
@@ -218,10 +230,19 @@ export function AksharGame() {
                   <div
                     key={i}
                     aria-label={text ? `${text}${state ? `, ${stateLabel(state)}` : ""}` : "empty"}
-                    className={`flex aspect-square items-center justify-center rounded-xl border-2 text-3xl sm:text-4xl font-semibold transition-colors duration-300 ${
-                      state ? "" : text ? "border-muted bg-surface-2" : "border-line bg-surface"
+                    className={`flex aspect-square items-center justify-center rounded-[6px] border-2 text-3xl sm:text-4xl font-semibold transition-colors duration-300 ${
+                      state
+                        ? r === revealRow
+                          ? "akshar-flip"
+                          : ""
+                        : text
+                          ? "akshar-pop border-muted bg-surface-2 shadow-[inset_0_2px_0_rgb(255_255_255/0.1),inset_0_-4px_0_rgb(0_0_0/0.25)]"
+                          : "border-line bg-surface shadow-[inset_0_3px_4px_rgb(0_0_0/0.3)]"
                     }`}
-                    style={tileStyle(state, tiles)}
+                    style={{
+                      ...(!state && text && woodTile ? { ...woodTile, borderColor: "transparent", color: "#2b1d12" } : tileStyle(state, tiles)),
+                      animationDelay: state && r === revealRow ? `${i * 160}ms` : undefined,
+                    }}
                   >
                     {text}
                   </div>
@@ -265,8 +286,8 @@ export function AksharGame() {
           />
         </>
       ) : (
-        <section className="rounded-2xl bg-surface p-5 ring-1 ring-line" lang="en">
-          <p className="text-lg font-semibold">
+        <section className="rounded-md bg-surface p-5 ring-1 ring-line" lang="en">
+          <p className="font-heading text-xl">
             {game.status === "won" ? `You got it in ${game.guesses.length}!` : "Not this time."} The word was{" "}
             <span lang="ne" className="text-2xl text-accent">
               {game.answer}
@@ -280,7 +301,7 @@ export function AksharGame() {
               [stats.maxStreak, "Best streak"],
             ].map(([n, label]) => (
               <div key={label}>
-                <div className="text-2xl font-bold">{n}</div>
+                <div className="text-2xl font-semibold tabular-nums">{n}</div>
                 <div className="text-xs text-muted">{label}</div>
               </div>
             ))}
@@ -290,7 +311,7 @@ export function AksharGame() {
               <div key={i} className="flex items-center gap-2 text-xs">
                 <span className="w-3 text-muted">{i + 1}</span>
                 <div
-                  className="rounded px-1.5 py-0.5 text-right font-semibold"
+                  className="rounded-[3px] px-1.5 py-0.5 text-right font-semibold"
                   style={{
                     width: `${Math.max(8, (n / maxDist) * 100)}%`,
                     background: toHex(game.status === "won" && game.guesses.length === i + 1 ? tiles.correct : tiles.absent),
@@ -306,7 +327,7 @@ export function AksharGame() {
             <p className="text-sm text-muted">Next word in {countdown}</p>
             <button
               onClick={share}
-              className="rounded-lg bg-accent px-4 py-2 font-semibold text-accent-fg hover:opacity-90"
+              className={lobbyUi.button}
             >
               {copied ? "Copied!" : "Share result"}
             </button>
@@ -315,7 +336,15 @@ export function AksharGame() {
       )}
 
       <HowToPlay tiles={tiles} />
-      <style>{`@keyframes akshar-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}`}</style>
+      <style>{`@keyframes akshar-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes akshar-flip{0%{transform:perspective(400px) rotateX(0)}45%{transform:perspective(400px) rotateX(90deg);filter:brightness(.7)}55%{transform:perspective(400px) rotateX(90deg)}100%{transform:perspective(400px) rotateX(0)}}
+@keyframes akshar-pop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes akshar-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
+.akshar-flip{animation:akshar-flip .5s ease-out both}
+.akshar-pop{animation:akshar-pop .14s ease-out}
+.akshar-won>*{animation:akshar-hop .45s ease-out both}
+.akshar-won>*:nth-child(1){animation-delay:.7s}.akshar-won>*:nth-child(2){animation-delay:.8s}.akshar-won>*:nth-child(3){animation-delay:.9s}
+@media (prefers-reduced-motion:reduce){.akshar-flip,.akshar-pop,.akshar-won>*{animation:none}}`}</style>
     </div>
   );
 }
@@ -340,7 +369,7 @@ function Keyboard({
   onBack: () => void;
 }) {
   const btn =
-    "flex h-11 min-w-0 flex-1 items-center justify-center rounded-md bg-surface-2 text-lg font-medium text-fg ring-1 ring-line active:scale-95 disabled:opacity-35 sm:h-12";
+    "flex h-11 min-w-0 flex-1 items-center justify-center rounded-[5px] bg-surface-2 text-lg font-medium text-fg ring-1 ring-inset ring-line shadow-[inset_0_-2px_0_rgb(0_0_0/0.2)] active:translate-y-px disabled:opacity-35 sm:h-12";
   // The first key of a conjunct like "क्ष" decides its colour.
   const stateOf = (k: string) => keys[k] ?? keys[[...k][0]!];
   // Vowel signs show on the akshara being typed: after क, the ि key reads कि.
@@ -392,7 +421,7 @@ function Keyboard({
 
 function HowToPlay({ tiles }: { tiles: AksharTiles }) {
   return (
-    <details className="rounded-2xl bg-surface p-4 text-sm ring-1 ring-line" lang="en">
+    <details className="rounded-md bg-surface p-4 text-sm ring-1 ring-line" lang="en">
       <summary className="cursor-pointer font-semibold">How to play</summary>
       <div className="mt-3 space-y-3 text-muted">
         <p>

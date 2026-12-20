@@ -1,0 +1,200 @@
+{
+ "frames": {
+  "swing": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 356,
+    "h": 406
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 356,
+    "h": 406
+   },
+   "sourceSize": {
+    "w": 356,
+    "h": 406
+   }
+  },
+  "child-1": {
+   "frame": {
+    "x": 360,
+    "y": 2,
+    "w": 144,
+    "h": 258
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 144,
+    "h": 258
+   },
+   "sourceSize": {
+    "w": 144,
+    "h": 258
+   }
+  },
+  "child-0": {
+   "frame": {
+    "x": 506,
+    "y": 2,
+    "w": 222,
+    "h": 234
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 222,
+    "h": 234
+   },
+   "sourceSize": {
+    "w": 222,
+    "h": 234
+   }
+  },
+  "child-2": {
+   "frame": {
+    "x": 730,
+    "y": 2,
+    "w": 230,
+    "h": 222
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 230,
+    "h": 222
+   },
+   "sourceSize": {
+    "w": 230,
+    "h": 222
+   }
+  },
+  "kite-a": {
+   "frame": {
+    "x": 2,
+    "y": 410,
+    "w": 120,
+    "h": 134
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 134
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 134
+   }
+  },
+  "kite-b": {
+   "frame": {
+    "x": 124,
+    "y": 410,
+    "w": 122,
+    "h": 134
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 122,
+    "h": 134
+   },
+   "sourceSize": {
+    "w": 122,
+    "h": 134
+   }
+  },
+  "cloud-b": {
+   "frame": {
+    "x": 248,
+    "y": 410,
+    "w": 196,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 196,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 196,
+    "h": 102
+   }
+  },
+  "cloud-a": {
+   "frame": {
+    "x": 446,
+    "y": 410,
+    "w": 200,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 200,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 200,
+    "h": 100
+   }
+  },
+  "cloud-c": {
+   "frame": {
+    "x": 648,
+    "y": 410,
+    "w": 184,
+    "h": 98
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 184,
+    "h": 98
+   },
+   "sourceSize": {
+    "w": 184,
+    "h": 98
+   }
+  }
+ },
+ "animations": {
+  "child": [
+   "child-0",
+   "child-1",
+   "child-2"
+  ]
+ },
+ "meta": {
+  "image": "atlas.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 546
+  },
+  "scale": "1"
+ }
+}

@@ -71,22 +71,24 @@ export function safariLook(theme: Theme): SafariLook {
   const light = lightIsText ? ui.text : ui.surface;
   const green = 0x3f6b2a;
   const tint = night ? 0x1b2340 : mix(ui.accent, 0xf0c060, 0.5);
-  const animalFade = night ? 0.25 : 0.06;
+  const animalFade = night ? 0.12 : 0.06;
   return {
     night,
     skyTop: night ? 0x0f1630 : mix(snow ? 0x9cc3e6 : 0x8fb8d8, ui.background, 0.25),
     skyBottom: night ? mix(0x2a2a4a, ui.accent, 0.12) : mix(0xf3dcaa, ui.surface, 0.3),
     sun: night ? 0xe8e4d0 : 0xfff3c8,
-    hills: mix(mix(0x6f8f8a, board.base, 0.25), tint, night ? 0.55 : 0.1),
-    canopy: mix(green, tint, night ? 0.6 : 0.08),
-    canopyDark: mix(0x26451a, tint, night ? 0.65 : 0.08),
-    trunk: mix(0x5a4128, tint, night ? 0.6 : 0.05),
-    grassFar: mix(0x9aa04a, tint, night ? 0.6 : 0.1),
-    grass: mix(0xb5a64e, tint, night ? 0.6 : 0.08),
-    grassLight: mix(0xd8c878, tint, night ? 0.55 : 0.08),
-    bank: mix(0x9c8460, tint, night ? 0.6 : 0.05),
-    water: mix(0x4f7f88, tint, night ? 0.6 : 0.1),
-    waterLight: mix(0x9cc4c4, tint, night ? 0.5 : 0.05),
+    // Night has its own moonlit palette (deep greens and blues with a cool
+    // highlight) instead of a grey wash over the day colours.
+    hills: night ? 0x1f2b46 : mix(mix(0x6f8f8a, board.base, 0.25), tint, 0.1),
+    canopy: night ? 0x1f3d30 : mix(green, tint, 0.08),
+    canopyDark: night ? 0x10251c : mix(0x26451a, tint, 0.08),
+    trunk: night ? 0x3b2f2a : mix(0x5a4128, tint, 0.05),
+    grassFar: night ? 0x2f4430 : mix(0x9aa04a, tint, 0.1),
+    grass: night ? 0x455a34 : mix(0xb5a64e, tint, 0.08),
+    grassLight: night ? 0x84935a : mix(0xd8c878, tint, 0.08),
+    bank: night ? 0x4b4038 : mix(0x9c8460, tint, 0.05),
+    water: night ? 0x1d4060 : mix(0x4f7f88, tint, 0.1),
+    waterLight: night ? 0x78a8cc : mix(0x9cc4c4, tint, 0.05),
     jeep: mix(0x4b5a3a, ui.surface, 0.15),
     jeepDark: mix(0x2c3523, ui.background, 0.2),
     frame: light,

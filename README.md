@@ -36,7 +36,7 @@ The first game is **Baghchal** (tigers and goats).
 | Lakhe chase | `/lakhe-chase` | Festival tag in old Newari streets: one player is the masked Lakhe, everyone else runs, dodges and grabs sweets. Caught kids join the chase. Host picks streets, time, rounds, Lakhes and sweets. | Solo with bots, quick play, or 3 to 8 online with a code | Playable |
 | Chariot Pull | `/chariot-pull` | Pull the tall festival chariot through Patan as one team: pull on the beat, steer the corners, hold under low wires. Host sets route, difficulty, timer and team size. | Co-op: solo with bot pullers, quick play, or 2 to 8 online with a code | Playable |
 | Chitwan Safari | `/safari` | Ride a jeep through Chitwan National Park and photograph rhinos, gharials, peacocks and, with luck, a tiger. Catch each animal at its best moment. | Solo daily safari or free ride; friends ride the same trail and compare albums; quick play with bots | Playable |
-| Gadhi | `/gadhi` | A hill-fort strategy game: grow a hill village, gather rice, timber, stone and salt, move up three eras and hold the ridge; forts and archers on high ground shoot further. | Solo: the "Hold the ridge" mission or a skirmish against the computer | First playable slice |
+| Khukuri Kingdoms | `/khukuri-kingdoms` | A hill-fort strategy game: grow a hill village, gather rice, timber, stone and salt, move up three eras and hold the ridge; forts and archers on high ground shoot further. | Solo: the "Hold the ridge" mission or a skirmish against the computer | First playable slice |
 
 "Playable" means the game has a page on the site; most have not been tested on a real phone yet.
 

@@ -38,7 +38,7 @@ const RECORD_KEY = "khelghar:dandi-biyo:record";
 
 const LANE_LABEL: Record<Lane, string> = { left: "Left", centre: "Straight", right: "Right" };
 const DEPTH_LABEL = { near: "Near", mid: "Middle", far: "Deep" } as const;
-const notice = "rounded-xl bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50";
+const notice = "rounded-[5px] bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50";
 
 /** Generated sounds (no audio files). */
 const WHACK: SoundRecipe = {
@@ -306,7 +306,7 @@ function TableLobby({ table, send }: { table: OnlineTable; send: Send }) {
         <p className={ui.label}>At the dulo</p>
         <ul className="mt-2 flex flex-wrap gap-2">
           {table.players.map((p) => (
-            <li key={p.seat} className="rounded-full bg-surface-2 px-3 py-1 text-sm ring-1 ring-line">
+            <li key={p.seat} className="rounded-[4px] bg-surface-2 px-3 py-1 text-sm ring-1 ring-line">
               {p.name}
               {p.kind === "bot" && <span className="text-muted"> (bot)</span>}
               {p.isHost && <span className="text-muted"> · host</span>}
@@ -507,7 +507,7 @@ function Play({
             </p>
             <Countdown msLeft={game.msLeft} seq={game.seq} phase={game.phase} />
           </div>
-          <div ref={host} className="relative h-[52vh] min-h-[320px] w-full overflow-hidden rounded-xl" />
+          <div ref={host} className="relative h-[52vh] min-h-[320px] w-full overflow-hidden rounded-[5px]" />
         </div>
         <div className={ui.panel}>
           <Actions
@@ -630,7 +630,7 @@ function Actions({
           {game.winners.includes(you ?? -1)
             ? game.winners.length > 1
               ? "A shared win!"
-              : "You win!"
+              : "You win"
             : `${winners.join(" and ")} win${winners.length > 1 ? "" : "s"}!`}
         </p>
         <div className="flex flex-wrap justify-center gap-2">

@@ -28,8 +28,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider>
           <header className="border-b border-line">
             <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4">
-              <Link href="/" className="flex items-center gap-2 text-lg font-bold font-heading">
-                <span className="text-xl">🎲</span> Khelghar
+              <Link href="/" className="group flex items-baseline gap-2" aria-label="Khelghar, home">
+                <span className="font-heading text-2xl leading-none">Khelghar</span>
+                <span lang="ne" className="hidden text-sm text-muted group-hover:text-fg sm:inline">
+                  खेलघर
+                </span>
               </Link>
               <div className="flex items-center gap-2">
                 <ThemePicker />
@@ -40,11 +43,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           </header>
           {children}
-          <footer className="border-t border-line py-6 text-center text-xs text-muted">
-            Khelghar, made for fun. ·{" "}
-            <Link href="/credits" className="underline hover:text-fg">
-              Credits and licenses
-            </Link>
+          <footer className="border-t border-line">
+            <div className="mx-auto flex w-full max-w-6xl flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-4 py-6 text-sm text-muted">
+              <p>
+                <span className="font-heading text-base text-fg">Khelghar</span>, a side project made for fun.
+              </p>
+              <Link href="/credits" className="underline underline-offset-4 hover:text-fg">
+                Credits and licences
+              </Link>
+            </div>
           </footer>
         </ThemeProvider>
       </body>

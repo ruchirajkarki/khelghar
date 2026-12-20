@@ -8,8 +8,28 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "lint": "pnpm -r lint",
+    "lint": "biome lint .",
     "db:generate": "pnpm --filter @khelghar/web db:generate",
-    "db:migrate": "pnpm --filter @khelghar/web db:migrate"
+    "db:migrate": "pnpm --filter @khelghar/web db:migrate",
+    "lint:fix": "biome lint --write .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "check": "biome check --write .",
+    "check:ci": "biome ci .",
+    "prepare": "husky || true",
+    "mutate": "pnpm -r --workspace-concurrency=1 --filter \"./packages/*\" --if-present mutate"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/typescript-checker": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "lint-staged": {
+    "*": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
   }
 }

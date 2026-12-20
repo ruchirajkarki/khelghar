@@ -360,7 +360,7 @@ export function ChiyaGame() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-end justify-between gap-2 rounded-xl border border-line bg-surface px-4 py-3">
+      <div className="flex flex-wrap items-end justify-between gap-2 rounded-[5px] border border-line bg-surface px-4 py-3">
         <div>
           <div className="text-xs uppercase tracking-wide text-muted">Cash box</div>
           <div className="font-heading text-3xl font-bold tabular-nums" style={{ color: `#${look.coin.toString(16).padStart(6, "0")}` }}>
@@ -381,17 +381,17 @@ export function ChiyaGame() {
         ref={containerRef}
         role="button"
         aria-label="The tea stall. Tap to pour chiya for the next customer."
-        className="relative aspect-[5/4] w-full sm:aspect-[16/10] select-none overflow-hidden rounded-xl border border-line bg-surface-2"
+        className="relative aspect-[5/4] w-full sm:aspect-[16/10] select-none overflow-hidden rounded-[5px] border border-line bg-surface-2"
       >
         {progress && progress.served === 0 && (
-          <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-surface/90 px-3 py-1 text-sm">
+          <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-[4px] bg-surface/90 px-3 py-1 text-sm">
             Tap the stall to pour chiya
           </div>
         )}
       </div>
 
       {away && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[5px] border border-line bg-surface px-4 py-3">
           <div className="text-sm">
             <div className="font-semibold">While you were away</div>
             <div className="text-muted">
@@ -399,13 +399,13 @@ export function ChiyaGame() {
               {away.capped && " The stall closed after that. Didi can keep it open longer."}
             </div>
           </div>
-          <button onClick={() => setAway(null)} className="rounded-full bg-accent px-4 py-1.5 font-semibold text-accent-fg hover:brightness-110">
+          <button onClick={() => setAway(null)} className="rounded-[4px] bg-accent px-4 py-1.5 font-semibold text-accent-fg hover:brightness-110">
             Collect {rs(away.amount)}
           </button>
         </div>
       )}
       {note && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-2 text-sm">
+        <div className="flex items-center justify-between gap-3 rounded-[5px] border border-line bg-surface px-4 py-2 text-sm">
           <span>{note}</span>
           <button onClick={() => setNote(null)} className="text-muted hover:text-fg" aria-label="Dismiss">
             ✕
@@ -413,7 +413,7 @@ export function ChiyaGame() {
         </div>
       )}
 
-      <div className="rounded-xl border border-line bg-surface">
+      <div className="rounded-[5px] border border-line bg-surface">
         <div className="flex border-b border-line" role="tablist">
           {(
             [
@@ -548,7 +548,7 @@ function Row(props: {
         <button
           onClick={onBuy}
           disabled={status !== "buy"}
-          className="shrink-0 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-accent-fg tabular-nums hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+          className="shrink-0 rounded-[4px] bg-accent px-3 py-1.5 text-xs font-semibold text-accent-fg tabular-nums hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {buyLabel} · {rs(cost ?? 0)}
         </button>

@@ -50,7 +50,7 @@ const unlocked = (best: Best, level: number) => level === 1 || (best[level - 1] 
 function Stars({ n, size = "text-2xl" }: { n: number; size?: string }) {
   return (
     <span className={`${size} tracking-wide`} aria-label={`${n} of 5 stars`}>
-      <span className="text-amber-400">{"★".repeat(n)}</span>
+      <span className="text-accent">{"★".repeat(n)}</span>
       <span className="text-muted/40">{"★".repeat(5 - n)}</span>
     </span>
   );
@@ -59,22 +59,22 @@ function Stars({ n, size = "text-2xl" }: { n: number; size?: string }) {
 function ResultCard({ r, title, children }: { r: Results; title: string; children: React.ReactNode }) {
   const verdict = ["The shop had a rough day.", "A slow day.", "Not bad.", "Good service!", "A busy, happy shop!", "Legendary momo!"][r.stars];
   return (
-    <div className="w-full max-w-sm rounded-2xl bg-surface p-5 text-center text-fg shadow-xl ring-1 ring-line">
+    <div className="w-full max-w-sm rounded-md bg-surface p-5 text-center text-fg shadow-xl ring-1 ring-line">
       <div className={ui.label}>{title}</div>
       <div className="mt-2">
         <Stars n={r.stars} size="text-4xl" />
       </div>
       <p className="mt-1 font-heading text-lg font-bold">{verdict}</p>
       <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
-        <div className="rounded-xl bg-surface-2 p-2">
+        <div className="rounded-[5px] bg-surface-2 p-2">
           <div className="text-xl font-bold tabular-nums">{r.coins}</div>
           <div className="text-muted">coins</div>
         </div>
-        <div className="rounded-xl bg-surface-2 p-2">
+        <div className="rounded-[5px] bg-surface-2 p-2">
           <div className="text-xl font-bold tabular-nums">{r.served}</div>
           <div className="text-muted">served</div>
         </div>
-        <div className="rounded-xl bg-surface-2 p-2">
+        <div className="rounded-[5px] bg-surface-2 p-2">
           <div className="text-xl font-bold tabular-nums">{r.walkouts}</div>
           <div className="text-muted">walked out</div>
         </div>
@@ -168,7 +168,7 @@ function SoloGame({ level, onExit, onLevel }: { level: number; onExit: () => voi
       )}
     </ResultCard>
   ) : paused ? (
-    <div className="rounded-2xl bg-surface p-5 text-center ring-1 ring-line">
+    <div className="rounded-md bg-surface p-5 text-center ring-1 ring-line">
       <p className="font-heading text-xl font-bold">Paused</p>
       <div className="mt-3 flex gap-2">
         <button type="button" className={ui.button} onClick={() => setPaused(false)}>
@@ -356,7 +356,7 @@ function OnlineGame({ onExit, initialCode }: { onExit: () => void; initialCode: 
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2">
           {room.seats.map((s, i) => (
-            <div key={i} className="flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 ring-1 ring-line">
+            <div key={i} className="flex items-center gap-2 rounded-[5px] bg-surface-2 px-3 py-2 ring-1 ring-line">
               <span className="inline-block h-3 w-3 rounded-full" style={{ background: SEAT_CSS[i] }} />
               {s ? (
                 <span className={s.connected ? "" : "text-muted"}>
@@ -437,7 +437,7 @@ function OnlineGame({ onExit, initialCode }: { onExit: () => void; initialCode: 
         overlay={overlay}
         onDone={setDone}
         extraHud={
-          <span className="font-mono text-sm text-muted">
+          <span className="text-sm text-muted">
             Code {room.code}
           </span>
         }
@@ -493,7 +493,7 @@ export function MomoShopGame() {
               type="button"
               disabled={!open}
               onClick={() => setMode({ kind: "solo", level: l.id })}
-              className="group flex flex-col rounded-2xl bg-surface p-4 text-left ring-1 ring-line transition hover:ring-accent disabled:cursor-not-allowed disabled:opacity-55"
+              className="group flex flex-col rounded-md bg-surface p-4 text-left ring-1 ring-line transition hover:ring-accent disabled:cursor-not-allowed disabled:opacity-55"
             >
               <span className={ui.label}>Shop {l.id}</span>
               <span className="font-heading text-2xl font-bold">{l.name}</span>

@@ -21,6 +21,7 @@ import {
 import { useTheme } from "@/components/theme/theme-provider";
 import { ThemeRow } from "@/components/theme/theme-picker";
 import { playSound } from "@/lib/sound";
+import { lobbyUi } from "@/components/lobby/ui";
 import type { BoardHighlights, BoardView } from "./board-view";
 
 /** An online table: the server holds the game, this screen sends moves. */
@@ -232,22 +233,18 @@ export function BaghchalGame({
           aria-label="Baghchal board"
         />
         {state.winner && (
-          <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/55 backdrop-blur-[2px]">
-            <div className="rounded-2xl bg-surface px-8 py-6 text-center shadow-2xl ring-1 ring-line">
-              <p className="text-4xl">{state.winner === "tiger" ? "🐯" : "🐐"}</p>
-              <p className="mt-2 text-2xl font-bold">{statusText}</p>
+          <div className="absolute inset-0 flex items-center justify-center rounded-md bg-bg/70">
+            <div className="w-[min(20rem,90%)] rounded-md bg-surface px-6 py-5 shadow-2xl ring-1 ring-line">
+              <p className="font-heading text-3xl">{statusText}</p>
               <p className="mt-1 text-sm text-muted">
                 {state.winner === "tiger"
                   ? `${GOATS_TO_CAPTURE} goats were captured.`
                   : "No tiger can move."}
               </p>
               {online?.table.mySide && online.table.mySide === state.winner && (
-                <p className="mt-2 font-semibold text-accent">You won!</p>
+                <p className="mt-2 font-semibold text-accent">You won.</p>
               )}
-              <button
-                onClick={restart}
-                className="mt-5 rounded-full bg-accent px-6 py-2 font-semibold text-accent-fg hover:brightness-110"
-              >
+              <button onClick={restart} className={`${lobbyUi.button} mt-5 w-full`}>
                 {online ? "Play again (swap sides)" : "Play again"}
               </button>
             </div>
@@ -255,48 +252,37 @@ export function BaghchalGame({
         )}
       </div>
 
-      <aside className="w-full max-w-[600px] space-y-4 lg:w-72">
-        <div
-          className={`rounded-2xl p-4 ring-1 ${
-            state.turn === "tiger"
-              ? "bg-accent/10 ring-accent/40"
-              : "bg-surface ring-line"
-          }`}
-        >
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-            {state.winner ? "Game over" : "Turn"}
-          </p>
-          <p className="mt-1 text-lg font-semibold">
-            {state.winner
-              ? statusText
-              : state.turn === "tiger"
-                ? "🐯 Tigers"
-                : "🐐 Goats"}
+      <aside className="w-full max-w-[600px] lg:w-72">
+        <div className="border-b border-line pb-4">
+          <p className={lobbyUi.label}>{state.winner ? "Game over" : "Now playing"}</p>
+          <p className="mt-0.5 flex items-center gap-2">
+            {!state.winner && (
+              <span
+                aria-hidden
+                className={`inline-block h-3 w-3 rounded-[3px] ${state.turn === "tiger" ? "bg-accent" : "bg-fg"}`}
+              />
+            )}
+            <span className="font-heading text-2xl">
+              {state.winner ? statusText : state.turn === "tiger" ? "Tigers" : "Goats"}
+            </span>
             {!state.winner && sideName(state.turn) && (
-              <span className="text-sm font-normal text-muted"> · {sideName(state.turn)}</span>
+              <span className="text-sm text-muted">{sideName(state.turn)}</span>
             )}
           </p>
-          {!state.winner && (
-            <p className="mt-1 text-sm text-muted">{statusText}</p>
-          )}
+          {!state.winner && <p className="mt-1 text-sm text-muted">{statusText}</p>}
         </div>
 
-        <div className="grid grid-cols-3 gap-3 text-center">
+        <dl className="grid grid-cols-3 border-b border-line py-4">
           <Stat label="In hand" value={goatsInHand(state)} of={TOTAL_GOATS} />
           <Stat label="On board" value={goatsOnBoard(state)} />
-          <Stat
-            label="Captured"
-            value={state.goatsCaptured}
-            of={GOATS_TO_CAPTURE}
-            danger
-          />
-        </div>
+          <Stat label="Captured" value={state.goatsCaptured} of={GOATS_TO_CAPTURE} danger />
+        </dl>
 
-        <div className="flex gap-1" aria-label="Goats captured">
+        <div className="flex gap-1 py-3" aria-label={`Goats captured: ${state.goatsCaptured} of ${GOATS_TO_CAPTURE}`}>
           {Array.from({ length: GOATS_TO_CAPTURE }, (_, i) => (
             <span
               key={i}
-              className={`h-2 flex-1 rounded-full ${
+              className={`h-1.5 flex-1 rounded-[2px] transition-colors ${
                 i < state.goatsCaptured ? "bg-danger" : "bg-surface-2"
               }`}
             />
@@ -304,54 +290,42 @@ export function BaghchalGame({
         </div>
 
         {(online || names) && (
-          <div className="grid grid-cols-2 gap-3 text-sm">
+          <ul className="divide-y divide-line border-y border-line text-sm">
             {(["tiger", "goat"] as const).map((side) => {
               const p = online?.table.players[side];
               const you = online ? p?.isYou : names?.[side] === "You";
               return (
-                <div
-                  key={side}
-                  className={`rounded-xl p-3 ring-1 ${you ? "bg-accent/10 ring-accent/40" : "bg-surface ring-line"}`}
-                >
-                  <p className="text-xs text-muted">{side === "tiger" ? "🐯 Tigers" : "🐐 Goats"}</p>
-                  <p className="truncate font-semibold">
+                <li key={side} className="flex items-baseline justify-between gap-3 py-2.5">
+                  <span className="text-muted">{side === "tiger" ? "Tigers" : "Goats"}</span>
+                  <span className={`truncate font-semibold ${you ? "text-accent" : ""}`}>
                     {sideName(side) ?? "Open seat"}
                     {online && you && <span className="font-normal text-muted"> (you)</span>}
-                  </p>
-                  {p && !p.connected && <p className="text-xs text-muted">reconnecting…</p>}
-                </div>
+                    {p && !p.connected && <span className="font-normal text-muted"> reconnecting…</span>}
+                  </span>
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
 
-        <div className="flex gap-2">
+        <div className="flex gap-2 py-4">
           {!online && (
-          <button
-            onClick={restart}
-            className="flex-1 rounded-full bg-surface-2 px-4 py-2 text-sm font-semibold ring-1 ring-line hover:brightness-110"
-          >
-            Restart game
-          </button>
+            <button onClick={restart} className={`${lobbyUi.secondaryButton} flex-1`}>
+              Restart game
+            </button>
           )}
-          <button
-            onClick={() => setSoundOn(!soundOn)}
-            aria-pressed={soundOn}
-            className="rounded-full bg-surface-2 px-4 py-2 text-sm font-semibold ring-1 ring-line hover:brightness-110"
-          >
-            {soundOn ? "🔊 Sound on" : "🔇 Sound off"}
+          <button onClick={() => setSoundOn(!soundOn)} aria-pressed={soundOn} className={lobbyUi.quietButton}>
+            {soundOn ? "Sound on" : "Sound off"}
           </button>
         </div>
 
-        <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted">Theme</p>
+        <div className="space-y-2 border-t border-line py-4">
+          <p className={lobbyUi.label}>Theme</p>
           <ThemeRow />
         </div>
 
-        <details className="rounded-2xl bg-surface p-4 text-sm text-muted ring-1 ring-line">
-          <summary className="cursor-pointer font-semibold text-fg">
-            How to play
-          </summary>
+        <details className="border-t border-line py-4 text-sm text-muted">
+          <summary className="cursor-pointer font-semibold text-fg">How to play</summary>
           <ul className="mt-3 list-disc space-y-1.5 pl-4">
             <li>Goats go first and place one goat per turn, 20 in all.</li>
             <li>Goats can only move once all 20 are placed.</li>
@@ -379,14 +353,12 @@ function Stat({
   danger?: boolean;
 }) {
   return (
-    <div className="rounded-xl bg-surface p-3 ring-1 ring-line">
-      <p className={`text-2xl font-bold ${danger && value > 0 ? "text-danger" : ""}`}>
+    <div>
+      <dd className={`text-2xl font-semibold tabular-nums ${danger && value > 0 ? "text-danger" : ""}`}>
         {value}
-        {of !== undefined && (
-          <span className="text-sm font-normal text-muted">/{of}</span>
-        )}
-      </p>
-      <p className="text-xs text-muted">{label}</p>
+        {of !== undefined && <span className="text-sm font-normal text-muted">/{of}</span>}
+      </dd>
+      <dt className="text-xs text-muted">{label}</dt>
     </div>
   );
 }

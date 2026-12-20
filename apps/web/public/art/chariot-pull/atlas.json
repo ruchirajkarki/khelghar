@@ -1,0 +1,202 @@
+{
+ "frames": {
+  "chariot": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 271,
+    "h": 512
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 271,
+    "h": 512
+   },
+   "sourceSize": {
+    "w": 271,
+    "h": 512
+   }
+  },
+  "wheel": {
+   "frame": {
+    "x": 275,
+    "y": 2,
+    "w": 270,
+    "h": 284
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 270,
+    "h": 284
+   },
+   "sourceSize": {
+    "w": 270,
+    "h": 284
+   }
+  },
+  "puller-4": {
+   "frame": {
+    "x": 547,
+    "y": 2,
+    "w": 178,
+    "h": 214
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 178,
+    "h": 214
+   },
+   "sourceSize": {
+    "w": 178,
+    "h": 214
+   }
+  },
+  "puller-0": {
+   "frame": {
+    "x": 727,
+    "y": 2,
+    "w": 182,
+    "h": 212
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 182,
+    "h": 212
+   },
+   "sourceSize": {
+    "w": 182,
+    "h": 212
+   }
+  },
+  "rope": {
+   "frame": {
+    "x": 2,
+    "y": 516,
+    "w": 400,
+    "h": 208
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 400,
+    "h": 208
+   },
+   "sourceSize": {
+    "w": 400,
+    "h": 208
+   }
+  },
+  "puller-1": {
+   "frame": {
+    "x": 404,
+    "y": 516,
+    "w": 186,
+    "h": 202
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 186,
+    "h": 202
+   },
+   "sourceSize": {
+    "w": 186,
+    "h": 202
+   }
+  },
+  "puller-2": {
+   "frame": {
+    "x": 592,
+    "y": 516,
+    "w": 194,
+    "h": 194
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 194,
+    "h": 194
+   },
+   "sourceSize": {
+    "w": 194,
+    "h": 194
+   }
+  },
+  "puller-3": {
+   "frame": {
+    "x": 788,
+    "y": 516,
+    "w": 188,
+    "h": 190
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 188,
+    "h": 190
+   },
+   "sourceSize": {
+    "w": 188,
+    "h": 190
+   }
+  },
+  "crowd": {
+   "frame": {
+    "x": 2,
+    "y": 726,
+    "w": 250,
+    "h": 154
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 250,
+    "h": 154
+   },
+   "sourceSize": {
+    "w": 250,
+    "h": 154
+   }
+  }
+ },
+ "animations": {
+  "puller": [
+   "puller-0",
+   "puller-1",
+   "puller-2",
+   "puller-3",
+   "puller-4"
+  ]
+ },
+ "meta": {
+  "image": "atlas.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 882
+  },
+  "scale": "1"
+ }
+}

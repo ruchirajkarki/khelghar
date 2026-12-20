@@ -6,7 +6,8 @@
  * It knows nothing about rules or timing: the game calls frame() with the
  * song time every animation frame and dance() when a note is judged.
  */
-import { Application, Container, Graphics, Text } from "pixi.js";
+import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
+import { loadArtSet } from "@/lib/art/images";
 import type { Theme } from "@khelghar/themes";
 import type { Judgment, Lane, Move, Note } from "@khelghar/mask-dance";
 import { danceLook, mix, type DanceLook } from "./look";
@@ -115,6 +116,8 @@ export class StageView {
   private square = new Container();
   private squareMask = new Graphics();
   private countdown = new Text({ text: "" });
+  /** Carved mask pictures (lib/art/images.ts): red for you, blue for the rival. */
+  private masks: { mine: Texture | null; rival: Texture | null } | null = null;
   private dancers: DancerState[] = [];
   private crowd: CrowdMember[] = [];
   private petals: Petal[] = [];
@@ -158,6 +161,11 @@ export class StageView {
     this.app.ticker.add(this.tick);
     this.ready = true;
     this.layout();
+    void loadArtSet("mask-dance", ["mask-red", "mask-blue"] as const).then((a) => {
+      if (this.destroyed || !a["mask-red"]) return;
+      this.masks = { mine: a["mask-red"], rival: a["mask-blue"] ?? a["mask-red"] };
+      this.layout();
+    });
   }
 
   destroy() {
@@ -289,6 +297,15 @@ export class StageView {
     }
     for (let i = -8; i <= 8; i++) {
       g.moveTo(w / 2 + i * w * 0.04, groundY).lineTo(w / 2 + i * w * 0.16, sh).stroke({ width: 1, color: L.groundLine, alpha: 0.4 });
+    }
+    // Warm pool of lamp light where the dancer stands, darker towards the sides.
+    for (let i = 6; i >= 1; i--) {
+      g.ellipse(w / 2, groundY + (sh - groundY) * 0.42, w * 0.06 * i, (sh - groundY) * 0.09 * i).fill({ color: L.crown, alpha: 0.018 });
+    }
+    for (let i = 0; i < 6; i++) {
+      const k = (w * 0.14 * (6 - i)) / 6;
+      g.rect(0, groundY, k, sh - groundY).fill({ color: 0x000000, alpha: 0.03 });
+      g.rect(w - k, groundY, k, sh - groundY).fill({ color: 0x000000, alpha: 0.03 });
     }
     // Strings of prayer flags across the top.
     if (L.decor === "flags") {
@@ -539,6 +556,17 @@ export class StageView {
     // Gold earrings.
     for (const s of [-1, 1]) face.circle(s * 14, -6, 2.4).stroke({ width: 1.4, color: c.crown });
     head.addChild(hair, face);
+    const maskTex = this.masks ? (rival ? this.masks.rival : this.masks.mine) : null;
+    if (maskTex) {
+      // The carved mask picture with its mane, in place of the drawn one.
+      hair.visible = false;
+      face.visible = false;
+      const pic = new Sprite(maskTex);
+      pic.anchor.set(0.5, 0.62);
+      pic.scale.set(66 / maskTex.height);
+      pic.y = -12;
+      head.addChild(pic);
+    }
 
     body.addChild(legL, legR, skirt, armL, armR, torso, head);
     return { root, body, legL, legR, skirt, torso, armL, armR, head, hair, face };

@@ -7,9 +7,12 @@
  * colour and sound comes from the theme. React tells it what to show, and
  * it reports taps and drags.
  */
-import { Application, Container, Graphics, Text } from "pixi.js";
+import { Application, Container, Graphics, Text, type Texture } from "pixi.js";
+import { loadArtSet } from "@/lib/art/images";
+import { artSprite } from "@/lib/art/actor";
 import type { Board, HouseState } from "@khelghar/tihar-lights";
 import type { Theme, TiharLightsLook } from "@khelghar/themes";
+import { darken, lighten, lightAndVignette } from "@/lib/art";
 
 export interface SceneState {
   strings: readonly number[];
@@ -68,6 +71,8 @@ export class SceneView {
   private litBefore = new Set<number>();
   private drag: { house: number; x: number; y: number; moved: boolean } | null = null;
   private preview = new Graphics();
+  /** The lit diyo picture (lib/art/images.ts), once loaded. */
+  private diyoTex: Texture | null = null;
 
   constructor(
     private theme: Theme,
@@ -106,6 +111,11 @@ export class SceneView {
     this.app.ticker.add((t) => this.tick(t.deltaMS / 1000));
     this.ready = true;
     this.redrawAll();
+    void loadArtSet("tihar-lights", ["diyo"] as const).then((a) => {
+      if (this.destroyed || !a.diyo) return;
+      this.diyoTex = a.diyo;
+      this.redrawAll();
+    });
   }
 
   destroy() {
@@ -295,10 +305,21 @@ export class SceneView {
     const look = this.look;
     const { cell, ox, oy } = this.grid;
     const p = this.board.puzzle;
-    g.roundRect(ox - cell * 0.08, oy - cell * 0.08, cell * p.width + cell * 0.16, cell * p.height + cell * 0.16, cell * 0.3).fill({
-      color: look.ground,
-      alpha: 0.55,
-    });
+    // A brick-paved lane: rounded slab, brick courses, darker edges.
+    const lane = { x: ox - cell * 0.08, y: oy - cell * 0.08, w: cell * p.width + cell * 0.16, h: cell * p.height + cell * 0.16 };
+    g.roundRect(lane.x, lane.y, lane.w, lane.h, cell * 0.3).fill({ color: look.ground, alpha: 0.7 });
+    const course = Math.max(6, cell * 0.22);
+    const brick = course * 2.2;
+    let row = 0;
+    for (let y = lane.y + course; y < lane.y + lane.h - course * 0.5; y += course, row++) {
+      g.moveTo(lane.x + cell * 0.15, y).lineTo(lane.x + lane.w - cell * 0.15, y);
+      const shift = row % 2 ? brick / 2 : 0;
+      for (let x = lane.x + cell * 0.15 + shift; x < lane.x + lane.w - cell * 0.15; x += brick) {
+        g.moveTo(x, y - course).lineTo(x, y);
+      }
+    }
+    g.stroke({ width: 1, color: look.dot, alpha: 0.09 });
+    lightAndVignette(g, lane, cell * 0.3, { light: 0.03, shade: 0.35 });
     const occupied = new Set(p.houses.map((h) => h.y * p.width + h.x));
     for (let y = 0; y < p.height; y++) {
       for (let x = 0; x < p.width; x++) {
@@ -406,7 +427,17 @@ export class SceneView {
         g.circle(0, 0, cell * 0.46).stroke({ width: cell * 0.05, color: look.select, alpha: 0.9 });
       }
       // Walls.
-      g.roundRect(-bw / 2, top, bw, bh, cell * 0.04).fill(lit ? look.house.wallLit : look.house.wall);
+      const wall = lit ? look.house.wallLit : look.house.wall;
+      // Soft shadow on the lane.
+      g.ellipse(0, top + bh + cell * 0.03, bw * 0.62, cell * 0.06).fill({ color: 0x000000, alpha: 0.3 });
+      g.roundRect(-bw / 2, top, bw, bh, cell * 0.04).fill(wall);
+      // Brick courses and a darker plinth.
+      for (let k = 1; k < 5; k++) {
+        const y = top + (bh * k) / 5;
+        g.moveTo(-bw / 2 + 2, y).lineTo(bw / 2 - 2, y);
+      }
+      g.stroke({ width: 1, color: darken(wall, 0.25), alpha: 0.35 });
+      g.rect(-bw / 2, top + bh * 0.84, bw, bh * 0.16).fill({ color: darken(wall, 0.3), alpha: 0.6 });
       g.roundRect(-bw / 2, top, bw, bh, cell * 0.04).stroke({ width: Math.max(1, cell * 0.02), color: look.house.trim });
       // Two-tier sloped roof with wide eaves, like a Newari house.
       const eave = bw * 0.62;
@@ -416,7 +447,29 @@ export class SceneView {
       g.poly([-bw * 0.4, top - cell * 0.12, bw * 0.4, top - cell * 0.12, bw * 0.16, top - cell * 0.24, -bw * 0.16, top - cell * 0.24]).fill(
         look.house.roof,
       );
+      // Roof tile lines and a light ridge.
+      for (let k = 1; k < 6; k++) {
+        const t = k / 6;
+        g.moveTo(-eave + (eave - bw * 0.34) * 0 + (2 * eave) * t, top + cell * 0.02)
+          .lineTo(-bw * 0.34 + bw * 0.68 * t, top - cell * 0.13);
+      }
+      g.stroke({ width: 1, color: darken(look.house.roof, 0.35), alpha: 0.5 });
+      g.moveTo(-bw * 0.16, top - cell * 0.24).lineTo(bw * 0.16, top - cell * 0.24).stroke({ width: Math.max(1, cell * 0.02), color: lighten(look.house.roof, 0.25) });
       g.moveTo(-eave, top + cell * 0.02).lineTo(eave, top + cell * 0.02).stroke({ width: Math.max(1, cell * 0.018), color: look.house.trim });
+      // Carved struts under the eaves.
+      for (const sx of [-1, 1]) {
+        g.moveTo(sx * bw * 0.5, top + bh * 0.25).lineTo(sx * eave * 0.92, top + cell * 0.02).stroke({ width: Math.max(1, cell * 0.016), color: look.house.trim });
+      }
+      // A lit house gets a marigold garland along the eaves.
+      if (lit) {
+        const n = 9;
+        for (let k = 0; k <= n; k++) {
+          const t = k / n;
+          const x = -eave * 0.85 + eave * 1.7 * t;
+          const y = top + cell * 0.04 + Math.sin(t * Math.PI * 3) ** 2 * cell * 0.035;
+          g.circle(x, y, Math.max(1.2, cell * 0.022)).fill(k % 2 ? look.diyo.glow : look.diyo.clay);
+        }
+      }
       // Carved windows either side of the plaque.
       for (const sx of [-1, 1]) {
         const wx = sx * bw * 0.36 - cell * 0.045;
@@ -471,6 +524,14 @@ export class SceneView {
       flame.visible = lit;
       flameGlow.visible = lit;
       box.addChild(flameGlow, flame);
+      if (lit && this.diyoTex) {
+        // The lit clay diyo picture, its flame swaying like the drawn one.
+        diyo.visible = false;
+        flame.visible = false;
+        const pic = artSprite(this.diyoTex, cell * 0.24);
+        pic.position.set(diyo.x, dy + cell * 0.04);
+        box.addChild(pic);
+      }
       this.flames.push({ g: flame, glow: flameGlow, phase: hs.id * 1.7, lit });
 
       // A little pop when a house has just been lit.

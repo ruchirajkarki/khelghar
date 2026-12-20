@@ -8,7 +8,8 @@
  * The same Scene class also draws album photos: it is drawn at the photo's
  * moment off screen and the frame is cut out as an image.
  */
-import { Application, Container, Graphics, Rectangle } from "pixi.js";
+import { Application, Container, Graphics, Rectangle, Sprite, type Texture } from "pixi.js";
+import { loadArtAnims } from "@/lib/art/images";
 import {
   FRAME_H,
   FRAME_W,
@@ -42,6 +43,18 @@ function hash(i: number) {
   return (h >>> 0) / 4294967296;
 }
 
+/** Which picture set stands in for which animal. */
+const ART_FOR: Partial<Record<SpeciesId, string>> = {
+  rhino: "rhino",
+  tiger: "tiger",
+  chital: "deer",
+  peafowl: "peacock",
+  mugger: "croc",
+  gharial: "croc",
+};
+/** The frame shown at an animal's best moment (a fanned tail, a grazing deer). */
+const BEST_FRAME: Partial<Record<SpeciesId, number>> = { peafowl: 2, chital: 1 };
+
 const GRASS_TOP = 232;
 const BANK_TOP = 418;
 const WATER_TOP = 440;
@@ -56,8 +69,43 @@ export class Scene {
   private swimmers = new Graphics();
   private ripples = new Graphics();
 
+  /** Animal pictures (lib/art/images.ts) drawn over the code-drawn layers. */
+  private beastArt = new Container();
+  private swimmerArt = new Container();
+  private beastPool: Sprite[] = [];
+  private shown = 0;
+  art: Partial<Record<SpeciesId, Texture[]>> | null = null;
+
   constructor(private look: SafariLook) {
-    this.root.addChild(this.back, this.beasts, this.front, this.river, this.swimmers, this.ripples);
+    this.root.addChild(this.back, this.beasts, this.beastArt, this.front, this.river, this.swimmers, this.swimmerArt, this.ripples);
+  }
+
+  /**
+   * Put an animal picture in place of the drawn one, if there is one. The
+   * pictures face left; at its best moment a peacock fans its tail and a deer
+   * grazes, otherwise the frames step as it walks.
+   */
+  private picture(layer: Container, id: SpeciesId, p: Placed, left: boolean, wave: number): boolean {
+    const frames = this.art?.[id];
+    if (!frames) return false;
+    let sp = this.beastPool[this.shown];
+    if (!sp) {
+      sp = new Sprite();
+      sp.anchor.set(0.5, 0.62);
+      this.beastPool.push(sp);
+    }
+    this.shown++;
+    layer.addChild(sp);
+    const best = BEST_FRAME[id];
+    const i = p.pose > 0.82 && best !== undefined ? best : Math.floor(p.progress * 24 + wave * 2) % frames.length;
+    const tex = frames[i];
+    sp.texture = tex;
+    const k = (p.w * 1.15) / tex.width;
+    sp.scale.set(left ? k : -k, k);
+    sp.position.set(p.x, p.y);
+    sp.alpha = p.alpha;
+    sp.visible = true;
+    return true;
   }
 
   setLook(look: SafariLook) {
@@ -71,10 +119,13 @@ export class Scene {
     const off = (SCROLL * time) / 1000;
     const wave = (t ?? idleClock) / 1000;
     for (const g of [this.back, this.beasts, this.front, this.river, this.swimmers, this.ripples]) g.clear();
+    this.beastArt.removeChildren();
+    this.swimmerArt.removeChildren();
+    this.shown = 0;
 
     // Sky, in bands.
     const b = this.back;
-    const bands = 10;
+    const bands = 32;
     for (let i = 0; i < bands; i++) {
       const y0 = (i * GRASS_TOP) / bands;
       b.rect(0, y0, VIEW_W, GRASS_TOP / bands + 1).fill(mixColor(L.skyTop, L.skyBottom, i / (bands - 1)));
@@ -95,6 +146,8 @@ export class Scene {
     }
     b.lineTo(VIEW_W, GRASS_TOP).closePath().fill(L.hills);
 
+    // Morning mist over the far hills.
+    for (let i = 0; i < 6; i++) b.rect(0, 120 + i * 10, VIEW_W, GRASS_TOP - 120 - i * 10).fill({ color: L.skyBottom, alpha: 0.05 });
     // Sal forest: rows of round crowns, two depths.
     this.forest(b, off * 0.45, 70, 150, 34, L.canopyDark, 0.9);
     this.forest(b, off, 150, 110, 52, L.canopy, 1);
@@ -108,7 +161,7 @@ export class Scene {
     const seen = trail ? visibleAt(trail, t ?? -1) : [];
     const land = seen.filter((v) => v.at.y < BANK_TOP).sort((a, b2) => a.at.y - b2.at.y);
     for (const { sighting, at } of land) {
-      drawAnimal(this.beasts, L, sighting.species, at, sighting.facingLeft, wave);
+      if (!this.picture(this.beastArt, sighting.species, at, sighting.facingLeft, wave)) drawAnimal(this.beasts, L, sighting.species, at, sighting.facingLeft, wave);
     }
 
     // Tall elephant grass in front (hides feet, makes the tiger hard to spot).
@@ -119,6 +172,11 @@ export class Scene {
     const r = this.river;
     r.rect(0, BANK_TOP, VIEW_W, WATER_TOP - BANK_TOP).fill(L.bank);
     r.rect(0, WATER_TOP, VIEW_W, VIEW_H - WATER_TOP).fill(L.water);
+    // Deeper water further out, a bright line where it meets the bank.
+    for (let i = 0; i < 5; i++) r.rect(0, WATER_TOP + 30 + i * 18, VIEW_W, VIEW_H - WATER_TOP).fill({ color: L.jeepDark, alpha: 0.03 });
+    r.rect(0, WATER_TOP, VIEW_W, 2).fill({ color: L.waterLight, alpha: 0.5 });
+    // Reflection of the trees on the water, broken into strips.
+    for (let i = 0; i < 6; i++) r.rect(0, WATER_TOP + 3 + i * 6, VIEW_W, 3).fill({ color: L.canopyDark, alpha: 0.1 - i * 0.015 });
     for (let i = 0; i < 14; i++) {
       const x = mod(hash(i + 7) * 1400 - off * 1.1, 1400) - 200;
       const y = WATER_TOP + 18 + hash(i + 50) * (VIEW_H - WATER_TOP - 30);
@@ -140,7 +198,7 @@ export class Scene {
 
     const wet = seen.filter((v) => v.at.y >= BANK_TOP).sort((a, b2) => a.at.y - b2.at.y);
     for (const { sighting, at } of wet) {
-      drawAnimal(this.swimmers, L, sighting.species, at, sighting.facingLeft, wave);
+      if (!this.picture(this.swimmerArt, sighting.species, at, sighting.facingLeft, wave)) drawAnimal(this.swimmers, L, sighting.species, at, sighting.facingLeft, wave);
       if (sighting.species === "gharial" || sighting.species === "mugger") {
         // Water lapping over the body.
         this.ripples
@@ -524,6 +582,16 @@ export class JungleView {
     this.app.ticker.add((tk) => this.tick(tk.deltaMS));
     this.ready = true;
     this.layout();
+    void loadArtAnims("safari", ["rhino", "tiger", "deer", "peacock", "croc"] as const).then((a) => {
+      if (this.destroyed) return;
+      const art: Partial<Record<SpeciesId, Texture[]>> = {};
+      for (const [id, name] of Object.entries(ART_FOR) as [SpeciesId, keyof typeof a][]) {
+        const f = a[name];
+        if (f) art[id] = f;
+      }
+      this.scene.art = art;
+      this.photoScene.art = art;
+    });
   }
 
   destroy() {

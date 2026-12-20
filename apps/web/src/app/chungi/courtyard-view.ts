@@ -4,7 +4,10 @@
  * a function that returns what to show each frame, and it draws from that.
  * Colours come from the theme via look.ts.
  */
-import { Application, Container, Graphics, Text } from "pixi.js";
+import { lightAndVignette, rng } from "@/lib/art";
+import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
+import { loadArtAnims, loadArtSet } from "@/lib/art/images";
+import { artIcon } from "@/lib/art/actor";
 import { apexMetres, BASE_FLIGHT_MS, KICKS, type KickKind } from "@khelghar/chungi";
 import type { Theme } from "@khelghar/themes";
 import { chungiLook, mix, type ChungiLook } from "./look";
@@ -41,6 +44,12 @@ export class CourtyardView {
   private app = new Application();
   private back = new Graphics();
   private kid = new Graphics();
+  /** Kid pictures (lib/art/images.ts): idle, kick, heel, stumble. Two sprites cross-fade between poses. */
+  private kidTex: Texture[] | null = null;
+  private kidArt = new Container();
+  private kidBase = new Sprite();
+  private kidPose = new Sprite();
+  private ballTex: Texture | null = null;
   private ball = new Container();
   private ballArt = new Graphics();
   private ballShadow = new Graphics();
@@ -75,11 +84,23 @@ export class CourtyardView {
     el.appendChild(this.app.canvas);
     this.app.canvas.style.touchAction = "manipulation";
     this.ball.addChild(this.ballArt);
-    this.app.stage.addChild(this.back, this.ballShadow, this.kid, this.ball, this.popups);
+    this.kidBase.anchor.set(0.5, 1);
+    this.kidPose.anchor.set(0.5, 1);
+    this.kidArt.addChild(this.kidBase, this.kidPose);
+    this.app.stage.addChild(this.back, this.ballShadow, this.kid, this.kidArt, this.ball, this.popups);
     this.app.renderer.on("resize", () => this.layout());
     this.app.ticker.add((tk) => this.tick(tk.deltaMS));
     this.ready = true;
     this.layout();
+    void loadArtAnims("chungi", ["kid"] as const).then((a) => {
+      if (this.destroyed || !a.kid || a.kid.length < 4) return;
+      this.kidTex = a.kid;
+    });
+    void loadArtSet("chungi", ["ball"] as const).then((a) => {
+      if (this.destroyed || !a.ball) return;
+      this.ballTex = a.ball;
+      this.layout();
+    });
   }
 
   destroy() {
@@ -118,8 +139,10 @@ export class CourtyardView {
   // ---- static art ----
 
   private layout() {
-    const w = this.app.renderer.width / this.app.renderer.resolution;
-    const h = this.app.renderer.height / this.app.renderer.resolution;
+    // CSS pixels; renderer.width already is, so dividing by the resolution
+    // again drew the courtyard at half size on phones.
+    const w = this.app.screen.width;
+    const h = this.app.screen.height;
     const ground = h * 0.86;
     // Fit the highest kick (a heel kick at the start) plus the kid's height.
     const maxApex = apexMetres(BASE_FLIGHT_MS * KICKS.heel.flightScale) + FOOT_M + 0.25;
@@ -145,6 +168,13 @@ export class CourtyardView {
     });
     this.ballArt.circle(0, 0, r).stroke({ color: mix(L.bands[0], 0x000000, 0.35), width: Math.max(1, r * 0.08) });
     this.ballArt.circle(-r * 0.3, -r * 0.35, r * 0.22).fill({ color: 0xffffff, alpha: 0.35 });
+    // The rubber-band ball picture over the drawn one, when there is one.
+    for (const c of this.ball.removeChildren()) if (c !== this.ballArt) c.destroy();
+    this.ball.addChild(this.ballArt);
+    if (this.ballTex) {
+      this.ballArt.clear();
+      this.ball.addChild(artIcon(this.ballTex, r * 2.3));
+    }
   }
 
   private drawBack() {
@@ -172,6 +202,14 @@ export class CourtyardView {
     g.rect(0, wallTop, w, ground - wallTop).fill(L.wall);
     const bh = Math.max(8, h * 0.028);
     const bw = bh * 2.6;
+    // A few bricks lighter or darker than the rest.
+    const rand = rng(5);
+    for (let row = 0, y = wallTop; y < ground; row++, y += bh) {
+      for (let x = (row % 2) * (bw / 2) - bw; x < w; x += bw) {
+        const k = rand();
+        if (k < 0.3) g.rect(x + 1, y + 1, bw - 2, Math.min(bh, ground - y) - 2).fill({ color: k < 0.15 ? 0x000000 : 0xffffff, alpha: 0.06 });
+      }
+    }
     for (let row = 0, y = wallTop; y < ground; row++, y += bh) {
       g.moveTo(0, y).lineTo(w, y).stroke({ color: L.wallMortar, width: 1.2 });
       for (let x = (row % 2) * (bw / 2); x < w; x += bw) {
@@ -207,6 +245,9 @@ export class CourtyardView {
     for (let x = -slab, k = 0; x < w + slab; x += slab, k++) {
       g.moveTo(x, ground).lineTo(x + (x - w / 2) * 0.25, h).stroke({ color: L.groundLine, width: 1 });
     }
+    // The wall's shadow on the paving, then softer edges all round.
+    for (let i = 0; i < 5; i++) g.rect(0, ground, w, (h - ground) * 0.05 * (i + 1)).fill({ color: 0x000000, alpha: 0.04 });
+    lightAndVignette(g, { x: 0, y: 0, w, h }, 0, { light: 0.04, shade: 0.24 });
   }
 
   // ---- per frame ----
@@ -272,6 +313,24 @@ export class CourtyardView {
 
     // Shadow under the kid.
     g.ellipse(cx, ground + 2, m(0.2), m(0.035)).fill({ color: 0x000000, alpha: 0.28 });
+
+    const tex = this.kidTex;
+    this.kidArt.visible = !!tex;
+    if (tex) {
+      // Picture kid: standing pose, with the kick pose faded in over it as the
+      // leg comes up (the front kick and knee share a frame, the heel has its
+      // own), and the stumble once the ball is down.
+      const posed = f.dropped ? tex[3] : f.kick?.kind === "heel" ? tex[2] : tex[1];
+      const amount = f.dropped ? 1 : w;
+      const height = m(1.3);
+      for (const sp of [this.kidBase, this.kidPose]) sp.scale.set(height / tex[0].height);
+      this.kidBase.texture = tex[0];
+      this.kidPose.texture = posed;
+      this.kidBase.alpha = Math.max(0, 1 - amount * 1.6);
+      this.kidPose.alpha = amount;
+      this.kidArt.position.set(cx - m(0.05), ground + 2 + bob);
+      return;
+    }
 
     const leg = (a: number, b: number, color: number, shoe: number) => {
       const knee = { x: hip.x + Math.sin(a) * m(THIGH_M), y: hip.y + Math.cos(a) * m(THIGH_M) };

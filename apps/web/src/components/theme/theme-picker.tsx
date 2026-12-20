@@ -7,7 +7,7 @@ import { useTheme } from "./theme-provider";
 function Swatch({ theme }: { theme: Theme }) {
   const b = theme.games.baghchal;
   return (
-    <span className="relative inline-flex h-6 w-9 shrink-0 overflow-hidden rounded-md ring-1 ring-black/20">
+    <span className="relative inline-flex h-5 w-8 shrink-0 overflow-hidden rounded-[3px] ring-1 ring-black/20">
       <span className="flex-1" style={{ background: toHex(theme.board.base) }} />
       <span className="flex-1" style={{ background: toHex(b.tiger.token[1]) }} />
       <span className="flex-1" style={{ background: toHex(b.goat.token[1]) }} />
@@ -36,7 +36,7 @@ export function ThemePicker() {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex items-center gap-2 rounded-full bg-surface-2 px-3 py-1.5 text-sm ring-1 ring-line hover:brightness-110"
+        className="flex items-center gap-2 rounded-[5px] px-2.5 py-1.5 text-sm ring-1 ring-inset ring-line hover:bg-surface-2"
       >
         <Swatch theme={theme} />
         <span className="hidden sm:inline">{theme.name}</span>
@@ -44,7 +44,7 @@ export function ThemePicker() {
       {open && (
         <ul
           role="listbox"
-          className="absolute right-0 z-20 mt-2 w-72 overflow-hidden rounded-2xl bg-surface p-1.5 shadow-2xl ring-1 ring-line"
+          className="absolute right-0 z-20 mt-2 w-72 overflow-hidden rounded-md bg-surface p-1 shadow-lg ring-1 ring-line"
         >
           {THEMES.map((t) => (
             <li key={t.id}>
@@ -55,7 +55,7 @@ export function ThemePicker() {
                   setThemeId(t.id);
                   setOpen(false);
                 }}
-                className={`flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-surface-2 ${
+                className={`flex w-full items-start gap-3 rounded-[4px] px-3 py-2.5 text-left hover:bg-surface-2 ${
                   t.id === theme.id ? "bg-surface-2" : ""
                 }`}
               >
@@ -84,8 +84,8 @@ export function ThemeRow() {
           onClick={() => setThemeId(t.id)}
           title={t.name}
           aria-pressed={t.id === theme.id}
-          className={`flex items-center gap-2 rounded-full px-2.5 py-1 text-xs ring-1 ${
-            t.id === theme.id ? "bg-accent text-accent-fg ring-accent" : "bg-surface-2 ring-line hover:brightness-110"
+          className={`flex items-center gap-2 rounded-[4px] px-2.5 py-1 text-xs ring-1 ring-inset ${
+            t.id === theme.id ? "bg-fg text-bg ring-fg" : "ring-line hover:bg-surface-2"
           }`}
         >
           <Swatch theme={t} />

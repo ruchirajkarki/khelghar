@@ -1,16 +1,20 @@
 import { describe, expect, it } from "vitest";
+import { casualBot } from "./bots";
 import {
-  DEFAULT_CONFIG,
-  DICE_COUNT,
-  FACES,
-  RuleError,
   addBet,
   allReady,
   availablePoints,
-  createGame,
+  canBet,
   countMatches,
+  createGame,
+  DEFAULT_CONFIG,
+  DICE_COUNT,
+  FACES,
+  type Face,
+  type GameState,
   nextRound,
   payout,
+  RuleError,
   resolveRoll,
   rollDice,
   scoreBets,
@@ -19,10 +23,7 @@ import {
   standings,
   summarize,
   winners,
-  type Face,
-  type GameState,
 } from "./rules";
-import { casualBot } from "./bots";
 
 function seededRng(seed: number) {
   let s = seed >>> 0;
@@ -71,7 +72,7 @@ describe("dice", () => {
   it("rolls six valid faces", () => {
     const r = rollDice(seededRng(1));
     expect(r).toHaveLength(DICE_COUNT);
-    r.forEach((f) => expect(FACES).toContain(f));
+    for (const f of r) expect(FACES).toContain(f);
   });
   it("never goes out of range even if rng returns almost 1", () => {
     expect(rollDice(() => 0.9999999999)).toEqual(Array(6).fill("club"));
@@ -79,7 +80,8 @@ describe("dice", () => {
   it("lands on every face over many rolls", () => {
     const rng = seededRng(42);
     const counts = new Map<Face, number>();
-    for (let i = 0; i < 2000; i++) for (const f of rollDice(rng)) counts.set(f, (counts.get(f) ?? 0) + 1);
+    for (let i = 0; i < 2000; i++)
+      for (const f of rollDice(rng)) counts.set(f, (counts.get(f) ?? 0) + 1);
     for (const f of FACES) expect(counts.get(f)!).toBeGreaterThan(1500);
   });
   it("counts matches", () => {
@@ -201,7 +203,13 @@ describe("the whole game", () => {
     expect(() => summarize(g)).toThrow(RuleError);
     g = nextRound(g);
     const sum = summarize(g);
-    expect(sum).toMatchObject({ game: "langur-burja", rounds: 1, humans: 2, bots: 2, startingPoints: 1000 });
+    expect(sum).toMatchObject({
+      game: "langur-burja",
+      rounds: 1,
+      humans: 2,
+      bots: 2,
+      startingPoints: 1000,
+    });
     expect(sum.standings).toHaveLength(4);
   });
 
@@ -224,7 +232,7 @@ describe("the whole game", () => {
         const deltas = g.history.at(-1)!.results.reduce((s, r) => s + r.delta, 0);
         total += deltas;
         expect(g.players.reduce((s, p) => s + p.points, 0)).toBe(total);
-        g.players.forEach((p) => expect(p.points).toBeGreaterThanOrEqual(0));
+        for (const p of g.players) expect(p.points).toBeGreaterThanOrEqual(0);
         expect(before.round).toBe(g.round);
         g = nextRound(g);
       }
@@ -252,5 +260,66 @@ describe("casual bot", () => {
   it("bets nothing when it is broke", () => {
     const g = createGame(SEATS, { startingPoints: 5 });
     expect(casualBot.chooseBets(g, "bot1")).toEqual({});
+  });
+});
+
+// Checks that mutation testing (StrykerJS) showed were missing.
+describe("house rules and edges", () => {
+  it("rejects bad room settings and duplicate players", () => {
+    expect(() => createGame([])).toThrow(/at least one/);
+    expect(() =>
+      createGame([
+        { id: "a", name: "A" },
+        { id: "a", name: "B" },
+      ]),
+    ).toThrow(/unique/);
+    expect(() => createGame(SEATS, { rounds: 0 })).toThrow(/Rounds/);
+    expect(() => createGame(SEATS, { rounds: 2.5 })).toThrow(/Rounds/);
+    expect(() => createGame(SEATS, { minBet: 0 })).toThrow(/Minimum bet/);
+    expect(() => createGame(SEATS, { minBet: 7.5 })).toThrow(/Minimum bet/);
+    expect(() => createGame(SEATS, { minMatches: 0 })).toThrow(/minMatches/);
+    expect(() => createGame(SEATS, { minMatches: DICE_COUNT + 1 })).toThrow(/minMatches/);
+    // The edges themselves are fine.
+    expect(
+      createGame([{ id: "solo", name: "Solo" }], { rounds: 1, minBet: 1, minMatches: 1 }).players,
+    ).toHaveLength(1);
+    expect(createGame(SEATS, { minMatches: DICE_COUNT }).config.minMatches).toBe(DICE_COUNT);
+  });
+
+  it("a player with exactly the minimum bet can still bet", () => {
+    const g = createGame(SEATS.slice(0, 2), { startingPoints: 10, minBet: 10 });
+    expect(canBet(g, g.players[0])).toBe(true);
+    const broke = createGame(SEATS.slice(0, 2), { startingPoints: 9, minBet: 10 });
+    expect(canBet(broke, broke.players[0])).toBe(false);
+  });
+
+  it("only takes whole bets in steps of the minimum", () => {
+    const g = createGame(SEATS);
+    expect(() => setBets(g, "a", { crown: 10.5 })).toThrow(/whole points/);
+    expect(() => setBets(g, "a", { crown: 15 })).toThrow(/steps of 10/);
+    expect(() => setBets(g, "a", { crown: 5 })).toThrow(/steps of 10/);
+    expect(setBets(g, "a", { crown: 0, heart: 20 }).players[0].bets).toEqual({ heart: 20 });
+    // Betting everything is allowed.
+    expect(setBets(g, "a", { crown: 1000 }).players[0].bets).toEqual({ crown: 1000 });
+  });
+
+  it("a zero or negative bet neither wins nor loses", () => {
+    expect(payout(0, 6)).toBe(0);
+    expect(payout(-10, 6)).toBe(0);
+  });
+
+  it("ranks richest first without reordering the table", () => {
+    let g = createGame(SEATS);
+    g = setBets(g, "b", { crown: 100 });
+    g = setBets(g, "bot2", { heart: 100 });
+    g = resolveRoll(g, roll("crown", "crown", "crown", "heart", "flag", "flag"));
+    // b won 300, bot2 lost 100, the others stay on 1000.
+    expect(standings(g).map((s) => [s.playerId, s.points, s.place])).toEqual([
+      ["b", 1300, 1],
+      ["a", 1000, 2],
+      ["bot1", 1000, 2],
+      ["bot2", 900, 4],
+    ]);
+    expect(g.players.map((p) => p.id)).toEqual(["a", "b", "bot1", "bot2"]);
   });
 });

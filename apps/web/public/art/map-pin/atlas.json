@@ -1,0 +1,174 @@
+{
+ "frames": {
+  "flag": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 236,
+    "h": 282
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 236,
+    "h": 282
+   },
+   "sourceSize": {
+    "w": 236,
+    "h": 282
+   }
+  },
+  "pagoda": {
+   "frame": {
+    "x": 240,
+    "y": 2,
+    "w": 246,
+    "h": 282
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 246,
+    "h": 282
+   },
+   "sourceSize": {
+    "w": 246,
+    "h": 282
+   }
+  },
+  "stupa": {
+   "frame": {
+    "x": 488,
+    "y": 2,
+    "w": 270,
+    "h": 282
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 270,
+    "h": 282
+   },
+   "sourceSize": {
+    "w": 270,
+    "h": 282
+   }
+  },
+  "pin": {
+   "frame": {
+    "x": 760,
+    "y": 2,
+    "w": 186,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 186,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 186,
+    "h": 260
+   }
+  },
+  "mandala": {
+   "frame": {
+    "x": 2,
+    "y": 286,
+    "w": 256,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 256
+   }
+  },
+  "river": {
+   "frame": {
+    "x": 260,
+    "y": 286,
+    "w": 260,
+    "h": 240
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 240
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 240
+   }
+  },
+  "mountains": {
+   "frame": {
+    "x": 522,
+    "y": 286,
+    "w": 264,
+    "h": 218
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 218
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 218
+   }
+  },
+  "lake": {
+   "frame": {
+    "x": 2,
+    "y": 544,
+    "w": 278,
+    "h": 186
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 278,
+    "h": 186
+   },
+   "sourceSize": {
+    "w": 278,
+    "h": 186
+   }
+  }
+ },
+ "animations": {},
+ "meta": {
+  "image": "atlas.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 732
+  },
+  "scale": "1"
+ }
+}

@@ -46,6 +46,11 @@ export interface RaftLook {
   aim: number;
   flags: number[];
   text: number;
+  /** Trees and bushes on the banks. */
+  tree: number;
+  treeDark: number;
+  /** Wet sand at the water's edge. */
+  sand: number;
 }
 
 export function raftLook(theme: Theme): RaftLook {
@@ -80,6 +85,9 @@ export function raftLook(theme: Theme): RaftLook {
     aim: mix(light, water, 0.4),
     flags: [ui.accent, ui.danger, highlights.move, highlights.selectable, light],
     text: light,
+    tree: mix(highlights.move, dark, 0.45),
+    treeDark: mix(highlights.move, dark, 0.7),
+    sand: mix(mix(land, ui.accent, 0.1), light, 0.2),
   };
 }
 

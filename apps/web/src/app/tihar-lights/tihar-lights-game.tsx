@@ -256,7 +256,7 @@ export function TiharLightsGame() {
   const copyResult = async () => {
     const text = `Khelghar Tihar Lights #${dailyNo} (${DIFFICULTY_NAME[diff]}): every house lit in ${formatTime(seconds)}${
       hints ? `, ${hints} hint${hints === 1 ? "" : "s"}` : ", no hints"
-    } 🪔`;
+    }`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -270,12 +270,12 @@ export function TiharLightsGame() {
       <div className="relative w-full max-w-[640px]">
         <div
           ref={containerRef}
-          className="aspect-square w-full overflow-hidden rounded-2xl ring-1 ring-line"
+          className="aspect-square w-full overflow-hidden rounded-md ring-1 ring-line"
           aria-label="Tihar Lights puzzle"
         />
         {solved && (
           <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-2 sm:bottom-4 sm:px-4">
-            <div className="pointer-events-auto rounded-2xl bg-surface/90 px-4 py-2.5 text-center shadow-2xl ring-1 ring-line backdrop-blur sm:px-6 sm:py-4">
+            <div className="pointer-events-auto rounded-md bg-surface/90 px-4 py-2.5 text-center shadow-2xl ring-1 ring-line backdrop-blur sm:px-6 sm:py-4">
               <p className="text-base font-bold sm:text-lg">
                 {mode.kind === "daily" ? `Puzzle #${dailyNumber(mode.date)} done` : `Level ${mode.level} done`} in {formatTime(seconds)}
               </p>
@@ -286,12 +286,12 @@ export function TiharLightsGame() {
               <div className="mt-2 flex flex-wrap justify-center gap-2 sm:mt-3">
                 {mode.kind === "daily" ? (
                   <>
-                    <button onClick={copyResult} className="rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-accent-fg hover:brightness-110">
+                    <button onClick={copyResult} className="rounded-[4px] bg-accent px-4 py-1.5 text-sm font-semibold text-accent-fg hover:brightness-110">
                       {copied ? "Copied" : "Copy result"}
                     </button>
                     <button
                       onClick={() => setMode({ kind: "level", level: Math.min(progress.levelsDone + 1, 9999) })}
-                      className="rounded-full bg-surface-2 px-4 py-1.5 text-sm font-semibold ring-1 ring-line hover:brightness-110"
+                      className="rounded-[4px] bg-surface-2 px-4 py-1.5 text-sm font-semibold ring-1 ring-line hover:brightness-110"
                     >
                       Play the levels
                     </button>
@@ -299,7 +299,7 @@ export function TiharLightsGame() {
                 ) : (
                   <button
                     onClick={() => setMode({ kind: "level", level: mode.level + 1 })}
-                    className="rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-accent-fg hover:brightness-110"
+                    className="rounded-[4px] bg-accent px-4 py-1.5 text-sm font-semibold text-accent-fg hover:brightness-110"
                   >
                     Next level
                   </button>
@@ -315,22 +315,22 @@ export function TiharLightsGame() {
         <div className="grid grid-cols-2 gap-1 rounded-full bg-surface-2 p-1 ring-1 ring-line">
           <button
             onClick={() => setMode({ kind: "daily", date: today })}
-            className={`rounded-full px-3 py-1.5 text-sm font-semibold ${mode.kind === "daily" ? "bg-accent text-accent-fg" : "text-muted hover:text-fg"}`}
+            className={`rounded-[4px] px-3 py-1.5 text-sm font-semibold ${mode.kind === "daily" ? "bg-accent text-accent-fg" : "text-muted hover:text-fg"}`}
           >
             Today&apos;s puzzle
           </button>
           <button
             onClick={() => setMode({ kind: "level", level: Math.max(1, progress.levelsDone + 1) })}
-            className={`rounded-full px-3 py-1.5 text-sm font-semibold ${mode.kind === "level" ? "bg-accent text-accent-fg" : "text-muted hover:text-fg"}`}
+            className={`rounded-[4px] px-3 py-1.5 text-sm font-semibold ${mode.kind === "level" ? "bg-accent text-accent-fg" : "text-muted hover:text-fg"}`}
           >
             Levels
           </button>
         </div>
 
-        <div className="rounded-2xl bg-surface p-4 ring-1 ring-line">
+        <div className="rounded-md bg-surface p-4 ring-1 ring-line">
           <div className="flex items-baseline justify-between gap-2">
             <p className="text-lg font-semibold">{title}</p>
-            <p className="font-mono text-sm text-muted" aria-label="Time">
+            <p className="text-sm text-muted" aria-label="Time">
               {formatTime(seconds)}
             </p>
           </div>
@@ -366,18 +366,18 @@ export function TiharLightsGame() {
         {mode.kind === "level" && <LevelPath progress={progress} current={mode.level} onPick={(level) => setMode({ kind: "level", level })} />}
 
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted">Theme</p>
+          <p className="text-sm font-medium text-muted">Theme</p>
           <button
             onClick={() => setSoundOn(!soundOn)}
             aria-pressed={soundOn}
-            className="rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold ring-1 ring-line hover:brightness-110"
+            className="rounded-[4px] bg-surface-2 px-3 py-1 text-xs font-semibold ring-1 ring-line hover:brightness-110"
           >
-            {soundOn ? "🔊 Sound on" : "🔇 Sound off"}
+            {soundOn ? "Sound on" : "Sound off"}
           </button>
         </div>
         <ThemeRow />
 
-        <details className="rounded-2xl bg-surface p-4 text-sm text-muted ring-1 ring-line">
+        <details className="rounded-md bg-surface p-4 text-sm text-muted ring-1 ring-line">
           <summary className="cursor-pointer font-semibold text-fg">How to play</summary>
           <ul className="mt-3 list-disc space-y-1.5 pl-4">
             <li>Each house shows how many light strings must reach it.</li>
@@ -429,7 +429,7 @@ function ActionButton({ children, onClick, disabled }: { children: React.ReactNo
     <button
       onClick={onClick}
       disabled={disabled}
-      className="rounded-full bg-surface-2 px-3 py-2 text-sm font-semibold ring-1 ring-line hover:brightness-110 disabled:opacity-40"
+      className="rounded-[4px] bg-surface-2 px-3 py-2 text-sm font-semibold ring-1 ring-line hover:brightness-110 disabled:opacity-40"
     >
       {children}
     </button>
@@ -440,14 +440,14 @@ function LevelPath({ progress, current, onPick }: { progress: Progress; current:
   const unlocked = progress.levelsDone + 1;
   const shown = Math.max(36, Math.ceil((unlocked + 6) / 6) * 6);
   return (
-    <div className="space-y-3 rounded-2xl bg-surface p-4 ring-1 ring-line">
+    <div className="space-y-3 rounded-md bg-surface p-4 ring-1 ring-line">
       {STAGES.map((stage, i) => {
         const end = (STAGES[i + 1]?.from ?? shown + 1) - 1;
         if (stage.from > shown) return null;
         const levels = Array.from({ length: end - stage.from + 1 }, (_, k) => stage.from + k);
         return (
           <div key={stage.name}>
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+            <p className="text-sm font-medium text-muted">
               {stage.name} <span className="font-normal normal-case">· {DIFFICULTY_NAME[stage.difficulty]}</span>
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">

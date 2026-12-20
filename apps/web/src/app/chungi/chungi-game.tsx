@@ -19,23 +19,21 @@ import { useTheme } from "@/components/theme/theme-provider";
 import { playSound } from "@/lib/sound";
 import type { CourtyardView, FrameState } from "./courtyard-view";
 import * as S from "./sounds";
+import { lobbyUi } from "@/components/lobby/ui";
 
 const BEST_KEY = "khelghar:chungi:best";
 const NAMES_KEY = "khelghar:chungi:names";
 
 const ui = {
-  panel: "rounded-2xl bg-surface p-4 ring-1 ring-line",
-  button:
-    "rounded-full bg-accent px-5 py-2.5 font-semibold text-accent-fg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40",
-  quietButton:
-    "rounded-full bg-surface-2 px-4 py-2 text-sm font-semibold text-fg transition hover:opacity-80 disabled:opacity-40",
-  input:
-    "w-full rounded-xl bg-bg px-3 py-2 text-fg ring-1 ring-line outline-none placeholder:text-muted/60 focus:ring-accent",
+  panel: lobbyUi.panel,
+  button: lobbyUi.button,
+  quietButton: lobbyUi.quietButton,
+  input: lobbyUi.input,
   tab: (on: boolean) =>
-    `rounded-full px-4 py-1.5 text-sm font-semibold ring-1 transition ${
+    `rounded-[4px] px-4 py-1.5 text-sm font-semibold ring-1 transition ${
       on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
     }`,
-  label: "text-xs font-semibold uppercase tracking-wider text-muted",
+  label: lobbyUi.label,
 };
 
 type Mode = "solo" | "turns";
@@ -381,7 +379,7 @@ export function ChungiGame() {
           )}
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl ring-1 ring-line">
+        <div className="relative overflow-hidden rounded-md ring-1 ring-line">
           <div
             ref={containerRef}
             className="h-[58vh] max-h-[560px] min-h-[340px] w-full touch-manipulation select-none"
@@ -396,16 +394,16 @@ export function ChungiGame() {
           {/* Score strip */}
           {(running || phase === "over") && (
             <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3">
-              <div className="rounded-xl bg-black/45 px-3 py-1.5 text-white">
+              <div className="rounded-[5px] bg-black/45 px-3 py-1.5 text-white">
                 <div className="text-3xl font-bold leading-none tabular-nums">{hud.kicks}</div>
                 <div className="text-xs opacity-80">kicks</div>
               </div>
               {hud.called && running && (
-                <div className="animate-pulse rounded-xl bg-accent px-4 py-2 font-heading text-lg font-bold text-accent-fg shadow">
+                <div className="animate-pulse rounded-[5px] bg-accent px-4 py-2 font-heading text-lg font-bold text-accent-fg shadow">
                   {KICKS[hud.called].label}!
                 </div>
               )}
-              <div className="rounded-xl bg-black/45 px-3 py-1.5 text-right text-white">
+              <div className="rounded-[5px] bg-black/45 px-3 py-1.5 text-right text-white">
                 <div className="text-2xl font-bold leading-none tabular-nums">{hud.score}</div>
                 <div className="text-xs opacity-80">points{hud.multiplier > 1 ? ` · x${hud.multiplier}` : ""}</div>
               </div>
@@ -415,7 +413,7 @@ export function ChungiGame() {
           {/* Overlays */}
           {!running && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/35 p-4">
-              <div className="w-full max-w-sm rounded-2xl bg-surface p-5 text-fg shadow-xl ring-1 ring-line">
+              <div className="w-full max-w-sm rounded-md bg-surface p-5 text-fg shadow-xl ring-1 ring-line">
                 {phase === "idle" && (
                   <div className="text-center">
                     <h2 className="font-heading text-2xl font-bold">Keep it up</h2>
@@ -541,7 +539,7 @@ export function ChungiGame() {
           {BUTTONS.map((b) => (
             <button
               key={b.kind}
-              className={`touch-manipulation select-none rounded-2xl px-2 py-4 font-heading text-lg font-bold ring-1 transition active:scale-95 disabled:opacity-40 ${
+              className={`touch-manipulation select-none rounded-md px-2 py-4 font-heading text-lg font-bold ring-1 transition active:scale-95 disabled:opacity-40 ${
                 hud.called === b.kind && running
                   ? "bg-accent text-accent-fg ring-accent"
                   : "bg-surface-2 text-fg ring-line"
@@ -614,7 +612,7 @@ function RunStats({ r }: { r: RunResult }) {
 
 function Stat({ n, label }: { n: number; label: string }) {
   return (
-    <div className="rounded-xl bg-surface-2 px-2 py-1.5">
+    <div className="rounded-[5px] bg-surface-2 px-2 py-1.5">
       <div className="font-bold tabular-nums">{n}</div>
       <div className="text-xs text-muted">{label}</div>
     </div>

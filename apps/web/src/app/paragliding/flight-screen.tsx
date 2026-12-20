@@ -213,7 +213,7 @@ export function FlightScreen({
 
   return (
     <div className="space-y-3">
-      <div className="relative overflow-hidden rounded-2xl ring-1 ring-line">
+      <div className="relative overflow-hidden rounded-md ring-1 ring-line">
         <div
           ref={holder}
           className="h-[62vh] min-h-[340px] w-full select-none sm:h-[520px]"
@@ -243,7 +243,7 @@ export function FlightScreen({
         )}
         {h?.score && (
           <div className="pointer-events-none absolute inset-x-0 bottom-4 text-center">
-            <p className="inline-block rounded-xl bg-black/55 px-4 py-2 font-semibold text-white">
+            <p className="inline-block rounded-[5px] bg-black/55 px-4 py-2 font-semibold text-white">
               {landingLine(h.score)} · {h.score.total} points
             </p>
           </div>
@@ -277,7 +277,7 @@ export function FlightScreen({
 
 function Gauge({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: string }) {
   return (
-    <div className="rounded-xl bg-surface/85 px-3 py-1.5 ring-1 ring-line backdrop-blur">
+    <div className="rounded-[5px] bg-surface/85 px-3 py-1.5 ring-1 ring-line backdrop-blur">
       <p className="text-[10px] uppercase tracking-wider text-muted">{label}</p>
       <p className={`tabular-nums ${tone ?? "text-fg"}`}>{value}</p>
       {sub && <p className="text-[10px] font-normal text-muted">{sub}</p>}
@@ -301,7 +301,7 @@ function HoldButton({
   return (
     <button
       type="button"
-      className={`select-none rounded-2xl px-4 py-4 text-center ring-1 transition ${
+      className={`select-none rounded-md px-4 py-4 text-center ring-1 transition ${
         active ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line"
       }`}
       style={{ touchAction: "none" }}

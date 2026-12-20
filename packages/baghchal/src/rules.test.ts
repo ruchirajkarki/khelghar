@@ -1,27 +1,26 @@
 import { describe, expect, it } from "vitest";
+import { randomBot } from "./players";
 import {
   ADJACENT,
-  JUMPS,
-  LINES,
-  TOTAL_GOATS,
   applyMove,
   createInitialState,
+  type GameState,
   goatsInHand,
   goatsOnBoard,
   isLegal,
+  JUMPS,
+  LINES,
   legalMoves,
+  movesFrom,
+  type Piece,
   pointAt,
   positionKey,
-  type GameState,
-  type Piece,
+  TOTAL_GOATS,
+  trappedTigers,
 } from "./rules";
-import { randomBot } from "./players";
 
 /** Build a state from a 5-row picture: T = tiger, G = goat, . = empty. */
-function fromPicture(
-  rows: string[],
-  extra: Partial<GameState> = {},
-): GameState {
+function fromPicture(rows: string[], extra: Partial<GameState> = {}): GameState {
   const board: Piece[] = rows
     .join("")
     .split("")
@@ -50,9 +49,7 @@ describe("board geometry", () => {
   });
 
   it("only jumps in straight lines along the board", () => {
-    expect(JUMPS[0].map(([, to]) => to).sort((a, b) => a - b)).toEqual([
-      2, 10, 12,
-    ]);
+    expect(JUMPS[0].map(([, to]) => to).sort((a, b) => a - b)).toEqual([2, 10, 12]);
     // (0,1) can't jump diagonally.
     expect(JUMPS[pointAt(0, 1)].map(([, to]) => to).sort((a, b) => a - b)).toEqual([
       3,
@@ -98,19 +95,20 @@ describe("tigers", () => {
   });
 
   it("can't jump over tigers or onto occupied points", () => {
-    const s = fromPicture(
-      ["TTG..", ".....", ".....", ".....", "T...T"],
-      { turn: "tiger", goatsPlaced: 1 },
-    );
+    const s = fromPicture(["TTG..", ".....", ".....", ".....", "T...T"], {
+      turn: "tiger",
+      goatsPlaced: 1,
+    });
     expect(isLegal(s, { type: "jump", from: 0, over: 1, to: 2 })).toBe(false);
     expect(isLegal(s, { type: "jump", from: 1, over: 2, to: 3 })).toBe(true);
   });
 
   it("win after capturing five goats", () => {
-    const s = fromPicture(
-      ["TG...", ".....", ".....", ".....", "T...T"],
-      { turn: "tiger", goatsPlaced: 10, goatsCaptured: 4 },
-    );
+    const s = fromPicture(["TG...", ".....", ".....", ".....", "T...T"], {
+      turn: "tiger",
+      goatsPlaced: 10,
+      goatsCaptured: 4,
+    });
     const after = applyMove(s, { type: "jump", from: 0, over: 1, to: 2 });
     expect(after.winner).toBe("tiger");
     expect(legalMoves(after)).toEqual([]);
@@ -119,10 +117,10 @@ describe("tigers", () => {
 
 describe("goats", () => {
   it("move one step once all goats are placed", () => {
-    const s = fromPicture(
-      ["T...T", ".G...", ".....", ".....", "T...T"],
-      { goatsPlaced: TOTAL_GOATS, goatsCaptured: 4 },
-    );
+    const s = fromPicture(["T...T", ".G...", ".....", ".....", "T...T"], {
+      goatsPlaced: TOTAL_GOATS,
+      goatsCaptured: 4,
+    });
     const moves = legalMoves(s);
     expect(moves.every((m) => m.type === "move" && m.from === 6)).toBe(true);
     // (1,1) is a diagonal point, so 8 directions minus the tiger corner.
@@ -131,10 +129,7 @@ describe("goats", () => {
 
   it("win by trapping every tiger", () => {
     // Tiger in the corner; goats block its neighbours and every landing point.
-    const s = fromPicture(
-      ["T.GGG", "GGGGG", "GGGGG", "GGG..", "....."],
-      { goatsPlaced: 19 },
-    );
+    const s = fromPicture(["T.GGG", "GGGGG", "GGGGG", "GGG..", "....."], { goatsPlaced: 19 });
     const after = applyMove(s, { type: "place", to: 1 });
     expect(after.winner).toBe("goat");
   });
@@ -142,10 +137,10 @@ describe("goats", () => {
 
 describe("repetition rule", () => {
   it("forbids recreating an earlier position after placement", () => {
-    let s = fromPicture(
-      ["T...T", ".G...", ".....", ".....", "T...T"],
-      { goatsPlaced: TOTAL_GOATS, goatsCaptured: 4 },
-    );
+    let s = fromPicture(["T...T", ".G...", ".....", ".....", "T...T"], {
+      goatsPlaced: TOTAL_GOATS,
+      goatsCaptured: 4,
+    });
     s = { ...s, history: [positionKey(s.board, s.turn)] };
     s = applyMove(s, { type: "move", from: 6, to: 12 }); // goat
     s = applyMove(s, { type: "move", from: 4, to: 3 }); // tiger
@@ -171,5 +166,58 @@ describe("random self-play", () => {
       }
       expect(s.winner).not.toBeNull();
     }
+  });
+});
+
+// Checks that mutation testing (StrykerJS) showed were missing.
+describe("helpers and counters", () => {
+  it("counts goats in hand and moves played", () => {
+    let s = createInitialState();
+    expect(goatsInHand(s)).toBe(TOTAL_GOATS);
+    s = applyMove(s, { type: "place", to: 12 });
+    s = applyMove(s, { type: "move", from: 0, to: 1 });
+    expect(goatsInHand(s)).toBe(TOTAL_GOATS - 1);
+    expect(goatsOnBoard(s)).toBe(1);
+    expect(s.moveCount).toBe(2);
+  });
+
+  it("lists the moves of one piece only", () => {
+    const s = fromPicture(["T...T", ".G...", ".....", ".....", "T...T"], {
+      goatsPlaced: TOTAL_GOATS,
+      goatsCaptured: 4,
+      turn: "tiger",
+    });
+    const from0 = movesFrom(s, 0);
+    expect(from0.length).toBeGreaterThan(0);
+    expect(from0.every((m) => m.type !== "place" && m.from === 0)).toBe(true);
+    // The corner tiger at 0 can jump the goat at 6 onto 12.
+    expect(from0).toContainEqual({ type: "jump", from: 0, over: 6, to: 12 });
+    expect(movesFrom(s, 6)).toEqual([]);
+    expect(movesFrom(createInitialState(), 12)).toEqual([]);
+  });
+
+  it("finds trapped tigers, and a tiger that can still jump is not trapped", () => {
+    const trapped = fromPicture(["TGG..", "GG...", "G.G..", ".....", "....."]);
+    expect(trappedTigers(trapped)).toEqual([0]);
+    // Same tiger, but the landing point past the goat at 1 is open: free.
+    const canJump = fromPicture(["TG...", "GG...", "G.G..", ".....", "....."]);
+    expect(trappedTigers(canJump)).toEqual([]);
+    expect(trappedTigers(createInitialState())).toEqual([]);
+  });
+
+  it("tells the same board apart by whose turn it is", () => {
+    const { board } = createInitialState();
+    expect(positionKey(board, "tiger")).not.toBe(positionKey(board, "goat"));
+  });
+
+  it("starts the repetition history with the last goat placed", () => {
+    const s = fromPicture(["T...T", ".....", ".....", ".....", "T...T"], {
+      goatsPlaced: TOTAL_GOATS - 2,
+    });
+    const a = applyMove(s, { type: "place", to: 12 });
+    expect(a.history).toEqual([]);
+    const b = applyMove(applyMove(a, { type: "move", from: 0, to: 1 }), { type: "place", to: 18 });
+    expect(b.goatsPlaced).toBe(TOTAL_GOATS);
+    expect(b.history).toEqual([positionKey(b.board, b.turn)]);
   });
 });

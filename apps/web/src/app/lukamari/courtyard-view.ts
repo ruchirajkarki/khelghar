@@ -7,7 +7,10 @@
  * tells it what to show with update(), and hears taps through onTap.
  * Every colour comes from the theme (via look.ts).
  */
-import { Application, Container, Graphics, Text } from "pixi.js";
+import { lightAndVignette, luma } from "@/lib/art";
+import { Application, Container, Graphics, Text, type Texture } from "pixi.js";
+import { loadArtSet } from "@/lib/art/images";
+import { artSprite } from "@/lib/art/actor";
 import {
   BLOCKS,
   SPOTS,
@@ -80,6 +83,9 @@ export class CourtyardView {
   private labels = new Container();
   private hover = new Graphics();
   private dust = new Graphics();
+  /** Found players as kid pictures (lib/art/images.ts), boys and girls by seat. */
+  private findLayer = new Container();
+  private kidArt: Texture[] | null = null;
   private sprites = new Map<number, PropSprite>();
   private ghosts: { root: Container; at: number }[] = [];
   private puffs: { x: number; y: number; at: number }[] = [];
@@ -111,7 +117,7 @@ export class CourtyardView {
       return;
     }
     el.appendChild(this.app.canvas);
-    this.world.addChild(this.ground, this.marks, this.dust, this.propLayer, this.overlay, this.hover, this.labels);
+    this.world.addChild(this.ground, this.marks, this.dust, this.propLayer, this.findLayer, this.overlay, this.hover, this.labels);
     this.app.stage.addChild(this.world);
     this.app.stage.eventMode = "static";
     this.app.stage.on("pointertap", (e) => {
@@ -130,6 +136,11 @@ export class CourtyardView {
     this.ready = true;
     this.drawGround();
     this.layout();
+    void loadArtSet("lukamari", ["boy-peek", "girl-peek", "boy-stand", "girl-stand"] as const).then((a) => {
+      if (this.destroyed || !a["boy-peek"] || !a["girl-peek"]) return;
+      this.kidArt = [a["boy-peek"], a["girl-peek"]];
+      if (this.scene) this.update(this.scene);
+    });
     if (this.scene) this.update(this.scene);
   }
 
@@ -314,8 +325,18 @@ export class CourtyardView {
       g.moveTo(cx - 7, cy - 7).lineTo(cx + 7, cy + 7).stroke({ width: 4, color: L.miss, cap: "round" });
       g.moveTo(cx + 7, cy - 7).lineTo(cx - 7, cy + 7).stroke({ width: 4, color: L.miss, cap: "round" });
     }
-    // Found players: a token where they were.
+    // Found players: a kid peeking out where they were, or a token.
+    for (const c of this.findLayer.removeChildren()) c.destroy();
     for (const f of sc.finds) {
+      if (this.kidArt) {
+        const { x, y } = SPOTS[f.spot];
+        g.ellipse(x, y + 22, 22, 7).fill({ color: L.shadow.color, alpha: L.shadow.alpha * 0.6 });
+        g.ellipse(x, y + 22, 26, 9).stroke({ width: 3, color: L.found });
+        const kid = artSprite(this.kidArt[f.seat % 2], 74);
+        kid.position.set(x, y + 24);
+        this.findLayer.addChild(kid);
+        continue;
+      }
       const { x, y } = SPOTS[f.spot];
       g.circle(x + 2, y + 6, 26).fill({ color: L.shadow.color, alpha: L.shadow.alpha * 0.5 });
       g.circle(x, y, 25).fill(L.textBg);
@@ -358,6 +379,10 @@ export class CourtyardView {
     };
     const name = (seat: number) => (seat === sc.mySeat ? "You" : (sc.names[seat] ?? "?"));
     for (const f of sc.finds) {
+      if (this.kidArt) {
+        label(name(f.seat), f.spot, 30, L.found);
+        continue;
+      }
       const t = new Text({
         text: name(f.seat).slice(0, 1).toUpperCase(),
         style: { fontFamily: this.theme.fonts.heading, fontSize: 28, fontWeight: "700", fill: L.text },
@@ -401,25 +426,36 @@ export class CourtyardView {
     const plinth = BLOCKS.find((b) => b.kind === "plinth");
     const temple = BLOCKS.find((b) => b.kind === "temple");
     if (plinth && temple) this.temple(g, L, plinth, temple);
+    // Afternoon light on the open courtyard and darker corners.
+    for (let i = 1; i <= 6; i++) {
+      g.ellipse(WORLD.width * 0.48, WORLD.height * 0.46, WORLD.width * 0.07 * i, WORLD.height * 0.07 * i).fill({ color: 0xfff1d0, alpha: 0.012 });
+    }
+    lightAndVignette(g, { x: 0, y: 0, w: WORLD.width, h: WORLD.height }, 0, { light: 0, shade: 0.22 });
   }
 
   private paving(g: Graphics, L: LkLook) {
     const r = seeded(7);
     g.rect(0, 0, WORLD.width, WORLD.height).fill(L.paving);
+    // On dark themes the speckle colours are bright, so keep the stone calm
+    // (faint slabs, few speckles pulled towards the paving) and let the players
+    // stand out.
+    const dark = luma(L.paving) < 0.3;
+    const tone = (c: number) => (dark ? mix(c, L.paving, 0.7) : c);
     // Stone slabs in running rows, each a slightly different shade.
     const slab = 62;
     for (let row = 0; row * 40 < WORLD.height; row++) {
       const y = row * 40;
       const off = (row % 2) * (slab / 2);
       for (let x = -off; x < WORLD.width; x += slab) {
-        const c = L.pavingSpeckles[Math.floor(r() * L.pavingSpeckles.length)];
-        g.rect(x + 1.5, y + 1.5, slab - 3, 37).fill({ color: c, alpha: 0.35 + r() * 0.3 });
+        const c = tone(L.pavingSpeckles[Math.floor(r() * L.pavingSpeckles.length)]);
+        g.rect(x + 1.5, y + 1.5, slab - 3, 37).fill({ color: c, alpha: dark ? 0.25 + r() * 0.15 : 0.35 + r() * 0.3 });
       }
-      g.moveTo(0, y).lineTo(WORLD.width, y).stroke({ width: 2, color: L.pavingJoint, alpha: 0.6 });
+      g.moveTo(0, y).lineTo(WORLD.width, y).stroke({ width: 2, color: L.pavingJoint, alpha: dark ? 0.35 : 0.6 });
     }
-    for (let i = 0; i < 700; i++) {
-      const c = L.pavingSpeckles[Math.floor(r() * L.pavingSpeckles.length)];
-      g.circle(r() * WORLD.width, r() * WORLD.height, 1 + r() * 2).fill({ color: c, alpha: 0.6 });
+    const speckles = dark ? 160 : 700;
+    for (let i = 0; i < speckles; i++) {
+      const c = tone(L.pavingSpeckles[Math.floor(r() * L.pavingSpeckles.length)]);
+      g.circle(r() * WORLD.width, r() * WORLD.height, 1 + r() * 2).fill({ color: c, alpha: dark ? 0.3 : 0.6 });
     }
   }
 
@@ -437,13 +473,17 @@ export class CourtyardView {
   }
 
   private houseShadow(g: Graphics, L: LkLook, b: Block) {
-    const d = 30;
-    for (const f of b.faces ?? []) {
-      const s = { color: L.shadow.color, alpha: L.shadow.alpha * 0.45 };
-      if (f === "s") g.rect(b.x, b.y + b.h, b.w, d).fill(s);
-      if (f === "n") g.rect(b.x, b.y - d, b.w, d).fill(s);
-      if (f === "e") g.rect(b.x + b.w, b.y, d, b.h).fill(s);
-      if (f === "w") g.rect(b.x - d, b.y, d, b.h).fill(s);
+    // Soft shadow: darkest against the wall, fading out over the stones.
+    const steps = 4;
+    for (let k = 1; k <= steps; k++) {
+      const d = 12 + (k - 1) * 9;
+      const s = { color: L.shadow.color, alpha: (L.shadow.alpha * 0.45) / steps * 1.4 };
+      for (const f of b.faces ?? []) {
+        if (f === "s") g.rect(b.x, b.y + b.h, b.w, d).fill(s);
+        if (f === "n") g.rect(b.x, b.y - d, b.w, d).fill(s);
+        if (f === "e") g.rect(b.x + b.w, b.y, d, b.h).fill(s);
+        if (f === "w") g.rect(b.x - d, b.y, d, b.h).fill(s);
+      }
     }
   }
 

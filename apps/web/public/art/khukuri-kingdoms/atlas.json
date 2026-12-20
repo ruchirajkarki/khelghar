@@ -1,0 +1,539 @@
+{
+ "frames": {
+  "house": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 158,
+    "h": 150
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 158,
+    "h": 150
+   },
+   "sourceSize": {
+    "w": 158,
+    "h": 150
+   }
+  },
+  "fort": {
+   "frame": {
+    "x": 162,
+    "y": 2,
+    "w": 190,
+    "h": 150
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 190,
+    "h": 150
+   },
+   "sourceSize": {
+    "w": 190,
+    "h": 150
+   }
+  },
+  "market": {
+   "frame": {
+    "x": 354,
+    "y": 2,
+    "w": 170,
+    "h": 146
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 170,
+    "h": 146
+   },
+   "sourceSize": {
+    "w": 170,
+    "h": 146
+   }
+  },
+  "granary": {
+   "frame": {
+    "x": 526,
+    "y": 2,
+    "w": 140,
+    "h": 142
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 140,
+    "h": 142
+   },
+   "sourceSize": {
+    "w": 140,
+    "h": 142
+   }
+  },
+  "terraces": {
+   "frame": {
+    "x": 668,
+    "y": 2,
+    "w": 192,
+    "h": 138
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 192,
+    "h": 138
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 138
+   }
+  },
+  "archer-2": {
+   "frame": {
+    "x": 862,
+    "y": 2,
+    "w": 92,
+    "h": 124
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 124
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 124
+   }
+  },
+  "archer-3": {
+   "frame": {
+    "x": 2,
+    "y": 154,
+    "w": 96,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 96,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 96,
+    "h": 122
+   }
+  },
+  "swordsman-0": {
+   "frame": {
+    "x": 100,
+    "y": 154,
+    "w": 64,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 120
+   }
+  },
+  "redcoat-0": {
+   "frame": {
+    "x": 166,
+    "y": 154,
+    "w": 58,
+    "h": 120
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 58,
+    "h": 120
+   },
+   "sourceSize": {
+    "w": 58,
+    "h": 120
+   }
+  },
+  "redcoat-1": {
+   "frame": {
+    "x": 226,
+    "y": 154,
+    "w": 92,
+    "h": 116
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 116
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 116
+   }
+  },
+  "villager-3": {
+   "frame": {
+    "x": 320,
+    "y": 154,
+    "w": 74,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 74,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 74,
+    "h": 114
+   }
+  },
+  "archer-0": {
+   "frame": {
+    "x": 396,
+    "y": 154,
+    "w": 70,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 114
+   }
+  },
+  "redcoat-2": {
+   "frame": {
+    "x": 468,
+    "y": 154,
+    "w": 124,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 124,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 124,
+    "h": 114
+   }
+  },
+  "redcoat-3": {
+   "frame": {
+    "x": 594,
+    "y": 154,
+    "w": 134,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 134,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 134,
+    "h": 114
+   }
+  },
+  "villager-0": {
+   "frame": {
+    "x": 730,
+    "y": 154,
+    "w": 78,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 78,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 78,
+    "h": 112
+   }
+  },
+  "villager-1": {
+   "frame": {
+    "x": 810,
+    "y": 154,
+    "w": 64,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 64,
+    "h": 112
+   }
+  },
+  "villager-2": {
+   "frame": {
+    "x": 876,
+    "y": 154,
+    "w": 70,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 70,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 70,
+    "h": 112
+   }
+  },
+  "archer-1": {
+   "frame": {
+    "x": 2,
+    "y": 278,
+    "w": 86,
+    "h": 112
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 86,
+    "h": 112
+   },
+   "sourceSize": {
+    "w": 86,
+    "h": 112
+   }
+  },
+  "swordsman-1": {
+   "frame": {
+    "x": 90,
+    "y": 278,
+    "w": 90,
+    "h": 110
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 90,
+    "h": 110
+   },
+   "sourceSize": {
+    "w": 90,
+    "h": 110
+   }
+  },
+  "swordsman-2": {
+   "frame": {
+    "x": 182,
+    "y": 278,
+    "w": 102,
+    "h": 108
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 102,
+    "h": 108
+   },
+   "sourceSize": {
+    "w": 102,
+    "h": 108
+   }
+  },
+  "swordsman-3": {
+   "frame": {
+    "x": 286,
+    "y": 278,
+    "w": 90,
+    "h": 106
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 90,
+    "h": 106
+   },
+   "sourceSize": {
+    "w": 90,
+    "h": 106
+   }
+  },
+  "rice": {
+   "frame": {
+    "x": 378,
+    "y": 278,
+    "w": 112,
+    "h": 96
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 112,
+    "h": 96
+   },
+   "sourceSize": {
+    "w": 112,
+    "h": 96
+   }
+  },
+  "timber": {
+   "frame": {
+    "x": 492,
+    "y": 278,
+    "w": 118,
+    "h": 88
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 118,
+    "h": 88
+   },
+   "sourceSize": {
+    "w": 118,
+    "h": 88
+   }
+  },
+  "salt": {
+   "frame": {
+    "x": 612,
+    "y": 278,
+    "w": 98,
+    "h": 82
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 98,
+    "h": 82
+   },
+   "sourceSize": {
+    "w": 98,
+    "h": 82
+   }
+  },
+  "stone": {
+   "frame": {
+    "x": 712,
+    "y": 278,
+    "w": 110,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 110,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 110,
+    "h": 80
+   }
+  }
+ },
+ "animations": {
+  "villager": [
+   "villager-0",
+   "villager-1",
+   "villager-2",
+   "villager-3"
+  ],
+  "swordsman": [
+   "swordsman-0",
+   "swordsman-1",
+   "swordsman-2",
+   "swordsman-3"
+  ],
+  "archer": [
+   "archer-0",
+   "archer-1",
+   "archer-2",
+   "archer-3"
+  ],
+  "redcoat": [
+   "redcoat-0",
+   "redcoat-1",
+   "redcoat-2",
+   "redcoat-3"
+  ]
+ },
+ "meta": {
+  "image": "atlas.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 392
+  },
+  "scale": "1"
+ }
+}

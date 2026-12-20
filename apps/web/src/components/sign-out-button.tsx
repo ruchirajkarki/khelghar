@@ -16,7 +16,7 @@ export function SignOutButton() {
           router.refresh();
         })
       }
-      className="rounded-full bg-surface-2 px-3 py-1.5 font-semibold hover:brightness-110 disabled:opacity-60"
+      className="rounded-[5px] px-3 py-1.5 font-semibold ring-1 ring-inset ring-line hover:bg-surface-2 disabled:opacity-60"
     >
       {pending ? "Logging out…" : "Log out"}
     </button>

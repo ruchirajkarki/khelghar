@@ -246,7 +246,7 @@ export function YatraGame() {
         workUntil.current = performance.now() + WORK_MS;
         sound("place");
         const info = RESOURCE_INFO[got.resource];
-        showToast(`+${got.amount} ${info.label.toLowerCase()} ${info.icon}${got.full ? " (basket full)" : ""}`);
+        showToast(`+${got.amount} ${info.label.toLowerCase()}${got.full ? " (basket full)" : ""}`);
       }
     } else if (t.kind === "villager") {
       const ev = run({ type: "talk", villager: t.id });
@@ -385,14 +385,14 @@ export function YatraGame() {
     setPanel({ kind: "intro" });
   }, [commit, signedIn]);
 
-  if (loading || !game) return <div className="h-[70vh] min-h-[420px] w-full animate-pulse rounded-2xl bg-surface" />;
+  if (loading || !game) return <div className="h-[70vh] min-h-[420px] w-full animate-pulse rounded-md bg-surface" />;
 
   const cap = basketSize(game.home);
 
   return (
     <div className="space-y-3">
       <div
-        className="relative h-[72vh] min-h-[440px] max-h-[820px] w-full select-none overflow-hidden rounded-2xl border border-line bg-surface"
+        className="relative h-[72vh] min-h-[440px] max-h-[820px] w-full select-none overflow-hidden rounded-md border border-line bg-surface"
         style={{ touchAction: "none" }}
       >
         <div ref={hostRef} className="absolute inset-0" />
@@ -405,7 +405,7 @@ export function YatraGame() {
 
         {/* Top bar: home and basket */}
         <div className="pointer-events-none absolute inset-x-2 top-2 flex flex-wrap items-start justify-between gap-2">
-          <div className="pointer-events-auto rounded-xl bg-bg/80 px-3 py-2 text-sm shadow backdrop-blur">
+          <div className="pointer-events-auto rounded-[5px] bg-bg/80 px-3 py-2 text-sm shadow backdrop-blur">
             <div className="font-heading font-semibold">
               {homeTitle(game.home)} <span className="text-muted">· {region.name}</span>
             </div>
@@ -415,16 +415,16 @@ export function YatraGame() {
             <div className="mt-1 flex gap-3">
               {RESOURCES.map((r) => (
                 <span key={r} title={`${RESOURCE_INFO[r].label} (${RESOURCE_INFO[r].np})`} className="tabular-nums">
-                  {RESOURCE_INFO[r].icon} {game.bag[r]}
+                  <span className="text-muted">{RESOURCE_INFO[r].label}</span> {game.bag[r]}
                   <span className="text-muted">/{cap}</span>
                 </span>
               ))}
             </div>
           </div>
           <div className="pointer-events-auto flex gap-2">
-            <HudButton label="Build" onClick={openBuild}>🏠</HudButton>
-            <HudButton label="Journal" onClick={() => setPanel({ kind: "journal" })}>📖</HudButton>
-            <HudButton label="Help" onClick={() => setPanel({ kind: "intro" })}>?</HudButton>
+            <HudButton label="Build" onClick={openBuild}>Build</HudButton>
+            <HudButton label="Journal" onClick={() => setPanel({ kind: "journal" })}>Journal</HudButton>
+            <HudButton label="Help" onClick={() => setPanel({ kind: "intro" })}>Help</HudButton>
           </div>
         </div>
 
@@ -434,7 +434,7 @@ export function YatraGame() {
             <button
               type="button"
               onClick={doAction}
-              className="pointer-events-auto rounded-full bg-bg/85 px-4 py-2 text-sm font-medium shadow backdrop-blur"
+              className="pointer-events-auto rounded-[4px] bg-bg/85 px-4 py-2 text-sm font-medium shadow backdrop-blur"
             >
               {targetText(target)}
               {!touch && <span className="ml-2 rounded border border-line px-1.5 text-xs text-muted">Space</span>}
@@ -444,7 +444,7 @@ export function YatraGame() {
 
         {toast && (
           <div className="pointer-events-none absolute inset-x-0 top-24 flex justify-center px-4">
-            <div className="rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-accent-fg shadow">{toast}</div>
+            <div className="rounded-[4px] bg-accent px-4 py-1.5 text-sm font-medium text-accent-fg shadow">{toast}</div>
           </div>
         )}
 
@@ -458,7 +458,7 @@ export function YatraGame() {
                 <RoundButton label="Turn camera right" small onPress={() => viewRef.current?.rotate(-0.5)}>⟳</RoundButton>
               </div>
               <RoundButton label={target ? targetText(target) : "Nothing here"} onPress={doAction} disabled={!target}>
-                {target ? targetIcon(target) : "✋"}
+                {target ? targetIcon(target) : "…"}
               </RoundButton>
             </div>
           </>
@@ -467,7 +467,7 @@ export function YatraGame() {
         {panel && (
           <div className="absolute inset-0 flex items-end justify-center bg-black/25 p-2 sm:items-center sm:p-6" onClick={() => panel.kind !== "intro" && setPanel(null)}>
             <div
-              className="max-h-[85%] w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-bg p-4 shadow-xl"
+              className="max-h-[85%] w-full max-w-lg overflow-y-auto rounded-md border border-line bg-bg p-4 shadow-xl"
               onClick={(e) => e.stopPropagation()}
             >
               {panel.kind === "intro" && <Intro onStart={() => setPanel(null)} touch={touch} />}
@@ -517,16 +517,17 @@ function targetText(t: Target) {
   }
 }
 
+/** One word for the round action button (no emoji). */
 function targetIcon(t: Target) {
-  if (t.kind === "node") return RESOURCE_INFO[t.resource].icon;
-  if (t.kind === "villager") return "💬";
-  if (t.kind === "spot") return "🎲";
-  return "🔨";
+  if (t.kind === "node") return "Gather";
+  if (t.kind === "villager") return "Talk";
+  if (t.kind === "spot") return "Go";
+  return "Build";
 }
 
 function HudButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" aria-label={label} title={label} onClick={onClick} className="grid h-10 w-10 place-items-center rounded-xl bg-bg/80 text-lg shadow backdrop-blur">
+    <button type="button" aria-label={label} title={label} onClick={onClick} className="grid h-10 min-w-10 place-items-center rounded-[5px] bg-bg/80 px-2.5 text-sm font-semibold shadow backdrop-blur">
       {children}
     </button>
   );
@@ -542,7 +543,7 @@ function RoundButton({ label, onPress, children, small, disabled }: { label: str
         e.stopPropagation();
         onPress();
       }}
-      className={`grid place-items-center rounded-full bg-bg/80 shadow backdrop-blur disabled:opacity-50 ${small ? "h-11 w-11 text-lg" : "h-20 w-20 text-3xl"}`}
+      className={`grid place-items-center rounded-full bg-bg/80 shadow backdrop-blur disabled:opacity-50 ${small ? "h-11 w-11 text-lg" : "h-20 w-20 text-base font-semibold"}`}
     >
       {children}
     </button>
@@ -689,7 +690,7 @@ function BuildPanel({ game, atHome, onBuild, onClose }: { game: YatraState; atHo
           const check = canBuild(game, p);
           const current = info.steps.find((s) => s.level === game.home[p]);
           return (
-            <li key={p} className="rounded-xl border border-line p-3">
+            <li key={p} className="rounded-[5px] border border-line p-3">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-medium">
                   {info.label} <span className="text-xs text-muted">{info.np}</span>
@@ -704,7 +705,7 @@ function BuildPanel({ game, atHome, onBuild, onClose }: { game: YatraState; atHo
                   <div className="mt-1 flex flex-wrap gap-2 text-sm">
                     {RESOURCES.filter((r) => (step.cost[r] ?? 0) > 0).map((r) => (
                       <span key={r} className={game.bag[r] >= (step.cost[r] ?? 0) ? "" : "text-danger"}>
-                        {RESOURCE_INFO[r].icon} {game.bag[r]}/{step.cost[r]}
+                        {RESOURCE_INFO[r].label} {game.bag[r]}/{step.cost[r]}
                       </span>
                     ))}
                   </div>

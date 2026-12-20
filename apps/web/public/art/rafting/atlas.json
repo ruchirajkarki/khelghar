@@ -1,0 +1,262 @@
+{
+ "frames": {
+  "raft": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 328,
+    "h": 368
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 328,
+    "h": 368
+   },
+   "sourceSize": {
+    "w": 328,
+    "h": 368
+   }
+  },
+  "whirlpool": {
+   "frame": {
+    "x": 332,
+    "y": 2,
+    "w": 254,
+    "h": 246
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 254,
+    "h": 246
+   },
+   "sourceSize": {
+    "w": 254,
+    "h": 246
+   }
+  },
+  "paddler-1": {
+   "frame": {
+    "x": 588,
+    "y": 2,
+    "w": 160,
+    "h": 150
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 150
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 150
+   }
+  },
+  "paddler-4": {
+   "frame": {
+    "x": 750,
+    "y": 2,
+    "w": 160,
+    "h": 150
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 150
+   },
+   "sourceSize": {
+    "w": 160,
+    "h": 150
+   }
+  },
+  "paddler-0": {
+   "frame": {
+    "x": 2,
+    "y": 372,
+    "w": 162,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 140
+   }
+  },
+  "paddler-3": {
+   "frame": {
+    "x": 166,
+    "y": 372,
+    "w": 162,
+    "h": 140
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 162,
+    "h": 140
+   },
+   "sourceSize": {
+    "w": 162,
+    "h": 140
+   }
+  },
+  "paddler-2": {
+   "frame": {
+    "x": 330,
+    "y": 372,
+    "w": 156,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 156,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 156,
+    "h": 128
+   }
+  },
+  "rocks": {
+   "frame": {
+    "x": 488,
+    "y": 372,
+    "w": 292,
+    "h": 128
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 292,
+    "h": 128
+   },
+   "sourceSize": {
+    "w": 292,
+    "h": 128
+   }
+  },
+  "waves": {
+   "frame": {
+    "x": 2,
+    "y": 514,
+    "w": 256,
+    "h": 126
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 126
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 126
+   }
+  },
+  "waves-b": {
+   "frame": {
+    "x": 260,
+    "y": 514,
+    "w": 256,
+    "h": 126
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 256,
+    "h": 126
+   },
+   "sourceSize": {
+    "w": 256,
+    "h": 126
+   }
+  },
+  "log": {
+   "frame": {
+    "x": 518,
+    "y": 514,
+    "w": 272,
+    "h": 116
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 272,
+    "h": 116
+   },
+   "sourceSize": {
+    "w": 272,
+    "h": 116
+   }
+  },
+  "rock-s": {
+   "frame": {
+    "x": 792,
+    "y": 514,
+    "w": 74,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 74,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 74,
+    "h": 48
+   }
+  }
+ },
+ "animations": {
+  "paddler": [
+   "paddler-0",
+   "paddler-1",
+   "paddler-2",
+   "paddler-3",
+   "paddler-4"
+  ]
+ },
+ "meta": {
+  "image": "atlas.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 642
+  },
+  "scale": "1"
+ }
+}

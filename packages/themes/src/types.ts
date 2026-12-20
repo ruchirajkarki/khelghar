@@ -24,7 +24,7 @@ export interface UiColors {
 }
 
 export interface ThemeFonts {
-  /** CSS font-family stacks. System fonts only, so nothing to download. */
+  /** CSS font-family stacks. Bundled fonts (apps/web/src/app/fonts.css) first, system fallbacks after. */
   heading: string;
   body: string;
 }

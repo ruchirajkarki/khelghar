@@ -1,25 +1,26 @@
 import { describe, expect, it } from "vitest";
+import { BOT_NAMES, botChatLine, botGuess, pickBotNames } from "./bots";
+import { cleanName, normalizeCode } from "./protocol";
 import {
-  DEFAULT_ROUNDS,
-  POINTS,
-  ROLES,
-  RuleError,
   callMantri,
   createGame,
+  DEFAULT_ROUNDS,
   dealChits,
+  type GameState,
   isLastRound,
   makeGuess,
   nextRound,
+  POINTS,
+  ROLES,
+  type Role,
+  RuleError,
   roundPoints,
   seatOf,
   standings,
   suspects,
   winners,
-  type GameState,
-  type Role,
 } from "./rules";
 import { viewFor } from "./view";
-import { botChatLine, botGuess, pickBotNames } from "./bots";
 
 function seededRng(seed: number) {
   let s = seed >>> 0;
@@ -220,5 +221,49 @@ describe("bots", () => {
     expect(names).toHaveLength(3);
     expect(new Set(names).size).toBe(3);
     expect(names.map((n) => n.toLowerCase())).not.toContain("maya");
+  });
+});
+
+// Checks that mutation testing (StrykerJS) showed were missing.
+describe("edges found by mutation testing", () => {
+  it("keeps seat order on a tie wherever the tied seats sit", () => {
+    expect(standings([100, 0, 0, 100])).toEqual([0, 3, 1, 2]);
+    expect(standings([0, 0, 0, 0])).toEqual([0, 1, 2, 3]);
+  });
+
+  it("shows every chit and the round history once the game is finished", () => {
+    let g = createGame(5, seededRng(3));
+    for (let r = 0; r < 5; r++) {
+      g = callMantri(g);
+      g = makeGuess(g, suspects(g)[0]);
+      g = nextRound(g, seededRng(r));
+    }
+    expect(g.phase).toBe("finished");
+    const v = viewFor(g, 0);
+    expect(v.revealed).toEqual(g.chits);
+    expect(v.history).toHaveLength(5);
+    expect(v.history).toEqual(g.history);
+    expect(v.history[0].chits).toHaveLength(4);
+    expect(v.history[0].points).toHaveLength(4);
+  });
+
+  it("takes bot names from the list, skipping taken ones in any case", () => {
+    const names = pickBotNames(3, ["MAYA"], seededRng(2));
+    for (const n of names) expect(BOT_NAMES as readonly string[]).toContain(n);
+    expect(names).not.toContain("Maya");
+  });
+
+  it("falls back to numbered bots once the name list runs out", () => {
+    const names = pickBotNames(BOT_NAMES.length + 2, [], seededRng(4));
+    expect(names.slice(-2)).toEqual([`Bot ${BOT_NAMES.length + 1}`, `Bot ${BOT_NAMES.length + 2}`]);
+    expect(new Set(names.slice(0, BOT_NAMES.length))).toEqual(new Set(BOT_NAMES));
+  });
+
+  it("cleans room codes and player names typed in the browser", () => {
+    expect(normalizeCode(" ab-c d9e ")).toBe("ABCD");
+    expect(normalizeCode("xy")).toBe("XY");
+    expect(cleanName("  Ram   Bahadur  ")).toBe("Ram Bahadur");
+    expect(cleanName("x".repeat(30))).toHaveLength(16);
+    expect(cleanName(42)).toBe("");
   });
 });

@@ -27,6 +27,7 @@ import { playSound } from "@/lib/sound";
 import type { BoardView } from "./board-view";
 import { TOKEN_NAMES, css, mpLook } from "./look";
 import { useMpTable } from "./use-mp-table";
+import { lobbyUi } from "@/components/lobby/ui";
 
 const RULES_KEY = "khelghar:mokshapat:rules";
 const TIMING = makeTiming();
@@ -35,20 +36,17 @@ type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]
 
 /** Page pieces, built from the site theme's tokens. */
 const ui = {
-  panel: "rounded-2xl bg-surface p-4 ring-1 ring-line",
-  button:
-    "rounded-full bg-accent px-5 py-2.5 font-semibold text-accent-fg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40",
-  quietButton:
-    "rounded-full bg-surface-2 px-4 py-2 text-sm font-semibold text-fg transition hover:opacity-80 disabled:opacity-40",
-  input:
-    "w-full rounded-xl bg-bg px-3 py-2.5 text-fg ring-1 ring-line outline-none placeholder:text-muted/60 focus:ring-accent",
+  panel: lobbyUi.panel,
+  button: lobbyUi.button,
+  quietButton: lobbyUi.quietButton,
+  input: lobbyUi.input,
   chip: (on: boolean) =>
-    `rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 transition disabled:cursor-default ${
+    `rounded-[4px] px-3.5 py-1.5 text-sm font-semibold ring-1 transition disabled:cursor-default ${
       on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line enabled:hover:ring-accent/60"
     }`,
-  label: "text-xs font-semibold uppercase tracking-wider text-muted",
-  notice: "rounded-xl bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
-  error: "rounded-xl bg-danger/10 px-4 py-2 text-sm text-danger ring-1 ring-danger/40",
+  label: lobbyUi.label,
+  notice: "rounded-[5px] bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
+  error: lobbyUi.error,
 };
 
 function useNow(active: boolean) {
@@ -326,7 +324,7 @@ function QualityChip({ kind, en, dev }: { kind: "ladder" | "snake"; en: string; 
   const look = mpLook(theme);
   return (
     <span
-      className="rounded-full px-2.5 py-0.5 text-xs font-semibold"
+      className="rounded-[4px] px-2.5 py-0.5 text-xs font-semibold"
       style={{ background: css(kind === "ladder" ? look.virtueCell : look.viceCell), color: css(look.text) }}
       title={kind === "ladder" ? "Virtue: a ladder" : "Vice: a snake"}
     >
@@ -579,7 +577,7 @@ function Die({ value, rollKey, color }: { value: number | null; rollKey: number;
   const shown = tumble ?? value;
   return (
     <div
-      className={`grid h-16 w-16 shrink-0 grid-cols-3 grid-rows-3 gap-0.5 rounded-xl bg-bg p-2 shadow-md ring-2 transition-transform ${
+      className={`grid h-16 w-16 shrink-0 grid-cols-3 grid-rows-3 gap-0.5 rounded-[5px] bg-bg p-2 shadow-md ring-2 transition-transform ${
         tumble ? "rotate-12 scale-95" : ""
       }`}
       style={{ ["--tw-ring-color" as string]: css(color) }}
@@ -666,7 +664,7 @@ function Seats({ table }: { table: TableView }) {
         return (
           <div
             key={i}
-            className={`flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm ${turn ? "bg-surface-2 ring-1 ring-accent" : ""}`}
+            className={`flex items-center gap-2 rounded-[5px] px-2 py-1.5 text-sm ${turn ? "bg-surface-2 ring-1 ring-accent" : ""}`}
           >
             <span
               className="h-4 w-4 shrink-0 rounded-full ring-2 ring-line"

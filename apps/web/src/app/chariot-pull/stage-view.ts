@@ -9,7 +9,9 @@
  * The chariot sways a little when the team is out of time; it never tips.
  * The shrine is drawn empty: the deity is not shown.
  */
-import { Application, Container, Graphics, Text } from "pixi.js";
+import { lightAndVignette } from "@/lib/art";
+import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
+import { loadArtAnims, loadArtSet } from "@/lib/art/images";
 import type { Action, Cue, Judge, Route } from "@khelghar/chariot-pull";
 import type { Theme } from "@khelghar/themes";
 import { JUDGE_LOOK, streetLook, type StreetLook } from "./look";
@@ -67,6 +69,9 @@ export class StageView {
   private helpers = new Graphics();
   private ropesFront = new Graphics();
   private pullers = new Graphics();
+  /** Puller pictures (lib/art/images.ts): five frames of one pull, rest to full lean. */
+  private pullerTex: Texture[] | null = null;
+  private pullerArt = new Container();
   private nameTags = new Container();
   private wireLayer = new Graphics();
   private popups = new Container();
@@ -116,7 +121,9 @@ export class StageView {
       this.chariot,
       this.wireLayer,
       this.ropesFront,
+      this.pullerArt,
       this.pullers,
+      this.vignette,
       this.nameTags,
       this.popups,
     );
@@ -124,6 +131,9 @@ export class StageView {
     this.app.ticker.add((tk) => this.tick(tk.deltaMS));
     this.ready = true;
     this.layout();
+    void loadArtAnims("chariot-pull", ["puller"] as const).then((a) => {
+      if (!this.destroyed && a.puller) this.pullerTex = a.puller;
+    });
   }
 
   destroy() {
@@ -180,7 +190,11 @@ export class StageView {
     this.houseCache.clear();
     this.drawSky();
     this.drawChariot();
+    // Haze over the far hills and darker screen edges, drawn once per size.
+    const vg = this.vignette.clear();
+    lightAndVignette(vg, { x: 0, y: 0, w, h }, 0, { light: 0, shade: 0.24 });
   }
+  private vignette = new Graphics();
 
   private drawSky() {
     const { w, h, ground } = this.geo;
@@ -191,6 +205,12 @@ export class StageView {
       g.rect(0, (ground * i) / bands, w, ground / bands + 1).fill(mix(L.skyTop, L.skyBottom, i / (bands - 1)));
     }
     g.rect(0, ground, w, h - ground).fill(L.street);
+    // Paving stones in the street, and a shadow line along the house fronts.
+    for (let x = 0; x < w; x += 22) g.moveTo(x, ground).lineTo(x - (x - w / 2) * 0.15, h);
+    g.stroke({ width: 1, color: 0x000000, alpha: 0.08 });
+    for (let i = 1; i < 4; i++) g.moveTo(0, ground + ((h - ground) * i) / 4).lineTo(w, ground + ((h - ground) * i) / 4);
+    g.stroke({ width: 1, color: 0x000000, alpha: 0.06 });
+    for (let i = 0; i < 4; i++) g.rect(0, ground, w, 3 + i * 3).fill({ color: 0x000000, alpha: 0.05 });
     if (L.stars) {
       for (let i = 0; i < 60; i++) {
         g.circle(hash(i) * w, hash(i + 99) * ground * 0.6, hash(i + 7) < 0.2 ? 1.6 : 1).fill({ color: 0xffffff, alpha: 0.7 });
@@ -582,6 +602,7 @@ export class StageView {
     }
     const pg = this.pullers.clear();
     let youAt: { x: number; y: number } | null = null;
+    let shownArt = 0;
     pullers.forEach((p, idx) => {
       if (!p) return;
       const r = idx % 2;
@@ -591,7 +612,24 @@ export class StageView {
       const pull = since >= 0 && since < 260 ? Math.sin((since / 260) * Math.PI) : 0;
       const lean = 0.25 + pull * 0.35 + (f.steady ? -0.15 : 0);
       const scale = r === 1 ? 0.92 : 1;
-      this.person(pg, x, feetY[r], lean, L.clothes[(idx * 3 + 1) % L.clothes.length], L.skin[idx % L.skin.length], scale, p.action);
+      const tex = this.pullerTex;
+      if (tex) {
+        // Picture puller: the frame follows the pull, resting to full lean.
+        let sp = this.pullerArt.children[shownArt] as Sprite | undefined;
+        if (!sp) {
+          sp = new Sprite();
+          sp.anchor.set(0.5, 1);
+          this.pullerArt.addChild(sp);
+        }
+        shownArt++;
+        const k = Math.min(tex.length - 1, Math.round((f.steady ? 0 : 0.25 + pull * 0.75) * (tex.length - 1)));
+        sp.texture = tex[k];
+        sp.scale.set((80 * s * scale) / tex[0].height);
+        sp.position.set(x, feetY[r] + 2 * s);
+        sp.rotation = p.action === "left" ? -0.08 : p.action === "right" ? 0.08 : 0;
+        sp.visible = true;
+        pg.ellipse(x, feetY[r] + 2 * s, 16 * s * scale, 4 * s * scale).fill({ color: 0x000000, alpha: 0.22 });
+      } else this.person(pg, x, feetY[r], lean, L.clothes[(idx * 3 + 1) % L.clothes.length], L.skin[idx % L.skin.length], scale, p.action);
       if (p.judge && p.judge !== "rest") {
         pg.circle(x, feetY[r] - 74 * s * scale, 4 * s).fill(JUDGE_LOOK[p.judge].color);
       }
@@ -600,6 +638,7 @@ export class StageView {
         pg.poly([x - 6 * s, feetY[r] - 92 * s, x + 6 * s, feetY[r] - 92 * s, x, feetY[r] - 84 * s]).fill(0xffffff);
       }
     });
+    this.pullerArt.children.forEach((c, i) => (c.visible = i < shownArt));
     this.youSpotCache = youAt;
     if (youAt) {
       if (!this.youTag) {

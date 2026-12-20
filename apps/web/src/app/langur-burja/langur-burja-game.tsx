@@ -28,28 +28,23 @@ import type { DiceView } from "./dice-view";
 import { FACE_NAMES, FACE_SHAPES } from "./faces";
 import { css, lbLook } from "./look";
 import { useLbTable } from "./use-lb-table";
+import { lobbyUi } from "@/components/lobby/ui";
 
 const NAME_KEY = "khelghar:name";
 const CHIPS = [10, 50, 100, 250] as const;
 
 type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => void;
 
-/** Page pieces, built from the site theme's tokens. */
+/** Page pieces: the shared controls (docs/design.md) plus two of our own. */
 const ui = {
-  panel: "rounded-2xl bg-surface p-4 ring-1 ring-line",
-  button:
-    "rounded-full bg-accent px-5 py-2.5 font-semibold text-accent-fg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40",
-  quietButton:
-    "rounded-full bg-surface-2 px-4 py-2 text-sm font-semibold text-fg transition hover:opacity-80 disabled:opacity-40",
-  input:
-    "w-full rounded-xl bg-bg px-3 py-2.5 text-fg ring-1 ring-line outline-none placeholder:text-muted/60 focus:ring-accent",
-  chip: (on: boolean) =>
-    `rounded-full px-4 py-1.5 text-sm font-semibold ring-1 transition ${
-      on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
-    }`,
-  label: "text-xs font-semibold uppercase tracking-wider text-muted",
-  notice: "rounded-xl bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
-  error: "rounded-xl bg-danger/10 px-4 py-2 text-sm text-danger ring-1 ring-danger/40",
+  panel: lobbyUi.panel,
+  button: lobbyUi.button,
+  quietButton: lobbyUi.quietButton,
+  input: lobbyUi.input,
+  chip: lobbyUi.chip,
+  label: lobbyUi.label,
+  notice: "rounded-[5px] bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-inset ring-accent/50",
+  error: lobbyUi.error,
 };
 
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
@@ -400,10 +395,10 @@ function Status({ table, game, now, revealing }: { table: TableView; game: GameS
         <p className={ui.label}>
           Roll {Math.min(game.round, game.config.rounds)} of {game.config.rounds}
         </p>
-        <p className="font-heading text-xl font-semibold">{text}</p>
+        <p className="font-heading text-xl">{text}</p>
       </div>
       {game.phase === "betting" && left !== null && (
-        <p className="rounded-full bg-surface-2 px-3 py-1 font-mono text-sm tabular-nums ring-1 ring-line">
+        <p className="rounded-[4px] bg-surface-2 px-2.5 py-1 text-sm font-semibold tabular-nums ring-1 ring-line">
           {left}s
         </p>
       )}
@@ -483,7 +478,7 @@ function DiceTray({
   return (
     <div
       ref={boxRef}
-      className="relative h-56 w-full overflow-hidden rounded-3xl sm:h-64"
+      className="relative h-56 w-full overflow-hidden rounded-md sm:h-64"
       aria-label={game.lastRoll ? `Dice: ${game.lastRoll.map((f) => FACE_NAMES[f]).join(", ")}` : "Dice"}
       role="img"
     />
@@ -531,7 +526,7 @@ function BetMat({
         return (
           <div
             key={face}
-            className={`relative flex flex-col items-center rounded-2xl p-2 ring-1 transition sm:p-3 ${
+            className={`relative flex flex-col items-center rounded-md p-2 ring-1 transition sm:p-3 ${
               pays ? "bg-accent/15 ring-accent" : "bg-surface ring-line"
             } ${revealed && !pays ? "opacity-60" : ""}`}
           >
@@ -542,19 +537,19 @@ function BetMat({
               aria-label={`Bet on ${FACE_NAMES[face]}`}
             >
               <span
-                className="grid size-14 place-items-center rounded-xl shadow-md sm:size-16"
+                className="grid size-14 place-items-center rounded-[5px] shadow-md sm:size-16"
                 style={{ background: css(look.die), boxShadow: `inset 0 -4px 0 ${css(look.dieEdge)}` }}
               >
                 <FaceIcon face={face} color={css(look.faceColor[face])} className="size-9 sm:size-10" />
               </span>
               <span className="text-xs text-muted">{FACE_NAMES[face]}</span>
-              <span className={`font-mono text-lg font-bold tabular-nums ${mine ? "" : "text-muted/50"}`}>
+              <span className={`text-lg font-semibold tabular-nums ${mine ? "" : "text-muted/50"}`}>
                 {mine || "–"}
               </span>
             </button>
             {canBet && mine > 0 && (
               <button
-                className="absolute top-1 right-1 grid size-7 place-items-center rounded-full bg-surface-2 text-sm font-bold ring-1 ring-line"
+                className="absolute top-1 right-1 grid size-8 place-items-center rounded-[4px] bg-surface-2 text-sm font-bold ring-1 ring-line"
                 onClick={() => onTap(face, -1)}
                 aria-label={`Take back from ${FACE_NAMES[face]}`}
               >
@@ -563,7 +558,7 @@ function BetMat({
             )}
             {hits > 0 && (
               <span
-                className={`absolute top-1 left-1 rounded-full px-2 py-0.5 text-xs font-bold ${
+                className={`absolute top-1 left-1 rounded-[3px] px-2 py-0.5 text-xs font-bold ${
                   pays ? "bg-accent text-accent-fg" : "bg-surface-2 text-muted ring-1 ring-line"
                 }`}
               >
@@ -574,7 +569,7 @@ function BetMat({
               {others.map((p) => {
                 const seat = game.players.indexOf(p);
                 return (
-                  <span key={p.id} className="rounded-full bg-surface-2 px-1.5 text-[10px] leading-4 text-muted ring-1 ring-line">
+                  <span key={p.id} className="rounded-[3px] bg-surface-2 px-1.5 text-[10px] leading-4 text-muted ring-1 ring-line">
                     {names[seat]?.split(" ")[0]} {p.bets[face]}
                   </span>
                 );
@@ -644,12 +639,12 @@ function Finished({ table, game, send }: { table: TableView; game: GameState; se
   const youWon = list.some((s) => s.place === 1 && Number(s.playerId) === table.mySeat);
   return (
     <div className={`${ui.panel} space-y-4`}>
-      <h2 className="text-center font-heading text-2xl font-bold">{youWon ? "You win! 🎉" : "Game over"}</h2>
+      <h2 className="font-heading text-3xl">{youWon ? "You win" : "Game over"}</h2>
       <ol className="space-y-2">
         {list.map((s) => (
           <li
             key={s.playerId}
-            className={`flex items-center justify-between rounded-xl px-3 py-2 ring-1 ${
+            className={`flex items-center justify-between rounded-[5px] px-3 py-2 ring-1 ${
               s.place === 1 ? "bg-accent/15 ring-accent" : "bg-surface-2 ring-line"
             }`}
           >
@@ -658,7 +653,7 @@ function Finished({ table, game, send }: { table: TableView; game: GameState; se
               {s.name}
               {Number(s.playerId) === table.mySeat && <span className="text-muted"> (you)</span>}
             </span>
-            <span className="font-mono tabular-nums">
+            <span className="tabular-nums">
               {s.points} <span className="text-xs text-muted">({signed(s.points - game.config.startingPoints)})</span>
             </span>
           </li>
@@ -692,7 +687,7 @@ function Seats({ table, revealing }: { table: TableView; revealing: boolean }) {
         return (
           <div
             key={i}
-            className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 ring-1 ${
+            className={`flex items-center justify-between gap-2 rounded-[5px] px-3 py-2 ring-1 ${
               s?.isYou ? "bg-accent/10 ring-accent/60" : "bg-surface-2 ring-line"
             } ${s && !s.connected ? "opacity-50" : ""}`}
           >
@@ -702,7 +697,7 @@ function Seats({ table, revealing }: { table: TableView; revealing: boolean }) {
               {s?.isHost && <span className="ml-1 text-xs text-muted">host</span>}
             </span>
             {p && (
-              <span className="flex shrink-0 items-center gap-2 font-mono text-sm tabular-nums">
+              <span className="flex shrink-0 items-center gap-2 text-sm tabular-nums">
                 {game?.phase === "betting" &&
                   (p.ready ? <span title="Locked in">✓</span> : <span className="text-muted">…</span>)}
                 {game?.phase === "result" && !revealing && delta !== 0 && (

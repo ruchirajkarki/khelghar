@@ -9,7 +9,7 @@
  * - press anywhere else and pull back, like a catapult: the arrow shows
  *   where it goes, the pull length is the power; let go to shoot.
  */
-import { Application, Container, Graphics } from "pixi.js";
+import { Application, Container, Graphics, type Texture } from "pixi.js";
 import {
   BASELINE_HALF,
   BOARD,
@@ -32,6 +32,9 @@ import {
 } from "@khelghar/carrom";
 import type { Theme } from "@khelghar/themes";
 import { carromLook, mix, type CarromLook, type CoinLook } from "./look";
+import { carvedBand, darken, gloss, lighten, lightAndVignette, luma, softShadow, woodGrain } from "@/lib/art";
+import { loadArtSet } from "@/lib/art/images";
+import { artIcon } from "@/lib/art/actor";
 
 /** Pull this far (board mm) for full power. */
 const FULL_PULL = 190;
@@ -64,7 +67,9 @@ export class CarromView {
   private boardLayer = new Graphics();
   private guide = new Graphics();
   private discLayer = new Container();
-  private discs = new Map<number, Graphics>();
+  private discs = new Map<number, Container>();
+  /** Coin pictures from the Carrom atlas (lib/art/images.ts); drawn coins when missing. */
+  private coinArt: Partial<Record<Disc["kind"], Texture>> = {};
   private look: CarromLook;
   private state: ViewState | null = null;
   private ready = false;
@@ -108,6 +113,11 @@ export class CarromView {
     this.app.ticker.add(() => this.tick());
     this.ready = true;
     this.redrawAll();
+    void loadArtSet("carrom", ["white", "black", "queen", "striker"] as const).then((set) => {
+      if (this.destroyed) return;
+      for (const k of ["white", "black", "queen", "striker"] as const) if (set[k]) this.coinArt[k] = set[k];
+      this.redrawAll();
+    });
   }
 
   destroy() {
@@ -223,11 +233,16 @@ export class CarromView {
 
   // ---- drawing -----------------------------------------------------------
 
+  /** The wooden frame: thinner on small screens so the playing surface gets the room. */
+  private frameWidth() {
+    return this.size * (this.size < 440 ? 0.035 : 0.06);
+  }
+
   private redrawAll() {
     const w = this.app.screen.width;
     const h = this.app.screen.height;
     this.size = Math.min(w, h);
-    const frame = this.size * 0.06;
+    const frame = this.frameWidth();
     this.scale = (this.size - 2 * frame) / BOARD;
     this.ox = (w - this.size) / 2 + frame;
     this.oy = (h - this.size) / 2 + frame;
@@ -244,26 +259,47 @@ export class CarromView {
     const L = this.look;
     const g = this.boardLayer.clear();
     const s = this.scale;
-    const frame = this.size * 0.06;
+    const frame = this.frameWidth();
     const x0 = this.ox - frame;
     const y0 = this.oy - frame;
     const full = BOARD * s + 2 * frame;
-    // Frame and its inner edge.
-    g.roundRect(x0, y0, full, full, full * L.corner).fill(L.frame);
-    g.roundRect(x0 + frame * 0.15, y0 + frame * 0.15, full - frame * 0.3, full - frame * 0.3, full * L.corner * 0.8)
-      .stroke({ width: Math.max(1, frame * 0.08), color: mix(L.frame, 0xffffff, 0.12), alpha: 0.5 });
-    g.rect(this.ox - 2, this.oy - 2, BOARD * s + 4, BOARD * s + 4).fill(L.frameEdge);
-    // Playing surface with a faint grain.
-    g.rect(this.ox, this.oy, BOARD * s, BOARD * s).fill(L.surface);
+    const outer = { x: x0, y: y0, w: full, h: full };
+    const rad = full * L.corner;
+    // Shadow on the table, then the polished frame with its grain.
+    softShadow(g, outer, rad, { alpha: 0.5, spread: full * 0.03 });
+    g.roundRect(x0, y0 + Math.max(2, frame * 0.12), full, full, rad).fill(darken(L.frame, 0.4));
+    g.roundRect(x0, y0, full, full, rad).fill(L.frame);
+    if (!L.glow) {
+      woodGrain(g, outer, L.frame, { seed: 3, lines: 26, alpha: 0.2 });
+      // Thin inlaid band round the frame (dots on wood, like brass pins).
+      if (frame > 14) {
+        const band = frame * 0.5;
+        const bandColor = luma(L.frame) > 0.5 ? darken(L.frame, 0.35) : lighten(L.frame, 0.3);
+        carvedBand(g, { x: x0 + frame * 0.25, y: y0 + frame * 0.25, w: full - frame * 0.5, h: full - frame * 0.5 }, band, bandColor, "dots", {
+          alpha: 0.6,
+          spacing: band * 1.6,
+        });
+      }
+    }
+    // Varnish: a light edge at the top left of the frame.
+    g.roundRect(x0 + 1, y0 + 1, full - 2, full - 2, rad).stroke({ width: Math.max(1, frame * 0.1), color: 0xffffff, alpha: L.glow ? 0.08 : 0.18 });
+    // The surface sits below the frame: a dark lip all round.
+    g.rect(this.ox - 3, this.oy - 3, BOARD * s + 6, BOARD * s + 6).fill(L.frameEdge);
+    g.rect(this.ox - 1, this.oy - 1, BOARD * s + 2, BOARD * s + 2).fill(darken(L.surface, 0.3));
+    // Playing surface: light plywood with grain and a polished sheen.
+    const surf = { x: this.ox, y: this.oy, w: BOARD * s, h: BOARD * s };
+    g.rect(surf.x, surf.y, surf.w, surf.h).fill(L.surface);
+    if (!L.glow) woodGrain(g, surf, L.surface, { seed: 9, lines: 34, vertical: true, alpha: 0.12 });
     let seed = 11;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < 40; i++) {
       const y = this.oy + rnd() * BOARD * s;
       const c = L.surfaceGrain[i % L.surfaceGrain.length];
       g.moveTo(this.ox, y)
         .bezierCurveTo(this.ox + BOARD * s * 0.3, y + (rnd() - 0.5) * 8, this.ox + BOARD * s * 0.7, y + (rnd() - 0.5) * 8, this.ox + BOARD * s, y + (rnd() - 0.5) * 6)
-        .stroke({ width: Math.max(0.5, s * (0.6 + rnd() * 1.2)), color: c, alpha: L.glow ? 0.08 : 0.16 });
+        .stroke({ width: Math.max(0.5, s * (0.6 + rnd() * 1.2)), color: c, alpha: L.glow ? 0.06 : 0.08 });
     }
+    lightAndVignette(g, surf, 0, { light: L.glow ? 0.03 : 0.1, shade: L.glow ? 0.3 : 0.16 });
 
     const line = { width: Math.max(1, s * 1.6), color: L.line, alpha: 0.9 };
     const accent = L.glow
@@ -324,8 +360,12 @@ export class CarromView {
     // Pockets.
     for (const pk of POCKETS) {
       const q = this.px(pk);
-      g.circle(q.x, q.y, (POCKET_RADIUS + 3) * s).fill(L.pocketRim);
-      g.circle(q.x, q.y, POCKET_RADIUS * s).fill(L.pocket);
+      // Rim, then a hole that gets darker towards the middle (the net below).
+      g.circle(q.x, q.y, (POCKET_RADIUS + 4) * s).fill(L.pocketRim);
+      g.circle(q.x, q.y, (POCKET_RADIUS + 1.5) * s).fill(darken(L.pocketRim, 0.35));
+      g.circle(q.x, q.y, POCKET_RADIUS * s).fill(mix(L.pocket, L.pocketRim, 0.35));
+      g.circle(q.x + 1.5 * s, q.y + 2 * s, POCKET_RADIUS * 0.82 * s).fill(L.pocket);
+      g.circle(q.x + 2 * s, q.y + 3 * s, POCKET_RADIUS * 0.5 * s).fill(darken(L.pocket, 0.5));
       if (L.glow) g.circle(q.x, q.y, (POCKET_RADIUS + 2) * s).stroke({ width: 2, color: L.lineAccent, alpha: 0.6 });
     }
   }
@@ -336,11 +376,22 @@ export class CarromView {
   }
 
   private discGraphic(d: Disc) {
-    let g = this.discs.get(d.id);
-    if (g) return g;
+    const have = this.discs.get(d.id);
+    if (have) return have;
+    let g: Graphics;
     const L = this.look;
     const c = this.coinLook(d.kind);
     const r = (d.kind === "striker" ? STRIKER_RADIUS : COIN_RADIUS) * this.scale;
+    const tex = L.glow ? undefined : this.coinArt[d.kind];
+    if (tex) {
+      // A coin picture: drop shadow, then the turned coin itself.
+      const box = new Container();
+      box.addChild(new Graphics().circle(r * 0.12, r * 0.18, r).fill({ color: L.shadow.color, alpha: L.shadow.alpha }));
+      box.addChild(artIcon(tex, r * 2.08));
+      this.discs.set(d.id, box);
+      this.discLayer.addChild(box);
+      return box;
+    }
     g = new Graphics();
     if (!L.glow) g.circle(r * 0.12, r * 0.18, r).fill({ color: L.shadow.color, alpha: L.shadow.alpha });
     if (L.glow) {
@@ -349,11 +400,14 @@ export class CarromView {
       g.circle(0, 0, r * 0.92).stroke({ width: Math.max(1.5, r * 0.16), color: c.face });
       g.circle(0, 0, r * 0.45).stroke({ width: Math.max(1, r * 0.08), color: c.face, alpha: 0.8 });
     } else {
+      // Turned wooden coin: side, face, two cut rings, and a varnish shine.
+      g.circle(0, r * 0.06, r).fill(darken(c.rim, 0.25));
       g.circle(0, 0, r).fill(c.rim);
-      g.circle(0, 0, r * 0.9).fill(c.face);
-      g.circle(0, 0, r * 0.62).stroke({ width: Math.max(1, r * 0.08), color: c.inner });
+      g.circle(-r * 0.03, -r * 0.04, r * 0.88).fill(c.face);
+      g.circle(0, 0, r * 0.64).stroke({ width: Math.max(1, r * 0.09), color: c.inner });
+      g.circle(r * 0.02, r * 0.03, r * 0.64).stroke({ width: Math.max(0.6, r * 0.03), color: 0xffffff, alpha: 0.2 });
       g.circle(0, 0, r * 0.3).stroke({ width: Math.max(1, r * 0.07), color: c.inner });
-      g.circle(-r * 0.3, -r * 0.35, r * 0.25).fill({ color: 0xffffff, alpha: 0.12 });
+      gloss(g, r, luma(c.face) > 0.6 ? 0.25 : 0.18);
       if (d.kind === "striker") {
         // A carved star on the striker so it reads apart from the coins.
         for (let i = 0; i < 8; i += 2) {

@@ -1,0 +1,294 @@
+{
+ "frames": {
+  "kid-soaked": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 210,
+    "h": 250
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 210,
+    "h": 250
+   },
+   "sourceSize": {
+    "w": 210,
+    "h": 250
+   }
+  },
+  "kid-throw": {
+   "frame": {
+    "x": 214,
+    "y": 2,
+    "w": 220,
+    "h": 244
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 220,
+    "h": 244
+   },
+   "sourceSize": {
+    "w": 220,
+    "h": 244
+   }
+  },
+  "kid-run": {
+   "frame": {
+    "x": 436,
+    "y": 2,
+    "w": 192,
+    "h": 244
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 192,
+    "h": 244
+   },
+   "sourceSize": {
+    "w": 192,
+    "h": 244
+   }
+  },
+  "balloon-red": {
+   "frame": {
+    "x": 630,
+    "y": 2,
+    "w": 120,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 168
+   }
+  },
+  "balloon-yellow": {
+   "frame": {
+    "x": 752,
+    "y": 2,
+    "w": 118,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 118,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 118,
+    "h": 168
+   }
+  },
+  "balloon-blue": {
+   "frame": {
+    "x": 872,
+    "y": 2,
+    "w": 118,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 118,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 118,
+    "h": 168
+   }
+  },
+  "balloon-green": {
+   "frame": {
+    "x": 2,
+    "y": 254,
+    "w": 120,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 168
+   }
+  },
+  "balloon-orange": {
+   "frame": {
+    "x": 124,
+    "y": 254,
+    "w": 120,
+    "h": 168
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 120,
+    "h": 168
+   },
+   "sourceSize": {
+    "w": 120,
+    "h": 168
+   }
+  },
+  "splat-pink": {
+   "frame": {
+    "x": 246,
+    "y": 254,
+    "w": 148,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 148
+   }
+  },
+  "splat-yellow": {
+   "frame": {
+    "x": 396,
+    "y": 254,
+    "w": 148,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 148
+   }
+  },
+  "splat-blue": {
+   "frame": {
+    "x": 546,
+    "y": 254,
+    "w": 148,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 148
+   }
+  },
+  "splat-green": {
+   "frame": {
+    "x": 696,
+    "y": 254,
+    "w": 150,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 150,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 150,
+    "h": 148
+   }
+  },
+  "splat-orange": {
+   "frame": {
+    "x": 848,
+    "y": 254,
+    "w": 148,
+    "h": 148
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 148,
+    "h": 148
+   },
+   "sourceSize": {
+    "w": 148,
+    "h": 148
+   }
+  },
+  "pichkari": {
+   "frame": {
+    "x": 2,
+    "y": 424,
+    "w": 464,
+    "h": 76
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 464,
+    "h": 76
+   },
+   "sourceSize": {
+    "w": 464,
+    "h": 76
+   }
+  }
+ },
+ "animations": {},
+ "meta": {
+  "image": "atlas.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 502
+  },
+  "scale": "1"
+ }
+}

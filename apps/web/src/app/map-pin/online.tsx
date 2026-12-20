@@ -229,7 +229,7 @@ function Scoreboard({ table }: { table: TableView }) {
         {sorted.map((p) => (
           <li key={p.seat} className={`flex items-center justify-between gap-2 ${p.connected ? "" : "opacity-50"}`}>
             <span className="truncate">
-              {playing && (p.pinned ? "📍 " : "… ")}
+              {playing && (p.pinned ? "Pinned · " : "… ")}
               {p.name}
               {p.seat === table.you && " (you)"}
             </span>
@@ -250,7 +250,7 @@ function Finished({ table, send }: { table: TableView; send: Send }) {
     <div className={`${ui.panel} space-y-4`}>
       <p className={ui.label}>Game over</p>
       <p className={ui.big}>
-        {table.winners.includes(table.you) ? "You win! 🎉" : `${won.join(" and ")} ${won.length > 1 ? "win" : "wins"}`}
+        {table.winners.includes(table.you) ? "You win" : `${won.join(" and ")} ${won.length > 1 ? "win" : "wins"}`}
       </p>
       {me && (
         <p className="text-muted">

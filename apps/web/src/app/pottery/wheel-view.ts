@@ -5,7 +5,10 @@
  * draws that and turns screen points into clay coordinates for the game.
  * Colours come from the current theme (see look.ts).
  */
-import { Application, Graphics } from "pixi.js";
+import { lightAndVignette } from "@/lib/art";
+import { Application, Container, Graphics, type Texture } from "pixi.js";
+import { loadArtSet } from "@/lib/art/images";
+import { artSprite } from "@/lib/art/actor";
 import {
   RINGS,
   SHAPES,
@@ -90,6 +93,9 @@ export class WheelView {
   private app = new Application();
   private back = new Graphics();
   private dyn = new Graphics();
+  /** Finished pot pictures (lib/art/images.ts) for the drying rows. */
+  private backArt = new Container();
+  private potArt: Texture[] | null = null;
   private ready = false;
   private destroyed = false;
   private geo: Geo = { w: 0, h: 0, cx: 0, baseY: 0, s: 1, horizon: 0 };
@@ -122,11 +128,17 @@ export class WheelView {
     el.appendChild(this.app.canvas);
     this.app.canvas.style.touchAction = "none";
     this.app.canvas.style.display = "block";
-    this.app.stage.addChild(this.back, this.dyn);
+    this.app.stage.addChild(this.back, this.backArt, this.dyn);
     this.app.renderer.on("resize", () => this.layout());
     this.app.ticker.add((tk) => this.tick(Math.min(0.05, tk.deltaMS / 1000)));
     this.ready = true;
     this.layout();
+    void loadArtSet("pottery", ["pot-a", "pot-b", "pot-c", "pot-d", "pot-e"] as const).then((a) => {
+      const pots = Object.values(a).filter((t): t is Texture => !!t);
+      if (this.destroyed || !pots.length) return;
+      this.potArt = pots;
+      this.layout();
+    });
   }
 
   destroy() {
@@ -193,7 +205,8 @@ export class WheelView {
 
     // Brick wall with stretcher bond.
     g.rect(0, skyBottom, w, horizon - skyBottom).fill(L.brick);
-    const course = Math.max(6, h * 0.018);
+    const small = w < 600;
+    const course = Math.max(small ? 8 : 6, h * 0.018);
     const brickW = course * 2.6;
     let row = 0;
     for (let y = skyBottom; y < horizon; y += course, row++) {
@@ -201,7 +214,7 @@ export class WheelView {
       const off = row % 2 ? brickW / 2 : 0;
       for (let x = -off; x < w; x += brickW) {
         g.rect(x, y, 1, course).fill({ color: L.mortar, alpha: 0.6 });
-        if ((Math.floor(x / brickW) + row) % 5 === 0) g.rect(x + 1, y + 1, brickW - 1, course - 1).fill({ color: L.brickDark, alpha: 0.5 });
+        if (!small && (Math.floor(x / brickW) + row) % 5 === 0) g.rect(x + 1, y + 1, brickW - 1, course - 1).fill({ color: L.brickDark, alpha: 0.5 });
       }
     }
     // Two carved wooden windows, away from the wheel.
@@ -235,7 +248,25 @@ export class WheelView {
     const forms: ShapeId[] = ["matka", "katora", "ghaito", "gamala", "diyo", "kalash", "matka", "surahi"];
     const potS = Math.max(9, Math.min(s * 0.16, 30));
     const r = rng(11);
-    for (const side of [-1, 1]) {
+    for (const c of this.backArt.removeChildren()) c.destroy();
+    if (this.potArt) {
+      // Finished pot pictures drying in rows by the wall.
+      const pots = this.potArt;
+      const hgt = potS * 2.2;
+      let k = 0;
+      for (const side of [-1, 1]) {
+        let x = side < 0 ? 12 : w - 12;
+        while (side < 0 ? x < cx - s * 1.35 - hgt * 0.4 : x > cx + s * 1.35 + hgt * 0.4) {
+          const tex = pots[k++ % pots.length]!;
+          const sp = artSprite(tex, hgt * (0.85 + r() * 0.25));
+          const by = horizon + potS * (0.35 + r() * 0.15);
+          sp.position.set(x - side * sp.width * 0.5, by);
+          g.ellipse(sp.x + potS * 0.15, by, sp.width * 0.5, potS * 0.14).fill({ color: 0x000000, alpha: 0.22 });
+          this.backArt.addChild(sp);
+          x -= side * (sp.width + potS * 0.35);
+        }
+      }
+    } else for (const side of [-1, 1]) {
       let x = side < 0 ? 10 : w - 10;
       let k = side < 0 ? 0 : 3;
       while (side < 0 ? x < cx - s * 1.35 : x > cx + s * 1.35) {
@@ -243,10 +274,16 @@ export class WheelView {
         const p = shapeProfile(id);
         const width = Math.max(...SHAPES[id].points.map((q) => q[1])) * potS;
         const px = x + side * -width;
-        this.drawSilhouette(g, px, horizon + potS * (0.35 + r() * 0.15), potS, p, L.drying);
+        const by = horizon + potS * (0.35 + r() * 0.15);
+        // Each drying pot sits on its own soft shadow.
+        g.ellipse(px + potS * 0.15, by + potS * 0.04, width * 1.1, potS * 0.14).fill({ color: 0x000000, alpha: 0.22 });
+        this.drawSilhouette(g, px, by, potS, p, L.drying);
         x += side * -(width * 2 + potS * 0.35);
       }
     }
+    // Shade cast by the wall along its foot, and darker edges to the scene.
+    for (let i = 0; i < 5; i++) g.rect(0, horizon, w, (h - horizon) * 0.02 * (i + 1)).fill({ color: 0x000000, alpha: 0.04 });
+    lightAndVignette(g, { x: 0, y: 0, w, h }, 0, { light: 0, shade: 0.2 });
   }
 
   /** A small shaded pot, for the drying rows. */
@@ -283,7 +320,10 @@ export class WheelView {
     if (!this.ready) return;
     this.onTick(dt);
     const f = this.getFrame();
-    if (Math.abs(f.fitHeight - this.lastFit) > 1e-6) this.layout();
+    // The fit follows the clay as it is pulled up, so it changes every frame
+    // while shaping. Rebuilding the whole square each frame froze phones, so
+    // only re-fit when it has moved by a few percent.
+    if (Math.abs(f.fitHeight - this.lastFit) > this.lastFit * 0.04) this.layout();
     const speed = f.scene === "shape" ? 0.9 : f.scene === "paint" ? 0.18 : f.scene === "result" ? 0.08 : 0;
     this.spin = (this.spin + dt * speed * Math.PI * 2) % (Math.PI * 2);
     this.clock += dt;

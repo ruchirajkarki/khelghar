@@ -196,7 +196,7 @@ export function VoiceChat({
           disabled={!joined}
           aria-pressed={micOn}
         >
-          {micOn ? "🎙️ Mic on" : "🔇 Mic off"}
+          {micOn ? "Mic on" : "Mic off"}
         </button>
       </div>
       {status.kind === "connecting" && <p className="text-sm text-muted">Joining voice…</p>}
@@ -208,7 +208,7 @@ export function VoiceChat({
       )}
       {needsTap && (
         <button className={`${ui.quietButton} w-full`} onClick={() => roomRef.current?.startAudio()}>
-          🔈 Tap to hear the others
+          Tap to hear the others
         </button>
       )}
       {people.length > 0 ? (

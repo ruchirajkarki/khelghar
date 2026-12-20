@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { GamePage } from "@/components/game-page";
 import { ParaglidingGame } from "./paragliding-game";
 
 export const metadata: Metadata = {
@@ -10,17 +10,11 @@ export const metadata: Metadata = {
 
 export default function ParaglidingPage() {
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-      <div className="mb-6">
-        <Link href="/" className="text-sm text-muted hover:text-fg">
-          ← All games
-        </Link>
-        <h1 className="mt-1 text-3xl font-bold">Pokhara Paragliding</h1>
-        <p className="text-muted">
-          Launch from Sarangkot, climb in thermals, dodge the birds and land on the target by Phewa Lake.
-        </p>
-      </div>
+    <GamePage
+      title="Pokhara Paragliding"
+      blurb="Launch from Sarangkot, climb in thermals, dodge the birds and land on the target by Phewa Lake."
+    >
       <ParaglidingGame />
-    </main>
+    </GamePage>
   );
 }

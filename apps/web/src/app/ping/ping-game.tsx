@@ -22,25 +22,23 @@ import { useTheme } from "@/components/theme/theme-provider";
 import type { PingAudio } from "./audio";
 import type { FrameState, SwingView } from "./swing-view";
 import { usePingRoom } from "./use-ping-room";
+import { lobbyUi } from "@/components/lobby/ui";
 
 const BEST_KEY = "khelghar:ping:best";
 const NAME_KEY = "khelghar:name";
 
 const ui = {
-  panel: "rounded-2xl bg-surface p-4 ring-1 ring-line",
-  button:
-    "rounded-full bg-accent px-5 py-2.5 font-semibold text-accent-fg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40",
-  quietButton:
-    "rounded-full bg-surface-2 px-4 py-2 text-sm font-semibold text-fg transition hover:opacity-80 disabled:opacity-40",
-  input:
-    "w-full rounded-xl bg-bg px-3 py-2.5 text-fg ring-1 ring-line outline-none placeholder:text-muted/60 focus:ring-accent",
+  panel: lobbyUi.panel,
+  button: lobbyUi.button,
+  quietButton: lobbyUi.quietButton,
+  input: lobbyUi.input,
   tab: (on: boolean) =>
-    `rounded-full px-4 py-1.5 text-sm font-semibold ring-1 transition ${
+    `rounded-[4px] px-4 py-1.5 text-sm font-semibold ring-1 transition ${
       on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
     }`,
-  label: "text-xs font-semibold uppercase tracking-wider text-muted",
-  notice: "rounded-xl bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
-  error: "rounded-xl bg-danger/10 px-4 py-2 text-sm text-danger ring-1 ring-danger/40",
+  label: lobbyUi.label,
+  notice: "rounded-[5px] bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
+  error: lobbyUi.error,
 };
 
 type Phase = "idle" | "countin" | "running" | "done";
@@ -331,7 +329,7 @@ export function PingGame() {
         </div>
 
         <div
-          className="relative aspect-[3/4] w-full select-none overflow-hidden rounded-2xl ring-1 ring-line sm:aspect-[4/3]"
+          className="relative aspect-[3/4] w-full select-none overflow-hidden rounded-md ring-1 ring-line sm:aspect-[4/3]"
           onPointerDown={(e) => {
             if (busy) {
               e.preventDefault();
@@ -341,7 +339,7 @@ export function PingGame() {
         >
           <div ref={containerRef} className="absolute inset-0" />
           {phase !== "idle" && (
-            <div className="pointer-events-none absolute left-3 top-3 space-y-1 rounded-xl bg-black/45 px-3 py-2 text-white">
+            <div className="pointer-events-none absolute left-3 top-3 space-y-1 rounded-[5px] bg-black/45 px-3 py-2 text-white">
               <p className="text-2xl font-bold tabular-nums">
                 {phase === "countin" ? "Ready…" : `${hud.secondsLeft}s`}
               </p>
@@ -352,7 +350,7 @@ export function PingGame() {
           )}
           {mode === "solo" && (phase === "idle" || phase === "done") && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/30 p-4">
-              <div className="max-w-sm space-y-3 rounded-2xl bg-surface/95 p-5 text-center ring-1 ring-line">
+              <div className="max-w-sm space-y-3 rounded-md bg-surface/95 p-5 text-center ring-1 ring-line">
                 {result ? (
                   <ResultText result={result} newBest={newBest} />
                 ) : (

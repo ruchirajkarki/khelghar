@@ -1,0 +1,194 @@
+{
+ "frames": {
+  "mat": {
+   "frame": {
+    "x": 2,
+    "y": 2,
+    "w": 440,
+    "h": 276
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 440,
+    "h": 276
+   },
+   "sourceSize": {
+    "w": 440,
+    "h": 276
+   }
+  },
+  "heart": {
+   "frame": {
+    "x": 444,
+    "y": 2,
+    "w": 252,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 252,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 252,
+    "h": 256
+   }
+  },
+  "spade": {
+   "frame": {
+    "x": 698,
+    "y": 2,
+    "w": 252,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 252,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 252,
+    "h": 256
+   }
+  },
+  "diamond": {
+   "frame": {
+    "x": 2,
+    "y": 280,
+    "w": 252,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 252,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 252,
+    "h": 256
+   }
+  },
+  "club": {
+   "frame": {
+    "x": 256,
+    "y": 280,
+    "w": 252,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 252,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 252,
+    "h": 256
+   }
+  },
+  "crown": {
+   "frame": {
+    "x": 510,
+    "y": 280,
+    "w": 252,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 252,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 252,
+    "h": 256
+   }
+  },
+  "flag": {
+   "frame": {
+    "x": 764,
+    "y": 280,
+    "w": 252,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 252,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 252,
+    "h": 256
+   }
+  },
+  "cup": {
+   "frame": {
+    "x": 2,
+    "y": 538,
+    "w": 212,
+    "h": 256
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 212,
+    "h": 256
+   },
+   "sourceSize": {
+    "w": 212,
+    "h": 256
+   }
+  },
+  "coins": {
+   "frame": {
+    "x": 216,
+    "y": 538,
+    "w": 174,
+    "h": 188
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 174,
+    "h": 188
+   },
+   "sourceSize": {
+    "w": 174,
+    "h": 188
+   }
+  }
+ },
+ "animations": {},
+ "meta": {
+  "image": "atlas.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1024,
+   "h": 796
+  },
+  "scale": "1"
+ }
+}

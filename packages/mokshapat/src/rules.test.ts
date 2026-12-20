@@ -1,6 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { CLASSIC_BOARD, MOKSHAPAT_BOARD, boardProblems, cellOf } from "./board";
-import { MAX_SIXES_IN_A_ROW, applyRoll, cleanOptions, createGame, standings, type GameState, type Options } from "./rules";
+import {
+  type Board,
+  boardProblems,
+  CLASSIC_BOARD,
+  cellOf,
+  type Jump,
+  MOKSHAPAT_BOARD,
+} from "./board";
+import {
+  applyRoll,
+  cleanOptions,
+  createGame,
+  type GameState,
+  MAX_SIXES_IN_A_ROW,
+  type Options,
+  standings,
+} from "./rules";
 
 const two = [
   { id: "0", name: "Asha", isBot: false },
@@ -38,10 +53,18 @@ describe("boards", () => {
 
 describe("options", () => {
   it("defaults to Mokshapat, exact finish, 6 again, start on any roll, 4 players", () => {
-    expect(cleanOptions(undefined)).toEqual({ mode: "mokshapat", finish: "exact", sixAgain: true, enterOn: "any", players: 4 });
+    expect(cleanOptions(undefined)).toEqual({
+      mode: "mokshapat",
+      finish: "exact",
+      sixAgain: true,
+      enterOn: "any",
+      players: 4,
+    });
   });
   it("drops bad values", () => {
-    expect(cleanOptions({ mode: "chess", finish: "bounce", sixAgain: "yes", players: 9 })).toMatchObject({
+    expect(
+      cleanOptions({ mode: "chess", finish: "bounce", sixAgain: "yes", players: 9 }),
+    ).toMatchObject({
       mode: "mokshapat",
       finish: "bounce",
       sixAgain: true,
@@ -158,7 +181,11 @@ describe("a whole game", () => {
     for (const mode of ["mokshapat", "classic"] as const)
       for (const finish of ["exact", "bounce", "any"] as const)
         for (const enterOn of ["any", "six"] as const) {
-          let g = createGame([...two, { id: "2", name: "C", isBot: true }], { mode, finish, enterOn });
+          let g = createGame([...two, { id: "2", name: "C", isBot: true }], {
+            mode,
+            finish,
+            enterOn,
+          });
           let n = 0;
           while (g.phase === "playing" && n < 20_000) {
             g = applyRoll(g, die());
@@ -166,5 +193,130 @@ describe("a whole game", () => {
           }
           expect(g.phase).toBe("finished");
         }
+  });
+});
+
+// Checks that mutation testing (StrykerJS) showed were missing.
+describe("edges found by mutation testing", () => {
+  const boardWith = (jumps: Jump[]): Board => ({ ...CLASSIC_BOARD, jumps });
+
+  it("the board check catches every kind of broken board", () => {
+    expect(boardProblems(boardWith([{ kind: "ladder", from: 30, to: 20 }]))).toEqual([
+      "ladder 30 does not go up",
+    ]);
+    expect(boardProblems(boardWith([{ kind: "ladder", from: 30, to: 30 }]))).toContain(
+      "ladder 30 does not go up",
+    );
+    expect(boardProblems(boardWith([{ kind: "snake", from: 30, to: 40 }]))).toEqual([
+      "snake 30 does not go down",
+    ]);
+    expect(boardProblems(boardWith([{ kind: "snake", from: 30, to: 30 }]))).toContain(
+      "snake 30 does not go down",
+    );
+    expect(boardProblems(boardWith([{ kind: "ladder", from: 1, to: 20 }]))).toEqual([
+      "1->20 off the board",
+    ]);
+    expect(boardProblems(boardWith([{ kind: "snake", from: 100, to: 20 }]))).toEqual([
+      "100->20 off the board",
+    ]);
+    expect(boardProblems(boardWith([{ kind: "snake", from: 20, to: 0 }]))).toEqual([
+      "20->0 off the board",
+    ]);
+    expect(boardProblems(boardWith([{ kind: "ladder", from: 20, to: 101 }]))).toEqual([
+      "20->101 off the board",
+    ]);
+    expect(
+      boardProblems(
+        boardWith([
+          { kind: "ladder", from: 20, to: 40 },
+          { kind: "snake", from: 20, to: 5 },
+        ]),
+      ),
+    ).toContain("two jumps start on 20");
+    expect(
+      boardProblems(
+        boardWith([
+          { kind: "ladder", from: 20, to: 40 },
+          { kind: "snake", from: 40, to: 5 },
+        ]),
+      ),
+    ).toEqual(["20->40 ends on another jump"]);
+    // The edges of the board are allowed.
+    expect(
+      boardProblems(
+        boardWith([
+          { kind: "ladder", from: 2, to: 100 },
+          { kind: "snake", from: 99, to: 1 },
+        ]),
+      ),
+    ).toEqual([]);
+  });
+
+  it("only takes a real die roll", () => {
+    for (const bad of [0, 7, 2.5, -1]) expect(() => applyRoll(game(), bad)).toThrow(/1 to 6/);
+    expect(applyRoll(game(), 1).players[0].pos).toBe(1);
+  });
+
+  it("an overshooting 6 still rolls again, only with the 6-again rule", () => {
+    expect(applyRoll(game({ finish: "exact" }, [97, 0]), 6).lastMove).toMatchObject({
+      blocked: "overshoot",
+      again: true,
+    });
+    expect(applyRoll(game({ finish: "exact", sixAgain: false }, [97, 0]), 6).lastMove!.again).toBe(
+      false,
+    );
+    expect(applyRoll(game({ finish: "exact" }, [97, 0]), 5).lastMove!.again).toBe(false);
+  });
+
+  it("only a 6 gives another roll", () => {
+    for (let r = 1; r <= 5; r++)
+      expect(applyRoll(game({ mode: "classic" }), r).lastMove!.again).toBe(false);
+  });
+
+  it("any: walks only up to 100", () => {
+    const g = applyRoll(game({ finish: "any" }, [97, 0]), 6);
+    expect(g.lastMove!.path).toEqual([98, 99, 100]);
+  });
+
+  it("counts snakes and keeps counting sixes in a row", () => {
+    const g = applyRoll(game({}, [84, 0]), 3);
+    expect(g.players[0].snakes).toBe(1);
+    expect(g.players[0].ladders).toBe(0);
+    let s = game({ mode: "classic" }, [40, 0]);
+    s = applyRoll(s, 6);
+    expect(s.sixesInRow).toBe(1);
+    s = applyRoll(s, 6);
+    expect(s.sixesInRow).toBe(2);
+    s = applyRoll(s, 3);
+    expect(s.sixesInRow).toBe(0);
+  });
+
+  it("ranks the winner first wherever they sit, then by square, sharing ties", () => {
+    const four = ["A", "B", "C", "D"].map((name, i) => ({ id: String(i), name, isBot: false }));
+    const g0 = createGame(four, { mode: "classic" });
+    const g: GameState = {
+      ...g0,
+      phase: "finished",
+      winner: 2,
+      players: g0.players.map((p, i) => ({ ...p, pos: [50, 70, 100, 50][i] })),
+    };
+    expect(standings(g).map((s) => [s.name, s.place])).toEqual([
+      ["C", 1],
+      ["B", 2],
+      ["A", 3],
+      ["D", 3],
+    ]);
+    const playing: GameState = {
+      ...g,
+      phase: "playing",
+      winner: null,
+      players: g.players.map((p, i) => ({ ...p, pos: [10, 30, 20, 30][i] })),
+    };
+    expect(standings(playing).map((s) => [s.name, s.place])).toEqual([
+      ["B", 1],
+      ["D", 1],
+      ["C", 3],
+      ["A", 4],
+    ]);
   });
 });

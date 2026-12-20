@@ -9,7 +9,8 @@
  * Every figure is a Container of parts drawn once; the street view only
  * moves, bobs and sways them each frame.
  */
-import { Container, Graphics } from "pixi.js";
+import { Container, Graphics, type Texture } from "pixi.js";
+import { ArtActor } from "@/lib/art/actor";
 import type { SweetKind } from "@khelghar/lakhe-chase";
 import { mix, type LcLook } from "./look";
 
@@ -155,4 +156,20 @@ export function makeSweet(look: LcLook, kind: SweetKind): Container {
   }
   c.addChild(plate, g);
   return c;
+}
+
+/**
+ * A runner from the picture atlas: the same parts as a drawn figure (so the
+ * view moves it the same way), with a running actor in place of the drawn body
+ * and a seat-coloured disc under its feet so players stay apart.
+ */
+export function makePictureRunner(look: LcLook, frames: Texture[], height: number, seatColour: number): Figure & { actor: ArtActor } {
+  const f = base(look, 9, look.ink);
+  f.legL.visible = false;
+  f.legR.visible = false;
+  f.shadow.clear().ellipse(0, 0, 9.5, 4).fill({ color: seatColour, alpha: 0.85 }).ellipse(0, 0, 9.5, 4).stroke({ width: 1, color: look.ink, alpha: 0.6 });
+  const actor = new ArtActor(frames, { height, fps: 9, bob: 0.03 });
+  actor.y = 3;
+  f.body.addChild(actor);
+  return { ...f, actor };
 }

@@ -33,6 +33,7 @@ import type { CarromView } from "./board-view";
 import { carromLook, css } from "./look";
 import { RulesEditor, RulesList } from "./rules-editor";
 import { useCarromTable } from "./use-carrom-table";
+import { lobbyUi } from "@/components/lobby/ui";
 
 const NAME_KEY = "khelghar:name";
 const RULES_KEY = "khelghar:carrom:rules";
@@ -40,16 +41,13 @@ const RULES_KEY = "khelghar:carrom:rules";
 type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => void;
 
 const ui = {
-  panel: "rounded-2xl bg-surface p-4 ring-1 ring-line",
-  button:
-    "rounded-full bg-accent px-5 py-2.5 font-semibold text-accent-fg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40",
-  quietButton:
-    "rounded-full bg-surface-2 px-4 py-2 text-sm font-semibold text-fg transition hover:opacity-80 disabled:opacity-40",
-  input:
-    "w-full rounded-xl bg-bg px-3 py-2.5 text-fg ring-1 ring-line outline-none placeholder:text-muted/60 focus:ring-accent",
-  label: "text-xs font-semibold uppercase tracking-wider text-muted",
-  notice: "rounded-xl bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
-  error: "rounded-xl bg-danger/10 px-4 py-2 text-sm text-danger ring-1 ring-danger/40",
+  panel: lobbyUi.panel,
+  button: lobbyUi.button,
+  quietButton: lobbyUi.quietButton,
+  input: lobbyUi.input,
+  label: lobbyUi.label,
+  notice: "rounded-[5px] bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
+  error: lobbyUi.error,
 };
 
 export function CarromGame() {
@@ -272,7 +270,7 @@ function Lobby({ table, send }: { table: TableView; send: Send }) {
         <p className={ui.label}>Seats</p>
         <ul className="mt-2 grid gap-2 sm:grid-cols-2">
           {seats.map((s, i) => (
-            <li key={i} className="flex items-center gap-2 rounded-xl bg-bg px-3 py-2 ring-1 ring-line">
+            <li key={i} className="flex items-center gap-2 rounded-[5px] bg-bg px-3 py-2 ring-1 ring-line">
               {classic && <CoinDot kind={i % 2 === 0 ? "white" : "black"} />}
               <span className="flex-1 truncate">
                 {s ? (
@@ -472,7 +470,7 @@ function Play({
             turnName={turnName}
             deadline={table.deadline}
           />
-          <div ref={boxRef} className="mx-auto aspect-square w-full max-w-[min(42rem,78vh)] select-none" />
+          <div ref={boxRef} className="-mx-2 aspect-square w-[calc(100%+1rem)] max-w-[min(42rem,78vh)] select-none sm:mx-auto sm:w-full" />
           {myTurn && (
             <div className="mt-2 flex items-center gap-3 px-2">
               <span className={ui.label}>Striker</span>
@@ -553,7 +551,7 @@ function TurnLine({
     <div className="flex items-center justify-between gap-2 px-2 pb-2">
       <p className={`text-sm ${myTurn ? "font-semibold text-fg" : "text-muted"}`}>{text}</p>
       {left !== null && game.phase === "aim" && !rolling && (
-        <span className={`rounded-full px-2.5 py-0.5 font-mono text-sm ring-1 ${left <= 5 ? "text-danger ring-danger/50" : "ring-line"}`}>
+        <span className={`rounded-[4px] px-2.5 py-0.5 text-sm ring-1 ${left <= 5 ? "text-danger ring-danger/50" : "ring-line"}`}>
           {left}s
         </span>
       )}
@@ -589,14 +587,14 @@ function Score({
       <div className={`${ui.panel} space-y-2`}>
         <p className={ui.label}>Points · {coinsLeft(game)} coins left</p>
         {game.players.map((p, i) => (
-          <div key={i} className={`flex items-center justify-between rounded-xl px-3 py-2 ring-1 ${game.turn === i ? "bg-surface-2 ring-accent" : "bg-bg ring-line"}`}>
+          <div key={i} className={`flex items-center justify-between rounded-[5px] px-3 py-2 ring-1 ${game.turn === i ? "bg-surface-2 ring-accent" : "bg-bg ring-line"}`}>
             <span className="truncate">
               <b>{p.name}</b>
               {i === youSeat && " (you)"}
               {p.isBot && <span className="text-muted"> · bot</span>}
               {game.owed[i] > 0 && <span className="text-danger"> · owes {game.owed[i]}</span>}
             </span>
-            <span className="font-mono text-lg font-bold">{pts[i]}</span>
+            <span className="text-lg font-bold">{pts[i]}</span>
           </div>
         ))}
         <QueenLine game={game} color={coinCss.queen} />
@@ -615,7 +613,7 @@ function Score({
         const sunk = COINS_PER_COLOUR - coinsLeft(game, kind);
         const onTurn = seats.includes(game.turn);
         return (
-          <div key={team} className={`rounded-xl px-3 py-2 ring-1 ${onTurn ? "bg-surface-2 ring-accent" : "bg-bg ring-line"}`}>
+          <div key={team} className={`rounded-[5px] px-3 py-2 ring-1 ${onTurn ? "bg-surface-2 ring-accent" : "bg-bg ring-line"}`}>
             <div className="flex items-center justify-between gap-2">
               <span className="flex min-w-0 items-center gap-2">
                 <CoinDot kind={kind} color={coinCss[kind]} />
@@ -629,7 +627,7 @@ function Score({
                   ))}
                 </span>
               </span>
-              {r.pointsToWin > 0 && <span className="font-mono text-lg font-bold">{game.score[team]}</span>}
+              {r.pointsToWin > 0 && <span className="text-lg font-bold">{game.score[team]}</span>}
             </div>
             <div className="mt-1.5 flex flex-wrap gap-1" aria-label={`${sunk} of 9 ${kind}s pocketed`}>
               {Array.from({ length: COINS_PER_COLOUR }, (_, i) => (
@@ -710,7 +708,7 @@ function Result({
     (r.variant === "classic" ? winners.includes(table.mySeat % 2) : winners.includes(table.mySeat));
   return (
     <div className={`${ui.panel} space-y-3 text-center`}>
-      <p className="text-2xl font-bold">{iWon ? "You win! 🎉" : `${names.join(" & ")} ${names.length > 1 ? "win" : "wins"}`}</p>
+      <p className="font-heading text-3xl">{iWon ? "You win" : `${names.join(" & ")} ${names.length > 1 ? "win" : "wins"}`}</p>
       <p className="text-sm text-muted">
         {r.variant === "classic"
           ? r.pointsToWin > 0

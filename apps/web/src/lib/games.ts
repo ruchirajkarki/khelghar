@@ -288,8 +288,8 @@ export const GAMES: GameInfo[] = [
     tags: ["solo"],
   },
   {
-    slug: "gadhi",
-    name: "Gadhi",
+    slug: "khukuri-kingdoms",
+    name: "Khukuri Kingdoms",
     tagline: "A hill-fort strategy game. Grow a hill village, gather rice, timber, stone and salt, and hold the ridge against the Company.",
     status: "playable",
     players: "Solo: a mission, or a skirmish against the computer",

@@ -21,6 +21,7 @@ import { VoiceChat } from "@/components/voice/voice-chat";
 import { playSound } from "@/lib/sound";
 import type { CourtyardView, Mode, Scene } from "./courtyard-view";
 import { useLkTable } from "./use-lk-table";
+import { lobbyUi } from "@/components/lobby/ui";
 
 /** Same as the rules' default; only used to show which places are in reach. */
 const SNEAK_RANGE = 260;
@@ -29,20 +30,17 @@ type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]
 
 /** Page pieces, built from the site theme's tokens. */
 const ui = {
-  panel: "rounded-2xl bg-surface p-4 ring-1 ring-line",
-  button:
-    "rounded-full bg-accent px-5 py-2.5 font-semibold text-accent-fg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40",
-  quietButton:
-    "rounded-full bg-surface-2 px-4 py-2 text-sm font-semibold text-fg transition hover:opacity-80 disabled:opacity-40",
-  input:
-    "w-full rounded-xl bg-bg px-3 py-2.5 text-fg ring-1 ring-line outline-none placeholder:text-muted/60 focus:ring-accent",
+  panel: lobbyUi.panel,
+  button: lobbyUi.button,
+  quietButton: lobbyUi.quietButton,
+  input: lobbyUi.input,
   chip: (on: boolean) =>
-    `rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 transition ${
+    `rounded-[4px] px-3.5 py-1.5 text-sm font-semibold ring-1 transition ${
       on ? "bg-accent text-accent-fg ring-accent" : "bg-surface text-fg ring-line hover:ring-accent/60"
     }`,
-  label: "text-xs font-semibold uppercase tracking-wider text-muted",
-  notice: "rounded-xl bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
-  error: "rounded-xl bg-danger/10 px-4 py-2 text-sm text-danger ring-1 ring-danger/40",
+  label: lobbyUi.label,
+  notice: "rounded-[5px] bg-surface-2 px-4 py-2 text-sm text-fg ring-1 ring-accent/50",
+  error: lobbyUi.error,
 };
 
 /** A clock that ticks a few times a second, in the table's time. */
@@ -230,18 +228,18 @@ function Play({ table, game, send }: { table: TableView; game: GameView; send: S
             </p>
           )}
           {left !== null && game.phase !== "finished" && (
-            <p className={`font-mono text-2xl font-bold tabular-nums ${urgent ? "text-danger" : ""}`}>{mmss(left)}</p>
+            <p className={`text-2xl font-bold tabular-nums ${urgent ? "text-danger" : ""}`}>{mmss(left)}</p>
           )}
         </div>
       </div>
 
-      <div className="relative mx-auto aspect-square w-full max-w-[40rem] overflow-hidden rounded-2xl ring-1 ring-line">
+      <div className="relative mx-auto aspect-square w-full max-w-[40rem] overflow-hidden rounded-md ring-1 ring-line">
         <Courtyard theme={theme} scene={scene} onTap={onTap} />
         {blind && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-bg/85 p-6 text-center backdrop-blur-sm">
             <p className="font-heading text-3xl font-bold">Eyes closed!</p>
             <p className="mt-2 text-muted">The others are hiding. Count with them…</p>
-            <p className="mt-4 font-mono text-6xl font-bold tabular-nums">{left ?? ""}</p>
+            <p className="mt-4 text-6xl font-bold tabular-nums">{left ?? ""}</p>
           </div>
         )}
       </div>
@@ -469,7 +467,7 @@ function Scores({ table }: { table: TableView }) {
               {s?.isHost && <span className="ml-1 text-xs text-muted">host</span>}
               {s && !s.connected && <span className="ml-1 text-xs text-danger">away</span>}
               {g && g.seekerSeat === seat && g.phase !== "finished" && (
-                <span className="ml-1 rounded-full bg-accent px-2 text-xs font-semibold text-accent-fg">seeker</span>
+                <span className="ml-1 rounded-[4px] bg-accent px-2 text-xs font-semibold text-accent-fg">seeker</span>
               )}
               {g?.finds.some((f) => f.seat === seat) && g.phase === "seeking" && (
                 <span className="ml-1 text-xs text-muted">found</span>

@@ -7,7 +7,7 @@
  * Solo tables start at once, so they never show this.
  */
 import { useEffect, useState } from "react";
-import type { LobbyInfo } from "@khelghar/lobby";
+import { QUICK_PLAY_WAIT_MS, type LobbyInfo } from "@khelghar/lobby";
 import { lobbyUi as ui } from "./ui";
 
 function useSecondsUntil(at: number | null) {
@@ -37,20 +37,24 @@ export function WaitingRoom({
   const open = lobby.seats - lobby.humans;
 
   if (lobby.mode === "quick") {
+    const total = QUICK_PLAY_WAIT_MS / 1000;
+    const left = seconds === null ? 1 : Math.min(1, seconds / total);
     return (
-      <div className={`${ui.panel} space-y-3 text-center`} role="status">
-        <p className={ui.label}>Quick play</p>
-        <p className="text-2xl font-semibold">
-          <span className="mr-2 inline-block animate-pulse" aria-hidden>
-            ⏳
-          </span>
-          Finding players…
-        </p>
+      <div className="max-w-xl space-y-3 border-y border-line py-5" role="status">
+        <h2 className="text-2xl">Finding players</h2>
         <p className="text-muted">
           {lobby.humans} of {lobby.seats} here.
           {seconds !== null &&
             ` If nobody else comes, ${botWord} ${botWord === "bots" ? "join" : "joins"} in ${seconds} second${seconds === 1 ? "" : "s"}.`}
         </p>
+        {seconds !== null && (
+          <div className="h-1 overflow-hidden rounded-full bg-surface-2" aria-hidden>
+            <div
+              className="h-full origin-left bg-accent transition-transform duration-300 ease-out"
+              style={{ transform: `scaleX(${left})` }}
+            />
+          </div>
+        )}
         <button className={ui.quietButton} onClick={onStartWithBots}>
           {botWord === "bots" ? "Start now with bots" : `Play ${botWord} now`}
         </button>
@@ -71,11 +75,11 @@ export function WaitingRoom({
   };
 
   return (
-    <div className={`${ui.panel} space-y-4`}>
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="max-w-xl space-y-4 border-y border-line py-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className={ui.label}>Room code</p>
-          <p className="font-mono text-5xl font-bold tracking-[0.3em] text-accent">{lobby.code}</p>
+          <p className="mt-1 font-mono text-5xl font-bold tracking-[0.3em]">{lobby.code}</p>
         </div>
         <button className={ui.quietButton} onClick={share}>
           {copied ? "Link copied" : "Share invite link"}

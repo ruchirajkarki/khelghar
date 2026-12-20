@@ -35,6 +35,7 @@ import {
   type TableView,
 } from "@khelghar/antakshari";
 import { useAntakshariRoom } from "./use-antakshari-room";
+import { ArtPic } from "@/lib/art/pic";
 
 type Send = <K extends keyof ClientMessages>(type: K, payload: ClientMessages[K]) => void;
 
@@ -254,7 +255,7 @@ function Lobby({ table, send }: { table: TableView; send: Send }) {
             s ? (
               <li
                 key={i}
-                className={`rounded-full px-3 py-1 text-sm ring-1 ${s.isYou ? "bg-surface-2 ring-accent" : "ring-line"}`}
+                className={`rounded-[4px] px-3 py-1 text-sm ring-1 ${s.isYou ? "bg-surface-2 ring-accent" : "ring-line"}`}
               >
                 {s.name}
                 {s.isHost && <span className="text-muted"> · host</span>}
@@ -365,7 +366,7 @@ function LetterCard({ alphabet, letters }: { alphabet: Alphabet; letters: string
         <span key={l} className="flex items-center gap-3">
           {i > 0 && <span className="text-muted">or</span>}
           <span
-            className="inline-flex min-w-28 items-center justify-center rounded-2xl bg-surface-2 px-5 py-3 font-heading text-6xl font-bold text-accent ring-1 ring-line sm:text-7xl"
+            className="inline-flex min-w-28 items-center justify-center rounded-md bg-surface-2 px-5 py-3 font-heading text-6xl font-bold text-accent ring-1 ring-line sm:text-7xl"
             lang={alphabet === "devanagari" ? "ne" : "en"}
           >
             {l}
@@ -436,9 +437,12 @@ function Step({
           disabled={!choice}
           onClick={() => send("sing", choice ? { letter: choice } : {})}
         >
-          🎤 I&apos;m singing
+          I&apos;m singing
         </button>
-        <p className="text-sm text-muted">Tap it as you start, then sing into your mic.</p>
+        <p className="flex items-center justify-center gap-2 text-sm text-muted">
+          <ArtPic game="antakshari" name="mic" size={28} />
+          Tap it as you start, then sing into your mic.
+        </p>
       </div>
     );
   }
@@ -447,7 +451,7 @@ function Step({
     if (!mine) {
       return (
         <p className="text-lg">
-          🎶 {singer} is singing. Listen in, then vote.
+          {singer} is singing. Listen in, then vote.
         </p>
       );
     }
@@ -474,14 +478,14 @@ function Step({
               aria-pressed={myVote === true}
               onClick={() => send("vote", { yes: true })}
             >
-              👍 <span className="text-base">Counts</span>
+              <span className="text-base">Counts</span>
             </button>
             <button
               className={`${ui.chip(myVote === false)} px-6 py-3 text-2xl`}
               aria-pressed={myVote === false}
               onClick={() => send("vote", { yes: false })}
             >
-              👎 <span className="text-base">Doesn&apos;t</span>
+              <span className="text-base">Doesn&apos;t</span>
             </button>
           </div>
         )}
@@ -499,9 +503,9 @@ function Step({
   const next = game.choices.map((l) => letterLabel(game.settings.alphabet, l)).join(" or ");
   const text =
     r.outcome === "counted"
-      ? `🎉 ${who}'s song counts!`
+      ? `${who}'s song counts!`
       : r.outcome === "voted-down"
-        ? `👎 ${who}'s song was voted down.`
+        ? `${who}'s song was voted down.`
         : r.outcome === "too-slow"
           ? `⏰ ${who} ran out of time.`
           : `${who} left the room.`;
@@ -526,7 +530,7 @@ function EndLetterPad({ alphabet, onDone }: { alphabet: Alphabet; onDone: (lette
 
   return (
     <div className="space-y-3 text-left">
-      <p className="text-center text-lg font-semibold">Sing now! 🎶</p>
+      <p className="text-center text-lg font-semibold">Sing now!</p>
       <p className="text-center text-sm text-muted">
         When you finish, tap the letter your song ended on, then Done.
         {alphabet === "devanagari" && " Go by sound: मा is म, मेरो is र."}
@@ -596,7 +600,7 @@ function Scores({ table, game }: { table: TableView; game: GameState }) {
           return (
             <li key={p.seat} className={`flex items-center gap-2 py-2 ${p.out ? "opacity-50" : ""}`}>
               <span className="w-5 text-center" aria-hidden>
-                {p.seat === singer ? "🎤" : game.phase === "vote" && voters.has(p.seat) ? (voted ? "✓" : "…") : ""}
+                {p.seat === singer ? "singing" : game.phase === "vote" && voters.has(p.seat) ? (voted ? "✓" : "…") : ""}
               </span>
               <span className="min-w-0 flex-1 truncate">
                 {s?.name ?? "A singer"}
@@ -637,9 +641,14 @@ function Finished({ table, game, send }: { table: TableView; game: GameState; se
   return (
     <div className="space-y-4">
       <div className={`${ui.panel} space-y-3 text-center`}>
+        {won.length > 0 && (
+          <div className="mx-auto w-fit">
+            <ArtPic game="antakshari" name="trophy" size={80} />
+          </div>
+        )}
         <p className={ui.label}>Game over</p>
         <p className="font-heading text-3xl font-bold">
-          {won.length ? `🏆 ${won.join(" and ")} ${won.length > 1 ? "win" : "wins"}!` : "Nobody's left singing."}
+          {won.length ? `${won.join(" and ")} ${won.length > 1 ? "win" : "wins"}!` : "Nobody's left singing."}
         </p>
         <ol className="mx-auto max-w-sm space-y-1 text-left">
           {standings(game).map((p, i) => (

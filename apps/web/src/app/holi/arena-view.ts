@@ -7,6 +7,7 @@
  * It knows no rules. Each animation frame it reads the ClientWorld (paint
  * grid, smoothed runner positions, the latest snapshot) and draws it.
  */
+import { lightAndVignette, luma } from "@/lib/art";
 import { Application, Container, Graphics, Sprite, Text, Texture } from "pixi.js";
 import type { Theme } from "@khelghar/themes";
 import {
@@ -23,6 +24,8 @@ import {
   type Team,
 } from "@khelghar/holi";
 import { holiLook, mix, type HoliLook } from "./look";
+import { loadArtSet } from "@/lib/art/images";
+import { hueOf, nearestByHue } from "@/lib/art/colour";
 import type { ClientWorld, DisplayRunner } from "./world";
 
 /** The paint canvas has this many pixels per grid cell. */
@@ -42,7 +45,20 @@ interface RunnerSprite {
   shield: Graphics;
   label: Text;
   team: Team;
+  /** Picture kid (lib/art/images.ts), standing upright and facing the aim. */
+  pic?: Sprite;
+  last?: { x: number; y: number; moved: number };
 }
+
+const BALLOONS = ["balloon-red", "balloon-yellow", "balloon-green", "balloon-blue", "balloon-orange"] as const;
+const BALLOON_HUES: [(typeof BALLOONS)[number], number][] = [
+  ["balloon-red", 355],
+  ["balloon-orange", 28],
+  ["balloon-yellow", 50],
+  ["balloon-green", 125],
+  ["balloon-blue", 215],
+];
+const ART = [...BALLOONS, "kid-run", "kid-throw", "kid-soaked"] as const;
 
 interface Puff {
   g: Graphics;
@@ -80,6 +96,7 @@ export class ArenaView {
   private reticle = new Graphics();
   private labels = new Container();
   private runners = new Map<number, RunnerSprite>();
+  private art: Record<(typeof ART)[number], Texture | null> | null = null;
   private projectiles = new Map<number, Graphics>();
   private puffs: Puff[] = [];
   private scale = 20;
@@ -138,6 +155,17 @@ export class ArenaView {
     this.app.ticker.add(this.tick);
     this.ready = true;
     this.world.fullRepaint = true;
+    void loadArtSet("holi", ART).then((set) => {
+      if (this.destroyed || !set["kid-run"]) return;
+      this.art = set;
+      // Rebuild the runners as pictures.
+      for (const s of this.runners.values()) {
+        s.root.destroy({ children: true });
+        s.label.destroy();
+      }
+      this.runners.clear();
+      this.runnerLayer.sortableChildren = true;
+    });
   }
 
   destroy() {
@@ -199,7 +227,10 @@ export class ArenaView {
   private drawStatic() {
     const L = this.look;
     const g = this.ground.clear();
-    g.rect(0, 0, ARENA_W, ARENA_H).fill(L.mortar);
+    // On dark themes the brick colours are bright and busy: pull them close to
+    // the ground and soften the mortar so the players stand out.
+    const dark = luma(L.ground) < 0.3;
+    g.rect(0, 0, ARENA_W, ARENA_H).fill(dark ? mix(L.mortar, L.ground, 0.6) : L.mortar);
     // Brick paving, laid in offset rows like the old squares.
     const bw = 1, bh = 0.5;
     for (let row = 0; row < ARENA_H / bh; row++) {
@@ -208,9 +239,11 @@ export class ArenaView {
         const k = hash(row * 997 + Math.round((x + off) * 13));
         const c = L.bricks[Math.floor(k * L.bricks.length)];
         const x0 = Math.max(0, x + 0.03), x1 = Math.min(ARENA_W, x + bw - 0.03);
-        g.rect(x0, row * bh + 0.03, x1 - x0, bh - 0.06).fill(mix(c, L.ground, 0.5 + k * 0.25));
+        g.rect(x0, row * bh + 0.03, x1 - x0, bh - 0.06).fill(mix(c, L.ground, dark ? 0.84 + k * 0.08 : 0.5 + k * 0.25));
       }
     }
+    // Afternoon light in the middle of the square, darker by the walls.
+    lightAndVignette(g, { x: 0, y: 0, w: ARENA_W, h: ARENA_H }, 0, { light: 0.06, shade: 0.25 });
     // A worn border of stone around the square.
     g.rect(0, 0, ARENA_W, ARENA_H).stroke({ width: 0.35, color: L.stoneDark, alpha: 0.8, alignment: 1 });
 
@@ -226,10 +259,16 @@ export class ArenaView {
     }
 
     const d = this.decor.clear();
-    const sh = { color: L.shadow.color, alpha: L.shadow.alpha * 0.6 };
+    const sh = { color: L.shadow.color, alpha: L.shadow.alpha * 0.35 };
+    // Soft shadows first: each obstacle casts two faint, offset layers.
+    for (const o of OBSTACLES) {
+      for (const k of [0.25, 0.5]) {
+        if (o.kind === "chaitya") d.circle(o.x + k, o.y + k * 1.2, o.r + k * 0.4).fill(sh);
+        else d.roundRect(o.x + k, o.y + k * 1.2, o.w + k * 0.4, o.h + k * 0.4, 0.3).fill(sh);
+      }
+    }
     for (const o of OBSTACLES) {
       if (o.kind === "temple") {
-        d.rect(o.x + 0.35, o.y + 0.45, o.w, o.h).fill(sh);
         d.rect(o.x, o.y, o.w, o.h).fill(L.stoneDark);
         d.rect(o.x + 0.3, o.y + 0.3, o.w - 0.6, o.h - 0.6).fill(L.stone);
         d.rect(o.x + 0.6, o.y + 0.6, o.w - 1.2, o.h - 1.2).fill(L.stoneLight);
@@ -252,7 +291,6 @@ export class ArenaView {
         });
         d.circle(cx, cy, 0.45).fill(L.gold).stroke({ width: 0.08, color: mix(L.gold, 0x000000, 0.4) });
       } else if (o.kind === "stall") {
-        d.rect(o.x + 0.25, o.y + 0.3, o.w, o.h).fill(sh);
         d.rect(o.x, o.y, o.w, o.h).fill(L.roof);
         // Striped awning over the front half.
         const stripes = 6;
@@ -267,7 +305,6 @@ export class ArenaView {
           d.circle(hx - 0.08, o.y + o.h * 0.68, 0.1).fill({ color: 0xffffff, alpha: 0.35 });
         });
       } else if (o.kind === "chaitya") {
-        d.circle(o.x + 0.2, o.y + 0.3, o.r).fill(sh);
         d.rect(o.x - o.r, o.y - o.r, o.r * 2, o.r * 2).fill(L.stoneDark);
         d.circle(o.x, o.y, o.r * 0.92).fill(L.stoneLight).stroke({ width: 0.08, color: L.stone });
         d.circle(o.x - o.r * 0.25, o.y - o.r * 0.25, o.r * 0.35).fill({ color: 0xffffff, alpha: 0.15 });
@@ -323,6 +360,14 @@ export class ArenaView {
         ctx.beginPath();
         ctx.arc((gx + 0.5) * K, (gy + 0.5) * K, K * (0.72 + h * 0.18), 0, Math.PI * 2);
         ctx.fill();
+        // Loose powder: a couple of small grains thrown past the blot.
+        const h2 = hash(i * 7 + 3);
+        ctx.globalAlpha = 0.7;
+        ctx.beginPath();
+        ctx.arc((gx + 0.5 + (h2 - 0.5) * 1.6) * K, (gy + 0.5 + (h - 0.5) * 1.6) * K, K * (0.12 + h2 * 0.12), 0, Math.PI * 2);
+        ctx.arc((gx + 0.5 + (h - 0.5) * 1.9) * K, (gy + 0.5 + (h2 - 0.5) * 1.9) * K, K * 0.09, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
       }
     }
     ctx.restore();
@@ -346,6 +391,31 @@ export class ArenaView {
     const body = new Graphics();
     const team = r.team;
     const tc = L.team[team], td = L.teamDark[team];
+    const art = this.art;
+    if (art?.["kid-run"]) {
+      // Picture kid in a white kurta, standing on the team disc.
+      const pic = new Sprite(art["kid-run"]);
+      pic.anchor.set(0.5, 0.92);
+      pic.scale.set(1.9 / art["kid-run"].height);
+      const stain = new Graphics();
+      const stars = new Graphics();
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * Math.PI * 2;
+        drawStar(stars, Math.cos(a) * 0.62, Math.sin(a) * 0.62 - 1.2, 0.16, L.gold);
+      }
+      stars.visible = false;
+      const shield = new Graphics().circle(0, -0.5, 0.95).stroke({ width: 0.08, color: 0xffffff, alpha: 0.6 });
+      shield.visible = false;
+      root.addChild(shadow, you, pic, stars, shield);
+      const label = new Text({
+        text: r.id === this.world.mySeat ? "You" : "",
+        style: { fontFamily: this.theme.fonts.body, fontSize: 12, fontWeight: "700", fill: L.textOnDark, stroke: { color: td, width: 3 } },
+      });
+      label.anchor.set(0.5, 1);
+      this.runnerLayer.addChild(root);
+      this.labels.addChild(label);
+      return { root, figure, shadow, you, body, stain, stars, shield, label, team, pic };
+    }
     // Pichkari: a brass tube held out front.
     body.roundRect(0.15, 0.12, 0.95, 0.16, 0.06).fill(L.gold).stroke({ width: 0.04, color: mix(L.gold, 0x000000, 0.4) });
     body.circle(1.1, 0.2, 0.07).fill(mix(L.gold, 0x000000, 0.3));
@@ -394,6 +464,13 @@ export class ArenaView {
   }
   private names = new Map<number, string>();
 
+  /** The balloon picture nearest in colour to a team, if there is one. */
+  private balloonFor(team: Team): Texture | null {
+    if (!this.art) return null;
+    const name = nearestByHue(hueOf(this.look.team[team]), BALLOON_HUES.filter(([n]) => this.art?.[n]));
+    return name ? (this.art[name] ?? null) : null;
+  }
+
   private drawProjectile(p: ProjectileSnap, g: Graphics, ahead: number) {
     const L = this.look;
     const c = L.team[p.team];
@@ -412,9 +489,24 @@ export class ArenaView {
       // Shadow on the ground, balloon up in the air.
       g.ellipse(x, y + 0.1, 0.32 * (1 - h * 0.4), 0.22 * (1 - h * 0.4)).fill({ color: L.shadow.color, alpha: 0.35 });
       const by = y - h * 2.2, br = 0.34 * (1 + h * 0.35);
-      g.circle(x, by, br).fill(c).stroke({ width: 0.05, color: L.teamDark[p.team] });
-      g.circle(x - br * 0.35, by - br * 0.35, br * 0.3).fill({ color: 0xffffff, alpha: 0.5 });
-      g.circle(x, by + br, 0.06).fill(L.teamDark[p.team]);
+      const pic = this.balloonFor(p.team);
+      if (pic) {
+        // Balloon picture in the team's nearest colour, turning as it flies.
+        let sp = g.children[0] as Sprite | undefined;
+        if (!sp) {
+          sp = new Sprite(pic);
+          sp.anchor.set(0.5);
+          g.addChild(sp);
+        }
+        sp.texture = pic;
+        sp.scale.set((br * 2.6) / pic.height);
+        sp.position.set(x, by);
+        sp.rotation = Math.sin(t * Math.PI * 2) * 0.3;
+      } else {
+        g.circle(x, by, br).fill(c).stroke({ width: 0.05, color: L.teamDark[p.team] });
+        g.circle(x - br * 0.35, by - br * 0.35, br * 0.3).fill({ color: 0xffffff, alpha: 0.5 });
+        g.circle(x, by + br, 0.06).fill(L.teamDark[p.team]);
+      }
       // Landing mark.
       g.circle(p.tx, p.ty, RULES.balloonDizzyRadius).stroke({ width: 0.06, color: c, alpha: 0.25 + t * 0.35 });
     }
@@ -463,6 +555,25 @@ export class ArenaView {
       s.root.position.set(r.dx, r.dy);
       let angle = Math.atan2(r.ay, r.ax);
       const dizzy = r.d > 0;
+      if (s.pic && this.art) {
+        // Picture kid: faces left or right with the aim, runs while moving,
+        // and shows soaked while dizzy. Sorted by depth so nearer kids overlap.
+        const moved = s.last ? Math.hypot(r.dx - s.last.x, r.dy - s.last.y) : 0;
+        const movedAt = moved > 0.002 ? this.time : (s.last?.moved ?? -1);
+        s.last = { x: r.dx, y: r.dy, moved: movedAt };
+        const running = this.time - movedAt < 0.15;
+        const tex = dizzy ? this.art["kid-soaked"] : running ? this.art["kid-run"] : (this.art["kid-throw"] ?? this.art["kid-run"]);
+        if (tex) s.pic.texture = tex;
+        const k = 1.9 / (this.art["kid-run"]?.height ?? 1);
+        s.pic.scale.set(Math.cos(angle) < 0 ? -k : k, k);
+        s.pic.y = running ? -Math.abs(Math.sin(this.time * 14)) * 0.08 : 0;
+        s.root.zIndex = r.dy;
+        s.stars.visible = dizzy;
+        s.shield.visible = r.im && Math.floor(this.time * 8) % 2 === 0;
+        const p = this.worldToScreen(r.dx, r.dy - 2.1);
+        s.label.position.set(p.x, p.y);
+        continue;
+      }
       if (dizzy) angle += Math.sin(this.time * 9 + r.id) * 0.7;
       s.figure.rotation = angle;
       s.stars.visible = dizzy;
@@ -497,7 +608,7 @@ export class ArenaView {
     }
     for (const [id, g] of this.projectiles) {
       if (live.has(id)) continue;
-      g.destroy();
+      g.destroy({ children: true });
       this.projectiles.delete(id);
     }
 
