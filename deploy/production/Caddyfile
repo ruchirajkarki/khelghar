@@ -8,7 +8,9 @@
 }
 
 # Game server: Colyseus over websockets.
+# Its /admin endpoints are for the site only (inside Docker), never the internet.
 play.{$SITE_DOMAIN} {
+	respond /admin* 404
 	reverse_proxy game-server:2567
 }
 

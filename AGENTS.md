@@ -23,6 +23,10 @@ packages/<game>/     pure TypeScript rules per game, with tests (no rendering, n
 packages/themes/     shared theme system (board, pieces, colours, fonts, sounds)
 ```
 
+## Admin area
+
+- `/admin` (overview, players, reports, live rooms) for admins and moderators: Better Auth's admin plugin, roles in `apps/web/src/lib/permissions.ts`, first admin from `ADMIN_EMAILS`. The site and game server share `KHELGHAR_INTERNAL_SECRET` for seat tickets, saved reports and the game server's `/admin/rooms`. Full doc: `docs/admin.md`. Every admin page and server action starts with `requireStaff()`.
+
 ## Rules for working here
 
 - Never run `pnpm install` (or builds) inside `/mnt/project-files/games-site/`: that folder has a 50,000-file limit. Copy the repo to your own workspace, install and build there, and copy only source changes back.

@@ -5,12 +5,14 @@
  */
 import { defineServer } from "@colyseus/core";
 import { WebSocketTransport } from "@colyseus/ws-transport";
+import { adminRoutes } from "./admin-api";
 import { PORT } from "./config";
 import { rooms } from "./rooms";
 
 export const server = defineServer({
   transport: new WebSocketTransport(),
   rooms,
+  express: adminRoutes,
 });
 
 server.listen(PORT).then(() => {

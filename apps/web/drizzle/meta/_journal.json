@@ -22,6 +22,13 @@
       "when": 1797702538436,
       "tag": "0002_game_saves",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797783412580,
+      "tag": "0003_admin",
+      "breakpoints": true
     }
   ]
 }
