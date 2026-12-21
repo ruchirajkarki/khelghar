@@ -9,6 +9,7 @@ import {
   dailyShareText,
   describePainting,
   generateOrder,
+  gust,
   KILN,
   kilnPhaseFor,
   kilnResult,
@@ -305,5 +306,65 @@ describe("kiln wind per order", () => {
     );
     expect(kilnPhaseFor({ key: "level:1" })).not.toBe(kilnPhaseFor({ key: "level:2" }));
     expect(kilnPhaseFor({ key: "level:1" })).toBeLessThan(6.3);
+  });
+
+  it("checks clay/kiln/paint/star boundary conditions", () => {
+    const c = newClay();
+    expect(clayRadiusAt(c, -0.01)).toBe(0);
+    expect(clayRadiusAt(c, 0)).toBeGreaterThan(0);
+    expect(clayRadiusAt(c, c.height)).toBeGreaterThan(0);
+    expect(shapeClay(c, { y: 0.4, r: 0.3, dt: 0 })).toBe(c);
+    expect(shapeClay(c, { y: -1, r: 0.3, dt: 0.1 })).toBe(c);
+    expect(setClayHeight(c, c.height)).toBe(c);
+
+    // Stars exact boundaries: 88, 72, 50.
+    expect(starsFor(88)).toBe(3);
+    expect(starsFor(87)).toBe(2);
+    expect(starsFor(72)).toBe(2);
+    expect(starsFor(71)).toBe(1);
+    expect(starsFor(50)).toBe(1);
+    expect(starsFor(49)).toBe(0);
+
+    // Kiln non-positive dt, warm-up window, good firing, scorch penalty and gust phase.
+    const k0 = newKiln(0);
+    expect(stepKiln(k0, 0, true)).toBe(k0);
+    expect(stepKiln(k0, -1, true)).toBe(k0);
+    const warmed = stepKiln(k0, KILN.warmup, false);
+    expect(warmed.cold).toBe(0);
+    const postWarm = stepKiln(warmed, 0.5, false);
+    expect(postWarm.cold).toBeCloseTo(0.5);
+    expect(gust({ t: 1, phase: 0 })).not.toBeCloseTo(gust({ t: 1, phase: 1.2 }));
+
+    const counted = KILN.duration - KILN.warmup;
+    expect(kilnResult({ ...k0, inBand: counted * 0.85 * 0.85, hot: KILN.scorchAfter })).toEqual({
+      score: 85,
+      label: "perfect",
+    });
+    expect(kilnResult({ ...k0, inBand: counted * 0.85 * 0.55, hot: 0 })).toEqual({
+      score: 55,
+      label: "good",
+    });
+    expect(kilnResult({ ...k0, inBand: counted * 0.85 * 0.54, hot: 0 }).label).toBe("underfired");
+    expect(
+      kilnResult({ ...k0, inBand: counted * 0.85 * 0.8, hot: KILN.scorchAfter + 0.01 }),
+    ).toEqual({
+      score: 55,
+      label: "scorched",
+    });
+    expect(kilnResult({ ...k0, inBand: 0, hot: KILN.scorchAfter + 0.1 })).toEqual({
+      score: 0,
+      label: "scorched",
+    });
+
+    // Three painted zones and completely mismatched band.
+    const req = { rim: { pattern: "wave" as const, color: "white" as const } };
+    expect(paintScore({ rim: { pattern: "line", color: "black" } }, req)).toBe(67);
+    expect(
+      describePainting({
+        rim: { pattern: "line", color: "white" },
+        shoulder: { pattern: "dots", color: "black" },
+        belly: { pattern: "wave", color: "red" },
+      }),
+    ).toBe("a white line on the rim, black dots on the shoulder and a red wave on the belly");
   });
 });

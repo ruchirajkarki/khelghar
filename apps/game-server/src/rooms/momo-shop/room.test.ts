@@ -71,7 +71,9 @@ describe("online kitchen", () => {
     await friend.until((c) => c.game?.phase === "playing");
     friend.r.send("act", { type: "go", station: "fold" });
     await friend.until((c) => c.game?.players.find((p) => p.seat === 1)?.at === "fold");
-    for (let i = 0; i < 6; i++) {
+    // Keep folding until a tray lands in hand. A tap inside the server's tap gap
+    // is ignored, so a fixed number of presses can come up one short.
+    for (let i = 0; i < 40 && !friend.game?.players.find((p) => p.seat === 1)?.hand; i++) {
       friend.r.send("act", { type: "use" });
       await new Promise((r) => setTimeout(r, 150));
     }

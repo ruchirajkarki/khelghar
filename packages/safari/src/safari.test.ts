@@ -2,13 +2,18 @@ import { describe, expect, it } from "vitest";
 import {
   botShots,
   CameraRoll,
+  clampShot,
+  cleanName,
   cleanRules,
+  compareAlbums,
   dailyNumber,
   dailyTrail,
+  describePhoto,
   FRAME_H,
   FRAME_W,
   judgeShot,
   makeTrail,
+  NAME_MAX,
   nepalDateKey,
   type Photo,
   placeAt,
@@ -18,6 +23,8 @@ import {
   SPECIES,
   scoreAlbum,
   type Trail,
+  VIEW_H,
+  VIEW_W,
   visibleAt,
 } from "./index";
 
@@ -183,5 +190,50 @@ describe("rules and daily", () => {
     expect(dailyNumber("2026-12-19")).toBe(1);
     expect(dailyNumber("2026-12-25")).toBe(7);
     expect(dailyTrail("2026-12-20")).toEqual(dailyTrail("2026-12-20"));
+    expect(dailyTrail("2026-12-20").lengthMs).toBe(90_000);
+  });
+
+  it("cleans names, clamps shots, compares albums, describes photos and checks camera refusals", () => {
+    expect(cleanName("  Sagar   Lama  ")).toBe("Sagar Lama");
+    expect(cleanName("S".repeat(30))).toHaveLength(NAME_MAX);
+    expect(cleanName(null)).toBe("");
+
+    expect(clampShot({ t: 12.4, x: -50, y: -20 })).toEqual({
+      t: 12,
+      x: Math.round(FRAME_W / 2),
+      y: Math.round(FRAME_H / 2),
+    });
+    expect(clampShot({ t: 12.6, x: 9999, y: 9999 })).toEqual({
+      t: 13,
+      x: Math.round(VIEW_W - FRAME_W / 2),
+      y: Math.round(VIEW_H - FRAME_H / 2),
+    });
+
+    const trail = makeTrail("edge-test", 90_000);
+    const rhino = trail.sightings.find((s) => s.species === "rhino")!;
+    const pPerfect = judgeShot(trail, perfect(rhino));
+    expect(describePhoto(pPerfect)).toContain("Great moment:");
+    expect(describePhoto({ ...pPerfect, greatMoment: false })).toBe("One-horned rhino");
+    expect(describePhoto(judgeShot(trail, { t: 0, x: 0, y: 0 }))).toBe("Just grass and trees");
+
+    const a1 = { total: 400, species: 2, best: [] };
+    const a2 = { total: 300, species: 4, best: [] };
+    const a3 = { total: 400, species: 3, best: [] };
+    expect(compareAlbums(a1, a2)).toBeLessThan(0);
+    expect(compareAlbums(a3, a1)).toBeLessThan(0);
+    expect(compareAlbums(a1, a1)).toBe(0);
+
+    const roll = new CameraRoll(trail, 3);
+    expect(roll.refuse({ t: Number.NaN, x: 100, y: 100 })).toBe("That photo didn't make sense.");
+    expect(roll.refuse({ t: 100, x: Number.NaN, y: 100 })).toBe("That photo didn't make sense.");
+    expect(roll.refuse({ t: 100, x: 100, y: Number.NaN })).toBe("That photo didn't make sense.");
+    expect(roll.refuse({ t: -1, x: 100, y: 100 })).toBe("The ride isn't on.");
+    expect(roll.refuse({ t: trail.lengthMs + 1, x: 100, y: 100 })).toBe("The ride isn't on.");
+    expect(roll.take({ t: 0, x: 100, y: 100 })).not.toBeNull();
+    expect(roll.refuse({ t: SHUTTER_MS - 1, x: 100, y: 100 })).toBe(
+      "The shutter is still winding.",
+    );
+    expect(roll.take({ t: SHUTTER_MS, x: 100, y: 100 })).not.toBeNull();
+    expect(roll.take({ t: trail.lengthMs, x: 100, y: 100 })).not.toBeNull();
   });
 });

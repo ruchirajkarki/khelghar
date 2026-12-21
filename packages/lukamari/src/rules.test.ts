@@ -1,21 +1,32 @@
 import { describe, expect, it } from "vitest";
 import {
   beginSeeking,
+  cleanName,
   createGame,
   DEFAULT_CONFIG,
   distance,
+  endRound,
   type GameState,
   guess,
   hide,
   isFree,
+  isSpot,
   kindsFor,
+  NAME_MAX,
   nextRound,
+  normalizeCode,
+  RUSTLE_KEEP_MS,
+  renamePlayer,
+  rustle,
   SPOTS,
   seekerOf,
   sneak,
+  sneakProblem,
   summarize,
   timeUp,
   viewFor,
+  visibleProps,
+  winners,
 } from "./index";
 
 function seeded(seed: number) {
@@ -205,5 +216,65 @@ describe("a whole game", () => {
     const sum = summarize(g);
     expect(sum.rounds).toBe(4);
     expect(sum.standings.every((s) => s.place === 1)).toBe(true);
+  });
+
+  it("covers protocol helpers, isSpot, visibleProps, rustles, sneakProblem, renamePlayer, winners and viewFor misses", () => {
+    expect(normalizeCode("lk-12abz")).toBe("LKAB");
+    expect(cleanName("  Pema   Sherpa ")).toBe("Pema Sherpa");
+    expect(cleanName("L".repeat(30))).toHaveLength(NAME_MAX);
+    expect(cleanName(null)).toBe("");
+    expect(isSpot(0)).toBe(true);
+    expect(isSpot(SPOTS.length - 1)).toBe(true);
+    expect(isSpot(-1)).toBe(false);
+    expect(isSpot(SPOTS.length)).toBe(false);
+    expect(isSpot(1.5)).toBe(false);
+    expect(isSpot("0")).toBe(false);
+
+    const hiding = newGame(3);
+    expect(sneakProblem(hiding, hiding.hiders[0].id, 0, 1000)).toMatch(/only sneak/);
+    expect(rustle(hiding, 0, 100)).toBe(hiding);
+    expect(endRound(hiding, 100)).toBe(hiding);
+    expect(nextRound(hiding, seeded(1), 100)).toBe(hiding);
+    expect(() => guess(hiding, seekerOf(hiding), 0, 100)).toThrow(/can't guess/);
+
+    const { g, placed } = seekingGame();
+    expect(beginSeeking(g, seeded(1), 100)).toBe(g);
+    expect(() => hide(g, g.hiders[0].id, 0, "pot")).toThrow(/over/);
+    expect(sneakProblem(g, seekerOf(g), 0, 99_000)).toMatch(/seeker/);
+
+    // visibleProps includes decoys + unfound hiders sorted by spot.
+    const vp = visibleProps(g);
+    expect(vp.length).toBe(Object.keys(g.decoys).length + 3);
+    for (let i = 1; i < vp.length; i++) expect(vp[i].spot).toBeGreaterThan(vp[i - 1].spot);
+
+    // Rustles are added and pruned after RUSTLE_KEEP_MS.
+    let r = rustle(g, placed[0], 1000);
+    r = rustle(r, placed[1], 1000 + RUSTLE_KEEP_MS);
+    expect(r.rustles).toEqual([{ spot: placed[1], at: 1000 + RUSTLE_KEEP_MS }]);
+
+    // Wrong guess shows in viewFor.misses; right guess shows in finds and not misses, and found hider can't sneak.
+    const decoy = Number(Object.keys(r.decoys)[0]);
+    let s = guess(r, seekerOf(r), decoy, 2000);
+    s = guess(s, seekerOf(r), placed[0], 3000);
+    expect(sneakProblem(s, s.hiders[0].id, freeSpot(s).id, 99_000)).toMatch(/found/);
+    const sv = viewFor(s, seekerOf(s));
+    expect(sv.misses).toEqual([decoy]);
+    expect(sv.finds.map((f) => f.spot)).toEqual([placed[0]]);
+    expect(viewFor(s, "watcher-99").role).toBe("watcher");
+
+    // Rename player, distinct winners, and sorted standings.
+    const renamed = renamePlayer(s, "1", "Bot One", true);
+    expect(renamed.players.find((p) => p.id === "1")).toMatchObject({
+      name: "Bot One",
+      isBot: true,
+    });
+    expect(renamed.players.find((p) => p.id === "0")?.name).toBe("P0");
+
+    const ended = timeUp(renamed, renamed.seekEndsAt!);
+    const top = winners(ended);
+    expect(top.length).toBe(2); // the 2 surviving hiders beat the found hider and 1-find seeker
+    const sum = summarize(ended);
+    expect(sum.standings[0].points).toBeGreaterThan(sum.standings.at(-1)!.points);
+    expect(sum.standings.at(-1)!.place).toBe(4);
   });
 });

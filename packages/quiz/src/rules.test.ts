@@ -5,17 +5,22 @@ import {
   allAnswered,
   BUILT_IN_QUESTIONS,
   CATEGORIES,
+  cleanName,
   countFor,
   createGame,
   isCategoryChoice,
+  MAX_PLAYERS,
   MAX_POINTS,
   MIN_POINTS,
+  NAME_MAX,
   nextQuestion,
+  normalizeCode,
   openQuestion,
   pickQuestions,
   pointsFor,
   prepareQuestion,
   QUESTIONS_PER_GAME,
+  type Question,
   type QuizState,
   questionProblems,
   RuleError,
@@ -202,5 +207,152 @@ describe("what each player sees", () => {
     v = viewFor(s, "a");
     expect(v.answer).toBe(s.questions[0].answer);
     expect(v.scoreboard.find((r) => r.id === "b")?.last?.choice).toBe(2);
+  });
+});
+
+describe("question validation, protocol helpers, tie-breaks and phase guards", () => {
+  it("catches every kind of malformed question in questionProblems", () => {
+    const valid: Question = {
+      id: "geo-999",
+      category: "geography",
+      prompt: "Which river flows through Pokhara?",
+      options: ["Seti", "Bagmati", "Koshi", "Karnali"],
+      answer: 0,
+      source: "Wikipedia: Seti Gandaki River",
+    };
+    expect(
+      questionProblems({
+        ...valid,
+        prompt: "x".repeat(160),
+        options: ["a".repeat(48), "b", "c", "d"],
+      }),
+    ).toEqual([]);
+    expect(questionProblems({ ...valid, id: "1geo-999" })).toContain(
+      'id "1geo-999" should look like geo-001',
+    );
+    expect(questionProblems({ ...valid, id: "geo-9999" })).toContain(
+      'id "geo-9999" should look like geo-001',
+    );
+    expect(questionProblems({ ...valid, category: "bad" as Question["category"] })).toContain(
+      "unknown category",
+    );
+    expect(questionProblems({ ...valid, prompt: "   " })).toContain("empty prompt");
+    expect(questionProblems({ ...valid, prompt: "x".repeat(161) })).toContain(
+      "prompt over 160 characters",
+    );
+    expect(
+      questionProblems({ ...valid, options: ["a", "b", "c"] as unknown as Question["options"] }),
+    ).toContain("needs exactly 4 options");
+    expect(questionProblems({ ...valid, options: ["a", "  ", "c", "d"] })).toContain(
+      "empty option",
+    );
+    expect(questionProblems({ ...valid, options: ["a".repeat(49), "b", "c", "d"] })).toContain(
+      "option over 48 characters",
+    );
+    expect(questionProblems({ ...valid, options: ["Momo", " momo ", "c", "d"] })).toContain(
+      "two options are the same",
+    );
+    expect(questionProblems({ ...valid, answer: 4 as Question["answer"] })).toContain(
+      "answer must be 0 to 3",
+    );
+    expect(questionProblems({ ...valid, source: "   " })).toContain("no source");
+    expect(
+      questionProblems({
+        ...valid,
+        category: "languages",
+        prompt: "Which language is this?",
+        sample: { text: "   " },
+      }),
+    ).toContain("a guess-the-language question needs a sample");
+  });
+
+  it("cleans names/codes, counts mixed bank, falls back to avoided questions and enforces guards", () => {
+    expect(cleanName("  Bimal   Gurung ")).toBe("Bimal Gurung");
+    expect(cleanName("Q".repeat(30))).toHaveLength(NAME_MAX);
+    expect(cleanName(null)).toBe("");
+    expect(normalizeCode("qz-12abx")).toBe("QZAB");
+    expect(countFor(BUILT_IN_QUESTIONS, "mixed")).toBe(BUILT_IN_QUESTIONS.length);
+
+    // Fallback to avoided questions when fresh ones aren't enough.
+    const foodThree = BUILT_IN_QUESTIONS.filter((q) => q.category === "food").slice(0, 3);
+    const picked = pickQuestions(
+      foodThree,
+      "food",
+      3,
+      seededRng(2),
+      new Set([foodThree[0].id, foodThree[1].id]),
+    );
+    expect(picked).toHaveLength(3);
+    expect(picked[0].id).toBe(foodThree[2].id);
+
+    const qs = pickQuestions(BUILT_IN_QUESTIONS, "food", 1, seededRng(1));
+    expect(() => createGame([], qs)).toThrow(RuleError);
+    expect(() =>
+      createGame(
+        Array.from({ length: MAX_PLAYERS + 1 }, (_, i) => ({ id: `p${i}`, name: `P${i}` })),
+        qs,
+      ),
+    ).toThrow(RuleError);
+    expect(() => createGame(two, [])).toThrow(RuleError);
+
+    let s = createGame(two, qs);
+    expect(allAnswered(s, [])).toBe(false);
+    expect(() => revealAnswer(s)).toThrow(RuleError);
+    expect(() => nextQuestion(s)).toThrow(RuleError);
+
+    s = openQuestion(s, 1000);
+    expect(() => openQuestion(s, 1000)).toThrow(RuleError);
+    expect(() => submitAnswer(s, "a", -1, 1100)).toThrow(RuleError);
+    expect(() => submitAnswer(s, "a", 1.5, 1100)).toThrow(RuleError);
+    expect(() => submitAnswer(s, "a", 4, 1100)).toThrow(RuleError);
+
+    // Seat b answers right at buzzer (ANSWER_MS), seat a answers wrong; later check tie-break by time.
+    const right = s.questions[0].answer;
+    s = submitAnswer(s, "b", right, 1000 + ANSWER_MS);
+    s = submitAnswer(s, "a", (right + 1) % 4, 1000);
+    s = revealAnswer(s);
+    expect(standings(s).map((r) => [r.id, r.rank, r.score])).toEqual([
+      ["b", 1, MIN_POINTS],
+      ["a", 2, 0],
+    ]);
+    expect(viewFor(s, "a").scoreboard.map((r) => r.id)).toEqual(["b", "a"]);
+
+    // Finished game keeps answer revealed in viewFor.
+    const fin = nextQuestion(s);
+    expect(fin.phase).toBe("finished");
+    expect(viewFor(fin, "a").answer).toBe(right);
+
+    // Equal score breaks order by faster total time while sharing rank 1, and addPlayer checks duplicates/cap.
+    let tie = openQuestion(
+      createGame(two, pickQuestions(BUILT_IN_QUESTIONS, "food", 2, seededRng(9))),
+      100,
+    );
+    // Q1: a fast (0ms -> 1000), b slower (5000ms -> 833); Q2: swap speeds so scores match or both at 2000ms vs 2000ms.
+    const r0 = tie.questions[0].answer;
+    tie = submitAnswer(tie, "a", (r0 + 1) % 4, 500);
+    tie = submitAnswer(tie, "b", (r0 + 1) % 4, 200);
+    tie = nextQuestion(revealAnswer(tie));
+    tie = openQuestion(tie, 1000);
+    const r1 = tie.questions[1].answer;
+    // Exact same ms -> same points -> test time tie-break with 2 questions where a: 1000+500, b: 1000+500 vs answer times!
+    // Wait: at ms=0 (1000 pts) and ms=15000 (500 pts), total time is 15000; at ms=7500 (750 pts) + ms=7500 (750 pts), both score 1500!
+    // Even simpler: ms=1 ms rounds to 1000 pts (left = 14999/15000 -> 500 * 14999/15000 = 499.966 -> round = 500 -> 1000 pts)!
+    tie = submitAnswer(tie, "b", r1, 1001); // 1 ms -> 1000 pts!
+    tie = submitAnswer(tie, "a", r1, 1010); // 10 ms -> 1000 pts!
+    tie = revealAnswer(tie);
+    expect(tie.players[0].score).toBe(1000);
+    expect(tie.players[1].score).toBe(1000);
+    expect(standings(tie).map((r) => [r.id, r.rank])).toEqual([
+      ["b", 1],
+      ["a", 1],
+    ]);
+    expect(winners(tie)).toEqual(["a", "b"]);
+
+    expect(addPlayer(tie, { id: "a", name: "Dup" })).toBe(tie);
+    let full = tie;
+    for (let i = full.players.length; i < MAX_PLAYERS; i++) {
+      full = addPlayer(full, { id: `x${i}`, name: `X${i}` });
+    }
+    expect(() => addPlayer(full, { id: "extra", name: "Extra" })).toThrow(/full/);
   });
 });

@@ -1,0 +1,2185 @@
+{
+  "frames": {
+    "lv17_attack_0": {
+      "frame": {
+        "x": 4,
+        "y": 4,
+        "w": 248,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 248,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 248,
+        "h": 228
+      }
+    },
+    "lv17_attack_1": {
+      "frame": {
+        "x": 256,
+        "y": 4,
+        "w": 248,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 248,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 248,
+        "h": 228
+      }
+    },
+    "lv17_attack_2": {
+      "frame": {
+        "x": 508,
+        "y": 4,
+        "w": 248,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 248,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 248,
+        "h": 228
+      }
+    },
+    "lv18_attack_0": {
+      "frame": {
+        "x": 760,
+        "y": 4,
+        "w": 246,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 246,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 246,
+        "h": 228
+      }
+    },
+    "lv18_attack_1": {
+      "frame": {
+        "x": 1010,
+        "y": 4,
+        "w": 246,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 246,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 246,
+        "h": 228
+      }
+    },
+    "lv18_attack_2": {
+      "frame": {
+        "x": 1260,
+        "y": 4,
+        "w": 246,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 246,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 246,
+        "h": 228
+      }
+    },
+    "lv19_attack_0": {
+      "frame": {
+        "x": 1510,
+        "y": 4,
+        "w": 244,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 244,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 244,
+        "h": 228
+      }
+    },
+    "lv19_attack_1": {
+      "frame": {
+        "x": 1758,
+        "y": 4,
+        "w": 244,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 244,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 244,
+        "h": 228
+      }
+    },
+    "lv19_attack_2": {
+      "frame": {
+        "x": 2006,
+        "y": 4,
+        "w": 244,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 244,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 244,
+        "h": 228
+      }
+    },
+    "lv20_walk_0": {
+      "frame": {
+        "x": 2254,
+        "y": 4,
+        "w": 241,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 241,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 241,
+        "h": 228
+      }
+    },
+    "lv20_walk_1": {
+      "frame": {
+        "x": 2499,
+        "y": 4,
+        "w": 241,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 241,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 241,
+        "h": 228
+      }
+    },
+    "lv20_walk_2": {
+      "frame": {
+        "x": 2744,
+        "y": 4,
+        "w": 241,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 241,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 241,
+        "h": 228
+      }
+    },
+    "lv20_walk_3": {
+      "frame": {
+        "x": 2989,
+        "y": 4,
+        "w": 241,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 241,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 241,
+        "h": 228
+      }
+    },
+    "lv21_attack_0": {
+      "frame": {
+        "x": 3234,
+        "y": 4,
+        "w": 252,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 252,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 252,
+        "h": 228
+      }
+    },
+    "lv21_attack_1": {
+      "frame": {
+        "x": 3490,
+        "y": 4,
+        "w": 252,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 252,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 252,
+        "h": 228
+      }
+    },
+    "lv21_attack_2": {
+      "frame": {
+        "x": 4,
+        "y": 236,
+        "w": 252,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 252,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 252,
+        "h": 228
+      }
+    },
+    "lv22_attack_0": {
+      "frame": {
+        "x": 260,
+        "y": 236,
+        "w": 238,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 238,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 238,
+        "h": 228
+      }
+    },
+    "lv22_attack_1": {
+      "frame": {
+        "x": 502,
+        "y": 236,
+        "w": 238,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 238,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 238,
+        "h": 228
+      }
+    },
+    "lv22_attack_2": {
+      "frame": {
+        "x": 744,
+        "y": 236,
+        "w": 238,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 238,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 238,
+        "h": 228
+      }
+    },
+    "lv23_attack_0": {
+      "frame": {
+        "x": 986,
+        "y": 236,
+        "w": 216,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 216,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 228
+      }
+    },
+    "lv23_attack_1": {
+      "frame": {
+        "x": 1206,
+        "y": 236,
+        "w": 216,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 216,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 228
+      }
+    },
+    "lv23_attack_2": {
+      "frame": {
+        "x": 1426,
+        "y": 236,
+        "w": 216,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 216,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 216,
+        "h": 228
+      }
+    },
+    "lv24_walk_0": {
+      "frame": {
+        "x": 1646,
+        "y": 236,
+        "w": 232,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 232,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 232,
+        "h": 228
+      }
+    },
+    "lv24_walk_1": {
+      "frame": {
+        "x": 1882,
+        "y": 236,
+        "w": 232,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 232,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 232,
+        "h": 228
+      }
+    },
+    "lv24_walk_2": {
+      "frame": {
+        "x": 2118,
+        "y": 236,
+        "w": 232,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 232,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 232,
+        "h": 228
+      }
+    },
+    "lv24_walk_3": {
+      "frame": {
+        "x": 2354,
+        "y": 236,
+        "w": 232,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 232,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 232,
+        "h": 228
+      }
+    },
+    "lv25_attack_0": {
+      "frame": {
+        "x": 2590,
+        "y": 236,
+        "w": 257,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 257,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 257,
+        "h": 228
+      }
+    },
+    "lv25_attack_1": {
+      "frame": {
+        "x": 2851,
+        "y": 236,
+        "w": 257,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 257,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 257,
+        "h": 228
+      }
+    },
+    "lv25_attack_2": {
+      "frame": {
+        "x": 3112,
+        "y": 236,
+        "w": 257,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 257,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 257,
+        "h": 228
+      }
+    },
+    "lv26_attack_0": {
+      "frame": {
+        "x": 3373,
+        "y": 236,
+        "w": 238,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 238,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 238,
+        "h": 228
+      }
+    },
+    "lv26_attack_1": {
+      "frame": {
+        "x": 4,
+        "y": 468,
+        "w": 238,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 238,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 238,
+        "h": 228
+      }
+    },
+    "lv26_attack_2": {
+      "frame": {
+        "x": 246,
+        "y": 468,
+        "w": 238,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 238,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 238,
+        "h": 228
+      }
+    },
+    "lv27_attack_0": {
+      "frame": {
+        "x": 488,
+        "y": 468,
+        "w": 250,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 250,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 250,
+        "h": 228
+      }
+    },
+    "lv27_attack_1": {
+      "frame": {
+        "x": 742,
+        "y": 468,
+        "w": 250,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 250,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 250,
+        "h": 228
+      }
+    },
+    "lv27_attack_2": {
+      "frame": {
+        "x": 996,
+        "y": 468,
+        "w": 250,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 250,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 250,
+        "h": 228
+      }
+    },
+    "lv28_walk_0": {
+      "frame": {
+        "x": 1250,
+        "y": 468,
+        "w": 234,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 234,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 234,
+        "h": 228
+      }
+    },
+    "lv28_walk_1": {
+      "frame": {
+        "x": 1488,
+        "y": 468,
+        "w": 234,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 234,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 234,
+        "h": 228
+      }
+    },
+    "lv28_walk_2": {
+      "frame": {
+        "x": 1726,
+        "y": 468,
+        "w": 234,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 234,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 234,
+        "h": 228
+      }
+    },
+    "lv28_walk_3": {
+      "frame": {
+        "x": 1964,
+        "y": 468,
+        "w": 234,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 234,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 234,
+        "h": 228
+      }
+    },
+    "lv29_walk_0": {
+      "frame": {
+        "x": 2202,
+        "y": 468,
+        "w": 193,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 193,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 193,
+        "h": 228
+      }
+    },
+    "lv29_walk_1": {
+      "frame": {
+        "x": 2399,
+        "y": 468,
+        "w": 193,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 193,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 193,
+        "h": 228
+      }
+    },
+    "lv29_walk_2": {
+      "frame": {
+        "x": 2596,
+        "y": 468,
+        "w": 193,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 193,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 193,
+        "h": 228
+      }
+    },
+    "lv29_walk_3": {
+      "frame": {
+        "x": 2793,
+        "y": 468,
+        "w": 193,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 193,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 193,
+        "h": 228
+      }
+    },
+    "lv30_walk_0": {
+      "frame": {
+        "x": 2990,
+        "y": 468,
+        "w": 234,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 234,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 234,
+        "h": 228
+      }
+    },
+    "lv30_walk_1": {
+      "frame": {
+        "x": 3228,
+        "y": 468,
+        "w": 234,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 234,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 234,
+        "h": 228
+      }
+    },
+    "lv30_walk_2": {
+      "frame": {
+        "x": 3466,
+        "y": 468,
+        "w": 234,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 234,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 234,
+        "h": 228
+      }
+    },
+    "lv30_walk_3": {
+      "frame": {
+        "x": 4,
+        "y": 700,
+        "w": 234,
+        "h": 228
+      },
+      "sourceSize": {
+        "w": 234,
+        "h": 228
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 234,
+        "h": 228
+      }
+    },
+    "lv29_attack_0": {
+      "frame": {
+        "x": 242,
+        "y": 700,
+        "w": 245,
+        "h": 227
+      },
+      "sourceSize": {
+        "w": 245,
+        "h": 227
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 245,
+        "h": 227
+      }
+    },
+    "lv29_attack_1": {
+      "frame": {
+        "x": 491,
+        "y": 700,
+        "w": 245,
+        "h": 227
+      },
+      "sourceSize": {
+        "w": 245,
+        "h": 227
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 245,
+        "h": 227
+      }
+    },
+    "lv29_attack_2": {
+      "frame": {
+        "x": 740,
+        "y": 700,
+        "w": 245,
+        "h": 227
+      },
+      "sourceSize": {
+        "w": 245,
+        "h": 227
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 245,
+        "h": 227
+      }
+    },
+    "lv18_walk_0": {
+      "frame": {
+        "x": 989,
+        "y": 700,
+        "w": 199,
+        "h": 226
+      },
+      "sourceSize": {
+        "w": 199,
+        "h": 226
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 199,
+        "h": 226
+      }
+    },
+    "lv18_walk_1": {
+      "frame": {
+        "x": 1192,
+        "y": 700,
+        "w": 199,
+        "h": 226
+      },
+      "sourceSize": {
+        "w": 199,
+        "h": 226
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 199,
+        "h": 226
+      }
+    },
+    "lv18_walk_2": {
+      "frame": {
+        "x": 1395,
+        "y": 700,
+        "w": 199,
+        "h": 226
+      },
+      "sourceSize": {
+        "w": 199,
+        "h": 226
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 199,
+        "h": 226
+      }
+    },
+    "lv18_walk_3": {
+      "frame": {
+        "x": 1598,
+        "y": 700,
+        "w": 199,
+        "h": 226
+      },
+      "sourceSize": {
+        "w": 199,
+        "h": 226
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 199,
+        "h": 226
+      }
+    },
+    "lv21_walk_0": {
+      "frame": {
+        "x": 1801,
+        "y": 700,
+        "w": 235,
+        "h": 226
+      },
+      "sourceSize": {
+        "w": 235,
+        "h": 226
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 235,
+        "h": 226
+      }
+    },
+    "lv21_walk_1": {
+      "frame": {
+        "x": 2040,
+        "y": 700,
+        "w": 235,
+        "h": 226
+      },
+      "sourceSize": {
+        "w": 235,
+        "h": 226
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 235,
+        "h": 226
+      }
+    },
+    "lv21_walk_2": {
+      "frame": {
+        "x": 2279,
+        "y": 700,
+        "w": 235,
+        "h": 226
+      },
+      "sourceSize": {
+        "w": 235,
+        "h": 226
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 235,
+        "h": 226
+      }
+    },
+    "lv21_walk_3": {
+      "frame": {
+        "x": 2518,
+        "y": 700,
+        "w": 235,
+        "h": 226
+      },
+      "sourceSize": {
+        "w": 235,
+        "h": 226
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 235,
+        "h": 226
+      }
+    },
+    "lv28_attack_0": {
+      "frame": {
+        "x": 2757,
+        "y": 700,
+        "w": 249,
+        "h": 223
+      },
+      "sourceSize": {
+        "w": 249,
+        "h": 223
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 249,
+        "h": 223
+      }
+    },
+    "lv28_attack_1": {
+      "frame": {
+        "x": 3010,
+        "y": 700,
+        "w": 249,
+        "h": 223
+      },
+      "sourceSize": {
+        "w": 249,
+        "h": 223
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 249,
+        "h": 223
+      }
+    },
+    "lv28_attack_2": {
+      "frame": {
+        "x": 3263,
+        "y": 700,
+        "w": 249,
+        "h": 223
+      },
+      "sourceSize": {
+        "w": 249,
+        "h": 223
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 249,
+        "h": 223
+      }
+    },
+    "lv27_walk_0": {
+      "frame": {
+        "x": 3516,
+        "y": 700,
+        "w": 228,
+        "h": 221
+      },
+      "sourceSize": {
+        "w": 228,
+        "h": 221
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 228,
+        "h": 221
+      }
+    },
+    "lv27_walk_1": {
+      "frame": {
+        "x": 4,
+        "y": 932,
+        "w": 228,
+        "h": 221
+      },
+      "sourceSize": {
+        "w": 228,
+        "h": 221
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 228,
+        "h": 221
+      }
+    },
+    "lv27_walk_2": {
+      "frame": {
+        "x": 236,
+        "y": 932,
+        "w": 228,
+        "h": 221
+      },
+      "sourceSize": {
+        "w": 228,
+        "h": 221
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 228,
+        "h": 221
+      }
+    },
+    "lv27_walk_3": {
+      "frame": {
+        "x": 468,
+        "y": 932,
+        "w": 228,
+        "h": 221
+      },
+      "sourceSize": {
+        "w": 228,
+        "h": 221
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 228,
+        "h": 221
+      }
+    },
+    "lv24_attack_0": {
+      "frame": {
+        "x": 700,
+        "y": 932,
+        "w": 249,
+        "h": 219
+      },
+      "sourceSize": {
+        "w": 249,
+        "h": 219
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 249,
+        "h": 219
+      }
+    },
+    "lv24_attack_1": {
+      "frame": {
+        "x": 953,
+        "y": 932,
+        "w": 249,
+        "h": 219
+      },
+      "sourceSize": {
+        "w": 249,
+        "h": 219
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 249,
+        "h": 219
+      }
+    },
+    "lv24_attack_2": {
+      "frame": {
+        "x": 1206,
+        "y": 932,
+        "w": 249,
+        "h": 219
+      },
+      "sourceSize": {
+        "w": 249,
+        "h": 219
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 249,
+        "h": 219
+      }
+    },
+    "lv30_attack_0": {
+      "frame": {
+        "x": 1459,
+        "y": 932,
+        "w": 253,
+        "h": 219
+      },
+      "sourceSize": {
+        "w": 253,
+        "h": 219
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 253,
+        "h": 219
+      }
+    },
+    "lv30_attack_1": {
+      "frame": {
+        "x": 1716,
+        "y": 932,
+        "w": 253,
+        "h": 219
+      },
+      "sourceSize": {
+        "w": 253,
+        "h": 219
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 253,
+        "h": 219
+      }
+    },
+    "lv30_attack_2": {
+      "frame": {
+        "x": 1973,
+        "y": 932,
+        "w": 253,
+        "h": 219
+      },
+      "sourceSize": {
+        "w": 253,
+        "h": 219
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 253,
+        "h": 219
+      }
+    },
+    "lv20_attack_0": {
+      "frame": {
+        "x": 2230,
+        "y": 932,
+        "w": 241,
+        "h": 218
+      },
+      "sourceSize": {
+        "w": 241,
+        "h": 218
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 241,
+        "h": 218
+      }
+    },
+    "lv20_attack_1": {
+      "frame": {
+        "x": 2475,
+        "y": 932,
+        "w": 241,
+        "h": 218
+      },
+      "sourceSize": {
+        "w": 241,
+        "h": 218
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 241,
+        "h": 218
+      }
+    },
+    "lv20_attack_2": {
+      "frame": {
+        "x": 2720,
+        "y": 932,
+        "w": 241,
+        "h": 218
+      },
+      "sourceSize": {
+        "w": 241,
+        "h": 218
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 241,
+        "h": 218
+      }
+    },
+    "lv26_walk_0": {
+      "frame": {
+        "x": 2965,
+        "y": 932,
+        "w": 215,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 215,
+        "h": 216
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 215,
+        "h": 216
+      }
+    },
+    "lv26_walk_1": {
+      "frame": {
+        "x": 3184,
+        "y": 932,
+        "w": 215,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 215,
+        "h": 216
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 215,
+        "h": 216
+      }
+    },
+    "lv26_walk_2": {
+      "frame": {
+        "x": 3403,
+        "y": 932,
+        "w": 215,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 215,
+        "h": 216
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 215,
+        "h": 216
+      }
+    },
+    "lv26_walk_3": {
+      "frame": {
+        "x": 4,
+        "y": 1157,
+        "w": 215,
+        "h": 216
+      },
+      "sourceSize": {
+        "w": 215,
+        "h": 216
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 215,
+        "h": 216
+      }
+    },
+    "lv17_walk_0": {
+      "frame": {
+        "x": 223,
+        "y": 1157,
+        "w": 213,
+        "h": 214
+      },
+      "sourceSize": {
+        "w": 213,
+        "h": 214
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 213,
+        "h": 214
+      }
+    },
+    "lv17_walk_1": {
+      "frame": {
+        "x": 440,
+        "y": 1157,
+        "w": 213,
+        "h": 214
+      },
+      "sourceSize": {
+        "w": 213,
+        "h": 214
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 213,
+        "h": 214
+      }
+    },
+    "lv17_walk_2": {
+      "frame": {
+        "x": 657,
+        "y": 1157,
+        "w": 213,
+        "h": 214
+      },
+      "sourceSize": {
+        "w": 213,
+        "h": 214
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 213,
+        "h": 214
+      }
+    },
+    "lv17_walk_3": {
+      "frame": {
+        "x": 874,
+        "y": 1157,
+        "w": 213,
+        "h": 214
+      },
+      "sourceSize": {
+        "w": 213,
+        "h": 214
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 213,
+        "h": 214
+      }
+    },
+    "lv23_walk_0": {
+      "frame": {
+        "x": 1091,
+        "y": 1157,
+        "w": 188,
+        "h": 213
+      },
+      "sourceSize": {
+        "w": 188,
+        "h": 213
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 188,
+        "h": 213
+      }
+    },
+    "lv23_walk_1": {
+      "frame": {
+        "x": 1283,
+        "y": 1157,
+        "w": 188,
+        "h": 213
+      },
+      "sourceSize": {
+        "w": 188,
+        "h": 213
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 188,
+        "h": 213
+      }
+    },
+    "lv23_walk_2": {
+      "frame": {
+        "x": 1475,
+        "y": 1157,
+        "w": 188,
+        "h": 213
+      },
+      "sourceSize": {
+        "w": 188,
+        "h": 213
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 188,
+        "h": 213
+      }
+    },
+    "lv23_walk_3": {
+      "frame": {
+        "x": 1667,
+        "y": 1157,
+        "w": 188,
+        "h": 213
+      },
+      "sourceSize": {
+        "w": 188,
+        "h": 213
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 188,
+        "h": 213
+      }
+    },
+    "lv22_walk_0": {
+      "frame": {
+        "x": 1859,
+        "y": 1157,
+        "w": 239,
+        "h": 211
+      },
+      "sourceSize": {
+        "w": 239,
+        "h": 211
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 239,
+        "h": 211
+      }
+    },
+    "lv22_walk_1": {
+      "frame": {
+        "x": 2102,
+        "y": 1157,
+        "w": 239,
+        "h": 211
+      },
+      "sourceSize": {
+        "w": 239,
+        "h": 211
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 239,
+        "h": 211
+      }
+    },
+    "lv22_walk_2": {
+      "frame": {
+        "x": 2345,
+        "y": 1157,
+        "w": 239,
+        "h": 211
+      },
+      "sourceSize": {
+        "w": 239,
+        "h": 211
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 239,
+        "h": 211
+      }
+    },
+    "lv22_walk_3": {
+      "frame": {
+        "x": 2588,
+        "y": 1157,
+        "w": 239,
+        "h": 211
+      },
+      "sourceSize": {
+        "w": 239,
+        "h": 211
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 239,
+        "h": 211
+      }
+    },
+    "lv19_walk_0": {
+      "frame": {
+        "x": 2831,
+        "y": 1157,
+        "w": 225,
+        "h": 207
+      },
+      "sourceSize": {
+        "w": 225,
+        "h": 207
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 225,
+        "h": 207
+      }
+    },
+    "lv19_walk_1": {
+      "frame": {
+        "x": 3060,
+        "y": 1157,
+        "w": 225,
+        "h": 207
+      },
+      "sourceSize": {
+        "w": 225,
+        "h": 207
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 225,
+        "h": 207
+      }
+    },
+    "lv19_walk_2": {
+      "frame": {
+        "x": 3289,
+        "y": 1157,
+        "w": 225,
+        "h": 207
+      },
+      "sourceSize": {
+        "w": 225,
+        "h": 207
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 225,
+        "h": 207
+      }
+    },
+    "lv19_walk_3": {
+      "frame": {
+        "x": 3518,
+        "y": 1157,
+        "w": 225,
+        "h": 207
+      },
+      "sourceSize": {
+        "w": 225,
+        "h": 207
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 225,
+        "h": 207
+      }
+    },
+    "lv25_walk_0": {
+      "frame": {
+        "x": 4,
+        "y": 1377,
+        "w": 205,
+        "h": 205
+      },
+      "sourceSize": {
+        "w": 205,
+        "h": 205
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 205,
+        "h": 205
+      }
+    },
+    "lv25_walk_1": {
+      "frame": {
+        "x": 213,
+        "y": 1377,
+        "w": 205,
+        "h": 205
+      },
+      "sourceSize": {
+        "w": 205,
+        "h": 205
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 205,
+        "h": 205
+      }
+    },
+    "lv25_walk_2": {
+      "frame": {
+        "x": 422,
+        "y": 1377,
+        "w": 205,
+        "h": 205
+      },
+      "sourceSize": {
+        "w": 205,
+        "h": 205
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 205,
+        "h": 205
+      }
+    },
+    "lv25_walk_3": {
+      "frame": {
+        "x": 631,
+        "y": 1377,
+        "w": 205,
+        "h": 205
+      },
+      "sourceSize": {
+        "w": 205,
+        "h": 205
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 205,
+        "h": 205
+      }
+    },
+    "lv23_kneel": {
+      "frame": {
+        "x": 840,
+        "y": 1377,
+        "w": 167,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 167,
+        "h": 200
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 167,
+        "h": 200
+      }
+    },
+    "lv18_kneel": {
+      "frame": {
+        "x": 1011,
+        "y": 1377,
+        "w": 185,
+        "h": 192
+      },
+      "sourceSize": {
+        "w": 185,
+        "h": 192
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 185,
+        "h": 192
+      }
+    },
+    "lv28_kneel": {
+      "frame": {
+        "x": 1200,
+        "y": 1377,
+        "w": 222,
+        "h": 183
+      },
+      "sourceSize": {
+        "w": 222,
+        "h": 183
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 222,
+        "h": 183
+      }
+    },
+    "lv22_kneel": {
+      "frame": {
+        "x": 1426,
+        "y": 1377,
+        "w": 155,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 155,
+        "h": 180
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 155,
+        "h": 180
+      }
+    },
+    "lv30_kneel": {
+      "frame": {
+        "x": 1585,
+        "y": 1377,
+        "w": 188,
+        "h": 180
+      },
+      "sourceSize": {
+        "w": 188,
+        "h": 180
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 188,
+        "h": 180
+      }
+    },
+    "lv20_kneel": {
+      "frame": {
+        "x": 1777,
+        "y": 1377,
+        "w": 190,
+        "h": 177
+      },
+      "sourceSize": {
+        "w": 190,
+        "h": 177
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 190,
+        "h": 177
+      }
+    },
+    "lv29_kneel": {
+      "frame": {
+        "x": 1971,
+        "y": 1377,
+        "w": 184,
+        "h": 177
+      },
+      "sourceSize": {
+        "w": 184,
+        "h": 177
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 184,
+        "h": 177
+      }
+    },
+    "lv24_kneel": {
+      "frame": {
+        "x": 2159,
+        "y": 1377,
+        "w": 205,
+        "h": 176
+      },
+      "sourceSize": {
+        "w": 205,
+        "h": 176
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 205,
+        "h": 176
+      }
+    },
+    "lv26_kneel": {
+      "frame": {
+        "x": 2368,
+        "y": 1377,
+        "w": 183,
+        "h": 173
+      },
+      "sourceSize": {
+        "w": 183,
+        "h": 173
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 183,
+        "h": 173
+      }
+    },
+    "lv19_kneel": {
+      "frame": {
+        "x": 2555,
+        "y": 1377,
+        "w": 181,
+        "h": 172
+      },
+      "sourceSize": {
+        "w": 181,
+        "h": 172
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 181,
+        "h": 172
+      }
+    },
+    "lv17_kneel": {
+      "frame": {
+        "x": 2740,
+        "y": 1377,
+        "w": 190,
+        "h": 170
+      },
+      "sourceSize": {
+        "w": 190,
+        "h": 170
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 190,
+        "h": 170
+      }
+    },
+    "lv21_kneel": {
+      "frame": {
+        "x": 2934,
+        "y": 1377,
+        "w": 226,
+        "h": 167
+      },
+      "sourceSize": {
+        "w": 226,
+        "h": 167
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 226,
+        "h": 167
+      }
+    },
+    "lv25_kneel": {
+      "frame": {
+        "x": 3164,
+        "y": 1377,
+        "w": 171,
+        "h": 166
+      },
+      "sourceSize": {
+        "w": 171,
+        "h": 166
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 171,
+        "h": 166
+      }
+    },
+    "lv27_kneel": {
+      "frame": {
+        "x": 3339,
+        "y": 1377,
+        "w": 184,
+        "h": 159
+      },
+      "sourceSize": {
+        "w": 184,
+        "h": 159
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 184,
+        "h": 159
+      }
+    }
+  },
+  "animations": {
+    "lv17_attack": [
+      "lv17_attack_0",
+      "lv17_attack_1",
+      "lv17_attack_2"
+    ],
+    "lv18_attack": [
+      "lv18_attack_0",
+      "lv18_attack_1",
+      "lv18_attack_2"
+    ],
+    "lv19_attack": [
+      "lv19_attack_0",
+      "lv19_attack_1",
+      "lv19_attack_2"
+    ],
+    "lv20_walk": [
+      "lv20_walk_0",
+      "lv20_walk_1",
+      "lv20_walk_2",
+      "lv20_walk_3"
+    ],
+    "lv21_attack": [
+      "lv21_attack_0",
+      "lv21_attack_1",
+      "lv21_attack_2"
+    ],
+    "lv22_attack": [
+      "lv22_attack_0",
+      "lv22_attack_1",
+      "lv22_attack_2"
+    ],
+    "lv23_attack": [
+      "lv23_attack_0",
+      "lv23_attack_1",
+      "lv23_attack_2"
+    ],
+    "lv24_walk": [
+      "lv24_walk_0",
+      "lv24_walk_1",
+      "lv24_walk_2",
+      "lv24_walk_3"
+    ],
+    "lv25_attack": [
+      "lv25_attack_0",
+      "lv25_attack_1",
+      "lv25_attack_2"
+    ],
+    "lv26_attack": [
+      "lv26_attack_0",
+      "lv26_attack_1",
+      "lv26_attack_2"
+    ],
+    "lv27_attack": [
+      "lv27_attack_0",
+      "lv27_attack_1",
+      "lv27_attack_2"
+    ],
+    "lv28_walk": [
+      "lv28_walk_0",
+      "lv28_walk_1",
+      "lv28_walk_2",
+      "lv28_walk_3"
+    ],
+    "lv29_walk": [
+      "lv29_walk_0",
+      "lv29_walk_1",
+      "lv29_walk_2",
+      "lv29_walk_3"
+    ],
+    "lv30_walk": [
+      "lv30_walk_0",
+      "lv30_walk_1",
+      "lv30_walk_2",
+      "lv30_walk_3"
+    ],
+    "lv29_attack": [
+      "lv29_attack_0",
+      "lv29_attack_1",
+      "lv29_attack_2"
+    ],
+    "lv18_walk": [
+      "lv18_walk_0",
+      "lv18_walk_1",
+      "lv18_walk_2",
+      "lv18_walk_3"
+    ],
+    "lv21_walk": [
+      "lv21_walk_0",
+      "lv21_walk_1",
+      "lv21_walk_2",
+      "lv21_walk_3"
+    ],
+    "lv28_attack": [
+      "lv28_attack_0",
+      "lv28_attack_1",
+      "lv28_attack_2"
+    ],
+    "lv27_walk": [
+      "lv27_walk_0",
+      "lv27_walk_1",
+      "lv27_walk_2",
+      "lv27_walk_3"
+    ],
+    "lv24_attack": [
+      "lv24_attack_0",
+      "lv24_attack_1",
+      "lv24_attack_2"
+    ],
+    "lv30_attack": [
+      "lv30_attack_0",
+      "lv30_attack_1",
+      "lv30_attack_2"
+    ],
+    "lv20_attack": [
+      "lv20_attack_0",
+      "lv20_attack_1",
+      "lv20_attack_2"
+    ],
+    "lv26_walk": [
+      "lv26_walk_0",
+      "lv26_walk_1",
+      "lv26_walk_2",
+      "lv26_walk_3"
+    ],
+    "lv17_walk": [
+      "lv17_walk_0",
+      "lv17_walk_1",
+      "lv17_walk_2",
+      "lv17_walk_3"
+    ],
+    "lv23_walk": [
+      "lv23_walk_0",
+      "lv23_walk_1",
+      "lv23_walk_2",
+      "lv23_walk_3"
+    ],
+    "lv22_walk": [
+      "lv22_walk_0",
+      "lv22_walk_1",
+      "lv22_walk_2",
+      "lv22_walk_3"
+    ],
+    "lv19_walk": [
+      "lv19_walk_0",
+      "lv19_walk_1",
+      "lv19_walk_2",
+      "lv19_walk_3"
+    ],
+    "lv25_walk": [
+      "lv25_walk_0",
+      "lv25_walk_1",
+      "lv25_walk_2",
+      "lv25_walk_3"
+    ]
+  },
+  "meta": {
+    "image": "atlas-units-high.webp",
+    "format": "RGBA8888",
+    "size": {
+      "w": 3748,
+      "h": 1586
+    },
+    "scale": 1
+  }
+}

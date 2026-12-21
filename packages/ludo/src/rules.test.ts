@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BASE, COLUMN_START, ENTRY, HOME, LOOP_END, squareOf } from "./board";
 import { chooseMove } from "./bots";
 import { seededDice, seededRng } from "./dice";
+import { cleanName, NAME_MAX } from "./protocol";
 import {
   applyMove,
   applyRoll,
@@ -513,6 +514,114 @@ describe("partners", () => {
     const rows = standings(g);
     expect(rows.filter((r) => r.place === 1).map((r) => r.player)).toEqual([0, 2]);
     expect(rows.filter((r) => r.place === 2).map((r) => r.player)).toEqual([1, 3]);
+  });
+});
+
+describe("edge cases, rule descriptions and protocol helpers", () => {
+  it("cleans player names to single spaces and caps length", () => {
+    expect(cleanName(null)).toBe("");
+    expect(cleanName(42)).toBe("");
+    expect(cleanName("   Aarav   Shrestha  ")).toBe("Aarav Shrestha");
+    expect(cleanName("x".repeat(NAME_MAX + 10))).toHaveLength(NAME_MAX);
+  });
+
+  it("covers every toggle branch in describeRules", () => {
+    const off = describeRules({
+      ...DEFAULT_RULES,
+      sixAgain: false,
+      captureBonus: false,
+      homeBonus: false,
+      safeSquares: false,
+      exactFinish: false,
+      playForPlaces: true,
+      turnSeconds: 0,
+    }).join(" | ");
+    expect(off).toContain("No extra roll on a 6.");
+    expect(off).not.toContain("Another roll for");
+    expect(off).toContain("No safe squares.");
+    expect(off).toContain("Any roll that gets home will do.");
+    expect(off).toContain("Play on for every place.");
+    expect(off).toContain("No turn clock.");
+
+    const capOnly = describeRules({
+      ...DEFAULT_RULES,
+      threeSixes: false,
+      captureBonus: true,
+      homeBonus: false,
+      blocks: true,
+      captureToEnter: true,
+      turnSeconds: 15,
+    }).join(" | ");
+    expect(capOnly).toContain("A 6 rolls again.");
+    expect(capOnly).not.toContain("third 6");
+    expect(capOnly).toContain("Another roll for a capture.");
+    expect(capOnly).toContain("Two tokens of one colour on a square block it.");
+    expect(capOnly).toContain("Capture someone before your tokens may go home.");
+    expect(capOnly).toContain("15 seconds a turn.");
+
+    const homeOnly = describeRules({
+      ...DEFAULT_RULES,
+      captureBonus: false,
+      homeBonus: true,
+    }).join(" | ");
+    expect(homeOnly).toContain("Another roll for reaching home.");
+  });
+
+  it("validates player counts, team setup, roll values and move calls", () => {
+    expect(() => createGame([{ id: "0", name: "A", isBot: false }], DEFAULT_RULES)).toThrow(
+      RuleError,
+    );
+    expect(() =>
+      createGame(
+        Array.from({ length: 5 }, (_, i) => ({ id: String(i), name: `P${i}`, isBot: false })),
+        DEFAULT_RULES,
+      ),
+    ).toThrow(RuleError);
+    expect(() =>
+      createGame(
+        Array.from({ length: 3 }, (_, i) => ({ id: String(i), name: `P${i}`, isBot: false })),
+        { ...DEFAULT_RULES, teams: true },
+      ),
+    ).toThrow(RuleError);
+
+    const g = game({}, 2);
+    expect(() => applyRoll(g, 0)).toThrow(RuleError);
+    expect(() => applyRoll(g, 7)).toThrow(RuleError);
+    expect(() => applyRoll(g, 2.5)).toThrow(RuleError);
+    expect(() => applyMove(g, 0)).toThrow(RuleError);
+
+    const m = roll(place(g, [[10, 10, BASE, BASE]]), 3);
+    expect(() => applyMove(m, -1)).toThrow(RuleError);
+    expect(() => applyMove(m, 9)).toThrow(RuleError);
+    expect(() => applyMove(m, 2)).toThrow(RuleError);
+    // Picking the second token sharing square 10 moves token 1, not token 0.
+    const movedSecond = applyMove(m, 1);
+    expect(movedSecond.players[0].tokens).toEqual([10, 13, BASE, BASE]);
+  });
+
+  it("allows overshooting HOME when exactFinish is off and refuses when on", () => {
+    const exact = place(game({ exactFinish: true }, 2), [[COLUMN_START + 3, BASE, BASE, BASE]]);
+    expect(legalMoves(exact, 0, 5)).toEqual([]);
+
+    const loose = place(game({ exactFinish: false }, 2), [[COLUMN_START + 3, BASE, BASE, BASE]]);
+    const moves = legalMoves(loose, 0, 5);
+    expect(moves).toHaveLength(1);
+    expect(moves[0].to).toBe(HOME);
+    expect(moves[0].home).toBe(true);
+  });
+
+  it("breaks standings ties by seat order", () => {
+    const g = place(game({ tokens: 2 }, 3), [
+      [10, BASE],
+      [10, BASE],
+      [25, BASE],
+    ]);
+    const rows = standings(g);
+    expect(rows.map((r) => [r.player, r.place])).toEqual([
+      [2, 1],
+      [0, 2],
+      [1, 3],
+    ]);
   });
 });
 

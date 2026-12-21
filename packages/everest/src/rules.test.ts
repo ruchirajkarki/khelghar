@@ -1,19 +1,25 @@
 import { describe, expect, it } from "vitest";
 import {
   allReady,
+  canFixRope,
+  cleanName,
   createGame,
   DEATH_ZONE_FROM,
   type GameState,
   isOver,
   MAX_STRENGTH,
   makeWeather,
+  NAME_MAX,
   nextDay,
+  nextStop,
+  normalizeCode,
   type Plan,
   ROLES,
   ROUTE,
   RuleError,
   resolveDay,
   SUMMIT,
+  scoreClimb,
   setChoice,
   setReady,
   steadyBot,
@@ -320,5 +326,108 @@ describe("bots", () => {
       }
       expect(["won", "lost"]).toContain(g.phase);
     }
+  });
+
+  it("covers protocol helpers, scoreClimb, role-action guards, treatment variants, camp sickness recovery and over forecast", () => {
+    expect(normalizeCode("ev-12abz")).toBe("EVAB");
+    expect(cleanName("  Dorje   Sherpa ")).toBe("Dorje Sherpa");
+    expect(cleanName("E".repeat(30))).toHaveLength(NAME_MAX);
+    expect(cleanName(null)).toBe("");
+
+    expect(() => createGame(team(), sunny(5), { maxDays: 10 })).toThrow(/weather/);
+    const reversed = createGame([...team()].reverse(), sunny(20), { maxDays: 10 });
+    expect(reversed.climbers.map((c) => c.role)).toEqual(ROLES);
+    expect(reversed.weather).toHaveLength(10);
+    expect(reversed.climbers.every((c) => !c.summited)).toBe(true);
+    expect(nextStop(0)?.id).toBe(ROUTE[1].id);
+    expect(nextStop(SUMMIT)).toBeNull();
+
+    // Unchosen climbers default to rest in tallyPlan.
+    expect(tallyPlan(reversed)).toBe("rest");
+
+    // Choice and phase error guards.
+    expect(() => nextDay(reversed)).toThrow(RuleError);
+    expect(() => setChoice(reversed, "99", { plan: "rest", action: null })).toThrow(/No such/);
+    expect(() => setChoice(reversed, OX, { plan: "fly" as Plan, action: null })).toThrow(
+      /push, rest or camp/,
+    );
+    expect(() =>
+      setChoice({ ...reversed, supplies: { ...reversed.supplies, oxygen: 0 } }, OX, {
+        plan: "rest",
+        action: { kind: "giveBottle", to: MEDIC },
+      }),
+    ).toThrow(/No oxygen/);
+    expect(() =>
+      setChoice({ ...reversed, supplies: { ...reversed.supplies, rope: 0 } }, ROPE, {
+        plan: "rest",
+        action: { kind: "fixRope" },
+      }),
+    ).toThrow(/No rope/);
+    expect(canFixRope({ ...reversed, supplies: { ...reversed.supplies, rope: 0 } })).toBe(false);
+    expect(() =>
+      setChoice({ ...reversed, supplies: { ...reversed.supplies, medkit: 0 } }, MEDIC, {
+        plan: "rest",
+        action: { kind: "treat", target: OX },
+      }),
+    ).toThrow(/empty/);
+
+    const withOut = {
+      ...reversed,
+      climbers: reversed.climbers.map((c) => (c.id === OX ? { ...c, turnedBack: 1 } : c)),
+    };
+    expect(() => setChoice(withOut, OX, { plan: "rest", action: null })).toThrow(/turned back/);
+    expect(() =>
+      setChoice(withOut, MEDIC, { plan: "rest", action: { kind: "treat", target: OX } }),
+    ).toThrow(/turned back/);
+
+    // Medic treating self with both frostbite & sick, and camp low on mountain clearing sickness.
+    let campGame = at(2);
+    campGame = {
+      ...campGame,
+      climbers: campGame.climbers.map((c) =>
+        c.id === MEDIC
+          ? { ...c, frostbite: true, sick: true, strength: 4 }
+          : c.id === OX
+            ? { ...c, sick: true, strength: 4 }
+            : c,
+      ),
+    };
+    campGame = allChoose(campGame, "camp", {
+      [MEDIC]: { plan: "camp", action: { kind: "treat", target: MEDIC } },
+      [OX]: { plan: "camp", action: { kind: "giveBottle", to: OX } },
+    });
+    const afterCamp = resolveDay(campGame, always(0.99));
+    expect(afterCamp.reports[0].lines.join(" ")).toMatch(/their own frostbite and sickness/);
+    expect(afterCamp.reports[0].lines.join(" ")).toMatch(/handed themselves/);
+    expect(afterCamp.climbers.find((c) => c.id === OX)?.sick).toBe(false);
+    expect(() => setReady(afterCamp, OX, true)).toThrow(RuleError);
+    expect(() => resolveDay(afterCamp, always(0.99))).toThrow(RuleError);
+
+    // Score climb for lost and 4/2/1 summited wins, and no forecast once over.
+    expect(scoreClimb({ ...afterCamp, phase: "lost", day: 5, position: 4 })).toEqual({
+      stars: 0,
+      summited: 0,
+      daysLeft: 13,
+      points: 20,
+    });
+    const wonAll = resolveDay(allChoose(at(SUMMIT - 1), "push"), always(0.99));
+    expect(scoreClimb(wonAll)).toEqual({
+      stars: 3,
+      summited: 4,
+      daysLeft: 17,
+      points: 100 + 200 + 170,
+    });
+    expect(viewFor(wonAll, GUIDE).forecast).toBeNull();
+    expect(viewFor(wonAll, null).forecast).toBeNull();
+    const wonTwo = {
+      ...wonAll,
+      climbers: wonAll.climbers.map((c, i) => ({ ...c, summited: i < 2 })),
+    };
+    expect(scoreClimb(wonTwo).stars).toBe(2);
+    const wonOne = {
+      ...wonAll,
+      climbers: wonAll.climbers.map((c, i) => ({ ...c, summited: i < 1 })),
+    };
+    expect(scoreClimb(wonOne).stars).toBe(1);
   });
 });

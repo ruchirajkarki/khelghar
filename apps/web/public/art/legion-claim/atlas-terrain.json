@@ -1,0 +1,248 @@
+{
+  "frames": {
+    "deco_mushroom": {
+      "frame": {
+        "x": 4,
+        "y": 4,
+        "w": 186,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 186,
+        "h": 200
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 186,
+        "h": 200
+      }
+    },
+    "deco_sword": {
+      "frame": {
+        "x": 194,
+        "y": 4,
+        "w": 107,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 107,
+        "h": 200
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 107,
+        "h": 200
+      }
+    },
+    "deco_banner": {
+      "frame": {
+        "x": 305,
+        "y": 4,
+        "w": 139,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 139,
+        "h": 200
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 139,
+        "h": 200
+      }
+    },
+    "deco_rock_c": {
+      "frame": {
+        "x": 448,
+        "y": 4,
+        "w": 200,
+        "h": 183
+      },
+      "sourceSize": {
+        "w": 200,
+        "h": 183
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 183
+      }
+    },
+    "deco_flowers": {
+      "frame": {
+        "x": 652,
+        "y": 4,
+        "w": 200,
+        "h": 178
+      },
+      "sourceSize": {
+        "w": 200,
+        "h": 178
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 178
+      }
+    },
+    "prop_camp": {
+      "frame": {
+        "x": 856,
+        "y": 4,
+        "w": 320,
+        "h": 173
+      },
+      "sourceSize": {
+        "w": 320,
+        "h": 173
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 320,
+        "h": 173
+      }
+    },
+    "deco_bush_b": {
+      "frame": {
+        "x": 1180,
+        "y": 4,
+        "w": 200,
+        "h": 170
+      },
+      "sourceSize": {
+        "w": 200,
+        "h": 170
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 170
+      }
+    },
+    "deco_bush_a": {
+      "frame": {
+        "x": 1384,
+        "y": 4,
+        "w": 200,
+        "h": 169
+      },
+      "sourceSize": {
+        "w": 200,
+        "h": 169
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 169
+      }
+    },
+    "deco_rock_a": {
+      "frame": {
+        "x": 1588,
+        "y": 4,
+        "w": 200,
+        "h": 161
+      },
+      "sourceSize": {
+        "w": 200,
+        "h": 161
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 161
+      }
+    },
+    "deco_rock_b": {
+      "frame": {
+        "x": 1792,
+        "y": 4,
+        "w": 200,
+        "h": 161
+      },
+      "sourceSize": {
+        "w": 200,
+        "h": 161
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 161
+      }
+    },
+    "deco_stump": {
+      "frame": {
+        "x": 1996,
+        "y": 4,
+        "w": 200,
+        "h": 141
+      },
+      "sourceSize": {
+        "w": 200,
+        "h": 141
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 141
+      }
+    },
+    "deco_bones": {
+      "frame": {
+        "x": 2200,
+        "y": 4,
+        "w": 200,
+        "h": 136
+      },
+      "sourceSize": {
+        "w": 200,
+        "h": 136
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 136
+      }
+    },
+    "deco_skull": {
+      "frame": {
+        "x": 2404,
+        "y": 4,
+        "w": 200,
+        "h": 131
+      },
+      "sourceSize": {
+        "w": 200,
+        "h": 131
+      },
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 200,
+        "h": 131
+      }
+    }
+  },
+  "animations": {},
+  "meta": {
+    "image": "atlas-terrain.webp",
+    "format": "RGBA8888",
+    "size": {
+      "w": 2608,
+      "h": 208
+    },
+    "scale": 1
+  }
+}
