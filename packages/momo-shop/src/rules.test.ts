@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { getLevel, LEVELS } from "./levels";
+import { cleanName, isLevelId, NAME_MAX } from "./protocol";
 import {
   type Action,
   act,
   addPlayer,
   burnMs,
+  cookOf,
   createGame,
+  dishFor,
   isAction,
   matches,
+  orderName,
+  playerSpot,
   readyMs,
   removePlayer,
   results,
@@ -357,6 +362,156 @@ describe("surprises and customers", () => {
     expect(isAction({ type: "pass", slot: 1.5 })).toBe(false);
     expect(isAction({ type: "filling", filling: "pork" })).toBe(false);
     expect(isAction(null)).toBe(false);
+  });
+
+  it("validates protocol helpers, cook boundaries, station guards, tips, dog fallback and playerSpot", () => {
+    expect(cleanName(null)).toBe("");
+    expect(cleanName("  Bishal   Dai ")).toBe("Bishal Dai");
+    expect(cleanName("m".repeat(NAME_MAX + 5))).toHaveLength(NAME_MAX);
+    expect(isLevelId(1)).toBe(true);
+    expect(isLevelId(2)).toBe(true);
+    expect(isLevelId(3)).toBe(true);
+    expect(isLevelId(0)).toBe(false);
+    expect(isLevelId(4)).toBe(false);
+    expect(isLevelId("1")).toBe(false);
+
+    expect(cookOf("steamer", readyMs("steamer") - 1)).toBe("raw");
+    expect(cookOf("steamer", readyMs("steamer"))).toBe("steamed");
+    expect(cookOf("steamer", burnMs("steamer") - 1)).toBe("steamed");
+    expect(cookOf("steamer", burnMs("steamer"))).toBe("burnt");
+    expect(cookOf("fryer", readyMs("fryer"))).toBe("fried");
+    expect(cookOf("fryer", burnMs("fryer"))).toBe("burnt");
+
+    expect(orderName({ filling: "buff", style: "jhol" })).toContain("Jhol");
+    expect(orderName({ filling: "veg", style: "fried" })).toContain("Fried");
+    expect(
+      dishFor({
+        id: 9,
+        filling: "chicken",
+        style: "jhol",
+        patienceMs: 1000,
+        leftMs: 1000,
+        vip: false,
+        rush: false,
+        face: 0,
+      }),
+    ).toEqual({ id: 9, filling: "chicken", cook: "steamed", achar: true, jhol: true });
+
+    expect(starsFor(50, 0)).toBe(0);
+    expect(starsFor(50, -10)).toBe(0);
+
+    // Countdown movement & filling restrictions + playerSpot interpolation.
+    let pre = solo(1);
+    pre = act(pre, 0, { type: "filling", filling: "chicken" }); // Asan has no chicken
+    expect(pre.fold.filling).toBe("buff");
+    pre = act(pre, 0, { type: "move", dir: -1 }); // already at leftmost station
+    expect(me(pre).walk).toBeNull();
+    pre = act(pre, 0, { type: "move", dir: 1 });
+    expect(me(pre).walk?.to).toBe("steamer");
+    expect(playerSpot(pre, me(pre))).toBe(0);
+    expect(step(pre, 0)).toBe(pre);
+    expect(act(pre, 99, { type: "use" })).toBe(pre);
+    let walking = act(open(solo(1)), 0, { type: "move", dir: 1 });
+    walking = step(walking, TUNING.walkPerStep / 2);
+    expect(playerSpot(walking, me(walking))).toBeCloseTo(0.5, 2);
+
+    // addPlayer / removePlayer guards.
+    const lobby = createGame({
+      level: 1,
+      players: [0, 1, 2, 3].map((seat) => ({ seat, name: `P${seat}` })),
+      seed: 1,
+    });
+    expect(addPlayer(lobby, 0, "Dup")).toBe(lobby);
+    expect(addPlayer(lobby, 4, "Overflow")).toBe(lobby);
+    expect(removePlayer(lobby, 99)).toBe(lobby);
+
+    // Station nope guards & pass slot checks on Wedding shop (level 3).
+    let s = open(solo(3));
+    s.schedule = [];
+    // Empty steamer, jhol full, achar empty, serve empty, bin empty, pass empty.
+    s = doing(s, { type: "go", station: "steamer" });
+    s = act(s, 0, { type: "use" });
+    expect(s.events.at(-1)?.text).toBe("Nothing in the steamer.");
+    s = doing(s, { type: "go", station: "jhol" });
+    s = act(s, 0, { type: "use" });
+    expect(s.events.at(-1)?.text).toBe("The jhol pot is full.");
+    s = doing(s, { type: "go", station: "achar" });
+    s = act(s, 0, { type: "use" });
+    expect(s.events.at(-1)?.text).toBe("Bring a cooked tray here for achar.");
+    s = doing(s, { type: "go", station: "serve" });
+    s = act(s, 0, { type: "use" });
+    expect(s.events.at(-1)?.text).toBe("Bring a finished tray to serve.");
+    s = doing(s, { type: "go", station: "bin" });
+    s = act(s, 0, { type: "use" });
+    expect(s.events.at(-1)?.text).toBe("Nothing to throw away.");
+    s = act(s, 0, { type: "pass", slot: 0 });
+    expect(s.events.at(-1)?.text).toBe("Nothing there to pick up.");
+
+    // Dog with nothing anywhere leaves empty-handed; dog with tray in steamer steals from steamer.
+    s.schedule = [{ at: s.t, kind: "dog" }];
+    s = step(s, 50);
+    s = run(s, TUNING.dogWarnMs + 100);
+    if (s.dog?.phase !== "leaving") throw new Error("dog should be leaving");
+    expect(s.dog.withTray).toBe(false);
+    expect(s.stats.wasted).toBe(0);
+    s = run(s, 1_600); // dog gone
+
+    s = foldTray(s, "buff");
+    // Folding while holding a tray is refused.
+    s = act(s, 0, { type: "use" });
+    expect(s.events.at(-1)?.text).toContain("hands are full");
+    // Raw tray refused at achar and jhol.
+    s = doing(s, { type: "go", station: "achar" });
+    s = act(s, 0, { type: "use" });
+    expect(s.events.at(-1)?.text).toBe("Cook it first.");
+    s = doing(s, { type: "go", station: "jhol" });
+    s = act(s, 0, { type: "use" });
+    expect(s.events.at(-1)?.text).toBe("Jhol goes on steamed momo.");
+
+    // Put in steamer, cook, then test double-cook / double-achar / double-jhol / occupied pass slot.
+    s = doing(s, { type: "go", station: "steamer" });
+    s = doing(s, { type: "use" });
+    s = run(s, readyMs("steamer"));
+    s = doing(s, { type: "use" });
+    s = act(s, 0, { type: "use" });
+    expect(s.events.at(-1)?.text).toBe("That tray is already cooked.");
+    s = doing(s, { type: "go", station: "jhol" });
+    s = doing(s, { type: "use" });
+    s = act(s, 0, { type: "use" });
+    expect(s.events.at(-1)?.text).toBe("It already has jhol.");
+    s = doing(s, { type: "go", station: "achar" });
+    s = doing(s, { type: "use" });
+    s = act(s, 0, { type: "use" });
+    expect(s.events.at(-1)?.text).toBe("It already has achar.");
+
+    // Pass slot bounds and occupied slot check.
+    s = act(s, 0, { type: "pass", slot: 9 }); // out of range ignored
+    expect(me(s).hand).not.toBeNull();
+    s = act(s, 0, { type: "pass", slot: 1 });
+    expect(me(s).hand).toBeNull();
+    s = foldTray(s, "buff");
+    s = act(s, 0, { type: "pass", slot: 1 });
+    expect(s.events.at(-1)?.text).toBe("That spot is taken.");
+
+    // Medium tip (0.2 < share <= 0.5) and zero tip (share <= 0.2) + VIP multiplier.
+    s = act(s, 0, { type: "pass", slot: 0 }); // clear hand
+    s = act(s, 0, { type: "pass", slot: 1 }); // pick up finished buff jhol tray
+    s.orders = [
+      {
+        id: 500,
+        filling: "buff",
+        style: "jhol",
+        patienceMs: 10_000,
+        leftMs: 3_500,
+        vip: true,
+        rush: false,
+        face: 0,
+      },
+    ];
+    const coinsBefore = s.stats.coins;
+    s = doing(s, { type: "go", station: "serve" });
+    s = doing(s, { type: "use" });
+    expect(s.stats.coins - coinsBefore).toBe(TUNING.price.jhol + TUNING.tipOk * TUNING.vipTipTimes);
   });
 });
 

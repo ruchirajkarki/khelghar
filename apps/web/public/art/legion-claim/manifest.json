@@ -1,0 +1,9 @@
+{
+  "atlases": [
+    "/art/legion-claim/atlas-world.json",
+    "/art/legion-claim/atlas-terrain.json",
+    "/art/legion-claim/atlas-units-low.json",
+    "/art/legion-claim/atlas-units-high.json"
+  ],
+  "frameCount": 381
+}

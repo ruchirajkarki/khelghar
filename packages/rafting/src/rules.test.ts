@@ -2,18 +2,25 @@ import { describe, expect, it } from "vitest";
 import {
   banksAt,
   botActions,
+  CODE_LENGTH,
+  cleanName,
   finalTime,
   GRADES,
+  isGrade,
   makeCourse,
   medalFor,
+  NAME_MAX,
   newBotClock,
   newGuideMemory,
   newWorld,
+  normalizeCode,
   PHYS,
   planLine,
   RIVER_LENGTH,
+  sectionAt,
   seededRng,
   step,
+  swimmersInReach,
   type World,
 } from "./index";
 
@@ -166,5 +173,37 @@ describe("medals", () => {
     expect(medalFor("III", 145)).toBe("silver");
     expect(medalFor("III", 170)).toBe("bronze");
     expect(medalFor("III", 250)).toBe("none");
+    expect(medalFor("III", 135)).toBe("gold");
+    expect(medalFor("III", 136)).toBe("silver");
+  });
+});
+
+describe("protocol and course helpers", () => {
+  it("cleans codes, names and grades from the network", () => {
+    expect(normalizeCode("ab-c d9e")).toBe("ABCD");
+    expect(normalizeCode("xy")).toHaveLength(2);
+    expect(normalizeCode("abcdefgh")).toHaveLength(CODE_LENGTH);
+    expect(cleanName(42)).toBe("");
+    expect(cleanName("")).toBe("");
+    expect(cleanName("  Ram   Bahadur ")).toBe("Ram Bahadur");
+    expect(cleanName("Sita\t\nGurung")).toBe("Sita Gurung");
+    expect(cleanName("r".repeat(NAME_MAX + 3))).toHaveLength(NAME_MAX);
+    expect(isGrade("III")).toBe(true);
+    expect(isGrade("V")).toBe(false);
+    expect(isGrade(3)).toBe(false);
+  });
+
+  it("finds sections, and swimmers in reach", () => {
+    const c = makeCourse(5, "III");
+    expect(sectionAt(c, 0).kind).toBe("putin");
+    expect(sectionAt(c, c.length + 50).kind).toBe("takeout");
+    const w = flatWorld();
+    expect(swimmersInReach(w)).toEqual([]);
+    w.paddlers[3].inRaft = false;
+    w.paddlers[3].x = w.raft.x + 2;
+    w.paddlers[3].y = w.raft.y;
+    expect(swimmersInReach(w)).toEqual([3]);
+    w.paddlers[3].x = w.raft.x + PHYS.pullReach + 1;
+    expect(swimmersInReach(w)).toEqual([]);
   });
 });

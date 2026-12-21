@@ -330,6 +330,16 @@ export const GAMES: GameInfo[] = [
     tags: ["strategy", "solo"],
   },
   {
+    slug: "legion-claim",
+    name: "Legion Claim",
+    tagline:
+      "Start as one Level 1 fighter in a living open arena. Defeat enemies to claim them, slay rival commanders to swallow their armies, and merge up to Level 30.",
+    status: "playable",
+    players: "Solo vs 6 to 10 AI rival commanders",
+    emoji: "⚔️",
+    tags: ["solo", "arcade", "strategy"],
+  },
+  {
     slug: "more",
     name: "More games",
     tagline: "New mini games are on the way.",

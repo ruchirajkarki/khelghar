@@ -160,6 +160,45 @@ describe("music", () => {
   it("counts in before the run starts", () => {
     const t = getTrack(undefined);
     expect(leadInMs(t)).toBeCloseTo(t.countIn * beatInterval(t.bpm));
+    expect(getTrack("dashain-ping").id).toBe("dashain-ping");
     expect(getTrack("nope").id).toBe(TRACKS[0].id);
+  });
+
+  it("checks bpm guard, boundary taps, done flag, bestStreak, peakAtMs and unsorted scoreTaps", () => {
+    expect(() => new SwingRun(0)).toThrow(/positive/);
+    expect(() => new SwingRun(-60)).toThrow(/positive/);
+
+    const run = new SwingRun(BPM);
+    expect(run.done).toBe(false);
+    // Exact -GOOD_MS and exact repeat timestamp are accepted.
+    expect(run.tap(-GOOD_MS)).toMatchObject({ accepted: true, judgement: "good", beat: 0 });
+    expect(run.tap(-GOOD_MS)).toMatchObject({ accepted: true, judgement: "offbeat" });
+    expect(new SwingRun(BPM).tap(-GOOD_MS - 1).accepted).toBe(false);
+
+    // Beat 1 at STEP: advancing to STEP + GOOD_MS does not skip it yet.
+    expect(run.advance(STEP + GOOD_MS)).toEqual([]);
+    expect(run.advance(STEP + GOOD_MS + 1)).toEqual(["skipped"]);
+
+    // Streak and bestStreak preserved across a miss.
+    run.tap(STEP * 2 + 100);
+    run.tap(STEP * 3 + 100);
+    expect(run.bestStreak).toBe(2);
+    run.tap(STEP * 3.5);
+    expect(run.streak).toBe(0);
+    expect(run.bestStreak).toBe(2);
+
+    // Exact endMs is accepted; after finish(), done is true and advance/tap stop.
+    const r2 = new SwingRun(BPM);
+    expect(r2.tap(r2.endMs).accepted).toBe(true);
+    r2.finish();
+    expect(r2.done).toBe(true);
+    expect(r2.tap(r2.endMs).accepted).toBe(false);
+    expect(r2.advance(r2.endMs + 5000)).toEqual([]);
+
+    // Peak time stays at the beat that first reached MAX_DEG, and scoreTaps sorts input.
+    const beats = beatTimes(BPM);
+    const full = scoreTaps([...beats].reverse(), BPM);
+    expect(full.perfect).toBe(beats.length);
+    expect(full.peakAtMs).toBeLessThan(RUN_MS);
   });
 });

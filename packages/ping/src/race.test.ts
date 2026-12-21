@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getTrack, leadInMs } from "./music";
-import { PingRace, type RaceHost, type RaceResult } from "./race";
+import { cleanName, NAME_MAX, normalizeCode } from "./protocol";
+import { DEFAULT_RACE_TIMING, PingRace, type RaceHost, type RaceResult } from "./race";
 import { beatTimes, RUN_MS } from "./swing";
 
 /** A fake clock that runs timers in order. */
@@ -147,5 +148,82 @@ describe("ping race", () => {
     const race = new PingRace(h.host, { code: "ABCD" });
     for (let i = 0; i < 8; i++) race.join(String(i), `P${i}`);
     expect(() => race.join("x", "X")).toThrow(/full/);
+  });
+
+  it("normalizes codes/names, handles drop/reconnect/leave/dispose, ties, and handle() dispatch", () => {
+    expect(normalizeCode("ab-12cdz")).toBe("ABCD");
+    expect(cleanName("  Asha   Rai  ")).toBe("Asha Rai");
+    expect(cleanName("Z".repeat(30))).toHaveLength(NAME_MAX);
+    expect(cleanName(null)).toBe("");
+
+    const h = makeHost();
+    const race = new PingRace(h.host, { code: "WXYZ" });
+    race.join("a", "");
+    race.join("b", "   ");
+    race.join("c", "Chandra");
+    expect(race.size).toBe(3);
+    expect(race.bpm).toBe(track.bpm);
+    expect(race.viewFor("a").racers.map((r) => r.name)).toEqual([
+      "Player 1",
+      "Player 2",
+      "Chandra",
+    ]);
+    expect(race.viewFor("a").startsInMs).toBeUndefined();
+
+    // Leaving in lobby deletes the player.
+    race.leave("c");
+    expect(race.size).toBe(2);
+
+    // Drop and reconnect update connected state.
+    race.drop("b");
+    expect(race.viewFor("a").racers.find((r) => r.id === "b")?.connected).toBe(false);
+    race.reconnect("b");
+    expect(race.viewFor("a").racers.find((r) => r.id === "b")?.connected).toBe(true);
+
+    // Start via handle(), ignore duplicate start during countdown, accept countdown tap within slack.
+    race.handle("a", "start", {});
+    const raceNo = race.race;
+    race.start("a");
+    expect(race.race).toBe(raceNo);
+
+    const t0 = h.now + race.viewFor("a").startsInMs!;
+    h.advanceTo(t0 - 50);
+    race.handle("b", "tap", { t: -50 });
+
+    // Seat b hits beats so b finishes 1st ahead of seat a; host a drops mid-race so host passes to b at finish.
+    h.advanceTo(t0);
+    expect(race.viewFor("a").startsInMs).toBe(0);
+    for (const b of beatTimes(track.bpm).slice(1, 10)) {
+      h.advanceTo(t0 + b);
+      race.tap("b", b);
+    }
+    // Exact futureSlack and pastSlack bounds count.
+    h.advanceTo(t0 + 10_000);
+    race.tap("a", 10_000 + DEFAULT_RACE_TIMING.futureSlack);
+    h.advanceTo(t0 + 15_000);
+    race.tap("a", 15_000 - DEFAULT_RACE_TIMING.pastSlack);
+
+    race.drop("a");
+    h.advanceTo(t0 + RUN_MS + 5000);
+    expect(race.phase).toBe("results");
+    expect(race.viewFor("b").startsInMs).toBeUndefined();
+    // Results view and results() sort winner b ahead of a, and b is now host.
+    expect(race.viewFor("b").racers.map((r) => r.id)).toEqual(["b", "a"]);
+    expect(race.viewFor("b").racers.find((r) => r.id === "b")?.isHost).toBe(true);
+    expect(race.viewFor("a").racers.find((r) => r.id === "a")?.misses).toBeGreaterThan(0);
+
+    // Tied race gives both place 1, and dispose stops running race timers.
+    const h2 = makeHost();
+    const tiedRace = new PingRace(h2.host, { code: "TIED" });
+    tiedRace.join("x", "X");
+    tiedRace.join("y", "Y");
+    tiedRace.start("x");
+    h2.advanceBy(RUN_MS + 10_000);
+    expect(tiedRace.results().map((r) => r.place)).toEqual([1, 1]);
+
+    tiedRace.start("x");
+    tiedRace.dispose();
+    h2.advanceBy(RUN_MS + 10_000);
+    expect(tiedRace.phase).toBe("countdown");
   });
 });

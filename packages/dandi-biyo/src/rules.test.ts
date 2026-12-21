@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { cleanName, NAME_MAX } from "./protocol";
 import {
+  catchChance,
   cleanOptions,
   DEFAULT_OPTIONS,
   depthOf,
@@ -8,13 +10,18 @@ import {
   HOLE_OUT,
   hitDistance,
   hitsAllowed,
+  isLane,
+  isZone,
   launchDistance,
   METER_PERIOD,
+  MID_MAX,
   meterAccuracy,
   meterPos,
   msForAccuracy,
+  NEAR_MAX,
   qualityOf,
   scoreInnings,
+  splitZone,
   throwLanding,
   toMetres,
   ZONES,
@@ -146,5 +153,48 @@ describe("house rules", () => {
   it("changes only what is sent", () => {
     const base = cleanOptions({ innings: 5 });
     expect(cleanOptions({ catchOut: false }, base)).toMatchObject({ innings: 5, catchOut: false });
+  });
+
+  it("covers protocol names, zone/lane guards, exact meter/depth thresholds and shot formulas", () => {
+    expect(cleanName("  Kiran   Thapa ")).toBe("Kiran Thapa");
+    expect(cleanName("D".repeat(30))).toHaveLength(NAME_MAX);
+    expect(cleanName(null)).toBe("");
+
+    expect(depthOf(NEAR_MAX - 0.1)).toBe("near");
+    expect(depthOf(NEAR_MAX)).toBe("mid");
+    expect(depthOf(MID_MAX - 0.1)).toBe("mid");
+    expect(depthOf(MID_MAX)).toBe("far");
+
+    expect(isLane("left")).toBe(true);
+    expect(isLane("up")).toBe(false);
+    expect(isLane(12)).toBe(false);
+    expect(isZone("centre-mid")).toBe(true);
+    expect(isZone("centre-top")).toBe(false);
+    expect(isZone(null)).toBe(false);
+    expect(splitZone("right-far")).toEqual({ lane: "right", depth: "far" });
+
+    expect(qualityOf(0.9)).toBe("perfect");
+    expect(qualityOf(0.89)).toBe("good");
+    expect(qualityOf(0.7)).toBe("good");
+    expect(qualityOf(0.69)).toBe("ok");
+    expect(qualityOf(0.45)).toBe("ok");
+    expect(qualityOf(0.44)).toBe("miss");
+
+    expect(msForAccuracy(0.5, 1000, -1, 0)).toBeLessThan(250);
+    expect(msForAccuracy(0.5, 1000, 1, 0)).toBeGreaterThan(250);
+
+    expect(launchDistance(0.8, fixed(1))).toBeGreaterThan(launchDistance(0.8, fixed(0)));
+    expect(driftLane("centre", 0.7, fixed(0))).toBe("centre");
+    expect(driftLane("centre", 0.1, fixed(0.6))).toBe("right");
+    expect(driftLane("centre", 0.1, fixed(0.8))).toBe("centre");
+
+    expect(catchChance("perfect", "launch")).toBeGreaterThan(catchChance("perfect", "strike"));
+    expect(catchChance("miss", "strike")).toBe(0.55);
+
+    expect(throwLanding(30, 0.8, fixed(0.5))).toBeGreaterThan(throwLanding(5, 0.8, fixed(0.5)));
+    expect(throwLanding(10, 0.5, fixed(1))).toBeGreaterThan(throwLanding(10, 0.5, fixed(0)));
+    expect(guardKnock(0.6)).toBe(5);
+    expect(hitDistance(0.5, 0)).toBeGreaterThan(3);
+    expect(hitDistance(0.5, 0)).toBeLessThan(hitDistance(1, 0));
   });
 });

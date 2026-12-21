@@ -1,8 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { BOT_SKILLS, botControl, makeBrain } from "./bot";
-import { CIRCLE, Flight, GLIDE, maxSteps, POLAR, SPEED, WORLD_DT } from "./flight";
-import { compareScores, SCORING, scoreFlight } from "./score";
-import { makeSky, type Sky } from "./sky";
+import {
+  CIRCLE,
+  Flight,
+  GLIDE,
+  isControl,
+  maxSteps,
+  POLAR,
+  RUFFLE_S,
+  SPEED,
+  WORLD_DT,
+} from "./flight";
+import { cleanName, NAME_MAX } from "./protocol";
+import { compareScores, SCORING, scoreFlight, timePoints } from "./score";
+import { makeSky, type Sky, windAt } from "./sky";
 
 /** A sky with nothing in it but the ground. */
 function stillSky(over: Partial<Sky> = {}): Sky {
@@ -145,6 +156,94 @@ describe("scoring", () => {
   it("never goes below zero", () => {
     const s = scoreFlight(sky, { kind: "short", x: 10, step: 1, t: 1, hard: true }, 20, 100);
     expect(s.total).toBe(0);
+  });
+
+  it("covers lake landings, timeout hard-landing exemption, accuracy cutoff and score tie-breaks", () => {
+    const t = 250;
+    const lake = scoreFlight(
+      sky,
+      { kind: "lake", x: sky.lakeStart + 20, step: 500, t, hard: false },
+      0,
+      0,
+    );
+    expect(lake.made).toBe(SCORING.lakeBase);
+    expect(lake.time).toBe(Math.round(timePoints(sky, t) / 2));
+    expect(lake.accuracy).toBe(0);
+    expect(lake.distance).toBe(0);
+
+    const timeout = scoreFlight(
+      sky,
+      { kind: "timeout", x: sky.targetX * 2, step: 999, t: 900, hard: true },
+      0,
+      0,
+    );
+    expect(timeout.hard).toBe(0);
+    expect(timeout.distance).toBe(SCORING.distanceMax);
+
+    const farField = scoreFlight(
+      sky,
+      { kind: "field", x: sky.targetX + SCORING.accuracyRange, step: 100, t: 200, hard: false },
+      0,
+      0,
+    );
+    expect(farField.accuracy).toBe(0);
+
+    const fast = { ...lake, total: 500, seconds: 180 };
+    const slow = { ...lake, total: 500, seconds: 220 };
+    expect(compareScores(fast, slow)).toBeLessThan(0);
+    expect(compareScores(slow, fast)).toBeGreaterThan(0);
+    expect(compareScores(fast, fast)).toBe(0);
+  });
+});
+
+describe("flight controls, bird cooldown, arrival height and protocol helpers", () => {
+  it("validates controls and cleans pilot names", () => {
+    expect(isControl(GLIDE)).toBe(true);
+    expect(isControl(SPEED)).toBe(true);
+    expect(isControl(CIRCLE)).toBe(true);
+    expect(isControl(-1)).toBe(false);
+    expect(isControl(3)).toBe(false);
+    expect(isControl("0")).toBe(false);
+
+    expect(cleanName(undefined)).toBe("");
+    expect(cleanName("  Sita   Gurung ")).toBe("Sita Gurung");
+    expect(cleanName("p".repeat(NAME_MAX + 5))).toHaveLength(NAME_MAX);
+  });
+
+  it("forces glide while ruffled, enforces bird cooldown, freezes after landing and computes arrivalHeight", () => {
+    // Stationary bird right in front of launch; once hit, we stay near x while circling after ruffle ends.
+    const f = new Flight(
+      stillSky({
+        wind: 2,
+        birds: [{ kind: "crossing", x0: 5, x1: 5, y: 1605.3, speed: 0, phase: 0, bob: 0 }],
+      }),
+    );
+    expect(f.groundSpeed).toBeCloseTo(f.fwd - windAt(f.sky, f.t) * f.drift, 5);
+    f.advance(SPEED);
+    expect(f.birdsHit).toBe(1);
+    expect(f.ruffled).toBeCloseTo(RUFFLE_S, 5);
+    // Next step is ruffled: SPEED request is overridden to GLIDE, and same bird is on cooldown.
+    f.advance(SPEED);
+    expect(f.control).toBe(GLIDE);
+    expect(f.birdsHit).toBe(1);
+    expect(f.snapshot()).toEqual({ step: f.step, x: f.x, y: f.y, control: GLIDE });
+
+    // Arrival height branches: normal, past target, and unflyable headwind.
+    expect(Number.isFinite(f.arrivalHeight())).toBe(true);
+    const past = new Flight(stillSky({ targetX: 10 }));
+    past.x = 20;
+    expect(past.arrivalHeight()).toBeGreaterThan(0);
+    const headwind = new Flight(stillSky({ wind: POLAR[GLIDE].fwd }));
+    expect(headwind.arrivalHeight()).toBe(-Infinity);
+
+    // Hard landing on SPEED and post-landing advance no-op.
+    const hard = fly(new Flight(stillSky()), () => SPEED);
+    expect(hard.landing?.hard).toBe(true);
+    const landedStep = hard.step;
+    const landedX = hard.x;
+    hard.advance(GLIDE);
+    expect(hard.step).toBe(landedStep);
+    expect(hard.x).toBe(landedX);
   });
 });
 

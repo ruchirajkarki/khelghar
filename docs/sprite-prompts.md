@@ -177,3 +177,7 @@ Seamless square texture tiles for a 3D village: mud wall, whitewashed wall, slat
 ```
 Top-down three-quarter view units: villager carrying wood, khukuri soldier, archer, enemy soldier in a red coat; buildings: house, rice terrace, granary, salt market, small stone hill fort; resource icons: rice, wood, stone, salt. Game sprite sheet. Each item drawn separately in a neat grid with wide even gaps, nothing touching or overlapping, on a flat solid magenta (#FF00FF) background, no shadow on the background, no text, no labels, no watermark. Hand-painted Nepali folk art style, warm earthy colours, clean dark outlines, soft light from the top left. Where a character has several poses, draw them as animation frames in one row, same size, same facing direction, evenly spaced.
 ```
+
+## Legion Claim
+
+Complete 50-sprite prompt pack (30 unit levels `unit_lv_01`–`unit_lv_30`, 5 Commanders, 5 Neutral Mini-Bosses, 5 Arena Landmarks, 5 VFX overlays): see [legion-claim-sprite-prompts.md](legion-claim-sprite-prompts.md).

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   canonicalLetter,
   choicesAfter,
+  isAlphabet,
   LETTERS,
   lastLetter,
   letterLabel,
@@ -33,6 +34,18 @@ describe("lastLetter, Devanagari (by sound)", () => {
   it("ends on a vowel letter when the word does", () => {
     expect(lastLetter("devanagari", "आओ")).toBe("ओ");
     expect(lastLetter("devanagari", "जाए")).toBe("ए");
+    expect(lastLetter("devanagari", "अ")).toBe("अ");
+    expect(lastLetter("devanagari", "आऔ")).toBe("औ");
+    expect(lastLetter("devanagari", "ॠ")).toBe("र");
+  });
+  it("handles boundary consonants, visarga, avagraha and joiners", () => {
+    expect(lastLetter("devanagari", "एक")).toBe("क");
+    expect(lastLetter("devanagari", "राह")).toBe("ह");
+    expect(lastLetter("devanagari", "नमोः")).toBe("म");
+    expect(lastLetter("devanagari", "कोऽ")).toBe("क");
+    expect(lastLetter("devanagari", "म\u200C\u200D")).toBe("म");
+    expect(lastLetter("devanagari", "क a\u093E")).toBeNull();
+    expect(lastLetter("devanagari", "क a\u094C")).toBeNull();
   });
   it("folds same-sounding letters into one slot", () => {
     expect(lastLetter("devanagari", "देश")).toBe("स");
@@ -61,10 +74,15 @@ describe("lastLetter, Devanagari (by sound)", () => {
 
 describe("letters and choices", () => {
   it("every folded letter is a letter of the alphabet", () => {
+    expect(isAlphabet("latin")).toBe(true);
+    expect(isAlphabet("devanagari")).toBe(true);
+    expect(isAlphabet("other")).toBe(false);
     for (const c of ["ई", "ऊ", "श", "ष", "ण", "ङ", "ञ", "ऋ"]) {
       expect(LETTERS.devanagari).toContain(canonicalLetter("devanagari", c));
     }
+    expect(canonicalLetter("devanagari", " ज़ ")).toBe("ज");
     expect(canonicalLetter("devanagari", "x")).toBeNull();
+    expect(canonicalLetter("latin", 42)).toBeNull();
     expect(canonicalLetter("latin", "q")).toBe("Q");
     expect(canonicalLetter("latin", "qq")).toBeNull();
   });
@@ -76,6 +94,8 @@ describe("letters and choices", () => {
   });
   it("shows the letters sharing a slot", () => {
     expect(letterLabel("devanagari", "स")).toBe("स / श / ष");
+    expect(letterLabel("devanagari", "क")).toBe("क");
+    expect(letterLabel("latin", "स")).toBe("स");
     expect(letterLabel("latin", "S")).toBe("S");
   });
   it("never deals a hard letter to start", () => {

@@ -39,6 +39,7 @@ before changing the game, and update the doc in the same change.
 | Khukuri Kingdoms (hill-fort strategy) | [khukuri-kingdoms.md](khukuri-kingdoms.md) | First playable slice    |
 | Chitwan Safari                        | [safari.md](safari.md)                     | Playable                |
 | Ludo                                  | [ludo.md](ludo.md)                         | Playable                |
+| Legion Claim (crowd assimilation)     | [legion-claim.md](legion-claim.md)         | Playable                |
 
 New game? Copy the section layout from any doc above into `docs/<game>.md`
 and add a row here.

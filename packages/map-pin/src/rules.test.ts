@@ -10,20 +10,26 @@ import {
   dailyTargets,
   distanceKm,
   distanceToAreaKm,
+  districtOf,
   fromBoard,
   haversineKm,
   inNepal,
   inPolygons,
+  isCategory,
   type LonLat,
   MAX_POINTS,
   MapPinRace,
   NEPAL_MAP,
   nepalDateKey,
+  PERFECT_KM,
   POINT_PLACES,
   pickTargets,
   pointsFor,
   REVEAL_MS,
+  resultEmoji,
+  scorePin,
   seededRandom,
+  svgPath,
   TARGETS,
   targetById,
   toBoard,
@@ -264,5 +270,44 @@ describe("the race table", () => {
     expect(t.stage).toBe("lobby");
     expect(t.players.every((p) => p.total === 0)).toBe(true);
     expect(t.host()).toBe(0);
+  });
+
+  it("covers categories, resultEmoji, svgPath, polygon holes, scorePin rounding and dailyNumber steps", () => {
+    expect(isCategory("district")).toBe(true);
+    expect(isCategory("peak")).toBe(true);
+    expect(isCategory("ocean")).toBe(false);
+    expect(districtOf(kathmandu)?.id).toBe("kathmandu");
+    expect(districtOf(everest)).toBeUndefined();
+
+    expect(resultEmoji(900)).toBe("🟩");
+    expect(resultEmoji(899)).toBe("🟨");
+    expect(resultEmoji(500)).toBe("🟨");
+    expect(resultEmoji(499)).toBe("🟧");
+    expect(resultEmoji(100)).toBe("🟧");
+    expect(resultEmoji(99)).toBe("⬜");
+
+    expect(pointsFor(-1, "peak")).toBe(0);
+    expect(pointsFor(PERFECT_KM, "peak")).toBe(MAX_POINTS);
+    expect(pointsFor(PERFECT_KM + 0.5, "peak")).toBeLessThan(MAX_POINTS);
+
+    expect(scorePin(everest, null)).toEqual({ pin: null, km: null, points: 0 });
+    const scored = scorePin(everest, [85.324, 27.7172]);
+    expect(scored.km).toBeCloseTo(Math.round(distanceKm(everest, [85.324, 27.7172]) * 10) / 10, 5);
+    expect(scored.km).toBeGreaterThan(100);
+    expect(dailyNumber("2026-12-21")).toBe(3);
+
+    // Polygon with a hole: inside outer ring and outside hole is true, inside hole is false.
+    const donut = [
+      [
+        [84, 27, 86, 27, 86, 29, 84, 29],
+        [84.5, 27.5, 85.5, 27.5, 85.5, 28.5, 84.5, 28.5],
+      ],
+    ];
+    expect(inPolygons([84.2, 27.2], donut)).toBe(true);
+    expect(inPolygons([85, 28], donut)).toBe(false);
+    const path = svgPath([[[84, 27, 85, 27, 85, 28]]]);
+    expect(path.startsWith("M")).toBe(true);
+    expect(path).toContain("L");
+    expect(path.endsWith("Z")).toBe(true);
   });
 });

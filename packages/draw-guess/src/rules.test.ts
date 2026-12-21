@@ -5,13 +5,22 @@ import {
   applyOp,
   BOARD_H,
   BOARD_W,
+  CHAT_MAX,
   checkGuess,
+  cleanChat,
+  cleanName,
   cleanOp,
+  containsAnswer,
   createGame,
+  editDistance,
   emptyDrawing,
   type GameState,
+  looseKey,
   MAX_POINTS_PER_OP,
+  MAX_POINTS_PER_TURN,
+  MAX_STROKES_PER_TURN,
   maskWord,
+  NAME_MAX,
   nextWakeAt,
   pickWord,
   removePlayer,
@@ -23,6 +32,7 @@ import {
   viewFor,
   WORDS,
   type Word,
+  wordById,
 } from "./index";
 
 /** Same numbers every run. */
@@ -325,5 +335,139 @@ describe("drawing ops", () => {
     let d = applyOp(emptyDrawing(), { t: "start", id: 1, color: 1, size: 4, x: 0, y: 0 })!;
     d = applyOp(d, { t: "start", id: 2, color: 1, size: 4, x: 0, y: 0 })!;
     expect(applyOp(d, { t: "add", id: 1, pts: [1, 1] })).toBeNull();
+  });
+
+  it("cleans undo/clear ops and enforces stroke, point-budget and duplicate-id limits", () => {
+    expect(cleanOp(null)).toBeNull();
+    expect(cleanOp({ t: "undo" })).toEqual({ t: "undo" });
+    expect(cleanOp({ t: "clear" })).toEqual({ t: "clear" });
+    expect(cleanOp({ t: "add", id: 1, pts: [] })).toBeNull();
+    expect(cleanOp({ t: "add", id: 1, pts: [10, "bad"] })).toBeNull();
+    expect(
+      cleanOp({ t: "add", id: 1, pts: new Array(MAX_POINTS_PER_OP * 2).fill(5) }),
+    ).not.toBeNull();
+
+    expect(applyOp(emptyDrawing(), { t: "clear" })).toBeNull();
+    let d = applyOp(emptyDrawing(), { t: "start", id: 7, color: 1, size: 4, x: 2, y: 3 })!;
+    expect(d.pointBudgetUsed).toBe(1);
+    expect(applyOp(d, { t: "start", id: 7, color: 1, size: 4, x: 0, y: 0 })).toBeNull();
+    d = applyOp(d, { t: "add", id: 7, pts: [4, 5, 6, 7] })!;
+    expect(d.pointBudgetUsed).toBe(3);
+
+    const atStrokeCap = {
+      strokes: Array.from({ length: MAX_STROKES_PER_TURN }, (_, i) => ({
+        id: i,
+        color: 1,
+        size: 4,
+        points: [0, 0],
+      })),
+      pointBudgetUsed: 100,
+    };
+    expect(
+      applyOp(atStrokeCap, { t: "start", id: 999999, color: 1, size: 4, x: 0, y: 0 }),
+    ).toBeNull();
+
+    const nearBudget = {
+      strokes: [{ id: 1, color: 1, size: 4, points: [0, 0] }],
+      pointBudgetUsed: MAX_POINTS_PER_TURN - 1,
+    };
+    expect(
+      applyOp(nearBudget, { t: "start", id: 2, color: 1, size: 4, x: 0, y: 0 })?.pointBudgetUsed,
+    ).toBe(MAX_POINTS_PER_TURN);
+    expect(
+      applyOp(
+        { ...nearBudget, pointBudgetUsed: MAX_POINTS_PER_TURN },
+        { t: "start", id: 2, color: 1, size: 4, x: 0, y: 0 },
+      ),
+    ).toBeNull();
+    expect(applyOp(nearBudget, { t: "add", id: 1, pts: [1, 1] })?.pointBudgetUsed).toBe(
+      MAX_POINTS_PER_TURN,
+    );
+    expect(applyOp(nearBudget, { t: "add", id: 1, pts: [1, 1, 2, 2] })).toBeNull();
+  });
+});
+
+describe("romanisation, hint planning, chat sanitising and viewer permissions", () => {
+  it("folds romanised Nepali spellings, edit distance bounds and short-word checks", () => {
+    expect(looseKey("Chhaang")).toBe(looseKey("chang"));
+    expect(looseKey("Phul")).toBe(looseKey("ful"));
+    expect(looseKey("Sherpa")).toBe(looseKey("serpa"));
+    expect(looseKey("Woda")).toBe(looseKey("voda"));
+    expect(looseKey("Pani")).toBe(looseKey("paanee"));
+    expect(looseKey("Tika")).toBe(looseKey("tiika"));
+    expect(looseKey("Kukur")).toBe(looseKey("kookoor"));
+    expect(looseKey("Puja")).toBe(looseKey("puujaaa"));
+
+    expect(editDistance("abcd", "ab", 2)).toBe(2);
+    expect(editDistance("abcde", "ab", 2)).toBe(3);
+
+    const short3: Word = { id: "tea", text: "Tea", also: [], category: "food" };
+    const short2: Word = { id: "om", text: "Om", also: [], category: "culture" };
+    expect(checkGuess(short3, "ten")).toBe("wrong");
+    expect(containsAnswer(short3, "hot tea here")).toBe(true);
+    expect(containsAnswer(short2, "say om now")).toBe(false);
+    expect(wordById("momo")?.id).toBe("momo");
+    expect(wordById("missing")).toBeUndefined();
+  });
+
+  it("cleans names and chat lines, and handles viewFor, late guesses and edge removals", () => {
+    expect(cleanName("  Sita   Devi  ")).toBe("Sita Devi");
+    expect(cleanName("X".repeat(40))).toHaveLength(NAME_MAX);
+    expect(cleanName(null)).toBe("");
+    expect(cleanChat("  hello   world ")).toBe("hello world");
+    expect(cleanChat("Y".repeat(120))).toHaveLength(CHAT_MAX);
+    expect(cleanChat(123)).toBe("");
+
+    let s = start(4);
+    const longWord: Word = {
+      id: "test-long",
+      text: "Everest",
+      also: ["Sagarmatha", "Chomolungma", "Peak15", "ExtraAlt"],
+      category: "places",
+    };
+    s = { ...s, turn: { ...s.turn!, word: longWord } };
+    expect(submitGuess(s, "stranger", "Everest", T0).outcome).toEqual({
+      kind: "blocked",
+      reason: "You're not in this game.",
+    });
+    expect(submitGuess(s, "p1", "Everes", T0 + 1000).outcome).toEqual({
+      kind: "chat",
+      audience: "all",
+      close: true,
+    });
+
+    const solved = submitGuess(s, "p1", "Everest", T0 + 2000).state;
+    expect(solved.turn!.guessed[0].after).toBe(2000);
+    expect(solved.turn!.drawerPoints).toBe(SCORING.drawerPerGuess);
+
+    const vGuesserSolved = viewFor(solved, "p1", T0 + 2000);
+    expect(vGuesserSolved.turn!.word).toBe("Everest");
+    expect(vGuesserSolved.turn!.also).toHaveLength(3);
+    expect(vGuesserSolved.you).toEqual({ isDrawer: false, hasGuessed: true });
+    expect(viewFor(solved, "p0", T0 + 2000).you).toEqual({ isDrawer: true, hasGuessed: false });
+    expect(viewFor(solved, "p2", T0 + 2000).turn!.also).toEqual([]);
+    expect(viewFor(solved, null, T0 + 2000).you).toBeNull();
+    expect(viewFor(solved, "stranger", T0 + 2000).you).toBeNull();
+
+    // Duplicate addPlayer is a no-op; unknown removePlayer is a no-op; leaving with 1 guesser left keeps drawing.
+    expect(addPlayer(solved, { id: "p1", name: "Dup" })).toBe(solved);
+    expect(removePlayer(solved, "nobody", T0 + 2500)).toBe(solved);
+    const afterLeave = removePlayer(solved, "p2", T0 + 2500);
+    expect(afterLeave.phase).toBe("drawing");
+
+    // During turnEnd, chat is normal, nextWakeAt returns nextAt, and tick before nextAt does nothing.
+    const ended = tick(afterLeave, afterLeave.turn!.endsAt, seeded(2));
+    expect(nextWakeAt(ended, ended.turn!.endsAt)).toBe(ended.nextAt);
+    expect(tick(ended, ended.nextAt! - 1, seeded(2))).toBe(ended);
+    expect(submitGuess(ended, "p1", "Everest", ended.turn!.endsAt).outcome).toEqual({
+      kind: "chat",
+      audience: "all",
+      close: false,
+    });
+
+    const finished: GameState = { ...ended, phase: "finished", nextAt: null };
+    expect(nextWakeAt(finished, T0)).toBeNull();
+    expect(() => addPlayer(finished, { id: "late", name: "Late" })).toThrow();
+    expect(removePlayer(finished, "p1", T0).phase).toBe("finished");
   });
 });
