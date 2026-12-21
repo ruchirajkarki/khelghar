@@ -15,6 +15,7 @@ import {
  * the canvas can read it every frame without re-rendering the page.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { withSeatTicket } from "@/lib/game-server";
 import { useTableExtras } from "@/lib/use-talk";
 
 const SAVED = "khelghar:momo:seat";
@@ -138,7 +139,9 @@ export function useMomoRoom() {
       setConn({ status: "connecting" });
       try {
         const options: JoinOptions = { name, level };
-        attach(await (await sdkClient()).create(ROOM_NAME, options));
+        attach(
+          await (await sdkClient()).create(ROOM_NAME, await withSeatTicket(ROOM_NAME, options)),
+        );
       } catch (e) {
         setConn({ status: "error", message: friendlyError(e) });
       }
@@ -151,7 +154,7 @@ export function useMomoRoom() {
       setConn({ status: "connecting" });
       try {
         const options: JoinOptions = { name };
-        attach(await (await sdkClient()).joinById(code, options));
+        attach(await (await sdkClient()).joinById(code, await withSeatTicket(ROOM_NAME, options)));
       } catch (e) {
         setConn({ status: "error", message: friendlyError(e, code) });
       }

@@ -1,20 +1,28 @@
 import { describe, expect, it } from "vitest";
 import { distanceField, getGrid, MAPS, TILE, tileCentre } from "./map";
-import { moveBody } from "./physics";
+import { clampStick, dist, moveBody } from "./physics";
+import { cleanName, NAME_MAX } from "./protocol";
 import {
+  canMove,
   cleanSettings,
   createGame,
   DEFAULT_CONFIG,
   dash,
+  dashCooldown,
+  dashProblem,
   drainEvents,
+  endRound,
   type GameState,
   kidsFree,
   nextRound,
+  renamePlayer,
   runnerOf,
   setStick,
+  speedOf,
   startersFor,
   step,
   summarize,
+  winners,
 } from "./rules";
 
 function seeded(seed: number) {
@@ -218,5 +226,105 @@ describe("the chase", () => {
     const total = g.history.flatMap((h) => h.lines).reduce((a, l) => a + l.points, 0);
     expect(g.runners.reduce((a, r) => a + r.score, 0)).toBe(total);
     expect(runnerOf(g, "0")).toBeDefined();
+  });
+
+  it("covers stick clamping, solid-tile ejection, simultaneous final catch, speed tiers, ties and renames", () => {
+    expect(cleanName(undefined)).toBe("");
+    expect(cleanName("  Raju   Shakya ")).toBe("Raju Shakya");
+    expect(cleanName("z".repeat(NAME_MAX + 5))).toHaveLength(NAME_MAX);
+
+    expect(clampStick("x", null)).toEqual({ x: 0, y: 0 });
+    expect(clampStick(Number.NaN, Number.POSITIVE_INFINITY)).toEqual({ x: 0, y: 0 });
+    expect(clampStick(0.05, 0.05)).toEqual({ x: 0, y: 0 });
+    expect(clampStick(0.5, 0)).toEqual({ x: 0.5, y: 0 });
+    const diag = clampStick(3, 4);
+    expect(diag.x).toBeCloseTo(0.6, 10);
+    expect(diag.y).toBeCloseTo(0.8, 10);
+    expect(dist({ x: 0, y: 0 }, { x: 3, y: 4 })).toBe(5);
+
+    // Body placed directly on a solid house tile gets pushed out into an open street and clamped in bounds.
+    const grid = getGrid("bazaar");
+    const solidIdx = grid.solid.findIndex((v, idx) => {
+      if (!v) return false;
+      const col = idx % grid.cols;
+      const row = Math.floor(idx / grid.cols);
+      return col > 1 && col < grid.cols - 2 && row > 1 && row < grid.rows - 2;
+    });
+    const centre = tileCentre(grid, solidIdx);
+    const ejected = moveBody(grid, centre, 0, 0, 50, 8);
+    expect(dist(ejected, centre)).toBeGreaterThan(0);
+    const clamped = moveBody(grid, { x: -100, y: -100 }, -500, -500, 50, 8);
+    expect(clamped.x).toBeGreaterThanOrEqual(8);
+    expect(clamped.y).toBeGreaterThanOrEqual(8);
+
+    // dashProblem, speedOf (kid vs starter Lakhe vs joined Lakhe + dashBoost), dashCooldown.
+    const g = newGame(4);
+    const starter = g.runners.find((r) => r.starter)!;
+    const [k1, k2, k3] = kidsFree(g);
+    expect(dashProblem(g, "missing", 0)).toBe("You're not in this game.");
+    expect(dashProblem(g, starter.id, 100)).toBe("You can't dash right now.");
+    expect(canMove(g, starter, 100)).toBe(false);
+    expect(canMove(g, k1!, 100)).toBe(true);
+    expect(dashCooldown(k1!, DEFAULT_CONFIG)).toBe(DEFAULT_CONFIG.kidDashCooldownMs);
+    expect(dashCooldown(starter, DEFAULT_CONFIG)).toBe(DEFAULT_CONFIG.lakheDashCooldownMs);
+
+    runTo(g, 50, DEFAULT_CONFIG.readyMs + 50);
+    const t0 = DEFAULT_CONFIG.readyMs + 100;
+    expect(speedOf(k1!, DEFAULT_CONFIG, t0)).toBe(DEFAULT_CONFIG.kidSpeed);
+    expect(speedOf(starter, DEFAULT_CONFIG, t0)).toBe(DEFAULT_CONFIG.lakheSpeed);
+    expect(dash(g, starter.id, t0)).toBe(true);
+    expect(speedOf(starter, DEFAULT_CONFIG, t0 + 10)).toBe(
+      DEFAULT_CONFIG.lakheSpeed * DEFAULT_CONFIG.dashBoost,
+    );
+    expect(dashProblem(g, starter.id, t0 + 10)).toBe("Your dash isn't ready yet.");
+
+    // First catch creates a joined Lakhe (slower than starter); then catch remaining two kids simultaneously -> allCaught!
+    k1!.x = starter.x + 5;
+    k1!.y = starter.y;
+    step(g, t0 + 50, seeded(7));
+    expect(k1!.role).toBe("lakhe");
+    expect(k1!.starter).toBe(false);
+    expect(speedOf(k1!, DEFAULT_CONFIG, t0 + DEFAULT_CONFIG.maskOnMs + 100)).toBe(
+      DEFAULT_CONFIG.joinedSpeed,
+    );
+
+    const tCatchAll = t0 + DEFAULT_CONFIG.maskOnMs + 200;
+    k2!.x = starter.x + 4;
+    k2!.y = starter.y;
+    k3!.x = starter.x - 4;
+    k3!.y = starter.y;
+    step(g, tCatchAll, seeded(8));
+    expect(g.phase).toBe("roundOver");
+    expect(g.lastResult?.reason).toBe("allCaught");
+    expect(g.lastResult?.winners.sort()).toEqual([k2!.id, k3!.id].sort());
+
+    // Guards in roundOver, renamePlayer, and tied standings places.
+    const historyLen = g.history.length;
+    endRound(g, tCatchAll + 50, "time");
+    expect(g.history).toHaveLength(historyLen);
+    step(g, tCatchAll + 100, seeded(9));
+    expect(g.now).toBe(tCatchAll + 100);
+
+    renamePlayer(g, "missing", "Ghost", true);
+    k1!.stickX = 1;
+    renamePlayer(g, k1!.id, "NewBot", true);
+    expect(k1!.name).toBe("NewBot");
+    expect(k1!.isBot).toBe(true);
+    expect(k1!.stickX).toBe(0);
+    setStick(g, "missing", 1, 1);
+
+    g.runners[0]!.score = 500;
+    g.runners[1]!.score = 500;
+    g.runners[2]!.score = 300;
+    g.runners[3]!.score = 100;
+    expect(winners(g)).toEqual([g.runners[0]!.id, g.runners[1]!.id]);
+    expect(summarize(g).standings.map((s) => s.place)).toEqual([1, 1, 3, 4]);
+
+    // nextRound ignores calls while chasing.
+    nextRound(g, seeded(10), tCatchAll + 150);
+    expect(g.phase).toBe("ready");
+    const roundNow = g.round;
+    nextRound(g, seeded(11), tCatchAll + 200);
+    expect(g.round).toBe(roundNow);
   });
 });

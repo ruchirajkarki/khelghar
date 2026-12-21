@@ -12,7 +12,10 @@ const LABEL = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label])) as Reco
  * a hairline list: its thumbnail, name, what it is and how you can play. Rows,
  * not boxed cards; see docs/design.md.
  */
-export function GameBrowser({ games }: { games: GameInfo[] }) {
+/** For staff: how games players can't all see are set, shown beside the name. */
+export type StaffMarks = Record<string, "groups" | "off">;
+
+export function GameBrowser({ games, marks }: { games: GameInfo[]; marks?: StaffMarks }) {
   const [category, setCategory] = useState<GameTag | "all">("all");
   const playable = games.filter((g) => g.status === "playable");
   const comingSoon = games.some((g) => g.status !== "playable");
@@ -49,7 +52,7 @@ export function GameBrowser({ games }: { games: GameInfo[] }) {
 
       <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((game) => (
-          <GameEntry key={game.slug} game={game} />
+          <GameEntry key={game.slug} game={game} mark={marks?.[game.slug]} />
         ))}
       </ul>
 
@@ -88,7 +91,7 @@ function Tab({
   );
 }
 
-function GameEntry({ game }: { game: GameInfo }) {
+function GameEntry({ game, mark }: { game: GameInfo; mark?: "groups" | "off" }) {
   const ways = [
     playsSolo(game) ? "Plays solo" : null,
     ...(game.tags?.filter((t) => t !== "solo").map((t) => LABEL[t]) ?? []),
@@ -100,6 +103,11 @@ function GameEntry({ game }: { game: GameInfo }) {
         <div className="min-w-0 pt-0.5">
           <h3 className="text-xl decoration-accent decoration-2 underline-offset-4 group-hover:underline">
             {game.name}
+            {mark && (
+              <span className="ml-2 align-middle text-sm font-medium text-muted">
+                {mark === "off" ? "switched off" : "beta groups only"}
+              </span>
+            )}
           </h3>
           <p className="mt-1 line-clamp-2 text-sm text-muted">{game.tagline}</p>
           <p className="mt-1.5 text-sm text-muted">

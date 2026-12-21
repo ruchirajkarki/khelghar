@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { botTaps } from "./bots";
+import { cleanName, NAME_MAX, normalizeCode } from "./protocol";
 import {
   accuracy,
   advance,
@@ -10,6 +11,7 @@ import {
   finish,
   grade,
   judge,
+  judgedCount,
   LEAP_EVERY,
   maxScore,
   multiplier,
@@ -238,5 +240,83 @@ describe("bots", () => {
     expect(steady.score).toBeLessThan(sharp.score);
     expect(sharp.score).toBeLessThan(maxScore(chart));
     expect(relaxed.accuracy).toBeGreaterThan(40);
+  });
+});
+
+describe("protocol helpers, mood/grade thresholds and edge note windows", () => {
+  it("normalizes room codes and cleans player names", () => {
+    expect(normalizeCode("md-12abx")).toBe("MDAB");
+    expect(cleanName("  Lakhe   Dancer  ")).toBe("Lakhe Dancer");
+    expect(cleanName("M".repeat(30))).toHaveLength(NAME_MAX);
+    expect(cleanName(null)).toBe("");
+  });
+
+  it("checks exact crowdMood and grade boundaries, including S requiring zero misses", () => {
+    expect(crowdMood(80)).toBe("wild");
+    expect(crowdMood(79)).toBe("cheering");
+    expect(crowdMood(55)).toBe("cheering");
+    expect(crowdMood(54)).toBe("watching");
+    expect(crowdMood(30)).toBe("watching");
+    expect(crowdMood(29)).toBe("quiet");
+
+    const empty = createRun([]);
+    expect(accuracy(empty)).toBe(100);
+    expect(grade(empty)).toBe("S");
+
+    const mkRun = (perfect: number, good: number, ok: number, miss: number) => {
+      const r = createRun([]);
+      r.counts = { perfect, good, ok, miss };
+      return r;
+    };
+    // 19 perfect + 1 miss = 95% accuracy, but has 1 miss -> A, not S!
+    expect(grade(mkRun(19, 0, 0, 1))).toBe("A");
+    // 15 perfect + 5 good = (15 + 4)/20 = 95% with 0 misses -> S!
+    expect(grade(mkRun(15, 5, 0, 0))).toBe("S");
+    // 17 perfect + 3 miss = 85% -> A; 84% -> B; 70% -> B; 69% -> C; 55% -> C; 54% -> D.
+    expect(grade(mkRun(85, 0, 0, 15))).toBe("A");
+    expect(grade(mkRun(84, 0, 0, 16))).toBe("B");
+    expect(grade(mkRun(70, 0, 0, 30))).toBe("B");
+    expect(grade(mkRun(69, 0, 0, 31))).toBe("C");
+    expect(grade(mkRun(55, 0, 0, 45))).toBe("C");
+    expect(grade(mkRun(54, 0, 0, 46))).toBe("D");
+    expect(judgedCount(mkRun(1, 2, 3, 4))).toBe(10);
+  });
+
+  it("handles exact timing edges, missed double partners, advance sorting and dance-off winner symmetries", () => {
+    const run = createRun([
+      { id: 0, time: 1000, lane: "drum", pair: 1 },
+      { id: 1, time: 1000, lane: "cymbal", pair: 0 },
+      { id: 2, time: 2000, lane: "drum", pair: null },
+      { id: 3, time: 3000, lane: "cymbal", pair: null },
+      { id: 4, time: 2800, lane: "drum", pair: null },
+    ]);
+    // Miss first half of double at -EARLY_MISS; second half does not spin.
+    expect(tap(run, "drum", 1000 - EARLY_MISS).hit?.judgment).toBe("miss");
+    expect(tap(run, "cymbal", 1000).hit?.move).toBe("maskToss");
+
+    // 1 ms before EARLY_MISS is ignored; exact WINDOWS.ok boundary hits ok.
+    expect(tap(run, "drum", 2000 - EARLY_MISS - 1).hit).toBeNull();
+    expect(advance(run, 2000 + WINDOWS.ok)).toEqual([]);
+    expect(tap(run, "drum", 2000 + WINDOWS.ok).hit?.judgment).toBe("ok");
+
+    // Advance past both remaining notes sorts missed events by note time (2800 before 3000).
+    const missed = advance(run, 4000);
+    expect(missed.map((m) => m.noteId)).toEqual([4, 3]);
+    finish(run);
+    expect(run.finished).toBe(true);
+    expect(advance(run, 5000)).toEqual([]);
+
+    const base = {
+      accuracy: 90,
+      grade: "A" as const,
+      counts: { perfect: 0, good: 0, ok: 0, miss: 0 },
+      crowd: 50,
+    };
+    expect(
+      danceOffWinner({ ...base, score: 8, maxCombo: 50 }, { ...base, score: 10, maxCombo: 1 }),
+    ).toBe(1);
+    expect(
+      danceOffWinner({ ...base, score: 10, maxCombo: 7 }, { ...base, score: 10, maxCombo: 3 }),
+    ).toBe(0);
   });
 });

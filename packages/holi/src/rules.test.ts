@@ -4,6 +4,9 @@ import {
   ARENA_W,
   BARE,
   botInput,
+  cellAt,
+  clampDir,
+  cleanName,
   collide,
   coverage,
   createMatch,
@@ -15,7 +18,9 @@ import {
   insideObstacle,
   type MatchState,
   movePlayer,
+  NAME_MAX,
   newBotMemory,
+  normalizeCode,
   OBSTACLES,
   PAINTABLE,
   PAINTABLE_COUNT,
@@ -24,6 +29,8 @@ import {
   SPOUTS,
   sanitizeInput,
   step,
+  teamOfSeat,
+  toSnapshot,
   winner,
 } from "./index";
 
@@ -297,5 +304,79 @@ describe("bots", () => {
     expect(b).toBeGreaterThan(0.1);
     expect(m.runners.some((r) => r.stats.timesDizzy > 0)).toBe(true);
     expect(m.grid.includes(BARE)).toBe(true);
+  });
+
+  it("covers protocol snapshots, clampDir/cellAt/winner edges, soak drain, refill tiers and outer balloon splash", () => {
+    expect(normalizeCode("hl-12abz")).toBe("HLAB");
+    expect(cleanName("  Bikash   KC ")).toBe("Bikash KC");
+    expect(cleanName("H".repeat(30))).toHaveLength(NAME_MAX);
+    expect(cleanName(null)).toBe("");
+    expect(teamOfSeat(0)).toBe(0);
+    expect(teamOfSeat(3)).toBe(0);
+    expect(teamOfSeat(4)).toBe(1);
+    expect(teamOfSeat(7)).toBe(1);
+
+    expect(clampDir(Number.NaN, 1)).toEqual([0, 0]);
+    expect(clampDir(0, Number.NaN)).toEqual([0, 0]);
+    expect(clampDir(0, 0)).toEqual([0, 0]);
+    expect(clampDir(0.3, 0.4)).toEqual([0.3, 0.4]);
+    const [ux, uy] = clampDir(3, 4);
+    expect(ux).toBeCloseTo(0.6, 10);
+    expect(uy).toBeCloseTo(0.8, 10);
+
+    expect(sanitizeInput({ seq: 0, fire: true })).toMatchObject({ seq: 0, fire: true });
+
+    const m = duel();
+    expect(winner(m)).toBeNull();
+    expect(cellAt(m.grid, -1, 5)).toBe(BARE);
+    expect(cellAt(m.grid, 5, -1)).toBe(BARE);
+    expect(cellAt(m.grid, ARENA_W + 1, 5)).toBe(BARE);
+    expect(cellAt(m.grid, 5, ARENA_H + 1)).toBe(BARE);
+
+    // Countdown updates aim and lastSeq without moving.
+    const cd = createMatch([{ id: 0, team: 0, name: "A" }]);
+    step(cd, new Map([[0, input({ seq: 5, ax: 0, ay: 2 })]]));
+    expect(cd.runners[0].ay).toBeCloseTo(1);
+    expect(cd.runners[0].lastSeq).toBe(5);
+
+    // Outer balloon radius soaks without instant dizzy; toSnapshot serializes drops, balloons, splats and cues.
+    const [a, b] = m.runners;
+    b.x = a.x + 6;
+    b.y = a.y;
+    step(m, new Map([[0, input({ fire: true, throwAt: { x: b.x - 2, y: b.y } })]]));
+    const snap1 = toSnapshot(m);
+    expect(snap1.projectiles.map((p) => p.k).sort()).toEqual(["b", "d"]);
+    expect(snap1.cues.map((c) => c[0])).toEqual(["squirt", "throw"]);
+
+    run(m, 25, () => new Map());
+    expect(b.soak).toBeGreaterThan(0);
+    expect(b.dizzy).toBe(0);
+
+    // Soak drains after soakDrainDelay.
+    const beforeDrain = b.soak;
+    run(m, Math.ceil((RULES.soakDrainDelay + 0.5) / DT), () => new Map());
+    expect(b.soak).toBeLessThan(beforeDrain);
+
+    // Refill on own colour beats bare/other ground, and waits for refillDelay.
+    const m2 = duel();
+    const [r0, r1] = m2.runners;
+    r0.x = 6;
+    r0.y = 6;
+    r1.x = 6;
+    r1.y = 8;
+    paint(m2, 6, 6, 0.8, 0);
+    r0.water = 20;
+    r1.water = 20;
+    step(m2, new Map());
+    expect(r0.water - 20).toBeCloseTo(RULES.refillOwn * DT, 5);
+    expect(r1.water - 20).toBeCloseTo(RULES.refillOther * DT, 5);
+
+    // Tie at match end is a draw, and step after over does not change phase or counts.
+    const mTie = duel();
+    mTie.clock = DT;
+    step(mTie, new Map());
+    expect(winner(mTie)).toBe("draw");
+    step(mTie, new Map([[0, input({ fire: true })]]));
+    expect(mTie.projectiles).toHaveLength(0);
   });
 });

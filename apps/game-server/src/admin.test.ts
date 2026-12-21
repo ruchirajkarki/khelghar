@@ -20,13 +20,15 @@ const { adminRoutes } = await import("./admin-api");
 const { verifySeatTicket } = await import("./seat-ticket");
 
 /** Same format as apps/web/src/lib/internal.ts. */
-function ticket(uid: string, exp = Date.now() + 60_000, secret = SECRET) {
-  const payload = Buffer.from(JSON.stringify({ uid, exp })).toString("base64url");
+function ticket(uid: string, exp = Date.now() + 60_000, secret = SECRET, g = "") {
+  const payload = Buffer.from(JSON.stringify({ uid, g, exp })).toString("base64url");
   const sig = createHmac("sha256", secret).update(`seat:${payload}`).digest("base64url");
   return `${payload}.${sig}`;
 }
 
 const reports: Record<string, unknown>[] = [];
+/** What the stand-in site says about restricted games. */
+let modes: Record<string, "groups" | "off"> = {};
 let site: Server;
 const server = defineServer({ transport: new WebSocketTransport(), rooms, express: adminRoutes });
 
@@ -35,7 +37,15 @@ beforeAll(async () => {
     let body = "";
     req.on("data", (c) => (body += c));
     req.on("end", () => {
-      if (req.url === "/api/internal/reports" && req.headers.authorization === `Bearer ${SECRET}`) {
+      if (
+        req.url === "/api/internal/game-access" &&
+        req.headers.authorization === `Bearer ${SECRET}`
+      ) {
+        res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ modes }));
+      } else if (
+        req.url === "/api/internal/reports" &&
+        req.headers.authorization === `Bearer ${SECRET}`
+      ) {
         reports.push(JSON.parse(body));
         res.writeHead(201).end("{}");
       } else res.writeHead(401).end();
@@ -62,18 +72,23 @@ async function until(check: () => boolean, ms = 5000) {
 
 describe("seat tickets", () => {
   it("accept a fresh ticket and ignore old, forged or broken ones", () => {
-    expect(verifySeatTicket(ticket("u1"))).toEqual({ userId: "u1" });
-    expect(verifySeatTicket(ticket("u1", Date.now() - 1))).toEqual({ userId: null });
+    expect(verifySeatTicket(ticket("u1"))).toEqual({ userId: "u1", game: "" });
+    expect(verifySeatTicket(ticket("u1", undefined, SECRET, "ludo"))).toEqual({
+      userId: "u1",
+      game: "ludo",
+    });
+    expect(verifySeatTicket(ticket("u1", Date.now() - 1))).toEqual({ userId: null, game: null });
     expect(verifySeatTicket(ticket("u1", undefined, "another-secret-xxxxxxxx"))).toEqual({
       userId: null,
+      game: null,
     });
     const [payload, sig] = ticket("u1").split(".");
     const forged = Buffer.from(JSON.stringify({ uid: "admin", exp: Date.now() + 60_000 })).toString(
       "base64url",
     );
-    expect(verifySeatTicket(`${forged}.${sig}`)).toEqual({ userId: null });
-    expect(verifySeatTicket(payload)).toEqual({ userId: null });
-    expect(verifySeatTicket(undefined)).toEqual({ userId: null });
+    expect(verifySeatTicket(`${forged}.${sig}`)).toEqual({ userId: null, game: null });
+    expect(verifySeatTicket(payload)).toEqual({ userId: null, game: null });
+    expect(verifySeatTicket(undefined)).toEqual({ userId: null, game: null });
   });
 });
 
@@ -140,5 +155,40 @@ describe("admin endpoints", () => {
     expect(res.status).toBe(200);
     await until(() => closed === 2);
     expect((await admin("/admin/rooms/NOPE/close", { method: "POST" })).status).toBe(404);
+  });
+});
+
+describe("game access", () => {
+  const join = (opts: object) =>
+    new Client(`ws://localhost:${PORT}`).create(BAGHCHAL, {
+      mode: "solo",
+      name: "P",
+      side: "goat",
+      ...opts,
+    });
+  const refresh = () => admin("/admin/access/refresh", { method: "POST" });
+
+  it("a beta game takes only tickets for that game", async () => {
+    modes = { [BAGHCHAL]: "groups" };
+    await refresh();
+    await expect(join({})).rejects.toThrow(/isn't open to you/);
+    await expect(join({ seatTicket: ticket("tester") })).rejects.toThrow(/isn't open to you/);
+    await expect(join({ seatTicket: ticket("tester", undefined, SECRET, "ludo") })).rejects.toThrow(
+      /isn't open to you/,
+    );
+    const room = await join({ seatTicket: ticket("tester", undefined, SECRET, BAGHCHAL) });
+    expect(room.roomId).toBeTruthy();
+    await room.leave();
+  });
+
+  it("a switched-off game turns guests away, and opens again when switched on", async () => {
+    modes = { [BAGHCHAL]: "off" };
+    await refresh();
+    await expect(join({})).rejects.toThrow(/isn't open to you/);
+    modes = {};
+    await refresh();
+    const room = await join({});
+    expect(room.roomId).toBeTruthy();
+    await room.leave();
   });
 });

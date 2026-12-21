@@ -3,23 +3,44 @@ import {
   type Action,
   act,
   advanceDay,
+  altitudeCostFactor,
   awayDays,
+  bedPrice,
   beds,
   catchUp,
+  DASHAIN_DAYS,
   DASHAIN_START,
   DAYS_PER_SEASON,
+  DAYS_PER_YEAR,
+  dayOfSeason,
   type GameState,
+  GEAR_COST,
   GOALS,
+  hotWater,
   isDashain,
   isGameState,
+  loadCost,
+  MAX_ROOMS,
+  mealPrice,
   newGame,
   newLodge,
+  nextLodgeCost,
+  nextLodgeStop,
   planLoad,
   porterBlocked,
+  porterNeedsGear,
+  porterPosition,
+  roomCost,
   rupees,
   STOPS,
+  SUPPLY_PRICE,
   seasonOf,
+  showerPrice,
+  stockTarget,
+  storeCapacity,
+  USE,
   upgradeCost,
+  yearOf,
 } from "./index";
 
 function must(s: GameState, a: Action): GameState {
@@ -283,6 +304,148 @@ describe("away time and helpers", () => {
 
   it("has unique goal ids", () => {
     expect(new Set(GOALS.map((g) => g.id)).size).toBe(GOALS.length);
+  });
+
+  it("validates pricing formulas, hotWater, porterPosition, action guards, goals and save checks", () => {
+    expect(yearOf(0)).toBe(1);
+    expect(yearOf(DAYS_PER_YEAR - 1)).toBe(1);
+    expect(yearOf(DAYS_PER_YEAR)).toBe(2);
+    expect(dayOfSeason(DAYS_PER_SEASON + 4)).toBe(4);
+    expect(isDashain(DAYS_PER_SEASON * 2 + DASHAIN_START + DASHAIN_DAYS - 1)).toBe(true);
+    expect(isDashain(DAYS_PER_SEASON * 2 + DASHAIN_START + DASHAIN_DAYS)).toBe(false);
+
+    // Pricing and cost formulas in data.ts.
+    expect(bedPrice(0)).toBe(200);
+    expect(bedPrice(3)).toBe(500);
+    expect(mealPrice(0, 0)).toBe(650);
+    expect(mealPrice(2, 2)).toBe(Math.round((650 + 440) * 1.3));
+    expect(showerPrice(0)).toBe(150);
+    expect(showerPrice(2)).toBe(250);
+    expect(altitudeCostFactor(0)).toBe(1);
+    expect(altitudeCostFactor(4)).toBe(2);
+    expect(roomCost(0, 2)).toBe(Math.round((6000 * 1.3) / 100) * 100);
+    expect(loadCost({ food: 10, fuel: 5 })).toBe(10 * SUPPLY_PRICE.food + 5 * SUPPLY_PRICE.fuel);
+
+    // stockTarget, storeCapacity, hotWater branches.
+    const l0 = newLodge(0);
+    expect(hotWater(l0, "clear", "spring")).toBe(false);
+    const solarHigh = { ...newLodge(2), shower: 1, comfort: 1 };
+    expect(hotWater(solarHigh, "clear", "winter")).toBe(true);
+    expect(hotWater(solarHigh, "cloudy", "spring")).toBe(true);
+    expect(hotWater(solarHigh, "cloudy", "winter")).toBe(false);
+    expect(hotWater(solarHigh, "rain", "spring")).toBe(false);
+    const gas = { ...newLodge(0), shower: 2, fuel: USE.showerFuel };
+    expect(hotWater(gas, "storm", "winter")).toBe(true);
+    expect(hotWater({ ...gas, fuel: USE.showerFuel - 0.01 }, "clear", "spring")).toBe(false);
+    expect(stockTarget(gas).fuel).toBeGreaterThan(stockTarget(l0).fuel);
+    expect(stockTarget(solarHigh).fuel).toBeGreaterThan(stockTarget(newLodge(2)).fuel);
+    expect(storeCapacity(l0)).toEqual({
+      food: stockTarget(l0).food * 2,
+      fuel: stockTarget(l0).fuel * 2,
+    });
+
+    // porterNeedsGear, porterPosition, porterBlocked, nextLodgeStop/Cost.
+    expect(porterNeedsGear(0)).toBe(false);
+    expect(porterNeedsGear(3)).toBe(true);
+    let s = newGame(21);
+    expect(nextLodgeStop(s)).toBe(1);
+    expect(nextLodgeCost(s)).toBe(STOPS[1].lodgeCost);
+    const p = s.porters[0];
+    expect(porterPosition(p)).toBe(0);
+    expect(porterPosition({ ...p, lodge: 1, phase: "up", legDays: 2, daysLeft: 1 }, 0)).toBeCloseTo(
+      1,
+    );
+    expect(
+      porterPosition({ ...p, lodge: 1, phase: "down", legDays: 2, daysLeft: 1 }, 0),
+    ).toBeCloseTo(1);
+    expect(porterPosition({ ...p, lodge: null, phase: "up", legDays: 2, daysLeft: 1 })).toBe(0);
+    expect(porterBlocked(s, { ...p, lodge: null })).toBe("Resting");
+    s.snowClosed = { from: 0, days: 2 };
+    expect(porterBlocked(s, p)).toBe("Trail closed by snow");
+    s.snowClosed = null;
+
+    // Action rejection and update branches.
+    expect(act(s, { type: "upgrade", lodge: 9, kind: "rooms" })).toEqual({
+      ok: false,
+      reason: "No such lodge",
+    });
+    expect(act(s, { type: "price", lodge: 9, price: "high" })).toEqual({
+      ok: false,
+      reason: "No such lodge",
+    });
+    s = must(s, { type: "price", lodge: 0, price: "high" });
+    expect(s.lodges[0].price).toBe("high");
+    s.lodges[0].rooms = MAX_ROOMS;
+    expect(upgradeCost(s.lodges[0], "rooms")).toBeNull();
+    expect(act(s, { type: "upgrade", lodge: 0, kind: "rooms" })).toEqual({
+      ok: false,
+      reason: "Already the best",
+    });
+    s.lodges[0].rooms = 2;
+    s.cash = 10;
+    expect(act(s, { type: "upgrade", lodge: 0, kind: "kitchen" })).toEqual({
+      ok: false,
+      reason: "Not enough money",
+    });
+    expect(act(s, { type: "gear" })).toEqual({ ok: false, reason: "Not enough money" });
+
+    s.hireable = 0;
+    expect(act(s, { type: "hire" }).ok).toBe(false);
+    s.hireable = 2;
+    s.policy.gear = true;
+    s.cash = GEAR_COST - 1;
+    expect(act(s, { type: "hire" })).toEqual({
+      ok: false,
+      reason: "Not enough money for their gear",
+    });
+    expect(act(s, { type: "gear" })).toEqual({
+      ok: false,
+      reason: "Everyone has gear already",
+    });
+
+    expect(act(s, { type: "letGo", porter: 999 })).toEqual({
+      ok: false,
+      reason: "No such porter",
+    });
+    expect(act(s, { type: "assign", porter: 999, lodge: 0 })).toEqual({
+      ok: false,
+      reason: "No such porter",
+    });
+    expect(act(s, { type: "assign", porter: p.id, lodge: 9 })).toEqual({
+      ok: false,
+      reason: "No such lodge",
+    });
+    s.porters[0].phase = "up";
+    expect(act(s, { type: "letGo", porter: p.id }).ok).toBe(false);
+    expect(act(s, { type: "assign", porter: p.id, lodge: null }).ok).toBe(false);
+    s.porters[0].phase = "idle";
+    s = must(s, { type: "assign", porter: p.id, lodge: null });
+    expect(s.porters[0].lodge).toBeNull();
+    expect(act(s, { type: "wage", wage: 999 })).toEqual({ ok: false, reason: "Unknown wage" });
+
+    // Save validation guards.
+    expect(isGameState(null)).toBe(false);
+    expect(isGameState("save")).toBe(false);
+    expect(isGameState({ ...s, lodges: [] })).toBe(false);
+    expect(isGameState({ ...s, porters: "bad" })).toBe(false);
+    expect(isGameState({ ...s, cash: "100" })).toBe(false);
+
+    // Goal predicates.
+    const rich = newGame(22);
+    rich.policy.gear = true;
+    rich.morale = 75;
+    rich.lodges[0].rating = 4.5;
+    rich.day = DAYS_PER_YEAR;
+    rich.stats.income = 500_000;
+    rich.stats.guests = 2000;
+    for (let stop = 1; stop < STOPS.length; stop++) rich.lodges.push(newLodge(stop));
+    expect(GOALS.find((g) => g.id === "fair-boss")!.done(rich)).toBe(true);
+    expect(GOALS.find((g) => g.id === "five-star")!.done(rich)).toBe(true);
+    expect(GOALS.find((g) => g.id === "full-year")!.done(rich)).toBe(true);
+    expect(GOALS.find((g) => g.id === "yak")!.done(rich)).toBe(true);
+    expect(GOALS.find((g) => g.id === "glacier")!.done(rich)).toBe(true);
+    expect(GOALS.find((g) => g.id === "half-million")!.done(rich)).toBe(true);
+    expect(GOALS.find((g) => g.id === "legend")!.done(rich)).toBe(true);
   });
 });
 

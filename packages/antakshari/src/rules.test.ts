@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { cleanName, NAME_MAX } from "./protocol";
 import {
   castVote,
   cleanSettings,
   closeVote,
   createGame,
   DEFAULT_SETTINGS,
+  finish,
   finishSong,
   type GameState,
   nextTurn,
@@ -12,12 +14,14 @@ import {
   removePlayer,
   type Settings,
   singerSeat,
+  standings,
   startSinging,
   tooSlow,
   voteDecision,
   votesNeeded,
   winnersOf,
 } from "./rules";
+import { TURN_TIMING } from "./timing";
 
 const settings = (s: Partial<Settings> = {}): Settings => ({ ...DEFAULT_SETTINGS, ...s });
 const fixed = () => 0;
@@ -220,5 +224,133 @@ describe("leaving", () => {
     g = nextTurn(tooSlow(g));
     expect(g.phase).toBe("finished");
     expect(g.winners).toEqual([0]);
+  });
+
+  it("ignores unknown, already-left or finished-game removals, and keeps choices during think", () => {
+    let g = createGame([0, 1, 2], settings(), fixed);
+    g = finishSong(startSinging(g), "ज्ञ", [1, 2]);
+    g = nextTurn(closeVote(g));
+    expect(g.choices).toEqual(["ज्ञ", "ग", "ज"]);
+    expect(removePlayer(g, 99)).toBe(g);
+    g = removePlayer(g, 1);
+    expect(g.phase).toBe("result");
+    expect(g.choices).toEqual(["ज्ञ", "ग", "ज"]);
+    expect(removePlayer(g, 1)).toBe(g);
+    const done = finish(g);
+    expect(removePlayer(done, 0)).toBe(done);
+  });
+
+  it("removes a singer during vote and keeps the sung letter", () => {
+    let g = createGame([0, 1, 2], settings(), fixed);
+    const letter = g.choices[0];
+    g = finishSong(startSinging(g), "र", [1, 2]);
+    g = castVote(g, 1, true);
+    g = removePlayer(g, 0);
+    expect(g.phase).toBe("result");
+    expect(g.last?.outcome).toBe("left");
+    expect(g.choices).toEqual([letter]);
+    expect(g.voters).toEqual([]);
+  });
+});
+
+describe("protocol, timing, phase guards and standings", () => {
+  it("cleans player names and exposes positive turn timings", () => {
+    expect(cleanName("  Asha   Rai  ")).toBe("Asha Rai");
+    expect(cleanName("A".repeat(30))).toHaveLength(NAME_MAX);
+    expect(cleanName(42)).toBe("");
+    expect(TURN_TIMING.singMs).toBeGreaterThan(TURN_TIMING.voteMs);
+    expect(TURN_TIMING.resultMs).toBeGreaterThan(0);
+  });
+
+  it("preserves custom base settings when input fields are invalid", () => {
+    const base = settings({
+      alphabet: "latin",
+      thinkSeconds: 20,
+      lives: 5,
+      rounds: 10,
+      threshold: "all",
+    });
+    expect(
+      cleanSettings(
+        { alphabet: "bad", thinkSeconds: 7, lives: 9, rounds: 4, threshold: "bad" },
+        base,
+      ),
+    ).toEqual(base);
+  });
+
+  it("rejects duplicate seats and invalid phase transitions", () => {
+    expect(() => createGame([0, 0])).toThrow(RuleError);
+    const g = createGame([0, 1], settings(), fixed);
+    expect(() => closeVote(g)).toThrow(RuleError);
+    expect(() => nextTurn(g)).toThrow(RuleError);
+    expect(voteDecision(g)).toBeNull();
+    const singing = startSinging(g);
+    expect(() => startSinging(singing)).toThrow(RuleError);
+    expect(() => tooSlow(singing)).toThrow(RuleError);
+  });
+
+  it("decides unanimous down-votes, random letter after null ending, and voted-down tallies", () => {
+    let g = createGame([0, 1, 2], settings({ threshold: "half", lives: 2 }), fixed);
+    g = finishSong(startSinging(g), null, [1, 2]);
+    g = castVote(g, 1, false);
+    expect(voteDecision(g)).toBeNull();
+    g = castVote(g, 2, false);
+    expect(voteDecision(g)).toBe("voted-down");
+    const down = closeVote(g);
+    expect(down.last).toMatchObject({
+      outcome: "voted-down",
+      endLetter: null,
+      yes: 0,
+      no: 2,
+      knockedOut: false,
+    });
+
+    let g2 = createGame([0, 1, 2], settings({ threshold: "half" }), fixed);
+    g2 = finishSong(startSinging(g2), null, [1, 2]);
+    g2 = castVote(g2, 1, false);
+    const passed = closeVote(g2, fixed);
+    expect(passed.last).toMatchObject({
+      outcome: "counted",
+      endLetter: null,
+      yes: 1,
+      no: 1,
+      knockedOut: false,
+    });
+    expect(passed.choices).toHaveLength(1);
+  });
+
+  it("caps history at 20 turns, sorts standings, and filters top songs before comparing lives", () => {
+    let g = createGame([0, 1, 2], settings({ rounds: 10 }), fixed);
+    for (let i = 0; i < 23; i++) {
+      g = startSinging(g, g.choices[0]);
+      g = finishSong(g, "क", [0, 1, 2]);
+      for (const v of g.voters) g = castVote(g, v, true);
+      g = closeVote(g);
+      if (i < 22) g = nextTurn(g);
+    }
+    expect(g.history).toHaveLength(20);
+
+    const custom: GameState = {
+      ...createGame([0, 1, 2], settings(), fixed),
+      players: [
+        { seat: 0, songs: 0, lives: 3, out: false, left: false },
+        { seat: 1, songs: 2, lives: 1, out: false, left: false },
+        { seat: 2, songs: 2, lives: 2, out: false, left: false },
+      ],
+    };
+    expect(winnersOf(custom)).toEqual([2]);
+    expect(
+      standings({
+        ...custom,
+        players: [
+          { seat: 0, songs: 5, lives: 0, out: true, left: false },
+          ...custom.players.slice(1),
+          custom.players[0],
+        ],
+      }).map((p) => p.seat),
+    ).toEqual([2, 1, 0, 0]);
+    expect(
+      winnersOf({ ...custom, players: custom.players.map((p) => ({ ...p, out: true })) }),
+    ).toEqual([]);
   });
 });

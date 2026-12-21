@@ -14,6 +14,7 @@ import {
  * a player back after a reload or a dropped connection.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { withSeatTicket } from "@/lib/game-server";
 import { useTableExtras } from "@/lib/use-talk";
 
 const SAVED = "khelghar:quiz:seat";
@@ -111,7 +112,9 @@ export function useQuizRoom() {
       setConn({ status: "connecting" });
       try {
         const options: JoinOptions = { name, category };
-        attach(await (await sdkClient()).create(ROOM_NAME, options));
+        attach(
+          await (await sdkClient()).create(ROOM_NAME, await withSeatTicket(ROOM_NAME, options)),
+        );
       } catch (e) {
         setConn({ status: "error", message: friendlyError(e) });
       }
@@ -124,7 +127,7 @@ export function useQuizRoom() {
       setConn({ status: "connecting" });
       try {
         const options: JoinOptions = { name };
-        attach(await (await sdkClient()).joinById(code, options));
+        attach(await (await sdkClient()).joinById(code, await withSeatTicket(ROOM_NAME, options)));
       } catch (e) {
         setConn({ status: "error", message: friendlyError(e, code) });
       }

@@ -4,7 +4,7 @@ import { GUESS_WORDS } from "../data/guesses";
 import { isWellFormed, normalize, splitAksharas } from "./akshara";
 import { answerFor, kathmanduDate, puzzleNumber, todaysPuzzle } from "./daily";
 import { MAX_GUESSES, newGame, submitGuess, WORD_LENGTH, wordChecker } from "./game";
-import { appendInput, backspace, fitInput, keyStates, signPreview } from "./keyboard";
+import { appendInput, backspace, canAdd, fitInput, keyStates, signPreview } from "./keyboard";
 import { shareText } from "./share";
 import { currentStreak, emptyStats, parseStats, recordGame } from "./stats";
 
@@ -151,8 +151,76 @@ describe("stats", () => {
     s = recordGame(s, won(4, 2));
     expect(s.currentStreak).toBe(1);
     expect(s.maxStreak).toBe(2);
+    expect(currentStreak(s, 4)).toBe(1);
+    expect(currentStreak(s, 5)).toBe(1);
     expect(currentStreak(s, 6)).toBe(0);
+    expect(currentStreak(emptyStats(), 1)).toBe(0);
     expect(parseStats(JSON.stringify(s))).toEqual(s);
     expect(parseStats("not json")).toEqual(emptyStats());
+    expect(parseStats(null)).toEqual(emptyStats());
+    expect(parseStats('{"distribution":[2,3]}').distribution).toEqual([2, 3, 0, 0, 0, 0]);
+    expect(parseStats('{"distribution":[1,1,1,1,1,1,9,9]}').distribution).toHaveLength(MAX_GUESSES);
+
+    // Playing games are not recorded; losses increment played and reset currentStreak without incrementing won.
+    const playing = newGame(5, "किताब");
+    expect(recordGame(s, playing)).toBe(s);
+    const lost = { ...playing, status: "lost" as const, guesses: won(5, 6).guesses };
+    const afterLoss = recordGame(s, lost);
+    expect(afterLoss.played).toBe(4);
+    expect(afterLoss.won).toBe(3);
+    expect(afterLoss.currentStreak).toBe(0);
+  });
+});
+
+describe("partial matches, malformed guesses, share URLs, key upgrades and month boundaries", () => {
+  it("does not win on a partial tile match, rejects malformed aksharas, and always accepts the answer", () => {
+    const g = newGame(2, "किताब");
+    // 2 of 3 tiles match ("कि", "ता"), 3rd does not -> still playing, not won!
+    const partial = submitGuess(g, "किताक", () => true);
+    expect(partial.ok).toBe(true);
+    if (partial.ok) expect(partial.state.status).toBe("playing");
+
+    // 3 aksharas where the first has two vowel signs -> bad-letters.
+    expect(submitGuess(g, "किाताब", () => true)).toEqual({ ok: false, error: "bad-letters" });
+
+    // The answer itself is accepted even when isWord returns false.
+    const direct = submitGuess(g, "किताब", () => false);
+    expect(direct.ok && direct.state.status).toBe("won");
+
+    // Lost shareText shows X/6 and optional URL.
+    let lost = g;
+    for (let i = 0; i < MAX_GUESSES; i++) {
+      const r = submitGuess(lost, "कागज", isWord);
+      if (r.ok) lost = r.state;
+    }
+    expect(shareText(lost, "https://khelghar.app/akshar")).toContain("Akshar #2 X/6");
+    expect(shareText(lost, "https://khelghar.app/akshar")).toContain("https://khelghar.app/akshar");
+  });
+
+  it("tracks present/correct key upgrades, sign previews and cross-month puzzle numbers", () => {
+    expect(puzzleNumber("2027-01-19")).toBe(32);
+    expect(appendInput("क", "abc")).toBeNull();
+    expect(canAdd("क", "ि")).toBe(true);
+    expect(canAdd("कि", "ा")).toBe(false);
+    expect(signPreview("कि", "ा")).toBe("◌ा");
+
+    // Guess 1: "बजार" vs "किताब" -> ब is present, र is absent; Guess 2: "किताब" -> ब upgrades to correct; Guess 3 check no downgrade.
+    const g0 = newGame(1, "किताब");
+    const r1 = submitGuess(g0, "बजार", isWord);
+    if (!r1.ok) throw new Error(r1.error);
+    expect(keyStates(r1.state.guesses, "किताब")["ब"]).toBe("present");
+
+    // Vowel sign not in answer ("ो") gets absent; halant is skipped; correct vowel sign ("ि") gets correct.
+    const r2 = submitGuess(r1.state, "कस्तोम", () => true);
+    if (!r2.ok) throw new Error(r2.error);
+    const ks2 = keyStates(r2.state.guesses, "किताब");
+    expect(ks2["ो"]).toBe("absent");
+    expect(ks2["्"]).toBeUndefined();
+
+    const r3 = submitGuess(r2.state, "किताब", isWord);
+    if (!r3.ok) throw new Error(r3.error);
+    const ks3 = keyStates([...r3.state.guesses, ...r1.state.guesses], "किताब");
+    expect(ks3["ब"]).toBe("correct");
+    expect(ks3["ि"]).toBe("correct");
   });
 });

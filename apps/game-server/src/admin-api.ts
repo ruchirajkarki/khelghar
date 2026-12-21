@@ -2,11 +2,13 @@
  * Admin endpoints for the site's admin area (never for browsers):
  *   GET  /admin/rooms             open rooms with who is seated
  *   POST /admin/rooms/:id/close   disconnect everyone and close a room
+ *   POST /admin/access/refresh    re-read which games are restricted
  * Both need `Authorization: Bearer <KHELGHAR_INTERNAL_SECRET>`. Caddy also
  * refuses /admin/* from the internet, so only the site (inside Docker) reaches them.
  */
 import { timingSafeEqual } from "node:crypto";
 import { type defineServer, matchMaker } from "@colyseus/core";
+import { forgetRestrictedGames } from "./access";
 import { INTERNAL_ENABLED, INTERNAL_SECRET } from "./config";
 
 type ExpressApp = Parameters<NonNullable<Parameters<typeof defineServer>[0]["express"]>>[0];
@@ -77,5 +79,10 @@ export function adminRoutes(expressApp: ExpressApp) {
     } catch (e) {
       res.status(404).json({ error: e instanceof Error ? e.message : "No such room" });
     }
+  });
+
+  app.post("/admin/access/refresh", async (_req, res) => {
+    forgetRestrictedGames();
+    res.json({ ok: true });
   });
 }

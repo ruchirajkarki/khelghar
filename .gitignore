@@ -47,5 +47,5 @@ dist/
 .turbo/
 
 # mutation testing (StrykerJS)
-reports/mutation/
+**/reports/mutation/
 .stryker-tmp/
