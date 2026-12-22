@@ -1013,7 +1013,7 @@ B: Then it's for you. I'll send it round. Eat it lying down.`,
         nudge: "You, dear.",
         talk: [
           {
-            when: (w) => w.clicks >= 2,
+            when: (w) => w.clicks >= 3,
             says: `
 A: They're putting dials in down here. No operator. You just turn a number.
 A: And head office has had a letter from your town. About clicks.

@@ -277,7 +277,11 @@ export function PartyLineGame() {
       }
       const mine = now.current.stripPair;
       if (notch.current && mine !== null) notch.current.style.left = `${spots.pairs[mine].x}px`;
-      if (desk.current) desk.current.style.setProperty("--edge", `${spots.edge}px`);
+      if (desk.current) {
+        // The desk starts where the shelf ends.
+        desk.current.style.setProperty("--edge", `${spots.edge}px`);
+        desk.current.style.top = `${spots.edge}px`;
+      }
       for (const [line, el] of holes.current) {
         const at = spots.jacks[line];
         el.style.transform = `translate(${at.x}px, ${at.y}px)`;
@@ -461,32 +465,14 @@ export function PartyLineGame() {
             </button>
           </div>
 
-          {(at.hint || at.needs) && (
-            <div className="pointer-events-none absolute inset-x-0 top-12 flex flex-col items-center gap-1 px-3 sm:top-3">
-              {at.hint && (
-                <p
-                  key={at.hint}
-                  className="pl-in rounded-[3px] bg-[#efe4ca] px-3 py-1 text-center text-[0.95rem] leading-snug font-semibold text-[#2b2119] shadow-[0_2px_6px_rgb(0_0_0/0.5)]"
-                >
-                  {at.hint}
-                </p>
-              )}
-              {at.needs && (
-                <ul className="flex justify-center gap-1 text-sm leading-tight sm:absolute sm:top-11 sm:left-3 sm:flex-col sm:gap-1.5">
-                  {at.needs.map((n) => (
-                    <li
-                      key={n.need}
-                      className={`rounded-[3px] px-2 py-1 ${n.met ? "bg-[#35503f] text-[#dfe9d6]" : "bg-[#0b0a09]/80 ring-1 ring-[#efe4ca]/35 ring-inset"}`}
-                    >
-                      <span className={n.met ? "line-through" : ""}>
-                        <span className="sm:hidden">{n.short}</span>
-                        <span className="hidden sm:inline">{n.text}</span>
-                      </span>
-                      <span className="sr-only">{n.met ? ", on the way" : ", still needed"}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+          {at.hint && (
+            <div className="pointer-events-none absolute inset-x-0 top-12 flex justify-center px-3 sm:top-3">
+              <p
+                key={at.hint}
+                className="pl-in rounded-[3px] bg-[#efe4ca] px-3 py-1 text-center text-[0.95rem] leading-snug font-semibold text-[#2b2119] shadow-[0_2px_6px_rgb(0_0_0/0.5)]"
+              >
+                {at.hint}
+              </p>
             </div>
           )}
 
@@ -508,7 +494,23 @@ export function PartyLineGame() {
             <LabelCard ref={card} {...cardFor(shift.current, looking)} />
           )}
 
-          <div ref={desk} className="pointer-events-none absolute inset-x-0 bottom-0 h-[9.6rem]">
+          <div ref={desk} className="pointer-events-none absolute inset-x-0 bottom-0">
+            {at.needs && (
+              <ul className="absolute inset-x-0 top-1.5 flex justify-center gap-1 text-sm leading-tight">
+                {at.needs.map((n) => (
+                  <li
+                    key={n.need}
+                    className={`rounded-[3px] px-2 py-1 ${n.met ? "bg-[#35503f] text-[#dfe9d6]" : "bg-[#0b0a09]/80 ring-1 ring-[#efe4ca]/35 ring-inset"}`}
+                  >
+                    <span className={n.met ? "line-through" : ""}>
+                      <span className="sm:hidden">{n.short}</span>
+                      <span className="hidden sm:inline">{n.text}</span>
+                    </span>
+                    <span className="sr-only">{n.met ? ", on the way" : ", still needed"}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
             {at.strip && (
               <div
                 className="absolute inset-x-2 bottom-[4.45rem] mx-auto w-fit max-w-[calc(100%-1rem)] sm:max-w-2xl sm:min-w-[26rem]"
@@ -553,7 +555,7 @@ export function PartyLineGame() {
                 {t.slip.map((row) => (
                   <span
                     key={row}
-                    className={`pl-hand block truncate pt-0.5 font-bold ${t.slip.length > 1 ? "text-[0.9rem] leading-[1.05]" : "text-base leading-tight"}`}
+                    className={`pl-hand pt-0.5 font-bold ${t.slip.length > 1 ? "block truncate text-[0.9rem] leading-[1.05]" : row.length > 10 ? "line-clamp-2 text-[0.9rem] leading-[1.05]" : "block truncate text-base leading-tight"}`}
                   >
                     {row}
                   </span>
@@ -627,7 +629,12 @@ export function PartyLineGame() {
           </ul>
           {report.facts.length > 0 && (
             <div className="mt-4 border-t border-[#2b2119]/25 pt-3">
-              <h3 className="font-sans text-sm font-semibold text-[#6d5437]">Only you know</h3>
+              <h3
+                style={{ fontFamily: "inherit" }}
+                className="text-sm font-semibold text-[#6d5437]"
+              >
+                Only you know
+              </h3>
               <ul className="pl-hand mt-1 space-y-1 text-lg leading-snug">
                 {report.facts.map((f) => (
                   <li key={f}>
@@ -783,13 +790,17 @@ function Ending({
     <Sheet>
       <h2 className="pl-hand text-3xl font-bold">{end.title}</h2>
       <p className="mt-2 text-[1.08rem] leading-snug">{end.text}</p>
-      <h3 className="font-sans mt-4 text-sm font-semibold text-[#6d5437]">What you did</h3>
+      <h3 style={{ fontFamily: "inherit" }} className="mt-4 text-sm font-semibold text-[#6d5437]">
+        What you did
+      </h3>
       <ul className="mt-1 space-y-1 leading-snug">
         {because(world).map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>
-      <h3 className="font-sans mt-4 text-sm font-semibold text-[#6d5437]">And after that</h3>
+      <h3 style={{ fontFamily: "inherit" }} className="mt-4 text-sm font-semibold text-[#6d5437]">
+        And after that
+      </h3>
       <ul className="mt-1 space-y-1.5 leading-snug">
         {epilogue(world).map((line) => (
           <li key={line}>{line}</li>

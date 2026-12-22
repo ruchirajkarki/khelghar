@@ -30,7 +30,7 @@ Someone who does the job properly and never listens gets "The long way up". Endi
 | Ending              | When                                                 |
 | ------------------- | ---------------------------------------------------- |
 | Nobody rang         | 40% or more of all calls went nowhere                |
-| A click on the line | you were heard listening four times or more          |
+| A click on the line | you were heard listening five times or more          |
 | Three days          | on Sunday not everyone who was needed got the call   |
 | The long way up     | the shift went down (fewer than two reasons)         |
 | High and dry        | the shift was called off, but nobody can prove why   |

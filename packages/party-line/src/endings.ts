@@ -6,7 +6,7 @@ import type { Flag, World } from "./world";
 const has = (w: World, f: Flag) => w.flags.includes(f);
 export const shiftOff = (w: World) => reasons(w) >= 2;
 export const truthOut = (w: World) => has(w, "inspector") || has(w, "letterInBook");
-export const MAX_CLICKS = 4;
+export const MAX_CLICKS = 5;
 /** Nobody bothers ringing if this share of calls goes nowhere. */
 export const MAX_MISSED = 0.4;
 

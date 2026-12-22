@@ -91,7 +91,7 @@ cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
 cam.location, cam.rotation_euler, cam.data.lens = (0, -16, 5.4), (math.radians(76.6), 0, 0), 68
 scene.collection.objects.link(cam)
 scene.camera = cam
-for at, power, rgb, size in (((-3, -6, 8), 520, (1, 0.78, 0.52), 2.5), ((5, -7, 3), 140, (0.7, 0.82, 1), 4), ((0, -9, 1), 60, (1, 0.8, 0.6), 5)):
+for at, power, rgb, size in (((-3, -6, 8), 820, (1, 0.78, 0.52), 2.5), ((5, -7, 3), 140, (0.7, 0.82, 1), 4), ((0, -9, 1), 60, (1, 0.8, 0.6), 5)):
     lamp = bpy.data.objects.new("lamp", bpy.data.lights.new("lamp", "AREA"))
     lamp.data.energy, lamp.data.color, lamp.data.size = power, rgb, size
     lamp.location = at
