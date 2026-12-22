@@ -354,8 +354,8 @@ describe("what hunts", () => {
 });
 
 describe("being caught", () => {
-  it("costs only the pups since your last perch", () => {
-    const g = new Game(hall("M..............", ".....P..H..P..", ""));
+  it("costs one pup at most, and none you brought to a perch", () => {
+    const g = new Game(hall("M...............", ".....P..H..P..P.", ""));
     const go = (x: number, y: number) => {
       for (let i = 0; i < 900; i++) {
         const dx = x - g.bat.x;
@@ -365,19 +365,22 @@ describe("being caught", () => {
         g.step({ x: dx / l, y: dy / l });
       }
     };
-    const [a, b] = g.pups;
+    const [a, b, c] = g.pups;
     go(a.x, a.y - 0.3);
     go(g.cave.perches[0].x, g.cave.perches[0].y);
     expect(a.state).toBe("safe");
     go(b.x, b.y - 0.3);
-    expect(b.state).toBe("riding");
+    go(c.x, c.y - 0.3);
+    expect([b.state, c.state]).toEqual(["riding", "riding"]);
     (g as unknown as { caughtBy: (h: object) => void }).caughtBy({ kind: "snag" });
     expect(g.status).toBe("caught");
     expect(g.voice("chirp")).toBe(false);
     run(g, TUNING.blackout + 0.1);
     expect(g.status).toBe("flying");
     expect(a.state).toBe("safe");
-    expect(b.state).toBe("lost");
+    expect(b.state).toBe("safe");
+    expect(c.state).toBe("lost");
+    expect(c.x).toBe(c.home.x);
     expect(g.bat.x).toBeCloseTo(g.cave.perches[0].x, 0);
     expect(g.result().marks.unseen).toBe(false);
   });

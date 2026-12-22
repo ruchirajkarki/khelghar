@@ -21,7 +21,7 @@ const VOICES: Record<SoundKind, [string, number, number]> = {
   splash: ["#bfe0dc", 0.95, 1.2],
   drip: ["#a9cfd0", 0.75, 1.3],
   bump: ["#d8c7ac", 0.7, 0.8],
-  step: ["#ff6a3c", 0.8, 0.4],
+  step: ["#f0764e", 0.5, 0.4],
   bubbles: ["#ff6a3c", 0.9, 0.7],
   hiss: ["#ff5a34", 1.1, 0.7],
 };

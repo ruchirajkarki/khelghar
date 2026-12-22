@@ -265,9 +265,14 @@ export function EcholightGame() {
             say(`That's all of them. ${out} Chirp to keep them calm: a frightened pup peeps.`, 7);
           }
         } else if (e.type === "perch" && (e.saved || g.time > 1)) {
-          say(e.saved ? "Safe perch. You keep these pups if you're caught." : "Safe perch.", 3);
+          say(e.saved ? "Safe perch. These pups can't be lost again." : "Safe perch.", 3);
         } else if (e.type === "caught")
-          say("Caught! You wriggle free, back to your last perch.", 4);
+          say(
+            g.riding.length
+              ? "Caught! You wriggle free, but your newest pup is lost again."
+              : "Caught! You wriggle free, back to your last perch.",
+            4,
+          );
         else if (e.type === "needPups") {
           say(
             e.left === 1

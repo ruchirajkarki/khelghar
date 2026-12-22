@@ -60,7 +60,7 @@ Hunters are blind. They sleep until a sound reaches them, and a silent bat can p
 
 Ways to fool them: a crystal's ring or a falling stone is a newer sound, so they go to that; and for 1.1 s after a drip reaches a hunter it hears nothing else ("the drip hid you").
 
-**Being caught** costs little: you wake on your last perch, everything goes back to sleep, and pups found since that perch are back where they were. Pups you have brought to a perch stay yours.
+**Being caught** costs little: you wake on your last perch, everything goes back to sleep, and the last pup you found is back where it was. Pups you have brought to a perch are never lost.
 
 ### Marks
 

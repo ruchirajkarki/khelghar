@@ -79,6 +79,7 @@ export interface Pup {
   x: number;
   y: number;
   state: PupState;
+  foundAt: number;
   answerAt: number;
 }
 
@@ -187,7 +188,13 @@ export class Game {
     this.perch = { ...cave.start };
     this.bat.x = cave.start.x;
     this.bat.y = cave.start.y;
-    this.pups = cave.pups.map((home) => ({ home, ...home, state: "lost", answerAt: 0 }));
+    this.pups = cave.pups.map((home) => ({
+      home,
+      ...home,
+      state: "lost",
+      foundAt: 0,
+      answerAt: 0,
+    }));
     this.moths = cave.moths.map((home) => ({ home, ...home, eaten: false, drawnUntil: 0 }));
     this.stones = cave.stones.map((s) => ({ x: s.x, y: s.y, state: "hanging", v: 0 }));
     this.hunters = [];
@@ -374,6 +381,7 @@ export class Game {
     for (const p of this.pups) {
       if (p.state !== "lost" || !near(p, 1.15)) continue;
       p.state = "riding";
+      p.foundAt = this.time;
       this.calm = TUNING.calmFor;
       this.events.push({ type: "pupFound", pup: p });
     }
@@ -411,16 +419,18 @@ export class Game {
     this.events.push({ type: "caught", by: h.kind });
   }
 
-  /** Back on the last perch. Pups you hadn't brought to one are back where you found them. */
+  /** Back on the last perch. The newest pup you hadn't brought to one is back where it was. */
   private wake() {
     this.status = "flying";
     Object.assign(this.bat, { x: this.perch.x, y: this.perch.y, vx: 0, vy: 0 });
     this.trail = [];
     this.calm = TUNING.calmFor;
     this.breaths = TUNING.breaths;
+    const newest = this.riding.sort((a, b) => b.foundAt - a.foundAt)[0];
+    if (newest) newest.state = "lost";
     for (const p of this.pups) {
-      const to = p.state === "safe" ? this.perch : p.home;
-      if (p.state === "riding") p.state = "lost";
+      if (p.state === "riding") p.state = "safe";
+      const to = p.state === "lost" ? p.home : this.perch;
       p.x = to.x;
       p.y = to.y;
     }
