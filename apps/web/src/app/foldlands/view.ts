@@ -124,7 +124,15 @@ export class FoldView {
 
   private drag: Drag | null = null;
   /** While something plays, pulls and taps wait. */
-  private busy = false;
+  private get busy() {
+    return this.playingNow;
+  }
+  private set busy(on: boolean) {
+    this.playingNow = on;
+    // For the browser checks, like data-view and data-line: wait for the paper to rest.
+    this.renderer.domElement.dataset.busy = on ? "1" : "";
+  }
+  private playingNow = false;
   private run = 0;
   private frame = 0;
   private last = 0;
@@ -132,8 +140,10 @@ export class FoldView {
   private dirty = true;
   private paperMoved = true;
   private clock = 0;
-  private target = { x: 0, z: 0, far: 10 };
-  private at = { x: 0, z: 0, far: 10 };
+  private target = { x: 0, z: 0, far: 10, shift: 0 };
+  private at = { x: 0, z: 0, far: 10, shift: 0 };
+  /** Height in pixels of the words and buttons lying along the bottom. */
+  private foot = 84;
   private fresh = true;
   private walker = { x: 0, z: 0, y: 0, facing: 0, aim: 0, stride: 0, swing: 0, hop: 0, sail: 0 };
   private carried = false;
@@ -201,7 +211,7 @@ export class FoldView {
       this.deskThings.push({ mesh, side, off });
     };
     thing("inkpot", [-1, -1], [-0.95, -0.15], 0.3, 1.15);
-    thing("pencil", [1, 0], [0.55, -1.1], -1.75);
+    thing("pencil", [1, 0], [0.5, -1.3], 0.09);
     thing("envelopes", [1, 1], [1.05, -0.35], -0.35, 1.1);
     thing("dividers", [-1, 1], [-0.7, -0.1], 0.5, 1.1);
     thing("envelopes", [-1, 0], [-1.3, -0.3], 1.3, 1.1);
@@ -427,8 +437,8 @@ export class FoldView {
     const up = right.clone().cross(forward);
     let far = 5;
     // Room for the words along the top and the buttons along the bottom.
-    const top = 1 - (2 * 62) / height;
-    const bottom = 1 - (2 * 74) / height;
+    const head = 58;
+    const free = Math.max(0.25, 1 - (head + this.foot) / height);
     for (const px of [x0 - 0.12, x1 + 0.12])
       for (const pz of [z0 - 0.1, z1 + 0.1])
         for (const py of [0, 0.55]) {
@@ -436,10 +446,10 @@ export class FoldView {
           const deep = v.dot(forward);
           far = Math.max(far, Math.abs(v.dot(right)) / (tan * wide * 0.96) - deep);
           const h = v.dot(up);
-          far = Math.max(far, Math.abs(h) / (tan * (h > 0 ? top : bottom)) - deep);
+          far = Math.max(far, Math.abs(h) / (tan * free) - deep);
         }
-    this.target = { x: cx, z: cz, far: Math.min(far, 34) };
-    this.renderer.domElement.dataset.view = `${cx},${cz},${this.target.far}`;
+    this.target = { x: cx, z: cz, far: Math.min(far, 34), shift: (this.foot - head) / 2 };
+    this.renderer.domElement.dataset.view = `${cx},${cz},${this.target.far},${this.target.shift}`;
     if (this.fresh) {
       this.at = { ...this.target };
       this.fresh = false;
@@ -454,9 +464,25 @@ export class FoldView {
     this.camera.updateMatrixWorld();
   }
 
+  /** Keep the map in the middle of the space the words and buttons leave free. */
+  private centre() {
+    const { width, height } = this.size;
+    this.camera.setViewOffset(width, height, 0, this.at.shift, width, height);
+  }
+
+  /** The panel along the bottom changed height: make room for it. */
+  setFoot(px: number) {
+    if (Math.abs(px - this.foot) < 2) return;
+    this.foot = Math.min(px, this.size.height * 0.33);
+    this.aimCamera();
+  }
+
+  private size = { width: 1, height: 1 };
+
   private fit() {
     const { width, height } = this.host.getBoundingClientRect();
     if (!width || !height) return;
+    this.size = { width, height };
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
@@ -503,7 +529,7 @@ export class FoldView {
   private readonly onDown = (e: PointerEvent) => {
     if (this.drag || !e.isPrimary || e.button > 0) return;
     this.events.onGrab();
-    if (this.busy || this.underneath) return;
+    if (this.busy || this.underneath || this.cheer) return;
     const from = this.ground(e);
     if (!from) return;
     const cell = this.cellAt(from);
@@ -721,10 +747,10 @@ export class FoldView {
       this.guide.scale.set(vx ? 0.035 : a1 - a0, 1, vx ? a1 - a0 : 0.035);
       this.guide.position.set(
         vx ? pull.line * sign : (a0 + a1) / 2,
-        0.16,
+        0.035,
         vx ? (a0 + a1) / 2 : pull.line * sign,
       );
-      this.guide.material.opacity = 0.75;
+      this.guide.material.opacity = 0.7;
       this.guide.material.depthTest = false;
       this.guide.renderOrder = 5;
     }
@@ -1057,7 +1083,8 @@ export class FoldView {
       moving = true;
       return next;
     };
-    for (const k of ["x", "z", "far"] as const) this.at[k] = near(this.at[k], this.target[k], 5);
+    for (const k of ["x", "z", "far", "shift"] as const)
+      this.at[k] = near(this.at[k], this.target[k], 5);
     const { map, journey, walker } = this;
     if (!map || !journey) return moving;
     let side: number = sideUp(journey.paper, journey.at);
@@ -1134,6 +1161,7 @@ export class FoldView {
   private draw() {
     const { map, lay, sheet, journey, scene, walker } = this;
     this.placeCamera(0, 0, this.at.far);
+    this.centre();
     if (!map || !lay || !sheet || !journey) return;
     if (this.paperMoved) {
       sheet.update(lay, this.bend);
@@ -1172,7 +1200,7 @@ export class FoldView {
         showing &&
         !under &&
         lay.top.get(spotKey(paper.x[prop.cell], paper.y[prop.cell])) === prop.cell;
-      const seen = rubble || c.stand > 0.01 || (this.bend?.moving[prop.cell] ?? 0) || this.carried;
+      const seen = rubble || c.stand > 0.03;
       if (!seen) {
         mesh.setMatrixAt(slot, matrix.makeScale(0, 0, 0));
         continue;
@@ -1198,7 +1226,8 @@ export class FoldView {
         .multiplyScalar(Math.cos(tip) * tall)
         .addScaledVector(back, -Math.sin(tip) * 0.45);
       const squash = Math.max(0.02, Math.cos(tip));
-      const s = prop.scale;
+      // Closing, it folds away into the paper.
+      const s = prop.scale * (rubble ? 1 : 0.4 + 0.6 * Math.min(1, c.stand));
       // Depth collapses towards the paper as a pop-up closes.
       sz.multiplyScalar(squash * 0.7 + 0.3);
       place.copy(spot.position).addScaledVector(up, 0.004);
@@ -1297,9 +1326,9 @@ export class FoldView {
   };
   private readonly nightTone = {
     sun: new THREE.Color(0xbfcaff),
-    sky: new THREE.Color(0x98a4e0),
-    low: new THREE.Color(0x4c4266),
-    desk: new THREE.Color(0x6a6c9c),
+    sky: new THREE.Color(0xb9c3f2),
+    low: new THREE.Color(0x6d6390),
+    desk: new THREE.Color(0x8486b4),
   };
 
   private lighting() {
@@ -1308,12 +1337,12 @@ export class FoldView {
     this.sun.intensity = 2.5 - 0.7 * n;
     this.sky.color.lerpColors(this.dayTone.sky, this.nightTone.sky, n);
     this.sky.groundColor.lerpColors(this.dayTone.low, this.nightTone.low, n);
-    this.sky.intensity = 1.55 - 0.1 * n;
+    this.sky.intensity = 1.55 + 0.25 * n;
     this.desk.material.color.lerpColors(this.dayTone.desk, this.nightTone.desk, n);
     this.light.through.value = 0.55 - 0.2 * n;
-    // Low light from the upper left, so folds and pop-ups throw shadows across the page.
+    // Low light from the left, a little in front, so folds and pop-ups throw shadows across the page.
     const reach = Math.max(3.2, this.at.far * 0.34);
-    this.sun.position.set(-4.2, 7.5, -3.4);
+    this.sun.position.set(-4.4, 7.2, 2.4);
     this.sun.target.position.set(0, 0, 0);
     const s = this.sun.shadow.camera;
     if (Math.abs(s.right - reach) > 0.2) {

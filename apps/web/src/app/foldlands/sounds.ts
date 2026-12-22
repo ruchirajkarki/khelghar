@@ -90,8 +90,10 @@ export class Sounds {
 
   setOn(on: boolean) {
     this.on = on;
+    // The first tap starts the sound; browsers refuse it before that.
+    if (!this.context) return;
     if (on) this.wake();
-    else if (this.context?.state === "running") void this.context.suspend();
+    else void this.context.suspend();
   }
 
   setHidden(hidden: boolean) {

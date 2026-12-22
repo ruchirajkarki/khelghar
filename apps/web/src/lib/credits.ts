@@ -164,6 +164,16 @@ export const CREDITS: CreditSection[] = [
         license: "Generated for Khelghar with Google Gemini; Google's generative AI terms apply",
         note: "Cut out and packed into one sheet per game (apps/web/public/art). Each game falls back to its code-drawn art if the sheet doesn't load.",
       },
+      {
+        id: "foldlands-sounds",
+        name: "Recordings of paper, a map, a stamp, a bell, oars, birds and crickets",
+        by: "Anthousai, kindofjo, jakobhandersen, Breviceps, eyesonlegs, krb21, I.fekry, steffcaffrey, SkibkaMusic, WhisperingEarth and Nox_Sound, on Freesound",
+        usedIn: "Foldlands (every sound)",
+        license: "CC0 1.0",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://freesound.org/",
+        note: "Freesound numbers 398896, 851276, 181053, 181054, 181055, 447931, 464302, 118606, 470710, 452379, 478973, 798842 and 482118. We cut, filtered, levelled and looped them (apps/web/scripts/art/foldlands-sounds.py).",
+      },
     ],
   },
   {

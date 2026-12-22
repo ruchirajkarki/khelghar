@@ -40,7 +40,7 @@ export interface Scenery {
   seed: number;
 }
 
-const NIGHT_TINT = 0x8f9ad8;
+const NIGHT_TINT = 0xb7c0f4;
 
 export function sceneryOf(map: FoldMap): Scenery {
   const text = printMap(map);

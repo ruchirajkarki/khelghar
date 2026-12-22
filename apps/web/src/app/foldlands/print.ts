@@ -278,6 +278,17 @@ function drawWay(g: CanvasRenderingContext2D, x: number, y: number, mask: number
     g.stroke();
     return;
   }
+  if (ends.length === 1) {
+    // A way that starts or stops here ends round.
+    const { fillStyle } = g;
+    g.fillStyle = g.strokeStyle;
+    g.beginPath();
+    g.arc(x, y, g.lineWidth / 2, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = fillStyle;
+    line(g, x + ends[0][0], y + ends[0][1], x, y);
+    return;
+  }
   for (const [ex, ey] of ends) line(g, x + ex, y + ey, x - ex * 0.12, y - ey * 0.12);
 }
 

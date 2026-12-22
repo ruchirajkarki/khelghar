@@ -20,6 +20,7 @@ before changing the game, and update the doc in the same change.
 | Everest Climb                         | [everest.md](everest.md)                   | Playable                |
 | Lukamari (hide and seek)              | [lukamari.md](lukamari.md)                 | Playable                |
 | Tihar Lights                          | [tihar-lights.md](tihar-lights.md)         | Playable                |
+| Foldlands                             | [foldlands.md](foldlands.md)               | Playable                |
 | Chungi                                | [chungi.md](chungi.md)                     | Playable                |
 | Momo Shop Rush                        | [momo-shop.md](momo-shop.md)               | Playable                |
 | Mokshapat (snakes and ladders)        | [mokshapat.md](mokshapat.md)               | Playable                |

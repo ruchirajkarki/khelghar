@@ -91,6 +91,7 @@ export function FoldlandsGame() {
   const [copied, setCopied] = useState(false);
 
   const stage = useRef<HTMLDivElement>(null);
+  const foot = useRef<HTMLDivElement>(null);
   const view = useRef<FoldView | null>(null);
   const sounds = useRef<Sounds | null>(null);
   const worker = useRef<Worker | null>(null);
@@ -250,6 +251,17 @@ export function FoldlandsGame() {
     };
   }, [folded, tap, blocked]);
 
+  // The map keeps clear of whatever lies along the bottom.
+  useEffect(() => {
+    const el = foot.current;
+    if (!el || status !== "ready") return;
+    const tell = () => view.current?.setFoot(el.offsetHeight);
+    tell();
+    const watch = new ResizeObserver(tell);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [status]);
+
   useEffect(() => sounds.current?.setOn(soundOn), [soundOn]);
   const side = sideUp(journey.paper, journey.at);
   useEffect(() => sounds.current?.setSide(under ? ((1 - side) as 0 | 1) : side), [side, under]);
@@ -333,6 +345,15 @@ export function FoldlandsGame() {
     const v = view.current;
     const { play: p, journey: j, won: over } = now.current;
     if (!v || v.isBusy || over) return;
+    // The solver takes a letter within reach as delivered, so point it out first.
+    const waitingDoor = houses(p.map).some(
+      (h, i) =>
+        !(j.delivered & (1 << i)) && sideUp(j.paper, h.cell) === h.side && pathTo(p.map, j, h.cell),
+    );
+    if (waitingDoor && !p.map.meet) {
+      setNote("A road already goes to a door with a letter over it. Tap the door.");
+      return;
+    }
     setWaiting("hint");
     const answer = await ask({ ask: "hint", map: printMap(p.map), from: j });
     setWaiting(null);
@@ -399,7 +420,7 @@ export function FoldlandsGame() {
         setHand({ ...from, dx: to.x - from.x, dy: to.y - from.y });
       } else {
         const door = houses(now.current.play.map)[0].cell;
-        const p = at(j.paper.x[door] + 0.5, j.paper.y[door] + 0.4);
+        const p = at(j.paper.x[door] + 0.55, j.paper.y[door] + 0.62);
         setHand({ ...p, dx: 0, dy: 0 });
       }
     };
@@ -515,6 +536,7 @@ export function FoldlandsGame() {
         aria-describedby="foldlands-keys"
         // biome-ignore lint/a11y/noNoninteractiveTabindex: the map is played with keys as well as by hand
         tabIndex={0}
+        onPointerDown={() => sounds.current?.wake()}
         onKeyDown={onKey}
         className={`relative overflow-hidden rounded-md bg-[#2a1a12] text-[#f3e8d0] select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
           full ? "min-h-0 flex-1" : "h-[min(74dvh,46rem)] min-h-[26rem]"
@@ -542,7 +564,10 @@ export function FoldlandsGame() {
         )}
         {hand && !won && <Hand {...hand} />}
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-2.5 p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:p-4">
+        <div
+          ref={foot}
+          className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-2.5 p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:p-4"
+        >
           <div aria-live="polite" className="flex max-w-full justify-center">
             {!won && message && (
               <p className="max-w-[34rem] rounded-[3px] bg-[#fbf7ec] px-3 py-1.5 text-center text-sm leading-snug font-medium text-[#3b2a20] shadow-[0_2px_6px_rgb(0_0_0/0.4)]">
