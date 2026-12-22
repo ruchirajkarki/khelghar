@@ -270,6 +270,16 @@ export const GAMES: GameInfo[] = [
     tags: ["arcade", "solo", "friends", "daily"],
   },
   {
+    slug: "echolight",
+    name: "Echolight",
+    tagline:
+      "A blind bat sees only what its voice touches. Find the lost pups, and don't wake what listens.",
+    status: "playable",
+    players: "Solo: ten caves, and a new one every night",
+    emoji: "🦇",
+    tags: ["solo", "arcade"],
+  },
+  {
     slug: "map-pin",
     name: "Drop the Pin: Nepal",
     tagline:
@@ -360,6 +370,7 @@ export const COUNTED_AT_START: ReadonlySet<string> = new Set([
   "akshar",
   "chiya",
   "chungi",
+  "echolight",
   "khukuri-kingdoms",
   "legion-claim",
   "pottery",

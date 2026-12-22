@@ -32,6 +32,7 @@ before changing the game, and update the doc in the same change.
 | Holi Colour Battle                    | [holi.md](holi.md)                         | Playable                |
 | Antakshari                            | [antakshari.md](antakshari.md)             | Playable                |
 | Pokhara Paragliding                   | [paragliding.md](paragliding.md)           | Playable                |
+| Echolight (blind bat, 3D)             | [echolight.md](echolight.md)               | Playable                |
 | Yatra (3D village adventure)          | [yatra.md](yatra.md)                       | Playable (first region) |
 | Dandi Biyo                            | [dandi-biyo.md](dandi-biyo.md)             | Playable                |
 | Drop the Pin: Nepal                   | [map-pin.md](map-pin.md)                   | Playable                |
