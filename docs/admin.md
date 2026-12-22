@@ -2,22 +2,23 @@
 
 `apps/admin`: a separate Next.js app for staff, on its own address (`khelghar-admin.ruchirajkarki.info.np`; `pnpm dev:admin` on port 3001). It replaced the `/admin` pages on the site in December 2026. It uses the site's database and accounts.
 
-| Page           | Route       | What staff do there                                                                                                                                                                              |
-| -------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Control room   | `/`         | Live: who is playing, open reports, games that aren't open to everyone. Also figures, sign-ups and reports per day for 14 days, the latest staff activity.                                       |
-| Reports        | `/reports`  | The report queue (open, handled, dismissed), oldest open first. Mark handled with a note, dismiss, reopen, or go to "Ban …" (which marks the report handled with the ban as its outcome).        |
-| Live rooms     | `/rooms`    | Open online tables: game, code, mode, who is seated (linked to accounts) and age. Close a room to disconnect everyone.                                                                           |
-| Players        | `/players`  | Search by name, email or account id; filter staff, banned or reported. A player's page: ban, sign out everywhere, role (admins), groups, hidden games, reports about and by them, staff actions. |
-| Games          | `/games`    | Who can see and play each game (see Game access).                                                                                                                                                |
-| Groups         | `/groups`   | Player groups such as beta testers, their members and the games they unlock.                                                                                                                     |
-| Staff activity | `/activity` | Everything staff did, newest first, by kind and by person.                                                                                                                                       |
+| Page           | Route       | What staff do there                                                                                                                                                                                                                                                            |
+| -------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Control room   | `/`         | Live: who is playing, open reports, games that aren't open to everyone. Also figures, sign-ups and reports per day for 14 days, the latest staff activity.                                                                                                                     |
+| Reports        | `/reports`  | An inbox (open, handled, dismissed; oldest open first): the queue on one side, the report on the other with the player's other reports, bans and role changes. Mark handled with a note, dismiss, or ban right there; the next report then opens. Closed ones can be reopened. |
+| Live rooms     | `/rooms`    | Open online tables: game, code, mode, who is seated (linked to accounts) and age. Close a room to disconnect everyone.                                                                                                                                                         |
+| Players        | `/players`  | Search by name, email or account id; filter staff, banned or reported. A player's page: ban, sign out everywhere, role (admins), groups, hidden games, reports about and by them, staff actions.                                                                               |
+| Games          | `/games`    | Who can see and play each game (see Game access).                                                                                                                                                                                                                              |
+| Groups         | `/groups`   | Player groups such as beta testers, their members and the games they unlock.                                                                                                                                                                                                   |
+| Staff activity | `/activity` | Everything staff did, newest first, by kind and by person.                                                                                                                                                                                                                     |
 
 - **Live data:** every page polls `GET /api/live` every 5 seconds while its tab is visible (`readLive()` on the server, `useLive()` in the browser). The header says so when it stops updating.
 - **Side panel:** a room, report, player or game opens beside the page, with its actions (close, handle, ban, change who can play).
+- **Reports inbox:** the address holds the chosen report (`/reports?report=12`), so one can be linked. Without it, wide screens show the oldest open report and phones show the queue. It re-reads itself when a report comes in or someone else closes one. A guest's history goes by the name they used, so it may mix different people; while the table is still open the report offers to look at it and close it.
 - **Search:** Ctrl+K (Cmd+K on a Mac) finds players, live rooms, games and pages.
 - **Phones:** tables become lists, the sidebar slides in, and the app can be added to the home screen.
 
-Plays per game are not counted: finished games are not saved yet (`onGameFinished` in `apps/game-server/src/hooks.ts` only logs). Planned next: reports as an inbox, then a page per game with play counts.
+Plays per game are not counted: finished games are not saved yet (`onGameFinished` in `apps/game-server/src/hooks.ts` only logs). Planned next: a page per game with play counts.
 
 ## Signing in
 
@@ -99,7 +100,7 @@ Migration `apps/web/drizzle/0003_admin.sql`:
 
 - `lib/staff.ts`: `requireStaff()` (every page and action starts with it), `staffApi()` (every API route), `audit()`.
 - `lib/player-actions.ts`, `lib/game-actions.ts`: the server actions. They return a message; `components/action-form.tsx` shows it, asks for a second click where needed and refreshes the live data.
-- `lib/live.ts`, `lib/use-live.ts`: the live copy. `lib/activity.ts`: reads the staff log.
+- `lib/live.ts`, `lib/use-live.ts`: the live copy. `lib/activity.ts`: reads the staff log. `lib/reports.ts`: one report with its history.
 - `app/(desk)/`: the signed-in pages. `components/side-panel.tsx`, `search.tsx`, `data-table.tsx`, `forms.tsx`.
 - `components/ui/`: shadcn/ui.
 
