@@ -96,8 +96,19 @@ export const CREDITS: CreditSection[] = [
   {
     title: "Art, music and fonts",
     intro:
-      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. The site bundles the fonts below, so Nepali and English text look the same on every device.",
+      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. One voice in First Contact starts from the recording below. The site bundles the fonts below, so Nepali and English text look the same on every device.",
     items: [
+      {
+        id: "first-contact-voice",
+        name: "Tuvan Internationale Vocal, Self Recorded",
+        by: "Cactus Ronin (Wikimedia Commons)",
+        usedIn: "One of the visitors' voices in First Contact",
+        license: "CC0 1.0",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl:
+          "https://commons.wikimedia.org/wiki/File:Tuvan_Internationale_Vocal,_Self_Recorded.wav",
+        note: "Changed: cut into short pieces, bent in pitch and layered into new words.",
+      },
       {
         id: "font-mukta",
         name: "Mukta (via Fontsource)",

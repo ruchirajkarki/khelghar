@@ -349,6 +349,16 @@ export const GAMES: GameInfo[] = [
     tags: ["solo", "arcade", "strategy"],
   },
   {
+    slug: "first-contact",
+    name: "First Contact",
+    tagline:
+      "A visitor docks, speaking a language nobody knows. Watch what it does, work out its eight words, then answer it.",
+    status: "playable",
+    players: "Solo, a new language every day",
+    emoji: "🛸",
+    tags: ["puzzle", "daily", "solo"],
+  },
+  {
     slug: "more",
     name: "More games",
     tagline: "New mini games are on the way.",
@@ -369,6 +379,7 @@ export const COUNTED_AT_START: ReadonlySet<string> = new Set([
   "akshar",
   "chiya",
   "chungi",
+  "first-contact",
   "foldlands",
   "khukuri-kingdoms",
   "legion-claim",
