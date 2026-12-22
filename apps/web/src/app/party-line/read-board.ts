@@ -37,12 +37,21 @@ export interface Paper {
   hint: string | null;
   guide: { pair: number; end: 0 | 1; to: LineId } | null;
   guideKey: number | null;
-  needs: { need: Need; text: string; met: boolean }[] | null;
+  needs: { need: Need; text: string; short: string; met: boolean }[] | null;
   /** Seconds left on the last call. */
   left: number | null;
   /** What each hole looks like, for screen readers and keyboards. */
   jacks: Record<LineId, string>;
 }
+
+/** The same needs in a word, for narrow screens. */
+const SHORT: Record<Need, string> = {
+  pit: "Pithead",
+  hands: "Hands",
+  wheels: "Wheels",
+  doctor: "Doctor",
+  warm: "Warmth",
+};
 
 const label = (line: LineId) => TOWN[line].label;
 
@@ -62,17 +71,17 @@ function ticket(s: Shift, i: number): Ticket {
     if (!both.length)
       return { phase: "free", slip: [], note: key ? "Key open" : "", key, tap: "key" };
     const { rung } = s.party;
-    const silent = p.ends.some((l) => l && away(s.world, l, true) && (rung[l] ?? 0) > 3.6);
+    const silent = p.ends.find((l) => l && away(s.world, l, true) && (rung[l] ?? 0) > 3.6);
     return {
       phase: "joined",
       slip: both,
-      note: silent ? "No answer" : key ? "On the line" : "Open the key",
+      note: silent ? `${label(silent)}: out` : key ? "On the line" : "Open the key",
       key,
       tap: "key",
     };
   }
   if (p.phase === "free") return { phase: "free", slip: [], note: "", key, tap: null };
-  if (p.phase === "lone") return { phase: "lone", slip: both, note: "To whom?", key, tap: null };
+  if (p.phase === "lone") return { phase: "lone", slip: both, note: "Put back", key, tap: "down" };
   if (p.phase === "asking" && p.ring)
     return {
       phase: "asking",
@@ -202,7 +211,12 @@ export function readBoard(s: Shift, listening: number | null): Paper {
     needs: party?.begun
       ? (Object.keys(NEEDS) as Need[])
           .filter((n) => n !== "pit")
-          .map((need) => ({ need, text: NEEDS[need], met: party.met.includes(need) }))
+          .map((need) => ({
+            need,
+            text: NEEDS[need],
+            short: SHORT[need],
+            met: party.met.includes(need),
+          }))
       : null,
     left: party && !allMet(party) ? Math.ceil(party.left) : null,
     jacks,

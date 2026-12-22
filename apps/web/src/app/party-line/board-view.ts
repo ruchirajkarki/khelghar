@@ -524,7 +524,7 @@ export class BoardView {
       dado: { color: "#3d4a40", roughness: 0.8 },
       frame: { color: "#cfc4aa", roughness: 0.7 },
       snow: { color: "#dfe8f4", roughness: 0.95 },
-      enamel: { color: "#dcdccf", roughness: 0.28 },
+      enamel: { color: "#b4b6a8", roughness: 0.32 },
       clay: { color: "#a4552f", roughness: 0.85 },
       leaf: { color: "#4d6b35", roughness: 0.8, side: THREE.DoubleSide },
       petal: { color: "#c33a2c", roughness: 0.7, side: THREE.DoubleSide },

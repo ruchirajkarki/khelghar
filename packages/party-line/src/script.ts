@@ -1856,12 +1856,12 @@ export const PARTY: PartyLine[] = [
     who: "pithead",
     need: "pit",
     when: (w) => reasons(w) >= 2,
-    says: "Reed. Number Two's gone. Nobody was in it! But the water's coming down the hill, and the low houses are in its way.",
+    says: "Number Two's gone. Nobody was in it! But the water's coming down the hill, and the low houses are in its way.",
   },
   {
     who: "pithead",
     need: "pit",
-    says: "Reed. Number Two's flooded. Fourteen men are behind the water. They're knocking. I can hear them knocking.",
+    says: "Number Two's flooded. Fourteen men are behind the water. They're knocking. I can hear them knocking.",
   },
   {
     who: "bunk",
@@ -1872,7 +1872,7 @@ export const PARTY: PartyLine[] = [
   {
     who: "bunk",
     need: "hands",
-    says: "Joe Pasco. I swapped shifts for my reading. There's five of us left up here, and we're already running.",
+    says: "I swapped shifts for my reading. There's five of us left up here, and we're already running.",
   },
   {
     who: "church",
@@ -1883,54 +1883,54 @@ export const PARTY: PartyLine[] = [
     who: "depot",
     need: "wheels",
     when: (w) => !w.flags.includes("truckGone"),
-    says: "Hatch. Chains are on. Engine's running. Where?",
+    says: "Chains are on. Engine's running. Where?",
   },
   {
     who: "farm",
     need: "wheels",
-    says: "Agnes Bray. Two horses and a hay sledge, dear. They don't mind snow. The goat's coming too, I can't stop her.",
+    says: "Two horses and a hay sledge, dear. They don't mind snow. The goat's coming too, I can't stop her.",
   },
   {
     who: "surgery",
     need: "doctor",
     when: (w) => w.flags.includes("baby"),
-    says: "Pell. One baby and one mine. I've had worse Sundays. My coat's on.",
+    says: "One baby and one mine. I've had worse Sundays. My coat's on.",
   },
   {
     who: "surgery",
     need: "doctor",
-    says: "Pell. Bag's packed. Nobody is to be brave until I get there.",
+    says: "Bag's packed. Nobody is to be brave until I get there.",
   },
   {
     who: "crane",
     need: "doctor",
     when: (w) => w.flags.includes("pellAway"),
-    says: "Vivian Crane. I ran a ward for six years. I'll want hot water, clean sheets, and nobody calling me Mrs.",
+    says: "I ran a ward for six years. I'll want hot water, clean sheets, and nobody calling me Mrs.",
   },
   {
     who: "crane",
-    says: "Vivian Crane. I'm bringing every blanket we own. We own a great many blankets.",
+    says: "I'm bringing every blanket we own. We own a great many blankets.",
   },
   {
     who: "bakery",
     need: "warm",
     when: (w) => w.flags.includes("sisters"),
-    says: "Marta! The ovens are lit and Hanna's here with me. Bring them in, bring everyone in.",
+    says: "The ovens are lit and Hanna's here with me. Bring them in, bring everyone in.",
   },
   {
     who: "bakery",
     need: "warm",
-    says: "Marta. The ovens are lit. It'll be a squeeze, but nobody ever froze in a bakery.",
+    says: "The ovens are lit. It'll be a squeeze, but nobody ever froze in a bakery.",
   },
   {
     who: "school",
     need: "warm",
-    says: "Miss Lind. The school stove is lit and I have nine classes' worth of floor. Wipe your feet.",
+    says: "The school stove is lit and I have nine classes' worth of floor. Wipe your feet.",
   },
   {
     who: "hotel",
     need: "warm",
-    says: "The Stag. Nine rooms, hot soup, and for once the boiler's behaving. Bring them all.",
+    says: "Nine rooms, hot soup, and for once the boiler's behaving. Bring them all.",
   },
   {
     who: "reed",
@@ -1944,31 +1944,30 @@ export const PARTY: PartyLine[] = [
   {
     who: "office",
     when: (w) => w.flags.includes("craneStays"),
-    says: "Crane. I have the old drawings. There's a way in through Number One. I should have said so in October.",
+    says: "I have the old drawings. There's a way in through Number One. I should have said so in October.",
   },
   {
     who: "constable",
     when: (w) => w.flags.includes("letterInBook"),
-    says: "Tull. Road's clear, lamps are out along it. And I've got it all in the book. In ink.",
+    says: "Road's clear, lamps are out along it. And I've got it all in the book. In ink.",
   },
-  { who: "constable", says: "Tull. I'm putting lamps out along the road. Follow the lamps." },
+  { who: "constable", says: "I'm putting lamps out along the road. Follow the lamps." },
   {
     who: "store",
-    says: "Ash. Rope, lanterns, lamp oil. Take it. ...No charge. Don't make a thing of it.",
+    says: "Rope, lanterns, lamp oil. Take it. ...No charge. Don't make a thing of it.",
   },
   {
     who: "hut",
-    says: "Nils. I can see the whole hill from here. I'll tell you where it's moving. I'm not going anywhere.",
+    says: "I can see the whole hill from here. I'll tell you where it's moving. I'm not going anywhere.",
   },
 ];
 
 /** What Reed shouts when something is still missing. */
 export const MISSING: Record<Exclude<Need, "pit">, string> = {
-  hands: "Reed. I need more hands! The bunkhouse, or somebody ring that church bell!",
-  wheels: "Reed. We can't carry them! Is Hatch at the depot? No? Then Bray farm, she's got horses!",
-  doctor:
-    "Reed. I need a doctor up here! The surgery! Or Mrs Crane, if Pell's away. She was a nurse!",
-  warm: "Reed. They're soaked. Where can we take them? The bakery? The school? The Stag?",
+  hands: "I need more hands! The bunkhouse, or somebody ring that church bell!",
+  wheels: "We can't carry them! Is Hatch at the depot? No? Then Bray farm, she's got horses!",
+  doctor: "I need a doctor up here! The surgery! Or Mrs Crane, if Pell's away. She was a nurse!",
+  warm: "They're soaked. Where can we take them? The bakery? The school? The Stag?",
 };
 
 export const factOf = (line: string): Fact | null =>

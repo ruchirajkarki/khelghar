@@ -214,7 +214,8 @@ export function PartyLineGame() {
       const s = shift.current;
       const p = s?.pairs[pair];
       if (!s || !p) return;
-      if (p.phase === "done") doIt({ type: "pull", pair, end: p.ends[0] ? 0 : 1 });
+      if (p.phase === "done" || (p.phase === "lone" && !s.party))
+        doIt({ type: "pull", pair, end: p.ends[0] ? 0 : 1 });
       else doIt({ type: "key", pair });
     },
     [doIt],
@@ -471,13 +472,16 @@ export function PartyLineGame() {
                 </p>
               )}
               {at.needs && (
-                <ul className="flex flex-wrap justify-center gap-1 text-sm leading-tight">
+                <ul className="flex justify-center gap-1 text-sm leading-tight sm:absolute sm:top-11 sm:left-3 sm:flex-col sm:gap-1.5">
                   {at.needs.map((n) => (
                     <li
                       key={n.need}
                       className={`rounded-[3px] px-2 py-1 ${n.met ? "bg-[#35503f] text-[#dfe9d6]" : "bg-[#0b0a09]/80 ring-1 ring-[#efe4ca]/35 ring-inset"}`}
                     >
-                      {n.met ? <s>{n.text}</s> : n.text}
+                      <span className={n.met ? "line-through" : ""}>
+                        <span className="sm:hidden">{n.short}</span>
+                        <span className="hidden sm:inline">{n.text}</span>
+                      </span>
                       <span className="sr-only">{n.met ? ", on the way" : ", still needed"}</span>
                     </li>
                   ))}
@@ -623,7 +627,7 @@ export function PartyLineGame() {
           </ul>
           {report.facts.length > 0 && (
             <div className="mt-4 border-t border-[#2b2119]/25 pt-3">
-              <h3 className="text-sm font-semibold text-[#6d5437]">Only you know</h3>
+              <h3 className="font-sans text-sm font-semibold text-[#6d5437]">Only you know</h3>
               <ul className="pl-hand mt-1 space-y-1 text-lg leading-snug">
                 {report.facts.map((f) => (
                   <li key={f}>
@@ -779,13 +783,13 @@ function Ending({
     <Sheet>
       <h2 className="pl-hand text-3xl font-bold">{end.title}</h2>
       <p className="mt-2 text-[1.08rem] leading-snug">{end.text}</p>
-      <h3 className="mt-4 text-sm font-semibold text-[#6d5437]">What you did</h3>
+      <h3 className="font-sans mt-4 text-sm font-semibold text-[#6d5437]">What you did</h3>
       <ul className="mt-1 space-y-1 leading-snug">
         {because(world).map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>
-      <h3 className="mt-4 text-sm font-semibold text-[#6d5437]">And after that</h3>
+      <h3 className="font-sans mt-4 text-sm font-semibold text-[#6d5437]">And after that</h3>
       <ul className="mt-1 space-y-1.5 leading-snug">
         {epilogue(world).map((line) => (
           <li key={line}>{line}</li>
