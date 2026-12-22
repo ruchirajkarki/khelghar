@@ -563,7 +563,7 @@ export function EcholightGame() {
       <Panel label="Echolight">
         <p className="font-heading text-2xl leading-snug">
           {done > LAST
-            ? "The colony is home. The cave still needs flying."
+            ? "The colony is home. A new cave opens every night."
             : "Bring the lost pups home."}
         </p>
         <button
