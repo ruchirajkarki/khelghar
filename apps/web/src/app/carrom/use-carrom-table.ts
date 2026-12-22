@@ -21,6 +21,7 @@ import type { VoiceGrant } from "@khelghar/lobby";
  * Both give the screens the same table view, chat and send().
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { countPlay } from "@/lib/count-play";
 import { withSeatTicket } from "@/lib/game-server";
 
 const SAVED = "khelghar:carrom:seat";
@@ -188,6 +189,7 @@ export function useCarromTable() {
         changed: push,
         chat: (line) => setChat((c) => [...c.slice(-49), line]),
         oops: (_id, text) => setNotice(text),
+        finished: () => countPlay("carrom"),
       },
       { code: "SOLO", rules, timing: makeTiming(1) },
     );

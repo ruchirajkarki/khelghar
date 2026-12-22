@@ -20,6 +20,7 @@ import type { LobbyInfo } from "@khelghar/lobby";
  * Both give the screens the same table view and send().
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { countPlay } from "@/lib/count-play";
 import type { JoinRequest } from "@/lib/game-server";
 import { useGameRoom } from "@/lib/use-game-room";
 
@@ -71,6 +72,7 @@ export function useDandiTable() {
         rng: browserRandom,
         changed: push,
         oops: (_id, text) => setLocalNotice(text),
+        finished: () => countPlay("dandi-biyo"),
       },
       // Alone there's nobody to field or throw back.
       {

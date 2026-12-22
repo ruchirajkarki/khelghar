@@ -41,6 +41,7 @@ import Link from "next/link";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { StageSplit, useGameStage } from "@/components/game-stage";
 import { useTheme } from "@/components/theme/theme-provider";
+import { countVisit } from "@/lib/count-play";
 import { clearSave, createSaver, loadSave } from "@/lib/game-save";
 import { playSound } from "@/lib/sound";
 import type { TrailFrame, TrailView } from "./trail-view";
@@ -291,6 +292,7 @@ export function TeahouseGame() {
         showToast(r.reason);
         return false;
       }
+      countVisit("teahouse-trail");
       commit(r.state, g);
       if (
         soundRef.current &&

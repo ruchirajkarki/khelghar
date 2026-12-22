@@ -20,6 +20,7 @@ import {
  * Both give the screens the same table view, chat and send().
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { countPlay } from "@/lib/count-play";
 import { withSeatTicket } from "@/lib/game-server";
 import { useTableExtras } from "@/lib/use-talk";
 
@@ -180,6 +181,7 @@ export function useLbTable() {
         changed: push,
         chat: (line) => setChat((c) => [...c.slice(-49), line]),
         oops: (_id, text) => setNotice(text),
+        finished: () => countPlay("langur-burja"),
       },
       { code: "SOLO", rounds },
     );

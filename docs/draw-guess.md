@@ -24,7 +24,7 @@ Built:
 
 Planned / not built yet:
 
-- Saving scores, coins or XP to accounts. `onGameFinished` in `apps/game-server/src/hooks.ts` only logs for now.
+- Saving scores, coins or XP to accounts. `onGameFinished` in `apps/game-server/src/hooks.ts` only counts the play for now.
 - Bots or a solo mode. The room says "Draw and guess has no bots", and nothing in the code plans them.
 - Pen colours per theme. `look.ts` says they "can move under the Theme type's games later".
 - Voice chat. LiveKit runs in the Docker stack, but this game's code does not use it.
@@ -173,6 +173,6 @@ Client (`apps/web/src/app/draw-guess/use-draw-guess-room.ts`): it saves the reco
 
 ## Open questions and next steps
 
-- Scores are not saved anywhere yet (`onGameFinished` only logs; see `apps/game-server/src/hooks.ts`).
+- Scores are not saved anywhere yet (`onGameFinished` only counts the play; see `apps/game-server/src/hooks.ts`).
 - Scoring numbers are "starting numbers; tune once people play" (`SCORING` in `rules.ts`).
 - Pen colours may move into the theme's game settings later (`look.ts`).

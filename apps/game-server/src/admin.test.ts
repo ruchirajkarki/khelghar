@@ -16,6 +16,7 @@ const { Client } = await import("@colyseus/sdk");
 const { WebSocketTransport } = await import("@colyseus/ws-transport");
 const { ROOM_NAME: BAGHCHAL } = await import("@khelghar/baghchal");
 const { rooms } = await import("./rooms");
+const { onGameFinished } = await import("./hooks");
 const { adminRoutes } = await import("./admin-api");
 const { verifySeatTicket } = await import("./seat-ticket");
 
@@ -27,6 +28,8 @@ function ticket(uid: string, exp = Date.now() + 60_000, secret = SECRET, g = "")
 }
 
 const reports: Record<string, unknown>[] = [];
+const plays: Record<string, unknown>[] = [];
+let playsFail = false;
 /** What the stand-in site says about restricted games. */
 let modes: Record<string, "groups" | "off"> = {};
 let site: Server;
@@ -48,6 +51,12 @@ beforeAll(async () => {
       ) {
         reports.push(JSON.parse(body));
         res.writeHead(201).end("{}");
+      } else if (
+        req.url === "/api/internal/plays" &&
+        req.headers.authorization === `Bearer ${SECRET}`
+      ) {
+        plays.push(JSON.parse(body));
+        res.writeHead(playsFail ? 500 : 201).end("{}");
       } else res.writeHead(401).end();
     });
   });
@@ -155,6 +164,31 @@ describe("admin endpoints", () => {
     expect(res.status).toBe(200);
     await until(() => closed === 2);
     expect((await admin("/admin/rooms/NOPE/close", { method: "POST" })).status).toBe(404);
+  });
+});
+
+describe("play counts", () => {
+  const player = (kind: "human" | "bot", seat: number) => ({ seat, name: "x", kind, score: 1 });
+
+  it("count a finished game with its mode and people, without names", async () => {
+    const host = await new Client(`ws://localhost:${PORT}`).create(BAGHCHAL, {
+      mode: "private",
+      name: "Sita",
+    });
+    host.onMessage("*", () => {});
+    const game = { game: BAGHCHAL, code: host.roomId, rounds: 1, winners: [0] };
+    await onGameFinished({ ...game, players: [player("human", 0), player("bot", 1)] });
+    expect(plays).toEqual([{ game: BAGHCHAL, mode: "private", people: 1 }]);
+
+    // Everyone left and the bots played on: nobody to count.
+    await onGameFinished({ ...game, players: [player("bot", 0), player("bot", 1)] });
+    expect(plays).toHaveLength(1);
+
+    playsFail = true;
+    await expect(
+      onGameFinished({ ...game, players: [player("human", 0)] }),
+    ).resolves.toBeUndefined();
+    await host.leave();
   });
 });
 

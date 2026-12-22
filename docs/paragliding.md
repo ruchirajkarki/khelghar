@@ -30,7 +30,7 @@ Built:
 
 Planned / not built yet:
 
-- Saving results to accounts, coins and XP (the server hook only logs).
+- Saving results to accounts, coins and XP (the server hook only counts the play).
 - Real banking/turn direction steering; the side view keeps it to three controls.
 - Showing other people's pilots without the server's one-second delay.
 - Tilt steering on phones.

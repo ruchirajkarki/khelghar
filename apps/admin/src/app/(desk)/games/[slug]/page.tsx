@@ -4,8 +4,10 @@ import {
   gamePlayerBlock,
   gameSetting,
   playerGroup,
+  playerReport,
   user,
 } from "@khelghar/platform/db/schema";
+import { COUNTED_AT_START } from "@khelghar/platform/games";
 import { can } from "@khelghar/platform/permissions";
 import { asc, desc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
@@ -13,13 +15,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { Ago } from "@/components/ago";
-import { PageHead, Section } from "@/components/bits";
+import { Empty, PageHead, Section } from "@/components/bits";
 import { GameAccessForm } from "@/components/forms";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { REPORT_STATUS } from "@/lib/format";
 import { blockGame, unblockGame } from "@/lib/game-actions";
 import { gameName, MANAGED_GAMES, MODE_LABEL } from "@/lib/managed-games";
+import { readGamePlays } from "@/lib/plays";
 import { requireStaff } from "@/lib/staff";
+import { GamePlays } from "./game-plays";
+import { GameTables } from "./game-tables";
+
+const DAYS = 30;
+const REPORTS_SHOWN = 8;
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -33,7 +42,7 @@ export default async function GamePage({ params }: Props) {
   const game = MANAGED_GAMES.find((g) => g.slug === slug);
   if (!game) notFound();
 
-  const [[setting], groups, granted, blocks] = await Promise.all([
+  const [[setting], groups, granted, blocks, plays, reports] = await Promise.all([
     db.select().from(gameSetting).where(eq(gameSetting.slug, slug)),
     db
       .select({ id: playerGroup.id, name: playerGroup.name })
@@ -55,6 +64,13 @@ export default async function GamePage({ params }: Props) {
       .innerJoin(user, eq(user.id, gamePlayerBlock.userId))
       .where(eq(gamePlayerBlock.slug, slug))
       .orderBy(desc(gamePlayerBlock.createdAt)),
+    readGamePlays(slug, DAYS),
+    db
+      .select()
+      .from(playerReport)
+      .where(eq(playerReport.game, slug))
+      .orderBy(desc(playerReport.createdAt))
+      .limit(REPORTS_SHOWN),
   ]);
   const mode = setting?.mode ?? "on";
   const siteUrl = (process.env.PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
@@ -78,6 +94,43 @@ export default async function GamePage({ params }: Props) {
           </>
         )}
       </PageHead>
+
+      <GamePlays plays={plays} days={DAYS} atStart={COUNTED_AT_START.has(slug)} />
+
+      <div className="grid gap-10 lg:grid-cols-2">
+        <Section title="Being played now">
+          {COUNTED_AT_START.has(slug) ? (
+            <Empty>This game has no online tables. People play it on their own device.</Empty>
+          ) : (
+            <GameTables slug={slug} />
+          )}
+        </Section>
+        <Section title="Latest reports">
+          {reports.length === 0 ? (
+            <Empty>Nobody has been reported in this game.</Empty>
+          ) : (
+            <ul className="text-sm">
+              {reports.map((r) => (
+                <li key={r.id} className="border-b py-2.5 break-words">
+                  <Link
+                    href={`/reports?report=${r.id}`}
+                    className="font-medium underline-offset-4 hover:underline"
+                  >
+                    {r.reportedName}
+                  </Link>
+                  : {r.reason || "no reason given"}
+                  <span className="block text-muted-foreground">
+                    <span className={r.status === "open" ? "text-destructive" : undefined}>
+                      {REPORT_STATUS[r.status]}
+                    </span>
+                    , <Ago at={r.createdAt} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+      </div>
 
       <Section title="Who can play">
         <div className="max-w-2xl pt-4">

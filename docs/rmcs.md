@@ -22,7 +22,7 @@ Built:
 - Dropped players have 60 s to reconnect; a page reload brings them back.
 - Host passes to the next human when the host leaves.
 - "Play again" returns everyone to the lobby.
-- Finished games go to the shared `onGameFinished` hook (it only logs today).
+- Finished games go to the shared `onGameFinished` hook (it only counts the play today).
 
 Planned / not built yet:
 
@@ -165,7 +165,7 @@ End of game: a "Game over" note, then `onGameFinished({ game: "rmcs", code, roun
 
 ## Open questions and next steps
 
-- Scores are not saved to accounts; `hooks.ts` only logs.
+- Scores are not saved to accounts; `hooks.ts` only counts the play.
 - The root README says "a Raja who doesn't call and a Mantri who doesn't pick (45 s) are played for", but the code uses 20 s for the Raja and 45 s for the Mantri.
 - Chit colours are fixed in `look.ts`, not yet in the theme system.
 - `codes.ts` tracks codes in one process only ("One server process for now").

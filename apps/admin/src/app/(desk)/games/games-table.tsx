@@ -9,7 +9,14 @@ import type { GameState } from "@/lib/live";
 import { MODE_LABEL } from "@/lib/managed-games";
 import { useLive } from "@/lib/use-live";
 
-export function GamesTable({ hidden }: { hidden: Record<string, number> }) {
+export function GamesTable({
+  hidden,
+  plays,
+}: {
+  hidden: Record<string, number>;
+  /** Plays in the last 30 days. */
+  plays: Record<string, number>;
+}) {
   const { live } = useLive();
   const open = useOpenPanel();
   const groupName = new Map(live.groups.map((g) => [g.id, g.name]));
@@ -49,6 +56,13 @@ export function GamesTable({ hidden }: { hidden: Record<string, number> }) {
       ),
     },
     { accessorKey: "mode", header: "Who can play", cell: ({ row }) => who(row.original) },
+    {
+      id: "plays",
+      header: "Plays in 30 days",
+      accessorFn: (g) => plays[g.slug] ?? 0,
+      sortDescFirst: true,
+      cell: ({ getValue }) => <span className="tabular-nums">{String(getValue())}</span>,
+    },
     {
       id: "rooms",
       header: "Live rooms",
@@ -92,7 +106,12 @@ export function GamesTable({ hidden }: { hidden: Record<string, number> }) {
               <Link href={`/games/${g.slug}`} className="font-medium">
                 {g.name}
               </Link>
-              <div className="text-sm">{who(g)}</div>
+              <div className="text-sm">
+                {who(g)}
+                <span className="text-muted-foreground">
+                  , {plural(plays[g.slug] ?? 0, "play")} in 30 days
+                </span>
+              </div>
             </div>
             {quick(g)}
           </div>

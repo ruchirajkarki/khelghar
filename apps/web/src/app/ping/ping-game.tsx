@@ -22,6 +22,7 @@ import { StageSplit, useGameStage } from "@/components/game-stage";
 import { lobbyUi } from "@/components/lobby/ui";
 import { TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
+import { countPlay } from "@/lib/count-play";
 import type { PingAudio } from "./audio";
 import type { FrameState, SwingView } from "./swing-view";
 import { usePingRoom } from "./use-ping-room";
@@ -173,6 +174,7 @@ export function PingGame() {
     go("done");
     const a = audioRef.current;
     if (res.peakCm >= 600) a?.sfx("cheer");
+    if (L.mode === "solo") countPlay("ping");
     if (L.mode === "solo" && res.peakCm > bestRef.current) {
       setNewBest(bestRef.current > 0);
       bestRef.current = res.peakCm;

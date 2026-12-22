@@ -15,6 +15,7 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import { useGameStage } from "@/components/game-stage";
 import { TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
+import { countPlay } from "@/lib/count-play";
 import type { DanceAudio } from "./audio";
 import { css, danceLook, luminance } from "./look";
 import type { DancerStats, Session } from "./session";
@@ -167,6 +168,7 @@ export function MaskDanceGame() {
         view,
         onStats: setStats,
         onEnd: (results) => {
+          countPlay("mask-dance");
           const res = results as RunSummary[];
           let isBest = false;
           if (m === "solo" && res[0].score > readBest(songId, difficulty)) {

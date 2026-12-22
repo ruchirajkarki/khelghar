@@ -17,6 +17,7 @@ import {
  * - useOnlineTable: a private room or quick play on the game server.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { countPlay } from "@/lib/count-play";
 import type { JoinRequest } from "@/lib/game-server";
 import { useGameRoom } from "@/lib/use-game-room";
 
@@ -50,6 +51,7 @@ export function useLocalTable() {
           },
           changed: () => setGot({ view: table.viewFor("you"), at: performance.now() }),
           oops: () => {},
+          finished: () => countPlay("chariot-pull"),
         },
         {
           code: "SOLO",

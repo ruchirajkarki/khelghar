@@ -5,4 +5,5 @@ export * from "./admin-schema";
 export * from "./auth-schema";
 export * from "./chiya-schema";
 export * from "./game-access-schema";
+export * from "./game-play-schema";
 export * from "./game-save-schema";

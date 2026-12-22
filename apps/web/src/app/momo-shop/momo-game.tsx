@@ -19,6 +19,7 @@ import {
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TableTalk } from "@/components/talk/table-talk";
+import { countPlay } from "@/lib/count-play";
 import { type Driver, KitchenStage } from "./kitchen-stage";
 import { SEAT_CSS, ui } from "./look";
 import { useMomoRoom } from "./use-momo-room";
@@ -218,6 +219,7 @@ function SoloGame({
       driver={driver}
       overlay={overlay}
       onDone={(r) => {
+        countPlay("momo-shop");
         setBest(saveBest(level, r.stars));
         setDone(r);
       }}
