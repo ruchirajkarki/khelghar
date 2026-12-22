@@ -56,7 +56,7 @@ Hunters are blind. They sleep until a sound reaches them, and a silent bat can p
 
 - **Snag**: a mouth in a crack in the wall. A sound within 5 units and in its line makes it hiss for 0.6 s, then lunge at where the sound was. Anything further off only stirs it.
 - **Stalker**: eight long legs. It goes to where the last sound was (slower than you), feels about there, and walks home. Within 2.6 units it can feel your wings; hang still and it can't. Its steps click and light it up.
-- **Eel**: swims up and down its pool. It races to below a sound, bubbles for 0.6 s, then leaps up to 4.2 units out of the water.
+- **Eel**: swims up and down its pool. It races to below a sound, bubbles for 0.6 s, then leaps up to 4.2 units out of the water, in an arc over that spot.
 
 Ways to fool them: a crystal's ring or a falling stone is a newer sound, so they go to that; and for 1.1 s after a drip reaches a hunter it hears nothing else ("the drip hid you").
 
