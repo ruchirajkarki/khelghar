@@ -180,6 +180,9 @@ export class Play {
     if (was === "ready" && session.phase !== "ready") this.enter("running");
     if (session.phase === "ready") return;
     sounds.hear(events, session.slot);
+    // What the first room tells you depends on the plate; a fall is explained too.
+    if (events.some((e) => e.kind === "plate" || e.kind === "plate-off" || e.kind === "out"))
+      this.onChange();
     this.clockwork(this.frames[this.frames.length - 1], session.slot);
     if (session.phase === "won" && this.stage === "running") {
       this.winner = session.world.wonBy;

@@ -4,6 +4,7 @@
  * can play a run backwards or show the whole dance again.
  */
 import {
+  BODY_H,
   BODY_W,
   type Frame,
   isOn,
@@ -169,9 +170,9 @@ export class TowerView {
       this.scene.add(tag);
     }
     const arrow = new THREE.Shape([
-      new THREE.Vector2(-0.16, 0.1),
-      new THREE.Vector2(0.16, 0.1),
-      new THREE.Vector2(0, -0.1),
+      new THREE.Vector2(-0.2, 0.13),
+      new THREE.Vector2(0.2, 0.13),
+      new THREE.Vector2(0, -0.12),
     ]);
     this.pointer = new THREE.Mesh(
       new THREE.ShapeGeometry(arrow),
@@ -828,14 +829,18 @@ export class TowerView {
 
       if (going > 0.4) continue;
       const tag = this.tags[b.slot];
-      tag.visible = b.slot !== live || b.lost;
+      // In a stack only the top one wears it: the others would hide whoever stands on them.
+      const under = to.actors.some(
+        (o) =>
+          o !== b && !o.out && Math.abs(o.y - b.y - BODY_H) < 200 && Math.abs(o.x - b.x) < BODY_W,
+      );
+      tag.visible = b.lost || (b.slot !== live && !under);
       tag.geometry = b.lost ? tag.userData.lost : tag.userData.fine;
       tag.position.set(x, y + 1.14, 0.5 + 0.01 * b.slot);
       if (b.slot === live && !b.lost) {
         this.pointer.visible = mode === "play";
         const hop = this.calm ? 0 : 0.05 * Math.sin(this.time * 5);
         this.pointer.position.set(x, y + 1.14 + hop, 0.6);
-        (this.pointer.material as THREE.MeshBasicMaterial).color.copy(tint).lerp(WHITE, 0.25);
       }
       if (b.slot === live && b.charge > 8 && mode === "play") this.drawArc(x, y, b.face, b.charge);
     }
@@ -924,8 +929,6 @@ export class TowerView {
     this.renderer.domElement.remove();
   }
 }
-
-const WHITE = new THREE.Color("#ffffff");
 
 /** A small picture sheet drawn in code. */
 function atlas(

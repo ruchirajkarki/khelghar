@@ -251,7 +251,7 @@ export function Room({
         <span
           ref={clock}
           title="Left in this loop"
-          className="pt-2 text-base font-semibold tabular-nums"
+          className={`pt-2 text-base font-semibold tabular-nums ${stage === "done" ? "invisible" : ""}`}
         />
       </div>
 
@@ -435,9 +435,11 @@ function Results({
       className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 via-black/80 to-transparent px-4 pt-14 pb-4 sm:pb-6"
     >
       <div className="mx-auto max-w-xl">
-        <h3 className="font-heading text-2xl">
-          {onNext ? def.name : whole ? "Twelve o'clock" : "The clock is going"}
-        </h3>
+        {!onNext && (
+          <h3 className="font-heading text-2xl">
+            {whole ? "Twelve o'clock" : "The clock is going"}
+          </h3>
+        )}
         {!onNext && (
           <p className="mt-1 text-[#f2ead6]">
             {whole
