@@ -183,6 +183,11 @@ function ReportPanel({ id }: { id: number }) {
             <PlayerLink id={r.reporterUserId} name={r.reporterName ?? "A guest"} />
           </span>
         </p>
+        <Button asChild variant="outline" className="mt-4">
+          <Link href={`/reports?report=${r.id}`} onClick={() => open(null)}>
+            Open with their history
+          </Link>
+        </Button>
       </Block>
       {can({ report: ["resolve"] }) && (
         <Block title="Close the report">
@@ -225,6 +230,7 @@ interface PlayerSummary {
 }
 
 function PlayerPanel({ id }: { id: string }) {
+  const open = useOpenPanel();
   const {
     data: p,
     isError,
@@ -281,8 +287,14 @@ function PlayerPanel({ id }: { id: string }) {
         ) : (
           <ul className="space-y-3 text-sm">
             {p.reports.map((r) => (
-              <li key={r.id}>
-                {r.reason || "No reason given"}
+              <li key={r.id} className="break-words">
+                <Link
+                  href={`/reports?report=${r.id}`}
+                  onClick={() => open(null)}
+                  className="underline-offset-4 hover:underline"
+                >
+                  {r.reason || "No reason given"}
+                </Link>
                 <span className="block text-muted-foreground">
                   {gameLabel(r.game)}, {REPORT_STATUS[r.status].toLowerCase()},{" "}
                   <Ago at={r.createdAt} />

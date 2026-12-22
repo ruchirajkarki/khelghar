@@ -43,17 +43,20 @@ export function Pager({
   page,
   pages,
   href,
+  oldestFirst = false,
 }: {
   page: number;
   pages: number;
   href: (page: number) => string;
+  /** The list starts with the oldest, so the next page is newer. */
+  oldestFirst?: boolean;
 }) {
   if (pages <= 1) return null;
   return (
     <nav className="mt-6 flex items-center gap-4 text-sm" aria-label="Pages">
       {page > 1 && (
         <Button asChild variant="outline" size="sm">
-          <Link href={href(page - 1)}>Newer</Link>
+          <Link href={href(page - 1)}>{oldestFirst ? "Older" : "Newer"}</Link>
         </Button>
       )}
       <span className="text-muted-foreground">
@@ -61,7 +64,7 @@ export function Pager({
       </span>
       {page < pages && (
         <Button asChild variant="outline" size="sm">
-          <Link href={href(page + 1)}>Older</Link>
+          <Link href={href(page + 1)}>{oldestFirst ? "Newer" : "Older"}</Link>
         </Button>
       )}
     </nav>

@@ -28,16 +28,9 @@ import { requireStaff } from "@/lib/staff";
 
 export const metadata = { title: "Player" };
 
-export default async function PlayerPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<{ report?: string }>;
-}) {
+export default async function PlayerPage({ params }: { params: Promise<{ id: string }> }) {
   const staff = await requireStaff({ user: ["get"] });
   const { id } = await params;
-  const fromReport = Number((await searchParams).report) || 0;
 
   const [p] = await db.select().from(user).where(eq(user.id, id));
   if (!p) notFound();
@@ -152,7 +145,7 @@ export default async function PlayerPage({
               {banned ? (
                 <ActionForm action={unbanPlayer} hidden={{ userId: p.id }} submit="Lift ban" />
               ) : (
-                <BanForm userId={p.id} name={p.name} reportId={fromReport} />
+                <BanForm userId={p.id} name={p.name} />
               )}
             </div>
           </Section>
@@ -308,9 +301,14 @@ export default async function PlayerPage({
         ) : (
           <ul className="text-sm">
             {against.map((r) => (
-              <li key={r.id} className="border-b py-2.5 sm:flex sm:gap-4">
+              <li key={r.id} className="border-b py-2.5 break-words sm:flex sm:gap-4">
                 <span className="min-w-0 flex-1">
-                  {r.reason || <span className="text-muted-foreground">No reason given</span>}
+                  <Link
+                    href={`/reports?report=${r.id}`}
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {r.reason || "No reason given"}
+                  </Link>
                   <span className="block text-muted-foreground">
                     {gameLabel(r.game)} <span className="font-mono">{r.roomCode}</span>
                     {r.resolution && `. Outcome: ${r.resolution}`}
