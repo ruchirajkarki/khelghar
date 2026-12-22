@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   transpilePackages: [
     "@khelghar/platform",
     "@khelghar/khukuri-kingdoms",
+    "@khelghar/first-contact",
     "@khelghar/yatra",
     "@khelghar/chariot-pull",
     "@khelghar/map-pin",
