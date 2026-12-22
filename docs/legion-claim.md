@@ -20,8 +20,12 @@ Real-time 30-level necromancer-style open-arena crowd assimilation battler set i
 - `packages/legion-claim/src/levels.ts` — all 30 unit levels, 5 neutral mini-bosses, rival presets, tier colours.
 - `packages/legion-claim/src/sim.ts` — deterministic 20 Hz simulation, spatial hash grid, soft separation, Rival Bot AI (`SCAVENGE`, `HUNT`, `AMBUSH`, `FLEE`, `MERGE`), assimilation & merging.
 - `packages/legion-claim/src/rules.test.ts` — Vitest suite (`pnpm --filter @khelghar/legion-claim test`).
-- `apps/web/src/app/legion-claim/arena-view.ts` — PixiJS 8 open-arena renderer, dynamic camera zoom, VFX, floating joystick, animated sprite support with rich multi-tier vector fallbacks.
-- `apps/web/src/app/legion-claim/sprites.ts` — dynamic atlas & manifest loader for custom sprite sheets.
+- `packages/legion-claim/src/predict.ts` — `CommanderMotion`: where to draw your Commander between sim steps (see "Speed and controls").
+- `apps/web/src/app/legion-claim/arena-view.ts` — PixiJS 8 renderer: camera, effects, edge arrows, automatic quality.
+- `apps/web/src/app/legion-claim/unit-layer.ts` — pooled unit sprites; `marker-textures.ts` — rings, badges and bars drawn once into one picture.
+- `apps/web/src/app/legion-claim/joystick.ts` — floating joystick; `action-button.tsx` — fight buttons that work with any finger.
+- `apps/web/src/app/legion-claim/terrain.ts` — ground chunks as sprites; `terrain-bake.ts` paints them, in `terrain-worker.ts`.
+- `apps/web/src/app/legion-claim/sprites.ts` — loads the atlases (half size on touch devices).
 - `apps/web/src/app/legion-claim/audio.ts` — Web Audio synth for conversion chimes, merge anvil chords, heavy crits, and war-horn army takeovers.
 - `apps/web/src/app/legion-claim/legion-claim-game.tsx` — Minimap, Top-5 Leaderboard, HUD, controls, and pre/post-match screens.
 - `docs/legion-claim-sprite-prompts.md` — 25 animated sprite sheet prompts (300+ frames) for Gemini.
@@ -44,7 +48,7 @@ Real-time 30-level necromancer-style open-arena crowd assimilation battler set i
 - **Auto-merge crowd floor:** auto-merge only fuses while the army stays at least `AUTO_MERGE_KEEP` (15) followers, and always above 90. Manual merge (E) still fuses on demand.
 - **Spawn safety:** bosses, Lv 3+ roamers and tough camps that land within 1300 px of the player spawn are mirrored to the far side.
 - **Caps:** 420 neutrals, 1800 total units. A sim step costs about 0.5 ms with 25 commanders.
-- **Terrain (`apps/web/src/app/legion-claim/terrain.ts`):** 1024 px chunks are baked lazily near the camera, at most 48 cached. Each chunk is a bilinear biome field (lush rim, steppe, ash ring, flagstone Courtyard with mosaic rings and moss, radial and ring roads, boss scars, trampled camps, shrine plazas) plus grass, flower, pebble, crack and cobble strokes and grain, with scattered props on top. Props use painted `deco_*` / `prop_camp` art from `atlas-terrain` when present (prompts: `docs/legion-claim-terrain-prompts.md`). Cloud shadows, floating dust and embers, a vignette, unit ground shadows, and animated campfires sit above.
+- **Terrain (`apps/web/src/app/legion-claim/terrain.ts`):** 1024 px chunks are painted in a web worker as you come near, at most 56 kept (30 on touch devices). Each chunk is a bilinear biome field (lush rim, steppe, ash ring, flagstone Courtyard with mosaic rings and moss, radial and ring roads, boss scars, trampled camps, shrine plazas) plus grass, flower, pebble, crack and cobble strokes and grain, with scattered props on top. Props use painted `deco_*` / `prop_camp` art from `atlas-terrain` when present (prompts: `docs/legion-claim-terrain-prompts.md`). Cloud shadows, floating dust and embers, a vignette, unit ground shadows, and animated campfires sit above.
 
 ## Fun pass (2026-12-21)
 
@@ -62,3 +66,24 @@ All audio is CC0 from OpenGameArt; sources and authors are in `apps/web/public/a
 - **Music:** "Raiders March" (roaming) and "Medieval: Battle" crossfade equal-power on combat intensity, which is driven by sword hits within 900 px of your Commander (rises in ~1 s, falls over ~5 s). The Music chip toggles the score, and the site sound switch mutes everything.
 - **Combat:** swings (low level), slashes (cleave / Lv 4+) and clashes (crits / Lv 12+) are positional. Volume falls off to silent at 1500 px and pans left/right. There are at most 7 combat voices at once, rate-limited, with +/-8% pitch variation.
 - **Moments:** a war horn opens the match, sounds for your commander kills (lower when you fall), bounties and victory. Claims chime higher as a streak builds, streak milestones add coins and a ring, merges and shrines play an ascend spell, Surge unsheathes a sword, bosses and distant commander deaths roar, and UI toggles click.
+
+## Speed and controls (2026-12-22)
+
+**Nothing heavy on the page's own thread while playing**
+
+- Ground chunks are painted in a web worker, nearest first and before you reach them. A blurry picture of the whole world lies underneath in case you outrun it. Without `OffscreenCanvas` the page paints them itself, one per frame.
+- Unit rings, badges and health bars are tinted sprites from one picture. Never go back to a `Graphics` or `Text` per unit: rebuilding hundreds of them every frame was a large part of the old stutter. Unit nodes, effects and popups are pooled.
+- `stepMatch` reuses its grid and lists. Changes meant only for speed must leave a seeded match identical.
+- Quality adjusts itself: when frames stay slow the canvas resolution drops, then clouds and dust go. A step that doesn't help is undone.
+- Touch devices load half-size atlases (`*-half`, 2.4 MB instead of 6.4 MB, a quarter of the graphics memory). After `pack-legion-claim.mjs`, always run `node apps/web/scripts/art/half-legion-claim.mjs`.
+
+**Loading.** Pictures start loading when the page opens. A match shows a loading screen, with the sim standing still, until the pictures, the ground around you and the graphics card are ready. The drawn stand-in figures only appear if loading fails and the player chooses "Play with simple figures".
+
+**Controls**
+
+- Your Commander is drawn between the current step and the predicted next one, so steering shows on the next frame. Surprises (a shove, a turn mid-step) are blended away. `predictCommander` shares the movement formula with `stepMatch`; keep it that way.
+- The joystick belongs to the finger that started it, reaches full speed at 38 px and trails the finger past 52 px.
+- Fight buttons use `ActionButton` (acts on `pointerdown`). Browsers send `click` only for the first finger, so a plain `onClick` button is dead while the other thumb steers.
+- Right-click changes formation for a mouse only; a long press used to trigger it on phones.
+
+**Full screen.** During a match the page calls `useImmersiveStage(true)`, so the arena covers the whole screen on every device; Menu and the exit button sit inside the arena.

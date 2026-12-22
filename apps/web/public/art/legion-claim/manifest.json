@@ -5,5 +5,11 @@
     "/art/legion-claim/atlas-units-low.json",
     "/art/legion-claim/atlas-units-high.json"
   ],
-  "frameCount": 381
+  "frameCount": 381,
+  "atlasesHalf": [
+    "/art/legion-claim/atlas-world-half.json",
+    "/art/legion-claim/atlas-terrain-half.json",
+    "/art/legion-claim/atlas-units-low-half.json",
+    "/art/legion-claim/atlas-units-high-half.json"
+  ]
 }

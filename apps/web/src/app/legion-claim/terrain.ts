@@ -1,439 +1,33 @@
 /**
- * Painted terrain for the Legion Claim arena.
+ * The Legion Claim ground as PixiJS sprites. Chunks near the camera are painted
+ * by a web worker (`terrain-worker.ts`), so walking never stalls the game while
+ * new ground is drawn; a blurry picture of the whole world lies underneath in
+ * case you outrun it. Browsers without OffscreenCanvas paint on the page, one
+ * chunk per frame. Painting itself: `terrain-bake.ts`.
  *
- * The 9600x9600 world is split into 1024 px chunks that are baked lazily (only
- * near the camera) into half-resolution canvases:
- *   1. a smooth biome field sampled every 16 world px and upscaled bilinearly
- *      (lush grass -> dry steppe -> ash ring -> cobbled Courtyard, plus roads,
- *      boss scars, trampled camps and shrine plazas),
- *   2. hand-drawn detail strokes (grass blades, flowers, pebbles, cracks,
- *      cobblestones, the Courtyard wall),
- *   3. a grain overlay.
  * Crisp decoration sprites (rocks, bushes, bones...) are scattered per chunk on
  * top. They use `deco_*` atlas art when present, else procedural textures.
  */
+import { type MatchState, NEUTRAL_FACTION_ID, WORLD_SIZE } from "@khelghar/legion-claim";
+import { Container, Graphics, ImageSource, type Renderer, Sprite, Texture } from "pixi.js";
 import {
-  COURTYARD_RADIUS,
-  type Landmark,
-  type MatchState,
-  NEUTRAL_FACTION_ID,
-  WORLD_SIZE,
-} from "@khelghar/legion-claim";
-import { Container, Graphics, type Renderer, Sprite, Texture } from "pixi.js";
+  type BakeReply,
+  type BakeRequest,
+  bakeChunk,
+  bakeOverview,
+  type Canvas,
+  CHUNK,
+  DECO_KEYS,
+  type DecoItem,
+  type DecoKey,
+  type Feature,
+} from "./terrain-bake";
 
-const CHUNK = 1024;
-const RES = 0.5; // canvas px per world px
-const CANVAS = CHUNK * RES;
-const SAMPLE = 16; // biome field spacing in world px
-const SAMPLES = CHUNK / SAMPLE + 1;
-const MAX_CHUNKS = 48;
-const C = WORLD_SIZE / 2;
-const ROAD_COUNT = 8;
-const RING_ROAD_R = WORLD_SIZE * 0.31;
-const COURT_R = COURTYARD_RADIUS / C; // ~0.41 of the half-width
+export type { DecoKey } from "./terrain-bake";
 
-type Rgb = [number, number, number];
-type Biome = "court" | "ash" | "steppe" | "lush" | "road" | "camp" | "scar" | "plaza";
-
-interface Feature {
-  kind: "scar" | "camp" | "plaza";
-  x: number;
-  y: number;
-  r: number;
-}
-
-// ---------- noise ----------
-function hash2(ix: number, iy: number, seed: number): number {
-  let h = (Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 982451653)) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
-
-function vnoise(x: number, y: number, seed: number): number {
-  const ix = Math.floor(x);
-  const iy = Math.floor(y);
-  const fx = x - ix;
-  const fy = y - iy;
-  const u = fx * fx * (3 - 2 * fx);
-  const v = fy * fy * (3 - 2 * fy);
-  const a = hash2(ix, iy, seed);
-  const b = hash2(ix + 1, iy, seed);
-  const c = hash2(ix, iy + 1, seed);
-  const d = hash2(ix + 1, iy + 1, seed);
-  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-}
-
-function fbm(x: number, y: number, seed: number): number {
-  return (
-    vnoise(x, y, seed) * 0.55 +
-    vnoise(x * 2.07, y * 2.07, seed + 7) * 0.3 +
-    vnoise(x * 4.3, y * 4.3, seed + 13) * 0.15
-  );
-}
-
-function smooth(e0: number, e1: number, x: number): number {
-  const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
-  return t * t * (3 - 2 * t);
-}
-
-function mixRgb(a: Rgb, b: Rgb, t: number): Rgb {
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-}
-
-function hex(h: number): Rgb {
-  return [(h >> 16) & 255, (h >> 8) & 255, h & 255];
-}
-
-const COL = {
-  lushA: hex(0x3a5f2e),
-  lushB: hex(0x557b3a),
-  steppeA: hex(0x6a6d3d),
-  steppeB: hex(0x857b4b),
-  dirt: hex(0x6b5639),
-  ashA: hex(0x4a4038),
-  ashB: hex(0x37302b),
-  court: hex(0x6b6458),
-  road: hex(0x7c6a4a),
-  roadDark: hex(0x66553a),
-  scar: hex(0x3a3142),
-  camp: hex(0x6e5737),
-  abyss: hex(0x0c0e13),
-};
-
-// ---------- biome field ----------
-function roadDistance(x: number, y: number, r: number): number {
-  const dx = x - C;
-  const dy = y - C;
-  const a = Math.atan2(dy, dx);
-  const step = (Math.PI * 2) / ROAD_COUNT;
-  const k = Math.round(a / step);
-  const wob = (vnoise(r / 420, k * 3.1, 91) - 0.5) * 220;
-  const lateral = Math.abs(Math.sin(a - k * step) * r + wob);
-  const ring = Math.abs(r - RING_ROAD_R + (vnoise(a * 3, 1, 77) - 0.5) * 160);
-  const radialOk = r > COURTYARD_RADIUS * 0.98 && r < C * 0.97 ? lateral : 1e9;
-  return Math.min(radialOk, ring);
-}
-
-function featureMix(x: number, y: number, features: readonly Feature[], n: number) {
-  let scar = 0;
-  let camp = 0;
-  let plaza = 0;
-  for (const f of features) {
-    const d = Math.hypot(x - f.x, y - f.y);
-    if (d > f.r) continue;
-    if (f.kind === "scar")
-      scar = Math.max(scar, (1 - smooth(f.r * 0.35, f.r, d)) * (0.6 + n * 0.6));
-    else if (f.kind === "camp") camp = Math.max(camp, 1 - smooth(f.r * 0.5, f.r, d + n * 40));
-    else plaza = Math.max(plaza, 1 - smooth(f.r - 18, f.r, d));
-  }
-  return { scar: Math.min(1, scar), camp, plaza };
-}
-
-export function groundColor(x: number, y: number, features: readonly Feature[]): Rgb {
-  if (x < 0 || y < 0 || x > WORLD_SIZE || y > WORLD_SIZE) return COL.abyss;
-  const r = Math.hypot(x - C, y - C);
-  const R = r / C;
-  const n1 = fbm(x / 1100, y / 1100, 1);
-  const n2 = fbm(x / 240, y / 240, 2);
-  const n3 = fbm(x / 120, y / 120, 3);
-  const Rw = R + (n1 - 0.5) * 0.14;
-
-  const lush = mixRgb(mixRgb(COL.lushA, COL.lushB, n2), COL.lushA, smooth(0.55, 0.8, n3) * 0.5);
-  let steppe = mixRgb(COL.steppeA, COL.steppeB, n2 * 0.7 + n3 * 0.3);
-  steppe = mixRgb(steppe, COL.dirt, smooth(0.58, 0.72, n1) * 0.8);
-  const ash = mixRgb(COL.ashA, COL.ashB, n2 * 0.6 + n3 * 0.4);
-
-  let c = mixRgb(steppe, lush, smooth(0.66, 0.8, Rw));
-  c = mixRgb(c, ash, 1 - smooth(COURT_R + 0.06, COURT_R + 0.14, Rw));
-  // Courtyard: worn flagstones with moss and ash bleeding through, mosaic rings
-  const courtT = 1 - smooth(COURTYARD_RADIUS - 30, COURTYARD_RADIUS, r);
-  let court = mixRgb(COL.court, COL.ashA, n2 * 0.45);
-  court = mixRgb(court, COL.lushA, smooth(0.62, 0.78, n3) * 0.45);
-  const ringBand = (rr: number) => 1 - smooth(26, 44, Math.abs(r - rr));
-  court = mixRgb(court, hex(0x4a4339), Math.max(ringBand(C * 0.12), ringBand(C * 0.27)) * 0.8);
-  c = mixRgb(c, court, courtT);
-
-  const rd = roadDistance(x, y, r);
-  const roadT = (1 - smooth(46, 88, rd)) * (1 - courtT);
-  c = mixRgb(c, mixRgb(COL.road, COL.roadDark, n2), roadT * 0.92);
-
-  const f = featureMix(x, y, features, n2);
-  c = mixRgb(c, COL.camp, f.camp * 0.85);
-  c = mixRgb(c, COL.scar, f.scar * 0.85);
-  c = mixRgb(c, COL.court, f.plaza);
-
-  // Low-frequency light variation + misty map edge
-  const light = 0.86 + fbm(x / 520, y / 520, 5) * 0.26;
-  const edge = Math.min(x, y, WORLD_SIZE - x, WORLD_SIZE - y);
-  const fog = 1 - smooth(420, 0, edge) * 0.72;
-  const k = light * fog;
-  return [c[0] * k, c[1] * k, c[2] * k];
-}
-
-function biomeAt(x: number, y: number, features: readonly Feature[]): Biome {
-  const r = Math.hypot(x - C, y - C);
-  if (r < COURTYARD_RADIUS - 20) {
-    return fbm(x / 120, y / 120, 3) > 0.66 ? "lush" : "court";
-  }
-  for (const f of features) {
-    const d = Math.hypot(x - f.x, y - f.y);
-    if (f.kind === "plaza" && d < f.r - 10) return "plaza";
-    if (f.kind === "scar" && d < f.r * 0.6) return "scar";
-    if (f.kind === "camp" && d < f.r * 0.6) return "camp";
-  }
-  if (roadDistance(x, y, r) < 50) return "road";
-  const R = r / C + (fbm(x / 1100, y / 1100, 1) - 0.5) * 0.14;
-  if (R < COURT_R + 0.1) return "ash";
-  if (R < 0.73) return "steppe";
-  return "lush";
-}
-
-// ---------- deterministic rng per chunk ----------
-function chunkRng(cx: number, cy: number, salt: number): () => number {
-  let s = (Math.imul(cx + 101, 73856093) ^ Math.imul(cy + 37, 19349663) ^ salt) | 0;
-  return () => {
-    s = (s + 0x6d2b79f5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), s | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-let grainCanvas: HTMLCanvasElement | null = null;
-function grain(): HTMLCanvasElement {
-  if (grainCanvas) return grainCanvas;
-  const cv = document.createElement("canvas");
-  cv.width = 128;
-  cv.height = 128;
-  const ctx = cv.getContext("2d");
-  if (ctx) {
-    const img = ctx.createImageData(128, 128);
-    for (let i = 0; i < 128 * 128; i++) {
-      const v = Math.floor(hash2(i % 128, Math.floor(i / 128), 5) * 255);
-      img.data[i * 4] = v;
-      img.data[i * 4 + 1] = v;
-      img.data[i * 4 + 2] = v;
-      img.data[i * 4 + 3] = 255;
-    }
-    ctx.putImageData(img, 0, 0);
-  }
-  grainCanvas = cv;
-  return cv;
-}
-
-function rgbCss(c: Rgb, mul = 1, a = 1): string {
-  return `rgba(${Math.round(c[0] * mul)},${Math.round(c[1] * mul)},${Math.round(c[2] * mul)},${a})`;
-}
-
-// ---------- chunk baking ----------
-function bakeChunk(cx: number, cy: number, features: readonly Feature[]): HTMLCanvasElement {
-  const x0 = cx * CHUNK;
-  const y0 = cy * CHUNK;
-  const local = features.filter(
-    (f) =>
-      f.x + f.r > x0 - SAMPLE &&
-      f.x - f.r < x0 + CHUNK + SAMPLE &&
-      f.y + f.r > y0 - SAMPLE &&
-      f.y - f.r < y0 + CHUNK + SAMPLE,
-  );
-
-  // 1. Smooth biome field
-  const field = document.createElement("canvas");
-  field.width = SAMPLES;
-  field.height = SAMPLES;
-  const fctx = field.getContext("2d");
-  const cv = document.createElement("canvas");
-  cv.width = CANVAS;
-  cv.height = CANVAS;
-  const ctx = cv.getContext("2d");
-  if (!fctx || !ctx) return cv;
-  const img = fctx.createImageData(SAMPLES, SAMPLES);
-  for (let j = 0; j < SAMPLES; j++) {
-    for (let i = 0; i < SAMPLES; i++) {
-      const c = groundColor(x0 + i * SAMPLE, y0 + j * SAMPLE, local);
-      const o = (j * SAMPLES + i) * 4;
-      img.data[o] = c[0];
-      img.data[o + 1] = c[1];
-      img.data[o + 2] = c[2];
-      img.data[o + 3] = 255;
-    }
-  }
-  fctx.putImageData(img, 0, 0);
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
-  const px = SAMPLE * RES;
-  ctx.drawImage(field, -px / 2, -px / 2, SAMPLES * px, SAMPLES * px);
-
-  const rng = chunkRng(cx, cy, 0x51a7);
-  const toC = (w: number) => w * RES;
-
-  // 2a. Cobblestones in the Courtyard and shrine plazas
-  const stone = 24;
-  const nearX = Math.max(x0, Math.min(C, x0 + CHUNK));
-  const nearY = Math.max(y0, Math.min(C, y0 + CHUNK));
-  const hasStone =
-    Math.hypot(nearX - C, nearY - C) < COURTYARD_RADIUS || local.some((f) => f.kind === "plaza");
-  for (let wy = y0 - stone; hasStone && wy < y0 + CHUNK + stone; wy += stone) {
-    const row = Math.round(wy / stone);
-    for (let wx = x0 - stone; wx < x0 + CHUNK + stone; wx += stone) {
-      const sx = wx + (row % 2 ? stone / 2 : 0);
-      const b = biomeAt(sx, wy, local);
-      if (b !== "court" && b !== "plaza") continue;
-      const jx = (rng() - 0.5) * 4;
-      const jy = (rng() - 0.5) * 4;
-      const shade = 0.8 + rng() * 0.32;
-      const base = mixRgb(COL.court, COL.ashA, rng() * 0.35);
-      ctx.fillStyle = rgbCss(base, shade);
-      ctx.strokeStyle = "rgba(25,22,20,0.55)";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.roundRect(toC(sx - x0 + jx) - 5.5, toC(wy - y0 + jy) - 5.5, 11, 11, 3);
-      ctx.fill();
-      ctx.stroke();
-      if (rng() < 0.05) {
-        ctx.fillStyle = "rgba(92,122,62,0.55)"; // moss
-        ctx.beginPath();
-        ctx.arc(toC(sx - x0) + 3, toC(wy - y0) + 4, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  }
-
-  // 2b. Courtyard wall ring
-  ctx.beginPath();
-  ctx.arc(toC(C - x0), toC(C - y0), toC(COURTYARD_RADIUS), 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(30,26,22,0.9)";
-  ctx.lineWidth = 16;
-  ctx.stroke();
-  ctx.strokeStyle = "rgba(150,138,112,0.95)";
-  ctx.lineWidth = 9;
-  ctx.stroke();
-  ctx.strokeStyle = "rgba(201,154,69,0.35)";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  // 2c. Strokes: grass, flowers, pebbles, cracks, embers
-  const strokes = 900;
-  for (let k = 0; k < strokes; k++) {
-    const wx = x0 + rng() * CHUNK;
-    const wy = y0 + rng() * CHUNK;
-    const b = biomeAt(wx, wy, local);
-    const x = toC(wx - x0);
-    const y = toC(wy - y0);
-    if (b === "lush" || b === "steppe") {
-      const lush = b === "lush";
-      const blades = 3 + Math.floor(rng() * 3);
-      ctx.lineWidth = 1.1;
-      for (let i = 0; i < blades; i++) {
-        const h = 4 + rng() * 5;
-        const lean = (rng() - 0.5) * 4;
-        const light = rng() < 0.5;
-        ctx.strokeStyle = lush
-          ? light
-            ? "rgba(120,160,80,0.75)"
-            : "rgba(36,62,28,0.7)"
-          : light
-            ? "rgba(176,160,96,0.7)"
-            : "rgba(84,80,44,0.65)";
-        ctx.beginPath();
-        ctx.moveTo(x + i * 1.4, y);
-        ctx.quadraticCurveTo(x + i * 1.4 + lean * 0.3, y - h * 0.6, x + i * 1.4 + lean, y - h);
-        ctx.stroke();
-      }
-      if (lush && rng() < 0.07) {
-        const cols = ["#f4f1de", "#f2cc5b", "#e07a9a", "#9db4ff"];
-        ctx.fillStyle = cols[Math.floor(rng() * cols.length)];
-        for (let i = 0; i < 4; i++) {
-          ctx.beginPath();
-          ctx.arc(x + (rng() - 0.5) * 8, y - 3 + (rng() - 0.5) * 6, 1.3, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      if (!lush && rng() < 0.12) {
-        ctx.fillStyle = "rgba(120,108,90,0.8)";
-        ctx.beginPath();
-        ctx.ellipse(x, y, 2.2, 1.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    } else if (b === "road" || b === "camp") {
-      if (rng() < 0.5) {
-        ctx.fillStyle = rng() < 0.5 ? "rgba(146,128,96,0.8)" : "rgba(70,58,40,0.6)";
-        ctx.beginPath();
-        ctx.ellipse(x, y, 1.6 + rng() * 1.4, 1.1 + rng(), rng() * 3, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    } else if (b === "ash" || b === "scar") {
-      if (rng() < 0.25) {
-        ctx.strokeStyle = b === "scar" ? "rgba(20,12,26,0.7)" : "rgba(26,22,18,0.6)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        let px2 = x;
-        let py2 = y;
-        for (let i = 0; i < 3; i++) {
-          px2 += (rng() - 0.5) * 14;
-          py2 += (rng() - 0.5) * 10;
-          ctx.lineTo(px2, py2);
-        }
-        ctx.stroke();
-      } else if (rng() < 0.05) {
-        ctx.fillStyle = b === "scar" ? "rgba(168,85,247,0.55)" : "rgba(249,115,22,0.5)";
-        ctx.beginPath();
-        ctx.arc(x, y, 1.2, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (rng() < 0.2) {
-        ctx.fillStyle = "rgba(90,82,74,0.7)";
-        ctx.beginPath();
-        ctx.ellipse(x, y, 2, 1.4, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  }
-
-  // 3. Grain
-  const pat = ctx.createPattern(grain(), "repeat");
-  if (pat) {
-    ctx.globalAlpha = 0.07;
-    ctx.globalCompositeOperation = "overlay";
-    ctx.fillStyle = pat;
-    ctx.fillRect(0, 0, CANVAS, CANVAS);
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = "source-over";
-  }
-  return cv;
-}
-
-// ---------- procedural decoration textures ----------
-export type DecoKey =
-  | "rock_a"
-  | "rock_b"
-  | "rock_c"
-  | "bush_a"
-  | "bush_b"
-  | "skull"
-  | "bones"
-  | "sword"
-  | "stump"
-  | "mushroom"
-  | "flowers"
-  | "banner"
-  | "camp";
-
-export const DECO_KEYS: readonly DecoKey[] = [
-  "rock_a",
-  "rock_b",
-  "rock_c",
-  "bush_a",
-  "bush_b",
-  "skull",
-  "bones",
-  "sword",
-  "stump",
-  "mushroom",
-  "flowers",
-  "banner",
-  "camp",
-];
+const LAST_CHUNK = Math.ceil(WORLD_SIZE / CHUNK) - 1;
+/** Chunks the worker may have in hand at once; few, so the nearest always goes first. */
+const MAX_IN_FLIGHT = 2;
 
 const INK = 0x14110f;
 
@@ -580,217 +174,243 @@ export function buildDecoTextures(
   return out;
 }
 
-/** Target on-screen heights (world px) for decorations. */
-const DECO_HEIGHT: Record<DecoKey, number> = {
-  rock_a: 30,
-  rock_b: 18,
-  rock_c: 42,
-  bush_a: 40,
-  bush_b: 30,
-  skull: 16,
-  bones: 18,
-  sword: 38,
-  stump: 22,
-  mushroom: 14,
-  flowers: 16,
-  banner: 56,
-  camp: 90,
-};
-
-function decoFor(b: Biome, rng: () => number): DecoKey | null {
-  const roll = rng();
-  switch (b) {
-    case "lush":
-      return roll < 0.35
-        ? "bush_a"
-        : roll < 0.55
-          ? "flowers"
-          : roll < 0.7
-            ? "rock_b"
-            : roll < 0.8
-              ? "mushroom"
-              : roll < 0.9
-                ? "stump"
-                : "rock_a";
-    case "steppe":
-      return roll < 0.3
-        ? "bush_b"
-        : roll < 0.55
-          ? "rock_b"
-          : roll < 0.7
-            ? "rock_a"
-            : roll < 0.8
-              ? "stump"
-              : roll < 0.9
-                ? "bones"
-                : "rock_c";
-    case "ash":
-      return roll < 0.25
-        ? "bones"
-        : roll < 0.45
-          ? "sword"
-          : roll < 0.65
-            ? "rock_a"
-            : roll < 0.8
-              ? "skull"
-              : roll < 0.9
-                ? "banner"
-                : "rock_c";
-    case "scar":
-      return roll < 0.4 ? "skull" : roll < 0.7 ? "bones" : "sword";
-    case "court":
-      return roll < 0.12 ? "rock_b" : roll < 0.2 ? "sword" : null;
-    case "camp":
-      return roll < 0.3 ? "bones" : null;
-    default:
-      return null;
-  }
-}
-
 interface ChunkEntry {
   sprite: Sprite;
   decor: Container;
   lastUsed: number;
 }
 
+interface Baked {
+  cx: number;
+  cy: number;
+  image: ImageBitmap | Canvas;
+  deco: DecoItem[];
+}
+
+const chunkId = (cx: number, cy: number) => cy * (LAST_CHUNK + 1) + cx;
+
+function imageTexture(image: ImageBitmap | Canvas): Texture {
+  return new Texture({
+    source: new ImageSource({ resource: image, alphaMode: "no-premultiply-alpha" }),
+  });
+}
+
+/** Free a texture made by `imageTexture`, including the bitmap behind it. */
+function freeImageSprite(sp: Sprite): void {
+  const image = sp.texture.source.resource;
+  sp.destroy({ texture: true, textureSource: true });
+  if (typeof ImageBitmap !== "undefined" && image instanceof ImageBitmap) image.close();
+}
+
 /**
- * Lazily baked, camera-culled terrain. Add `ground` and `decor` to the world
- * container (in that order, below units) and call `update` every frame.
+ * Camera-culled terrain. Add `root` to the world below the units and call
+ * `update` every frame.
  */
 export class TerrainLayer {
-  readonly ground = new Container();
-  readonly decor = new Container();
-  private chunks = new Map<string, ChunkEntry>();
-  private features: Feature[] = [];
-  private deco: Record<DecoKey, Texture>;
+  /** Its own render group: the ground is only re-sent to the GPU when chunks change. */
+  readonly root = new Container({ isRenderGroup: true });
+  private readonly ground = new Container();
+  private readonly decor = new Container();
+  private readonly chunks = new Map<number, ChunkEntry>();
+  private readonly features: Feature[] = [];
+  private readonly pending = new Set<number>();
+  private readonly arrived: Baked[] = [];
+  private overview: Sprite | null = null;
+  private worker: Worker | null = null;
   private frame = 0;
+  private lastView = "";
 
-  constructor(m: MatchState, deco: Record<DecoKey, Texture>) {
-    this.deco = deco;
+  constructor(
+    m: MatchState,
+    private readonly deco: Record<DecoKey, Texture>,
+    private readonly maxChunks: number,
+  ) {
     for (const u of m.units) {
       if (u.bossId && u.factionId === NEUTRAL_FACTION_ID) {
         this.features.push({ kind: "scar", x: u.x, y: u.y, r: 260 + u.radius * 3 });
       }
     }
-    for (const lm of m.landmarks) this.addLandmark(lm);
+    for (const lm of m.landmarks) {
+      if (lm.kind === "camp") this.features.push({ kind: "camp", x: lm.x, y: lm.y, r: 190 });
+      else if (lm.kind === "ascend-shrine") {
+        this.features.push({ kind: "plaza", x: lm.x, y: lm.y, r: lm.radius + 70 });
+      }
+    }
+    this.root.addChild(this.ground, this.decor);
+    this.startWorker();
+    if (!this.worker) this.setOverview(bakeOverview(this.features));
   }
 
-  private addLandmark(lm: Landmark): void {
-    if (lm.kind === "camp") this.features.push({ kind: "camp", x: lm.x, y: lm.y, r: 190 });
-    else if (lm.kind === "ascend-shrine") {
-      this.features.push({ kind: "plaza", x: lm.x, y: lm.y, r: lm.radius + 70 });
+  private startWorker(): void {
+    if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined") return;
+    try {
+      // Safari had OffscreenCanvas without a 2D context for a while
+      if (!new OffscreenCanvas(1, 1).getContext("2d")) return;
+      const worker = new Worker(new URL("./terrain-worker.ts", import.meta.url), {
+        type: "module",
+      });
+      worker.onmessage = (ev: MessageEvent<BakeReply>) => {
+        const msg = ev.data;
+        if (msg.type === "overview") this.setOverview(msg.image);
+        else this.arrived.push(msg);
+      };
+      worker.onerror = () => {
+        // Paint on the page instead
+        worker.terminate();
+        this.worker = null;
+        this.pending.clear();
+      };
+      this.worker = worker;
+      this.post({ type: "init", features: this.features });
+      this.post({ type: "overview" });
+    } catch {
+      this.worker = null;
     }
   }
 
-  /** Swap procedural decorations for painted ones (after the atlas loads). */
-  setDecoTextures(deco: Record<DecoKey, Texture>): void {
-    this.deco = deco;
-    for (const c of this.chunks.values()) {
-      c.decor.destroy({ children: true });
-      c.sprite.destroy(true);
-    }
-    this.chunks.clear();
-    this.ground.removeChildren();
-    this.decor.removeChildren();
+  private post(msg: BakeRequest): void {
+    this.worker?.postMessage(msg);
   }
 
-  /** Make sure chunks covering the view exist; bake at most `budget` new ones. */
-  update(left: number, top: number, right: number, bottom: number, budget = 2): void {
+  private setOverview(image: ImageBitmap | Canvas): void {
+    const sp = new Sprite(imageTexture(image));
+    sp.width = WORLD_SIZE;
+    sp.height = WORLD_SIZE;
+    this.overview = sp;
+    this.root.addChildAt(sp, 0);
+  }
+
+  /** True once every chunk touching this box is painted. */
+  covers(left: number, top: number, right: number, bottom: number): boolean {
+    const [cx0, cy0, cx1, cy1] = chunkBox(left, top, right, bottom);
+    for (let cy = cy0; cy <= cy1; cy++) {
+      for (let cx = cx0; cx <= cx1; cx++) if (!this.chunks.has(chunkId(cx, cy))) return false;
+    }
+    return true;
+  }
+
+  /**
+   * Show the chunks in view, order missing ones (plus a margin, so ground is
+   * ready before you reach it) nearest first, and add at most one new chunk.
+   */
+  update(left: number, top: number, right: number, bottom: number): void {
     this.frame++;
-    const cx0 = Math.max(0, Math.floor(left / CHUNK));
-    const cy0 = Math.max(0, Math.floor(top / CHUNK));
-    const maxC = Math.ceil(WORLD_SIZE / CHUNK) - 1;
-    const cx1 = Math.min(maxC, Math.floor(right / CHUNK));
-    const cy1 = Math.min(maxC, Math.floor(bottom / CHUNK));
+    const next = this.arrived.shift();
+    if (next) this.add(next);
 
-    const visible = new Set<string>();
-    // Bake nearest-to-centre first
-    const want: [number, number, number][] = [];
-    const mx = (left + right) / 2;
-    const my = (top + bottom) / 2;
+    const view = chunkBox(left, top, right, bottom);
+    const viewKey = view.join();
+    if (viewKey !== this.lastView || next) {
+      this.lastView = viewKey;
+      const [cx0, cy0, cx1, cy1] = view;
+      for (const [id, c] of this.chunks) {
+        const cx = id % (LAST_CHUNK + 1);
+        const cy = Math.floor(id / (LAST_CHUNK + 1));
+        const on = cx >= cx0 && cx <= cx1 && cy >= cy0 && cy <= cy1;
+        c.sprite.visible = on;
+        c.decor.visible = on;
+      }
+    }
+
+    const margin = CHUNK * 0.75;
+    const [cx0, cy0, cx1, cy1] = chunkBox(
+      left - margin,
+      top - margin,
+      right + margin,
+      bottom + margin,
+    );
+    const mx = (left + right) / 2 / CHUNK - 0.5;
+    const my = (top + bottom) / 2 / CHUNK - 0.5;
+    const free = this.pending.size < (this.worker ? MAX_IN_FLIGHT : 1);
+    let bestD = Number.POSITIVE_INFINITY;
+    let best: [number, number] | null = null;
     for (let cy = cy0; cy <= cy1; cy++) {
       for (let cx = cx0; cx <= cx1; cx++) {
-        const key = `${cx},${cy}`;
-        visible.add(key);
-        const entry = this.chunks.get(key);
+        const id = chunkId(cx, cy);
+        const entry = this.chunks.get(id);
         if (entry) entry.lastUsed = this.frame;
-        else {
-          const d = ((cx + 0.5) * CHUNK - mx) ** 2 + ((cy + 0.5) * CHUNK - my) ** 2;
-          want.push([cx, cy, d]);
+        else if (free && !this.pending.has(id)) {
+          const d = (cx - mx) ** 2 + (cy - my) ** 2;
+          if (d < bestD) {
+            bestD = d;
+            best = [cx, cy];
+          }
         }
       }
     }
-    want.sort((a, b) => a[2] - b[2]);
-    for (let i = 0; i < Math.min(budget, want.length); i++) {
-      const [cx, cy] = want[i];
-      this.build(cx, cy);
+    if (best) {
+      const [cx, cy] = best;
+      if (this.worker) {
+        this.pending.add(chunkId(cx, cy));
+        this.post({ type: "chunk", cx, cy });
+      } else {
+        const { canvas, deco } = bakeChunk(cx, cy, this.features);
+        this.arrived.push({ cx, cy, image: canvas, deco });
+      }
     }
-
-    for (const [key, c] of this.chunks) {
-      const on = visible.has(key);
-      c.sprite.visible = on;
-      c.decor.visible = on;
-    }
-    if (this.chunks.size > MAX_CHUNKS) this.evict(visible);
+    if (this.chunks.size > this.maxChunks) this.evict();
   }
 
-  private build(cx: number, cy: number): void {
-    const canvas = bakeChunk(cx, cy, this.features);
-    const sprite = new Sprite(Texture.from(canvas));
+  private add({ cx, cy, image, deco }: Baked): void {
+    const id = chunkId(cx, cy);
+    this.pending.delete(id);
+    if (this.chunks.has(id)) return;
+    const sprite = new Sprite(imageTexture(image));
     sprite.position.set(cx * CHUNK, cy * CHUNK);
-    sprite.scale.set(1 / RES);
+    sprite.setSize(CHUNK);
     this.ground.addChild(sprite);
 
     const decor = new Container();
-    const rng = chunkRng(cx, cy, 0xdec0);
-    const count = 34;
-    const items: Sprite[] = [];
-    for (let i = 0; i < count; i++) {
-      const wx = cx * CHUNK + rng() * CHUNK;
-      const wy = cy * CHUNK + rng() * CHUNK;
-      if (wx < 120 || wy < 120 || wx > WORLD_SIZE - 120 || wy > WORLD_SIZE - 120) continue;
-      const key = decoFor(biomeAt(wx, wy, this.features), rng);
-      if (!key) continue;
-      const tex = this.deco[key];
+    for (const item of deco) {
+      const tex = this.deco[item.key];
       const sp = new Sprite(tex);
       sp.anchor.set(0.5, 0.88);
-      const h = DECO_HEIGHT[key] * (0.8 + rng() * 0.45);
-      sp.scale.set(h / Math.max(1, tex.height));
-      if (rng() < 0.5) sp.scale.x *= -1;
-      sp.position.set(wx, wy);
-      items.push(sp);
+      sp.scale.set(item.height / Math.max(1, tex.height));
+      if (item.flip) sp.scale.x *= -1;
+      sp.position.set(item.x, item.y);
+      decor.addChild(sp);
     }
-    items.sort((a, b) => a.y - b.y);
-    for (const sp of items) decor.addChild(sp);
     this.decor.addChild(decor);
-    this.chunks.set(`${cx},${cy}`, { sprite, decor, lastUsed: this.frame });
+    this.chunks.set(id, { sprite, decor, lastUsed: this.frame });
   }
 
-  private evict(visible: Set<string>): void {
-    const entries = [...this.chunks.entries()]
-      .filter(([k]) => !visible.has(k))
-      .sort((a, b) => a[1].lastUsed - b[1].lastUsed);
-    while (this.chunks.size > MAX_CHUNKS && entries.length > 0) {
-      const next = entries.shift();
-      if (!next) break;
-      const [key, c] = next;
-      this.ground.removeChild(c.sprite);
-      this.decor.removeChild(c.decor);
-      c.sprite.destroy(true);
+  /** Drop the chunks unused for longest; never one near the camera. */
+  private evict(): void {
+    const old = [...this.chunks.entries()]
+      .filter(([, c]) => c.lastUsed !== this.frame)
+      .sort((a, b) => a[1].lastUsed - b[1].lastUsed)
+      .slice(0, this.chunks.size - this.maxChunks);
+    for (const [id, c] of old) {
+      freeImageSprite(c.sprite);
       c.decor.destroy({ children: true });
-      this.chunks.delete(key);
+      this.chunks.delete(id);
     }
   }
 
   destroy(): void {
-    for (const c of this.chunks.values()) {
-      c.sprite.destroy(true);
-      c.decor.destroy({ children: true });
-    }
+    this.worker?.terminate();
+    this.worker = null;
+    for (const c of this.chunks.values()) freeImageSprite(c.sprite);
     this.chunks.clear();
-    this.ground.destroy({ children: true });
-    this.decor.destroy({ children: true });
+    if (this.overview) freeImageSprite(this.overview);
+    this.overview = null;
+    this.root.destroy({ children: true });
   }
+}
+
+/** Chunk columns and rows touching a box in world px, kept inside the world. */
+function chunkBox(
+  left: number,
+  top: number,
+  right: number,
+  bottom: number,
+): [number, number, number, number] {
+  return [
+    Math.max(0, Math.floor(left / CHUNK)),
+    Math.max(0, Math.floor(top / CHUNK)),
+    Math.min(LAST_CHUNK, Math.floor(right / CHUNK)),
+    Math.min(LAST_CHUNK, Math.floor(bottom / CHUNK)),
+  ];
 }
 
 /** Soft radial texture (cloud shadows, vignette, glows). */
