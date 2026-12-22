@@ -29,7 +29,10 @@ export function child(mum: Genome, dad: Genome, rng: Rng, daring = 1): Genome {
     const roll = rng();
     if (roll < 0.18) g = other[i];
     else if (roll < 0.42 && !isCircular(i)) g = (lead[i] + other[i]) / 2;
-    if (rng() < 0.16 + 0.16 * daring) g += bell(rng) * 7 * daring;
+    // Looks wander more than bodies do, so brothers and sisters can be told apart.
+    if (i >= FIRST_LOOK_GENE) {
+      if (rng() < 0.45) g += bell(rng) * 12;
+    } else if (rng() < 0.16 + 0.16 * daring) g += bell(rng) * 7 * daring;
     if (isCircular(i)) return (Math.round(g) + 64 * (GENE_MAX + 1)) % (GENE_MAX + 1);
     return clampGene(g);
   });

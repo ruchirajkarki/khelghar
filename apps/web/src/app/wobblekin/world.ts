@@ -265,10 +265,11 @@ export class World {
       s.fragmentShader = `${NOISE_GLSL}${s.fragmentShader}`.replace(
         "#include <color_fragment>",
         `#include <color_fragment>
-        float wkA = wkN(vPlace.xz * 1.3) * 0.5 + wkN(vPlace.xz * 4.1) * 0.3 + wkN(vPlace.xz * 13.0) * 0.2;
-        diffuseColor.rgb *= 0.84 + 0.32 * wkA;
-        float wkGrain = smoothstep(0.72, 0.86, wkN(vPlace.xz * 7.0));
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.86, 0.84, 0.78), wkGrain);`,
+        mat2 wkR = mat2(0.8, 0.6, -0.6, 0.8);
+        vec2 wkQ = vPlace.xz;
+        float wkA = wkN(wkQ * 0.7) * 0.4 + wkN(wkR * wkQ * 1.9) * 0.3
+          + wkN(wkR * wkR * wkQ * 5.3) * 0.18 + wkN(wkR * wkR * wkR * wkQ * 17.0) * 0.12;
+        diffuseColor.rgb *= 0.8 + 0.4 * wkA;`,
       );
     };
     const mesh = new Mesh(g, m);

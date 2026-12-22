@@ -26,8 +26,8 @@ async function read(): Promise<Props> {
   gltf.scene.traverse((o) => {
     const mesh = o as Mesh;
     if (!mesh.isMesh) return;
-    let name = mesh.name;
-    for (let p = mesh.parent; !name && p; p = p.parent) name = p.name;
+    // The packer hangs each mesh under a node that carries its name.
+    const name = mesh.parent?.name || mesh.name;
     const g = mesh.geometry.clone();
     // The file packs numbers small; instancing needs plain ones in metres.
     for (const key of ["position", "normal", "color"]) {

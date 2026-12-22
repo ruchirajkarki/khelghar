@@ -43,6 +43,16 @@ export function Sheet({
     const before = document.activeElement as HTMLElement | null;
     box.current?.focus();
     const key = (e: KeyboardEvent) => {
+      if (e.key === "Tab" && box.current) {
+        // Round and round inside the sheet.
+        const all = [...box.current.querySelectorAll<HTMLElement>("button:enabled, input")];
+        const end = e.shiftKey ? all[0] : all[all.length - 1];
+        if (document.activeElement === end || document.activeElement === box.current) {
+          e.preventDefault();
+          (e.shiftKey ? all[all.length - 1] : all[0])?.focus();
+        }
+        return;
+      }
       if (e.key !== "Escape") return;
       e.stopPropagation();
       shut.current();

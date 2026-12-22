@@ -513,9 +513,10 @@ export function WobblekinGame() {
     } else if (win && island.id === RELAY[2].id && relayReady(state)) {
       main = { label: state.relay ? "Run the relay again" : "Carry the lantern home", act: relay };
       second = { label: "Race this stretch", act: race };
-    } else if (firstWin === island.id && next) {
+    } else if (win && next) {
+      line = line || `${nameText(win.name)} has shown the way here.`;
       main = { label: `Sail to ${next.name}`, act: () => go(next.id) };
-      second = { label: "Stay and race", act: race };
+      second = { label: allRaced ? "Race again" : "Send them off", act: race };
     } else if (allRaced) {
       line = `${line || "They have all had a go here."} Drag two into the nest.`;
       second = { label: "Race again", act: race };
@@ -534,7 +535,13 @@ export function WobblekinGame() {
     !chosen &&
     firstWin === null;
   const topTwo = new Set(ranked.slice(0, 2).map((k) => k.id));
-  const tagged: { id: number; name: string; note?: string; best?: boolean }[] =
+  const tagged: {
+    id: number;
+    name: string;
+    note?: string;
+    best?: boolean;
+    runner?: string;
+  }[] =
     screen === "camp"
       ? camp
           .filter((k) => !eggs.includes(k.id))
@@ -570,6 +577,9 @@ export function WobblekinGame() {
             },
           ]
         : [];
+
+  for (const [i, r] of racing.entries())
+    tagged.push({ id: r.id, name: screen === "race" ? `${i + 1}` : r.name, runner: r.name });
 
   const overlay = "bg-bg/92 text-fg shadow-sm ring-1 ring-line";
 
@@ -614,6 +624,8 @@ export function WobblekinGame() {
           }}
           type="button"
           aria-pressed={picked === t.id}
+          tabIndex={t.runner ? -1 : undefined}
+          aria-hidden={t.runner ? true : undefined}
           onPointerDown={(e) => {
             e.preventDefault();
             stage.current?.grab(t.id, e.nativeEvent);
@@ -634,6 +646,9 @@ export function WobblekinGame() {
           style={{ visibility: "hidden" }}
         >
           {t.name}
+          {t.runner && t.runner !== t.name && (
+            <span className="ml-1 hidden sm:inline">{t.runner}</span>
+          )}
           {t.note && <span className="ml-1 font-normal tabular-nums">{t.note}</span>}
         </button>
       ))}
@@ -745,7 +760,7 @@ export function WobblekinGame() {
                     zIndex: follow === r.id ? 2 : 1,
                   }}
                 >
-                  {r.id < 0 && screen === "race" ? "★" : i + 1}
+                  {i + 1}
                 </button>
               ))}
             </div>

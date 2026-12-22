@@ -35,7 +35,7 @@ import {
   MeshStandardMaterial,
   NeutralToneMapping,
   Object3D,
-  PCFSoftShadowMap,
+  PCFShadowMap,
   PerspectiveCamera,
   Plane,
   Raycaster,
@@ -198,7 +198,7 @@ export class Stage {
     renderer.toneMapping = NeutralToneMapping;
     renderer.toneMappingExposure = 1.02;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = PCFSoftShadowMap;
+    renderer.shadowMap.type = PCFShadowMap;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     const el = renderer.domElement;
     el.style.display = "block";
@@ -321,6 +321,7 @@ export class Stage {
       if (here) {
         here.state = "idle";
         here.zTo = spot.z;
+        here.toX = spot.x;
         this.arc(here, spot.x, spot.z);
       } else this.actors.push(this.make(m, spot.x, spot.z));
     });
@@ -785,6 +786,7 @@ export class Stage {
         Math.hypot(centre(b.body).x - spot.x, b.zTo - spot.z) < 0.9,
     );
     a.zTo = spot.z;
+    a.toX = spot.x;
     if (there) {
       const free = SPOTS.find(
         (s) =>
@@ -808,6 +810,7 @@ export class Stage {
       return;
     }
     a.state = "nest";
+    a.toX = NEST.x;
     a.zTo = NEST.z;
     const c = centre(a.body);
     a.from = { x: c.x, z: a.z };
@@ -984,6 +987,11 @@ export class Stage {
         a.z += (a.zTo - a.z) * 0.12;
         a.size = Math.min(1, a.size + STEP * 1.6);
         if (this.mode === "meadow") this.wander(a);
+        else {
+          // Breathing makes a body creep; keep it near its own spot.
+          const off = a.toX - centre(b).x;
+          if (Math.abs(off) > 0.12) for (let i = 0; i < b.n; i++) b.vx[i] += off * STEP * 5;
+        }
       }
       stepBody(b, FLAT);
       this.footfalls(a, FLAT);
@@ -1299,12 +1307,12 @@ export class Stage {
       lead = Math.min(lead, this.race.course.length + 0.5);
       // Tall screens look along the path, wide ones look across it.
       if (tall) {
-        const back = Math.max(8.6, 3.6 / (half * aspect));
-        a.set(lead + 1.5, 0.35, 0.1);
+        const back = Math.max(9.4, 4 / (half * aspect));
+        a.set(lead + 0.9, 0.5, 0.1);
         e.set(lead - back * 0.42, 1 + back * 0.55, back * 0.78);
       } else {
-        const back = Math.max(8.2, 5 / (half * Math.min(aspect, 2)));
-        a.set(lead + 1.3, 0.75, -0.3);
+        const back = Math.max(9.8, 5.6 / (half * Math.min(aspect, 2)));
+        a.set(lead + 0.9, 1.25, -0.3);
         e.set(lead - 1.6, 0.8 + back * 0.4, back);
       }
     } else if (this.mode === "clay") {
@@ -1313,10 +1321,10 @@ export class Stage {
       e.set(WHEEL.x - 0.5, 1.5 + back * 0.12, WHEEL.z + back);
     } else {
       const wide = this.mode === "meadow" ? 4.3 : 3.9;
-      const back = Math.max(tall ? 13 : 12.6, wide / (half * aspect));
+      const back = Math.max(tall ? 13 : 14.6, wide / (half * aspect));
       const x = this.mode === "meadow" ? -7.4 : -7.45 + (tall ? 0 : 0.9);
-      a.set(x + this.lookPan, 0, tall ? 0.55 : 0.75);
-      e.set(x + this.lookPan, back * 0.6, 0.6 + back * 0.8);
+      a.set(x + this.lookPan, 0, tall ? 1.7 : 1.35);
+      e.set(x + this.lookPan, back * 0.6, 1.4 + back * 0.8);
     }
     const k =
       jump || (this.calm && this.mode !== "race")

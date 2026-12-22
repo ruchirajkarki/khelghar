@@ -439,7 +439,8 @@ function substep(b: Body, course: Course) {
   if (!walking && b.mood !== "held") {
     const flip = (hy - ry) / bl;
     const up = hx > rx ? 1 : -1;
-    const right = b.totalMass * 3.5 * (up > 0 ? -flip : 1);
+    const tipping = (vy[top(COLS - 1)] + vy[bottom(COLS - 1)] - vy[0] - vy[1]) / 2;
+    const right = b.totalMass * ((up > 0 ? -flip * 17 : 9) - tipping * 2.2);
     const f = right / 2;
     fy[top(COLS - 1)] += f;
     fy[bottom(COLS - 1)] += f;
