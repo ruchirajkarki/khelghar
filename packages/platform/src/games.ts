@@ -370,6 +370,7 @@ export const COUNTED_AT_START: ReadonlySet<string> = new Set([
   "akshar",
   "chiya",
   "chungi",
+  "first-contact",
   "khukuri-kingdoms",
   "legion-claim",
   "pottery",

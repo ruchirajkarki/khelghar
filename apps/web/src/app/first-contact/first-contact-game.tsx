@@ -31,6 +31,7 @@ import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { StageSplit } from "@/components/game-stage";
 import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
+import { countPlay } from "@/lib/count-play";
 import { GlyphMark } from "./glyph";
 import { lastSeed, loadGame, saveGame } from "./progress";
 import { type Mood, Scene } from "./scene";
@@ -144,6 +145,8 @@ export function FirstContactGame() {
   };
   const send = (move: Move) => {
     const next = play(signal, state, move);
+    // A visit counts once, when the player first moves on. Coming back to it doesn't.
+    if (state.step === 0 && next.step > 0) countPlay("first-contact");
     if (next.step !== state.step) {
       setPicking(null);
       hear(spoken(signal.steps[next.step]));
