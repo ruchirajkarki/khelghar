@@ -104,6 +104,8 @@ export interface Hunter {
   /** When it got into this mood. */
   since: number;
   target: Point;
+  /** Where an eel's leap began. */
+  from: number;
   route: Route | null;
   stepAt: number;
   coveredUntil: number;
@@ -205,6 +207,7 @@ export class Game {
       mood: "asleep",
       since: this.time,
       target: { x: h.x, y: h.y },
+      from: h.x,
       route: null,
       stepAt: 0,
       coveredUntil: -9,
@@ -609,6 +612,7 @@ export class Game {
         const up = h.target.y - pool.y;
         const near = Math.abs(h.target.x - h.x) < 2.2 && up < T.height + 0.8;
         if (near) {
+          h.from = h.x;
           this.set(h, "windUp");
           this.events.push({ type: "windUp", hunter: h });
           this.make("bubbles", h.x, pool.y + 0.2);
@@ -619,10 +623,18 @@ export class Game {
       this.events.push({ type: "strike", hunter: h });
       this.make("splash", h.x, pool.y + 0.2).heard.add(`h${this.hunters.indexOf(h)}`);
     } else if (h.mood === "strike") {
+      // Up towards the voice, over in an arc, and back into its own water.
+      const k = Math.min(1, age / T.leap);
       const top = Math.min(T.height, Math.max(1.5, h.target.y - pool.y));
-      h.y = deep + (top + 1.1) * Math.sin(Math.min(1, age / T.leap) * Math.PI);
+      const rise = Math.sin(k * Math.PI);
+      const lean = h.target.x - h.from;
+      const past = side(h.target.x + Math.sign(lean || h.dir.x) * 1.4);
+      const land = Math.abs(past - h.from) > 0.8 ? past : h.from - Math.sign(lean || 1) * 1.6;
+      h.x = h.from + (land - h.from) * k + (h.target.x - (h.from + land) / 2) * rise;
+      h.y = deep + (top + 1.1) * rise;
       if (h.y > pool.y - 0.4 && this.touching(h, T.touch)) this.caughtBy(h);
       if (age > T.leap) {
+        h.x = side(h.x);
         h.y = deep;
         this.set(h, "search");
       }

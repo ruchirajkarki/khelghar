@@ -283,7 +283,7 @@ export class Creatures {
       const m = this.motions[i];
       if (h.kind === "snag") this.snag(h, m, time, dt);
       else if (h.kind === "stalker") this.stalk(cave, h, m, time, dt);
-      else this.swim(h, m, time, dt);
+      else this.swim(h, m, time, dt, cave.pools[h.pool].y - 1.1);
     });
     for (const p of Object.values(this.parts)) p.done();
   }
@@ -372,7 +372,7 @@ export class Creatures {
     });
   }
 
-  private swim(h: Hunter, m: Motion, time: number, dt: number) {
+  private swim(h: Hunter, m: Motion, time: number, dt: number, deep: number) {
     const age = time - h.since;
     const wave = Math.sin(time * (h.mood === "hunt" ? 9 : 2.2)) * 0.12;
     const at = V(h.x, h.y + (h.mood === "strike" ? 0 : wave), 0);
@@ -384,6 +384,10 @@ export class Creatures {
         m.trail.unshift(last.clone().addScaledVector(gone, k / steps));
       m.trail.length = Math.min(m.trail.length, 70);
       m.dir.lerp(gone.normalize(), 1 - Math.exp(-14 * dt)).normalize();
+    }
+    // Whatever is still out of the water falls back in.
+    if (h.mood !== "strike") {
+      for (const p of m.trail) if (p.y > deep + 0.2) p.y = Math.max(deep + 0.2, p.y - dt * 9);
     }
     if (h.mood === "windUp") m.dir.lerp(V(m.dir.x * 0.2, 1, 0), 1 - Math.exp(-6 * dt)).normalize();
     const open = h.mood === "strike" ? (age < 0.4 ? 1 : 0.1) : h.mood === "windUp" ? 0.6 : 0.1;
