@@ -36,6 +36,7 @@
     "@colyseus/sdk": "^0.18.10",
     "@khelghar/themes": "workspace:*",
     "@khelghar/teahouse-trail": "workspace:*",
+    "@khelghar/wobblekin": "workspace:*",
     "@khelghar/quiz": "workspace:*",
     "@fontsource/noto-sans-limbu": "^5.3.1",
     "@khelghar/tihar-lights": "workspace:*",
