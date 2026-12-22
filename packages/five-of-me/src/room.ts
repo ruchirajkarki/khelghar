@@ -36,7 +36,7 @@ export interface RoomDef {
   needs: number;
   /** A quick finish, in seconds. */
   par: number;
-  /** One short line, shown when the room opens. */
+  /** One short line, shown when the room opens. {grab} becomes the name of the grab key. */
   hint?: string;
 }
 

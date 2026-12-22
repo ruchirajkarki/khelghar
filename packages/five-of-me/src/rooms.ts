@@ -47,6 +47,7 @@ export const STOREYS: Storey[] = [
         seconds: 15,
         needs: 2,
         par: 5,
+        hint: "A copy is solid. You can stand on one.",
       },
       {
         id: "after-you",
@@ -67,6 +68,7 @@ export const STOREYS: Storey[] = [
         seconds: 18,
         needs: 2,
         par: 7,
+        hint: "Even a copy that is only pushing at a shut gate goes through once it opens.",
       },
       {
         id: "two-doors",
@@ -88,6 +90,7 @@ export const STOREYS: Storey[] = [
         seconds: 18,
         needs: 3,
         par: 5,
+        hint: "There can be up to five of you.",
       },
       {
         id: "the-pillar",
@@ -106,6 +109,7 @@ export const STOREYS: Storey[] = [
         seconds: 20,
         needs: 3,
         par: 8,
+        hint: "Two of you make a step twice as high.",
       },
     ],
   },
@@ -133,6 +137,7 @@ export const STOREYS: Storey[] = [
         seconds: 18,
         needs: 2,
         par: 5,
+        hint: "The door wants its cog. {grab} picks one up, and lets it go.",
       },
       {
         id: "over-the-gap",
@@ -156,6 +161,7 @@ export const STOREYS: Storey[] = [
         seconds: 22,
         needs: 2,
         par: 7,
+        hint: "Hold {grab} to aim, let go to throw. With a cog in your arms you can hardly jump.",
       },
       {
         id: "stand-in",
@@ -178,6 +184,7 @@ export const STOREYS: Storey[] = [
         seconds: 22,
         needs: 2,
         par: 9,
+        hint: "A cog weighs as much as you do.",
       },
       {
         id: "the-window",
@@ -200,6 +207,7 @@ export const STOREYS: Storey[] = [
         seconds: 22,
         needs: 2,
         par: 9,
+        hint: "Cogs fit between the bars. You don't.",
       },
       {
         id: "relay",
@@ -226,6 +234,7 @@ export const STOREYS: Storey[] = [
         seconds: 22,
         needs: 3,
         par: 9,
+        hint: "Hold out your hands with {grab} to catch.",
       },
     ],
   },
@@ -260,6 +269,7 @@ export const STOREYS: Storey[] = [
         seconds: 22,
         needs: 2,
         par: 12,
+        hint: "Any one of you can be done again: choose its number.",
       },
       {
         id: "counterweight",
@@ -286,6 +296,7 @@ export const STOREYS: Storey[] = [
         seconds: 20,
         needs: 2,
         par: 9,
+        hint: "The heavier side sinks. The other one rises.",
       },
       {
         id: "the-ferry",
@@ -309,6 +320,7 @@ export const STOREYS: Storey[] = [
         seconds: 25,
         needs: 3,
         par: 13,
+        hint: "The wide plate wants two.",
       },
       {
         id: "ballast",
@@ -339,6 +351,7 @@ export const STOREYS: Storey[] = [
         seconds: 25,
         needs: 4,
         par: 11,
+        hint: "Whoever goes up can let the last one out.",
       },
     ],
   },
@@ -369,6 +382,7 @@ export const STOREYS: Storey[] = [
         seconds: 22,
         needs: 2,
         par: 10,
+        hint: "A lever ticks back by itself.",
       },
       {
         id: "tick-tock",
@@ -390,6 +404,7 @@ export const STOREYS: Storey[] = [
         seconds: 20,
         needs: 2,
         par: 9,
+        hint: "Every new step on the rocker turns it over.",
       },
       {
         id: "the-toll",
@@ -411,6 +426,7 @@ export const STOREYS: Storey[] = [
         seconds: 20,
         needs: 2,
         par: 7,
+        hint: "The cracked slab holds one crossing.",
       },
       {
         id: "piggyback",
@@ -432,6 +448,7 @@ export const STOREYS: Storey[] = [
         seconds: 18,
         needs: 2,
         par: 6,
+        hint: "One crossing. Nobody said for how many.",
       },
     ],
   },
@@ -459,6 +476,7 @@ export const STOREYS: Storey[] = [
         seconds: 22,
         needs: 4,
         par: 5,
+        hint: "It takes a crowd to hold this gate.",
       },
       {
         id: "the-strike",
@@ -483,6 +501,7 @@ export const STOREYS: Storey[] = [
         seconds: 25,
         needs: 5,
         par: 12,
+        hint: "All five of you, one dance.",
       },
     ],
   },

@@ -79,7 +79,7 @@ export interface Solid extends Box {
   part: Placed;
   homeX: number;
   homeY: number;
-  /** A slab's countdown (-1: untouched), and whether it has dropped. */
+  /** A slab's countdown (-1: untouched). Once it has dropped (`gone`), it counts the steps since. */
   timer: number;
   gone: boolean;
 }
@@ -87,7 +87,7 @@ export interface Solid extends Box {
 export type EventKind =
   | "jump"
   | "land"
-  | "step"
+  | "shoulders"
   | "take"
   | "catch"
   | "throw"
@@ -115,7 +115,7 @@ export interface WorldEvent {
   /** Where, in units. */
   x: number;
   y: number;
-  /** How hard, for landings and clanks. */
+  /** How hard, for landings and clanks. For a gate: 1 going up, 0 when it is down. */
   force?: number;
 }
 
@@ -194,12 +194,17 @@ export class World {
           ...box,
           part,
           homeX: box.x,
-          homeY: box.y,
+          homeY: d.kind === "gate" ? y * TILE : box.y,
           timer: -1,
           gone: false,
         });
       if (d.kind === "gate" || d.kind === "slab")
-        solid({ x: x * TILE, y: y * TILE, w: w * TILE, h: h * TILE });
+        // A gate that starts open is up from the first moment.
+        solid(
+          d.kind === "gate" && isOn(d.when, () => false)
+            ? { x: x * TILE, y: (y + h) * TILE, w: w * TILE, h: 0 }
+            : { x: x * TILE, y: y * TILE, w: w * TILE, h: h * TILE },
+        );
       else if (d.kind === "lift" || d.kind === "pan")
         solid({ x: x * TILE, y: deckY(y), w: w * TILE, h: DECK });
       else if (d.kind === "cog")
@@ -398,7 +403,7 @@ export class World {
           s.h = top - s.y;
         }
         if (s.y !== before && (before === s.homeY || (!open && s.y === s.homeY)))
-          this.emit("gate", -1, s);
+          this.emit("gate", -1, s, open ? 1 : 0);
       } else if (def.kind === "lift") {
         const active = isOn(def.when, isSignal);
         this.travel(i, active ? def.to : [0, 0], def.speed);
@@ -406,8 +411,9 @@ export class World {
         if (s.timer < 0 && this.ridersOf({ on: "solid", i }).length) {
           s.timer = CRUMBLE_DELAY;
           this.emit("crack", -1, s);
-        } else if (s.timer > 0) s.timer--;
-        else if (s.timer === 0 && !s.gone) {
+        } else if (s.gone) s.timer++;
+        else if (s.timer > 0) s.timer--;
+        else if (s.timer === 0) {
           s.gone = true;
           this.emit("fall", -1, s);
         }
@@ -562,7 +568,8 @@ export class World {
     if (got !== a.vy) {
       if (a.vy < 0) {
         const { hit } = this.sweep(a, "y", -1, { on: "actor", i: a.slot }, true);
-        if (a.base.on === "air" && falling < -30) this.emit("land", a.slot, a, -falling);
+        if (a.base.on === "air" && falling < -30)
+          this.emit(hit.on === "actor" ? "shoulders" : "land", a.slot, a, -falling);
         a.base = hit;
       } else a.base = AIR;
       a.vy = 0;

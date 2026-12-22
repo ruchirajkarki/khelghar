@@ -67,6 +67,7 @@ One row per play in `game_play` (`packages/platform/src/db/game-play-schema.ts`,
 | Online table (all 22 online games)                      | the game finishes with at least one person at the table            | the game server: `onGameFinished()` to `POST /api/internal/plays` (Bearer secret)  |
 | Solo or same-screen mode of those games, in the browser | the game finishes                                                  | the browser: `countPlay()` (`apps/web/src/lib/count-play.ts`) to `POST /api/plays` |
 | Chungi, Khukuri Kingdoms, Legion Claim, Pottery         | a run, match or order starts (taking turns at Chungi is one play)  | the browser                                                                        |
+| Five of Me                                              | the first move in a room                                           | the browser                                                                        |
 | Akshar, Tihar Lights                                    | the first guess, or the first string on an empty board             | the browser                                                                        |
 | Chiya Pasal, Teahouse Trail, Yatra                      | the first thing done on a visit, walking included (`countVisit()`) | the browser                                                                        |
 

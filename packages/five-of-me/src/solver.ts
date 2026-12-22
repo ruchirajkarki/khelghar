@@ -571,7 +571,8 @@ export class Planner {
         let at = new Set([c]);
         let x = 0;
         let y = 0;
-        for (let t = 1, v = vy; at.size && y > -this.h * TILE; t++) {
+        let v = vy;
+        while (at.size && y > -this.h * TILE) {
           v = Math.max(-190, v - GRAVITY);
           x += vx * dir;
           y += v;

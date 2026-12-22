@@ -17,6 +17,7 @@ The first game is **Baghchal** (tigers and goats).
 | Dashain Ping            | `/ping`             | Swing the bamboo ping to the beat; highest swing in 30 seconds wins.                                                                                                                                      | Solo, or race up to 8 online                                                                         | Playable             |
 | Mask Dance              | `/mask-dance`       | Tap in time to dhime drums so your Indra Jatra dancer spins and leaps.                                                                                                                                    | Solo, or a dance-off with a friend                                                                   | Playable             |
 | Everest Climb           | `/everest`          | Lead a team up the South Col: share oxygen, fix ropes, beat the weather.                                                                                                                                  | Co-op: solo with bot climbers, or 2 to 4 online                                                      | Playable             |
+| Five of Me              | `/five-of-me`       | A co-op game where every teammate is you, a minute ago: twenty rooms in a stopped clock tower.                                                                                                            | Solo                                                                                                 | Playable             |
 | Lukamari                | `/lukamari`         | Hide and seek in a Newari courtyard, disguised as everyday objects.                                                                                                                                       | 4 online, bots fill seats                                                                            | Playable             |
 | Tihar Lights            | `/tihar-lights`     | A calm logic puzzle: string lights between houses until every diyo glows.                                                                                                                                 | Solo, daily                                                                                          | Playable             |
 | Chungi                  | `/chungi`           | Keep the rubber-band ball in the air with kicks, knee juggles and heel kicks; it keeps speeding up.                                                                                                       | Solo for high scores, or friends take turns on one device                                            | Playable             |
@@ -344,6 +345,14 @@ strangers (`joinOrCreate` with `{ quick: true }`). Bots fill any open role.
 The server decides the weather with `crypto.randomInt`, and only the guide's
 view carries the forecast. Room: `apps/game-server/src/rooms/everest`;
 `EVEREST_SPEED=10` speeds up its timers for tests.
+
+## Five of Me
+
+A co-op puzzle for one (`/five-of-me`): each run through a room plays again
+beside you as a solid copy, until up to five of you hold plates, stand on each
+other and throw cogs to one another. Twenty rooms in a stopped clock tower,
+drawn in 3D. Rules, rooms and the proof that each can be won are in
+`packages/five-of-me`; see [docs/five-of-me.md](docs/five-of-me.md).
 
 ## Tihar Lights
 
