@@ -88,6 +88,16 @@ export const GAMES: GameInfo[] = [
     tags: ["party", "friends"],
   },
   {
+    slug: "party-line",
+    name: "Party Line",
+    tagline:
+      "Run the only switchboard in a snowed-in mountain town. Plug in the calls, and decide whether to listen.",
+    status: "playable",
+    players: "1 player, seven nights, six endings",
+    emoji: "☎️",
+    tags: ["solo", "casual"],
+  },
+  {
     slug: "mask-dance",
     name: "Mask Dance",
     tagline:
@@ -362,6 +372,7 @@ export const COUNTED_AT_START: ReadonlySet<string> = new Set([
   "chungi",
   "khukuri-kingdoms",
   "legion-claim",
+  "party-line",
   "pottery",
   "teahouse-trail",
   "tihar-lights",

@@ -37,6 +37,7 @@
     "@khelghar/themes": "workspace:*",
     "@khelghar/teahouse-trail": "workspace:*",
     "@khelghar/quiz": "workspace:*",
+    "@khelghar/party-line": "workspace:*",
     "@fontsource/noto-sans-limbu": "^5.3.1",
     "@khelghar/tihar-lights": "workspace:*",
     "@khelghar/word-puzzle": "workspace:*",
