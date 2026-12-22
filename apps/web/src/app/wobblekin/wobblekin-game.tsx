@@ -502,7 +502,7 @@ export function WobblekinGame() {
   if (screen === "camp") {
     if (eggs.length) {
       line = news || "Tap the eggs.";
-      main = { label: "Hatch them", act: () => stage.current?.hatch() };
+      main = { label: "Hatch them", act: () => stage.current?.hatchAll() };
     } else if (sitting !== null) {
       const k = kinById(state, sitting);
       line = `${k ? nameText(k.name) : "It"} is in the nest. Who should join it?`;
@@ -645,7 +645,7 @@ export function WobblekinGame() {
           className={`${coachStyle.coach} pointer-events-none absolute top-0 left-0 z-[6]`}
           aria-hidden
         >
-          <svg viewBox="0 0 40 48" className="h-14 w-12 drop-shadow">
+          <svg viewBox="0 0 40 48" className="h-14 w-12 drop-shadow" aria-hidden="true">
             <path
               d="M13 23V7.5a3.5 3.5 0 0 1 7 0V18l10 2.4c3 .8 4.6 3 4.4 6L33.6 38c-.3 4-3.200 7-7.200 7h-6c-2.600 0-4.600-1-6.200-3L5.600 30.500c-1.700-2.300.9-5.400 3.500-4.200z"
               fill="#fffaf0"

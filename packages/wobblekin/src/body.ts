@@ -239,7 +239,7 @@ const fx = new Float64Array(64);
 const fy = new Float64Array(64);
 
 /** Turn a two-point limb towards a direction: a push on the end, the reverse on the root. */
-function twist(b: Body, turnForce: number, ax: number, ay: number, len: number, node: number) {
+function twist(turnForce: number, ax: number, ay: number, len: number, node: number) {
   // Perpendicular to the limb, times torque / length.
   const f = turnForce / len;
   const px = (-ay / len) * f;
@@ -374,7 +374,7 @@ function substep(b: Body, course: Course) {
     const spin = ((vy[knee] - pvy) * ux - (vx[knee] - pvx) * uy) / d;
     let torque = strength * 3.2 * far - strength * 0.11 * spin;
     torque = Math.max(-strength, Math.min(strength, torque));
-    let push = twist(b, torque, dx, dy, d, knee);
+    let push = twist(torque, dx, dy, d, knee);
     fx[i0] -= push.px * m0;
     fy[i0] -= push.py * m0;
     fx[i1] -= push.px * m1;
@@ -420,7 +420,7 @@ function substep(b: Body, course: Course) {
     const kstrong = strength * 0.7;
     torque = kstrong * 3.2 * kfar - kstrong * 0.07 * kspin;
     torque = Math.max(-kstrong, Math.min(kstrong, torque));
-    push = twist(b, torque, dx, dy, d, foot);
+    push = twist(torque, dx, dy, d, foot);
     fx[knee] -= push.px;
     fy[knee] -= push.py;
     // Reverse twist on the thigh.

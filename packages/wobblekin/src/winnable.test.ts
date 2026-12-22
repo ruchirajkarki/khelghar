@@ -13,8 +13,8 @@ const median = (list: number[]) => [...list].sort((a, b) => a - b)[list.length >
 
 describe("breeding", () => {
   it("wins the whole voyage, for one player after another", { timeout: 600000 }, () => {
-    const nests: Record<string, number[]> = {};
-    const champions: Record<string, string[]> = {};
+    const nests: Record<string, number[]> = Object.fromEntries(VOYAGE.map((i) => [i.id, []]));
+    const champions: Record<string, string[]> = Object.fromEntries(VOYAGE.map((i) => [i.id, []]));
     for (const seed of [1, 2, 3]) {
       let s: State = newGame(seed);
       for (const island of VOYAGE) {
@@ -23,8 +23,8 @@ describe("breeding", () => {
         const visit = winIsland(s, seed, "sensible", LIMIT);
         expect(visit.won, `player ${seed} on ${island.name}`).toBe(true);
         s = visit.state;
-        (nests[island.id] ??= []).push(visit.nests);
-        (champions[island.id] ??= []).push(s.wins[island.id].genes);
+        nests[island.id].push(visit.nests);
+        champions[island.id].push(s.wins[island.id].genes);
       }
     }
     for (const island of VOYAGE)

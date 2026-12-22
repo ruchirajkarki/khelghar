@@ -58,7 +58,7 @@ export function makeCall(b: VoiceBody, mood: "call" | "cheer" | "sigh"): Float32
       phase += (rnd() - 0.5) * 0.02;
     }
     // Vocal folds: ease open, snap shut.
-    const p = phase < 0 ? 0 : phase;
+    const p = Math.max(phase, 0);
     const fold =
       p < 0.42
         ? 0.5 - 0.5 * Math.cos((Math.PI * p) / 0.42)

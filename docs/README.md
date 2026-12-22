@@ -27,6 +27,7 @@ before changing the game, and update the doc in the same change.
 | Carrom                                | [carrom.md](carrom.md)                     | Playable                |
 | Chiya Pasal                           | [chiya-pasal.md](chiya-pasal.md)           | Playable                |
 | Teahouse Trail (trekking lodge)       | [teahouse-trail.md](teahouse-trail.md)     | Playable                |
+| Wobblekin (breed creatures)           | [wobblekin.md](wobblekin.md)               | Playable                |
 | Mato (pottery wheel)                  | [pottery.md](pottery.md)                   | In progress             |
 | Trishuli Rafting                      | [rafting.md](rafting.md)                   | Not started in code     |
 | Holi Colour Battle                    | [holi.md](holi.md)                         | Playable                |

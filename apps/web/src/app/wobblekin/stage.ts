@@ -287,6 +287,7 @@ export class Stage {
   /** Go to an island's camp. */
   setIsland(id: string, look: string, course: Course) {
     if (this.island?.id === id && this.mode !== "meadow") return;
+    if (this.mode === "meadow") for (const a of [...this.actors]) this.remove(a);
     this.island = { id, look, course };
     this.build(id, look, course);
     this.mode = "camp";
@@ -303,8 +304,7 @@ export class Stage {
       this.build(this.island.id, this.island.look, this.island.course);
     for (const a of [...this.actors]) {
       const stays = members.find((m) => m.id === a.id);
-      if (a.state === "racing" || (stays && stays.genome.some((g, i) => g !== a.genome[i])))
-        this.remove(a);
+      if (a.state === "racing" || stays?.genome.some((g, i) => g !== a.genome[i])) this.remove(a);
       else if (!stays && a.state !== "leaving") {
         a.state = "leaving";
         a.t = 0;
@@ -393,7 +393,10 @@ export class Stage {
 
   // ---------------------------------------------------------------- eggs
 
+  private nextHatch = Number.POSITIVE_INFINITY;
+
   private clearEggs() {
+    this.nextHatch = Number.POSITIVE_INFINITY;
     for (const e of this.eggs) this.scene.remove(e.mesh);
     this.eggs = [];
   }
@@ -418,6 +421,11 @@ export class Stage {
 
   get eggsLeft() {
     return this.eggs.filter((e) => !e.hatched).length;
+  }
+
+  /** Hatch every egg left, one after another. */
+  hatchAll() {
+    this.nextHatch = this.time;
   }
 
   /** Crack one egg, or the next one if none is named. */
@@ -893,6 +901,10 @@ export class Stage {
       this.bank -= STEP;
       steps++;
       this.step();
+    }
+    if (this.time >= this.nextHatch) {
+      this.hatch();
+      this.nextHatch = this.eggsLeft ? this.time + 0.4 : Number.POSITIVE_INFINITY;
     }
     this.world?.tick(this.calm ? dt * 0.35 : dt);
     for (const a of this.actors) this.pose(a, dt);

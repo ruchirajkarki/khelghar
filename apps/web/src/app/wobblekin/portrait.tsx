@@ -37,7 +37,7 @@ export function Portrait({
     const eye = 0.085 + fh * 0.2;
     const left = r.x - rh * 0.6 - (b.tail >= 0 ? t.tail : 0) - 0.08;
     const right = f.x + fh * 0.75 + 0.1;
-    const high = f.high > r.high ? f.high : r.high;
+    const high = Math.max(f.high, r.high);
     return { b, t, coat, body, f, fh, eye, left, right, high: high + 0.32 };
   }, [genome]);
   const { b, t, coat, body, f, fh, eye } = art;
