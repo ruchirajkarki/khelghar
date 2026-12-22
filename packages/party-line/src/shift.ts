@@ -23,11 +23,11 @@ export type Pace = "normal" | "relaxed";
 /** Relaxed: people talk slower, wait far longer, and don't all ring at once. */
 const PACES = {
   normal: { talk: 1, wait: 1, spread: 1, queue: 4, party: 120 },
-  relaxed: { talk: 1.35, wait: 2.4, spread: 1.15, queue: 2, party: 260 },
+  relaxed: { talk: 1.35, wait: 3, spread: 1.15, queue: 2, party: 260 },
 };
 
 /** How long someone waits with their lamp lit, then for you to connect them. */
-export const WAIT = 36;
+export const WAIT = 28;
 /** The breath between two lines. Open the key in it and they hear the click. */
 export const BREATH = 1;
 const RING = 1.7;
@@ -281,13 +281,13 @@ export function act(s: Shift, a: Action): boolean {
 
 function plug(s: Shift, index: number, end: 0 | 1, line: LineId): boolean {
   const p = s.pairs[index];
+  if (p.phase === "done") hangUp(s, index);
   if (p.ends[end] === line) return false;
   if (p.ring && !p.ring.call.to) {
     // They only want you.
     s.events.push({ type: "blocked", pair: index });
     return false;
   }
-  if (p.phase === "done") hangUp(s, index);
   const there = pairAt(s, line);
   if (there >= 0) {
     // A finished call is only in the way; a live one can't be moved aside.
@@ -358,6 +358,8 @@ const callee = (p: Pair): LineId => {
   return (p.ends[0] === from ? p.ends[1] : p.ends[0]) as LineId;
 };
 
+const nameOf = (p: Pair) => [...p.ends].sort().join("+");
+
 /** Somebody picked up. Work out what gets said. */
 function pickUp(s: Shift, index: number) {
   const p = s.pairs[index];
@@ -385,20 +387,18 @@ function pickUp(s: Shift, index: number) {
   }
   const [a, b] = p.ends as [LineId, LineId];
   p.kind = "join";
-  const name = [a, b].sort().join("+");
+  const name = nameOf(p);
   const night = s.world.night;
   for (const j of JOINS) {
     if ([...j.between].sort().join("+") !== name) continue;
     if (night < j.from || night > (j.to ?? LAST_NIGHT)) continue;
     const talk = s.joined.includes(name) ? undefined : first(s, j.talk);
     if (!talk) continue;
-    s.joined.push(name);
     p.lines = parse(talk.says, j.between[0], j.between[1]);
     p.sets = talk.sets ?? [];
     return;
   }
   const again = s.joined.includes(name);
-  if (!again) s.joined.push(name);
   const say = (who: LineId, text: string): Line => ({ who, text, fact: null });
   p.lines = again
     ? [say(a, "You again."), say(b, "The exchange is having a night."), say(a, "Goodnight.")]
@@ -557,7 +557,9 @@ function light(s: Shift, dt: number) {
   s.idleFor = busy || waiting ? 0 : s.idleFor + dt;
   // Nothing on the board: don't make anyone sit and wait for the next lamp.
   s.clock += s.idleFor > 5 ? dt * 3 : dt;
-  let room = pace.queue - waiting;
+  // Nobody else rings until you've got the hang of the first one.
+  const learning = s.world.night === 1 && s.report.calls === 0;
+  let room = (learning ? 1 : pace.queue) - waiting;
   s.pending = s.pending.filter((c) => {
     if (c.at > s.clock || room <= 0) return true;
     if (s.rings[c.from] || talkingTo(s, c.from)) return true;
@@ -629,6 +631,8 @@ function tickPair(s: Shift, index: number, dt: number) {
   if (p.i < p.lines.length) return;
   if (p.kind === "muddle") return backToYou(s, index);
   addFlags(s.world, p.sets);
+  // Said once a night. Cut off halfway, they can be joined again.
+  if (p.kind === "join") s.joined.push(nameOf(p));
   if (p.ring?.call.to) {
     s.world.calls++;
     s.report.calls++;

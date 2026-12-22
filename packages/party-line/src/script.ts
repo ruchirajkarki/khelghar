@@ -495,6 +495,7 @@ A: After Sunday I'll be somewhere with palm trees.`,
           },
         ],
       },
+      { id: "fill3b", at: 46, from: "store", to: "store", ask: "", slip: "", nudge: "", talk: [] },
       {
         id: "creek",
         at: 54,
@@ -756,6 +757,7 @@ A: ...That's good, that.`,
           ],
         },
       },
+      { id: "fill4b", at: 71, from: "store", to: "store", ask: "", slip: "", nudge: "", talk: [] },
       {
         id: "papers",
         at: 78,
@@ -908,6 +910,7 @@ A: ...Oh. Yes. That's you.`,
           ],
         },
       },
+      { id: "fill5b", at: 34, from: "store", to: "store", ask: "", slip: "", nudge: "", talk: [] },
       {
         id: "sewing",
         at: 40,
@@ -1116,6 +1119,7 @@ B: ...One bag. And you're holding the shovel. #leaving`,
           },
         ],
       },
+      { id: "fill6b", at: 22, from: "store", to: "store", ask: "", slip: "", nudge: "", talk: [] },
       {
         id: "stay",
         at: 38,
@@ -1490,6 +1494,74 @@ B: “Sums for the Lower Fourth.”
 A: How does it end?
 B: Remainder one.
 A: Oh, that's sad. I'll take it.`,
+      },
+    ],
+  },
+  {
+    id: "f-chair",
+    from: "constable",
+    to: "store",
+    ask: "The store. It concerns a chair.",
+    slip: "The store",
+    nudge: "Gideon Ash, at the store. He sold me a chair. I was sitting in it at the time.",
+    talk: [
+      {
+        says: `
+A: The chair has broken, Gideon.
+B: Were you on it?
+A: I'm the law. I sit down when I like.
+B: It's a milking stool, Percy.`,
+      },
+    ],
+  },
+  {
+    id: "f-hymn",
+    from: "bakery",
+    to: "church",
+    ask: "The church, love. It's about Sunday. I'll shout.",
+    slip: "The church",
+    nudge: "Mr Whitlow, at the church. Hold the thing away from your ear.",
+    talk: [
+      {
+        says: `
+A: What time's the service, Vicar?
+B: Yes, they're very nervous!
+A: What TIME?
+B: Lime? No, just the usual candles.`,
+      },
+    ],
+  },
+  {
+    id: "f-gloves",
+    from: "pithead",
+    to: "store",
+    ask: "The store. Fourteen pairs of gloves.",
+    slip: "The store",
+    nudge: "Ash, at the store. My lads' hands are blue.",
+    talk: [
+      {
+        says: `
+A: Fourteen pairs of gloves, Gideon.
+B: Company account?
+A: Mine.
+B: ...They're half price today. Don't ask me why. I'll only change my mind.`,
+      },
+    ],
+  },
+  {
+    id: "f-bath",
+    from: "bunk",
+    to: "hotel",
+    ask: "The Stag, please. We've drawn straws for a bath.",
+    slip: "The Stag",
+    nudge: "The Stag Hotel. Mrs Fenn does baths on Fridays. And Fridays only.",
+    talk: [
+      {
+        says: `
+A: How much is a bath, Mrs Fenn?
+B: A shilling. Two if it's twelve of you.
+A: One after the other, Mrs Fenn!
+B: Then the last one pays for the tub.`,
       },
     ],
   },

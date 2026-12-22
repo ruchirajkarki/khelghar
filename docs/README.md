@@ -14,6 +14,7 @@ before changing the game, and update the doc in the same change.
 | Langur Burja                          | [langur-burja.md](langur-burja.md)         | Playable                |
 | Draw and guess                        | [draw-guess.md](draw-guess.md)             | Playable                |
 | Nepal Quiz Battle                     | [quiz.md](quiz.md)                         | Playable                |
+| Party Line (switchboard story)        | [party-line.md](party-line.md)             | Playable                |
 | Akshar (daily word puzzle)            | [akshar.md](akshar.md)                     | Playable                |
 | Dashain Ping                          | [ping.md](ping.md)                         | Playable                |
 | Mask Dance                            | [mask-dance.md](mask-dance.md)             | Playable                |

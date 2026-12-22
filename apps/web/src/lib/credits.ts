@@ -96,8 +96,39 @@ export const CREDITS: CreditSection[] = [
   {
     title: "Art, music and fonts",
     intro:
-      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. The site bundles the fonts below, so Nepali and English text look the same on every device.",
+      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. Party Line is the exception: its sounds are cut from the recordings below. The site bundles the fonts below, so Nepali and English text look the same on every device.",
     items: [
+      {
+        id: "party-line-exchange-sounds",
+        name: "Switchboard, telephone, plug, weather and stove recordings on Freesound",
+        by: "ortseng, unfa, meisterleise, DexD73, qubodup, SoundsofTheMachine, JORDI77RS, wwstudioswastaken, kgeshev, puppetmaster685719 and NeoSpica",
+        usedIn:
+          "Party Line (relays, plugs, keys, the bell, the wind, the stove and the hill giving way)",
+        license: "CC0 1.0 (each recording)",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://freesound.org/people/ortseng/sounds/859577/",
+        note: "Freesound numbers 859577, 170378, 170379, 332073, 634525, 183994, 844544, 840120, 624429, 378799, 627059 and 426174. Changed: cut, filtered, looped, and the sliding soil slowed down four times.",
+      },
+      {
+        id: "party-line-voices",
+        name: "Short Ghost and Horror Collection 001",
+        by: "LibriVox readers Glen Hallstrom, Joseph Langley, Kat Matfield and Naf",
+        usedIn: "Party Line (the murmur of people talking on the line)",
+        license: "Public domain",
+        licenseUrl: "https://librivox.org/pages/public-domain/",
+        sourceUrl: "https://librivox.org/short-ghost-and-horror-collection-001/",
+        note: "Changed: cut into pieces shorter than a word, shuffled and muffled, so no words are left.",
+      },
+      {
+        id: "font-kalam",
+        name: "Kalam (via Fontsource)",
+        by: "Indian Type Foundry; packaged by Fontsource",
+        usedIn: "Handwriting in Party Line (Latin only)",
+        license: "SIL Open Font License 1.1",
+        licenseUrl: "https://openfontlicense.org/",
+        sourceUrl: "https://fontsource.org/fonts/kalam",
+        note: "Self-hosted from apps/web/public/fonts, with the licence text. Unchanged.",
+      },
       {
         id: "font-mukta",
         name: "Mukta (via Fontsource)",

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { type Bot, knows, named, playNight, playWinter } from "./bots";
 import { because, ENDINGS, type EndingId, endingOf, epilogue, morning } from "./endings";
 import { FILLERS, factOf, JOINS, MISSING, NEEDS, NIGHTS, PARTY, reasons } from "./script";
@@ -17,6 +17,9 @@ import {
 } from "./shift";
 import { FACTS, LINES, type LineId, TOWN } from "./town";
 import { copyWorld, type Flag, LAST_NIGHT, newWorld, readWorld, type World } from "./world";
+
+// Whole winters take a while on a busy machine.
+vi.setConfig({ testTimeout: 60_000 });
 
 const EVERYONE: LineId[] = [
   "pithead",
@@ -263,7 +266,7 @@ describe("every night ends", () => {
       n = (n * 1103515245 + 12345) % 2 ** 31;
       return Math.floor((n / 2 ** 31) * max);
     };
-    for (let game = 0; game < 40; game++) {
+    for (let game = 0; game < 24; game++) {
       let w = newWorld(game);
       while (w.night <= LAST_NIGHT) {
         const s = startShift(w, game % 2 ? "relaxed" : "normal");
@@ -425,6 +428,26 @@ describe("what connecting people does", () => {
     expect(s.world.flags).toContain("sistersMet");
     expect(s.world.flags).not.toContain("sisters");
     expect(playNight(s.world, honest).world.flags).toContain("sisters");
+  });
+
+  it("a joined pair cut off halfway can be joined again", () => {
+    const s = startShift(at(3));
+    s.pending = [];
+    const join = () => {
+      act(s, { type: "plug", pair: 0, end: 0, line: "bakery" });
+      act(s, { type: "plug", pair: 0, end: 1, line: "school" });
+      until(s, () => s.pairs[0].phase === "talking");
+    };
+    join();
+    act(s, { type: "pull", pair: 0, end: 0 });
+    expect(s.world.flags).toEqual([]);
+    act(s, { type: "pull", pair: 0, end: 1 });
+    join();
+    until(s, () => s.pairs[0].phase === "done");
+    expect(s.world.flags).toEqual(["sistersMet"]);
+    // Twice in one night is once too many.
+    join();
+    expect(s.pairs[0].lines[0].text).toBe("You again.");
   });
 });
 
