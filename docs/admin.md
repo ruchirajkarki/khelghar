@@ -62,14 +62,15 @@ Who may see and play each game (`packages/platform/src/game-access.ts`, tables i
 
 One row per play in `game_play` (`packages/platform/src/db/game-play-schema.ts`, migration `0005_game_plays`): the game, where, when, and for online tables the mode and number of people. No names or accounts. Counting began when this shipped; nothing earlier was saved.
 
-| Played                                                  | Counts as a play when                                               | Sent by                                                                            |
-| ------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Online table (all 22 online games)                      | the game finishes with at least one person at the table             | the game server: `onGameFinished()` to `POST /api/internal/plays` (Bearer secret)  |
-| Solo or same-screen mode of those games, in the browser | the game finishes                                                   | the browser: `countPlay()` (`apps/web/src/lib/count-play.ts`) to `POST /api/plays` |
-| Chungi, Khukuri Kingdoms, Legion Claim, Pottery         | a run, match or order starts (taking turns at Chungi is one play)   | the browser                                                                        |
-| Echolight                                               | a flight into a cave starts (the title's demo flight isn't counted) | the browser                                                                        |
-| Akshar, Tihar Lights                                    | the first guess, or the first string on an empty board              | the browser                                                                        |
-| Chiya Pasal, Teahouse Trail, Yatra                      | the first thing done on a visit, walking included (`countVisit()`)  | the browser                                                                        |
+| Played                                                  | Counts as a play when                                              | Sent by                                                                            |
+| ------------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Online table (all 22 online games)                      | the game finishes with at least one person at the table            | the game server: `onGameFinished()` to `POST /api/internal/plays` (Bearer secret)  |
+| Solo or same-screen mode of those games, in the browser | the game finishes                                                  | the browser: `countPlay()` (`apps/web/src/lib/count-play.ts`) to `POST /api/plays` |
+| Chungi, Khukuri Kingdoms, Legion Claim, Pottery         | a run, match or order starts (taking turns at Chungi is one play)  | the browser                                                                        |
+| Echolight                                               | a flight into a cave starts                                        | the browser                                                                        |
+| Akshar, Tihar Lights                                    | the first guess, or the first string on an empty board             | the browser                                                                        |
+| First Contact                                           | the first step forward in a visit                                  | the browser                                                                        |
+| Chiya Pasal, Teahouse Trail, Yatra                      | the first thing done on a visit, walking included (`countVisit()`) | the browser                                                                        |
 
 - **Browser counts are approximate.** Anyone could send them, so `/api/plays` takes only a known game, only from the site's own pages, and at most 30 a minute per address. Staff's own games count too.
 - **A play is lost** if the site can't be reached at that moment. Nothing is retried, and the game never notices.
