@@ -36,6 +36,13 @@
       "when": 1797790362824,
       "tag": "0004_game_access",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797931728057,
+      "tag": "0005_game_plays",
+      "breakpoints": true
     }
   ]
 }

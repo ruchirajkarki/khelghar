@@ -31,7 +31,7 @@ Built:
 
 Planned / not built yet:
 
-- Saving scores, coins or XP (`onGameFinished` only logs). Bot games must not count toward rank.
+- Saving scores, coins or XP (`onGameFinished` only counts the play). Bot games must not count toward rank.
 - A `games.lakheChase` theme key (`look.ts` derives everything from the theme for now).
 
 ## Rules

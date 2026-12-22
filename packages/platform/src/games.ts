@@ -348,3 +348,22 @@ export const GAMES: GameInfo[] = [
     emoji: "🎲",
   },
 ];
+
+const PLAYABLE = new Set(GAMES.filter((g) => g.status === "playable").map((g) => g.slug));
+export const isPlayable = (slug: string) => PLAYABLE.has(slug);
+
+/**
+ * Games with no table that ends: they count a play when it starts, or once per
+ * visit. Every other game counts when it finishes. See docs/admin.md.
+ */
+export const COUNTED_AT_START: ReadonlySet<string> = new Set([
+  "akshar",
+  "chiya",
+  "chungi",
+  "khukuri-kingdoms",
+  "legion-claim",
+  "pottery",
+  "teahouse-trail",
+  "tihar-lights",
+  "yatra",
+]);

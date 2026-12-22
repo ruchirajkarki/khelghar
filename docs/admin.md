@@ -8,7 +8,7 @@
 | Reports        | `/reports`  | An inbox (open, handled, dismissed; oldest open first): the queue on one side, the report on the other with the player's other reports, bans and role changes. Mark handled with a note, dismiss, or ban right there; the next report then opens. Closed ones can be reopened. |
 | Live rooms     | `/rooms`    | Open online tables: game, code, mode, who is seated (linked to accounts) and age. Close a room to disconnect everyone.                                                                                                                                                         |
 | Players        | `/players`  | Search by name, email or account id; filter staff, banned or reported. A player's page: ban, sign out everywhere, role (admins), groups, hidden games, reports about and by them, staff actions.                                                                               |
-| Games          | `/games`    | Who can see and play each game (see Game access).                                                                                                                                                                                                                              |
+| Games          | `/games`    | Plays in the last 30 days, live rooms and who can see and play each game (see Game access). A game's page: plays per day, how people play it, its live tables, latest reports, access and hidden players.                                                                      |
 | Groups         | `/groups`   | Player groups such as beta testers, their members and the games they unlock.                                                                                                                                                                                                   |
 | Staff activity | `/activity` | Everything staff did, newest first, by kind and by person.                                                                                                                                                                                                                     |
 
@@ -17,8 +17,6 @@
 - **Reports inbox:** the address holds the chosen report (`/reports?report=12`), so one can be linked. Without it, wide screens show the oldest open report and phones show the queue. It re-reads itself when a report comes in or someone else closes one. A guest's history goes by the name they used, so it may mix different people; while the table is still open the report offers to look at it and close it.
 - **Search:** Ctrl+K (Cmd+K on a Mac) finds players, live rooms, games and pages.
 - **Phones:** tables become lists, the sidebar slides in, and the app can be added to the home screen.
-
-Plays per game are not counted: finished games are not saved yet (`onGameFinished` in `apps/game-server/src/hooks.ts` only logs). Planned next: a page per game with play counts.
 
 ## Signing in
 
@@ -60,6 +58,22 @@ Who may see and play each game (`packages/platform/src/game-access.ts`, tables i
 - **Caching:** the site keeps the rules for 5 seconds in a per-process cache on `globalThis` (the proxy, route handlers and server actions are separate bundles); after a change the admin app calls the site's `POST /api/internal/game-access`, which drops it and tells the game server (`POST /admin/access/refresh`), which otherwise re-reads `/api/internal/game-access` every 10 seconds. If the site can't be reached the game server keeps its last rules; before its first read every game is open (the site still guards the pages).
 - The game's slug is its route, its room name and its key in these tables. New games need nothing extra: no row means open to everyone.
 
+## Play counts
+
+One row per play in `game_play` (`packages/platform/src/db/game-play-schema.ts`, migration `0005_game_plays`): the game, where, when, and for online tables the mode and number of people. No names or accounts. Counting began when this shipped; nothing earlier was saved.
+
+| Played                                                  | Counts as a play when                                              | Sent by                                                                            |
+| ------------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Online table (all 22 online games)                      | the game finishes with at least one person at the table            | the game server: `onGameFinished()` to `POST /api/internal/plays` (Bearer secret)  |
+| Solo or same-screen mode of those games, in the browser | the game finishes                                                  | the browser: `countPlay()` (`apps/web/src/lib/count-play.ts`) to `POST /api/plays` |
+| Chungi, Khukuri Kingdoms, Legion Claim, Pottery         | a run, match or order starts (taking turns at Chungi is one play)  | the browser                                                                        |
+| Akshar, Tihar Lights                                    | the first guess, or the first string on an empty board             | the browser                                                                        |
+| Chiya Pasal, Teahouse Trail, Yatra                      | the first thing done on a visit, walking included (`countVisit()`) | the browser                                                                        |
+
+- **Browser counts are approximate.** Anyone could send them, so `/api/plays` takes only a known game, only from the site's own pages, and at most 30 a minute per address. Staff's own games count too.
+- **A play is lost** if the site can't be reached at that moment. Nothing is retried, and the game never notices.
+- **A new game:** an online game needs `onGameFinished()` in its room, as before, plus `countPlay("<slug>")` where a browser-only solo mode ends. A game with no online table calls `countPlay()` or `countVisit()` where it starts, and goes in `COUNTED_AT_START` (`packages/platform/src/games.ts`).
+
 ## How the parts talk
 
 The site, the admin app and the game server share one secret, `KHELGHAR_INTERNAL_SECRET` (at least 16 characters; set the same value on all three). Without it the admin app still works for players and reports from the database, but:
@@ -72,6 +86,7 @@ The site, the admin app and the game server share one secret, `KHELGHAR_INTERNAL
 browser --GET /api/seat-ticket--> site      (signed "this is account X", 10 minutes)
 browser --join {seatTicket}-----> game server  (Lobby checks it: client.auth.userId)
 game server --POST /api/internal/reports--> site   (Bearer secret; saved in player_report)
+game server --POST /api/internal/plays--> site     (Bearer secret; counted in game_play)
 admin app --GET /admin/rooms, POST /admin/rooms/:id/close--> game server  (Bearer secret)
 admin app --POST /api/internal/game-access--> site --POST /admin/access/refresh--> game server
 ```

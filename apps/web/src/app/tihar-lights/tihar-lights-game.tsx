@@ -23,6 +23,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StageFit, StageSplit, useGameStage } from "@/components/game-stage";
 import { ThemeRow } from "@/components/theme/theme-picker";
 import { useTheme } from "@/components/theme/theme-provider";
+import { countPlay } from "@/lib/count-play";
 import { playSound } from "@/lib/sound";
 import { formatTime, loadProgress, type Progress, saveProgress, streak } from "./progress";
 import type { SceneView } from "./scene-view";
@@ -99,6 +100,8 @@ export function TiharLightsGame() {
   });
   const [note, setNote] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  /** Puzzles counted as played on this visit. */
+  const countedRef = useRef(new Set<string>());
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<SceneView | null>(null);
   const [mounted, setMounted] = useState(0);
@@ -152,6 +155,11 @@ export function TiharLightsGame() {
   /** Put down new strings; record the finish if that solved it. */
   const commit = (next: number[], extra: Partial<Play> = {}) => {
     const nowSolved = isSolved(board, next);
+    // The first string on an empty board starts it; carrying on tomorrow is the same play.
+    if (!strings.some(Boolean) && next.some(Boolean) && !countedRef.current.has(play.key)) {
+      countedRef.current.add(play.key);
+      countPlay("tihar-lights");
+    }
     setPlay((p) => ({
       ...p,
       ...extra,

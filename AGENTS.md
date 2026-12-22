@@ -31,6 +31,7 @@ packages/themes/     shared theme system (board, pieces, colours, fonts, sounds)
 - Every page and server action starts with `requireStaff()` and every API route with `staffApi()` (`apps/admin/src/lib/staff.ts`). Log every staff action with `audit()`.
 - What both apps need lives in `packages/platform`: roles (`permissions.ts`), sign-in (`auth.ts`), first admin from `ADMIN_EMAILS`, the database schema (`db/`; migrations stay in `apps/web/drizzle`). The site, admin app and game server share `KHELGHAR_INTERNAL_SECRET` for seat tickets, saved reports, live rooms and game access changes.
 - Game access (everyone / chosen groups / switched off, player groups, per-player hides) lives in `packages/platform/src/game-access.ts` and is enforced by `apps/web/src/proxy.ts`, the home page, `/api/seat-ticket` and the game server's `guardRooms()`; a new game needs nothing for it (no row = open to everyone).
+- Play counts: every game must count its plays (`onGameFinished()` online, `countPlay()` or `countVisit()` in the browser). See "Play counts" in `docs/admin.md`.
 - UI: shadcn/ui parts in `src/components/ui` (add more with `pnpm dlx shadcn@latest add` in `apps/admin`), coloured by the Temple Stone theme. A dense work tool: `docs/design.md`'s rules on emoji, pills and nested cards hold; its `lobbyUi` and heading fonts don't apply.
 
 ## Rules for working here

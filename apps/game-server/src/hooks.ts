@@ -1,13 +1,13 @@
+import { matchMaker } from "@colyseus/core";
 import { INTERNAL_ENABLED, INTERNAL_SECRET, SITE_INTERNAL_URL } from "./config";
 
 /**
- * Where finished games go, for every game. For now this only logs.
+ * Where finished games go, for every game: counted on the site (POST
+ * /api/internal/plays) for the admin app. Names and scores are only logged.
  *
- * Later, to save points to a player's account: have the browser send its
- * Better Auth session token when joining, check it in the room's onAuth by
- * asking the website (GET <site>/api/auth/get-session with that token), keep
- * the user id on the seat, and write the scores to Postgres here. Never trust
- * a user id the browser sends by itself.
+ * Later, to save points to a player's account: carry the account from the
+ * seat ticket (userIdOf) with each player. Never trust a user id the browser
+ * sends by itself.
  */
 export interface FinishedGame {
   /** Room name, e.g. "rmcs". */
@@ -18,11 +18,32 @@ export interface FinishedGame {
   winners: number[];
 }
 
+/** Never throws: a game must not break because the count failed. */
 export async function onGameFinished(result: FinishedGame): Promise<void> {
   console.log(
     `[${result.game} ${result.code}] finished:`,
     result.players.map((p) => `${p.name} ${p.score}`).join(", "),
   );
+  const people = result.players.filter((p) => p.kind === "human").length;
+  if (!INTERNAL_ENABLED || people === 0) return;
+  try {
+    // Asked first: the room may close while the site answers.
+    const [room] = await matchMaker.query({ roomId: result.code });
+    const mode = (room?.metadata as { mode?: string } | undefined)?.mode ?? null;
+    await postToSite("/api/internal/plays", { game: result.game, mode, people });
+  } catch (e) {
+    console.error(`[${result.game} ${result.code}] counting the game failed`, e);
+  }
+}
+
+async function postToSite(path: string, body: unknown) {
+  const res = await fetch(`${SITE_INTERNAL_URL}${path}`, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${INTERNAL_SECRET}` },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!res.ok) throw new Error(`site answered ${res.status}`);
 }
 
 /** A player reported someone at their table. */
@@ -51,11 +72,5 @@ export async function onPlayerReported(report: PlayerReport): Promise<void> {
     `[${report.game} ${report.code}] report on "${report.name}": ${report.reason || "(no reason)"}`,
   );
   if (!INTERNAL_ENABLED) return;
-  const res = await fetch(`${SITE_INTERNAL_URL}/api/internal/reports`, {
-    method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${INTERNAL_SECRET}` },
-    body: JSON.stringify(report),
-    signal: AbortSignal.timeout(5000),
-  });
-  if (!res.ok) throw new Error(`site answered ${res.status}`);
+  await postToSite("/api/internal/reports", report);
 }

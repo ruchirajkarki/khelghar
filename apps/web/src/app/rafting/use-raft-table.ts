@@ -20,6 +20,7 @@ import {
  * Both give the screens the same table view, snapshots, chat and send().
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { countPlay } from "@/lib/count-play";
 import type { JoinRequest } from "@/lib/game-server";
 import { useGameRoom } from "@/lib/use-game-room";
 import { SnapStore } from "./snap-store";
@@ -83,6 +84,7 @@ export function useRaftTable() {
           snap: (s) => store.push(s),
           chat: (line) => setChat((c) => [...c.slice(-49), line]),
           oops: (_id, text) => setLocalNotice(text),
+          finished: () => countPlay("rafting"),
         },
         { code: "SOLO", grade },
       );

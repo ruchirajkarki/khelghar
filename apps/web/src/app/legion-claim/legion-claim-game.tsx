@@ -29,6 +29,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useGameStage, useImmersiveStage } from "@/components/game-stage";
 import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
+import { countPlay } from "@/lib/count-play";
 import { createSaver, loadSave } from "@/lib/game-save";
 import { ActionButton } from "./action-button";
 import { ArenaView } from "./arena-view";
@@ -346,6 +347,7 @@ export function LegionClaimGame() {
     const seed = (Date.now() & 0x7fffffff) ^ Math.floor(Math.random() * 9999);
     const m = createMatch(seed, cfg);
     matchRef.current = m;
+    countPlay("legion-claim");
     // The start click is a user gesture, so the browser lets audio begin here
     legionAudio.unlock();
     legionAudio.stopMusic(0.4);

@@ -18,6 +18,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { StageSplit, useGameStage } from "@/components/game-stage";
 import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
+import { countPlay } from "@/lib/count-play";
 import { playSound } from "@/lib/sound";
 import type { CourtyardView, FrameState } from "./courtyard-view";
 import * as S from "./sounds";
@@ -256,6 +257,8 @@ export function ChungiGame() {
     setHud(EMPTY_HUD);
     setResult(null);
     setNewBest(false);
+    // Taking turns is one play, counted when the turns begin.
+    if (modeRef.current === "solo") countPlay("chungi");
     sound(S.TOSS);
     setPhase("running");
   }, [setPhase, sound]);
@@ -370,6 +373,7 @@ export function ChungiGame() {
   const beginTurns = () => {
     const g = new TurnGame(names, turnsEach);
     turnsRef.current = g;
+    countPlay("chungi");
     try {
       localStorage.setItem(NAMES_KEY, JSON.stringify(g.players.map((p) => p.name)));
     } catch {}

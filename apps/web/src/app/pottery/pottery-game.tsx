@@ -49,6 +49,7 @@ import {
 import { StageSplit, useGameStage } from "@/components/game-stage";
 import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
+import { countPlay } from "@/lib/count-play";
 import { playSound } from "@/lib/sound";
 import { WheelAudio } from "./audio";
 import { potteryLook, SOUNDS } from "./look";
@@ -195,6 +196,7 @@ export function PotteryGame() {
   // ---- starting an order ----
 
   const startOrder = (p: Play) => {
+    countPlay("pottery");
     const o = p.kind === "daily" ? dailyOrder(p.dateKey) : levelOrder(p.n);
     const target = orderTarget(o);
     const L = live.current;
