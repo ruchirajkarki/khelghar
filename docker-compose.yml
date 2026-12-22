@@ -1,7 +1,7 @@
 # Khelghar: the whole stack in Docker.
 #   cp .env.example .env    # then fill in real values
 #   docker compose up -d --build
-# Site: http://<server>:3000   Game server: ws://<server>:2567   LiveKit: ws://<server>:7880
+# Site: http://<server>:3000   Admin: http://<server>:3001   Game server: ws://<server>:2567   LiveKit: ws://<server>:7880
 name: khelghar
 
 services:
@@ -53,12 +53,38 @@ services:
       LIVEKIT_URL: ${PUBLIC_LIVEKIT_URL:-ws://localhost:7880}
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
-      # Admin area: who is admin, and the private link to the game server.
+      # Who is always admin, and the private link to the game server and admin app.
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
       KHELGHAR_INTERNAL_SECRET: ${KHELGHAR_INTERNAL_SECRET:-}
       GAME_SERVER_INTERNAL_URL: http://game-server:2567
+      # Staff see a link to the admin app in the site's header.
+      ADMIN_URL: ${PUBLIC_ADMIN_URL:-http://localhost:3001}
     ports:
       - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # The admin app (docs/admin.md): staff only, same database and accounts.
+  admin:
+    build:
+      context: .
+      dockerfile: apps/admin/Dockerfile
+      target: runner
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-khelghar}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-khelghar}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${PUBLIC_ADMIN_URL:-http://localhost:3001}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      KHELGHAR_INTERNAL_SECRET: ${KHELGHAR_INTERNAL_SECRET:-}
+      GAME_SERVER_INTERNAL_URL: http://game-server:2567
+      SITE_INTERNAL_URL: http://web:3000
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-http://localhost:3000}
+    ports:
+      - "${ADMIN_PORT:-3001}:3001"
     depends_on:
       migrate:
         condition: service_completed_successfully

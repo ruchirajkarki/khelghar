@@ -1,6 +1,6 @@
+import { isGoogleEnabled } from "@khelghar/platform/auth";
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth-form";
-import { isGoogleEnabled } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Sign up" };
 

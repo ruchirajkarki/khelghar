@@ -113,7 +113,7 @@ Not online yet. The rules header says the same code can run on a game server, an
 - `apps/web/src/app/baghchal/board-view.ts`: `BoardView`, the PixiJS board. Knows nothing about rules; draws what it is given and reports tapped points. All colours come from the theme. PixiJS is only loaded on this page (dynamic import).
 - `apps/web/src/app/baghchal/pieces.ts`: piece art drawn in code (`drawToken`, `drawEmblem` for tiger and goat).
 - `packages/themes`: board, piece, highlight and sound styles used by the view.
-- `apps/web/src/lib/games.ts`: home page entry (tags `board`, `friends`).
+- `packages/platform/src/games.ts`: home page entry (tags `board`, `friends`).
 
 ## Tests
 

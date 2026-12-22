@@ -1,8 +1,8 @@
 import { checkSave, parseProgress } from "@khelghar/chiya";
+import { db } from "@khelghar/platform/db";
+import { chiyaSave } from "@khelghar/platform/db/schema";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
-import { db } from "@/db";
-import { chiyaSave } from "@/db/schema";
 import { auth } from "@/lib/auth";
 
 /**

@@ -1,0 +1,37 @@
+{
+  "name": "@khelghar/platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "What the site and the admin app share: database, accounts and roles, game catalogue, game access and the private link to the game server.",
+  "exports": {
+    "./auth": "./src/auth.ts",
+    "./db": "./src/db/index.ts",
+    "./db/schema": "./src/db/schema.ts",
+    "./game-access": "./src/game-access.ts",
+    "./games": "./src/games.ts",
+    "./internal": "./src/internal.ts",
+    "./permissions": "./src/permissions.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "better-auth": "^1.7.31",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "drizzle-kit": "^0.31.11",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}

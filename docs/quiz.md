@@ -6,7 +6,7 @@
 
 A fast multiple-choice quiz about Nepal: mountains, history, festivals, food, sport, wildlife and everyday life, plus a "Guess the language" category where players read a short written sample and name the language.
 
-It is online only: 2 to 8 friends join one room with a 4-letter code and answer the same 10 questions. Faster right answers score more. There are no bots and no solo mode. The site lists it under the `party` and `friends` tags (`apps/web/src/lib/games.ts`).
+It is online only: 2 to 8 friends join one room with a 4-letter code and answer the same 10 questions. Faster right answers score more. There are no bots and no solo mode. The site lists it under the `party` and `friends` tags (`packages/platform/src/games.ts`).
 
 ## Requirements
 

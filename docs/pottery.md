@@ -12,7 +12,7 @@ fire, and paint bands on it. Each pot gets a score and 0 to 3 stars.
 There is a path of levels that teach one thing at a time, and a daily order that is the same for
 everyone on the same Nepal date, with share text.
 
-It has a page at `/pottery` and is listed in `apps/web/src/lib/games.ts` with the tags solo, daily
+It has a page at `/pottery` and is listed in `packages/platform/src/games.ts` with the tags solo, daily
 and puzzle. There is no server: progress is saved in the browser.
 
 ## Requirements

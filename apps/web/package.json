@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "better-auth": "^1.7.31",
+    "@khelghar/platform": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.3",
     "pg": "^8.23.1",

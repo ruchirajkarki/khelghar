@@ -7,8 +7,14 @@
 	reverse_proxy web:3000
 }
 
+# The admin app, on its own name. Staff sign in there.
+{$ADMIN_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy admin:3001
+}
+
 # Game server: Colyseus over websockets.
-# Its /admin endpoints are for the site only (inside Docker), never the internet.
+# Its /admin endpoints are for the admin app and site only (inside Docker), never the internet.
 play.{$SITE_DOMAIN} {
 	respond /admin* 404
 	reverse_proxy game-server:2567

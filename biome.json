@@ -23,6 +23,7 @@
       "!screenshots",
       "!docs/screenshots",
       "!apps/web/public",
+      "!apps/admin/public",
       "!apps/web/drizzle/meta",
       "!packages/*/data",
       "!pnpm-lock.yaml"
@@ -89,7 +90,7 @@
   },
   "overrides": [
     {
-      "includes": ["apps/web/**"],
+      "includes": ["apps/web/**", "apps/admin/**"],
       "linter": {
         "domains": {
           "react": "recommended",

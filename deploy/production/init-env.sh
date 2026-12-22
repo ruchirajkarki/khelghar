@@ -14,6 +14,8 @@ umask 077
 cat > .env <<EOF
 # Khelghar production settings. Made by init-env.sh on $(date -u +%F).
 SITE_DOMAIN=$domain
+# The admin app's own name (needs its own DNS record).
+ADMIN_DOMAIN=khelghar-admin.ruchirajkarki.info.np
 PUBLIC_IP=$ip
 POSTGRES_USER=khelghar
 POSTGRES_DB=khelghar
@@ -21,11 +23,12 @@ POSTGRES_PASSWORD=$(openssl rand -hex 24)
 BETTER_AUTH_SECRET=$(openssl rand -hex 32)
 LIVEKIT_API_KEY=khelghar
 LIVEKIT_API_SECRET=$(openssl rand -hex 32)
-# Admin area: comma-separated emails that are always admin, and the secret
-# shared by the site and the game server.
+# Admin app: comma-separated emails that are always admin, and the secret
+# shared by the site, the admin app and the game server.
 ADMIN_EMAILS=
 KHELGHAR_INTERNAL_SECRET=$(openssl rand -hex 32)
-# Optional: Google sign-in (redirect URI https://$domain/api/auth/callback/google)
+# Optional: Google sign-in (redirect URIs https://$domain/api/auth/callback/google
+# and the same path on ADMIN_DOMAIN)
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 # Which image build runs (a commit SHA); deploy.sh sets it.

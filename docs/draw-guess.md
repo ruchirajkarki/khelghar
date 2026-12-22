@@ -6,7 +6,7 @@
 
 A party drawing game. One player draws a word from Nepal (food, places, festivals, culture, everyday things, nature), and everyone else races to guess it in the chat. Answers in English or romanised Nepali both count, so "Kera" and "banana" are both right.
 
-It is online only: 3 to 8 friends join one room with a 4-letter code. There are no bots and no solo mode. The site lists it under the `party` and `friends` tags (`apps/web/src/lib/games.ts`).
+It is online only: 3 to 8 friends join one room with a 4-letter code. There are no bots and no solo mode. The site lists it under the `party` and `friends` tags (`packages/platform/src/games.ts`).
 
 ## Requirements
 

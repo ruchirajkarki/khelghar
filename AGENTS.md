@@ -18,14 +18,20 @@ Full product plan (games, rules, progression): https://claude.ai/artifact/Rc5JDT
 
 ```
 apps/web/            Next.js site; one route per game (/baghchal, /rmcs, /langur-burja, /draw-guess, /akshar, /mask-dance, /antakshari, ...)
+apps/admin/          the admin app for staff (Next.js, its own address and sign-in)
 apps/game-server/    Colyseus 0.18 server; one room per online game under src/rooms/<game>, registered one line each in src/rooms/index.ts
 packages/<game>/     pure TypeScript rules per game, with tests (no rendering, no network)
+packages/platform/   shared by the site and admin app: database, accounts and roles, game catalogue, game access
 packages/themes/     shared theme system (board, pieces, colours, fonts, sounds)
 ```
 
-## Admin area
+## Admin app
 
-- `/admin` (overview, players, reports, live rooms) for admins and moderators: Better Auth's admin plugin, roles in `apps/web/src/lib/permissions.ts`, first admin from `ADMIN_EMAILS`. The site and game server share `KHELGHAR_INTERNAL_SECRET` for seat tickets, saved reports and the game server's `/admin/rooms`. Full doc: `docs/admin.md`. Every admin page and server action starts with `requireStaff()`. Game access (everyone / chosen groups / switched off, player groups, per-player hides) lives in `apps/web/src/lib/game-access.ts` and is enforced by `apps/web/src/proxy.ts`, the home page, `/api/seat-ticket` and the game server's `guardRooms()`; a new game needs nothing for it (no row = open to everyone).
+- `apps/admin` is a separate Next.js app for admins and moderators (port 3001; live at `khelghar-admin.ruchirajkarki.info.np`): control room, reports, live rooms, players, games, groups, staff activity. The site has no admin pages. Same database and accounts as the site, its own sign-in cookie, no sign-up; players are refused at sign-in. Full doc: `docs/admin.md`.
+- Every page and server action starts with `requireStaff()` and every API route with `staffApi()` (`apps/admin/src/lib/staff.ts`). Log every staff action with `audit()`.
+- What both apps need lives in `packages/platform`: roles (`permissions.ts`), sign-in (`auth.ts`), first admin from `ADMIN_EMAILS`, the database schema (`db/`; migrations stay in `apps/web/drizzle`). The site, admin app and game server share `KHELGHAR_INTERNAL_SECRET` for seat tickets, saved reports, live rooms and game access changes.
+- Game access (everyone / chosen groups / switched off, player groups, per-player hides) lives in `packages/platform/src/game-access.ts` and is enforced by `apps/web/src/proxy.ts`, the home page, `/api/seat-ticket` and the game server's `guardRooms()`; a new game needs nothing for it (no row = open to everyone).
+- UI: shadcn/ui parts in `src/components/ui` (add more with `pnpm dlx shadcn@latest add` in `apps/admin`), coloured by the Temple Stone theme. A dense work tool: `docs/design.md`'s rules on emoji, pills and nested cards hold; its `lobbyUi` and heading fonts don't apply.
 
 ## Rules for working here
 
@@ -84,21 +90,21 @@ packages/themes/     shared theme system (board, pieces, colours, fonts, sounds)
 
 ## Game categories
 
-- Every game has one entry in `apps/web/src/lib/games.ts` (`GAMES`). Give it `tags` from `CATEGORIES`: `solo`, `friends`, `board`, `party`, `puzzle`, `daily`, `rhythm`, `coop`, `arcade`, `tycoon`.
+- Every game has one entry in `packages/platform/src/games.ts` (`GAMES`). Give it `tags` from `CATEGORIES`: `solo`, `friends`, `board`, `party`, `puzzle`, `daily`, `rhythm`, `coop`, `arcade`, `tycoon`.
 - Add `solo` whenever the game can be played alone (solo mode or bots fill the seats). The home page shows a "Plays solo" badge and filter chips from these tags.
 - Need a new category? Add it to `CATEGORIES` (id + label); keep the list short.
 
 ## Docker and hosting
 
-- `docker compose up -d --build` from the repo root runs everything: `postgres` (data in the `pgdata` volume), `migrate` (runs Drizzle migrations, then exits), `web` (Next.js standalone, port 3000), `game-server` (Colyseus, port 2567) and `livekit` (voice, ports 7880, 7881/tcp, 50000-50100/udp).
+- `docker compose up -d --build` from the repo root runs everything: `postgres` (data in the `pgdata` volume), `migrate` (runs Drizzle migrations, then exits), `web` (Next.js standalone, port 3000), `admin` (the admin app, port 3001), `game-server` (Colyseus, port 2567) and `livekit` (voice, ports 7880, 7881/tcp, 50000-50100/udp).
 - Hot reload in Docker: `docker compose -f docker-compose.yml -f compose.dev.yml up --build --watch` runs the site with `next dev` and the game server with `tsx watch`, and Compose Watch syncs edits into the containers (containers keep their own Linux `node_modules`; a package.json or lockfile change rebuilds). It replaces the production web and game-server containers of the same project; `docker compose up -d --build` goes back.
 - Local voice: LiveKit advertises `LIVEKIT_NODE_IP` (default `127.0.0.1`, for browsers on the same machine). To test from a phone on the tailnet, set it to the machine's Tailscale IP, serve the site, game server and LiveKit over HTTPS with `tailscale serve` (8443, 8444, 8445) and rebuild `web` with those `PUBLIC_*_URL`s (mics need HTTPS).
 - Settings live in a root `.env` copied from `.env.example`. `PUBLIC_*_URL` values are baked into the browser code at build time, so rebuild `web` after changing them.
-- Dockerfiles: `apps/web/Dockerfile` (targets `runner` and `migrate`) and `apps/game-server/Dockerfile`, both built from the repo root. LiveKit config: `deploy/livekit.yaml`.
+- Dockerfiles: `apps/web/Dockerfile` (targets `runner` and `migrate`), `apps/admin/Dockerfile` and `apps/game-server/Dockerfile`, all built from the repo root. LiveKit config: `deploy/livekit.yaml`.
 - Builds use `pnpm install --frozen-lockfile`: after changing any package.json, run `pnpm install` so `pnpm-lock.yaml` is current.
 - A new server-side app gets its own Dockerfile and compose service the same way. Don't deploy without the owner's go-ahead.
 - Branches: `development` is the default branch, where all work lands (there is no `main`); `production` is what runs live. Every push to `development` and every pull request runs the Checks workflow (`.github/workflows/checks.yml`: lint, typecheck, tests, build). Every push to `production` (normally a merge or PR from `development`) runs Deploy (`.github/workflows/deploy.yml`): the same checks, then the images into GHCR, then `deploy/production/deploy.sh <sha>` over SSH to ktm (deploy-only key in the `KTM_SSH_KEY` secret), then a check that the site answers. Merging into `production` is the owner's go-ahead to deploy; never push to `production` without it.
-- Production runs on ktm at `khelghar.ruchirajkarki.info.np` (site), `play.khelghar.ruchirajkarki.info.np` (game server) and `voice.khelghar.ruchirajkarki.info.np` (LiveKit) from `deploy/production/` (compose with Caddy, daily Postgres backups, memory caps). Roll back by pushing an earlier commit to `production` or with `deploy/production/deploy.sh <sha>`. Full guide: `docs/hosting.md`.
+- Production runs on ktm at `khelghar.ruchirajkarki.info.np` (site), `khelghar-admin.ruchirajkarki.info.np` (admin app), `play.khelghar.ruchirajkarki.info.np` (game server) and `voice.khelghar.ruchirajkarki.info.np` (LiveKit) from `deploy/production/` (compose with Caddy, daily Postgres backups, memory caps). Roll back by pushing an earlier commit to `production` or with `deploy/production/deploy.sh <sha>`. Full guide: `docs/hosting.md`.
 
 ## Shared lobby: solo, private room, quick play (every game)
 

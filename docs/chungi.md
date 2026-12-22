@@ -6,7 +6,7 @@
 
 Chungi is the ball Nepali kids make from a bundle of rubber bands and keep in the air with their feet. In this game you keep the chungi up with well-timed kicks. Every kick makes the next one come a little sooner, so the rhythm speeds up until you miss. Tricks (a knee juggle and a heel kick behind the back) score more but need sharper timing, and now and then the game calls a trick for big points.
 
-It runs fully in the browser; there is no game server. Solo for high scores, or friends take turns on one phone or computer. The site lists it under the `arcade`, `solo` and `friends` tags (`apps/web/src/lib/games.ts`).
+It runs fully in the browser; there is no game server. Solo for high scores, or friends take turns on one phone or computer. The site lists it under the `arcade`, `solo` and `friends` tags (`packages/platform/src/games.ts`).
 
 ## Requirements
 

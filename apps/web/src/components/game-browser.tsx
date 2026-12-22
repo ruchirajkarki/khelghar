@@ -1,9 +1,9 @@
 "use client";
 
+import { CATEGORIES, type GameInfo, type GameTag, playsSolo } from "@khelghar/platform/games";
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import { GameThumb } from "@/components/game-thumb";
-import { CATEGORIES, type GameInfo, type GameTag, playsSolo } from "@/lib/games";
 
 const LABEL = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label])) as Record<GameTag, string>;
 
