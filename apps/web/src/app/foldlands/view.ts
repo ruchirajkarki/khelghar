@@ -342,6 +342,7 @@ export class FoldView {
     if (!map || !sheet) return;
     this.journey = journey;
     this.bend = null;
+    this.marked = false;
     this.lay = layOf(map, journey.paper);
     sheet.crease(journey.paper);
     const lit = new Set<number>();
@@ -385,6 +386,18 @@ export class FoldView {
     this.sounds.play("crease", 0.3, 1.2);
     this.touch(true);
   }
+
+  /** Show the line of a fold on the map until the next thing happens. */
+  mark(move: Fold) {
+    if (!this.map || !this.journey || this.isBusy) return;
+    const pull = this.startPull(move.pinch, move.dir, this.middleOf(move));
+    pull.line = move.line * (VEC[move.dir][0] + VEC[move.dir][1]);
+    this.applyPull(pull, 0);
+    this.bend = null;
+    this.marked = true;
+    this.touch(true);
+  }
+  private marked = false;
 
   /** Halfway along the edge a fold is pulled by. */
   private middleOf(move: Fold): { x: number; y: number } {
@@ -597,6 +610,7 @@ export class FoldView {
   private startPull(cell: number, dir: Dir, finger: { x: number; y: number }): Pull {
     const map = this.map as FoldMap;
     const j = this.journey as Journey;
+    this.marked = false;
     const p = j.paper;
     const [vx, vz] = VEC[dir];
     const sign = vx + vz;
@@ -1167,7 +1181,7 @@ export class FoldView {
       sheet.update(lay, this.bend);
       this.paperMoved = false;
     }
-    if (!this.bend) this.guide.visible = false;
+    if (!this.bend && !this.marked) this.guide.visible = false;
     // The view stays at the origin and the page slides under it.
     this.page.position.x = -this.at.x;
     this.page.position.z = -this.at.z;

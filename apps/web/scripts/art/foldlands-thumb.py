@@ -18,7 +18,7 @@ args = sys.argv[sys.argv.index("--") + 1 :]
 PUBLIC = pathlib.Path(__file__).resolve().parents[2] / "public"
 OUT = args[2] if len(args) > 2 else str(PUBLIC / "art/foldlands/thumb.webp")
 W, H, FINE = 4, 3, 16
-LIFT, RADIUS = 3.05, 0.3
+LIFT, RADIUS = 2.75, 0.3
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -128,8 +128,8 @@ cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
 cam.data.lens = 60
 tilt = math.radians(50)
 cam.rotation_euler = (tilt, 0, 0)
-far = 8.4
-mid = Vector((1.72, -1.42, 0.2))
+far = 7.6
+mid = Vector((1.6, -1.42, 0.25))
 cam.location = mid + Vector((0, -math.sin(tilt) * far, math.cos(tilt) * far))
 scene.collection.objects.link(cam)
 scene.camera = cam

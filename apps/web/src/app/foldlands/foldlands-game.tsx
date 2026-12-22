@@ -56,6 +56,13 @@ interface Play {
 }
 
 type Status = "loading" | "ready" | "failed";
+/** The edge a fold is pulled by, and which way it goes. */
+const EDGE = {
+  [N]: ["bottom", "up"],
+  [E]: ["left", "to the right"],
+  [S]: ["top", "down"],
+  [W]: ["right", "to the left"],
+} as Record<Dir, readonly [string, string]>;
 type Omitted<T> = T extends unknown ? Omit<T, "id"> : never;
 
 const storyPlay = (index: number): Play => ({
@@ -386,8 +393,11 @@ export function FoldlandsGame() {
     }
     if (move.kind === "open") setNote("Open the map with the courier standing here.");
     else {
-      setNote("Try this fold.");
+      const { dir } = move.fold;
+      setNote(`Try this: pull the ${EDGE[dir][0]} edge ${EDGE[dir][1]}, as far as the red line.`);
       await v.playFold(move.fold, true);
+      // Leave the line showing until the player takes over.
+      v.mark(move.fold);
     }
   }, [ask, walk]);
 
@@ -470,9 +480,8 @@ export function FoldlandsGame() {
         (picked.current + (e.shiftKey ? all.length - 1 : 1) + all.length) % all.length;
       const { move, flap } = all[picked.current];
       v.hold(move);
-      const from = { [N]: "bottom", [E]: "left", [S]: "top", [W]: "right" }[move.dir];
       setNote(
-        `Fold ${picked.current + 1} of ${all.length}: from the ${from}, ${plural(flap.length, "square")}. Enter folds it, Escape lets go.`,
+        `Fold ${picked.current + 1} of ${all.length}: from the ${EDGE[move.dir][0]}, ${plural(flap.length, "square")}. Enter folds it, Escape lets go.`,
       );
       return;
     }
@@ -590,7 +599,14 @@ export function FoldlandsGame() {
               folds={journey.folds}
               fewest={play.folds}
               hinted={hinted}
-              onNext={next !== null ? () => start(storyPlay(next)) : null}
+              onNext={
+                next !== null
+                  ? () => start(storyPlay(next))
+                  : play.index !== null
+                    ? () => void daily()
+                    : null
+              }
+              nextLabel={next !== null ? "Next letter" : "Map of the day"}
               onAgain={() => start(play)}
               onShare={play.date ? share : null}
               copied={copied}
@@ -760,6 +776,7 @@ function Delivered({
   fewest,
   hinted,
   onNext,
+  nextLabel,
   onAgain,
   onShare,
   copied,
@@ -770,6 +787,7 @@ function Delivered({
   fewest: number;
   hinted: boolean;
   onNext: (() => void) | null;
+  nextLabel: string;
   onAgain: () => void;
   onShare: (() => void) | null;
   copied: boolean;
@@ -801,7 +819,7 @@ function Delivered({
       <div className="mt-3 flex flex-wrap gap-2">
         {onNext && (
           <button type="button" onClick={onNext} className={lobbyUi.button}>
-            Next letter
+            {nextLabel}
           </button>
         )}
         {onShare && (
