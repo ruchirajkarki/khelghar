@@ -71,7 +71,9 @@ The rules below are our own wording, chosen for Khelghar. Credited on `/credits`
 `GamePage` wraps the game in a stage with a Full screen button. Desktop, Android
 and iPad use the Fullscreen API on the stage; Safari on iPhone has none, so the
 stage covers the viewport instead and the site header hides behind it. Esc or
-"Exit full screen" leaves. After the switch a `resize` event fires, so canvases
+"Exit full screen" leaves. A game can call `useImmersiveStage(true)` while playing to
+lose the top bar and padding and cover the whole screen (Legion Claim does); it must
+then draw its own exit button, padded with `env(safe-area-inset-*)`. After the switch a `resize` event fires, so canvases
 should size themselves from their container on `resize` (or a ResizeObserver).
 Pass `landscape` to `GamePage` only if the game can't be played upright; phones
 are then asked to turn sideways (Android only; iOS ignores it). Check your game

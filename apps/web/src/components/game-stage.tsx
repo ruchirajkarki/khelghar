@@ -14,6 +14,8 @@
  *   sidebarEl).
  * - On phones/tablets (< lg), TableTalk's floating mic and chat dock portals
  *   into overlayEl on top of the full-screen game.
+ * - A game that calls useImmersiveStage(true) gets every pixel: no top bar and
+ *   no padding. It must then show its own way out (exit() from useGameStage).
  */
 import {
   type CSSProperties,
@@ -53,6 +55,7 @@ export interface GameStageContextValue {
   sidebarCollapsed: boolean;
   registerPortaledSidebar: () => () => void;
   registerInlineSidebar: () => () => void;
+  registerImmersive: () => () => void;
 }
 
 const DEFAULT_STAGE: GameStageContextValue = {
@@ -65,6 +68,7 @@ const DEFAULT_STAGE: GameStageContextValue = {
   sidebarCollapsed: false,
   registerPortaledSidebar: () => () => {},
   registerInlineSidebar: () => () => {},
+  registerImmersive: () => () => {},
 };
 
 const GameStageContext = createContext<GameStageContextValue>(DEFAULT_STAGE);
@@ -76,6 +80,18 @@ export function useGameStage() {
 
 export function useInsideStageSidebar() {
   return useContext(InsideStageSidebarContext);
+}
+
+/**
+ * While `active`, full screen hides the stage's top bar and padding so the game
+ * covers the whole screen. Only for games that draw their own exit button.
+ */
+export function useImmersiveStage(active: boolean) {
+  const { registerImmersive } = useGameStage();
+  useEffect(() => {
+    if (!active) return;
+    return registerImmersive();
+  }, [active, registerImmersive]);
 }
 
 const fullscreenElement = () => {
@@ -111,6 +127,7 @@ export function GameStage({
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [portaledCount, setPortaledCount] = useState(0);
   const [inlineCount, setInlineCount] = useState(0);
+  const [immersiveCount, setImmersiveCount] = useState(0);
 
   const registerPortaledSidebar = useCallback(() => {
     setPortaledCount((n) => n + 1);
@@ -120,6 +137,11 @@ export function GameStage({
   const registerInlineSidebar = useCallback(() => {
     setInlineCount((n) => n + 1);
     return () => setInlineCount((n) => Math.max(0, n - 1));
+  }, []);
+
+  const registerImmersive = useCallback(() => {
+    setImmersiveCount((n) => n + 1);
+    return () => setImmersiveCount((n) => Math.max(0, n - 1));
   }, []);
 
   const exit = useCallback(() => {
@@ -177,13 +199,21 @@ export function GameStage({
       if (e.key === "Escape") setMode("off");
     };
     window.addEventListener("keydown", onKey);
+    // Let the stage reach under the notch and home bar; the game pads its controls.
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+    const before = meta?.content;
+    if (meta && before && !before.includes("viewport-fit")) {
+      meta.content = `${before}, viewport-fit=cover`;
+    }
     return () => {
+      if (meta && before) meta.content = before;
       html.classList.remove("k-stage-fill");
       window.removeEventListener("keydown", onKey);
     };
   }, [mode]);
 
   const full = mode !== "off";
+  const immersive = full && immersiveCount > 0;
   const hasPortaled = portaledCount > 0;
   const hasInline = inlineCount > 0;
   const hasSidebar = hasPortaled || hasInline;
@@ -191,7 +221,7 @@ export function GameStage({
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure canvases when layout changes
   useEffect(() => {
     nudgeResize();
-  }, [mode, sidebarCollapsed, hasPortaled, hasInline]);
+  }, [mode, sidebarCollapsed, hasPortaled, hasInline, immersive]);
 
   const ctx = useMemo<GameStageContextValue>(
     () => ({
@@ -204,6 +234,7 @@ export function GameStage({
       sidebarCollapsed,
       registerPortaledSidebar,
       registerInlineSidebar,
+      registerImmersive,
     }),
     [
       mode,
@@ -215,6 +246,7 @@ export function GameStage({
       sidebarCollapsed,
       registerPortaledSidebar,
       registerInlineSidebar,
+      registerImmersive,
     ],
   );
 
@@ -260,7 +292,7 @@ export function GameStage({
         role={full ? "dialog" : undefined}
         aria-label={full ? `${title}, full screen` : undefined}
       >
-        {full && (
+        {full && !immersive && (
           <header
             className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface/95 px-3 py-1.5 backdrop-blur"
             style={{
@@ -298,13 +330,13 @@ export function GameStage({
           <div
             className={
               full
-                ? `flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain ${
-                    hasInline ? "" : "p-2 sm:p-3"
-                  }`
+                ? `flex min-h-0 min-w-0 flex-1 flex-col overscroll-contain ${
+                    immersive ? "overflow-hidden" : "overflow-y-auto"
+                  } ${hasInline || immersive ? "" : "p-2 sm:p-3"}`
                 : undefined
             }
             style={
-              full
+              full && !immersive
                 ? {
                     paddingBottom: hasInline
                       ? undefined

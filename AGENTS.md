@@ -67,7 +67,7 @@ packages/themes/     shared theme system (board, pieces, colours, fonts, sounds)
 ## Design and full screen
 
 - Read `docs/design.md` before adding or changing any UI. Short version: no emoji as icons, no grid of identical icon cards, no pill buttons, one primary button per screen, sentence-case labels, theme tokens only, fonts from `apps/web/src/app/fonts.css` (Mukta, Rozha One, Martel; all cover Devanagari).
-- Every game page uses `<GamePage title native? blurb width? landscape? after?>` from `apps/web/src/components/game-page.tsx`. It gives the back link, title and the shared full-screen button (Fullscreen API, CSS fill fallback on iPhone, Esc to leave). Canvases must resize from their container on `resize`.
+- Every game page uses `<GamePage title native? blurb width? landscape? after?>` from `apps/web/src/components/game-page.tsx`. It gives the back link, title and the shared full-screen button (Fullscreen API, CSS fill fallback on iPhone, Esc to leave). Canvases must resize from their container on `resize`. A real-time game that wants every pixel calls `useImmersiveStage(true)` and draws its own exit button. Buttons pressed while a thumb steers must act on `pointerdown` (see `apps/web/src/app/legion-claim/action-button.tsx`): a second finger never sends `click`.
 - Use the control styles in `apps/web/src/components/lobby/ui.ts` (`button`, `secondaryButton`, `quietButton`, `chip`, `input`, `label`) instead of writing your own.
 
 ## Using themes
