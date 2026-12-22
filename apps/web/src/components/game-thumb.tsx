@@ -1,4 +1,4 @@
-import { type GameInfo, gameThumb } from "@/lib/games";
+import { type GameInfo, gameThumb } from "@khelghar/platform/games";
 
 /**
  * A game's picture on a small tile with a ledge along the bottom, the same

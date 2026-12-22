@@ -1,10 +1,10 @@
 # Khelghar for development: the same stack as docker-compose.yml, but the site
-# runs `next dev` and the game server runs `tsx watch`, and Compose Watch copies
+# and admin app run `next dev` and the game server runs `tsx watch`, and Compose Watch copies
 # your edits into the containers as you save, so pages and rooms reload.
 #
 #   docker compose -f docker-compose.yml -f compose.dev.yml up --build --watch
 #
-# Same project name as the production stack, so this replaces its web and
+# Same project name as the production stack, so this replaces its web, admin and
 # game-server containers (Postgres data and LiveKit stay). To go back:
 #   docker compose up -d --build
 #
@@ -36,6 +36,40 @@ services:
           path: ./pnpm-lock.yaml
         - action: rebuild
           path: ./apps/web/package.json
+
+  admin:
+    build:
+      target: deps
+    command:
+      [
+        "pnpm",
+        "--filter",
+        "@khelghar/admin",
+        "exec",
+        "next",
+        "dev",
+        "--port",
+        "3001",
+        "--hostname",
+        "0.0.0.0",
+      ]
+    environment:
+      NODE_ENV: development
+    restart: "no"
+    develop:
+      watch:
+        - action: sync
+          path: ./apps/admin
+          target: /app/apps/admin
+          ignore: [node_modules/, .next/]
+        - action: sync
+          path: ./packages
+          target: /app/packages
+          ignore: ["**/node_modules/", "**/reports/", "**/.stryker-tmp/"]
+        - action: rebuild
+          path: ./pnpm-lock.yaml
+        - action: rebuild
+          path: ./apps/admin/package.json
 
   game-server:
     build:

@@ -26,6 +26,7 @@ import {
  * Both feed the same ClientWorld and table view, and take the same controls.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { countPlay } from "@/lib/count-play";
 import type { JoinRequest } from "@/lib/game-server";
 import { useGameRoom } from "@/lib/use-game-room";
 import { ClientWorld } from "./world";
@@ -99,6 +100,7 @@ export function useHoli() {
           grid: (_id, g) => world.applyGrid(g),
           chat: (line) => setChat((c) => [...c.slice(-49), line]),
           oops: (_id, text) => setLocalNotice(text),
+          finished: () => countPlay("holi"),
         },
         { code: "SOLO", teamSize, timing: makeTiming() },
       );

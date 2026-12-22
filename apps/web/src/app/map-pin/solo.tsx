@@ -21,6 +21,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StageSplit, useGameStage } from "@/components/game-stage";
 import { useTheme } from "@/components/theme/theme-provider";
+import { countPlay } from "@/lib/count-play";
 import { playSound } from "@/lib/sound";
 import { kmText, ui } from "./look";
 import { MapBoard } from "./map-board";
@@ -85,6 +86,7 @@ export function SoloGame({ game, onExit }: { game: SoloKind; onExit: () => void 
 
   const next = () => {
     if (round + 1 >= targets.length) {
+      countPlay("map-pin");
       setStage("done");
       return;
     }

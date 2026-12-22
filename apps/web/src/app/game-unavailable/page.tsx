@@ -1,7 +1,7 @@
+import { GAMES } from "@khelghar/platform/games";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { GAMES } from "@/lib/games";
 
 export const metadata: Metadata = { title: "Not available", robots: { index: false } };
 

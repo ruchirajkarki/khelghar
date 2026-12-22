@@ -1,10 +1,11 @@
 // Account saves for solo games: GET, PUT and DELETE /api/saves/<game>.
 // Signed-in players only. The newer save (by the browser's savedAt) wins,
 // so an old tab can't overwrite newer progress.
+
+import { db } from "@khelghar/platform/db";
+import { gameSave } from "@khelghar/platform/db/schema";
 import { and, eq, lte } from "drizzle-orm";
 import { headers } from "next/headers";
-import { db } from "@/db";
-import { gameSave } from "@/db/schema";
 import { auth } from "@/lib/auth";
 
 const MAX_BYTES = 64 * 1024;

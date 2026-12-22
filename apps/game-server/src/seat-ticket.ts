@@ -2,7 +2,7 @@
  * Seat tickets: the site signs "account X may sit at game G" (for ten
  * minutes), the browser passes it as the `seatTicket` join option, and the
  * room checks it here (access.ts). The format must match
- * apps/web/src/lib/internal.ts.
+ * packages/platform/src/internal.ts.
  *
  * Guests have no ticket. For games open to everyone a missing, bad or old
  * ticket just means a guest seat; games that aren't open (beta groups,

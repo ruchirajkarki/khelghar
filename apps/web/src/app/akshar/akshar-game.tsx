@@ -34,6 +34,7 @@ import { useGameStage } from "@/components/game-stage";
 import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
 import { frameBackground, useAtlas } from "@/lib/art/dom";
+import { countPlay } from "@/lib/count-play";
 import { playSound } from "@/lib/sound";
 
 const GAME_KEY = "khelghar-akshar-game";
@@ -155,6 +156,7 @@ export function AksharGame() {
       return;
     }
     const next = result.state;
+    if (next.guesses.length === 1) countPlay("akshar");
     setRevealRow(next.guesses.length - 1);
     setGame(next);
     setTyped("");

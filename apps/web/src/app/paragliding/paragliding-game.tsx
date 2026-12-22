@@ -36,6 +36,7 @@ import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
 import { TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
+import { countPlay } from "@/lib/count-play";
 import { playSound } from "@/lib/sound";
 import { FlightScreen, landingLine } from "./flight-screen";
 import { CANOPIES, SOUNDS } from "./look";
@@ -275,6 +276,7 @@ function SoloFlight({
   }, [mine, session]);
 
   const landed = (score: Score) => {
+    countPlay("paragliding");
     setMine(score);
     const b = readBest();
     const day = kathmanduDateKey();

@@ -1,0 +1,369 @@
+/** Categories people can browse by on the home page. */
+export const CATEGORIES = [
+  { id: "solo", label: "Play solo" },
+  { id: "friends", label: "With friends" },
+  { id: "board", label: "Board games" },
+  { id: "party", label: "Cards & party" },
+  { id: "puzzle", label: "Puzzles" },
+  { id: "daily", label: "Daily" },
+  { id: "rhythm", label: "Rhythm" },
+  { id: "coop", label: "Co-op" },
+  { id: "quiz", label: "Quiz & trivia" },
+  { id: "arcade", label: "Skill & arcade" },
+  { id: "tycoon", label: "Tycoon" },
+  { id: "strategy", label: "Strategy" },
+  { id: "casual", label: "Calm & casual" },
+] as const;
+
+export type GameTag = (typeof CATEGORIES)[number]["id"];
+
+export type GameInfo = {
+  slug: string;
+  name: string;
+  tagline: string;
+  status: "playable" | "coming-soon";
+  players: string;
+  emoji: string;
+  /**
+   * Categories this game shows up under. Add "solo" if it can be played
+   * alone (against bots or as a solo game). See AGENTS.md.
+   */
+  tags?: GameTag[];
+};
+
+export const playsSolo = (g: GameInfo) => g.tags?.includes("solo") ?? false;
+
+/**
+ * The game's home page thumbnail (320 x 240, transparent, shown at half size).
+ * Made from its sprite atlas by apps/web/scripts/art/thumbs.mjs; a new game
+ * gets a line in PICKS there.
+ */
+export const gameThumb = (g: Pick<GameInfo, "slug">) => `/art/${g.slug}/thumb.webp`;
+
+/** The game catalogue shown on the home page. Add new games here. */
+export const GAMES: GameInfo[] = [
+  {
+    slug: "baghchal",
+    name: "Baghchal",
+    tagline: "Tigers and goats, the classic board game from Nepal.",
+    status: "playable",
+    players: "Solo vs the computer, with a friend, or quick play",
+    emoji: "🐯",
+    tags: ["board", "friends", "solo"],
+  },
+  {
+    slug: "rmcs",
+    name: "Raja Mantri Chor Sipahi",
+    tagline: "The chits game from school. Find the Chor, or bluff your way out.",
+    status: "playable",
+    players: "Solo with bots, with friends, or quick play",
+    emoji: "👑",
+    tags: ["party", "friends", "solo"],
+  },
+  {
+    slug: "langur-burja",
+    name: "Langur Burja",
+    tagline: "The Dashain dice game. Bet play points on crown, flag, heart and more.",
+    status: "playable",
+    players: "Online with friends or against bots",
+    emoji: "🎲",
+    tags: ["party", "friends", "solo"],
+  },
+  {
+    slug: "akshar",
+    name: "Akshar",
+    tagline: "The daily Nepali word puzzle. One word a day, six tries.",
+    status: "playable",
+    players: "1 player, a new word every day",
+    emoji: "🔤",
+    tags: ["puzzle", "daily", "solo"],
+  },
+  {
+    slug: "quiz",
+    name: "Nepal Quiz Battle",
+    tagline: "Ten quick questions about Nepal, from momo to mountains, plus guess the language.",
+    status: "playable",
+    players: "2 to 8 players online",
+    emoji: "❓",
+    tags: ["party", "friends"],
+  },
+  {
+    slug: "mask-dance",
+    name: "Mask Dance",
+    tagline:
+      "Tap in time to the dhime drums and cymbals so your masked dancer spins and leaps for the Indra Jatra crowd.",
+    status: "playable",
+    players: "Solo, or a dance-off with a friend",
+    emoji: "🥁",
+    tags: ["rhythm", "friends", "solo"],
+  },
+  {
+    slug: "ping",
+    name: "Dashain Ping",
+    tagline: "Swing the bamboo ping to the beat. Highest swing in 30 seconds wins.",
+    status: "playable",
+    players: "Solo, or race up to 8 friends online",
+    emoji: "🎋",
+    tags: ["solo", "friends", "rhythm"],
+  },
+  {
+    slug: "draw-guess",
+    name: "Draw and guess",
+    tagline: "Momo, Dharahara, load shedding: one friend draws, everyone else races to guess.",
+    status: "playable",
+    players: "3 to 8 players online",
+    emoji: "✏️",
+    tags: ["party", "friends"],
+  },
+  {
+    slug: "everest",
+    name: "Everest Climb",
+    tagline:
+      "Lead a team up the South Col route. Share the oxygen, fix the ropes, beat the weather.",
+    status: "playable",
+    players: "Co-op: solo with bot climbers, or 2 to 4 online",
+    emoji: "🏔️",
+    tags: ["coop", "friends", "solo"],
+  },
+  {
+    slug: "tihar-lights",
+    name: "Tihar Lights",
+    tagline: "A calm logic puzzle. String lights between the houses until every diyo glows.",
+    status: "playable",
+    players: "Solo, a new puzzle every day",
+    emoji: "🪔",
+    tags: ["puzzle", "daily", "solo"],
+  },
+  {
+    slug: "lukamari",
+    name: "Lukamari",
+    tagline:
+      "Hide and seek in an old Newari courtyard. Be a pot, a pigeon or a sleeping dog, and stay still.",
+    status: "playable",
+    players: "Online with friends or against bots, 4 players",
+    emoji: "🫣",
+    tags: ["party", "friends", "solo"],
+  },
+  {
+    slug: "momo-shop",
+    name: "Momo Shop Rush",
+    tagline: "Fold, steam, fry and serve momo before the customers walk out.",
+    status: "playable",
+    players: "Solo, or 2 to 4 cooks online",
+    emoji: "🥟",
+    tags: ["coop", "friends", "solo"],
+  },
+  {
+    slug: "chungi",
+    name: "Chungi",
+    tagline:
+      "Keep the rubber-band ball in the air. Kick, knee, heel kick, and it only gets faster.",
+    status: "playable",
+    players: "Solo for high scores, or friends take turns",
+    emoji: "🦶",
+    tags: ["arcade", "solo", "friends"],
+  },
+  {
+    slug: "rafting",
+    name: "Trishuli Rafting",
+    tagline:
+      "Share a raft down the Trishuli. Paddle together through rapids, rocks and whirlpools.",
+    status: "playable",
+    players: "1 to 4 paddlers, bots take empty seats",
+    emoji: "🛶",
+    tags: ["coop", "friends", "solo"],
+  },
+  {
+    slug: "mokshapat",
+    name: "Mokshapat",
+    tagline: "Snakes and ladders as it began: kindness lifts you up, anger pulls you down.",
+    status: "playable",
+    players: "2 to 4: with bots, quick play, or friends by code",
+    emoji: "🐍",
+    tags: ["board", "friends", "solo"],
+  },
+  {
+    slug: "ludo",
+    name: "Ludo",
+    tagline:
+      "Race your tokens home and send rivals back to their yard, by your own house rules: partners, blocks, capture to go home.",
+    status: "playable",
+    players: "2 to 4: with bots, quick play, or friends by code",
+    emoji: "🎲",
+    tags: ["board", "friends", "solo"],
+  },
+  {
+    slug: "pottery",
+    name: "Mato",
+    tagline:
+      "A calm pottery wheel in Bhaktapur. Shape the clay to each order, fire it under straw and paint it.",
+    status: "playable",
+    players: "1 player, with a new daily order",
+    emoji: "🏺",
+    tags: ["solo", "daily", "puzzle"],
+  },
+  {
+    slug: "chiya",
+    name: "Chiya Pasal",
+    tagline: "Grow a roadside tea stall into a café. Your stoves keep brewing while you're away.",
+    status: "playable",
+    players: "1 player, at your own pace",
+    emoji: "🍵",
+    tags: ["solo", "tycoon"],
+  },
+  {
+    slug: "dandi-biyo",
+    name: "Dandi Biyo",
+    tagline:
+      "The village stick-and-peg game. Flick the biyo, whack it in the air, dodge the catch.",
+    status: "playable",
+    players: "Alone for distance, or 2 to 4 with friends or bots",
+    emoji: "🏏",
+    tags: ["arcade", "solo", "friends"],
+  },
+  {
+    slug: "holi",
+    name: "Holi Colour Battle",
+    tagline: "Two teams, one Kathmandu square, three minutes. Splash colour and cover the ground.",
+    status: "playable",
+    players: "2 vs 2 up to 4 vs 4, online or with bots",
+    emoji: "🎨",
+    tags: ["party", "friends", "solo"],
+  },
+  {
+    slug: "teahouse-trail",
+    name: "Teahouse Trail",
+    tagline:
+      "Grow one little teahouse into a chain of trekking lodges, up to the glacier. Mind the porters and the monsoon.",
+    status: "playable",
+    players: "1 player, saves your progress",
+    emoji: "🏔️",
+    tags: ["tycoon", "solo"],
+  },
+  {
+    slug: "carrom",
+    name: "Carrom",
+    tagline: "Flick the striker, pot your coins, chase the queen. Rules you can change.",
+    status: "playable",
+    players: "2 or 4: online with friends or against bots",
+    emoji: "🎯",
+    tags: ["board", "friends", "solo"],
+  },
+  {
+    slug: "antakshari",
+    name: "Antakshari",
+    tagline:
+      "Sing a song from the last letter. Friends vote, ten seconds to start, or you lose a life.",
+    status: "playable",
+    players: "2 to 8 friends online, over voice chat",
+    emoji: "🎤",
+    tags: ["party", "friends"],
+  },
+  {
+    slug: "paragliding",
+    name: "Pokhara Paragliding",
+    tagline:
+      "Launch from Sarangkot, ride thermals, dodge birds and clouds, land on the target by Phewa Lake.",
+    status: "playable",
+    players: "Solo (today's sky), with friends, or quick play; bots optional",
+    emoji: "🪂",
+    tags: ["arcade", "solo", "friends", "daily"],
+  },
+  {
+    slug: "map-pin",
+    name: "Drop the Pin: Nepal",
+    tagline:
+      "A district, peak, lake or temple: tap where it is on a blank map of Nepal. Closest pin wins.",
+    status: "playable",
+    players: "Solo daily and practice, quick play, or 2 to 8 friends online",
+    emoji: "📍",
+    tags: ["quiz", "daily", "solo", "friends"],
+  },
+  {
+    slug: "lakhe-chase",
+    name: "Lakhe chase",
+    tagline:
+      "Festival tag in old Newari streets. Dodge the masked Lakhe, grab sweets, and be the last kid standing.",
+    status: "playable",
+    players: "3 to 8: with bots, quick play, or friends by code",
+    emoji: "👹",
+    tags: ["arcade", "party", "friends", "solo"],
+  },
+  {
+    slug: "chariot-pull",
+    name: "Chariot Pull",
+    tagline:
+      "Pull the tall festival chariot through Patan's lanes as one team. Pull on the beat, steer the corners, hold under the wires.",
+    status: "playable",
+    players: "Co-op: solo with bot pullers, or 2 to 8 online",
+    emoji: "🛕",
+    tags: ["coop", "rhythm", "friends", "solo"],
+  },
+  {
+    slug: "safari",
+    name: "Chitwan Safari",
+    tagline:
+      "Ride a jeep through Chitwan and photograph rhinos, gharials, peacocks and, if you're lucky, a tiger.",
+    status: "playable",
+    players: "Solo with a daily safari, or compare albums with friends",
+    emoji: "🦏",
+    tags: ["solo", "friends", "daily", "casual"],
+  },
+  {
+    slug: "yatra",
+    name: "Yatra",
+    tagline:
+      "A 3D hill village like Bandipur: gather, grow your mud hut into a proud home, and get to know neighbours who remember you.",
+    status: "playable",
+    players: "1 player (first region: Bandipur)",
+    emoji: "🏡",
+    tags: ["solo"],
+  },
+  {
+    slug: "khukuri-kingdoms",
+    name: "Khukuri Kingdoms",
+    tagline:
+      "A hill-fort strategy game. Grow a hill village, gather rice, timber, stone and salt, and hold the ridge against the Company.",
+    status: "playable",
+    players: "Solo: a mission, or a skirmish against the computer",
+    emoji: "🏯",
+    tags: ["strategy", "solo"],
+  },
+  {
+    slug: "legion-claim",
+    name: "Legion Claim",
+    tagline:
+      "Start as one Level 1 fighter in a living open arena. Defeat enemies to claim them, slay rival commanders to swallow their armies, and merge up to Level 30.",
+    status: "playable",
+    players: "Solo vs 6 to 10 AI rival commanders",
+    emoji: "⚔️",
+    tags: ["solo", "arcade", "strategy"],
+  },
+  {
+    slug: "more",
+    name: "More games",
+    tagline: "New mini games are on the way.",
+    status: "coming-soon",
+    players: "Soon",
+    emoji: "🎲",
+  },
+];
+
+const PLAYABLE = new Set(GAMES.filter((g) => g.status === "playable").map((g) => g.slug));
+export const isPlayable = (slug: string) => PLAYABLE.has(slug);
+
+/**
+ * Games with no table that ends: they count a play when it starts, or once per
+ * visit. Every other game counts when it finishes. See docs/admin.md.
+ */
+export const COUNTED_AT_START: ReadonlySet<string> = new Set([
+  "akshar",
+  "chiya",
+  "chungi",
+  "khukuri-kingdoms",
+  "legion-claim",
+  "pottery",
+  "teahouse-trail",
+  "tihar-lights",
+  "yatra",
+]);

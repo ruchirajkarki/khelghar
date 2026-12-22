@@ -1,10 +1,10 @@
 /**
- * Admin endpoints for the site's admin area (never for browsers):
+ * Admin endpoints for the admin app and the site (never for browsers):
  *   GET  /admin/rooms             open rooms with who is seated
  *   POST /admin/rooms/:id/close   disconnect everyone and close a room
  *   POST /admin/access/refresh    re-read which games are restricted
- * Both need `Authorization: Bearer <KHELGHAR_INTERNAL_SECRET>`. Caddy also
- * refuses /admin/* from the internet, so only the site (inside Docker) reaches them.
+ * All need `Authorization: Bearer <KHELGHAR_INTERNAL_SECRET>`. Caddy also
+ * refuses /admin/* from the internet, so only they (inside Docker) reach them.
  */
 import { timingSafeEqual } from "node:crypto";
 import { type defineServer, matchMaker } from "@colyseus/core";

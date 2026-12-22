@@ -6,7 +6,7 @@
 
 A party drawing game. One player draws a word from Nepal (food, places, festivals, culture, everyday things, nature), and everyone else races to guess it in the chat. Answers in English or romanised Nepali both count, so "Kera" and "banana" are both right.
 
-It is online only: 3 to 8 friends join one room with a 4-letter code. There are no bots and no solo mode. The site lists it under the `party` and `friends` tags (`apps/web/src/lib/games.ts`).
+It is online only: 3 to 8 friends join one room with a 4-letter code. There are no bots and no solo mode. The site lists it under the `party` and `friends` tags (`packages/platform/src/games.ts`).
 
 ## Requirements
 
@@ -24,7 +24,7 @@ Built:
 
 Planned / not built yet:
 
-- Saving scores, coins or XP to accounts. `onGameFinished` in `apps/game-server/src/hooks.ts` only logs for now.
+- Saving scores, coins or XP to accounts. `onGameFinished` in `apps/game-server/src/hooks.ts` only counts the play for now.
 - Bots or a solo mode. The room says "Draw and guess has no bots", and nothing in the code plans them.
 - Pen colours per theme. `look.ts` says they "can move under the Theme type's games later".
 - Voice chat. LiveKit runs in the Docker stack, but this game's code does not use it.
@@ -173,6 +173,6 @@ Client (`apps/web/src/app/draw-guess/use-draw-guess-room.ts`): it saves the reco
 
 ## Open questions and next steps
 
-- Scores are not saved anywhere yet (`onGameFinished` only logs; see `apps/game-server/src/hooks.ts`).
+- Scores are not saved anywhere yet (`onGameFinished` only counts the play; see `apps/game-server/src/hooks.ts`).
 - Scoring numbers are "starting numbers; tune once people play" (`SCORING` in `rules.ts`).
 - Pen colours may move into the theme's game settings later (`look.ts`).

@@ -2,6 +2,7 @@
 
 import {
   COURTYARD_RADIUS,
+  CommanderMotion,
   createMatch,
   cycleFormation,
   FIXED_DT,
@@ -25,11 +26,15 @@ import {
   WORLD_SIZE,
 } from "@khelghar/legion-claim";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useGameStage, useImmersiveStage } from "@/components/game-stage";
 import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
+import { countPlay } from "@/lib/count-play";
 import { createSaver, loadSave } from "@/lib/game-save";
+import { ActionButton } from "./action-button";
 import { ArenaView } from "./arena-view";
 import { legionAudio } from "./audio";
+import { isTouchDevice, loadLegionArt } from "./sprites";
 
 const MUSIC_PREF_KEY = "legion-claim:music";
 
@@ -95,6 +100,11 @@ const FORMATION_NAMES = {
   crescent: "Wide crescent",
 } as const;
 
+/** The key for an action, on devices that have a keyboard. */
+function KeyHint({ children }: { children: string }) {
+  return <kbd className="font-sans opacity-70 pointer-coarse:hidden">({children})</kbd>;
+}
+
 function formatClock(sec: number): string {
   const s = Math.max(0, Math.floor(sec));
   const m = Math.floor(s / 60);
@@ -102,14 +112,18 @@ function formatClock(sec: number): string {
   return `${m}:${String(r).padStart(2, "0")}`;
 }
 
-function drawMinimap(canvas: HTMLCanvasElement, m: MatchState): void {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  const w = canvas.width;
-  const h = canvas.height;
-  const scale = w / WORLD_SIZE;
+let minimapGround: HTMLCanvasElement | null = null;
 
-  ctx.clearRect(0, 0, w, h);
+/** The unchanging part of the minimap, painted once. */
+function minimapBackground(w: number, h: number): HTMLCanvasElement {
+  if (minimapGround?.width === w) return minimapGround;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  minimapGround = canvas;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+  const scale = w / WORLD_SIZE;
   // Biome rings, matching the painted terrain (lush rim -> steppe -> ash -> Courtyard)
   const half = (WORLD_SIZE / 2) * scale;
   const bands: [number, string][] = [
@@ -132,6 +146,17 @@ function drawMinimap(canvas: HTMLCanvasElement, m: MatchState): void {
   ctx.arc(w / 2, h / 2, COURTYARD_RADIUS * scale, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
+  return canvas;
+}
+
+function drawMinimap(canvas: HTMLCanvasElement, m: MatchState): void {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  const scale = w / WORLD_SIZE;
+  ctx.clearRect(0, 0, w, h);
+  ctx.drawImage(minimapBackground(w, h), 0, 0);
 
   // Neutral camps
   ctx.fillStyle = "rgba(249, 115, 22, 0.75)";
@@ -189,7 +214,8 @@ function drawMinimap(canvas: HTMLCanvasElement, m: MatchState): void {
 }
 
 export function LegionClaimGame() {
-  const { theme, soundOn } = useTheme();
+  const { soundOn } = useTheme();
+  const { full, enter, exit } = useGameStage();
 
   // Pre-match configuration
   const [mode, setMode] = useState<MatchMode>("conquest");
@@ -199,14 +225,22 @@ export function LegionClaimGame() {
   const [career, setCareer] = useState<CareerStats>(EMPTY_CAREER);
 
   const [inMatch, setInMatch] = useState(false);
+  /** Goes up for every match (and every loading retry): each gets a fresh arena. */
+  const [arenaKey, setArenaKey] = useState(0);
+  const [arena, setArena] = useState<"loading" | "failed" | "ready">("loading");
+  const [loadShare, setLoadShare] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
+  useImmersiveStage(inMatch);
   const [hud, setHud] = useState<HudSnapshot | null>(null);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const minimapRef = useRef<HTMLCanvasElement | null>(null);
-  const viewRef = useRef<ArenaView | null>(null);
   const matchRef = useRef<MatchState | null>(null);
   const joyRef = useRef({ x: 0, y: 0 });
   const mouseVecRef = useRef({ x: 0, y: 0 });
+  const mouseFollowRef = useRef(mouseFollow);
+  /** The player chose to play with the drawn stand-ins after loading failed. */
+  const drawnArtRef = useRef(false);
   const keysRef = useRef<Set<string>>(new Set());
   const announcementRef = useRef<{ text: string; until: number } | null>(null);
   const saverRef = useRef<ReturnType<typeof createSaver<CareerStats>> | null>(null);
@@ -222,6 +256,11 @@ export function LegionClaimGame() {
       return true;
     }
   });
+
+  // Fetch the pictures while the player reads the rules
+  useEffect(() => {
+    void loadLegionArt();
+  }, []);
 
   // Site sound switch mutes everything; the Music chip mutes just the score
   useEffect(() => {
@@ -274,7 +313,7 @@ export function LegionClaimGame() {
 
     return {
       phase: m.phase,
-      elapsed: m.elapsed,
+      elapsed: Math.floor(m.elapsed),
       aliveCommanders,
       totalCommanders: lb.length,
       playerUnits: pEntry?.unitCount ?? 0,
@@ -282,7 +321,7 @@ export function LegionClaimGame() {
       playerPower: pEntry?.powerScore ?? 0,
       formation: pf.formation,
       autoMerge: pf.autoMerge,
-      surgeCooldown: pf.surgeCooldown,
+      surgeCooldown: Math.ceil(pf.surgeCooldown),
       surgeActive: pf.surgeTimer > 0,
       mergePreview: getMergePreview(m, PLAYER_FACTION_ID),
       leaderboard: lb.slice(0, 5),
@@ -308,17 +347,20 @@ export function LegionClaimGame() {
     const seed = (Date.now() & 0x7fffffff) ^ Math.floor(Math.random() * 9999);
     const m = createMatch(seed, cfg);
     matchRef.current = m;
+    countPlay("legion-claim");
     // The start click is a user gesture, so the browser lets audio begin here
     legionAudio.unlock();
     legionAudio.stopMusic(0.4);
     legionAudio.startMusic();
-    legionAudio.play("horn_start", { volume: 0.8 });
     careerRecordedRef.current = false;
     respawnedRef.current = false;
     announcementRef.current = null;
     joyRef.current = { x: 0, y: 0 };
     mouseVecRef.current = { x: 0, y: 0 };
     setHud(buildHud(m));
+    setArena("loading");
+    setMenuOpen(false);
+    setArenaKey((k) => k + 1);
     setInMatch(true);
   }, [mode, rivalCount, mergeCost, buildHud]);
 
@@ -375,50 +417,65 @@ export function LegionClaimGame() {
     setHud(buildHud(m));
   }, [announce, buildHud]);
 
-  // Mount PixiJS arena & run deterministic 20 Hz simulation loop
-  useEffect(() => {
-    if (!inMatch || !stageRef.current) return;
+  const leaveMatch = useCallback(() => {
+    matchRef.current = null;
+    setInMatch(false);
+    setHud(null);
+  }, []);
 
-    const view = new ArenaView(stageRef.current, theme, {
-      onJoystickMove: (dx, dy) => {
-        joyRef.current = { x: dx, y: dy };
+  const retryLoading = useCallback((drawnArt: boolean) => {
+    drawnArtRef.current = drawnArt;
+    setArena("loading");
+    setArenaKey((k) => k + 1);
+  }, []);
+
+  // Mount PixiJS arena & run deterministic 20 Hz simulation loop
+  // biome-ignore lint/correctness/useExhaustiveDependencies: arenaKey asks for a fresh arena
+  useEffect(() => {
+    const match = matchRef.current;
+    if (!inMatch || !stageRef.current || !match) return;
+    // On a phone the page header would leave the buttons below the fold
+    if (isTouchDevice()) stageRef.current.scrollIntoView({ block: "center" });
+
+    const view = new ArenaView(stageRef.current, {
+      onMove: (x, y) => {
+        joyRef.current = { x, y };
       },
-      onMouseVector: (dx, dy) => {
-        mouseVecRef.current = { x: dx, y: dy };
+      onHover: (x, y) => {
+        mouseVecRef.current = mouseFollowRef.current ? { x, y } : { x: 0, y: 0 };
       },
     });
-    view.setMouseFollow(mouseFollow);
-    viewRef.current = view;
-    void view.init();
+    const motion = new CommanderMotion();
 
+    let stopped = false;
     let rafId = 0;
-    let lastTs = performance.now();
+    let lastTs = 0;
     let acc = 0;
     let hudTimer = 0;
+    let hudText = "";
     let combatHeat = 0;
-    let lastPhase = matchRef.current?.phase;
+    let lastPhase = match.phase;
+
+    /** Joystick first, then keys, then the optional mouse steering. */
+    const readInput = () => {
+      const joy = joyRef.current;
+      if (joy.x !== 0 || joy.y !== 0) return { moveX: joy.x, moveY: joy.y };
+      const keys = keysRef.current;
+      const held = (a: string, b: string) => (keys.has(a) || keys.has(b) ? 1 : 0);
+      const moveX = held("ArrowRight", "KeyD") - held("ArrowLeft", "KeyA");
+      const moveY = held("ArrowDown", "KeyS") - held("ArrowUp", "KeyW");
+      if (moveX !== 0 || moveY !== 0) return { moveX, moveY };
+      return { moveX: mouseVecRef.current.x, moveY: mouseVecRef.current.y };
+    };
 
     const frame = (ts: number) => {
       rafId = requestAnimationFrame(frame);
-      const dt = Math.min(0.1, (ts - lastTs) / 1000);
+      const dt = Math.max(0, Math.min(0.1, (ts - lastTs) / 1000));
       lastTs = ts;
 
       const m = matchRef.current;
       if (!m) return;
-
-      // Combine touch joystick, keyboard, and optional mouse-follow steering
-      let mx = joyRef.current.x;
-      let my = joyRef.current.y;
-      if (mx === 0 && my === 0 && keysRef.current.size > 0) {
-        if (keysRef.current.has("ArrowLeft") || keysRef.current.has("KeyA")) mx -= 1;
-        if (keysRef.current.has("ArrowRight") || keysRef.current.has("KeyD")) mx += 1;
-        if (keysRef.current.has("ArrowUp") || keysRef.current.has("KeyW")) my -= 1;
-        if (keysRef.current.has("ArrowDown") || keysRef.current.has("KeyS")) my += 1;
-      }
-      if (mx === 0 && my === 0) {
-        mx = mouseVecRef.current.x;
-        my = mouseVecRef.current.y;
-      }
+      const input = readInput();
 
       // Positional audio follows your Commander (or your killer while the camera does)
       const ear =
@@ -436,8 +493,8 @@ export function LegionClaimGame() {
 
         while (acc >= FIXED_DT) {
           acc -= FIXED_DT;
-          view.capturePrev(m);
-          stepMatch(m, { moveX: mx, moveY: my }, FIXED_DT);
+          view.capturePrev();
+          motion.step(m, input, () => stepMatch(m, input, FIXED_DT));
           view.pushEvents(m.events);
 
           for (const ev of m.events) {
@@ -523,10 +580,12 @@ export function LegionClaimGame() {
         lastPhase = m.phase;
       }
 
-      view.render(m, dt, Math.min(1, acc / FIXED_DT));
+      const alpha = Math.min(1, acc / FIXED_DT);
+      const live = m.phase === "playing";
+      view.render(m, dt, alpha, live ? motion.position(m, input, alpha, dt) : null);
 
       hudTimer += dt;
-      if (hudTimer >= 0.16) {
+      if (hudTimer >= 0.2) {
         hudTimer = 0;
         if (minimapRef.current) drawMinimap(minimapRef.current, m);
         if (!careerRecordedRef.current && (m.phase === "victory" || m.phase === "defeat")) {
@@ -545,68 +604,80 @@ export function LegionClaimGame() {
           setCareer(nextCareer);
           saverRef.current?.save(nextCareer);
         }
-        setHud(buildHud(m));
+        // Only bother React when something on the HUD reads differently
+        const next = buildHud(m);
+        const text = JSON.stringify(next);
+        if (text !== hudText) {
+          hudText = text;
+          setHud(next);
+        }
       }
     };
 
-    rafId = requestAnimationFrame(frame);
+    // The match stands still behind the loading screen until everything is ready
+    const start = async () => {
+      const art = await loadLegionArt((share) => {
+        if (!stopped) setLoadShare(share);
+      });
+      if (stopped) return;
+      if (!art.complete && !drawnArtRef.current) {
+        setArena("failed");
+        return;
+      }
+      const ready = await view.prepare(match, art);
+      if (!ready || stopped) return;
+      setArena("ready");
+      if (match.elapsed === 0) legionAudio.play("horn_start", { volume: 0.8 });
+      lastTs = performance.now();
+      rafId = requestAnimationFrame(frame);
+    };
+    start().catch((e) => {
+      console.error("Legion Claim could not start", e);
+      if (!stopped) setArena("failed");
+    });
 
     return () => {
+      stopped = true;
       cancelAnimationFrame(rafId);
       view.destroy();
-      viewRef.current = null;
     };
-  }, [inMatch, theme, announce, buildHud, mouseFollow]);
+  }, [inMatch, arenaKey, announce, buildHud]);
 
   useEffect(() => {
-    viewRef.current?.setTheme(theme);
-  }, [theme]);
-
-  useEffect(() => {
-    viewRef.current?.setMouseFollow(mouseFollow);
+    mouseFollowRef.current = mouseFollow;
+    if (!mouseFollow) mouseVecRef.current = { x: 0, y: 0 };
   }, [mouseFollow]);
 
   // Keyboard bindings: WASD/Arrows, Space (Surge), E (Merge), Q (Formation), Shift (Auto-Merge)
   useEffect(() => {
     if (!inMatch) return;
+    const actions: Record<string, () => void> = {
+      Space: handleSurge,
+      KeyE: handleMerge,
+      KeyQ: handleCycleFormation,
+      ShiftLeft: handleToggleAutoMerge,
+      ShiftRight: handleToggleAutoMerge,
+    };
     const onDown = (e: KeyboardEvent) => {
-      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
-        e.preventDefault();
-      }
-      if (e.code === "Space") {
-        handleSurge();
-        return;
-      }
-      if (e.code === "KeyE") {
-        handleMerge();
-        return;
-      }
-      if (e.code === "KeyQ") {
-        handleCycleFormation();
-        return;
-      }
-      if (e.code === "ShiftLeft" || e.code === "ShiftRight") {
-        handleToggleAutoMerge();
-        return;
-      }
-      keysRef.current.add(e.code);
+      // Leave browser shortcuts and the result screen's buttons alone
+      if (e.ctrlKey || e.metaKey || e.altKey || matchRef.current?.phase !== "playing") return;
+      if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
+      const action = actions[e.code];
+      if (!action) keysRef.current.add(e.code);
+      else if (!e.repeat) action();
     };
     const onUp = (e: KeyboardEvent) => {
       keysRef.current.delete(e.code);
     };
-    const onContext = (e: MouseEvent) => {
-      if (stageRef.current?.contains(e.target as Node)) {
-        e.preventDefault();
-        handleCycleFormation();
-      }
-    };
+    // A key let go while another window is in front never sends keyup
+    const onBlur = () => keysRef.current.clear();
     window.addEventListener("keydown", onDown);
     window.addEventListener("keyup", onUp);
-    window.addEventListener("contextmenu", onContext);
+    window.addEventListener("blur", onBlur);
     return () => {
       window.removeEventListener("keydown", onDown);
       window.removeEventListener("keyup", onUp);
-      window.removeEventListener("contextmenu", onContext);
+      window.removeEventListener("blur", onBlur);
       keysRef.current.clear();
     };
   }, [inMatch, handleSurge, handleMerge, handleCycleFormation, handleToggleAutoMerge]);
@@ -757,74 +828,159 @@ export function LegionClaimGame() {
 
   // --- ACTIVE OPEN ARENA ---
   return (
-    <div className="space-y-3">
-      <div className="relative h-[74vh] min-h-[480px] w-full overflow-hidden rounded-md bg-[#161920] ring-1 ring-line">
-        {/* PixiJS 4800x4800 open arena canvas */}
-        <div ref={stageRef} className="h-full w-full" />
+    <div className={full ? "flex min-h-0 flex-1 flex-col" : "space-y-3"}>
+      <div
+        className={`relative w-full touch-none select-none overflow-hidden bg-[#161920] ${
+          full
+            ? "min-h-0 flex-1"
+            : "h-[74svh] min-h-[420px] rounded-md ring-1 ring-line pointer-coarse:h-[80svh]"
+        }`}
+        onContextMenu={(e) => e.preventDefault()}
+        onPointerDown={(e) => {
+          if (e.pointerType === "mouse" && e.button === 2) handleCycleFormation();
+        }}
+      >
+        {/* PixiJS arena canvas */}
+        <div ref={stageRef} className="absolute inset-0" />
 
-        {/* TOP-LEFT: Live Minimap */}
-        <div className="pointer-events-none absolute top-3 left-3 overflow-hidden rounded-md ring-1 ring-white/20">
-          <canvas ref={minimapRef} width={124} height={124} className="block" />
-        </div>
+        {/* TOP: minimap, match status, menu and leaderboard */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 pt-[max(0.625rem,env(safe-area-inset-top))] pr-[max(0.625rem,env(safe-area-inset-right))] pl-[max(0.625rem,env(safe-area-inset-left))]">
+          <canvas
+            ref={minimapRef}
+            width={124}
+            height={124}
+            className="block h-20 w-20 shrink-0 rounded-md ring-1 ring-white/20 sm:h-[124px] sm:w-[124px]"
+          />
 
-        {/* TOP-CENTER: Match Status Bar */}
-        <div className="pointer-events-none absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-4 rounded-md bg-[#0f131b]/85 px-4 py-1.5 text-xs font-medium text-white ring-1 ring-white/15 sm:text-sm">
-          <span>
-            Commanders{" "}
-            <strong>
-              {hud.aliveCommanders}/{hud.totalCommanders}
-            </strong>
-          </span>
-          <span>
-            Army <strong className="text-[#22d3ee]">{hud.playerUnits}</strong>
-          </span>
-          <span style={{ color: TIER_COLORS[maxTier.tier].css }}>
-            Lv {hud.playerMaxLevel} {maxTier.name}
-          </span>
-          <span className="text-white/70">{formatClock(hud.elapsed)}</span>
+          <div className="flex min-w-0 flex-wrap items-center justify-center gap-x-3 gap-y-0.5 rounded-md bg-[#0f131b]/85 px-3 py-1.5 text-xs font-medium text-white ring-1 ring-white/15 sm:gap-x-4 sm:px-4 sm:text-sm">
+            <span>
+              <span className="hidden sm:inline">Commanders</span>
+              <span className="sm:hidden">Rivals</span>{" "}
+              <strong className="tabular-nums">
+                {hud.aliveCommanders}/{hud.totalCommanders}
+              </strong>
+            </span>
+            <span>
+              Army <strong className="text-[#22d3ee] tabular-nums">{hud.playerUnits}</strong>
+            </span>
+            <span style={{ color: TIER_COLORS[maxTier.tier].css }}>
+              Lv {hud.playerMaxLevel} <span className="hidden sm:inline">{maxTier.name}</span>
+            </span>
+            <span className="text-white/70 tabular-nums">{formatClock(hud.elapsed)}</span>
+            {hud.streak >= 2 && (
+              <span className="font-bold text-[#f4c430]">x{hud.streak} streak</span>
+            )}
+          </div>
 
-          {hud.streak >= 2 && (
-            <span className="font-bold text-[#f4c430]">x{hud.streak} streak</span>
-          )}
-        </div>
-
-        {/* TOP-RIGHT: Live Top-5 Leaderboard */}
-        <div className="pointer-events-none absolute top-3 right-3 hidden w-48 rounded-md bg-[#0f131b]/85 p-2.5 text-xs text-white ring-1 ring-white/15 sm:block">
-          <p className="mb-1.5 font-semibold text-white/70">Legion power</p>
-          <ol className="space-y-1">
-            {hud.leaderboard.map((entry, idx) => (
-              <li
-                key={entry.factionId}
-                className={`flex items-center justify-between gap-2 ${
-                  entry.isPlayer ? "font-bold text-[#22d3ee]" : "text-white/85"
-                } ${!entry.alive ? "line-through opacity-45" : ""}`}
+          <div className="flex shrink-0 flex-col items-end gap-2 sm:w-48">
+            <div className="flex gap-2">
+              {full && (
+                <ActionButton
+                  onPress={() => setMenuOpen((v) => !v)}
+                  pressed={menuOpen}
+                  className="h-10 bg-[#0f131b]/90 px-3 text-xs text-white ring-white/25"
+                >
+                  Menu
+                </ActionButton>
+              )}
+              {/* A plain click: browsers only allow full screen from one */}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  if (full) exit();
+                  else enter();
+                }}
+                aria-label={full ? "Exit full screen" : "Play full screen"}
+                title={full ? "Exit full screen" : "Full screen"}
+                className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-md bg-[#0f131b]/90 text-white ring-1 ring-white/25 hover:brightness-125"
               >
-                <span className="flex items-center gap-1.5 truncate">
-                  <span
-                    className="inline-block h-2 w-2 shrink-0 rounded-sm"
-                    style={{ backgroundColor: entry.colorCss }}
+                <svg
+                  viewBox="0 0 16 16"
+                  width="16"
+                  height="16"
+                  aria-hidden
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path
+                    d={
+                      full
+                        ? "M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"
+                        : "M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"
+                    }
                   />
-                  {idx + 1}. {entry.name}
-                  {entry.factionId === hud.bountyFactionId && (
-                    <span
-                      className="text-[#f4c430]"
-                      title="Bounty: claim this Commander for +5 elite troops"
-                    >
-                      ★
+                </svg>
+              </button>
+            </div>
+
+            {full && menuOpen && (
+              <div className="pointer-events-auto flex w-44 flex-col gap-1.5 rounded-md bg-[#0f131b]/95 p-2 ring-1 ring-white/20">
+                <ActionButton
+                  onPress={() => setMusicOn((v) => !v)}
+                  pressed={musicOn}
+                  className="h-10 bg-white/10 px-3 text-left text-sm text-white ring-white/15"
+                >
+                  Music: {musicOn ? "On" : "Off"}
+                </ActionButton>
+                <ActionButton
+                  onPress={() => setMouseFollow((v) => !v)}
+                  pressed={mouseFollow}
+                  className="h-10 bg-white/10 px-3 text-left text-sm text-white ring-white/15 pointer-coarse:hidden"
+                >
+                  Mouse follow: {mouseFollow ? "On" : "Off"}
+                </ActionButton>
+                <button
+                  type="button"
+                  onClick={leaveMatch}
+                  className="h-10 rounded-md px-3 text-left text-sm font-semibold text-white ring-1 ring-white/15 hover:bg-white/10"
+                >
+                  Leave match
+                </button>
+              </div>
+            )}
+
+            <div className="hidden w-48 rounded-md bg-[#0f131b]/85 p-2.5 text-xs text-white ring-1 ring-white/15 sm:block">
+              <p className="mb-1.5 font-semibold text-white/70">Legion power</p>
+              <ol className="space-y-1">
+                {hud.leaderboard.map((entry, idx) => (
+                  <li
+                    key={entry.factionId}
+                    className={`flex items-center justify-between gap-2 ${
+                      entry.isPlayer ? "font-bold text-[#22d3ee]" : "text-white/85"
+                    } ${!entry.alive ? "line-through opacity-45" : ""}`}
+                  >
+                    <span className="flex items-center gap-1.5 truncate">
+                      <span
+                        className="inline-block h-2 w-2 shrink-0 rounded-sm"
+                        style={{ backgroundColor: entry.colorCss }}
+                      />
+                      {idx + 1}. {entry.name}
+                      {entry.factionId === hud.bountyFactionId && (
+                        <span
+                          className="text-[#f4c430]"
+                          title="Bounty: claim this Commander for +5 elite troops"
+                        >
+                          ★
+                        </span>
+                      )}
                     </span>
-                  )}
-                </span>
-                <span className="shrink-0 tabular-nums">
-                  {entry.unitCount} · L{entry.maxLevel}
-                </span>
-              </li>
-            ))}
-          </ol>
+                    <span className="shrink-0 tabular-nums">
+                      {entry.unitCount} · L{entry.maxLevel}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
         </div>
 
         {/* EVENT ANNOUNCEMENT BANNER */}
         {hud.announcement && hud.phase === "playing" && (
-          <div className="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 rounded-md bg-[#0f131b]/90 px-4 py-1.5 text-sm font-semibold text-[#f4c430] ring-1 ring-[#f4c430]/45">
+          <div className="pointer-events-none absolute top-[calc(6.5rem+env(safe-area-inset-top,0px))] left-1/2 w-max max-w-[90%] -translate-x-1/2 rounded-md bg-[#0f131b]/90 px-4 py-1.5 text-center text-sm sm:top-16 font-semibold text-[#f4c430] ring-1 ring-[#f4c430]/45">
             {hud.announcement}
           </div>
         )}
@@ -841,61 +997,64 @@ export function LegionClaimGame() {
           </div>
         )}
 
-        {/* BOTTOM-RIGHT: Action Buttons (Merge, Charge Surge, Formation, Auto-Merge) */}
+        {/* BOTTOM-RIGHT: big thumb buttons on touch screens, compact with key hints elsewhere */}
         {hud.phase === "playing" && (
-          <div className="absolute right-3 bottom-3 flex flex-col items-end gap-2">
+          <div className="pointer-events-none absolute right-[max(0.75rem,env(safe-area-inset-right))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col items-end gap-2">
             {hud.mergePreview && (
-              <button
-                type="button"
-                onClick={handleMerge}
-                className="rounded-[5px] bg-[#f4c430] px-4 py-2 text-sm font-bold text-[#0b0e14] shadow-[inset_0_-2px_0_rgb(0_0_0/0.25)] transition-transform hover:brightness-110 active:translate-y-px"
+              <ActionButton
+                onPress={handleMerge}
+                className="min-h-10 bg-[#f4c430] px-4 py-2 text-sm font-bold text-[#0b0e14] ring-black/20 pointer-coarse:min-h-12"
               >
                 Ascend: {hud.mergePreview.required}× Lv{hud.mergePreview.fromLevel} → Lv
-                {hud.mergePreview.toLevel} (E)
-              </button>
+                {hud.mergePreview.toLevel} <KeyHint>E</KeyHint>
+              </ActionButton>
             )}
 
-            <div className="flex flex-wrap justify-end gap-2">
-              <button
-                type="button"
-                onClick={handleSurge}
-                disabled={hud.surgeCooldown > 0}
-                className="rounded-[5px] bg-[#0f131b]/90 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-[#22d3ee]/60 transition-colors hover:bg-[#1e293b] disabled:opacity-50"
+            <div className="flex items-end justify-end gap-2">
+              <div className="flex gap-2 pointer-coarse:flex-col">
+                <ActionButton
+                  onPress={handleCycleFormation}
+                  label={`Formation: ${FORMATION_NAMES[hud.formation]}`}
+                  className="min-h-10 bg-[#0f131b]/90 px-3 text-xs text-white ring-white/25 pointer-coarse:min-h-11"
+                >
+                  {FORMATION_NAMES[hud.formation]} <KeyHint>Q</KeyHint>
+                </ActionButton>
+                <ActionButton
+                  onPress={handleToggleAutoMerge}
+                  pressed={hud.autoMerge}
+                  className={`min-h-10 px-3 text-xs pointer-coarse:min-h-11 ${
+                    hud.autoMerge
+                      ? "bg-[#22d3ee] text-[#0b0e14] ring-[#22d3ee]"
+                      : "bg-[#0f131b]/90 text-white ring-white/25"
+                  }`}
+                >
+                  Auto-merge: {hud.autoMerge ? "On" : "Off"}
+                </ActionButton>
+              </div>
+              <ActionButton
+                onPress={handleSurge}
+                off={hud.surgeCooldown > 0}
+                label="Charge surge"
+                className="min-h-10 bg-[#0f131b]/90 px-4 text-xs text-white tabular-nums ring-[#22d3ee]/60 pointer-coarse:h-24 pointer-coarse:w-24 pointer-coarse:px-1 pointer-coarse:text-base pointer-coarse:ring-2"
               >
-                {hud.surgeActive
-                  ? "Surging!"
-                  : hud.surgeCooldown > 0
-                    ? `Surge (${Math.ceil(hud.surgeCooldown)}s)`
-                    : "Charge surge (Space)"}
-              </button>
-
-              <button
-                type="button"
-                onClick={handleCycleFormation}
-                className="rounded-[5px] bg-[#0f131b]/90 px-3 py-2 text-xs font-semibold text-white ring-1 ring-white/25 transition-colors hover:bg-[#1e293b]"
-              >
-                {FORMATION_NAMES[hud.formation]} (Q)
-              </button>
-
-              <button
-                type="button"
-                onClick={handleToggleAutoMerge}
-                className={`rounded-[5px] px-3 py-2 text-xs font-semibold ring-1 transition-colors ${
-                  hud.autoMerge
-                    ? "bg-[#22d3ee] text-[#0b0e14] ring-[#22d3ee]"
-                    : "bg-[#0f131b]/90 text-white ring-white/25 hover:bg-[#1e293b]"
-                }`}
-              >
-                Auto-merge: {hud.autoMerge ? "On" : "Off"}
-              </button>
+                {hud.surgeActive ? (
+                  "Surging!"
+                ) : hud.surgeCooldown > 0 ? (
+                  `Charge ${hud.surgeCooldown}s`
+                ) : (
+                  <>
+                    Charge <KeyHint>Space</KeyHint>
+                  </>
+                )}
+              </ActionButton>
             </div>
           </div>
         )}
 
         {/* VICTORY / DEFEAT POST-MATCH SUMMARY */}
         {(hud.phase === "victory" || hud.phase === "defeat") && (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#0b0e14]/85 p-5">
-            <div className={`${lobbyUi.panel} w-full max-w-md space-y-4`}>
+          <div className="absolute inset-0 flex touch-auto overflow-y-auto bg-[#0b0e14]/85 p-5">
+            <div className={`${lobbyUi.panel} m-auto w-full max-w-md space-y-4`}>
               <div>
                 <p className={lobbyUi.label}>
                   {hud.phase === "victory" ? "Conquest complete" : "Legion claimed"}
@@ -950,25 +1109,63 @@ export function LegionClaimGame() {
                 >
                   Fight again
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    matchRef.current = null;
-                    setInMatch(false);
-                    setHud(null);
-                  }}
-                  className={lobbyUi.secondaryButton}
-                >
+                <button type="button" onClick={leaveMatch} className={lobbyUi.secondaryButton}>
                   Change settings
                 </button>
               </div>
             </div>
           </div>
         )}
+
+        {arena !== "ready" && (
+          <div className="absolute inset-0 flex items-center justify-center bg-bg p-6 text-fg">
+            {arena === "loading" ? (
+              <div className="w-full max-w-xs" role="status">
+                <p className="font-heading text-xl">Raising the banners</p>
+                <div className="mt-3 h-2 overflow-hidden rounded-sm bg-surface-2 ring-1 ring-line">
+                  <div
+                    className="h-full origin-left bg-accent transition-transform duration-200"
+                    style={{ transform: `scaleX(${0.06 + loadShare * 0.94})` }}
+                  />
+                </div>
+                <p className="mt-2 text-sm text-muted">Loading fighters and the battlefield</p>
+              </div>
+            ) : (
+              <div className="max-w-sm space-y-4">
+                <p className="font-heading text-xl">The battlefield did not load</p>
+                <p className="text-sm text-muted">
+                  Some pictures could not be fetched. Check your connection and try again.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => retryLoading(false)}
+                    className={lobbyUi.button}
+                  >
+                    Try again
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => retryLoading(true)}
+                    className={lobbyUi.secondaryButton}
+                  >
+                    Play with simple figures
+                  </button>
+                  <button type="button" onClick={leaveMatch} className={lobbyUi.quietButton}>
+                    Leave
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Bottom strip outside canvas */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted"
+        hidden={full}
+      >
         <span>
           Drag or WASD to steer · Badge outline: green = prey, amber = even, red = danger · ★ =
           bounty · Gold arrow = Shrine · Orange = Mini-Boss
@@ -985,19 +1182,11 @@ export function LegionClaimGame() {
           <button
             type="button"
             onClick={() => setMouseFollow((v) => !v)}
-            className={lobbyUi.chip(mouseFollow)}
+            className={`${lobbyUi.chip(mouseFollow)} pointer-coarse:hidden`}
           >
             Mouse follow: {mouseFollow ? "On" : "Off"}
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              matchRef.current = null;
-              setInMatch(false);
-              setHud(null);
-            }}
-            className={lobbyUi.quietButton}
-          >
+          <button type="button" onClick={leaveMatch} className={lobbyUi.quietButton}>
             Leave match
           </button>
         </div>

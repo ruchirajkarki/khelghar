@@ -31,6 +31,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { StageSplit, useGameStage } from "@/components/game-stage";
 import { useTheme } from "@/components/theme/theme-provider";
 import { useSession } from "@/lib/auth-client";
+import { countVisit } from "@/lib/count-play";
 import { playSound } from "@/lib/sound";
 import type { StallView } from "./stall-view";
 
@@ -230,6 +231,7 @@ export function ChiyaGame() {
   const onTap = useCallback(() => {
     const shop = shopRef.current;
     if (!shop) return;
+    countVisit("chiya");
     shopRef.current = tap(shop);
     viewRef.current?.pour();
     if (shop.queue.length > 0) sfx("pour");

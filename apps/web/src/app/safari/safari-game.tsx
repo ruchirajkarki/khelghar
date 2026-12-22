@@ -51,6 +51,7 @@ import { lobbyUi as ui } from "@/components/lobby/ui";
 import { WaitingRoom } from "@/components/lobby/waiting-room";
 import { TableTalk } from "@/components/talk/table-talk";
 import { useTheme } from "@/components/theme/theme-provider";
+import { countPlay } from "@/lib/count-play";
 import type { JoinRequest } from "@/lib/game-server";
 import { playSound } from "@/lib/sound";
 import type { JungleView, ViewFrame } from "./jungle-view";
@@ -431,6 +432,7 @@ function SoloRide({
     const wait = startAt + trail.lengthMs - performance.now();
     const timer = setTimeout(
       () => {
+        countPlay("safari");
         const album = roll.album();
         const p = loadProgress();
         let best: number;

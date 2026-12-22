@@ -31,6 +31,7 @@ import { useGameStage } from "@/components/game-stage";
 import { ChoiceRow } from "@/components/lobby/play-modes";
 import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
+import { countPlay } from "@/lib/count-play";
 import { playSound } from "@/lib/sound";
 import * as S from "./sounds";
 import type { TapInfo, ViewFrame, WorldView } from "./world-view";
@@ -524,6 +525,7 @@ export function KhukuriKingdomsGame() {
     setEnd(null);
     setPlacing(null);
     setAim(null);
+    countPlay("khukuri-kingdoms");
     setScreen("play");
     setRunId((n) => n + 1);
     toast(

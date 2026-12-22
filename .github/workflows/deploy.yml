@@ -38,6 +38,9 @@ jobs:
           - name: khelghar-web
             file: apps/web/Dockerfile
             target: runner
+          - name: khelghar-admin
+            file: apps/admin/Dockerfile
+            target: runner
           - name: khelghar-migrate
             file: apps/web/Dockerfile
             target: migrate

@@ -523,41 +523,105 @@ export function createMatch(seed: number, partialConfig: Partial<MatchConfig> = 
   return m;
 }
 
-/** Spatial grid for fast neighbor lookups with 150-300+ units. */
+/**
+ * Spatial grid for fast neighbour lookups. One grid is kept and refilled each
+ * step: allocating its cells 20 times a second made the garbage collector stall
+ * the browser mid-fight.
+ */
 class SpatialGrid {
-  private cells = new Map<number, Unit[]>();
+  private readonly side = Math.ceil(WORLD_SIZE / CELL_SIZE);
+  private readonly cells: Unit[][] = Array.from({ length: this.side * this.side }, () => []);
+  private readonly used: Unit[][] = [];
 
-  private key(cx: number, cy: number): number {
-    return (cx + 1000) * 10000 + (cy + 1000);
+  private cell(v: number): number {
+    return clamp(Math.floor(v / CELL_SIZE), 0, this.side - 1);
+  }
+
+  clear(): void {
+    for (const list of this.used) list.length = 0;
+    this.used.length = 0;
   }
 
   insert(u: Unit): void {
-    const cx = Math.floor(u.x / CELL_SIZE);
-    const cy = Math.floor(u.y / CELL_SIZE);
-    const k = this.key(cx, cy);
-    let list = this.cells.get(k);
-    if (!list) {
-      list = [];
-      this.cells.set(k, list);
-    }
+    const list = this.cells[this.cell(u.x) * this.side + this.cell(u.y)];
+    if (list.length === 0) this.used.push(list);
     list.push(u);
   }
 
   query(x: number, y: number, radius: number, out: Unit[]): Unit[] {
     out.length = 0;
-    const minCx = Math.floor((x - radius) / CELL_SIZE);
-    const maxCx = Math.floor((x + radius) / CELL_SIZE);
-    const minCy = Math.floor((y - radius) / CELL_SIZE);
-    const maxCy = Math.floor((y + radius) / CELL_SIZE);
+    const minCx = this.cell(x - radius);
+    const maxCx = this.cell(x + radius);
+    const minCy = this.cell(y - radius);
+    const maxCy = this.cell(y + radius);
     for (let cx = minCx; cx <= maxCx; cx++) {
       for (let cy = minCy; cy <= maxCy; cy++) {
-        const list = this.cells.get(this.key(cx, cy));
-        if (!list) continue;
+        const list = this.cells[cx * this.side + cy];
         for (let i = 0; i < list.length; i++) out.push(list[i]);
       }
     }
     return out;
   }
+}
+
+/** Scratch space reused by every step (a step never runs inside another). */
+const grid = new SpatialGrid();
+const neighbors: Unit[] = [];
+const hazards: Unit[] = [];
+
+/** How fast a unit can walk right now: level, surge, claim streak and rank. */
+function unitMoveSpeed(u: Unit, faction: Faction | undefined): number {
+  const surge = faction && faction.surgeTimer > 0 ? 1.45 : 1.0;
+  const momentum =
+    faction && faction.streakTimer > 0 ? 1 + Math.min(0.25, faction.claimStreak * 0.015) : 1;
+  return getLevelDef(u.level).moveSpeed * surge * momentum * (u.isCommander ? 1.12 : 1.0);
+}
+
+/** Share of the gap to the wanted velocity that is closed in `dt` seconds. */
+function acceleration(isCommander: boolean, dt: number): number {
+  return 1 - Math.exp(-dt * (isCommander ? 20 : 11));
+}
+
+/** Push a point out of the solid pillars. */
+function resolveSolids(p: { x: number; y: number }, radius: number, solids: Landmark[]): void {
+  for (let k = 0; k < solids.length; k++) {
+    const lm = solids[k];
+    const minD = radius + lm.radius;
+    const dx = p.x - lm.x;
+    const dy = p.y - lm.y;
+    const d2 = dx * dx + dy * dy;
+    if (d2 > 0.001 && d2 < minD * minD) {
+      const d = Math.sqrt(d2);
+      p.x = lm.x + (dx / d) * minD;
+      p.y = lm.y + (dy / d) * minD;
+    }
+  }
+}
+
+/**
+ * Where the player's Commander will stand after the next step with this input,
+ * leaving out shoving by enemies. The view draws the Commander moving toward
+ * this point, so steering shows at once instead of a step later.
+ */
+export function predictCommander(
+  m: MatchState,
+  cmd: Unit,
+  input: PlayerInput,
+  dt = FIXED_DT,
+): { x: number; y: number } {
+  const mag = Math.hypot(input.moveX, input.moveY);
+  const speed = mag > 0.05 ? unitMoveSpeed(cmd, m.factions[cmd.factionId]) / Math.max(1, mag) : 0;
+  const accel = acceleration(true, dt);
+  const p = {
+    x: clamp(cmd.x + (cmd.vx + (input.moveX * speed - cmd.vx) * accel) * dt, 70, WORLD_SIZE - 70),
+    y: clamp(cmd.y + (cmd.vy + (input.moveY * speed - cmd.vy) * accel) * dt, 70, WORLD_SIZE - 70),
+  };
+  resolveSolids(
+    p,
+    cmd.radius,
+    m.landmarks.filter((lm) => lm.solid),
+  );
+  return p;
 }
 
 /** Find the next mergeable group for a faction (lowest level first). */
@@ -1142,7 +1206,7 @@ export function stepMatch(m: MatchState, input: PlayerInput, dt = FIXED_DT): voi
   }
 
   // 2. Build spatial grid, commander map, faction power scores, and rally bonuses
-  const grid = new SpatialGrid();
+  grid.clear();
   const commanders = new Map<string, Unit>();
   const factionPowers = new Map<string, number>();
   const factionRally = new Map<string, number>();
@@ -1196,8 +1260,7 @@ export function stepMatch(m: MatchState, input: PlayerInput, dt = FIXED_DT): voi
   }
 
   // 4. Update all units (conversion, regen, steering, combat, soft separation)
-  const neighbors: Unit[] = [];
-  const hazards: Unit[] = [];
+  const solids = m.landmarks.filter((lm) => lm.solid);
   const factionIndexCounter = new Map<string, number>();
 
   for (let i = 0; i < m.units.length; i++) {
@@ -1252,7 +1315,6 @@ export function stepMatch(m: MatchState, input: PlayerInput, dt = FIXED_DT): voi
 
     const def = getLevelDef(u.level);
     const faction = m.factions[u.factionId];
-    const surgeSpeedMul = faction && faction.surgeTimer > 0 ? 1.45 : 1.0;
     const surgeAtkMul = faction && faction.surgeTimer > 0 ? 1.35 : 1.0;
 
     // Out-of-combat tracking & regen
@@ -1344,9 +1406,7 @@ export function stepMatch(m: MatchState, input: PlayerInput, dt = FIXED_DT): voi
     // Steering velocity
     let desiredVx = 0;
     let desiredVy = 0;
-    const momentum =
-      faction && faction.streakTimer > 0 ? 1 + Math.min(0.25, faction.claimStreak * 0.015) : 1;
-    const moveSpd = def.moveSpeed * surgeSpeedMul * momentum * (u.isCommander ? 1.12 : 1.0);
+    const moveSpd = unitMoveSpeed(u, faction);
 
     if (u.isCommander && faction?.isPlayer) {
       // Player direct steering
@@ -1632,7 +1692,7 @@ export function stepMatch(m: MatchState, input: PlayerInput, dt = FIXED_DT): voi
     }
 
     // Smooth acceleration so direction changes read as turns, not snaps
-    const accel = 1 - Math.exp(-dt * (u.isCommander ? 20 : 11));
+    const accel = acceleration(u.isCommander, dt);
     u.vx += (desiredVx + sepX - u.vx) * accel;
     u.vy += (desiredVy + sepY - u.vy) * accel;
 
@@ -1652,19 +1712,7 @@ export function stepMatch(m: MatchState, input: PlayerInput, dt = FIXED_DT): voi
     }
 
     // Solid obstacle collision (Cracked Battle Pillars)
-    for (let k = 0; k < m.landmarks.length; k++) {
-      const lm = m.landmarks[k];
-      if (!lm.solid) continue;
-      const minD = u.radius + lm.radius;
-      const dx = u.x - lm.x;
-      const dy = u.y - lm.y;
-      const d2 = dx * dx + dy * dy;
-      if (d2 > 0.001 && d2 < minD * minD) {
-        const d = Math.sqrt(d2);
-        u.x = lm.x + (dx / d) * minD;
-        u.y = lm.y + (dy / d) * minD;
-      }
-    }
+    resolveSolids(u, u.radius, solids);
   }
 
   // 5. Prune permanently killed units (dead commanders & bosses)

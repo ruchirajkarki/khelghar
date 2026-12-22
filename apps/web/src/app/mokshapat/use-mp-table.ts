@@ -19,6 +19,7 @@ import {
  * Both give the screens the same table view, chat and send().
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { countPlay } from "@/lib/count-play";
 import type { JoinRequest } from "@/lib/game-server";
 import { type Connection, useGameRoom } from "@/lib/use-game-room";
 
@@ -69,6 +70,7 @@ export function useMpTable() {
         changed: push,
         chat: (line) => setChat((c) => [...c.slice(-49), line]),
         oops: (_id, text) => setLocalNotice(text),
+        finished: () => countPlay("mokshapat"),
       },
       { code: "SOLO", options: rules },
     );

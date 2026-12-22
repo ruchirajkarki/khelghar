@@ -6,7 +6,7 @@
 
 Akshar (अक्षर, "letter") is a daily Nepali word puzzle. Everyone gets the same 3-akshara word each day, picked by the date in Kathmandu, and has six tries to guess it. Puzzle #1 is 2026-12-19.
 
-It is solo and runs fully in the browser; there is no game server. The site lists it under the `puzzle`, `daily` and `solo` tags (`apps/web/src/lib/games.ts`). `AGENTS.md` says never to call it Wordle (trademark).
+It is solo and runs fully in the browser; there is no game server. The site lists it under the `puzzle`, `daily` and `solo` tags (`packages/platform/src/games.ts`). `AGENTS.md` says never to call it Wordle (trademark).
 
 ## Requirements
 

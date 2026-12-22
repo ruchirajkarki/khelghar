@@ -22,6 +22,7 @@ import { StageFit, StageSplit, useGameStage } from "@/components/game-stage";
 import { lobbyUi } from "@/components/lobby/ui";
 import { ThemeRow } from "@/components/theme/theme-picker";
 import { useTheme } from "@/components/theme/theme-provider";
+import { countPlay } from "@/lib/count-play";
 import { playSound } from "@/lib/sound";
 import type { BoardHighlights, BoardView } from "./board-view";
 
@@ -92,6 +93,7 @@ export function BaghchalGame({
     setState(next);
     setLastMove(move);
     setSelected(null);
+    if (next.winner) countPlay("baghchal");
     const { theme, soundOn } = soundRef.current;
     if (soundOn) {
       const sounds = theme.sounds;

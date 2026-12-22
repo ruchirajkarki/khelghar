@@ -33,6 +33,7 @@ import Link from "next/link";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useGameStage } from "@/components/game-stage";
 import { useTheme } from "@/components/theme/theme-provider";
+import { countVisit } from "@/lib/count-play";
 import { clearSave, createSaver, loadSave } from "@/lib/game-save";
 import { playSound } from "@/lib/sound";
 import { yatraLook } from "./look";
@@ -127,6 +128,7 @@ export function YatraGame() {
         showToast(r.error);
         return null;
       }
+      countVisit("yatra");
       commit(r.state);
       return r.events;
     },
@@ -221,6 +223,7 @@ export function YatraGame() {
           const p = walk(R, obsRef.current, posRef.current, dx, dz);
           if (Math.hypot(p.x - posRef.current.x, p.z - posRef.current.z) > 1e-4) {
             moving = true;
+            countVisit("yatra");
             posRef.current = { x: p.x, z: p.z, facing: Math.atan2(dx, dz) };
           }
         }
