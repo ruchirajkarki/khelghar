@@ -1,0 +1,20 @@
+{
+  "name": "@khelghar/first-contact",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "First Contact rules: a seeded alien language, the evidence a player sees, a solver that proves every task can be worked out, and the game itself. Pure TypeScript.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "mutate": "stryker run ../../stryker.config.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}
