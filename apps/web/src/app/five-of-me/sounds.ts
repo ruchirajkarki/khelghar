@@ -77,8 +77,11 @@ export class TowerSounds {
     const pan = ctx.createStereoPanner();
     pan.pan.value = x < 0 ? 0 : Math.max(-0.7, Math.min(0.7, (x / this.width - 0.5) * 1.5));
     source.connect(gain).connect(pan).connect(out);
-    source.onended = () => this.playing.delete(source);
-    this.playing.add(source);
+    // The bell rings on over whatever comes next.
+    if (name !== "bell") {
+      source.onended = () => this.playing.delete(source);
+      this.playing.add(source);
+    }
     source.start();
     return source;
   }

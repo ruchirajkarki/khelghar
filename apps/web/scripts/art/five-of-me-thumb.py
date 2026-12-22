@@ -12,6 +12,7 @@ import sys
 import bpy
 from mathutils import Matrix, Vector
 
+sys.dont_write_bytecode = True
 HERE = pathlib.Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("models", HERE / "five-of-me-models.py")
 out = sys.argv[sys.argv.index("--") + 1]
@@ -66,7 +67,7 @@ def person(slot, x, z, yaw, arms, y=0.0):
 
 
 down = (0.1, 0.16)
-up = (-2.75, 0.3)
+up = (-0.25, 2.45)
 person(3, -0.78, 0, 0.3, (down, (-0.5, 0.3)))
 person(0, 0.0, 0, 0.08, (down, down))
 person(4, 0.78, 0, -0.3, ((-0.5, 0.3), down))

@@ -491,6 +491,8 @@ export class TowerView {
     // Posts, where they don't stand in front of something.
     for (let x = 0.5; x <= w; x += 4) {
       if (storey !== "loft" && taken.some((t) => Math.abs(t.x - x) < t.r)) continue;
+      if (this.room!.parts.some((p) => p.def.kind === "exit" && Math.abs(p.x + 0.5 - x) < 1))
+        continue;
       for (let y = -1; y < h + 1; y++) put("post", x, y, -1.5, 1, 0.7);
     }
     // Two lanterns, high up, either side.
@@ -814,9 +816,12 @@ export class TowerView {
         let wide = b.air ? 0.65 : 0.14;
         if (b.held >= 0) {
           up = lerp(-1.25, -3.3, ease(b.charge / 45));
-          wide = -0.22;
+          wide = lerp(-0.22, 0.4, ease(b.charge / 45));
         }
-        up = lerp(up, -2.75, b.held >= 0 ? 0 : pose.reach);
+        if (b.held < 0) {
+          up = lerp(up, -2.75, pose.reach);
+          wide = lerp(wide, 0.45, pose.reach);
+        }
         if (going) up = -0.4;
         add("arm", s * 0.185, 0.43, 0, up, 0, s * wide);
       }

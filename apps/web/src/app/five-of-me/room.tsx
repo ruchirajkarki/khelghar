@@ -12,7 +12,15 @@ import {
   type RoomRecord,
   SLOTS,
 } from "@khelghar/five-of-me";
-import { type PointerEvent, type ReactNode, useEffect, useReducer, useRef, useState } from "react";
+import {
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { Held, KEYS } from "./controls";
 import type { Finish } from "./five-of-me-game";
 import { YOU } from "./look";
@@ -69,6 +77,7 @@ export function Room({
   const clock = useRef<HTMLSpanElement>(null);
   const top = useRef<HTMLDivElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const started = useRef(false);
   const calls = useRef({ onStart, onWin });
   calls.current = { onStart, onWin };
@@ -104,7 +113,9 @@ export function Room({
       last = now;
       const box = view.insets;
       box.top = (top.current?.offsetHeight ?? 0) + 8;
-      box.bottom = (bottom.current?.offsetHeight ?? 0) + 8;
+      // Behind the results the dance goes on, in what they leave free.
+      box.bottom =
+        (panel.current ? panel.current.offsetHeight - 40 : (bottom.current?.offsetHeight ?? 0)) + 8;
       play.frame(dt);
       const { session } = play;
       if (strip.current)
@@ -246,6 +257,7 @@ export function Room({
 
       {finish && stage === "done" && (
         <Results
+          panel={panel}
           def={def}
           finish={finish}
           onNext={onNext}
@@ -388,12 +400,14 @@ const urge = (play: Play) =>
   play.session.world.down.size > 0;
 
 function Results({
+  panel,
   def,
   finish,
   onNext,
   onTower,
   onAgain,
 }: {
+  panel: RefObject<HTMLDivElement | null>;
   def: RoomDef;
   finish: Finish;
   onNext: (() => void) | null;
@@ -416,7 +430,10 @@ function Results({
   ];
   const whole = minutes >= MARKS_IN_ALL;
   return (
-    <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 via-black/80 to-transparent px-4 pt-14 pb-4 sm:pb-6">
+    <div
+      ref={panel}
+      className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 via-black/80 to-transparent px-4 pt-14 pb-4 sm:pb-6"
+    >
       <div className="mx-auto max-w-xl">
         <h3 className="font-heading text-2xl">
           {onNext ? def.name : whole ? "Twelve o'clock" : "The clock is going"}
