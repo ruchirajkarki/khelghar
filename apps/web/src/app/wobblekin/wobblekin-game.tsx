@@ -96,8 +96,6 @@ export function WobblekinGame() {
   const [guests, setGuests] = useState<Guest[]>([]);
   const [fast, setFast] = useState(false);
   const [news, setNews] = useState("");
-  /** Set after a race that beat the island for the first time. */
-  const [firstWin, setFirstWin] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [clay, setClay] = useState<{ id: number; genome: Genome } | null>(null);
   const [leg, setLeg] = useState(0);
@@ -164,7 +162,6 @@ export function WobblekinGame() {
       if (next === s) return;
       commit(next);
       showCamp(next, next.camp.slice(2));
-      setFirstWin(null);
       setGuestTimes([]);
       const [a, b] = [kinById(s, mum), kinById(s, dad)];
       setNews(
@@ -225,7 +222,6 @@ export function WobblekinGame() {
       const run = best?.runs[s.island];
       const win = next.wins[s.island];
       if (win && !had) {
-        setFirstWin(s.island);
         setNews(
           `${nameText(win.name)} is home in ${seconds(win.time)}, the first ever on ${islandOf(s).name}.`,
         );
@@ -373,7 +369,6 @@ export function WobblekinGame() {
     countVisit(GAME);
     sounds.current?.wake();
     setNews("");
-    setFirstWin(null);
     setPicked(null);
     setFollow(null);
     setScreen("race");
@@ -387,7 +382,6 @@ export function WobblekinGame() {
     if (after.island !== id) return;
     commit(after);
     setSheet(null);
-    setFirstWin(null);
     setGuestTimes([]);
     showCamp(after);
     const place = islandById(id);
@@ -491,7 +485,6 @@ export function WobblekinGame() {
     commit(fresh);
     setSheet(null);
     setNews("");
-    setFirstWin(null);
     showCamp(fresh);
   };
 
@@ -533,7 +526,7 @@ export function WobblekinGame() {
     nests === 0 &&
     state.races < 3 &&
     !chosen &&
-    firstWin === null;
+    !win;
   const topTwo = new Set(ranked.slice(0, 2).map((k) => k.id));
   const tagged: {
     id: number;
