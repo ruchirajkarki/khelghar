@@ -195,7 +195,12 @@ export function EcholightGame() {
     const box = words.current;
     if (!box || !live.current.progress.settings.captions) return;
     const now = performance.now();
-    if (captions.current.some((c) => c.text === text && Math.hypot(c.x - x, c.y - y) < 5)) return;
+    // Footsteps move: carry the word along instead of leaving a trail of them.
+    const same = captions.current.find((c) => c.text === text);
+    if (same) {
+      Object.assign(same, { x, y, until: now + 1500 });
+      return;
+    }
     if (captions.current.length > 5) captions.current.shift()?.el.remove();
     const el = document.createElement("span");
     el.textContent = text;
@@ -375,11 +380,17 @@ export function EcholightGame() {
           w.el.remove();
           return false;
         });
+        const taken: { x: number; y: number; w: number }[] = [];
         for (const w of captions.current) {
           const p = v.project(w.x, w.y);
           const half = w.el.offsetWidth / 2;
           const x = Math.max(8, Math.min(box.clientWidth - half * 2 - 8, p.x - half));
-          const y = Math.max(64, Math.min(box.clientHeight - 90, p.y - 44));
+          let y = Math.max(64, Math.min(box.clientHeight - 90, p.y - 44));
+          const wide = half * 2;
+          while (taken.some((t) => Math.abs(t.y - y) < 24 && x < t.x + t.w && t.x < x + wide)) {
+            y += 24;
+          }
+          taken.push({ x, y, w: wide });
           w.el.style.transform = `translate(${x}px, ${y}px)`;
           w.el.style.opacity = now > w.until ? "0" : "1";
         }
