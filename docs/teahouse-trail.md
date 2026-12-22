@@ -225,7 +225,7 @@ Solo only; no game-server room. The whole `GameState` is saved as JSON:
   weather shifts. Only the Night theme gets a night sky; the others are daylight tinted to the
   theme. No `games.teahouseTrail` theme key yet.
 - `apps/web/src/lib/game-save.ts`, `apps/web/src/app/api/saves/[game]/route.ts`,
-  `apps/web/src/db/game-save-schema.ts`: the shared solo-game save.
+  `packages/platform/src/db/game-save-schema.ts`: the shared solo-game save.
 
 ## Tests
 

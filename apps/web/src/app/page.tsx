@@ -1,3 +1,5 @@
+import { accessFor, gameModes } from "@khelghar/platform/game-access";
+import { GAMES, type GameInfo } from "@khelghar/platform/games";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -5,8 +7,6 @@ import { GameBrowser, type StaffMarks } from "@/components/game-browser";
 import { GameThumb } from "@/components/game-thumb";
 import { lobbyUi } from "@/components/lobby/ui";
 import { auth } from "@/lib/auth";
-import { accessFor, gameModes } from "@/lib/game-access";
-import { GAMES, type GameInfo } from "@/lib/games";
 
 /**
  * Home: a split hero (headline and the one main action beside a shelf of game

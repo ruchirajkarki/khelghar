@@ -2,9 +2,9 @@
 // Only the game server may call it (Bearer KHELGHAR_INTERNAL_SECRET); the
 // account ids in the body come from seat tickets the game server checked.
 import { inArray } from "drizzle-orm";
-import { db } from "@/db";
-import { playerReport, user } from "@/db/schema";
-import { isInternalRequest } from "@/lib/internal";
+import { db } from "@khelghar/platform/db";
+import { playerReport, user } from "@khelghar/platform/db/schema";
+import { isInternalRequest } from "@khelghar/platform/internal";
 
 const str = (x: unknown, max: number) => (typeof x === "string" ? x.trim().slice(0, max) : "");
 const id = (x: unknown) => {

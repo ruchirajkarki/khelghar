@@ -2,13 +2,14 @@
  * Guards game pages: a game that is switched off, beta-only (groups) or
  * blocked for this player is not served. Hidden games read like a missing
  * page ("No game here"); switched-off games show a short note. Staff see
- * every game. Rules: lib/game-access.ts. Only paths whose first segment is a game's
+ * every game. Rules: @khelghar/platform/game-access. Only paths whose first segment is a game's
  * slug do any work here.
  */
+
+import { type Access, accessFor } from "@khelghar/platform/game-access";
+import { GAMES } from "@khelghar/platform/games";
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { type Access, accessFor } from "@/lib/game-access";
-import { GAMES } from "@/lib/games";
 
 const SLUGS = new Set(GAMES.map((g) => g.slug));
 
@@ -40,5 +41,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Pages only: not the API, Next's own files, or anything with a file extension.
-  matcher: ["/((?!api|_next|admin|.*\\..*).*)"],
+  matcher: ["/((?!api|_next|.*\\..*).*)"],
 };

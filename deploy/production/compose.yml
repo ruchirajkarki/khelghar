@@ -14,6 +14,7 @@ services:
     restart: unless-stopped
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN in .env}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:-khelghar-admin.ruchirajkarki.info.np}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
@@ -23,7 +24,7 @@ services:
       - "${PUBLIC_IP}:443:443"
       - "${PUBLIC_IP}:443:443/udp"
     mem_limit: 256m
-    depends_on: [web, game-server, livekit]
+    depends_on: [web, admin, game-server, livekit]
 
   postgres:
     image: postgres:16-alpine
@@ -83,14 +84,36 @@ services:
       LIVEKIT_URL: wss://voice.${SITE_DOMAIN}
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
-      # Admin area: who is admin, and the private link to the game server.
+      # Who is always admin, and the private link to the game server and admin app.
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
       KHELGHAR_INTERNAL_SECRET: ${KHELGHAR_INTERNAL_SECRET:-}
       GAME_SERVER_INTERNAL_URL: http://game-server:2567
+      # Staff see a link to the admin app in the site's header.
+      ADMIN_URL: https://${ADMIN_DOMAIN:-khelghar-admin.ruchirajkarki.info.np}
     depends_on:
       migrate:
         condition: service_completed_successfully
     mem_limit: 768m
+
+  # The admin app (docs/admin.md): staff only, same database and accounts.
+  admin:
+    image: ghcr.io/ruchirajkarki/khelghar-admin:${KHELGHAR_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-khelghar}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-khelghar}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: https://${ADMIN_DOMAIN:-khelghar-admin.ruchirajkarki.info.np}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      KHELGHAR_INTERNAL_SECRET: ${KHELGHAR_INTERNAL_SECRET:-}
+      GAME_SERVER_INTERNAL_URL: http://game-server:2567
+      SITE_INTERNAL_URL: http://web:3000
+      PUBLIC_SITE_URL: https://${SITE_DOMAIN}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    mem_limit: 512m
 
   game-server:
     image: ghcr.io/ruchirajkarki/khelghar-game-server:${KHELGHAR_TAG:-latest}
@@ -100,7 +123,7 @@ services:
       LIVEKIT_URL: wss://voice.${SITE_DOMAIN}
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
-      # Seat tickets, saved reports and /admin/rooms (shared with web).
+      # Seat tickets, saved reports and /admin/rooms (shared with web and admin).
       KHELGHAR_INTERNAL_SECRET: ${KHELGHAR_INTERNAL_SECRET:-}
       SITE_INTERNAL_URL: http://web:3000
     mem_limit: 768m

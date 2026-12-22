@@ -19,7 +19,7 @@ const { rooms } = await import("./rooms");
 const { adminRoutes } = await import("./admin-api");
 const { verifySeatTicket } = await import("./seat-ticket");
 
-/** Same format as apps/web/src/lib/internal.ts. */
+/** Same format as packages/platform/src/internal.ts. */
 function ticket(uid: string, exp = Date.now() + 60_000, secret = SECRET, g = "") {
   const payload = Buffer.from(JSON.stringify({ uid, g, exp })).toString("base64url");
   const sig = createHmac("sha256", secret).update(`seat:${payload}`).digest("base64url");

@@ -135,7 +135,7 @@ None. Solo only; the server only stores and checks saves.
 - `packages/chiya/src/content.ts`, `economy.ts`, `shop.ts`, `save.ts`, `index.ts`; tests in `rules.test.ts`.
 - `packages/themes/src/chiya.ts`: `ChiyaLook` per theme.
 - `apps/web/src/app/chiya/page.tsx`, `chiya-game.tsx` (loop, saving, panels), `stall-view.ts`.
-- `apps/web/src/app/api/chiya/route.ts`, `apps/web/src/db/chiya-schema.ts`.
+- `apps/web/src/app/api/chiya/route.ts`, `packages/platform/src/db/chiya-schema.ts`.
 
 ## Tests
 

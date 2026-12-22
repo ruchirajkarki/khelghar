@@ -77,7 +77,8 @@ describe("carrom table", () => {
     expect(t.rules.seats).toBe(4);
   });
 
-  it("a doubles game with bots plays through to the end", () => {
+  // A whole match of simulated physics: seconds of work, so it needs more than the default 5 s.
+  it("a doubles game with bots plays through to the end", { timeout: 30_000 }, () => {
     const h = fakeHost();
     const t = new CarromTable(h.host, {
       code: "ABCD",

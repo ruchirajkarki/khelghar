@@ -3,11 +3,12 @@
 // that aren't open to everyone (beta groups, switched off), and uses it to
 // link reports to accounts. Guests get { ticket: null }: they can only join
 // games open to everyone. A player who may not play the game gets 403.
+
+import { accessFor } from "@khelghar/platform/game-access";
+import { GAMES } from "@khelghar/platform/games";
+import { signSeatTicket } from "@khelghar/platform/internal";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
-import { accessFor } from "@/lib/game-access";
-import { GAMES } from "@/lib/games";
-import { signSeatTicket } from "@/lib/internal";
 
 const SLUGS = new Set(GAMES.map((g) => g.slug));
 const noStore = { "cache-control": "no-store" };

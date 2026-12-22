@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname, "../.."),
   // The rules engine ships as TypeScript source from the monorepo.
   transpilePackages: [
+    "@khelghar/platform",
     "@khelghar/khukuri-kingdoms",
     "@khelghar/yatra",
     "@khelghar/chariot-pull",
