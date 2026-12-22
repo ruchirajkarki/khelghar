@@ -21,6 +21,7 @@ const nextConfig: NextConfig = {
     "@khelghar/chiya",
     "@khelghar/chungi",
     "@khelghar/everest",
+    "@khelghar/five-of-me",
     "@khelghar/lukamari",
     "@khelghar/draw-guess",
     "@khelghar/quiz",

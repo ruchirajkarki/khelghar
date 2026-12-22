@@ -1,0 +1,254 @@
+{
+  "hold-the-door": [
+    {
+      "slot": 0,
+      "keys": "1x44 0x206"
+    },
+    {
+      "slot": 1,
+      "keys": "2x42 0x6 2x39"
+    }
+  ],
+  "shoulders": [
+    {
+      "slot": 0,
+      "keys": "2x72 0x206"
+    },
+    {
+      "slot": 1,
+      "keys": "2x58 0x11 4x9 6x14 4x10 0x4 4x11 6x18 4x1 0x4 2x33"
+    }
+  ],
+  "after-you": [
+    {
+      "slot": 0,
+      "keys": "1x31 0x156 2x330"
+    },
+    {
+      "slot": 1,
+      "keys": "0x10 1x17 0x6 4x9 5x14 4x10 0x4 4x11 5x17 4x2 0x4 1x10 0x170"
+    }
+  ],
+  "two-doors": [
+    {
+      "slot": 0,
+      "keys": "1x29 0x406"
+    },
+    {
+      "slot": 1,
+      "keys": "0x20 2x14 0x16 2x30 0x306"
+    },
+    {
+      "slot": 2,
+      "keys": "0x20 2x11 0x36 2x23 0x6 6x38 4x3 0x4 2x22 0x6 2x24"
+    }
+  ],
+  "the-pillar": [
+    {
+      "slot": 0,
+      "keys": "2x49 0x506"
+    },
+    {
+      "slot": 1,
+      "keys": "0x60 2x35 0x6 4x12 6x14 4x10 0x404"
+    },
+    {
+      "slot": 2,
+      "keys": "0x150 2x9 0x6 6x40 4x9 0x4 6x29 0x4 2x45"
+    }
+  ],
+  "spare-part": [
+    {
+      "slot": 0,
+      "keys": "0x20 2x44 0x406"
+    },
+    {
+      "slot": 1,
+      "keys": "2x28 0x6 8x3 0x3 2x43 0x26 2x44 0x11 2x21 0x2"
+    }
+  ],
+  "over-the-gap": [
+    {
+      "slot": 0,
+      "keys": "0x90 2x14 0x6 8x3 0x3 8x45 0x3"
+    },
+    {
+      "slot": 1,
+      "keys": "0x5 4x33 0x4 4x11 5x15 4x4 0x4 4x10 5x14 4x8 0x4 2x7 0x6 6x32 0x4 2x91 0x6 2x23"
+    }
+  ],
+  "stand-in": [
+    {
+      "slot": 0,
+      "keys": "1x17 0x136 2x60 0x406"
+    },
+    {
+      "slot": 1,
+      "keys": "0x11 4x9 5x17 4x7 0x4 4x11 5x14 4x5 0x4 8x3 0x3 2x1 0x5 8x12 0x63 2x24 0x6 2x14 0x6 8x3 0x3 2x22 0x6 8x5 0x3 6x36 4x5 0x4 2x48"
+    }
+  ],
+  "the-window": [
+    {
+      "slot": 0,
+      "keys": "1x29 0x136 1x10 0x6 8x3 0x3 2x36 0x6 8x45 0x3"
+    },
+    {
+      "slot": 1,
+      "keys": "2x29 0x16 2x29 0x251 2x51"
+    }
+  ],
+  "relay": [
+    {
+      "slot": 0,
+      "keys": "1x17 0x6 8x3 0x3 1x12 0x6 2x1 0x65 8x40 0x403"
+    },
+    {
+      "slot": 1,
+      "keys": "0x20 2x14 0x6 2x30 0x133 2x15 0x6 8x1 0x3 1x17 0x6 2x1 0x5 8x32 0x403"
+    },
+    {
+      "slot": 2,
+      "keys": "0x70 2x14 0x6 2x57 0x36 2x28 0x6 8x105 0x3 2x24"
+    }
+  ],
+  "going-up": [
+    {
+      "slot": 0,
+      "keys": "1x29 0x306"
+    },
+    {
+      "slot": 1,
+      "keys": "2x36 0x86 2x17 0x6 8x3 0x3 1x1 0x5 8x20 0x3 2x33 0x406"
+    },
+    {
+      "slot": 0,
+      "keys": "1x29 0x236 2x11 0x6 8x3 0x93 2x120 0x6 2x21"
+    }
+  ],
+  "counterweight": [
+    {
+      "slot": 0,
+      "keys": "2x14 0x6 8x3 0x123 2x17 0x506"
+    },
+    {
+      "slot": 1,
+      "keys": "2x19 0x6 6x39 4x2 0x104 6x20 4x13 0x88 2x62"
+    }
+  ],
+  "the-ferry": [
+    {
+      "slot": 0,
+      "keys": "1x31 0x1206"
+    },
+    {
+      "slot": 1,
+      "keys": "0x5 1x17 0x6 4x9 5x14 4x10 0x4 4x11 5x13 4x6 0x4 8x3 0x23 2x1 0x5 8x22 0x153 2x29 0x906"
+    },
+    {
+      "slot": 2,
+      "keys": "2x14 0x6 8x178 0x346 2x26"
+    }
+  ],
+  "ballast": [
+    {
+      "slot": 2,
+      "keys": "2x17 0x6 6x38 4x3 0x4 2x17 0x906"
+    },
+    {
+      "slot": 0,
+      "keys": "2x17 0x56 6x12 4x25 0x904"
+    },
+    {
+      "slot": 1,
+      "keys": "2x11 0x116 6x33 4x8 0x904"
+    },
+    {
+      "slot": 2,
+      "keys": "2x17 0x6 6x38 4x3 0x4 2x17 0x312 2x28 0x406"
+    },
+    {
+      "slot": 3,
+      "keys": "1x17 0x430 1x22"
+    }
+  ],
+  "long-pull": [
+    {
+      "slot": 0,
+      "keys": "1x58 0x66 8x3 0x3 2x102 0x6 4x10 6x12 4x10 0x4 5x27 4x5 0x4 4x10 5x16 4x6 0x4 4x10 5x15 4x7 0x4 1x13 0x6 1x500"
+    },
+    {
+      "slot": 1,
+      "keys": "2x42 0x6 4x10 6x16 4x6 0x4 2x15 0x39 2x26 0x206 8x3 0x65"
+    }
+  ],
+  "tick-tock": [
+    {
+      "slot": 0,
+      "keys": "1x29 0x66 2x20 0x66 1x20 0x66 2x20 0x66 1x20 0x206"
+    },
+    {
+      "slot": 1,
+      "keys": "2x14 0x6 2x47 0x140 2x43 0x129 2x24"
+    }
+  ],
+  "the-toll": [
+    {
+      "slot": 0,
+      "keys": "2x22 0x6 6x41 0x4 6x41 0x4 8x3 0x3 1x1 0x5 8x45 0x23 2x24 0x606"
+    },
+    {
+      "slot": 1,
+      "keys": "2x17 0x6 8x194 0x3 1x53"
+    }
+  ],
+  "piggyback": [
+    {
+      "slot": 0,
+      "keys": "0x60 2x100 0x406"
+    },
+    {
+      "slot": 1,
+      "keys": "4x33 0x147 4x11 6x19 0x4 2x4"
+    }
+  ],
+  "full-house": [
+    {
+      "slot": 0,
+      "keys": "1x42 0x606"
+    },
+    {
+      "slot": 1,
+      "keys": "1x28 0x606"
+    },
+    {
+      "slot": 2,
+      "keys": "2x14 0x6 2x63 0x606"
+    },
+    {
+      "slot": 3,
+      "keys": "0x10 2x24 0x6 2x43 0x6 4x9 6x15 4x9 0x4 4x11 6x19 0x4 2x18"
+    }
+  ],
+  "the-strike": [
+    {
+      "slot": 0,
+      "keys": "1x42 0x1206"
+    },
+    {
+      "slot": 1,
+      "keys": "1x28 0x1206"
+    },
+    {
+      "slot": 2,
+      "keys": "0x20 6x41 0x4 2x28 0x6 2x47 0x1206"
+    },
+    {
+      "slot": 3,
+      "keys": "0x60 2x22 0x6 2x23 0x6 2x33 0x6 4x11 6x14 4x10 0x1204"
+    },
+    {
+      "slot": 4,
+      "keys": "0x200 2x14 0x6 8x3 0x3 2x34 0x6 8x45 0x3 6x44 4x5 0x4 6x29 0x4 8x3 0x3 2x8 0x16 2x9"
+    }
+  ]
+}
