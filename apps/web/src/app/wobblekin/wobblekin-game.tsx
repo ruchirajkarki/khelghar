@@ -39,6 +39,7 @@ import {
   tideIsland,
   tideOfDay,
   traitsOf,
+  weakest,
 } from "@khelghar/wobblekin";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useGameStage } from "@/components/game-stage";
@@ -420,7 +421,7 @@ export function WobblekinGame() {
 
   const fetchBack = (k: Kin) => {
     // If camp is full, the one who did worst here swaps places.
-    const leaving = [...camp].sort((a, b) => standing(a, island.id) - standing(b, island.id))[0];
+    const leaving = weakest(state);
     const after = bringBack(state, k.id, leaving?.id);
     commit(after);
     showCamp(after);

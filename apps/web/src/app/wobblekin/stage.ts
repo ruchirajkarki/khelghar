@@ -300,6 +300,7 @@ export class Stage {
     this.race = null;
     this.relay = null;
     this.clayId = null;
+    this.selected = null;
     this.clearEggs();
     if (this.island && this.world?.course !== this.island.course)
       this.build(this.island.id, this.island.look, this.island.course);
@@ -948,6 +949,8 @@ export class Stage {
     for (const a of this.actors) {
       const b = a.body;
       a.t += STEP;
+      // Down off the wheel once the shaping is done.
+      if (this.mode === "camp") a.base = Math.max(0, a.base - STEP * 0.8);
       if (this.held?.actor === a && this.held.moved) {
         const h = this.held;
         const node = top(1);

@@ -36,6 +36,7 @@ import {
   retire,
   STARTERS,
   sail,
+  weakest,
 } from "./state";
 import { PATIENCE, runTrial, score, startTrial, stepTrial, TIME_LIMIT } from "./trial";
 
@@ -328,6 +329,15 @@ describe("the voyage", () => {
     for (const id of [...s.camp]) s = retire(s, id);
     expect(s.camp).toHaveLength(2);
     expect(bringBack(s, 2).camp).toHaveLength(3);
+  });
+
+  it("sends the slowest away, never one that hasn't had its go", () => {
+    const s = recordRace(
+      start,
+      [1, 2, 3, 4, 5].map((id) => ({ id, result: far(10 - id) })),
+    );
+    expect(weakest(s).id).toBe(5);
+    expect(weakest(start).id).toBe(6);
   });
 
   it("lets hands reshape a body only as far as the clay goes", () => {

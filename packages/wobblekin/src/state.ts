@@ -122,6 +122,18 @@ export function standing(k: Kin, island: string): number {
   return r ? (r.time === null ? r.far : 1000 - r.time) : -1;
 }
 
+/**
+ * Who makes room when camp is full: the one that got least far here. Those that
+ * haven't had a go yet stay, unless nobody has.
+ */
+export function weakest(s: State): Kin {
+  const camp = campOf(s);
+  const raced = camp.filter((k) => k.runs[s.island]);
+  return (raced.length ? raced : camp).reduce((low, k) =>
+    standing(k, s.island) <= standing(low, s.island) ? k : low,
+  );
+}
+
 /** Sail to an island. The first time, its stray joins and the slowest of the brood stays behind. */
 export function sail(s: State, id: string): State {
   const island = islandById(id);
@@ -138,8 +150,7 @@ export function sail(s: State, id: string): State {
     from: id,
     runs: {},
   };
-  const ranked = [...campOf(s)].sort((a, b) => standing(b, s.island) - standing(a, s.island));
-  const leaving = ranked.length >= CAMP_SIZE ? ranked[ranked.length - 1].id : -1;
+  const leaving = s.camp.length >= CAMP_SIZE ? weakest(s).id : -1;
   out.next = s.next + 1;
   out.met = [...s.met, id];
   out.kin = [...s.kin, stray];
