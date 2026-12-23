@@ -649,7 +649,7 @@ export function WobblekinGame() {
       {ready && guide && ranked[0] && (
         <div
           ref={coach}
-          data-from={ranked[0].id}
+          data-from={(ranked.find((k) => k.id !== sitting) ?? ranked[0]).id}
           className={`${coachStyle.coach} pointer-events-none absolute top-0 left-0 z-[6]`}
           aria-hidden
         >
@@ -669,7 +669,7 @@ export function WobblekinGame() {
       {ready && (screen === "camp" || screen === "meadow") && (
         <div className="pointer-events-none absolute inset-x-0 top-0 z-[7] flex items-start justify-between gap-2 p-2 sm:p-3">
           <div className={`pointer-events-auto rounded-[5px] px-3 py-1.5 ${overlay}`}>
-            <p className="font-heading text-lg leading-tight">
+            <p className="font-heading text-base leading-tight sm:text-lg">
               {screen === "meadow" ? "The meadow" : island.name}
             </p>
             <p className="text-xs text-muted">
@@ -682,7 +682,7 @@ export function WobblekinGame() {
                     : `${metres(course.length)} to the arch`}
             </p>
           </div>
-          <div className="pointer-events-auto flex flex-wrap justify-end gap-1.5">
+          <div className="pointer-events-auto flex shrink-0 justify-end gap-1.5">
             {screen === "camp" ? (
               <>
                 <TopButton onClick={() => setSheet("islands")}>Islands</TopButton>
@@ -974,7 +974,7 @@ function TopButton({ onClick, children }: { onClick: () => void; children: React
     <button
       type="button"
       onClick={onClick}
-      className="min-h-10 rounded-[5px] bg-bg/92 px-3 text-sm font-semibold text-fg shadow-sm ring-1 ring-line hover:bg-surface-2"
+      className="min-h-10 rounded-[5px] bg-bg/92 px-2.5 text-sm font-semibold text-fg shadow-sm ring-1 ring-line hover:bg-surface-2"
     >
       {children}
     </button>

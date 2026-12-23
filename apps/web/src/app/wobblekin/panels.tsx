@@ -57,10 +57,10 @@ export function Sheet({
       e.stopPropagation();
       shut.current();
     };
-    const el = box.current;
-    el?.addEventListener("keydown", key);
+    // On the window: a button that turns itself off drops the focus out of the sheet.
+    window.addEventListener("keydown", key, true);
     return () => {
-      el?.removeEventListener("keydown", key);
+      window.removeEventListener("keydown", key, true);
       before?.focus?.();
     };
   }, []);

@@ -29,16 +29,16 @@ import { type IslandLook, LOOKS } from "./palette";
 import type { Props } from "./props";
 
 /** Camp furniture, in world metres. Creatures stand in two columns of three. */
-export const NEST = { x: -9.1, z: 4.35 };
-export const WHEEL = { x: -5.7, z: 4.35, top: 0.475 };
-export const GATE = { x: -7.4, z: -4.7 };
+export const NEST = { x: -9.1, z: 4.7 };
+export const WHEEL = { x: -5.7, z: 4.7, top: 0.475 };
+export const GATE = { x: -7.4, z: -5.3 };
 export const SPOTS = [
-  { x: -9, z: 1.9 },
-  { x: -6.1, z: 1.9 },
-  { x: -9, z: -0.4 },
-  { x: -6.1, z: -0.4 },
-  { x: -9, z: -2.6 },
-  { x: -6.1, z: -2.6 },
+  { x: -9, z: 2.1 },
+  { x: -6.1, z: 2.1 },
+  { x: -9, z: -0.65 },
+  { x: -6.1, z: -0.65 },
+  { x: -9, z: -3.4 },
+  { x: -6.1, z: -3.4 },
 ] as const;
 const SEA = -1;
 export const LANE_HALF = 3.3;
@@ -97,6 +97,7 @@ export class World {
       new MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }),
     );
     this.leafMaterial = this.keep(new MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }));
+    this.leafMaterial.color.setScalar(1.7);
     this.leafMaterial.onBeforeCompile = (s) => {
       s.uniforms.uTime = this.clock;
       s.uniforms.uBlow = this.blow;
@@ -241,6 +242,8 @@ export class World {
         c.lerp(cliff, smooth((steep - 0.75) / 0.9) * (zone?.kind === "dune" ? 0.25 : 1));
         c.lerp(cliff, smooth((-0.25 - y) / 0.5) * 0.8);
         c.lerp(wet, smooth((-0.72 - y) / 0.35));
+        // A gap falls into shadow, so it reads as a hole and not a path.
+        if (zone?.kind === "gap") c.multiplyScalar(1 - 0.72 * smooth(-y / 0.9));
         col.set([c.r, c.g, c.b], i * 3);
         i++;
       }
@@ -504,7 +507,7 @@ export class World {
     const beams: Parameters<World["many"]>[1] = [];
     for (const z of zones) {
       if (z.kind === "tunnel") {
-        const n = Math.round((z.to - z.from) / 0.72);
+        const n = Math.round((z.to - z.from) / 1.35);
         for (let i = 0; i <= n; i++) {
           const x = z.from + 0.1 + ((z.to - z.from - 0.1) * i) / n;
           beams.push({
@@ -513,7 +516,7 @@ export class World {
             z: 0,
             s: 1,
             sy: z.size,
-            sx: i === 0 ? 1.5 : 1,
+            sx: i === 0 ? 1.1 : 0.75,
             turn: i % 2 ? Math.PI : 0,
             tint: 0.85 + 0.25 * rng(),
           });

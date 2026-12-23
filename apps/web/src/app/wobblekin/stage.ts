@@ -159,6 +159,7 @@ export class Stage {
       size: number;
     }[];
   };
+  private dust = new MeshStandardMaterial({ roughness: 1 });
   private halo: Mesh<RingGeometry, MeshBasicMaterial>;
   private eggSkin = new MeshStandardMaterial({ vertexColors: true, roughness: 0.45 });
   private trash: { dispose(): void }[] = [];
@@ -213,8 +214,7 @@ export class Stage {
     this.scene.add(this.sun, this.sun.target, this.sky);
 
     const ball = this.keep(new SphereGeometry(1, 7, 5));
-    const dust = this.keep(new MeshStandardMaterial({ color: 0xffffff, roughness: 1 }));
-    const mesh = new InstancedMesh(ball, dust, 90);
+    const mesh = new InstancedMesh(ball, this.keep(this.dust), 90);
     mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     mesh.frustumCulled = false;
     mesh.count = 0;
@@ -281,6 +281,7 @@ export class Stage {
     this.sun.color.set(l.sun);
     this.sky.color.set(new Color(l.sky).lerp(new Color(0xffffff), 0.45));
     this.sky.groundColor.set(new Color(l.ground).lerp(new Color(l.cliff), 0.4));
+    this.dust.color.set(new Color(l.path).lerp(new Color(0xffffff), 0.25));
     this.sounds.place(look);
   }
 
@@ -738,7 +739,7 @@ export class Stage {
     const hit = this.ray.ray.intersectPlane(new Plane(new Vector3(0, 1, 0), -LIFT), new Vector3());
     if (!hit) return;
     h.x = Math.max(-12, Math.min(-2.6, hit.x));
-    h.z = Math.max(-5.4, Math.min(5.4, hit.z));
+    h.z = Math.max(-6, Math.min(5.8, hit.z));
   };
 
   private up = (e: PointerEvent) => {
