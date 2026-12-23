@@ -181,12 +181,20 @@ class Heap {
     if (g.index) for (const i of g.index.array) this.index.push(base + i);
   }
 
-  build(withUv = false): THREE.BufferGeometry {
+  build(cave: Cave, withUv = false): THREE.BufferGeometry {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(this.position, 3));
     g.setAttribute("normal", new THREE.BufferAttribute(Int8Array.from(this.normal), 4, true));
     g.setAttribute("aMix", new THREE.BufferAttribute(Uint8Array.from(this.mix), 4, true));
     if (withUv) g.setAttribute("uv", new THREE.Float32BufferAttribute(this.uv, 2));
+    if (cave.pools.length && !withUv) {
+      // Water fills the open part of the cave, never the bank in front of it.
+      const open = new Uint8Array(this.count * 4);
+      for (let i = 0; i < this.count; i++)
+        open[i * 4] =
+          255 * step(-0.35, 0.2, clearance(cave, this.position[i * 3], this.position[i * 3 + 1]));
+      g.setAttribute("aOpen", new THREE.BufferAttribute(open, 4, true));
+    }
     g.setIndex(
       this.count > 65535
         ? new THREE.BufferAttribute(Uint32Array.from(this.index), 1)
@@ -574,20 +582,20 @@ function dress(cave: Cave, rock: Rock, models: Models, random: Random, growth: n
     }
   }
   // Moss wherever the map says the walls are soft with it.
-  const cushions = Math.round(cave.width * cave.height * 2.2 * growth);
+  const cushions = Math.round(cave.width * cave.height * 1.5 * growth);
   for (let k = 0; k < cushions; k++) {
     const x = random() * cave.width;
     const y = random() * cave.height;
     const pick = random();
     const spin = random() * 6.28;
-    const size = 0.65 + random() * 0.75;
+    const size = 0.75 + random() * 0.75;
     if (sample(cave, cave.moss, x, y) < 0.45 || clearance(cave, x, y) < 0) continue;
     // Out from the bat's plane to whatever rock is behind.
     let z = -0.5;
     while (z > BACK && room(x, y, z) > 0.05) z -= 0.12;
     const n = normal(x, y, z);
     const p = v3(x, y, z);
-    if (!room4(p, 0.3 * size)) continue;
+    if (!room4(p, 0.42 * size)) continue;
     to.stone(x, y).add(
       models(pick < 0.6 ? "moss_a" : "moss_b"),
       stand(p, n, spin, size),
@@ -682,7 +690,7 @@ export function* buildRock(cave: Cave, models: Models, q: Quality): Generator<vo
   });
   yield;
   const full = (all: Heap[], uv: boolean) =>
-    all.filter((h) => h.index.length).map((h) => h.build(uv));
+    all.filter((h) => h.index.length).map((h) => h.build(cave, uv));
   return {
     stone: full(stone, false),
     props: full(props, true),

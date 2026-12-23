@@ -313,12 +313,14 @@ float sky(vec2 p) {
 
 const ROCK_VERTEX = /* glsl */ `
 precision highp float;
-attribute vec4 aMix;
+attribute vec4 aMix, aOpen;
 varying vec4 vMix;
 varying vec3 vPos, vNormal, vHere;
+varying float vOpen;
 void main() {
   vec4 p = modelMatrix * vec4(position, 1.0);
   vMix = aMix;
+  vOpen = aOpen.x;
   vPos = p.xyz;
   vHere = LOCAL;
   vNormal = mat3(modelMatrix) * normal;
@@ -333,6 +335,7 @@ uniform vec3 uRockA, uRockB, uBase;
 uniform vec4 uPool[${POOLS}];
 varying vec4 vMix;
 varying vec3 vPos, vNormal, vHere;
+varying float vOpen;
 
 /* The photographed rock laid on from the two sides that face it best. Each side
    is turned its own way, and the whole is gently bent, so no repeat lines up. */
@@ -438,7 +441,7 @@ void main() {
     vec4 q = uPool[i];
     if (vPos.x < q.x - 1.2 || vPos.x > q.y + 1.2 || vPos.y > q.z + 0.75 || vPos.y < q.w - 1.5) continue;
     float line = vPos.y - q.z - (mid.r - 0.5) * 0.35;
-    wet = max(wet, smoothstep(0.42, 0.02, line));
+    wet = max(wet, smoothstep(0.42, 0.02, line) * smoothstep(-1.2, 0.2, min(vPos.x - q.x, q.y - vPos.x)) * max(vOpen, smoothstep(-1.4, -0.4, line)));
     if (vPos.y < q.z) {
       /* Under water: greener with depth, crossed by moving light. */
       float dep = q.z - vPos.y;
@@ -447,6 +450,7 @@ void main() {
       float t1 = uTime * mix(0.05, 0.015, uCalm);
       float web = texture2D(uDetail, u + t1).a * texture2D(uDetail, u * 1.31 - t1 * 0.8).a;
       deep *= 0.72 + web * 3.0;
+      deep = mix(vec3(1.0), deep, vOpen);
     }
   }
   skin *= mix(1.0, 0.58, wet * (1.0 - isMoss));

@@ -13,6 +13,9 @@ import sys
 
 import numpy as np
 import trimesh
+from scipy import ndimage
+from scipy.spatial import cKDTree
+from skimage.measure import marching_cubes
 from sculpt import *
 
 OUT, SCANS = sys.argv[1:3]
@@ -168,27 +171,30 @@ drape("curtain_b", 1.4, 0.95, 3.4)
 
 for i, (path, faces) in enumerate(zip(["namaqualand_boulder_02", "rock_07", "namaqualand_boulder_04", "rock_09", "namaqualand_boulder_06"], [620, 460, 520, 380, 420])):
     s = trimesh.load(f"{SCANS}/{path}/{path}.gltf", force="mesh", process=True)
-    v, t = np.asarray(s.vertices, F), np.asarray(s.faces, np.int64)
-    # Scans are split along uv seams: sew them up first.
-    key, inv = np.unique(np.round(v / np.ptp(v, 0).max(), 5), axis=0, return_inverse=True)
-    v2 = np.zeros((len(key), 3), F)
-    v2[inv.reshape(-1)] = v
-    t = inv.reshape(-1)[t]
-    t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
-    # Then gather its points onto a loose grid, so it can be thinned evenly.
-    cell = np.round(v2 / np.ptp(v2, 0).max() * 17).astype(int)
-    _, inv = np.unique(cell, axis=0, return_inverse=True)
-    inv = inv.reshape(-1)
-    count = np.bincount(inv)[:, None]
-    v2 = np.stack([np.bincount(inv, v2[:, k]) for k in range(3)], 1).astype(F) / count
-    t = inv[t]
-    t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
-    _, first = np.unique(np.sort(t, 1), axis=0, return_index=True)
-    v, t = biggest(v2, t[first])
-    v, t = fast_simplification.simplify(v, t.astype(np.int32), target_reduction=1 - faces / len(t), agg=3)
-    s = trimesh.Trimesh(v, t, process=True)
-    trimesh.repair.fill_holes(s)
-    v, t = np.asarray(s.vertices, F), np.asarray(s.faces)
+    # Scans are open underneath and split along uv seams: fill them solid and skin that anew.
+    size = np.ptp(s.vertices, 0).max()
+    pitch = size / 52
+    spots = trimesh.sample.sample_surface(s, 120000, seed=1)[0]
+    low = spots.min(0) - pitch * 5
+    n = np.ceil((np.ptp(spots, 0) + pitch * 10) / pitch).astype(int)
+    solid = np.zeros(n, bool)
+    solid[tuple(((spots - low) / pitch).astype(int).T)] = True
+    solid = ndimage.binary_closing(solid, iterations=3)
+    for axis in range(3):
+        solid |= np.stack([ndimage.binary_fill_holes(k) for k in np.moveaxis(solid, axis, 0)], 0).transpose(np.argsort([axis] + [q for q in range(3) if q != axis]))
+    soft = ndimage.gaussian_filter(solid.astype(F), 1.1)
+    v, t, _, _ = marching_cubes(soft, 0.5, spacing=(pitch,) * 3)
+    v, t = biggest((v + low + pitch / 2).astype(F), t[:, ::-1].astype(np.int64))
+    while len(t) > faces * 1.05:
+        before = len(t)
+        v, t = fast_simplification.simplify(v.astype(F), t.astype(np.int32), target_reduction=1 - faces / len(t), agg=5)
+        if len(t) == before:
+            break
+    # Back onto the scan itself, for its broken edges.
+    near, which = cKDTree(spots).query(v)
+    v = np.where((near < pitch * 1.6)[:, None], spots[which], v).astype(F)
+    if trimesh.Trimesh(v, t, process=False).volume < 0:
+        t = t[:, ::-1]
     v = v - (v.max(0) + v.min(0)) / 2
     v = v / np.ptp(v, 0).max() * 1.6
     v[:, 1] -= v[:, 1].min() * 0.72
