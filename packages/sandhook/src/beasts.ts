@@ -101,7 +101,7 @@ export const BEASTS: Record<BeastId, BeastShape> = {
     tricks: ["arc", "roll"],
     beat: 2.6,
     tell: 0.8,
-    wind: 1.1,
+    wind: 0.88,
   },
   // The herd mother: long neck, saddle back, shaggy mane, and she never runs alone.
   tarrow: {
@@ -123,9 +123,9 @@ export const BEASTS: Record<BeastId, BeastShape> = {
     ],
     ridges: [],
     tricks: ["roll", "buck"],
-    beat: 2.5,
+    beat: 2.1,
     tell: 0.78,
-    wind: 1.15,
+    wind: 0.72,
   },
   // Armour: plates down the back, a club of bone, and no patience.
   grindle: {
