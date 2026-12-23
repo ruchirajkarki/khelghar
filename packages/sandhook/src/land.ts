@@ -129,7 +129,8 @@ function dune(phase: number, brink: number): number {
 /** The way through the rib canyon at x, and through a crossing. It meets itself where the world repeats. */
 export function wayAt(style: Style, x: number): number {
   const a = (x / WORLD) * Math.PI * 2;
-  if (style === "canyon") return Math.sin(a * 2) * 92 + Math.sin(a * 5 + 1.3) * 26 + Math.sin(a * 3 + 0.4) * 34;
+  if (style === "canyon")
+    return Math.sin(a * 2) * 92 + Math.sin(a * 5 + 1.3) * 26 + Math.sin(a * 3 + 0.4) * 34;
   return Math.sin(a * 2 + 0.6) * 44 + Math.sin(a * 5) * 12;
 }
 
@@ -185,14 +186,22 @@ export class Land {
         h += s * 1.5 + f * 0.35 + b * 5;
         let g = SAND;
         if (style === "glass") {
-          h = dune(p1, 0.62) * 29 * swellUp + dune(p2, 0.6) * 5 * clamp(0.8 - m, 0.2, 1.4) + s * 1.3 + b * 5;
+          h =
+            dune(p1, 0.62) * 29 * swellUp +
+            dune(p2, 0.6) * 5 * clamp(0.8 - m, 0.2, 1.4) +
+            s * 1.3 +
+            b * 5;
           if (m + s * 0.9 > 0.42) g = GLASS;
         } else if (style === "night") {
           h = h * 0.62 + b * 6;
         } else if (style === "canyon") {
           const off = z - WORLD / 2 - wayAt(style, x);
           const wall = smooth(40, 118, Math.abs(off));
-          h = h * lerp(0.2, 0.55, wall) + wall * (46 + 26 * b) - 4 + (off / 40) ** 2 * 1.6 * (1 - wall);
+          h =
+            h * lerp(0.2, 0.55, wall) +
+            wall * (46 + 26 * b) -
+            4 +
+            (off / 40) ** 2 * 1.6 * (1 - wall);
         } else if (style === "storm") {
           const d = Math.hypot(x - EYE.x, z - EYE.z);
           const ring = smooth(EYE.r * 1.35, EYE.r * 2.1, d);
@@ -208,13 +217,16 @@ export class Land {
         }
         // Crossings keep their way a little lower and clearer than the land round it.
         for (const band of this.spec.bands ?? []) {
-          const inside = smooth(band.from - 34, band.from + 10, x) * (1 - smooth(band.to - 10, band.to + 34, x));
+          const inside =
+            smooth(band.from - 34, band.from + 10, x) * (1 - smooth(band.to - 10, band.to + 34, x));
           if (style === "sinks") {
             h = lerp(h, 1.2 + s * 0.9 + b * 2, inside);
             if (x > band.from && x < band.to) g = SINK;
           } else if (style === "chasms") {
-            const cut = smooth(band.from - 3, band.from + 5, x) * (1 - smooth(band.to - 5, band.to + 3, x));
-            const lip = smooth(band.from - 70, band.from - 5, x) * (1 - smooth(band.to + 5, band.to + 70, x));
+            const cut =
+              smooth(band.from - 3, band.from + 5, x) * (1 - smooth(band.to - 5, band.to + 3, x));
+            const lip =
+              smooth(band.from - 70, band.from - 5, x) * (1 - smooth(band.to + 5, band.to + 70, x));
             h = lerp(h, 12 + b * 2, lip) - cut * 60;
             if (cut > 0.02) g = ROCK;
           } else if (style === "city") {
@@ -268,7 +280,9 @@ export class Land {
   }
 
   under(x: number, z: number): number {
-    return this.ground[(Math.floor(z / CELL + 0.5) & MASK) * GRID + (Math.floor(x / CELL + 0.5) & MASK)];
+    return this.ground[
+      (Math.floor(z / CELL + 0.5) & MASK) * GRID + (Math.floor(x / CELL + 0.5) & MASK)
+    ];
   }
 
   // --- Things standing in it ---------------------------------------------------

@@ -35,17 +35,33 @@ export const fresh = (): Progress => ({
 });
 
 const num = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x) && x >= 0;
-const words = (x: unknown): x is string[] => Array.isArray(x) && x.length < 200 && x.every((s) => typeof s === "string" && s.length < 40);
+const words = (x: unknown): x is string[] =>
+  Array.isArray(x) && x.length < 200 && x.every((s) => typeof s === "string" && s.length < 40);
 
 export function isProgress(x: unknown): x is Progress {
   if (typeof x !== "object" || x === null) return false;
   const p = x as Progress;
-  if (p.v !== 1 || !words(p.relics) || !words(p.seen) || typeof p.board !== "string" || !num(p.scrap)) return false;
+  if (
+    p.v !== 1 ||
+    !words(p.relics) ||
+    !words(p.seen) ||
+    typeof p.board !== "string" ||
+    !num(p.scrap)
+  )
+    return false;
   if (typeof p.ended !== "boolean" || typeof p.best !== "object" || p.best === null) return false;
   const d = p.daily;
-  if (typeof d !== "object" || d === null || !num(d.day) || !num(d.time) || !num(d.streak)) return false;
+  if (typeof d !== "object" || d === null || !num(d.day) || !num(d.time) || !num(d.streak))
+    return false;
   return Object.values(p.best).every(
-    (b) => typeof b === "object" && b !== null && num(b.time) && num(b.style) && Array.isArray(b.marks) && b.marks.length === 3 && b.marks.every((m) => typeof m === "boolean"),
+    (b) =>
+      typeof b === "object" &&
+      b !== null &&
+      num(b.time) &&
+      num(b.style) &&
+      Array.isArray(b.marks) &&
+      b.marks.length === 3 &&
+      b.marks.every((m) => typeof m === "boolean"),
   );
 }
 
@@ -66,7 +82,8 @@ export function marksFor(q: Quest, t: Tally, have: readonly string[]): [boolean,
 /** Relics needed for each board after the first. */
 export const BOARD_COST: Record<string, number> = { plank: 0, keel: 2, feather: 5, runner: 8 };
 export const hasBoard = (p: Progress, id: string) => p.relics.length >= (BOARD_COST[id] ?? 99);
-export const boardOf = (p: Progress) => BOARDS.find((b) => b.id === p.board && hasBoard(p, b.id)) ?? BOARDS[0];
+export const boardOf = (p: Progress) =>
+  BOARDS.find((b) => b.id === p.board && hasBoard(p, b.id)) ?? BOARDS[0];
 
 export interface Gear {
   /** Rope strength and reach, from what the camp has built. */
@@ -89,7 +106,9 @@ export function record(p: Progress, q: Quest, t: Tally, found: readonly string[]
   p.scrap += Math.max(0, t.iron - (q.kind === "hunt" ? 1 : 0));
   const marks = marksFor(q, t, p.relics);
   const old = p.best[q.id];
-  const boards = BOARDS.filter((b) => p.relics.length >= BOARD_COST[b.id] && p.relics.length - fresh.length < BOARD_COST[b.id]);
+  const boards = BOARDS.filter(
+    (b) => p.relics.length >= BOARD_COST[b.id] && p.relics.length - fresh.length < BOARD_COST[b.id],
+  );
   p.best[q.id] = {
     time: old ? Math.min(old.time, t.time) : t.time,
     style: old ? Math.max(old.style, t.style) : t.style,

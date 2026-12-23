@@ -10,8 +10,15 @@ export function furnish(land: Land, quest: Quest) {
   const r = random(quest.land.seed * 31 + 5);
   const mid = WORLD / 2;
   const { style } = quest.land;
-  const post = (x: number, z: number, rad: number, top: number, kind: Parameters<Land["addPost"]>[0]["kind"], yaw = 0, lean?: number) =>
-    land.addPost({ x, z, r: rad, top, kind, yaw, lean });
+  const post = (
+    x: number,
+    z: number,
+    rad: number,
+    top: number,
+    kind: Parameters<Land["addPost"]>[0]["kind"],
+    yaw = 0,
+    lean?: number,
+  ) => land.addPost({ x, z, r: rad, top, kind, yaw, lean });
   if (style === "canyon") {
     // The ribs of something enormous, long dead, meeting overhead.
     const n = Math.round(WORLD / RIBS);
@@ -24,7 +31,15 @@ export function furnish(land: Land, quest: Quest) {
       const z = mid + wayAt(style, x);
       for (const side of [-1, 1]) {
         if (r() < 0.12) continue;
-        post(x - Math.sin(yaw) * side * wide, z + Math.cos(yaw) * side * wide, 1.7, 26, "rib", yaw + (side > 0 ? 0 : Math.PI), side);
+        post(
+          x - Math.sin(yaw) * side * wide,
+          z + Math.cos(yaw) * side * wide,
+          1.7,
+          26,
+          "rib",
+          yaw + (side > 0 ? 0 : Math.PI),
+          side,
+        );
       }
     }
   }
@@ -33,7 +48,14 @@ export function furnish(land: Land, quest: Quest) {
     for (let i = 0; i < 26; i++) {
       const a = r() * Math.PI * 2;
       const d = i < 9 ? 60 + r() * 130 : EYE.r + (r() < 0.5 ? -1 : 1) * (48 + r() * 70);
-      post(EYE.x + Math.cos(a) * d, EYE.z + Math.sin(a) * d, 3 + r() * 1.6, 7 + r() * 9, "tower", r() * 6.3);
+      post(
+        EYE.x + Math.cos(a) * d,
+        EYE.z + Math.sin(a) * d,
+        3 + r() * 1.6,
+        7 + r() * 9,
+        "tower",
+        r() * 6.3,
+      );
     }
   }
   if (style === "city") {
@@ -59,7 +81,16 @@ export function furnish(land: Land, quest: Quest) {
   if (style === "sinks") {
     for (const h of quest.hazards ?? []) {
       const z0 = mid + wayAt("open", h.x);
-      for (let k = -8; k <= 8; k++) post(h.x + (r() - 0.5) * 3, z0 + k * 9.5, 5.2, 8 + r() * 5, "wall", Math.PI / 2 + (r() - 0.5) * 0.2, 2);
+      for (let k = -8; k <= 8; k++)
+        post(
+          h.x + (r() - 0.5) * 3,
+          z0 + k * 9.5,
+          5.2,
+          8 + r() * 5,
+          "wall",
+          Math.PI / 2 + (r() - 0.5) * 0.2,
+          2,
+        );
     }
   }
   if (style === "sleeper") return;
@@ -74,7 +105,8 @@ export function furnish(land: Land, quest: Quest) {
     } else if (style === "canyon") {
       if (Math.abs(apart(z, mid + wayAt(style, x))) < 60) continue;
     } else if (Math.hypot(apart(x, mid), apart(z, mid)) < 70) continue;
-    if (style === "storm" && Math.abs(Math.hypot(apart(x, EYE.x), apart(z, EYE.z)) - EYE.r) < 70) continue;
+    if (style === "storm" && Math.abs(Math.hypot(apart(x, EYE.x), apart(z, EYE.z)) - EYE.r) < 70)
+      continue;
     const big = 1.4 + r() * r() * 3.4;
     post(x, z, big, big * 1.5, style === "glass" && r() < 0.6 ? "shard" : "rock", r() * 6.3);
   }

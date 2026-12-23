@@ -33,7 +33,12 @@ export const TOW = {
 export interface Great {
   /** Irons already out. */
   n: number;
-  irons: { at: V3; out: boolean; /** Radians it has been hauled over. */ tilt: number; yaw: number }[];
+  irons: {
+    at: V3;
+    out: boolean /** Radians it has been hauled over. */;
+    tilt: number;
+    yaw: number;
+  }[];
   /** Hauling now. */
   towing: boolean;
   /** Where the friend stands round the iron, and where the iron wants to go. */
@@ -102,7 +107,13 @@ function takeStrain(r: Ride, g: Great) {
   b.depth = 1;
   g.round = yawOf(r.board.pos.x - iron.at.x, r.board.pos.z - iron.at.z);
   g.want = wrap(g.round + (r.rng() < 0.5 ? -1 : 1) * 0.5);
-  b.put(r.land, iron.at.x + Math.cos(g.round) * (TOW.rope - 6), iron.at.z + Math.sin(g.round) * (TOW.rope - 6), g.round, 4);
+  b.put(
+    r.land,
+    iron.at.x + Math.cos(g.round) * (TOW.rope - 6),
+    iron.at.z + Math.sin(g.round) * (TOW.rope - 6),
+    g.round,
+    4,
+  );
   r.beasts.length = 0;
   r.beasts.push(b);
   r.on = 0;
@@ -173,7 +184,12 @@ export function tow(r: Ride, hands: Hands, dt: number) {
   b.skin(r.me, r.f, b.shape.length * 0.27, 0);
   if (up < 1) {
     const t = up * up * (3 - 2 * up);
-    set(r.me, r.from.x + (r.me.x - r.from.x) * t, Math.max(r.from.y + (r.me.y - r.from.y) * t, r.land.height(r.me.x, r.me.z)), r.from.z + (r.me.z - r.from.z) * t);
+    set(
+      r.me,
+      r.from.x + (r.me.x - r.from.x) * t,
+      Math.max(r.from.y + (r.me.y - r.from.y) * t, r.land.height(r.me.x, r.me.z)),
+      r.from.z + (r.me.z - r.from.z) * t,
+    );
   }
   r.facing = g.round;
   if (r.out < 1) return;
@@ -244,7 +260,11 @@ export function step(r: Ride, dt: number) {
   if (g.boltIn <= 0 && r.mode === "board" && r.after < 0) {
     g.boltIn = (g.waking ? 1.7 : 3.6 - g.n * 0.3) + r.rng() * 1.6;
     const lead = 1.35;
-    const at = v3(r.me.x + r.board.vel.x * lead + (r.rng() - 0.5) * 18, 0, r.me.z + r.board.vel.z * lead + (r.rng() - 0.5) * 18);
+    const at = v3(
+      r.me.x + r.board.vel.x * lead + (r.rng() - 0.5) * 18,
+      0,
+      r.me.z + r.board.vel.z * lead + (r.rng() - 0.5) * 18,
+    );
     at.y = r.land.height(at.x, at.z);
     r.bolts.push({ at, wait: lead });
     r.say({ type: "mark", at });

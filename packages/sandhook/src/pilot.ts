@@ -3,7 +3,7 @@
  * lean, hold, haul. A clumsy one is late and shaky, a good one swings wide.
  * They tune the game and prove that every ride can be won.
  */
-import { apart, EYE, WORLD, wayAt } from "./land";
+import { apart, WORLD, wayAt } from "./land";
 import { clamp, gap, type Random, random, wrap, yawOf } from "./maths";
 import { ahead } from "./mount";
 import type { Hands, Ride } from "./ride";
@@ -26,9 +26,36 @@ export interface Skill {
 }
 
 export const SKILLS: Record<"beginner" | "average" | "expert", Skill> = {
-  beginner: { name: "beginner", late: 0.42, lateLean: 0.26, shaky: 0.42, swing: 0.25, brave: 1.2, dozy: 0.2, haul: 0.6 },
-  average: { name: "average", late: 0.27, lateLean: 0.16, shaky: 0.2, swing: 0.65, brave: 0.7, dozy: 0.06, haul: 0.8 },
-  expert: { name: "expert", late: 0.15, lateLean: 0.09, shaky: 0.05, swing: 1, brave: 0.55, dozy: 0, haul: 1 },
+  beginner: {
+    name: "beginner",
+    late: 0.42,
+    lateLean: 0.26,
+    shaky: 0.42,
+    swing: 0.25,
+    brave: 1.2,
+    dozy: 0.2,
+    haul: 0.6,
+  },
+  average: {
+    name: "average",
+    late: 0.27,
+    lateLean: 0.16,
+    shaky: 0.2,
+    swing: 0.65,
+    brave: 0.7,
+    dozy: 0.06,
+    haul: 0.8,
+  },
+  expert: {
+    name: "expert",
+    late: 0.15,
+    lateLean: 0.09,
+    shaky: 0.05,
+    swing: 1,
+    brave: 0.55,
+    dozy: 0,
+    haul: 1,
+  },
 };
 
 export class Pilot {
@@ -112,7 +139,8 @@ export class Pilot {
       near = front;
       out = beside > 0 ? -1 : 1;
     };
-    for (const p of r.land.posts) if (!p.gone && Math.abs(apart(p.x, pos.x)) < 50) see(p.x, p.z, p.r, 1.15);
+    for (const p of r.land.posts)
+      if (!p.gone && Math.abs(apart(p.x, pos.x)) < 50) see(p.x, p.z, p.r, 1.15);
     for (const b of r.bolts) see(b.at.x, b.at.z, 4.2, 1.6);
     return out;
   }
@@ -136,7 +164,10 @@ export class Pilot {
       const d = gap(b.pos, board.pos);
       const t = clamp(d / 40, 0, 1.4);
       const off = b.depth > 0.5 ? 0 : 7;
-      const s = Math.sign(-(b.pos.x - board.pos.x) * Math.sin(b.yaw) + (b.pos.z - board.pos.z) * Math.cos(b.yaw)) || 1;
+      const s =
+        Math.sign(
+          -(b.pos.x - board.pos.x) * Math.sin(b.yaw) + (b.pos.z - board.pos.z) * Math.cos(b.yaw),
+        ) || 1;
       const x = b.pos.x + b.vel.x * t + Math.sin(b.yaw) * off * s;
       const z = b.pos.z + b.vel.z * t - Math.cos(b.yaw) * off * s;
       return [this.dodge(r, this.to(r, x, z)), this.easeOff <= 0];
@@ -192,7 +223,9 @@ export class Pilot {
     let lean = 0;
     const spike = b.next >= 0 ? b.shape.spikes[b.next] : null;
     // The ridge in front of you, not the one after it.
-    const w = b.shape.ridges.filter((o) => r.s > o.from - 0.2 && r.s < o.to + 4.5).sort((p, q) => q.to - p.to)[0];
+    const w = b.shape.ridges
+      .filter((o) => r.s > o.from - 0.2 && r.s < o.to + 4.5)
+      .sort((p, q) => q.to - p.to)[0];
     if (w) {
       if (r.a > w.left - 0.14 && r.a < w.right + 0.14) {
         const left = w.left > -0.95 ? w.left - 0.2 : -9;
@@ -276,14 +309,25 @@ export interface Played {
 }
 
 /** Play one ride through. Gives up after `most` seconds. */
-export function playThrough(r: Ride, skill: Skill, seed = 1, most = 900, watch?: (r: Ride) => void): Played {
+export function playThrough(
+  r: Ride,
+  skill: Skill,
+  seed = 1,
+  most = 900,
+  watch?: (r: Ride) => void,
+): Played {
   const p = new Pilot(skill, seed);
   while (r.mode !== "done" && r.time < most) {
     r.step(p.play(r));
     watch?.(r);
     r.events.length = 0;
   }
-  return { won: r.mode === "done", time: r.tally.time, falls: r.tally.falls, snaps: r.tally.snaps, style: r.tally.style, top: r.tally.topSpeed };
+  return {
+    won: r.mode === "done",
+    time: r.tally.time,
+    falls: r.tally.falls,
+    snaps: r.tally.snaps,
+    style: r.tally.style,
+    top: r.tally.topSpeed,
+  };
 }
-
-void EYE;

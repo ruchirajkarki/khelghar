@@ -180,7 +180,13 @@ export class Board {
     across += side * dt;
     const holdOn = (glass ? this.spec.glass : 1) * this.spec.grip;
     const most = RIDE.edge * holdOn * (1 + this.crouch * 0.25) * dt;
-    const want = across * Math.min(1, RIDE.bite * holdOn * dt * (1 + this.crouch * 0.4) + Math.min(1, most / (Math.abs(across) + 1e-6)) * 0.3);
+    const want =
+      across *
+      Math.min(
+        1,
+        RIDE.bite * holdOn * dt * (1 + this.crouch * 0.4) +
+          Math.min(1, most / (Math.abs(across) + 1e-6)) * 0.3,
+      );
     const taken = clamp(want, -most, most);
     // Carving keeps most of the speed: what the edge takes sideways it gives back along.
     const before = Math.sqrt(along * along + across * across);
@@ -190,8 +196,14 @@ export class Board {
     this.skid = across;
 
     const quick = clamp(along / 9, 0.25, 1) * lerp(1, 0.62, clamp((along - 18) / 34, 0, 1));
-    this.yaw = wrap(this.yaw + this.lean * RIDE.turn * this.spec.turn * quick * (1 + this.crouch * 0.12) * dt);
-    this.spray = clamp((Math.abs(taken) / dt / 24 + Math.abs(across) / 9) * clamp(along / 14, 0, 1.6), 0, 2);
+    this.yaw = wrap(
+      this.yaw + this.lean * RIDE.turn * this.spec.turn * quick * (1 + this.crouch * 0.12) * dt,
+    );
+    this.spray = clamp(
+      (Math.abs(taken) / dt / 24 + Math.abs(across) / 9) * clamp(along / 14, 0, 1.6),
+      0,
+      2,
+    );
 
     if (along > RIDE.top) along = RIDE.top;
     vel.x = fx * along + sx * across;
@@ -203,7 +215,7 @@ export class Board {
     pos.z += vel.z * dt;
     const floor = land.height(pos.x, pos.z);
     // Off a crest: the ground falls away faster than the board does.
-    if (pos.y - floor > 0.05 + 0.5 * RIDE.gravity * dt * dt * 6 || (ay + RIDE.gravity) > 24) {
+    if (pos.y - floor > 0.05 + 0.5 * RIDE.gravity * dt * dt * 6 || ay + RIDE.gravity > 24) {
       this.grounded = false;
       this.air = 0;
       this.spin = 0;
@@ -233,7 +245,7 @@ export class Board {
     if (backwards) this.yaw = wrap(this.yaw + Math.PI);
     const clean = clamp(1 - into / 22, 0, 1) * clamp(1.15 - off, 0, 1);
     const loss = clamp((into - 9) / 34, 0, 0.45);
-    const k = kept > 0.1 ? Math.min(speed, kept) * (1 - loss) / kept : 1;
+    const k = kept > 0.1 ? (Math.min(speed, kept) * (1 - loss)) / kept : 1;
     vel.x *= k;
     vel.y *= k;
     vel.z *= k;

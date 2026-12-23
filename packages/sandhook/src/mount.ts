@@ -25,7 +25,18 @@ export interface Mount {
   rise: number;
 }
 
-export const start = (): Mount => ({ at: 0, charge: 0, air: 1, hurt: 0, lane: 0, hop: 0, hopTo: 0, hits: 0, pushed: 0, rise: 0 });
+export const start = (): Mount => ({
+  at: 0,
+  charge: 0,
+  air: 1,
+  hurt: 0,
+  lane: 0,
+  hop: 0,
+  hopTo: 0,
+  hits: 0,
+  pushed: 0,
+  rise: 0,
+});
 
 const from = v3();
 const LANE = 8.5;
@@ -79,7 +90,7 @@ function past(r: Ride, h: Hazard) {
   r.say({ type: "past", kind: h.kind });
 }
 
-export function step(r: Ride, hands: Hands, press: boolean, letGo: boolean, dt: number) {
+export function step(r: Ride, hands: Hands, letGo: boolean, dt: number) {
   const m = r.mount;
   const b = r.beasts[r.friend];
   const id = r.quest.friend;
@@ -92,7 +103,13 @@ export function step(r: Ride, hands: Hands, press: boolean, letGo: boolean, dt: 
   const lean = clamp(hands.steer, -1, 1);
   const free = id === "tarrow" ? 0 : lean;
   const charging = id === "grindle" ? 1 - m.charge * 0.45 : 1;
-  b.aim = wrap(lerp(home, clamp(b.yaw + free * 0.9 * charging, -0.75, 0.75), Math.min(1, Math.abs(free) * 1.6)));
+  b.aim = wrap(
+    lerp(
+      home,
+      clamp(b.yaw + free * 0.9 * charging, -0.75, 0.75),
+      Math.min(1, Math.abs(free) * 1.6),
+    ),
+  );
   if (Math.abs(b.pos.z - way) > 70) b.aim = home;
   let fast = id === "kesh" ? 25 : id === "tarrow" ? 23 : 21;
   if (m.hurt > 0) fast *= 0.3;
@@ -133,14 +150,24 @@ export function step(r: Ride, hands: Hands, press: boolean, letGo: boolean, dt: 
     const t = m.rise * m.rise * (3 - 2 * m.rise);
     r.from.x += b.vel.x * dt;
     r.from.z += b.vel.z * dt;
-    set(r.me, lerp(r.from.x, r.me.x, t), Math.max(lerp(r.from.y, r.me.y, t), r.land.height(r.me.x, r.me.z)), lerp(r.from.z, r.me.z, t));
+    set(
+      r.me,
+      lerp(r.from.x, r.me.x, t),
+      Math.max(lerp(r.from.y, r.me.y, t), r.land.height(r.me.x, r.me.z)),
+      lerp(r.from.z, r.me.z, t),
+    );
     if (m.rise + dt / 1.1 >= 1) r.say({ type: "mount" });
   }
   if (m.hop > 0) {
     copy(from, r.me);
     r.beasts[m.hopTo].skin(r.me, r.f, r.beasts[m.hopTo].shape.length * 0.46, 0);
     const t = 1 - m.hop;
-    set(r.me, lerp(from.x, r.me.x, t), lerp(from.y, r.me.y, t) + Math.sin(t * Math.PI) * 2.2, lerp(from.z, r.me.z, t));
+    set(
+      r.me,
+      lerp(from.x, r.me.x, t),
+      lerp(from.y, r.me.y, t) + Math.sin(t * Math.PI) * 2.2,
+      lerp(from.z, r.me.z, t),
+    );
     m.hop -= dt / 0.42;
     if (m.hop <= 0) {
       m.hop = 0;
@@ -220,7 +247,9 @@ function meet(r: Ride, h: Hazard, b: Beast, hands: Hands) {
       const z = WORLD / 2 + wayAt("open", h.x) + h.at;
       const soft = Math.abs(b.pos.z - z) < h.w;
       if (!(soft && m.charge > 0.55) && m.hurt <= 0) knocked(r, h);
-      for (const p of r.land.posts) if (p.kind === "wall" && Math.abs(p.x - h.x) < 4 && Math.abs(p.z - b.pos.z) < 9) p.gone = true;
+      for (const p of r.land.posts)
+        if (p.kind === "wall" && Math.abs(p.x - h.x) < 4 && Math.abs(p.z - b.pos.z) < 9)
+          p.gone = true;
       past(r, h);
       return;
     }

@@ -42,7 +42,12 @@ export class Raider {
     void land;
     const lean = this.tip * 1.35 * this.tipSide;
     const h = 6.2;
-    return set(o, this.pos.x - Math.sin(this.yaw) * Math.sin(lean) * h, this.pos.y + Math.cos(lean) * h, this.pos.z + Math.cos(this.yaw) * Math.sin(lean) * h);
+    return set(
+      o,
+      this.pos.x - Math.sin(this.yaw) * Math.sin(lean) * h,
+      this.pos.y + Math.cos(lean) * h,
+      this.pos.z + Math.cos(this.yaw) * Math.sin(lean) * h,
+    );
   }
 
   /** You're on its mast and leaning. Returns true when it goes over. */
@@ -50,7 +55,8 @@ export class Raider {
     const b = r.board;
     const dx = b.pos.x - this.pos.x;
     const dz = b.pos.z - this.pos.z;
-    const across = (-dx * Math.sin(this.yaw) + dz * Math.cos(this.yaw)) / Math.max(1, Math.hypot(dx, dz));
+    const across =
+      (-dx * Math.sin(this.yaw) + dz * Math.cos(this.yaw)) / Math.max(1, Math.hypot(dx, dz));
     this.tipSide = across >= 0 ? 1 : -1;
     this.tip += ((Math.abs(across) * r.rope.tension) / RAID.tips) * 0.75 * dt;
     if (this.tip < 1) return false;
@@ -71,7 +77,10 @@ export class Raider {
       this.speed *= 1 - ease(1.3, dt);
       if (this.since > 90) this.gone = true;
     } else {
-      this.tip = r.hooked?.kind === "raider" && r.raiders[r.hooked.i] === this ? this.tip : toward(this.tip, 0, dt * 0.5);
+      this.tip =
+        r.hooked?.kind === "raider" && r.raiders[r.hooked.i] === this
+          ? this.tip
+          : toward(this.tip, 0, dt * 0.5);
       const c = Math.cos(r.facing);
       const s = Math.sin(r.facing);
       const quit = r.after >= 0 || r.mode === "mount" || this.since > 55;

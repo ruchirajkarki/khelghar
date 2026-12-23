@@ -59,7 +59,8 @@ export class Rope {
     d.z = to.z - board.pos.z;
     const far = Math.sqrt(d.x * d.x + d.y * d.y + d.z * d.z) + 1e-6;
     const k = 1 / far;
-    const apart = ((vel.x - board.vel.x) * d.x + (vel.y - board.vel.y) * d.y + (vel.z - board.vel.z) * d.z) * k;
+    const apart =
+      ((vel.x - board.vel.x) * d.x + (vel.y - board.vel.y) * d.y + (vel.z - board.vel.z) * d.z) * k;
     const over = far - this.length;
     this.slack = Math.max(0, -over);
     if (over > 0) {

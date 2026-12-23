@@ -240,7 +240,12 @@ export function dailyQuest(day: number): Quest {
     kind: "hunt",
     title: pick.name,
     line: `Day ${day}. New sand, new iron.`,
-    land: { style, seed: 1000 + Math.floor(r() * 1e6), tall: 0.88 + r() * 0.34, tight: 0.85 + r() * 0.4 },
+    land: {
+      style,
+      seed: 1000 + Math.floor(r() * 1e6),
+      tall: 0.88 + r() * 0.34,
+      tight: 0.85 + r() * 0.4,
+    },
     light,
     beast: pick.beast,
     raiders: r() < 0.45 ? [30 + Math.floor(r() * 40)] : undefined,

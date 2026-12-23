@@ -4,15 +4,7 @@ import { apart, EYE, type Land, WORLD, wayAt } from "./land";
 import { clamp, ease, lerp, type Random, set, smooth, toward, type V3, v3, wrap } from "./maths";
 
 export type Mood =
-  | "swim"
-  | "tell"
-  | "under"
-  | "leap"
-  | "sprint"
-  | "winded"
-  | "aboard"
-  | "free"
-  | "tame";
+  "swim" | "tell" | "under" | "leap" | "sprint" | "winded" | "aboard" | "free" | "tame";
 
 const STEP = 0.5;
 const TRAIL = 128;
@@ -106,14 +98,24 @@ export class Beast {
     if (s <= this.behind) {
       const t = this.behind > 0 ? s / this.behind : 0;
       const h = this.head;
-      return set(o, lerp(this.pos.x, this.tx[h], t), lerp(this.pos.y, this.ty[h], t), lerp(this.pos.z, this.tz[h], t));
+      return set(
+        o,
+        lerp(this.pos.x, this.tx[h], t),
+        lerp(this.pos.y, this.ty[h], t),
+        lerp(this.pos.z, this.tz[h], t),
+      );
     }
     const u = (s - this.behind) / STEP;
     const i = Math.min(TRAIL - 2, Math.floor(u));
     const t = Math.min(1, u - i);
     const p = (this.head - i + TRAIL * 2) % TRAIL;
     const q = (p - 1 + TRAIL) % TRAIL;
-    return set(o, lerp(this.tx[p], this.tx[q], t), lerp(this.ty[p], this.ty[q], t), lerp(this.tz[p], this.tz[q], t));
+    return set(
+      o,
+      lerp(this.tx[p], this.tx[q], t),
+      lerp(this.ty[p], this.ty[q], t),
+      lerp(this.tz[p], this.tz[q], t),
+    );
   }
 
   /** The spine's directions there, with the roll and the thrash in them. */
@@ -217,7 +219,9 @@ export class Beast {
     if (!this.flying) this.vel.y = (this.pos.y - py) / dt;
     this.vel.z = (this.pos.z - pz) / dt;
     // Keep a trail for the body to follow.
-    const moved = Math.sqrt((this.pos.x - px) ** 2 + (this.pos.y - py) ** 2 + (this.pos.z - pz) ** 2);
+    const moved = Math.sqrt(
+      (this.pos.x - px) ** 2 + (this.pos.y - py) ** 2 + (this.pos.z - pz) ** 2,
+    );
     this.behind += moved;
     while (this.behind >= STEP) {
       this.behind -= STEP;
@@ -232,13 +236,26 @@ export class Beast {
   }
 
   /** Live its life: choose where to go and what to do next. Returns what it just began, if anything. */
-  live(land: Land, rider: V3, fast: number, held: boolean, pulling: number, dt: number): Mood | null {
+  live(
+    land: Land,
+    rider: V3,
+    fast: number,
+    held: boolean,
+    pulling: number,
+    dt: number,
+  ): Mood | null {
     const { shape } = this;
     const r = this.rng;
     const away = Math.hypot(rider.x - this.pos.x, rider.z - this.pos.z);
     const tired = 1 - this.puff;
     // Pulling tires it; being let alone rests it.
-    this.puff = clamp(this.puff + (held ? -(pulling / 20) * 0.056 * shape.wind : 0.012) * dt - (this.mood === "sprint" ? 0.02 * dt : 0), 0, 1);
+    this.puff = clamp(
+      this.puff +
+        (held ? -(pulling / 20) * 0.056 * shape.wind : 0.012) * dt -
+        (this.mood === "sprint" ? 0.02 * dt : 0),
+      0,
+      1,
+    );
 
     this.guide(land, dt);
     const base =
@@ -251,8 +268,13 @@ export class Beast {
             : shape.cruise * (1 - tired * 0.16);
     // It never wants to lose you for good: it waits, or rather it hurts and slows.
     const wait = held ? 0 : smooth(24, 38, away);
-    if (!this.flying) this.speed += (lerp(base, clamp(fast - 7, 5, base), wait) - this.speed) * ease(1.4, dt);
-    this.depth = toward(this.depth, this.mood === "under" ? 1 : 0, dt / (this.mood === "under" ? 0.9 : 0.7));
+    if (!this.flying)
+      this.speed += (lerp(base, clamp(fast - 7, 5, base), wait) - this.speed) * ease(1.4, dt);
+    this.depth = toward(
+      this.depth,
+      this.mood === "under" ? 1 : 0,
+      dt / (this.mood === "under" ? 0.9 : 0.7),
+    );
     if (this.clock < this.until || this.flying) return null;
     const was = this.mood;
     switch (shape.id) {
@@ -339,7 +361,8 @@ export class Beast {
       return;
     }
     // Open sand: a slow wander.
-    if (!this.place) this.aim = wrap(this.aim + Math.sin(this.breath * 0.37 + this.shape.length) * 0.1 * dt);
+    if (!this.place)
+      this.aim = wrap(this.aim + Math.sin(this.breath * 0.37 + this.shape.length) * 0.1 * dt);
   }
 
   /** Standing its ground: the whole body in a line behind the nose. */

@@ -19,10 +19,11 @@ export const copy = (o: V3, a: V3): V3 => set(o, a.x, a.y, a.z);
 export const dot = (a: V3, b: V3) => a.x * b.x + a.y * b.y + a.z * b.z;
 export const len = (a: V3) => Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
 export const flat = (a: V3) => Math.sqrt(a.x * a.x + a.z * a.z);
-export const gap = (a: V3, b: V3) => Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2);
+export const gap = (a: V3, b: V3) =>
+  Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2);
 export const flatGap = (a: V3, b: V3) => Math.sqrt((a.x - b.x) ** 2 + (a.z - b.z) ** 2);
 
-export const clamp = (x: number, lo: number, hi: number) => (x < lo ? lo : x > hi ? hi : x);
+export const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export function smooth(a: number, b: number, x: number): number {

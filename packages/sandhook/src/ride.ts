@@ -5,10 +5,25 @@
 import * as aboard from "./aboard";
 import { Beast, type Frame, frame } from "./beast";
 import { BEASTS, type Trick } from "./beasts";
-import { Board, BOARDS, type BoardSpec, RIDE } from "./board";
+import { BOARDS, Board, type BoardSpec, RIDE } from "./board";
 import type { RideEvent } from "./events";
 import { apart, EYE, GLASS, Land, type Post, WORLD, wayAt } from "./land";
-import { clamp, copy, ease, flat, gap, lerp, type Random, random, set, toward, type V3, v3, wrap, yawOf } from "./maths";
+import {
+  clamp,
+  copy,
+  ease,
+  flat,
+  gap,
+  lerp,
+  type Random,
+  random,
+  set,
+  toward,
+  type V3,
+  v3,
+  wrap,
+  yawOf,
+} from "./maths";
 import * as mount from "./mount";
 import { furnish } from "./places";
 import { CROSSING, type Quest } from "./quests";
@@ -91,7 +106,17 @@ export class Ride {
   readonly events: RideEvent[] = [];
   readonly rng: Random;
   readonly gentle: boolean;
-  readonly tally: Tally = { time: 0, snaps: 0, falls: 0, style: 0, flags: 0, best: 0, iron: 0, topSpeed: 0, longest: 0 };
+  readonly tally: Tally = {
+    time: 0,
+    snaps: 0,
+    falls: 0,
+    style: 0,
+    flags: 0,
+    best: 0,
+    iron: 0,
+    topSpeed: 0,
+    longest: 0,
+  };
 
   mode: Mode = "board";
   time = 0;
@@ -124,7 +149,12 @@ export class Ride {
   arms = 1;
   running = 0;
   blocked = 0;
-  trick: { kind: Trick; phase: "rest" | "tell" | "act"; t: number; side: number } = { kind: "buck", phase: "rest", t: 2, side: 1 };
+  trick: { kind: Trick; phase: "rest" | "tell" | "act"; t: number; side: number } = {
+    kind: "buck",
+    phase: "rest",
+    t: 2,
+    side: 1,
+  };
   tricks = 0;
   readonly from = v3();
   readonly fall = v3();
@@ -155,7 +185,17 @@ export class Ride {
     const mid = WORLD / 2;
     if (quest.kind === "hunt" && quest.beast) {
       const shape = BEASTS[quest.beast];
-      const main = new Beast(quest.hard ? { ...shape, cruise: shape.cruise * quest.hard, sprint: shape.sprint * quest.hard, beat: shape.beat / quest.hard } : shape, this.rng);
+      const main = new Beast(
+        quest.hard
+          ? {
+              ...shape,
+              cruise: shape.cruise * quest.hard,
+              sprint: shape.sprint * quest.hard,
+              beat: shape.beat / quest.hard,
+            }
+          : shape,
+        this.rng,
+      );
       this.beasts.push(main);
       if (quest.land.style === "canyon") {
         const z = mid + wayAt("canyon", 60);
@@ -203,8 +243,10 @@ export class Ride {
     }
     for (const r of quest.relics) {
       const at = v3();
-      if (quest.kind === "hunt" && quest.land.style !== "canyon") set(at, mid + Math.cos(r.z) * r.x, 0, mid + Math.sin(r.z) * r.x);
-      else set(at, r.x, 0, mid + wayAt(quest.land.style === "canyon" ? "canyon" : "open", r.x) + r.z);
+      if (quest.kind === "hunt" && quest.land.style !== "canyon")
+        set(at, mid + Math.cos(r.z) * r.x, 0, mid + Math.sin(r.z) * r.x);
+      else
+        set(at, r.x, 0, mid + wayAt(quest.land.style === "canyon" ? "canyon" : "open", r.x) + r.z);
       at.y = this.land.height(at.x, at.z) + 1.4;
       this.relics.push({ id: r.id, at, got: options.have?.includes(r.id) ?? false });
     }
@@ -239,7 +281,6 @@ export class Ride {
     this.clock += dt;
     if (this.land.swell) this.land.phase += dt / this.land.swell.period;
     if (this.after < 0) this.tally.time += dt;
-    const press = hands.hold && !this.held;
     const letGo = !hands.hold && this.held;
     this.held = hands.hold;
 
@@ -255,7 +296,7 @@ export class Ride {
         aboard.back(this, hands, letGo, dt);
         break;
       case "heave":
-        aboard.heave(this, hands, press, dt);
+        aboard.heave(this, hands, dt);
         break;
       case "glory":
         aboard.glory(this, letGo, dt);
@@ -265,7 +306,7 @@ export class Ride {
         break;
       case "mount":
         if (this.great) sleeper.tow(this, hands, dt);
-        else mount.step(this, hands, press, letGo, dt);
+        else mount.step(this, hands, letGo, dt);
         break;
       case "done":
         break;
@@ -291,7 +332,11 @@ export class Ride {
     const { beasts, land } = this;
     for (let i = 0; i < beasts.length; i++) {
       const b = beasts[i];
-      if (b.mood === "tame" || b.mood === "free" || (!b.place && this.on === i && (this.mode === "back" || this.mode === "heave"))) {
+      if (
+        b.mood === "tame" ||
+        b.mood === "free" ||
+        (!b.place && this.on === i && (this.mode === "back" || this.mode === "heave"))
+      ) {
         if (b.mood === "free") this.comeAlong(b, dt);
       } else if (b.place) {
         const m = beasts[0];
@@ -384,7 +429,8 @@ export class Ride {
       if (b.mood === "tame" || b.mood === "free" || b.shown < 0.35) continue;
       consider("beast", i, i === 0 ? 0 : 5);
     }
-    for (let i = 0; i < this.raiders.length; i++) if (!this.raiders[i].over) consider("raider", i, -4);
+    for (let i = 0; i < this.raiders.length; i++)
+      if (!this.raiders[i].over) consider("raider", i, -4);
     if (this.great) for (const i of sleeper.open(this)) consider("iron", i, 0);
   }
 
@@ -430,7 +476,11 @@ export class Ride {
         // A tight rope turns the nose towards what pulls it.
         const off = wrap(yawOf(this.ring.x - board.pos.x, this.ring.z - board.pos.z) - board.yaw);
         const own = 1 - Math.min(1, Math.abs(steer) * 1.6);
-        steer = clamp(steer + clamp(off * 1.4, -0.7, 0.7) * own * clamp(rope.tension / 9, 0, 1), -1, 1);
+        steer = clamp(
+          steer + clamp(off * 1.4, -0.7, 0.7) * own * clamp(rope.tension / 9, 0, 1),
+          -1,
+          1,
+        );
         this.pullOn(this.hooked, dt);
         if (this.hooked) this.canVault = this.near(this.hooked);
       }
@@ -448,7 +498,7 @@ export class Ride {
     const landed = board.step(land, steer, hands.hold, dt);
     if (landed) this.landed(landed.clean, landed.hard, landed.air, landed.spin, hands.hold);
     if (this.mode !== "board") return;
-    this.knock(dt);
+    this.knock();
     copy(this.me, board.pos);
     this.facing = board.yaw;
     this.tally.topSpeed = Math.max(this.tally.topSpeed, board.speed);
@@ -509,7 +559,9 @@ export class Ride {
     for (let k = 0; k < 7; k++) {
       const s = L * (0.24 + k * 0.08);
       b.spine(this.side, s);
-      const d = gap(this.side, this.board.pos) - b.shape.girth[Math.round((s / L) * (b.shape.girth.length - 1))];
+      const d =
+        gap(this.side, this.board.pos) -
+        b.shape.girth[Math.round((s / L) * (b.shape.girth.length - 1))];
       if (d < best) best = d;
     }
     return best;
@@ -557,7 +609,12 @@ export class Ride {
     this.say({ type: "thrown" });
     const s = this.a >= 0 ? 1 : -1;
     b.frame(this.f, this.s);
-    set(this.fall, b.vel.x * 0.6 + this.f.right.x * 7 * s, up, b.vel.z * 0.6 + this.f.right.z * 7 * s);
+    set(
+      this.fall,
+      b.vel.x * 0.6 + this.f.right.x * 7 * s,
+      up,
+      b.vel.z * 0.6 + this.f.right.z * 7 * s,
+    );
     this.crash = 1.1;
     this.go("thrown");
   }
@@ -580,7 +637,13 @@ export class Ride {
     const { beast } = this;
     // Up again, facing where the trouble went.
     const wild = beast && beast.mood !== "tame" && this.quest.kind === "hunt";
-    const yaw = this.great?.waking ? 0 : wild ? yawOf(beast.pos.x - me.x, beast.pos.z - me.z) : flat(fall) > 1 ? yawOf(fall.x, fall.z) : this.board.yaw;
+    const yaw = this.great?.waking
+      ? 0
+      : wild
+        ? yawOf(beast.pos.x - me.x, beast.pos.z - me.z)
+        : flat(fall) > 1
+          ? yawOf(fall.x, fall.z)
+          : this.board.yaw;
     this.board.place(land, me.x, me.z, this.quest.kind === "crossing" ? 0 : yaw, 13);
     this.board.boost = 0.8;
     this.rope.wait = 0.2;
@@ -588,7 +651,7 @@ export class Ride {
   }
 
   /** Solid things: posts, and the beasts' own flanks. */
-  private knock(dt: number) {
+  private knock() {
     const { board, land } = this;
     const { pos, vel } = board;
     const p = land.hit(pos.x, pos.y, pos.z, 0.55);
@@ -603,7 +666,13 @@ export class Ride {
         b.spine(this.side, s);
         const ex = pos.x - this.side.x;
         const ez = pos.z - this.side.z;
-        const reach = b.shape.girth[Math.min(b.shape.girth.length - 1, Math.round((s / b.shape.length) * (b.shape.girth.length - 1)))] + 0.7;
+        const reach =
+          b.shape.girth[
+            Math.min(
+              b.shape.girth.length - 1,
+              Math.round((s / b.shape.length) * (b.shape.girth.length - 1)),
+            )
+          ] + 0.7;
         const d = Math.hypot(ex, ez);
         if (d >= reach || pos.y > this.side.y + reach) continue;
         const nx = ex / Math.max(d, 1e-3);
@@ -620,7 +689,6 @@ export class Ride {
         break;
       }
     }
-    void dt;
   }
 
   private bang(p: Post) {
@@ -685,7 +753,12 @@ export class Ride {
     }
     // Raiders.
     const due = quest.raiders?.[this.raiderAt];
-    if (due !== undefined && this.after < 0 && (quest.kind === "crossing" ? me.x > due : this.time > due) && this.mode === "board") {
+    if (
+      due !== undefined &&
+      this.after < 0 &&
+      (quest.kind === "crossing" ? me.x > due : this.time > due) &&
+      this.mode === "board"
+    ) {
       this.raiderAt += 1;
       const r = new Raider(this);
       this.raiders.push(r);
