@@ -47,7 +47,8 @@ export function Sheet({
         // Round and round inside the sheet.
         const all = [...box.current.querySelectorAll<HTMLElement>("button:enabled, input")];
         const end = e.shiftKey ? all[0] : all[all.length - 1];
-        if (document.activeElement === end || document.activeElement === box.current) {
+        const now = document.activeElement;
+        if (now === end || now === box.current || !box.current.contains(now)) {
           e.preventDefault();
           (e.shiftKey ? all[all.length - 1] : all[0])?.focus();
         }
