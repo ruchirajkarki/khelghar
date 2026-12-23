@@ -291,7 +291,7 @@ function carveChunk(cave: Cave, rock: Rock, x0: number, y0: number, cell: number
         }
         const s = clearance(cave, x, y) - Math.max(-x, -y, x - cave.width, y - cave.height, 0);
         // Sound only soaks a little way into rock, so its cut face fades out.
-        const buried = step(-2.4, -0.5, s) * (1 - step(0.9, FRONT, z) * 0.9);
+        const buried = (step(-2.4, -0.4, s) * (1 - step(0.9, FRONT, z) * 0.7)) ** 2;
         const moss =
           sample(cave, cave.moss, x, y) *
           step(-0.2, 0.5, noise(x * 0.8, y * 0.8, z * 0.8) + 0.45 + Q.y * 0.3);

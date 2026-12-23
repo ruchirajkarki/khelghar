@@ -156,6 +156,9 @@ export function EcholightGame() {
     v.onLevel = (l) => {
       level.current = l;
     };
+    v.onBeat = (effort) => {
+      if (live.current.screen.at === "flying") sounds.current?.beat(effort);
+    };
     view.current = v;
     window.dispatchEvent(new CustomEvent("echolight-view", { detail: v }));
     const s = new CaveSounds();
@@ -517,7 +520,6 @@ export function EcholightGame() {
 
   const leave = useCallback(() => {
     void demo();
-    sounds.current?.still();
     setNote("");
     setLesson(null);
     setScreen({ at: "title" });
@@ -816,6 +818,12 @@ export function EcholightGame() {
       tabIndex={0}
       role="application"
       aria-label="The cave. Arrow keys fly, space chirps, hold space for a loud call, P pauses."
+      onClickCapture={(e) => {
+        if ((e.target as HTMLElement).closest("button")) {
+          sounds.current?.unlock();
+          sounds.current?.tap();
+        }
+      }}
       className={`relative w-full select-none overflow-hidden bg-black text-[#f2e6d0] outline-none! [-webkit-touch-callout:none] focus-visible:ring-1 focus-visible:ring-[#f2e6d0]/45 ${
         stage.full ? "h-full min-h-0 flex-1" : "h-[74vh] min-h-[500px] rounded-md"
       } ${at === "flying" ? "touch-none" : ""}`}

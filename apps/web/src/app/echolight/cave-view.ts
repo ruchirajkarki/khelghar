@@ -83,6 +83,8 @@ export class CaveView {
   panel = 0;
   /** The view turned itself down to keep up. */
   onLevel: (level: Level) => void = () => {};
+  /** The bat's wings came down. */
+  onBeat: (effort: number) => void = () => {};
 
   constructor(
     private host: HTMLElement,
@@ -105,6 +107,7 @@ export class CaveView {
     host.prepend(domElement);
     this.assets = new Assets(this.renderer);
     this.creatures = new Creatures(this.assets, this.echoes, settings.calm);
+    this.creatures.onBeat = (effort) => this.onBeat(effort);
     this.scene.add(this.creatures.group);
 
     const random = seeded("dust");
@@ -148,7 +151,7 @@ export class CaveView {
       this.assets.texture("rock-512-colour"),
       this.assets.texture("rock-512-relief"),
       this.assets.skin("props"),
-      this.assets.loadProps(),
+      this.assets.loadProps(this.level === "low"),
       this.creatures.load(["bat", "pup", "moth"]),
     ]);
     this.rockMaps = { colour, relief };

@@ -315,6 +315,9 @@ export class Creatures {
   private flock: { flier: Flier; rig: Rig; at: THREE.Vector3; seed: number }[] = [];
   private rock: Rock | null = null;
 
+  /** Each time the bat's wings come down. */
+  onBeat: (effort: number) => void = () => {};
+
   constructor(
     private assets: Assets,
     private echoes: Echoes,
@@ -465,7 +468,9 @@ export class Creatures {
     );
     if (you.root.visible) {
       const f = this.me;
+      const before = Math.floor((f.beat - 1.2) / (Math.PI * 2));
       steer(f, bat.vx, bat.vy, bat.facing, dt, this.calm);
+      if (Math.floor((f.beat - 1.2) / (Math.PI * 2)) > before) this.onBeat(f.effort);
       f.fright = damp(f.fright, nearby ? 0.7 : 0, 4, dt);
       const bob = this.calm ? 0 : Math.sin(f.beat) * -0.05 * f.effort;
       placeBat(you, bat.x, bat.y + bob, 0, 1.12, f);
@@ -613,10 +618,11 @@ export class Creatures {
         const bow = Math.sin(k * Math.PI) * 0.16 * Math.min(1.5, reach);
         return to.add(A4.set(-m.dir.y * bow, m.dir.x * bow, 0.1 * bow));
       }
-      return to
-        .copy(hole)
-        .addScaledVector(out, -(d - reach))
-        .setZ(hole.z - (d - reach) * 0.25);
+      // Past the hole it turns away from us, into the rock.
+      const deep = d - reach;
+      to.copy(hole).addScaledVector(out, -Math.min(deep, 0.7));
+      to.z -= Math.max(0, deep - 0.4) * 0.95;
+      return to;
     };
     path(0, rig.root.position);
     const s0 = rig.bone("s0");
@@ -816,7 +822,7 @@ export class Creatures {
       const { position: p } = r.root;
       r.mesh.visible = near(p.x, p.y, size) && (lit || this.echoes.lights(p.x, p.y, size));
     };
-    this.pups.forEach((r) => seen(r, 1.6, r.mesh.material !== this.materials.get("lost")));
+    for (const r of this.pups) seen(r, 1.6, r.mesh.material !== this.materials.get("lost"));
     for (const r of this.moths) seen(r, 1, false);
     for (const f of this.flock) seen(f.rig, 1.6, true);
     for (const m of this.motions) seen(m.rig, 4.5, false);

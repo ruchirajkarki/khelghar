@@ -114,8 +114,8 @@ export class Assets {
   }
 
   /** Everything that stands still. Load once before asking for parts. */
-  async loadProps() {
-    this.props = await this.file("props");
+  async loadProps(plain: boolean) {
+    this.props = await this.file(plain ? "props-low" : "props");
   }
 
   readonly part: Models = (name) => {

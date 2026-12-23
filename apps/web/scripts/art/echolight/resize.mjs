@@ -7,7 +7,9 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const web = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-const next = createRequire(createRequire(resolve(web, "package.json")).resolve("next/package.json"));
+const next = createRequire(
+  createRequire(resolve(web, "package.json")).resolve("next/package.json"),
+);
 const sharp = next("sharp");
 const [, , what, from, to, sizeText] = process.argv;
 const size = +sizeText;
@@ -15,11 +17,17 @@ const size = +sizeText;
 // The fourth channel is data, not see-through: resize every channel on its own.
 const channel = async (file, k) => {
   // Pull the channel out first: sharp blends colour by alpha as it resizes.
-  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(file)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
   const one = Buffer.alloc(info.width * info.height);
   for (let i = 0; i < one.length; i++) one[i] = data[i * 4 + k];
   const raw = { width: info.width, height: info.height, channels: 1 };
-  const small = await sharp(one, { raw }).resize(size, size).raw().toBuffer({ resolveWithObject: true });
+  const small = await sharp(one, { raw })
+    .resize(size, size)
+    .raw()
+    .toBuffer({ resolveWithObject: true });
   const step = small.info.channels;
   return Uint8Array.from({ length: size * size }, (_, i) => small.data[i * step]);
 };
@@ -46,4 +54,6 @@ if (what === "relief") {
   }
   write(planes);
 }
-await sharp(out, { raw: { width: size, height: size, channels: 4 } }).png().toFile(to);
+await sharp(out, { raw: { width: size, height: size, channels: 4 } })
+  .png()
+  .toFile(to);
