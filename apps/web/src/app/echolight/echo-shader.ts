@@ -31,6 +31,9 @@ const VOICES: Record<SoundKind, [string, number, number]> = {
 const half = THREE.DataUtils.toHalfFloat;
 
 /** What every echo-lit material shares. */
+/** Offsets up to two squares away. */
+const AROUND = Array.from({ length: 25 }, (_, k) => [(k % 5) - 2, Math.floor(k / 5) - 2]);
+
 export class Echoes {
   readonly uniforms = {
     uTime: { value: 0 },
@@ -107,7 +110,13 @@ export class Echoes {
         const v = at(i, j);
         out[o] = half(Math.min(200, v));
         if (v >= FAR) continue;
-        out[o + 3] = half(1 - buried[j * w + i]);
+        // Where the sound dies inside solid rock its light fades first, or the
+        // map's own squares would show.
+        let edge = 1;
+        if (buried[j * w + i] > 0)
+          for (const [a, b] of AROUND)
+            if (at(i + a, j + b) >= FAR) edge = Math.min(edge, (Math.hypot(a, b) - 1) / 2);
+        out[o + 3] = half((1 - buried[j * w + i]) * edge);
         // Which way it was going, so light falls from where it came.
         const slope = (a: number, b: number) =>
           a < FAR && b < FAR ? (b - a) / 2 : a < FAR ? v - a : b < FAR ? b - v : 0;

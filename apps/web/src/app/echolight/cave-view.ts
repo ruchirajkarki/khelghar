@@ -437,7 +437,7 @@ export class CaveView {
       want.y = cave.exit.y - 1;
       this.creatures.colony(
         FROM.set(cave.exit.x - 2, cave.exit.y - 14, -1),
-        TO.set(cave.exit.x + 0.8, cave.exit.y + 2, -2.4),
+        TO.set(cave.exit.x + 0.3, cave.exit.y - 0.9, -2.4),
         this.finale,
         dt,
         this.level === "low" ? 18 : 30,

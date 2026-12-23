@@ -299,7 +299,7 @@ function carveChunk(cave: Cave, rock: Rock, x0: number, y0: number, cell: number
         }
         const s = clearance(cave, x, y) - Math.max(-x, -y, x - cave.width, y - cave.height, 0);
         // Sound only soaks a little way into rock, so its cut face fades out.
-        const buried = (step(-2.4, -0.4, s) * (1 - step(0.9, FRONT, z) * 0.7)) ** 2;
+        const buried = (step(-1.65, -0.3, s) * (1 - step(0.9, FRONT, z) * 0.7)) ** 2;
         const moss =
           sample(cave, cave.moss, x, y) *
           step(-0.2, 0.5, noise(x * 0.8, y * 0.8, z * 0.8) + 0.45 + Q.y * 0.3);
@@ -371,7 +371,7 @@ function face(cave: Cave): THREE.BufferGeometry {
   const nx = Math.ceil((cave.width + MARGIN * 2) / s);
   const ny = Math.ceil((cave.height + MARGIN * 2) / s);
   const deep = (x: number, y: number) =>
-    clearance(cave, x, y) - Math.max(-x, -y, x - cave.width, y - cave.height, 0) < -1.5;
+    clearance(cave, x, y) - Math.max(-x, -y, x - cave.width, y - cave.height, 0) < -1.75;
   for (let j = 0; j < ny; j++) {
     let from = -1;
     const y = -MARGIN + j * s;
@@ -457,7 +457,7 @@ function dress(cave: Cave, rock: Rock, models: Models, random: Random, growth: n
         wet * 0.5,
         flow,
         thin,
-        shade * near * step(-2, -0.4, clearance(cave, x, y)) * (z > 1.2 ? 0.6 : 1),
+        shade * near * step(-1.65, -0.4, clearance(cave, x, y)) * (z > 1.2 ? 0.6 : 1),
       ];
     });
   };

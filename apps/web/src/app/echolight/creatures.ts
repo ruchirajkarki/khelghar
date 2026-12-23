@@ -312,7 +312,8 @@ export class Creatures {
   private drops: THREE.Mesh[] = [];
   private me = newFlier();
   private fliers: Flier[] = [];
-  private flock: { flier: Flier; rig: Rig; at: THREE.Vector3; seed: number }[] = [];
+  /** `far` runs from 0 in the cave to 1, lost against the sky. */
+  private flock: { flier: Flier; rig: Rig; at: THREE.Vector3; seed: number; far: number }[] = [];
   private rock: Rock | null = null;
 
   /** Each time the bat's wings come down. */
@@ -511,9 +512,9 @@ export class Creatures {
       poseBat(r, f, 0, time + i);
     });
     for (const f of this.flock) {
-      f.rig.root.visible = f.at.y > -50;
+      f.rig.root.visible = f.at.y > -50 && f.far < 1;
       if (!f.rig.root.visible) continue;
-      placeBat(f.rig, f.at.x, f.at.y, f.at.z, 0.72, f.flier);
+      placeBat(f.rig, f.at.x, f.at.y, f.at.z, 0.72 * (1 - 0.85 * f.far), f.flier);
       poseBat(f.rig, f.flier, 0, time + f.seed);
     }
 
@@ -837,6 +838,7 @@ export class Creatures {
         rig: this.rig("bat-far"),
         at: V(),
         seed: i,
+        far: 0,
       }));
     }
     for (const f of this.flock) {
@@ -847,7 +849,9 @@ export class Creatures {
       const before = f.at.x;
       f.at.lerpVectors(from, to, k);
       f.at.x += Math.cos(turn) * wide;
-      f.at.y += Math.sin(turn * 0.7) * wide * 0.5 + Math.max(0, go - 1) * 9;
+      f.far = clamp((go - 0.85) / 1.1);
+      f.at.y += Math.sin(turn * 0.7) * wide * 0.5;
+      f.at.x += f.far * Math.cos(f.seed * 2.4) * 2.2;
       f.at.z += Math.sin(turn) * 1.1;
       if (go < 0) f.at.y = -99;
       steer(
