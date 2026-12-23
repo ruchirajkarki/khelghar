@@ -39,6 +39,7 @@ const nextConfig: NextConfig = {
     "@khelghar/momo-shop",
     "@khelghar/rafting",
     "@khelghar/pottery",
+    "@khelghar/burrowbound",
     "@khelghar/mokshapat",
     "@khelghar/ludo",
     "@khelghar/safari",
