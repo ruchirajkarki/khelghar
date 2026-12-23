@@ -864,6 +864,24 @@ export class Battle {
       aimX /= l;
       aimZ /= l;
       want = l > 1 ? 1 : 0;
+    } else if (goal.type === "whale" && s.side === "tin" && t?.kind !== "raft") {
+      // Nobody goes near that thing. Hold off the beach, bow towards it.
+      const w = this.whale?.ship.body;
+      const back = 9 - b.z + (s.id - 1) * 0.6;
+      const across = (s.id - 1) * 4.2 - b.x;
+      const l = Math.hypot(across, back);
+      if (l > 2.2) {
+        aimX = across / l;
+        aimZ = back / l;
+        want = 1;
+      } else if (w) {
+        aimX = w.x - b.x;
+        aimZ = w.z - b.z;
+        const d = Math.hypot(aimX, aimZ) + 0.01;
+        aimX /= d;
+        aimZ /= d;
+        want = 0;
+      }
     } else if (t && s.spec.ram > 0) want = 1;
     else if (t && s.spec.keep) {
       const gap = far - s.spec.keep;
@@ -905,7 +923,7 @@ export class Battle {
       const d2 = dx * dx + dz * dz;
       const r =
         (o.spec.hull.long + s.spec.hull.long) * 0.55 +
-        (o.kind === "duck" ? 1.5 : o.kind === "bomb" ? 1 : 0);
+        (o.kind === "duck" ? 1.5 : o.kind === "bomb" ? 1.8 : 0);
       if (d2 < r * r && !(s.spec.ram > 0 && o.side === "pirate")) {
         const d = Math.sqrt(d2) + 0.01;
         ex += (dx / d) * (1 - d / r) * 1.6;
@@ -1197,7 +1215,7 @@ export class Battle {
     for (const s of this.ships) {
       if (s === p.from || s.gone || s.body.sunk || (s.side === p.side && s.kind !== "duckling"))
         continue;
-      if (s.side === p.side) continue;
+      if (s.side === p.side || s.kind === "bomb") continue;
       const b = s.body;
       const dx = p.x - b.x;
       const dy = p.y - b.y;
@@ -1228,7 +1246,6 @@ export class Battle {
         }
         this.tell("hit", p.x, p.y, p.z, p.kind === "jet" ? 0.12 : p.harm * 5, s.kind);
       } else {
-        if (s.kind === "bomb" && p.kind !== "jet") s.fizz = Math.min(s.fizz < 0 ? 9 : s.fizz, 0.5);
         b.kick(p.vx * 0.015, 0, p.vz * 0.015, 0, 0, 0);
         this.tell("clang", p.x, p.y, p.z, 0.4, s.kind);
       }
@@ -1247,7 +1264,7 @@ export class Battle {
         for (const o of this.ships) {
           if (o.side === "none" || o.gone || o.body.sunk || o.kind === "whale") continue;
           const r = o.spec.hull.long * 0.5 + 0.75;
-          if (this.time - s.born > 1.2 && Math.hypot(o.body.x - b.x, o.body.z - b.z) < r) {
+          if (this.time - s.born > 2.4 && Math.hypot(o.body.x - b.x, o.body.z - b.z) < r) {
             s.fizz = 0.9;
             this.tell("fuse", b.x, 0.4, b.z, 1, "bomb");
             break;

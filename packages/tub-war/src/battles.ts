@@ -39,7 +39,7 @@ export const CAMPAIGN: Chapter[] = [
       par: 35,
       trick: "wave-sink",
       seed: 11,
-      luck: 2,
+      luck: 2.2,
     },
   },
   {
@@ -71,7 +71,7 @@ export const CAMPAIGN: Chapter[] = [
       par: 80,
       trick: "double",
       seed: 12,
-      luck: 1.5,
+      luck: 1.8,
     },
   },
   {
@@ -102,6 +102,8 @@ export const CAMPAIGN: Chapter[] = [
       par: 95,
       trick: "sky-shot",
       seed: 13,
+      luck: 1.5,
+      foes: 1.25,
     },
   },
   {
@@ -130,7 +132,7 @@ export const CAMPAIGN: Chapter[] = [
       par: 95,
       trick: "surf-ram",
       seed: 14,
-      luck: 1.35,
+      luck: 2.2,
     },
   },
   {
@@ -157,7 +159,8 @@ export const CAMPAIGN: Chapter[] = [
       par: 75,
       trick: "drain-sink",
       seed: 15,
-      luck: 1.2,
+      luck: 1.7,
+      foes: 1.2,
     },
   },
   {
@@ -203,7 +206,7 @@ export const CAMPAIGN: Chapter[] = [
       par: 85,
       trick: "double",
       seed: 21,
-      luck: 1.2,
+      luck: 1.9,
     },
   },
   {
@@ -241,6 +244,8 @@ export const CAMPAIGN: Chapter[] = [
       par: 85,
       trick: "ice-hit",
       seed: 22,
+      luck: 2,
+      foes: 1.1,
     },
   },
   {
@@ -272,7 +277,8 @@ export const CAMPAIGN: Chapter[] = [
       par: 60,
       trick: "wave-sink",
       seed: 31,
-      luck: 1.5,
+      luck: 1.4,
+      foes: 1.3,
     },
   },
   {
@@ -311,7 +317,8 @@ export const CAMPAIGN: Chapter[] = [
       par: 105,
       trick: "double",
       seed: 32,
-      luck: 1.15,
+      luck: 1.3,
+      foes: 1.45,
     },
   },
   {
@@ -350,7 +357,8 @@ export const CAMPAIGN: Chapter[] = [
       par: 100,
       trick: "wave-sink",
       seed: 41,
-      luck: 1.25,
+      luck: 1.6,
+      foes: 1.4,
     },
   },
   {
@@ -391,7 +399,8 @@ export const CAMPAIGN: Chapter[] = [
       par: 90,
       trick: "bomb-sink",
       seed: 42,
-      luck: 1.2,
+      luck: 1.8,
+      foes: 1.2,
     },
   },
   {
@@ -436,7 +445,8 @@ export const CAMPAIGN: Chapter[] = [
       par: 110,
       trick: "double",
       seed: 51,
-      luck: 1.2,
+      luck: 1.4,
+      foes: 1.4,
     },
   },
   {
@@ -482,7 +492,8 @@ export const CAMPAIGN: Chapter[] = [
       par: 130,
       trick: "duck-hit",
       seed: 52,
-      luck: 1.35,
+      luck: 1.5,
+      foes: 1.5,
     },
   },
   {
@@ -530,7 +541,8 @@ export const CAMPAIGN: Chapter[] = [
       par: 120,
       trick: "surf-ram",
       seed: 61,
-      luck: 1.5,
+      luck: 1.3,
+      foes: 1.6,
     },
   },
   {
@@ -540,17 +552,12 @@ export const CAMPAIGN: Chapter[] = [
       id: "leviathan",
       place: "sea",
       name: "The Leviathan",
-      brief: "Guns only tickle it. When its mouth opens, wash a bath bomb in.",
+      brief: "It coughs up bath bombs. When its mouth opens, wash them back in.",
       goal: { type: "whale" },
       berths: [
         { x: -4, z: 5 },
         { x: 0, z: 6.4 },
         { x: 4, z: 5 },
-      ],
-      things: [
-        { kind: "bomb", x: -4.6, z: 1, side: "none" },
-        { kind: "bomb", x: 0.4, z: 1.6, side: "none" },
-        { kind: "bomb", x: 5, z: 0.6, side: "none" },
       ],
       waves: [
         { at: 0, ships: [{ kind: "whale", x: 0, z: -9, face: S }] },
@@ -561,7 +568,8 @@ export const CAMPAIGN: Chapter[] = [
       par: 150,
       trick: "bomb-sink",
       seed: 62,
-      luck: 1.8,
+      luck: 2.4,
+      foes: 1,
     },
   },
 ];

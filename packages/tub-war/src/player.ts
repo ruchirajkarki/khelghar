@@ -200,7 +200,7 @@ export class Player {
     offer: (s: Stroke | null, worth: number) => void,
   ) {
     const w = b.whale;
-    if (!w || !this.h.wise) return;
+    if (!w) return;
     const fx = f.body.r[2];
     const fz = f.body.r[8];
     const mx = f.body.x + fx * 5.2;

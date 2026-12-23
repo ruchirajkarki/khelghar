@@ -24,7 +24,6 @@ export interface Whale {
   heading: number;
   bombs: number;
   next: "slam" | "gape";
-  crate: number;
   /** Bombs swallowed at the last look, for the picture. */
   slams: number;
 }
@@ -42,7 +41,6 @@ export function newWhale(ship: Ship): Whale {
     heading: ship.body.heading,
     bombs: 0,
     next: "slam",
-    crate: 2,
     slams: 0,
   };
 }
@@ -52,7 +50,7 @@ export const WHALE = {
   mouth: 4.4,
   tail: -5.6,
   swallow: 1.75,
-  bomb: 0.24,
+  bomb: 0.37,
   stun: 7,
 };
 
@@ -105,11 +103,13 @@ export function stepWhale(b: Battle, w: Whale, dt: number) {
     face = Math.atan2(x - body.x, z - body.z);
     speed = Math.min(4, Math.hypot(x - body.x, z - body.z) * 1.2);
     depth = -1.75;
-    if (w.t > 6.5 - angry * 2) go("rise");
+    if (w.t > 4.6 - angry) go("rise");
   } else if (w.mood === "rise") {
     // Turns to face you (or away, to use its tail) while bubbles come up.
     face = Math.atan2(to.x - body.x, to.z - body.z) + (w.next === "slam" ? Math.PI * 0.72 : 0);
     depth = -2 + smooth(0.8, 2.4, w.t) * 2;
+    if (w.next === "gape" && Math.hypot(to.x - body.x, to.z - body.z) > 9.5) speed = 2.6;
+    if (w.next === "gape" && w.t > 1.9 && w.t - dt <= 1.9) spout(b, w);
     if (w.t > 2.6) {
       w.next === "slam" ? go("slam") : go("gape");
       w.next = w.next === "slam" ? "gape" : "slam";
@@ -158,6 +158,13 @@ export function stepWhale(b: Battle, w: Whale, dt: number) {
         const dz = s.body.z - mz;
         const ahead = dx * fx + dz * fz;
         const off = Math.abs(dx * fz - dz * fx);
+        if (s.kind === "bomb" && ahead > -1 && ahead < 9 && off < 1.2 + ahead * 0.55) {
+          // Bombs are light: the current has them.
+          const l = Math.hypot(dx, dz) + 0.01;
+          const k = dt * 3.2 * (1 - ahead / 12);
+          s.body.vx -= (dx / l) * k;
+          s.body.vz -= (dz / l) * k;
+        }
         if (ahead < -1.2 || ahead > WHALE.swallow || off > 1.6) continue;
         if (s.kind === "bomb") {
           s.gone = true;
@@ -178,7 +185,7 @@ export function stepWhale(b: Battle, w: Whale, dt: number) {
         }
       }
     }
-    if (w.t > 6.4 + angry) go("dive");
+    if (w.t > 7.5) go("dive");
   } else if (w.mood === "gulp") {
     depth = -0.2;
     wantJaw = w.t < 0.3 ? 1 : 0;
@@ -224,15 +231,27 @@ export function stepWhale(b: Battle, w: Whale, dt: number) {
   const pitch =
     w.mood === "rise" ? -0.12 * Math.sin(w.t * 1.2) : w.mood === "slam" ? -0.1 * w.tail : 0;
   pose(ship, w.heading, pitch, roll);
-  // Bath bombs keep drifting in: a crate of them went down with a fizz layer.
-  w.crate -= dt;
-  if (w.crate <= 0) {
-    w.crate = 7;
-    if (b.ships.filter((o) => o.kind === "bomb" && !o.gone).length < 4) {
-      const side = b.time % 2 < 1 ? 1 : -1;
-      b.add({ kind: "bomb", x: side * (4 + (b.time % 3)), z: 5 + (b.time % 4), side: "none" }, 1.4);
-    }
+}
+
+/** Clears its throat: the bath bombs it swallowed come out of the blowhole and land in front of it. */
+function spout(b: Battle, w: Whale) {
+  const { body } = w.ship;
+  const fx = Math.sin(w.heading);
+  const fz = Math.cos(w.heading);
+  const old = b.ships.filter((s) => s.kind === "bomb" && !s.gone);
+  for (const s of old.slice(0, Math.max(0, old.length - 2))) s.gone = true;
+  for (let i = -1; i <= 1; i++) {
+    const s = b.add(
+      { kind: "bomb", x: body.x + fx * 2.4, z: body.z + fz * 2.4, side: "none" },
+      2.6,
+    );
+    // Up in an arc, to come down a few lengths ahead of the mouth.
+    const far = 6.6 + (i === 0 ? 1.4 : 0);
+    s.body.vy = 7;
+    s.body.vx = (fx * far + fz * i * 2.3) / 1.9;
+    s.body.vz = (fz * far - fx * i * 2.3) / 1.9;
   }
+  b.tell("whale", body.x + fx * 2.4, 1.4, body.z + fz * 2.4, 1, "spout");
 }
 
 function pose(ship: Ship, heading: number, pitch: number, roll: number) {
