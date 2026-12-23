@@ -19,6 +19,7 @@ before changing the game, and update the doc in the same change.
 | Dashain Ping                          | [ping.md](ping.md)                         | Playable                |
 | Mask Dance                            | [mask-dance.md](mask-dance.md)             | Playable                |
 | Everest Climb                         | [everest.md](everest.md)                   | Playable                |
+| Five of Me                            | [five-of-me.md](five-of-me.md)             | Playable                |
 | Lukamari (hide and seek)              | [lukamari.md](lukamari.md)                 | Playable                |
 | Tihar Lights                          | [tihar-lights.md](tihar-lights.md)         | Playable                |
 | Foldlands                             | [foldlands.md](foldlands.md)               | Playable                |

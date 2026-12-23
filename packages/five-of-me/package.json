@@ -1,0 +1,20 @@
+{
+  "name": "@khelghar/five-of-me",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Five of Me: rooms in a stopped clock tower where your earlier runs play again beside you. Fixed-step integer simulation, rooms, recordings and marks. Pure TypeScript, no rendering.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "mutate": "stryker run ../../stryker.config.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}
