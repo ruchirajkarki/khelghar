@@ -80,6 +80,7 @@ export function TowerMap({
                     open={open.has(def.id)}
                     next={def === next}
                     pane={LOOKS[s.id].wall}
+                    wide={s.rooms.length < 5}
                     onEnter={onEnter}
                   />
                 ))}
@@ -98,6 +99,7 @@ function Window({
   open,
   next,
   pane,
+  wide,
   onEnter,
 }: {
   def: RoomDef;
@@ -105,6 +107,8 @@ function Window({
   open: boolean;
   next: boolean;
   pane: string;
+  /** Fewer windows on this storey, so more room for each name. */
+  wide: boolean;
   onEnter: (def: RoomDef) => void;
 }) {
   const got = [marks.done, marks.few, marks.quick];
@@ -114,7 +118,7 @@ function Window({
       disabled={!open}
       onClick={() => onEnter(def)}
       data-next={next || undefined}
-      className="group flex w-[61px] flex-col items-center sm:w-[92px]"
+      className={`group flex ${wide ? "w-[76px]" : "w-[61px]"} flex-col items-center sm:w-[92px]`}
     >
       <svg viewBox="0 0 48 58" className="h-[52px] w-[43px] sm:h-[48px] sm:w-10" aria-hidden>
         <path d="M3 57V25a21 21 0 0142 0v32z" fill={INK} />

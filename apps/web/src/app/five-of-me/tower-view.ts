@@ -287,8 +287,8 @@ export class TowerView {
         if (!isStone(x, y)) continue;
         const out = Math.max(-x - 0.5, x - w + 0.5, -y - 0.5, y - h + 0.5, 0);
         // The cut wall sinks into the dark away from the room.
-        const shade = out ? 0.5 * 0.6 ** out : 0.86;
-        if (shade < 0.03) continue;
+        const shade = out ? 0.5 * 0.52 ** out : 0.86;
+        if (shade < 0.006) continue;
         put(`stone${Math.abs((x * 7 + y * 13 + x * y) % 3)}`, x, y, 0, 1, shade);
         if (!out && y + 1 < h && !isStone(x, y + 1)) put(`floor${(x + y) & 1}`, x, y + 1.012);
       }
@@ -302,6 +302,21 @@ export class TowerView {
       for (let c = 0; c < 3; c++) col.setComponent(i, c, col.getComponent(i, c) * k);
     }
     still.push(wall);
+    // Under an open floor the shaft goes on down into the dark.
+    const pit = solid[0].some((stone) => !stone);
+    if (pit) {
+      const rows = 5;
+      for (let k = 0; k < rows; k++) {
+        const g = slabOf([w + 1, 1, 0.1], [w / 2, -1 - k, WALL_Z - 0.05], look.wall);
+        const at = g.getAttribute("position");
+        const c = g.getAttribute("color");
+        for (let i = 0; i < at.count; i++) {
+          const by = 0.62 * clamp01(1 + (at.getY(i) + 0.5) / rows) ** 2;
+          for (let q = 0; q < 3; q++) c.setComponent(i, q, c.getComponent(i, q) * by);
+        }
+        still.push(g);
+      }
+    }
     this.furnish(put, still);
 
     // Things on the wall that belong to the puzzle.
@@ -494,7 +509,8 @@ export class TowerView {
       if (storey !== "loft" && taken.some((t) => Math.abs(t.x - x) < t.r)) continue;
       if (this.room!.parts.some((p) => p.def.kind === "exit" && Math.abs(p.x + 0.5 - x) < 1))
         continue;
-      for (let y = -1; y < h + 1; y++) put("post", x, y, -1.5, 1, 0.7);
+      for (let y = solid[0].every(Boolean) ? 0 : -5; y < h + 1; y++)
+        put("post", x, y, -1.5, 1, y < 0 ? 0.7 * (1 + y / 5) ** 2 : 0.7);
     }
     // Two lanterns, high up, either side.
     this.lamps.forEach((lamp, i) => {
@@ -892,8 +908,10 @@ export class TowerView {
     const swing = lerp(-0.5, 0.42, ease(shot.through));
     const yaw = k * swing;
     const tilt = lerp(0.09, 0.2, k);
-    const d = dist * lerp(1, 0.8, k);
-    const tx = lerp(cx, lerp(cx, this.focus.x, 0.55), k);
+    // A phone held upright has no width to spare: stay back, so the door stays in sight.
+    const tall = camera.aspect < 1;
+    const d = dist * lerp(1, tall ? 1.02 : 0.8, k);
+    const tx = lerp(cx, lerp(cx, this.focus.x, tall ? 0.1 : 0.55), k);
     const ty = lerp(cy, lerp(cy, this.focus.y, 0.45), k);
     camera.position.set(
       tx + d * Math.sin(yaw) * Math.cos(tilt),
