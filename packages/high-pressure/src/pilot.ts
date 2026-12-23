@@ -95,6 +95,7 @@ export class Pilot {
   private trying = { id: -1, t: 0, flame: 0 };
   private rest = false;
   private blind = 0;
+  private floors = 0;
   private chase = { id: -1, since: 0 };
   private skipFor = new Map<number, number>();
   private toss = false;
@@ -156,6 +157,10 @@ export class Pilot {
   private choose() {
     const g = this.g;
     this.log.jobs++;
+    if (g.place.finale) {
+      this.carryLight(g.place.finale);
+      return;
+    }
     if (g.held.length > 0) {
       const more =
         g.held.every((h) => h.def.kind === "cat") && g.held.length < 4
@@ -221,11 +226,29 @@ export class Pilot {
         return;
       }
       this.stand(fire.p, 6.5, fire.n);
-      if (this.path.length === 0) this.skipFor.set(1000 + fire.id, g.time + 5);
+      if (this.path.length === 0) this.skipFor.set(1000 + fire.id, g.time + 9);
       return;
     }
     this.job = { do: "none" };
     this.path = [];
+  }
+
+  /** The last call: from one brazier to the next, and up. */
+  private carryLight(end: NonNullable<Game["place"]["finale"]>) {
+    const g = this.g;
+    const f = g.folk.find((q) => q.def.kind === "spark");
+    if (!f) return;
+    if (f.state !== "held") {
+      this.job = { do: "fetch", folk: f };
+      this.route(f.p, 0.7);
+      return;
+    }
+    const last = g.lastWarm;
+    const here = end.warmth[last];
+    const warm = g.warmth > 0.93 || (dist(here, g.p) > 3.4 && g.warmth > 0.25);
+    const to = warm ? (last + 1 < end.warmth.length ? end.warmth[last + 1] : end.lamp) : here;
+    this.job = { do: "thing", at: to, near: 1.6 };
+    this.route(vec(to.x, to.y - 0.6, to.z), 1.5);
   }
 
   private route(to: Vec, near: number) {
@@ -259,7 +282,7 @@ export class Pilot {
         from.z = p.z;
         return this.g.solids.clear(from, mark);
       },
-      { fear: 6 },
+      { goal: at, short: far, fear: 6, most: 30000 },
     );
     this.path = way ?? [];
   }
@@ -327,7 +350,11 @@ export class Pilot {
       this.lastAt = { ...g.p };
       if (this.stuck > 2) {
         this.log.stuck++;
-        this.nav.refresh();
+        const fell = g.weak.filter((w) => w.fell).length;
+        if (fell !== this.floors) {
+          this.floors = fell;
+          this.nav.refresh();
+        }
         this.think = 0;
         this.path = [];
         this.stuck = 0;

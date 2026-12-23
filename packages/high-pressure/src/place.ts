@@ -28,7 +28,9 @@ export type Mat =
   | "gravel"
   | "bark"
   | "paper"
-  | "brass";
+  | "brass"
+  | "checker"
+  | "leather";
 
 export interface Look {
   mat: Mat;
@@ -192,6 +194,18 @@ export interface GustDef {
   above: number;
 }
 
+/** The fire's next idea. */
+export interface WaveDef {
+  /** Comes when this many are out, or at this many seconds, whichever is first. */
+  saved: number;
+  time: number;
+  fires: { at: Vec; r: number }[];
+  /** Starts with a bang here. */
+  bang?: Vec;
+  who?: string;
+  line: string;
+}
+
 export interface Line {
   /** When it is said. */
   on: "start" | "near" | "saved" | "fires" | "wheel" | "end";
@@ -226,6 +240,7 @@ export interface Place {
   shells: ShellDef[];
   glimpses: GlimpseDef[];
   gusts: GustDef[];
+  waves: WaveDef[];
   lines: Line[];
   hydrants: { at: Vec; hose: number }[];
   /** Foam canisters. */

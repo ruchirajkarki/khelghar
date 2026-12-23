@@ -162,7 +162,7 @@ export class Nav {
   seek(
     a: Vec,
     done: (i: number, p: Vec, kind: number) => boolean,
-    o: { goal?: Vec; fear?: number; most?: number } = {},
+    o: { goal?: Vec; fear?: number; most?: number; short?: number } = {},
   ): Vec[] | null {
     this.stamp++;
     if (o.fear) this.warm();
@@ -187,7 +187,9 @@ export class Nav {
       start = best;
     }
     const goal = o.goal;
-    const guess = (p: Vec) => (goal ? Math.hypot(p.x - goal.x, p.y - goal.y, p.z - goal.z) : 0);
+    const short = o.short ?? 0;
+    const guess = (p: Vec) =>
+      goal ? Math.max(0, Math.hypot(p.x - goal.x, p.y - goal.y, p.z - goal.z) - short) : 0;
     this.mark[start] = this.stamp;
     this.cost[start] = 0;
     this.from[start] = -1;

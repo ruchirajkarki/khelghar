@@ -202,8 +202,8 @@ export type GameEvent =
   | { do: "drench"; p: Vec }
   | { do: "groan" | "crash"; p: Vec; name: string }
   | { do: "bang"; p: Vec; power: number; colour: string }
-  | { do: "foam"; p: Vec }
-  | { do: "bread" | "content"; p: Vec }
+  | { do: "foam" | "sneeze" | "cold"; p: Vec }
+  | { do: "bread" | "content" | "wave"; p: Vec }
   | { do: "say"; who: string; text: string }
   | { do: "glimpse"; n: number }
   | { do: "won" | "lost" };
@@ -298,6 +298,7 @@ export class Game {
   private said = new Set<number>();
   private hit: Hit = { t: 0, n: vec(), solid: null as unknown as Solid };
   private endWait = 0;
+  waves = 0;
 
   constructor(place: Place) {
     this.place = place;
@@ -386,7 +387,7 @@ export class Game {
       this.fire.around(f.at, f.r, (s) => {
         if (s.shell < 0) this.fire.light(s, 0.75);
       });
-    this.fire.foresee();
+    this.fire.foresee(place.waves.map((w) => ({ time: w.time, fires: w.fires })));
     this.fire.step(0);
     for (const d of place.weak) {
       const solid = this.names.get(d.solid);
@@ -1627,10 +1628,57 @@ export class Game {
     });
 
     // Handed over.
-    if (this.held.length > 0 && this.gone <= 0 && this.finaleDone() === null) {
+    if (this.held.length > 0 && this.gone <= 0 && !this.held.some((f) => f.def.kind === "spark")) {
       if (flat(this.p, c.p) < T.hand && Math.abs(this.p.y - c.p.y) < 2.4)
         for (const f of this.held.splice(0)) this.deliver(f, false);
     }
+    if (this.place.finale) this.keepWarm();
+  }
+
+  /** The brazier the little one was last warm at. */
+  lastWarm = 0;
+
+  private keepWarm() {
+    const end = this.place.finale!;
+    const f = this.folk.find((q) => q.def.kind === "spark");
+    if (!f || f.out) return;
+    if (f.state === "thrown") return;
+    const near = this.fire.warmth(vec(f.p.x, f.p.y + 0.2, f.p.z), 2.7);
+    end.warmth.forEach((w, i) => {
+      if (dist(w, f.p) < 3) this.lastWarm = i;
+    });
+    if (near > 0.08) this.warmth += DT * 0.42;
+    else if (f.state === "held") this.warmth -= DT * (this.mode === "fly" ? 0.052 : 0.036);
+    this.warmth = clamp(this.warmth, 0, 1);
+    // It sneezes a doused brazier alight again.
+    if (this.tick % 90 === 0 && this.warmth > 0.15)
+      this.fire.around(f.p, 3.2, (s) => {
+        if (s.flame <= 0) {
+          s.wet = 0;
+          this.fire.light(s, 0.5);
+          this.emit({ do: "sneeze", p: { ...f.p } });
+        }
+      });
+    if (this.warmth <= 0) this.homeAgain(f);
+    if (f.state === "held" && dist(this.p, end.lamp) < 2.3) {
+      this.held = [];
+      f.p = { ...end.lamp };
+      f.go("safe");
+      this.phase = "won";
+      this.say("end");
+      this.emit({ do: "won" });
+    }
+  }
+
+  /** Too cold, or in the sea: it wriggles off to the last fire it knew. */
+  private homeAgain(f: Folk) {
+    const w = this.place.finale!.warmth[this.lastWarm];
+    this.held = this.held.filter((h) => h !== f);
+    f.p = vec(w.x + 0.9, w.y - 0.8, w.z);
+    f.v = vec();
+    f.go("wait");
+    this.warmth = 0.7;
+    this.emit({ do: "cold", p: { ...f.p } });
   }
 
   private canHold(f: Folk): boolean {
@@ -1699,7 +1747,7 @@ export class Game {
 
   /** Heat and smoke wear them down. Nobody gets hurt: they get cross. */
   private bother(f: Folk) {
-    if (f.def.secret) return;
+    if (f.def.secret || f.def.kind === "spark") return;
     if (this.tick % 6 !== f.id % 6) return;
     const dt = DT * 6;
     const p = vec(f.p.x, f.p.y + 0.6, f.p.z);
@@ -1715,6 +1763,10 @@ export class Game {
   }
 
   private leaves(f: Folk) {
+    if (f.def.kind === "spark") {
+      this.homeAgain(f);
+      return;
+    }
     f.nerve = 0;
     f.soot = 1;
     f.go("cross");
@@ -1783,10 +1835,6 @@ export class Game {
     }
   }
 
-  private finaleDone(): boolean | null {
-    return this.place.finale ? false : null;
-  }
-
   result(): Result {
     const kept = this.fire.standing();
     const cross = this.folk.filter((f) => f.state === "cross" && !f.def.secret).length;
@@ -1816,10 +1864,34 @@ export class Game {
       }
     }
     if (this.tick % 6 !== 0) return;
+    if (this.place.finale) {
+      // The keeper's braziers never run out.
+      for (const s of this.fire.spots) if (s.left > 0) s.left = FUELS[s.fuel].lasts;
+      return;
+    }
     if (this.fire.burning === 0) this.say("fires");
-    if (this.fire.standing() < LOST_AT && !this.place.finale) {
+    if (this.fire.standing() < LOST_AT) {
       this.phase = "lost";
       this.emit({ do: "lost" });
+      return;
+    }
+    const wave = this.place.waves[this.waves];
+    if (wave) {
+      const out = this.folk.filter((f) => f.out && !f.def.secret).length;
+      const quiet = this.fire.burning === 0 && this.time > 20;
+      if (out >= wave.saved || this.time > wave.time || quiet) {
+        this.waves++;
+        if (wave.bang)
+          this.emit({ do: "bang", p: { ...wave.bang }, power: 1.4, colour: "#ff9a3c" });
+        for (const f of wave.fires)
+          this.fire.around(f.at, f.r, (s) => {
+            if (s.shell >= 0 || s.left <= 0) return;
+            s.wet = Math.min(s.wet, 0.2);
+            this.fire.light(s, 0.5);
+          });
+        this.emit({ do: "wave", p: { ...wave.fires[0].at } });
+        this.emit({ do: "say", who: wave.who ?? "Station", text: wave.line });
+      }
       return;
     }
     if (this.waiting().length === 0 && this.fire.burning === 0 && this.fire.embers === 0) {

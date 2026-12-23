@@ -223,5 +223,9 @@ export function bakery() {
       text: "Forty years old, that sourdough. It's never risen this fast.",
     },
   );
+  b.wave(2, 75, "It's got into the roof! Up you go.", [
+    [4, 9.4, -4, 1.7],
+    [9.6, 10, -5, 1.6],
+  ]);
   return b.done();
 }

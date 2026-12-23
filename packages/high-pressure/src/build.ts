@@ -77,6 +77,7 @@ export class Build {
       shells: [],
       glimpses: [],
       gusts: [],
+      waves: [],
       lines: [],
       hydrants: [],
       foam: [],
@@ -376,6 +377,24 @@ export class Build {
 
   fire(x: number, y: number, z: number, r = 1.4) {
     this.place.fires.push({ at: vec(x, y, z), r });
+    return this;
+  }
+
+  /** Later trouble: [x, y, z, r] for each new fire. */
+  wave(
+    saved: number,
+    time: number,
+    line: string,
+    fires: [number, number, number, number][],
+    bang?: P3,
+  ) {
+    this.place.waves.push({
+      saved,
+      time,
+      line,
+      fires: fires.map(([x, y, z, r]) => ({ at: vec(x, y, z), r })),
+      bang: bang ? v3(bang) : undefined,
+    });
     return this;
   }
 

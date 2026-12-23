@@ -293,11 +293,22 @@ export class Fire {
   private worst = 0;
 
   /** Burn it all down in our heads, then put everything back. */
-  foresee() {
+  foresee(later: { time: number; fires: { at: Vec; r: number }[] }[] = []) {
     const was = this.spots.map((s) => [s.left, s.flame, s.heat, s.sulk, s.burnt ? 1 : 0]);
     const rooms = this.rooms.map((r) => [r.smoke, r.heat]);
     this.step(0);
-    for (let i = 0; i < 1400 && this.burning > 0; i++) this.step(0.3);
+    let next = 0;
+    for (let i = 0; i < 1600 && (this.burning > 0 || next < later.length); i++) {
+      const w = later[next];
+      if (w && i * 0.3 >= w.time) {
+        next++;
+        for (const f of w.fires)
+          this.around(f.at, f.r, (s) => {
+            if (s.shell < 0) this.light(s, 0.5);
+          });
+      }
+      this.step(0.3);
+    }
     let left = 0;
     for (const s of this.spots) left += s.left;
     this.worst = Math.min(0.9, left / Math.max(1, this.total));

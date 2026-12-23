@@ -6,6 +6,6 @@ export * from "./hose";
 export * from "./models";
 export * from "./pilot";
 export * from "./place";
-export { bakery } from "./places/bakery";
+export { ORDER, PLACES, placeById } from "./places";
 export * from "./solids";
 export * from "./vec";
