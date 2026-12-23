@@ -13,7 +13,7 @@ from sculpt import *
 OUT = sys.argv[1]
 SIZE = 1024
 A = lambda *v: np.array(v, F)
-C = {k: lin(v) for k, v in dict(shell="#5b4a40", dark="#2f2622", pale="#a58f78", joint="#b79c84", red="#7c4634", spine="#1f1815", mouth="#6b3a34").items()}
+C = {k: lin(v) for k, v in dict(shell="#5b4a40", dark="#2f2622", pale="#a58f78", joint="#96806c", red="#6b4535", spine="#1f1815", mouth="#6b3a34").items()}
 
 # Bones: legs lie flat and straight out sideways; the game bends them.
 FEMUR, TIBIA, TARSUS = 1.62, 1.72, 0.52
@@ -98,7 +98,7 @@ def paint_shell(p, n):
     rgb = mix(rgb, C["red"], spots * 0.45 * smooth(0, 0.06, y))
     rim = smooth(0.42, 0.48, np.hypot((x - 0.06) / 0.86, z)) * smooth(-0.3, -0.2, x)
     rgb = mix(rgb, C["joint"], rim * 0.4)
-    return {"rgb": rgb, "rough": np.clip(0.36 + fbm(p, 20, 2, 3) * 0.12 + seam * 0.2, 0.2, 0.8), "thin": 0.0}
+    return {"rgb": rgb, "rough": np.clip(0.46 + fbm(p, 20, 2, 3) * 0.16 + seam * 0.2, 0.2, 0.8), "thin": 0.0}
 
 
 at = Atlas(SIZE)
@@ -134,7 +134,7 @@ def paint_leg(p, n):
     band = np.exp(-(((z - 0.03) / 0.045) ** 2)) + np.exp(-(((z - 0.97) / 0.05) ** 2)) + 0.45 * np.exp(-(((z - 0.55) / 0.06) ** 2))
     rgb = mix(rgb, C["joint"], np.clip(band, 0, 1) * 0.65)
     rgb = mix(rgb, C["red"], smooth(0.75, 0.95, z) * 0.35)
-    return {"rgb": rgb, "rough": np.clip(0.34 + fbm(p, 14, 2, 2) * 0.12, 0.2, 0.7), "thin": 0.05}
+    return {"rgb": rgb, "rough": np.clip(0.46 + fbm(p, 14, 2, 2) * 0.16, 0.2, 0.7), "thin": 0.05}
 
 
 LEG = (0.67, 0, 0.85, 0.66)
@@ -173,7 +173,7 @@ rng = np.random.default_rng(3)
 HEADS = {n: A(*h) for n, _, h in BONES}
 for tag, s in (("r", 1), ("l", -1)):
     for i in range(3):
-        thick = (0.085, 0.09, 0.086)[i]
+        thick = (0.066, 0.07, 0.067)[i]
         for bone, L, r0, r1, rings in ((f"femur{i}.{tag}", FEMUR, thick, thick * 0.72, 10), (f"tibia{i}.{tag}", TIBIA, thick * 0.6, thick * 0.34, 9), (f"tarsus{i}.{tag}", TARSUS, thick * 0.32, thick * 0.16, 6)):
             h = HEADS[bone]
             m = segment(L, r0, r1, 8, rings)

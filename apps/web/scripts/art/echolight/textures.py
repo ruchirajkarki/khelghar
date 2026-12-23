@@ -27,8 +27,8 @@ LAYERS = [
 ]
 # How much of the photo's own colour to keep, and its brightness: the cave's
 # kind of rock tints it in the game.
-KEEP = [0.55, 0.4, 0.55, 0.65, 1.0, 0.5]
-LEVEL = [0.46, 0.42, 0.5, 0.4, 0.2, 0.34]
+KEEP = [0.55, 0.22, 0.45, 0.65, 0.72, 0.5]
+LEVEL = [0.46, 0.42, 0.5, 0.4, 0.105, 0.34]
 # Flowstone is smooth and pale: its photo is of cracked marble, so calm it down.
 CONTRAST = [0.85, 0.85, 0.38, 1, 1, 0.8]
 RELIEF = [1.25, 1.1, 0.75, 1.0, 1.0, 1.2]

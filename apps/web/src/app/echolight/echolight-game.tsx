@@ -23,6 +23,7 @@ import { CaveView } from "./cave-view";
 import { Controls } from "./controls";
 import { BreathMark, MARKS, MothMark, PupMark } from "./marks";
 import { better, loadProgress, marksIn, type Progress, saveProgress, streak } from "./progress";
+import { guessLevel, LEVELS, type Level } from "./quality";
 import { CaveSounds } from "./sounds";
 
 const AIDS = [0, 0.05, 0.16];
@@ -85,6 +86,11 @@ export function EcholightGame() {
   const [touch] = useState(() => matchMedia("(pointer: coarse)").matches);
   const tonight = useMemo(() => nepalDate(Date.now()), []);
 
+  /** What's being drawn now. In auto it starts as a guess and drops if the device struggles. */
+  const level = useRef<Level>(
+    progress.settings.picture === "auto" ? guessLevel() : progress.settings.picture,
+  );
+
   const host = useRef<HTMLDivElement>(null);
   const words = useRef<HTMLDivElement>(null);
   const ring = useRef<SVGSVGElement>(null);
@@ -123,12 +129,12 @@ export function EcholightGame() {
   }, [teach]);
 
   /** A cave flies itself behind the title, calling now and then. */
-  const demo = useCallback(() => {
+  const demo = useCallback(async () => {
     demoCave.current ??= makeCave(CAVES[0]);
     const g = new Game(demoCave.current);
     game.current = g;
     pilot.current = new Pilot(g);
-    view.current?.show(g);
+    await view.current?.show(g);
   }, []);
 
   useEffect(() => {
@@ -141,21 +147,31 @@ export function EcholightGame() {
         aid: AIDS[p.settings.light],
         linger: LINGERS[p.settings.linger],
         calm,
+        level: level.current,
       });
     } catch {
       setScreen({ at: "failed" });
       return;
     }
+    v.onLevel = (l) => {
+      level.current = l;
+    };
     view.current = v;
+    window.dispatchEvent(new CustomEvent("echolight-view", { detail: v }));
     const s = new CaveSounds();
     sounds.current = s;
     let dead = false;
-    v.load().then(
-      () => {
-        if (dead) return;
-        demo();
-        setScreen({ at: "title" });
-      },
+    const ready = async () => {
+      await v.load();
+      if (dead) return;
+      await demo();
+      if (dead) return;
+      setScreen({ at: "title" });
+      // The deeper caves' creatures and the finer rock can come while you play.
+      v.loadRest().catch((e) => console.warn("Echolight's later art failed to load", e));
+    };
+    ready().then(
+      () => {},
       (e) => {
         console.warn("Echolight models failed to load", e);
         if (!dead) setScreen({ at: "failed" });
@@ -172,7 +188,10 @@ export function EcholightGame() {
   }, [demo]);
 
   useEffect(() => {
+    const { picture } = progress.settings;
+    if (picture !== "auto") level.current = picture;
     view.current?.set({
+      level: level.current,
       aid: AIDS[progress.settings.light],
       linger: LINGERS[progress.settings.linger],
       calm: matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -317,13 +336,13 @@ export function EcholightGame() {
         }
         const events = g.step(input);
         if (!events.length) continue;
-        v.hear(events, g.time);
+        v.hear(events, g);
         if (!mine) continue;
         sounds.current?.hear(events, g);
         onEvents(events, g);
       }
       if (mine) sounds.current?.hear([], g);
-      if (auto && g.status === "home") demo();
+      if (auto && g.status === "home") void demo();
       v.panel = mine ? 0 : 1;
       v.draw(g, dt);
 
@@ -447,13 +466,21 @@ export function EcholightGame() {
   }, [pause]);
 
   const begin = useCallback(
-    (cave: Cave, at: Where) => {
+    async (cave: Cave, at: Where) => {
       const g = new Game(cave);
+      setScreen({ at: "digging" });
+      try {
+        // Building the rock takes a moment. Someone may have left meanwhile.
+        if (!(await view.current?.show(g))) return;
+      } catch (e) {
+        console.warn("Echolight couldn't build the cave", e);
+        setScreen({ at: "failed" });
+        return;
+      }
       game.current = g;
       pilot.current = null;
       for (const c of captions.current) c.el.remove();
       captions.current = [];
-      view.current?.show(g);
       live.current.where = at;
       setWhere(at);
       flown.current = 0;
@@ -477,16 +504,19 @@ export function EcholightGame() {
       sounds.current?.unlock();
       sounds.current?.setOn(soundOn);
       setCopied(false);
-      if (at !== "night") return begin(makeCave(CAVES[at]), at);
+      if (at !== "night") {
+        void begin(makeCave(CAVES[at]), at);
+        return;
+      }
       setScreen({ at: "digging" });
       // Let the message appear: finding a fair cave takes a moment.
-      setTimeout(() => begin(nightCave(tonight), at), 60);
+      setTimeout(() => void begin(nightCave(tonight), at), 60);
     },
     [begin, soundOn, tonight],
   );
 
   const leave = useCallback(() => {
-    demo();
+    void demo();
     sounds.current?.still();
     setNote("");
     setLesson(null);
@@ -547,6 +577,14 @@ export function EcholightGame() {
         names={["Off", "On"]}
         value={settings.captions ? 1 : 0}
         onPick={(n) => keep({ ...progress, settings: { ...settings, captions: n === 1 } })}
+      />
+      <Choice
+        label="Picture"
+        names={["Auto", "Low", "Medium", "High"]}
+        value={settings.picture === "auto" ? 0 : LEVELS.indexOf(settings.picture) + 1}
+        onPick={(n) =>
+          keep({ ...progress, settings: { ...settings, picture: n ? LEVELS[n - 1] : "auto" } })
+        }
       />
       <Choice
         label="Sound"
@@ -879,7 +917,7 @@ export function EcholightGame() {
 
       {(at === "loading" || at === "digging") && (
         <p className="absolute inset-0 flex items-center justify-center bg-black">
-          {at === "loading" ? "Hanging in the dark" : "Finding tonight's cave"}
+          {at === "loading" ? "Hanging in the dark" : "Feeling the way in"}
         </p>
       )}
       {at === "failed" && (

@@ -13,8 +13,16 @@ const [, , what, from, to, sizeText] = process.argv;
 const size = +sizeText;
 
 // The fourth channel is data, not see-through: resize every channel on its own.
-const channel = (file, k) =>
-  sharp(file).ensureAlpha().extractChannel(k).resize(size, size).raw().toBuffer();
+const channel = async (file, k) => {
+  // Pull the channel out first: sharp blends colour by alpha as it resizes.
+  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const one = Buffer.alloc(info.width * info.height);
+  for (let i = 0; i < one.length; i++) one[i] = data[i * 4 + k];
+  const raw = { width: info.width, height: info.height, channels: 1 };
+  const small = await sharp(one, { raw }).resize(size, size).raw().toBuffer({ resolveWithObject: true });
+  const step = small.info.channels;
+  return Uint8Array.from({ length: size * size }, (_, i) => small.data[i * step]);
+};
 const a = (k) => channel(`${from}_a.png`, k);
 const b = (k) => channel(`${from}_b.png`, k);
 const out = Buffer.alloc(size * size * 4);

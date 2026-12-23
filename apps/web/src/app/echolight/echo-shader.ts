@@ -301,7 +301,7 @@ float through(vec3 n, vec3 v, vec3 l) {
 }
 
 vec3 finish(vec3 c) {
-  c = c / (1.0 + c * 0.26);
+  c = c / (1.0 + c * 0.42);
   return pow(max(c, 0.0), vec3(1.0 / 2.2));
 }
 
@@ -442,11 +442,11 @@ void main() {
     if (vPos.y < q.z) {
       /* Under water: greener with depth, crossed by moving light. */
       float dep = q.z - vPos.y;
-      deep = exp(-vec3(0.42, 0.13, 0.16) * dep * 1.5);
+      deep = exp(-vec3(0.3, 0.17, 0.18) * dep * 1.4);
       vec2 u = vPos.xz * 0.2 + vec2(0.0, vPos.y * 0.12);
       float t1 = uTime * mix(0.05, 0.015, uCalm);
       float web = texture2D(uDetail, u + t1).a * texture2D(uDetail, u * 1.31 - t1 * 0.8).a;
-      deep *= 0.72 + web * 5.0;
+      deep *= 0.72 + web * 3.0;
     }
   }
   skin *= mix(1.0, 0.58, wet * (1.0 - isMoss));
@@ -567,7 +567,7 @@ void main() {
   /* Its own faint light, from above and behind, so you can find yourself in the dark. */
   if (uSelf > 0.0) {
     strike(n, v, normalize(vec3(-0.35, 0.8, 0.55)), uRim * uSelf, rough, thin, soft, shine);
-    soft += uRim * uSelf * 0.16;
+    soft += uRim * uSelf * 0.1;
     warm += uRim * uSelf * through(n, v, normalize(vec3(0.3, 0.4, -0.9))) * 0.3;
   }
   float rim = pow(1.0 - abs(dot(n, v)), 3.0);
@@ -575,7 +575,7 @@ void main() {
   o += skin * uBlood * warm * thin * 1.7;
   /* Glass: light runs about inside and leaves by the edges. */
   o += uGlass * (skin * gTotal * (0.35 + rim * 1.6) + gBright[0] * float(gCount > 0) * pow(max(0.0, dot(reflect(-v, n), normalize(vec3(0.3, 0.6, 0.7)))), 30.0) * 2.0);
-  o += gFront * skin * 0.45 + uRim * rim * uSelf * 0.12;
+  o += gFront * skin * 0.45 + uRim * rim * uSelf * 0.42;
   gl_FragColor = vec4(finish(o), 1.0);
 }`;
 

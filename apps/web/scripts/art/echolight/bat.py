@@ -130,7 +130,7 @@ def body(pup):
 
 C = {k: lin(v) for k, v in {
     "back": "#8b6b4c", "back2": "#5c432f", "belly": "#c4ab86", "skin": "#8a5c4b", "skin2": "#5c3a30",
-    "lip": "#a86a5c", "gum": "#a5484a", "eye": "#0c0807", "wing": "#4a342b", "wing2": "#2c1f1b",
+    "lip": "#a86a5c", "gum": "#a5484a", "eye": "#0c0807", "wing": "#4a3a31", "wing2": "#2b221e",
     "vein": "#5e2720", "bone": "#7a5a4a", "ear": "#8a6e5e", "ear2": "#64493d",
 }.items()}
 
@@ -546,7 +546,7 @@ def build(name, pup, faces, fur, gltf, maps):
 
     long = lambda p: (0.052 + 0.035 * smooth(0.05, 0.25, p[:, 0]) * smooth(0.42, 0.33, p[:, 0]) - 0.03 * smooth(0.36, 0.46, p[:, 0])) * (1.05 if pup else 1.0)
     tree = cKDTree(m.v)
-    for fine, count, wide, more in ((True, fur, 0.0046, 0.92), (False, fur // 9, 0.0036, 1.3)):
+    for fine, count, wide, more in ((True, fur, 0.0046 if not pup else 0.0075, 0.92), (False, fur // 9, 0.0036, 1.3)):
         h, roots = hairs(m.v, m.n, m.t, m.w, count, lambda p: long(p) * more, wide * (1.2 if pup else 1), lay, 3 + fine, furry, 0.5 if pup else 0.34, fine=fine)
         h.uv = m.uv[tree.query(roots)[1]]
         parts.append(h)
@@ -560,7 +560,7 @@ def build(name, pup, faces, fur, gltf, maps):
 
 
 g = Gltf()
-build("bat", False, 4600, 6400, g, None)
+build("bat", False, 4000, 5600, g, None)
 if not DRAFT:
-    build("pup", True, 2400, 3400, g, None)
+    build("pup", True, 1500, 1500, g, None)
 g.save(f"{OUT}/bat.glb")

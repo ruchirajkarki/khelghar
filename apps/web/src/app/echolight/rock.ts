@@ -23,7 +23,7 @@ const FRONT = 1.7;
 const DEEP = 7.6;
 const BACK = -DEEP - 1.3;
 /** One mesh covers this many units each way, so whole pieces can be skipped. */
-const CHUNK = 11;
+const CHUNK = 7.6;
 /** Rock drawn past the map's edge. */
 const MARGIN = 4;
 
@@ -474,6 +474,9 @@ function dress(cave: Cave, rock: Rock, models: Models, random: Random, growth: n
     if (gap < 1.1 || gap > 13) continue;
     const roof = v3(x, y + up, z);
     const floor = v3(x, y - down, z);
+    // Leave the way out open to the sky.
+    if (cave.exit !== cave.start && Math.hypot(cave.exit.x - x, cave.exit.y - 1.6 - y) < 6.2)
+      continue;
     if (busy(x, roof.y, z, 1.2) || busy(x, floor.y, z, 1.1)) continue;
     const mossy = sample(cave, cave.moss, x, roof.y - 0.3);
     const wetFloor = poolAt(cave, x, floor.y + 0.3) >= 0;

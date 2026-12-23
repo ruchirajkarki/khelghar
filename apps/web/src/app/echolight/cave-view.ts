@@ -460,6 +460,13 @@ export class CaveView {
     this.camera.setViewOffset(w, h, ox * this.aside, oy * this.aside, w, h);
     this.dust.material.uniforms.uCentre.value.set(this.eye.x, this.eye.y, -0.3);
     this.creatures.update(game, dt);
+    const tall = (this.span * (1 + ease * 0.1)) / 2;
+    this.creatures.cull(
+      this.eye.x,
+      this.eye.y,
+      tall * this.camera.aspect * (1 + this.aside),
+      tall * (1 + this.aside),
+    );
     // Whole pieces of cave that no light can reach aren't drawn at all.
     for (const m of this.pieces) {
       const s = m.geometry.boundingSphere;
@@ -552,7 +559,7 @@ void main() {
   float a = atan(v.y, v.x);
   float blade = pow(n(vec2(a * 46.0, 3.0)), 3.0) * 0.2 * smoothstep(0.1, 0.9, v.y);
   float hole = smoothstep(1.0, 0.965, edge + blade);
-  vec2 m = (v - vec2(1.2, 0.8)) / 1.05;
+  vec2 m = (v - vec2(1.3, 0.1)) / 1.05;
   float r = length(m);
   /* A ball lit from the side, wearing the real moon's face. */
   float z = sqrt(max(0.0, 1.0 - r * r));

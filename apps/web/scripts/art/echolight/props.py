@@ -114,14 +114,14 @@ stone("column", column, (-1.35, -2.15, -1.35), (1.35, 2.15, 1.35), 0.055, 1500, 
 # Soda straws: hollow, glassy, each with a drop on its way.
 rng = np.random.default_rng(6)
 parts = []
-for i in range(15):
+for i in range(12):
     a, r = rng.uniform(0, 6.28), 0.42 * rng.random() ** 0.6
     L, w = rng.uniform(0.35, 1.25), rng.uniform(0.013, 0.021)
     x, z = np.cos(a) * r, np.sin(a) * r
     lean = rng.normal(0, 0.012, 2)
     pts = [(x + lean[0] * u * L, 0.06 - u * L, z + lean[1] * u * L) for u in np.linspace(0, 1, 5)]
-    parts.append(tube(pts, w * np.array([1.9, 1.12, 1, 1.06, 0.95]), 6))
-    parts.append(tube([(pts[-1][0], pts[-1][1] + 0.004, pts[-1][2]), (pts[-1][0], pts[-1][1] - w * 0.9, pts[-1][2]), (pts[-1][0], pts[-1][1] - w * 1.9, pts[-1][2])], [w * 0.95, w * 1.0, w * 0.15], 6))
+    parts.append(tube(pts, w * np.array([1.9, 1.12, 1, 1.06, 0.95]), 4))
+    parts.append(tube([(pts[-1][0], pts[-1][1] + 0.004, pts[-1][2]), (pts[-1][0], pts[-1][1] - w * 0.9, pts[-1][2]), (pts[-1][0], pts[-1][1] - w * 1.9, pts[-1][2])], [w * 0.95, w * 1.0, w * 0.15], 4))
 m = join(*parts)
 m.shade[:] = 1
 m.thin = 0.75
@@ -131,7 +131,7 @@ print("straws", len(m.t))
 
 def drape(name, wide, tall, seed):
     """A curtain of calcite: a thin folded sheet hanging along a line."""
-    n, k = 44, 12
+    n, k = 34, 7
     V, sh = [], []
     for side in (1, -1):
         for i in range(n):
@@ -176,7 +176,7 @@ for i, (path, faces) in enumerate(zip(["namaqualand_boulder_02", "rock_07", "nam
     t = inv.reshape(-1)[t]
     t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
     # Then gather its points onto a loose grid, so it can be thinned evenly.
-    cell = np.round(v2 / np.ptp(v2, 0).max() * 30).astype(int)
+    cell = np.round(v2 / np.ptp(v2, 0).max() * 17).astype(int)
     _, inv = np.unique(cell, axis=0, return_inverse=True)
     inv = inv.reshape(-1)
     count = np.bincount(inv)[:, None]
@@ -272,7 +272,7 @@ def solid(name, field, lo, hi, step, faces, rect, paint, reach=0.08, tex=512, wh
     return m
 
 
-m = solid("mushrooms", shrooms, (-0.5, -0.08, -0.42), (0.55, 0.88, 0.45), 0.0125, 1500, (0, 0, 0.36, 0.36), paint_shrooms)
+m = solid("mushrooms", shrooms, (-0.5, -0.08, -0.42), (0.55, 0.88, 0.45), 0.0125, 1000, (0, 0, 0.36, 0.36), paint_shrooms)
 print("mushrooms", len(m.t))
 g.mesh("mushrooms", [(m, "props")])
 
@@ -306,7 +306,7 @@ def paint_root(p, n):
     return {"rgb": rgb, "rough": 0.88 - worn * 0.35, "thin": 0.0}
 
 
-m = solid("perch", ROOT.field, (-1.15, -0.72, -0.25), (1.0, 1.0, 0.35), 0.0175, 1900, (0.36, 0, 0.78, 0.42), paint_root)
+m = solid("perch", ROOT.field, (-1.15, -0.72, -0.25), (1.0, 1.0, 0.35), 0.0175, 1200, (0.36, 0, 0.78, 0.42), paint_root)
 print("perch", len(m.t))
 g.mesh("perch", [(m, "props")])
 
@@ -343,7 +343,7 @@ def paint_bone(p, n):
     return {"rgb": rgb, "rough": 0.62 + stain * 0.25, "thin": 0.05}
 
 
-m = solid("bones", BONE.field, (-1.05, -0.1, -0.5), (1.35, 0.36, 0.6), 0.0145, 3000, (0, 0.44, 0.52, 0.96), paint_bone, whole=False)
+m = solid("bones", BONE.field, (-1.05, -0.1, -0.5), (1.35, 0.36, 0.6), 0.0145, 1700, (0, 0.44, 0.52, 0.96), paint_bone, whole=False)
 print("bones", len(m.t))
 g.mesh("bones", [(m, "props")])
 
@@ -408,13 +408,13 @@ for name, seed, count, tall in (("crystal_a", 3, 11, 1.65), ("crystal_b", 11, 8,
 
 # --- Moss: a cushion of fronds. Colour comes from the game's moss. --------------------
 
-for name, seed, wide, count in (("moss_a", 3, 0.62, 330), ("moss_b", 5, 0.4, 190)):
+for name, seed, wide, count in (("moss_a", 3, 0.62, 120), ("moss_b", 5, 0.4, 66)):
     cushion = lambda p: ellipsoid((0, -0.09, 0), (wide, 0.2, wide * 0.9))(p) - fbm(p, 5, 3, seed) * 0.05
-    v, t = mesh_field(cushion, (-0.8, -0.05, -0.8), (0.8, 0.35, 0.8), 0.05, 150)
+    v, t = mesh_field(cushion, (-0.8, -0.05, -0.8), (0.8, 0.35, 0.8), 0.05, 90)
     n = gradient(cushion, v, 0.02)
     base = Mesh(v, t, None, n, None, np.full(len(v), 0.55))
     r2 = np.random.default_rng(seed)
-    h, _ = hairs(v, n, t, None, count, 0.15, 0.016, lambda p, nn: r2.normal(0, 1, p.shape), seed, lambda p: smooth(-0.02, 0.05, p[:, 1]), 1.25)
+    h, _ = hairs(v, n, t, None, count, 0.17, 0.026, lambda p, nn: r2.normal(0, 1, p.shape), seed, lambda p: smooth(-0.02, 0.05, p[:, 1]), 1.25)
     m = join(base, h)
     print(name, len(m.t))
     g.mesh(name, [(m, "moss")])

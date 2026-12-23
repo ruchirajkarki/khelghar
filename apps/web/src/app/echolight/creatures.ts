@@ -324,9 +324,9 @@ export class Creatures {
   /** Fetch creatures by name. Asking twice costs nothing. */
   async load(names: Creature[]) {
     const LOOK: Record<Creature, SkinLook> = {
-      bat: { rim: "#ffeedd", self: 0.85, keep: 0.45, blood: "#e8a48c" },
+      bat: { tint: "#ffffff", rim: "#fff1e2", self: 1.5, keep: 0.45, blood: "#d9a68e" },
       "bat-far": { rim: "#ffdcc4", self: 0.3, keep: 0.8 },
-      pup: { rim: "#ffdcc4", self: 0.34, keep: 0.85, blood: "#e8a48c" },
+      pup: { rim: "#ffdcc4", self: 0.34, keep: 0.85, blood: "#d9a68e" },
       moth: { keep: 2, blood: "#ffd08a" },
       snag: { keep: 0.42, felt: 1.5, blood: "#ff6a4a" },
       eel: { keep: 0.42, felt: 1.5, blood: "#ff8a6a" },
@@ -343,7 +343,7 @@ export class Creatures {
           // Lost pups give off no light of their own: only an echo finds them.
           this.materials.set(
             "lost",
-            skinMaterial(this.echoes, maps, { keep: 1.8, blood: "#e8a48c" }),
+            skinMaterial(this.echoes, maps, { keep: 1.8, blood: "#d9a68e" }),
           );
         }
       }),
@@ -468,7 +468,7 @@ export class Creatures {
       steer(f, bat.vx, bat.vy, bat.facing, dt, this.calm);
       f.fright = damp(f.fright, nearby ? 0.7 : 0, 4, dt);
       const bob = this.calm ? 0 : Math.sin(f.beat) * -0.05 * f.effort;
-      placeBat(you, bat.x, bat.y + bob, 0, 1.02, f);
+      placeBat(you, bat.x, bat.y + bob, 0, 1.12, f);
       poseBat(you, f, 0, time);
     }
     game.pups.forEach((p, i) => {
@@ -806,6 +806,20 @@ export class Creatures {
     h0.quaternion.copy(s0.quaternion).invert().multiply(Q1);
     h0.quaternion.multiply(Q2.setFromEuler(E1.set(0, 0, m.gape * 0.3)));
     rig.turn("jaw", 0, 0, 0.05 - m.gape * 0.9);
+  }
+
+  /** Leave out whoever is off the screen, or in the dark with no light of their own. */
+  cull(x: number, y: number, wide: number, tall: number) {
+    const near = (px: number, py: number, r: number) =>
+      Math.abs(px - x) < wide + r && Math.abs(py - y) < tall + r;
+    const seen = (r: Rig, size: number, lit: boolean) => {
+      const { position: p } = r.root;
+      r.mesh.visible = near(p.x, p.y, size) && (lit || this.echoes.lights(p.x, p.y, size));
+    };
+    this.pups.forEach((r) => seen(r, 1.6, r.mesh.material !== this.materials.get("lost")));
+    for (const r of this.moths) seen(r, 1, false);
+    for (const f of this.flock) seen(f.rig, 1.6, true);
+    for (const m of this.motions) seen(m.rig, 4.5, false);
   }
 
   /** The whole colony, streaming up and out. `t` counts from 0. */

@@ -18,9 +18,9 @@ export interface Quality {
 }
 
 export const QUALITY: Record<Level, Quality> = {
-  low: { ratio: 1.1, cell: 0.5, growth: 0.55, dust: 260, fine: false, relief: 0 },
-  medium: { ratio: 1.6, cell: 0.4, growth: 0.8, dust: 460, fine: true, relief: 0 },
-  high: { ratio: 2, cell: 0.33, growth: 1, dust: 800, fine: true, relief: 1 },
+  low: { ratio: 1.1, cell: 0.54, growth: 0.55, dust: 260, fine: false, relief: 0 },
+  medium: { ratio: 1.6, cell: 0.44, growth: 0.8, dust: 460, fine: true, relief: 0 },
+  high: { ratio: 2, cell: 0.35, growth: 1, dust: 800, fine: true, relief: 1 },
 };
 
 /** A guess from what the browser says about the device. It drops by itself if this was too hopeful. */
