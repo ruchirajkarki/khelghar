@@ -88,6 +88,7 @@ export class Builder {
     tag?: string,
   ) {
     const s = box(x0, x1, y0, y1, z0, z1, flags, tag);
+    s.area = this.at;
     this.shapes.push(s);
     return s;
   }
@@ -103,11 +104,13 @@ export class Builder {
     tag?: string,
   ) {
     const s = block(x, z, w, d, y0, y1, turn, flags, tag);
+    s.area = this.at;
     this.shapes.push(s);
     return s;
   }
   cyl(x: number, z: number, r: number, y0: number, y1: number, flags: number = F.CLIMB, tag?: string) {
     const s = cyl(x, z, r, y0, y1, flags, tag);
+    s.area = this.at;
     this.shapes.push(s);
     return s;
   }
@@ -124,6 +127,7 @@ export class Builder {
     tag?: string,
   ) {
     const s = slope(x, z, w, d, y0, top, end, turn, flags, tag);
+    s.area = this.at;
     this.shapes.push(s);
     return s;
   }

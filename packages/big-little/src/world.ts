@@ -50,6 +50,8 @@ export interface Shape {
   vz: number;
   spin: number;
   off?: boolean;
+  /** Which part of the world it was built with. */
+  area?: string;
 }
 
 export function box(

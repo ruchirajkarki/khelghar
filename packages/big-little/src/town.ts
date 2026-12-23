@@ -157,7 +157,7 @@ function houses(b: Builder) {
   one("g1", -20, 23, 7, 8, face.north, 6.2, 2.2, "board", 5, "Smokehouse");
   one("g2", -36, 23, 8, 8, face.north, 6.4, 2.4, "board", 1, "Boat shed");
   // Rope Walk.
-  one("r1", 18, 4.4, 8, 8.8, face.south, 7.4, 2.4, "plaster", 1, "Inn");
+  one("r1", 18, 4.4, 8, 8.8, face.south, 7.4, 2.4, "plaster", 1, "The Beetle & Bell");
   one("r2", 25.5, 4.4, 7, 8.8, face.south, 6.2, 2.2, "stone", 0);
   one("r3", 32.5, 4.4, 7, 8.8, face.south, 7.2, 2.2, "plaster", 5);
   one("r4", 40, 4.4, 8, 8.8, face.south, 6.4, 2.4, "brick", 3, "Rope works");
@@ -265,6 +265,9 @@ function furniture(b: Builder) {
   b.prop("postbox", 4.05, streetY(-17.4) + 0.12, -17.4, -Math.PI / 2);
   b.cyl(4.05, -17.4, 0.24, streetY(-17.4), streetY(-17.4) + 1.6, F.CLIMB | F.MINOR, "postbox");
 }
+
+/** Parts of the world that are drawn, and loaded, separately. */
+export const TOWN_AREAS = ["town", "gutter", "bakery", "clock", "harbour", "cove", "fair", "attic", "duck"];
 
 export interface Town {
   world: World;
