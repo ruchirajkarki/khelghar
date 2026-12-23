@@ -34,7 +34,7 @@ export const FUELS: Record<Fuel, FuelKind> = {
 
 export const FIRE = {
   /** Heat a full flame gives a neighbour one metre away, per second. */
-  pass: 0.085,
+  pass: 0.072,
   /** How far a flame reaches its neighbours. */
   reach: 1.95,
   up: 1.5,
@@ -43,14 +43,14 @@ export const FIRE = {
   grow: 0.3,
   cool: 0.02,
   /** What one parcel of water does to the flame under it. */
-  douse: 0.09,
-  soak: 0.075,
-  chill: 0.07,
+  douse: 0.15,
+  soak: 0.11,
+  chill: 0.11,
   /** Embers hotter than this come back... */
   ember: 0.42,
   /** ...after about this long. */
   sulk: 6,
-  dry: 0.03,
+  dry: 0.022,
 } as const;
 
 export interface Spot {
@@ -105,6 +105,7 @@ export class Fire {
     rooms: RoomDef[],
     private wind: Vec,
     private rng: Rng,
+    private pace = 1,
   ) {
     this.rooms = rooms.map((r) => ({ ...r, smoke: 0, open: 0, heat: 0 }));
   }
@@ -258,7 +259,7 @@ export class Fire {
           Math.max(1, s.flame - dt * 0.05),
           s.flame + dt * FIRE.grow * air * (s.flame + 0.15),
         );
-        const give = s.flame * kind.spread * air * FIRE.pass * dt;
+        const give = s.flame * kind.spread * air * FIRE.pass * this.pace * dt;
         for (const { to, k } of s.near) {
           const o = this.spots[to];
           if (o.flame > 0 || o.left <= 0) continue;
@@ -288,11 +289,33 @@ export class Fire {
     this.embers = embers;
   }
 
-  /** Share of everything that could burn that is still there. */
+  /** What would be left if nobody came. Set by foresee(). */
+  private worst = 0;
+
+  /** Burn it all down in our heads, then put everything back. */
+  foresee() {
+    const was = this.spots.map((s) => [s.left, s.flame, s.heat, s.sulk, s.burnt ? 1 : 0]);
+    const rooms = this.rooms.map((r) => [r.smoke, r.heat]);
+    this.step(0);
+    for (let i = 0; i < 1400 && this.burning > 0; i++) this.step(0.3);
+    let left = 0;
+    for (const s of this.spots) left += s.left;
+    this.worst = Math.min(0.9, left / Math.max(1, this.total));
+    this.spots.forEach((s, i) => {
+      [s.left, s.flame, s.heat, s.sulk] = was[i];
+      s.burnt = was[i][4] === 1;
+    });
+    this.rooms.forEach((r, i) => {
+      [r.smoke, r.heat] = rooms[i];
+    });
+    this.events.length = 0;
+  }
+
+  /** Share still standing of all that this fire could take. */
   standing(): number {
     let left = 0;
     for (const s of this.spots) left += s.left;
-    return this.total > 0 ? left / this.total : 1;
+    return this.total > 0 ? clamp((left / this.total - this.worst) / (1 - this.worst), 0, 1) : 1;
   }
 
   /** How hot it is at a spot, 0 to about 1 and up. */

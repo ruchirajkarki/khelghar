@@ -239,6 +239,8 @@ export interface Place {
   /** Seconds for the third star, and how much must still stand for the second. */
   par: number;
   keep: number;
+  /** How fast fire spreads here: 1 is usual. */
+  pace?: number;
   /** The last place plays by its own rule: keep the little one warm. */
   finale?: { lamp: Vec; warmth: Vec[] };
 }

@@ -366,6 +366,12 @@ export class Solids {
     return this.ray(p, this.way, max, this.hit) ? p.y - this.hit.t : Number.NEGATIVE_INFINITY;
   }
 
+  /** How steep the floor under a spot is, radians. */
+  slope(p: Vec): number {
+    const f = this.floor({ x: p.x, y: p.y + 0.4, z: p.z }, 1.4);
+    return f === Number.NEGATIVE_INFINITY ? 0 : Math.abs(this.hit.solid.tip);
+  }
+
   /** Is this spot within r of something solid? */
   blocked(p: Vec, r: number, skip?: Set<number>): boolean {
     this.skip = skip;

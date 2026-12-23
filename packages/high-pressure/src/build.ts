@@ -47,6 +47,7 @@ export class Build {
       start: P3;
       yaw?: number;
       sea?: number;
+      pace?: number;
     },
   ) {
     this.place = {
@@ -59,6 +60,7 @@ export class Build {
       wind: vec(rest.wind?.[0] ?? 0, 0, rest.wind?.[1] ?? 0),
       start: { at: v3(rest.start), yaw: rest.yaw ?? 0 },
       sea: rest.sea,
+      pace: rest.pace,
       par: rest.par,
       keep: rest.keep,
       solids: [],

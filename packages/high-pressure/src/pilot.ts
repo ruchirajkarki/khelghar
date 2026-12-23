@@ -56,7 +56,7 @@ export const HANDS: Record<"clumsy" | "fair" | "sharp", Hands> = {
     sloppy: 0.05,
     swap: 0.08,
     daft: 0,
-    wise: 1,
+    wise: 0.5,
   },
 };
 
@@ -95,6 +95,7 @@ export class Pilot {
   private trying = { id: -1, t: 0, flame: 0 };
   private rest = false;
   private blind = 0;
+  private chase = { id: -1, since: 0 };
   private skipFor = new Map<number, number>();
   private toss = false;
   /** For the tuning report. */
@@ -204,6 +205,15 @@ export class Pilot {
       }
     }
     if (fire) {
+      // Round and round after the same one: leave it for now.
+      const c = this.chase;
+      if (c.id !== fire.id) {
+        c.id = fire.id;
+        c.since = g.time;
+      } else if (g.time - c.since > 7) {
+        this.skipFor.set(1000 + fire.id, g.time + 6);
+        c.id = -1;
+      }
       this.job = { do: "douse", spot: fire };
       if (this.sees(fire.p, fire.n)) {
         this.path = [];
@@ -242,6 +252,7 @@ export class Pilot {
         const d = dist(p, at);
         if (d > far || d < 1.9) return false;
         if (this.g.fire.warmth(p, 1.6) > 0.15) return false;
+        if (this.g.solids.slope(p) > 0.25) return false;
         from.x = p.x;
         // From where your boots will really be.
         from.y = Math.max(p.y - 0.85, this.g.solids.floor(vec(p.x, p.y + 0.4, p.z), 1.4)) + 0.62;
@@ -335,8 +346,14 @@ export class Pilot {
     let z = 0;
     let fly = false;
     let spray = false;
-    const goal = this.follow();
     const job = this.job;
+    // In sight on the way there: that will do.
+    if (job.do === "douse" && this.path.length > 0 && this.tickEvery(8) && job.spot.flame > 0)
+      if (this.sees(job.spot.p, job.spot.n)) {
+        this.path = [];
+        this.blind = 0;
+      }
+    const goal = this.follow();
     if (this.fell > 0) this.fell -= DT;
     if (goal) {
       const dx = goal.x - g.p.x;
@@ -371,13 +388,23 @@ export class Pilot {
       }
       if (d > 1) this.wantYaw = Math.atan2(-dx, -dz);
       this.wantPitch = clamp(this.wantPitch * 0.94 - 0.012, -0.5, 0.4);
-      // Clear the way through flames.
-      const hot = this.inWay(goal);
-      if (hot && g.grounded) {
+      // Clear the way through flames, and hit what you pass.
+      const hot = g.grounded ? this.inWay(goal) : null;
+      if (this.tickEvery(12))
+        this.passing = this.hands.wise > 0.4 || g.held.length === 0 ? this.inReach() : null;
+      if (hot) {
         this.lookAt(hot);
         spray = true;
         x *= 0.25;
         z *= 0.25;
+      } else if (this.passing && this.passing.flame > 0 && !fly) {
+        this.lookAt(vec(this.passing.p.x, this.passing.p.y + 0.3, this.passing.p.z));
+        spray = Math.abs(turnTo(this.yaw, this.wantYaw)) < 0.5;
+        // Stop for it if it is worth stopping for.
+        if (job.do === "douse" && g.grounded) {
+          x *= 0.3;
+          z *= 0.3;
+        }
       }
     }
     if (job.do === "douse" && this.path.length === 0) {
@@ -502,10 +529,29 @@ export class Pilot {
     return to;
   }
 
+  private passing: Spot | null = null;
+
+  /** The nearest flame that could be hit from here. */
+  private inReach(): Spot | null {
+    const g = this.g;
+    const from = vec(g.p.x, g.p.y + 0.62, g.p.z);
+    const near: { s: Spot; d: number }[] = [];
+    g.fire.around(g.p, 7, (s) => {
+      if (s.flame > 0) near.push({ s, d: dist(s.p, g.p) });
+    });
+    near.sort((a, b) => a.d - b.d);
+    for (const { s, d } of near.slice(0, 5)) {
+      if (d < 1) continue;
+      const q = vec(s.p.x + s.n.x * 0.35, s.p.y + s.n.y * 0.35, s.p.z + s.n.z * 0.35);
+      if (g.solids.clear(from, q)) return s;
+    }
+    return null;
+  }
+
   /** A flame we are about to walk into. */
   private inWay(goal: Vec): Vec | null {
     const g = this.g;
-    if (g.held.length > 0 && g.held[0].def.kind !== "cat" && this.hands.wise > 0.5) return null;
+    if (g.held.length > 0 && g.held[0].def.kind !== "cat" && this.hands.react < 0.2) return null;
     const dx = goal.x - g.p.x;
     const dz = goal.z - g.p.z;
     const l = Math.hypot(dx, dz) || 1;

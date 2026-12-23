@@ -188,7 +188,7 @@ export interface Shell {
 
 export type GameEvent =
   | { do: "kick" | "land" | "bump" | "step"; p: Vec; hard: number }
-  | { do: "couple"; p: Vec }
+  | { do: "couple" | "snag"; p: Vec }
   | { do: "splash"; p: Vec; n: Vec; solid: Solid | null; foam: boolean }
   | { do: "steam"; p: Vec; much: number }
   | { do: "catch" | "out" | "back" | "spit"; p: Vec }
@@ -220,7 +220,8 @@ export interface Result {
   brass: number;
 }
 
-const LOST_AT = 0.3;
+/** Under this it is past saving. */
+const LOST_AT = 0.06;
 
 export class Game {
   readonly place: Place;
@@ -301,7 +302,7 @@ export class Game {
   constructor(place: Place) {
     this.place = place;
     this.rng = new Rng(hash(place.id));
-    this.fire = new Fire(place.rooms, place.wind, this.rng);
+    this.fire = new Fire(place.rooms, place.wind, this.rng, place.pace);
     this.props = place.props;
     for (const d of place.solids) {
       const s = this.solids.add({
@@ -385,7 +386,7 @@ export class Game {
       this.fire.around(f.at, f.r, (s) => {
         if (s.shell < 0) this.fire.light(s, 0.75);
       });
-    this.fire.events.length = 0;
+    this.fire.foresee();
     this.fire.step(0);
     for (const d of place.weak) {
       const solid = this.names.get(d.solid);
@@ -798,7 +799,10 @@ export class Game {
       p.x = this.tip.x;
       p.y = this.tip.y - 0.5;
       p.z = this.tip.z;
-    }
+      // Round one corner too many: the line pops off and they run you another.
+      if (sl > 0.3 || inp.fly) this.tug += DT;
+      if (this.tug > 1.5 && this.hose.bends.length > 2) this.reline();
+    } else this.tug = Math.max(0, this.tug - DT * 0.5);
     this.place.hydrants.forEach((h, i) => {
       if (i === this.hydrant || dist(h.at, p) > 1.7) return;
       this.hydrant = i;
@@ -834,6 +838,25 @@ export class Game {
       this.emit({ do: "fell", p: { ...p } });
     }
     this.say("near");
+  }
+
+  tug = 0;
+
+  private reline() {
+    this.tug = 0;
+    let best = this.hydrant;
+    let near = 1e9;
+    this.place.hydrants.forEach((h, i) => {
+      const d = dist(h.at, this.p);
+      if (d < near) {
+        near = d;
+        best = i;
+      }
+    });
+    this.hydrant = best;
+    this.pressure = Math.min(this.pressure, 0.35);
+    this.hose.couple(this.hosePoint(best), this.place.hydrants[best].hose, this.waist());
+    this.emit({ do: "snag", p: { ...this.p } });
   }
 
   private swing(w: Vec, rate: number) {
@@ -967,7 +990,9 @@ export class Game {
         this.solids.push(ball, BODY.r, (n, s) => {
           if (this.glass.has(s.id)) {
             const hard = Math.abs(v.x * n.x + v.y * n.y + v.z * n.z);
-            if (hard > 2.3) {
+            const lean = (this.glass.get(s.id) ?? 0) + 14 * DT;
+            this.glass.set(s.id, lean);
+            if (hard > 2.3 || lean > 14) {
               this.smash(s, 0);
               return;
             }
@@ -1095,7 +1120,7 @@ export class Game {
       const much = q.age < 0.7 ? 1 : 1 - (q.age - 0.7) * 0.9;
       if ((q.n + this.tick) % 4 === 0) {
         // Through the flames on the way.
-        const met = this.fire.pour(q.p, 0.95, 0.5 * much, q.foam);
+        const met = this.fire.pour(q.p, 1.05, 0.6 * much, q.foam);
         if (met > 0.4 && this.rng.next() < 0.3)
           this.emit({ do: "steam", p: { ...q.p }, much: met });
         this.splashOn(q, d);
@@ -1131,7 +1156,7 @@ export class Game {
 
   private lands(q: Parcel, n: Vec, solid: Solid, much: number) {
     const { p } = q;
-    const met = this.fire.pour(p, 1.2, 1.15 * much, q.foam);
+    const met = this.fire.pour(p, 1.5, 1.15 * much, q.foam);
     if (met > 0.3 && this.rng.next() < 0.5) this.emit({ do: "steam", p: { ...p }, much: met });
     this.emit({ do: "splash", p: { ...p }, n: { ...n }, solid, foam: q.foam });
     if (n.y > 0.5) {

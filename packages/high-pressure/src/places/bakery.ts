@@ -10,8 +10,9 @@ export function bakery() {
     wind: [1.2, 0],
     start: [-9, 0.3, 6.5],
     yaw: -Math.PI / 2,
-    par: 150,
-    keep: 0.72,
+    par: 130,
+    keep: 0.6,
+    pace: 0.75,
   });
   street(b, -24, 30, 0, 12);
   b.box("cobble", [-24, -0.6, -22], [30, 0, -1], { tint: "#8f8a80" });
