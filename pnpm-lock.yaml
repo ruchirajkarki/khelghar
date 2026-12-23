@@ -261,6 +261,9 @@ importers:
       '@khelghar/foldlands':
         specifier: workspace:*
         version: link:../../packages/foldlands
+      '@khelghar/high-pressure':
+        specifier: workspace:*
+        version: link:../../packages/high-pressure
       '@khelghar/holi':
         specifier: workspace:*
         version: link:../../packages/holi
@@ -565,6 +568,18 @@ importers:
         version: 4.1.12(@types/node@22.20.8)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
 
   packages/foldlands:
+    devDependencies:
+      '@types/node':
+        specifier: ^22
+        version: 22.20.8
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+      vitest:
+        specifier: ^4
+        version: 4.1.12(@types/node@22.20.8)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+
+  packages/high-pressure:
     devDependencies:
       '@types/node':
         specifier: ^22

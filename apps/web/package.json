@@ -32,6 +32,7 @@
     "@khelghar/ludo": "workspace:*",
     "@khelghar/mokshapat": "workspace:*",
     "@khelghar/momo-shop": "workspace:*",
+    "@khelghar/high-pressure": "workspace:*",
     "@khelghar/lukamari": "workspace:*",
     "@khelghar/mask-dance": "workspace:*",
     "@colyseus/sdk": "^0.18.10",
