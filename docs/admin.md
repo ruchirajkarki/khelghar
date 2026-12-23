@@ -67,8 +67,11 @@ One row per play in `game_play` (`packages/platform/src/db/game-play-schema.ts`,
 | Online table (all 22 online games)                      | the game finishes with at least one person at the table            | the game server: `onGameFinished()` to `POST /api/internal/plays` (Bearer secret)  |
 | Solo or same-screen mode of those games, in the browser | the game finishes                                                  | the browser: `countPlay()` (`apps/web/src/lib/count-play.ts`) to `POST /api/plays` |
 | Chungi, Khukuri Kingdoms, Legion Claim, Pottery         | a run, match or order starts (taking turns at Chungi is one play)  | the browser                                                                        |
+| Echolight                                               | a flight into a cave starts                                        | the browser                                                                        |
 | Akshar, Tihar Lights                                    | the first guess, or the first string on an empty board             | the browser                                                                        |
 | First Contact                                           | the first step forward in a visit                                  | the browser                                                                        |
+| Foldlands                                               | the first fold on a map (once per map each visit)                  | the browser                                                                        |
+| Party Line                                              | the first night you sit down to on a visit (`countVisit()`)        | the browser                                                                        |
 | Wobblekin                                               | the first race of a visit (`countVisit()`)                         | the browser                                                                        |
 | Chiya Pasal, Teahouse Trail, Yatra                      | the first thing done on a visit, walking included (`countVisit()`) | the browser                                                                        |
 

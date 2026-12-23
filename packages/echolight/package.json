@@ -1,0 +1,20 @@
+{
+  "name": "@khelghar/echolight",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Echolight: a blind bat in a dark cave. Caves, how sound travels, flight, hunters and pups, and a pilot that proves every cave can be finished. Pure TypeScript.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "mutate": "stryker run ../../stryker.config.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}

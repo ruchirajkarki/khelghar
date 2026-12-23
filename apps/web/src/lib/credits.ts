@@ -96,7 +96,7 @@ export const CREDITS: CreditSection[] = [
   {
     title: "Art, music and fonts",
     intro:
-      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. One voice in First Contact starts from the recording below. Wobblekin's sea, brook, gulls, splashes and knocks are cut from the recordings listed for it. The site bundles the fonts below, so Nepali and English text look the same on every device.",
+      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. One voice in First Contact and the sounds of Echolight, Foldlands, Party Line, Five of Me and Wobblekin start from recordings; all are listed below. The site bundles the fonts below, so Nepali and English text look the same on every device.",
     items: [
       {
         id: "first-contact-voice",
@@ -108,6 +108,37 @@ export const CREDITS: CreditSection[] = [
         sourceUrl:
           "https://commons.wikimedia.org/wiki/File:Tuvan_Internationale_Vocal,_Self_Recorded.wav",
         note: "Changed: cut into short pieces, bent in pitch and layered into new words.",
+      },
+      {
+        id: "party-line-exchange-sounds",
+        name: "Switchboard, telephone, plug, weather and stove recordings on Freesound",
+        by: "ortseng, unfa, meisterleise, DexD73, qubodup, SoundsofTheMachine, JORDI77RS, wwstudioswastaken, kgeshev, puppetmaster685719 and NeoSpica",
+        usedIn:
+          "Party Line (relays, plugs, keys, the bell, the wind, the stove and the hill giving way)",
+        license: "CC0 1.0 (each recording)",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://freesound.org/people/ortseng/sounds/859577/",
+        note: "Freesound numbers 859577, 170378, 170379, 332073, 634525, 183994, 844544, 840120, 624429, 378799, 627059 and 426174. Changed: cut, filtered, looped, and the sliding soil slowed down four times.",
+      },
+      {
+        id: "party-line-voices",
+        name: "Short Ghost and Horror Collection 001",
+        by: "LibriVox readers Glen Hallstrom, Joseph Langley, Kat Matfield and Naf",
+        usedIn: "Party Line (the murmur of people talking on the line)",
+        license: "Public domain",
+        licenseUrl: "https://librivox.org/pages/public-domain/",
+        sourceUrl: "https://librivox.org/short-ghost-and-horror-collection-001/",
+        note: "Changed: cut into pieces shorter than a word, shuffled and muffled, so no words are left.",
+      },
+      {
+        id: "font-kalam",
+        name: "Kalam (via Fontsource)",
+        by: "Indian Type Foundry; packaged by Fontsource",
+        usedIn: "Handwriting in Party Line (Latin only)",
+        license: "SIL Open Font License 1.1",
+        licenseUrl: "https://openfontlicense.org/",
+        sourceUrl: "https://fontsource.org/fonts/kalam",
+        note: "Self-hosted from apps/web/public/fonts, with the licence text. Unchanged.",
       },
       {
         id: "wobblekin-tide",
@@ -234,6 +265,26 @@ export const CREDITS: CreditSection[] = [
         usedIn: "In-game art in the games that have it, on top of the art drawn in code",
         license: "Generated for Khelghar with Google Gemini; Google's generative AI terms apply",
         note: "Cut out and packed into one sheet per game (apps/web/public/art). Each game falls back to its code-drawn art if the sheet doesn't load.",
+      },
+      {
+        id: "echolight-sounds",
+        name: "Fifteen field and studio recordings from freesound.org",
+        by: "Garuda1982 (bat echolocation, sound 755272), TheKingOfGeeks360 (chick, 826677), Selector (cave drops, 402929), Sclolex (cave drip, 177958), marc.om (Vieng Xai and Lod caves, 804853 and 806574), TurboFool (wings, 561009), Kragnour (pebbles, 475287), alegemaate (stone scrape, 667283), Tairblenn (wine glass, 549899), Karma-Ron (breathing, 547826), qubodup (teeth, 841350), Bon_Vivant_Pictures (crunch, 456366), ristooooo1 (bubbles, 539823) and benj500 (splash, 545823)",
+        usedIn: "Echolight (every sound in the caves)",
+        license: "CC0 1.0 (each one, checked on its own page)",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://freesound.org/",
+        note: "Changed: cut short, filtered, bent in pitch and layered. Any of them opens at freesound.org/s/ and its number. The script that cuts them is apps/web/scripts/art/echolight-sounds.py.",
+      },
+      {
+        id: "foldlands-sounds",
+        name: "Recordings of paper, a map, a stamp, a bell, oars, birds and crickets",
+        by: "Anthousai, kindofjo, jakobhandersen, Breviceps, eyesonlegs, krb21, I.fekry, steffcaffrey, SkibkaMusic, WhisperingEarth and Nox_Sound, on Freesound",
+        usedIn: "Foldlands (every sound)",
+        license: "CC0 1.0",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://freesound.org/",
+        note: "Freesound numbers 398896, 851276, 181053, 181054, 181055, 447931, 464302, 118606, 470710, 452379, 478973, 798842 and 482118. We cut, filtered, levelled and looped them (apps/web/scripts/art/foldlands-sounds.py).",
       },
     ],
   },

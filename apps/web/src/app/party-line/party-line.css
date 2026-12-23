@@ -1,0 +1,55 @@
+/* Kalam, for anything written by hand (see lib/credits.ts). */
+@font-face {
+  font-family: "Kalam";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(/fonts/kalam-latin-400-normal.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Kalam";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(/fonts/kalam-latin-700-normal.woff2) format("woff2");
+}
+
+.pl-hand {
+  font-family: "Kalam", "Mukta", sans-serif;
+}
+
+/* Paper: laid lines and a torn lower edge. */
+.pl-paper {
+  color: #2b2119;
+  background:
+    repeating-linear-gradient(0deg, rgb(120 84 40 / 0.05) 0 1px, transparent 1px 4px),
+    linear-gradient(#f3e9d2, #eadcbd);
+}
+.pl-strip {
+  clip-path: polygon(
+    0 0,
+    100% 1px,
+    100% 100%,
+    96% calc(100% - 2px),
+    88% 100%,
+    79% calc(100% - 2px),
+    67% 100%,
+    55% calc(100% - 1px),
+    41% 100%,
+    30% calc(100% - 2px),
+    18% 100%,
+    7% calc(100% - 2px),
+    0 100%
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pl-in {
+    animation: pl-in 0.22s ease-out;
+  }
+  @keyframes pl-in {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+  }
+}
