@@ -47,6 +47,7 @@
     "@khelghar/ping": "workspace:*",
     "@khelghar/pottery": "workspace:*",
     "@khelghar/safari": "workspace:*",
+    "@khelghar/slipaway": "workspace:*",
     "@khelghar/lobby": "workspace:*",
     "@khelghar/lakhe-chase": "workspace:*",
     "@khelghar/chariot-pull": "workspace:*",
