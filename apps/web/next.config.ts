@@ -38,6 +38,7 @@ const nextConfig: NextConfig = {
     "@khelghar/mokshapat",
     "@khelghar/ludo",
     "@khelghar/safari",
+    "@khelghar/echolight",
   ],
   // The strategy game was first built as Gadhi; keep its old address working.
   async redirects() {

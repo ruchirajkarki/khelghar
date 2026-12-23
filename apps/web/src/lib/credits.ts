@@ -175,6 +175,16 @@ export const CREDITS: CreditSection[] = [
         license: "Generated for Khelghar with Google Gemini; Google's generative AI terms apply",
         note: "Cut out and packed into one sheet per game (apps/web/public/art). Each game falls back to its code-drawn art if the sheet doesn't load.",
       },
+      {
+        id: "echolight-sounds",
+        name: "Fifteen field and studio recordings from freesound.org",
+        by: "Garuda1982 (bat echolocation, sound 755272), TheKingOfGeeks360 (chick, 826677), Selector (cave drops, 402929), Sclolex (cave drip, 177958), marc.om (Vieng Xai and Lod caves, 804853 and 806574), TurboFool (wings, 561009), Kragnour (pebbles, 475287), alegemaate (stone scrape, 667283), Tairblenn (wine glass, 549899), Karma-Ron (breathing, 547826), qubodup (teeth, 841350), Bon_Vivant_Pictures (crunch, 456366), ristooooo1 (bubbles, 539823) and benj500 (splash, 545823)",
+        usedIn: "Echolight (every sound in the caves)",
+        license: "CC0 1.0 (each one, checked on its own page)",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://freesound.org/",
+        note: "Changed: cut short, filtered, bent in pitch and layered. Any of them opens at freesound.org/s/ and its number. The script that cuts them is apps/web/scripts/art/echolight-sounds.py.",
+      },
     ],
   },
   {
