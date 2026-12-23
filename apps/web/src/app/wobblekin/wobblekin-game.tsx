@@ -772,7 +772,7 @@ export function WobblekinGame() {
       )}
 
       {/* Bottom bar */}
-      {ready && screen !== "race" && screen !== "relay" && (
+      {ready && !sheet && screen !== "race" && screen !== "relay" && (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[7] flex justify-center p-2 sm:p-3">
           <div
             className={`pointer-events-auto w-full max-w-xl rounded-md px-3 py-2.5 sm:px-4 ${overlay}`}
