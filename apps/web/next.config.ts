@@ -25,6 +25,7 @@ const nextConfig: NextConfig = {
     "@khelghar/lukamari",
     "@khelghar/draw-guess",
     "@khelghar/quiz",
+    "@khelghar/party-line",
     "@khelghar/rmcs",
     "@khelghar/themes",
     "@khelghar/mask-dance",
