@@ -1,6 +1,5 @@
 /** The machine: how it bites, grips, falls, floats, heats up and gets hurt. */
 import type { Flow } from "./flow";
-import type { Solid } from "./solids";
 import { type Ground, LOOSE } from "./ground";
 import { GROUND, MAT, type Mat } from "./materials";
 import {
@@ -22,6 +21,7 @@ import {
   toward,
   type V3,
 } from "./math";
+import type { Solid } from "./solids";
 
 import { solidDistance, solidOut } from "./solids";
 
@@ -165,11 +165,7 @@ export function stepRig(
   let walls = 0;
   let near = 9;
   for (const [c, s] of RING) {
-    const d: V3 = [
-      side[0] * c + up[0] * s,
-      side[1] * c + up[1] * s,
-      side[2] * c + up[2] * s,
-    ];
+    const d: V3 = [side[0] * c + up[0] * s, side[1] * c + up[1] * s, side[2] * c + up[2] * s];
     const at = ground.solid(mad(rig.p, d, 2.9));
     walls += smooth(-0.6, 0.35, at);
   }
@@ -242,7 +238,8 @@ export function stepRig(
   if (level > 0.12) {
     const n = mul(flat, 1 / level);
     const roll = Math.atan2(dot(cross(up, n), f), dot(up, n));
-    const rolls = (rolling ? 7 : 2.6) * smooth(0.12, 0.6, level) * (rolling ? 1 : smooth(0.5, 3, g));
+    const rolls =
+      (rolling ? 7 : 2.6) * smooth(0.12, 0.6, level) * (rolling ? 1 : smooth(0.5, 3, g));
     q = qmul(q, qaxis([0, 0, -1], roll * Math.min(1, rolls * dt)));
   }
   rig.q = qnorm(q);
@@ -282,7 +279,10 @@ export function stepRig(
   let work: Solid | null = null;
   if (going && !hot) {
     for (const s of solids) {
-      if (solidDistance(s, mad(rig.p, f, RIG.nose + 0.2)) > 0.35 && solidDistance(s, mad(rig.p, f, RIG.nose - 0.9)) > 0.3)
+      if (
+        solidDistance(s, mad(rig.p, f, RIG.nose + 0.2)) > 0.35 &&
+        solidDistance(s, mad(rig.p, f, RIG.nose - 0.9)) > 0.3
+      )
         continue;
       work = s;
       s.hp -= dt * (hard ? 2.2 : 1);
@@ -312,7 +312,14 @@ export function stepRig(
     }
   } else {
     // Wedged in a bend with nothing ahead of the nose: shave the walls.
-    if (going && !hot && speed < 1.5 && near < RIG.girth + 0.5 && grip > 0.05 && rig.cutting === null)
+    if (
+      going &&
+      !hot &&
+      speed < 1.5 &&
+      near < RIG.girth + 0.5 &&
+      grip > 0.05 &&
+      rig.cutting === null
+    )
       ground.carve(mad(rig.p, f, -RIG.reach), mad(rig.p, f, RIG.nose), RIG.bore);
     if (rig.cutting !== null && going && !hot)
       events.push({ kind: "through", at: tip, mat: rig.cutting });
@@ -335,13 +342,20 @@ export function stepRig(
   if (grip > 0.25 || rig.cutting !== null || (rig.down && !rolling)) {
     // Braced against the walls: it goes where it points and holds when let go.
     const t = mul(f, pace);
-    const k = Math.min(1, dt * (rig.cutting !== null ? 5 : 7) * (rig.cutting !== null ? 1 : 0.35 + 0.65 * grip) * (1 - 0.5 * flood));
+    const k = Math.min(
+      1,
+      dt *
+        (rig.cutting !== null ? 5 : 7) *
+        (rig.cutting !== null ? 1 : 0.35 + 0.65 * grip) *
+        (1 - 0.5 * flood),
+    );
     rig.v = [
       rig.v[0] + (t[0] - rig.v[0]) * k,
       rig.v[1] + (t[1] - rig.v[1]) * k,
       rig.v[2] + (t[2] - rig.v[2]) * k,
     ];
-    const heavy = g * (1 - grip) * (rig.cutting !== null ? 0.4 : 1) + (g * 0.12 * grip * (pace !== 0 ? 1 : 0));
+    const heavy =
+      g * (1 - grip) * (rig.cutting !== null ? 0.4 : 1) + g * 0.12 * grip * (pace !== 0 ? 1 : 0);
     rig.v = mad(rig.v, sky, -heavy * dt);
   } else if (rig.down) {
     const n = rig.out;
@@ -350,7 +364,11 @@ export function stepRig(
     const vt = mad(rig.v, n, -vn);
     const t = mul(along, pace);
     const k = Math.min(1, dt * (pace !== 0 ? 3.6 : 4.5));
-    const nt: V3 = [vt[0] + (t[0] - vt[0]) * k, vt[1] + (t[1] - vt[1]) * k, vt[2] + (t[2] - vt[2]) * k];
+    const nt: V3 = [
+      vt[0] + (t[0] - vt[0]) * k,
+      vt[1] + (t[1] - vt[1]) * k,
+      vt[2] + (t[2] - vt[2]) * k,
+    ];
     let fall = vn;
     if (legs) fall += (clamp((1.75 - near) * 9, -9, 9) - vn) * Math.min(1, dt * 9);
     else fall -= g * dt * Math.max(0.2, dot(n, sky));
@@ -435,7 +453,12 @@ export function stepRig(
     }
   }
   if (blow > 3.2) {
-    events.push({ kind: "bump", at: blowAt, power: clamp(blow / 20, 0.1, 1), mat: ground.matAt(blowAt) });
+    events.push({
+      kind: "bump",
+      at: blowAt,
+      power: clamp(blow / 20, 0.1, 1),
+      mat: ground.matAt(blowAt),
+    });
     if (blow > 17) hurt(rig, (blow - 17) * 2.2);
   }
   if (![...rig.p, ...rig.v].every(Number.isFinite)) rig.v = [0, 0, 0];

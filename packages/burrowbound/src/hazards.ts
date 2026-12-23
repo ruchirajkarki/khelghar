@@ -1,6 +1,7 @@
 /** Roofs that come down, gas that waits for a spark, falling rock, and the builders' turning arms. */
-import type { Game } from "./game";
+
 import { DIGGER, stun } from "./creatures";
+import type { Game } from "./game";
 import { LOOSE } from "./ground";
 import { GROUND, MAT } from "./materials";
 import { clamp, cross, dist, dot, type Frame, len, mad, mul, norm, sub, type V3 } from "./math";
@@ -139,7 +140,13 @@ export interface Gas {
 export function stepGas(g: Game, k: Gas, dt: number) {
   if (k.state === "still") {
     const { rig } = g;
-    const spark = rig.cutting !== null && (GROUND[rig.cutting].sparks || (g.input.hard && rig.cutting !== MAT.sand && rig.cutting !== MAT.loam && rig.cutting !== MAT.cast));
+    const spark =
+      rig.cutting !== null &&
+      (GROUND[rig.cutting].sparks ||
+        (g.input.hard &&
+          rig.cutting !== MAT.sand &&
+          rig.cutting !== MAT.loam &&
+          rig.cutting !== MAT.cast));
     if (spark && dist(rig.p, k.at) < k.r + 2.5) light(g, k);
     else if (g.tick % 20 === 0) {
       const l = g.ground.looseAt(k.at);
@@ -151,7 +158,8 @@ export function stepGas(g: Game, k: Gas, dt: number) {
       k.state = "burnt";
       blast(g, k.at, k.r);
       if (k.frees) g.breakSolid(k.frees);
-      for (const o of g.gas) if (o !== k && o.state === "still" && dist(o.at, k.at) < k.r + o.r + 4) light(g, o, 0.35);
+      for (const o of g.gas)
+        if (o !== k && o.state === "still" && dist(o.at, k.at) < k.r + o.r + 4) light(g, o, 0.35);
     }
   }
 }

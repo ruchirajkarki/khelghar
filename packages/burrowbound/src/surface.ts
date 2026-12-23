@@ -123,7 +123,9 @@ function net(f: Float32Array | Int8Array): Net {
   return { pos, idx, cell };
 }
 const far = (p: number[], a: number, b: number) =>
-  (p[a * 3] - p[b * 3]) ** 2 + (p[a * 3 + 1] - p[b * 3 + 1]) ** 2 + (p[a * 3 + 2] - p[b * 3 + 2]) ** 2;
+  (p[a * 3] - p[b * 3]) ** 2 +
+  (p[a * 3 + 1] - p[b * 3 + 1]) ** 2 +
+  (p[a * 3 + 2] - p[b * 3 + 2]) ** 2;
 
 /** Read the window between cells. Coordinates in cells from the block's first. */
 function read(f: Float32Array | Int8Array, x: number, y: number, z: number): number {

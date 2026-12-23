@@ -4,10 +4,23 @@
  * hand. The tests play the whole game with them.
  */
 import type { Game } from "./game";
-import { crusted, drowned } from "./story";
-import { at, cross, dist, dot, len, mad, mul, norm, randomFrom, type Random, sub, type V3 } from "./math";
+import {
+  at,
+  cross,
+  dist,
+  dot,
+  len,
+  mad,
+  mul,
+  norm,
+  type Random,
+  randomFrom,
+  sub,
+  type V3,
+} from "./math";
 import { facingFrame, SITE as S } from "./planet";
 import { above, ahead, IDLE, type Input, RIG, steerTo } from "./rig";
+import { crusted, drowned } from "./story";
 
 export interface Skill {
   name: string;
@@ -51,6 +64,9 @@ export class Pilot {
   private dodge: V3 | null = null;
   private dodgeTill = 0;
   private stage = 0;
+  private low = false;
+  private saw = 1e9;
+  private sawAt = 0;
   private stageOf = "";
   constructor(
     readonly skill: Skill,
@@ -74,7 +90,8 @@ export class Pilot {
     this.wander[0] = this.wander[0] * 0.8 + (this.rnd() - 0.5) * k;
     this.wander[1] = this.wander[1] * 0.8 + (this.rnd() - 0.5) * k;
     const plan = this.think(g);
-    if (plan.pick !== undefined && plan.pick !== null && g.rig.tools.includes(plan.pick)) g.tool = plan.pick;
+    if (plan.pick !== undefined && plan.pick !== null && g.rig.tools.includes(plan.pick))
+      g.tool = plan.pick;
     const { rig } = g;
     let to = plan.to;
     // Round a thing that won't break, or off a wall that won't give.
@@ -96,7 +113,8 @@ export class Pilot {
     if (this.dodge && g.time < this.dodgeTill) to = this.dodge;
     const dir = norm(sub(to, rig.p));
     const s = steerTo(rig, dir, 2.2);
-    if (this.skill.dawdle && this.rnd() < 0.012 && !plan.hard) this.pause = g.time + this.skill.dawdle * (0.5 + this.rnd());
+    if (this.skill.dawdle && this.rnd() < 0.012 && !plan.hard)
+      this.pause = g.time + this.skill.dawdle * (0.5 + this.rnd());
     if (this.easing ? rig.heat < 25 : rig.heat > this.skill.heat) this.easing = !this.easing;
     const facing = dot(dir, ahead(rig));
     const idle = plan.stop || plan.look || g.time < this.pause;
@@ -104,7 +122,13 @@ export class Pilot {
       steer: [clamp1(s[0] + this.wander[0]), clamp1(s[1] + this.wander[1])],
       go: !idle && !plan.back && (facing > -0.35 || rig.held > 0.6),
       back: !!plan.back,
-      hard: !idle && !plan.back && !this.easing && (plan.hard ?? facing > 0.8) && this.skill.heat > 0 && facing > 0.4,
+      hard:
+        !idle &&
+        !plan.back &&
+        !this.easing &&
+        (plan.hard ?? facing > 0.8) &&
+        this.skill.heat > 0 &&
+        facing > 0.4,
       tool: !!plan.tool,
     };
     if (plan.stop) this.held.steer = [0, 0];
@@ -126,7 +150,11 @@ export class Pilot {
       case "2:lake":
         return { to: mark };
       case "2:drain": {
-        if (this.stage < 2 && drowned(g) < 640) this.stage = 2;
+        if (this.stage < 2 && drowned(g) < 640) {
+          this.stage = 2;
+          this.saw = 1e9;
+          this.sawAt = g.time;
+        }
         const under = at(S.lake, facingFrame(S.lake, S.city), 3, -15, 4);
         if (this.stage === 0) {
           if (dist(rig.p, S.gallery) < 11) this.stage = 1;
@@ -136,11 +164,28 @@ export class Pilot {
           if (dist(rig.p, S.lake) < 13 || rig.under > 0.4) this.stage = 2;
           return { to: this.skill.handy ? under : S.lake };
         }
+        if (this.stage === 3) {
+          // Still some left: cut a lower way out, right beside the bell.
+          const bed = at(S.lake, facingFrame(S.lake, S.city), 4, -11.5, 0);
+          if (dist(rig.p, bed) < 3.5) this.stage = 4;
+          return {
+            to:
+              dist(rig.p, S.gallery) > 14 && len(rig.p) > len(S.gallery) + 12 && !this.low
+                ? S.gallery
+                : ((this.low = true), bed),
+          };
+        }
+        if (this.stage === 4) this.stage = 2;
         // It's running. Out of the way, up beside the hall, and wait there.
         const dry = at(S.lake, facingFrame(S.lake, S.city), 27, 7, 0);
         if (dist(rig.p, dry) < 6) {
           // Not moving? Go back and make the hole bigger.
-          if (g.stepClock > 75 && Math.floor(g.stepClock) % 40 === 0) this.stage = 0;
+          const w = drowned(g);
+          if (g.time - this.sawAt > 9) {
+            if (this.saw - w < 12) this.stage = 3;
+            this.saw = w;
+            this.sawAt = g.time;
+          }
           return { to: dry, stop: true };
         }
         return { to: dry };
@@ -151,7 +196,14 @@ export class Pilot {
         const d = g.diggers[0];
         const close = dist(mark, rig.p) < 7.5;
         if (close) return { to: mark, stop: true };
-        if (quiet && d && (d.mood === "listening" || d.mood === "hunting") && dist(d.p, rig.p) < 30 && rig.cutting === null && this.rnd() < 0.7)
+        if (
+          quiet &&
+          d &&
+          (d.mood === "listening" || d.mood === "hunting") &&
+          dist(d.p, rig.p) < 30 &&
+          rig.cutting === null &&
+          this.rnd() < 0.7
+        )
           return { to: mark, stop: true };
         return { to: mark, hard: false };
       }

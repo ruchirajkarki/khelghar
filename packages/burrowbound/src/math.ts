@@ -31,13 +31,14 @@ export const lerp3 = (a: V3, b: V3, t: number): V3 => [
   a[1] + (b[1] - a[1]) * t,
   a[2] + (b[2] - a[2]) * t,
 ];
-export const clamp = (x: number, lo: number, hi: number) => (x < lo ? lo : x > hi ? hi : x);
+export const clamp = (x: number, lo: number, hi: number) => (x < lo ? lo : Math.min(x , hi));
 export const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a), 0, 1);
   return t * t * (3 - 2 * t);
 };
 /** Move a towards b by at most s. */
-export const toward = (a: number, b: number, s: number) => (a < b ? Math.min(b, a + s) : Math.max(b, a - s));
+export const toward = (a: number, b: number, s: number) =>
+  a < b ? Math.min(b, a + s) : Math.max(b, a - s);
 
 export const qmul = (a: Quat, b: Quat): Quat => [
   a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],

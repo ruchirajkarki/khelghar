@@ -1,6 +1,7 @@
 /** Built and grown things that stand in the caves: columns, houses, bones, bolts. They take blows and break. */
-import { len, type V3 } from "./math";
+
 import type { Mat } from "./materials";
+import { len, type V3 } from "./math";
 import { reach, type Shape, sdf } from "./shapes";
 
 export interface Solid {

@@ -79,7 +79,8 @@ export const CHAPTERS: Chapter[] = [
     steps: [
       goTo("hollow", "Drive down. Follow the knocking.", S.hollow, 13, {
         start: (g) => g.say("ship", "There it is again. Five knocks. Somebody's alive down there."),
-        tick: (g) => later(g, "dig", 9, () => g.say("ship", "Any way you like. It's all just ground.")),
+        tick: (g) =>
+          later(g, "dig", 9, () => g.say("ship", "Any way you like. It's all just ground.")),
       }),
       fetchAll("fuel", "The tank is low. Embers glow in the dark.", ["ember0"], {
         start: (g) => {
@@ -111,9 +112,11 @@ export const CHAPTERS: Chapter[] = [
     par: [90, 170, 300],
     steps: [
       fetchAll("hose", "Bryn's hose is in that sand. Dig it out.", ["hose"], {
-        start: (g) => g.say("odo", "Her pump's no good without a hose, and she dropped it in the sand."),
+        start: (g) =>
+          g.say("odo", "Her pump's no good without a hose, and she dropped it in the sand."),
         tick: (g) => {
-          if (near(g, S.sandtrap, 12)) later(g, "sand", 0, () => g.say("odo", "It runs like water! Keep moving."));
+          if (near(g, S.sandtrap, 12))
+            later(g, "sand", 0, () => g.say("odo", "It runs like water! Keep moving."));
         },
       }),
       {
@@ -129,10 +132,15 @@ export const CHAPTERS: Chapter[] = [
         mark: () => S.gallery,
         start: (g) => g.say("bryn", "I can't open the bell under water. Pull the plug, will you?"),
         tick: (g) => {
-          later(g, "plug", 14, () => g.say("odo", "Go under her and drill up. Then don't be under her."));
-          if (near(g, S.gallery, 13)) later(g, "gal", 0, () => g.say("bryn", "Big empty cave? Lovely. Send it all down there."));
+          later(g, "plug", 14, () =>
+            g.say("odo", "Go under her and drill up. Then don't be under her."),
+          );
+          if (near(g, S.gallery, 13))
+            later(g, "gal", 0, () =>
+              g.say("bryn", "Big empty cave? Lovely. Send it all down there."),
+            );
         },
-        done: (g) => g.tick % 30 === 0 && drowned(g) < 130,
+        done: (g) => g.tick % 30 === 0 && drowned(g) < 230,
       },
       {
         ...meet("bryn", "The hall is draining. Fetch Bryn."),
@@ -147,7 +155,8 @@ export const CHAPTERS: Chapter[] = [
     par: [120, 210, 360],
     steps: [
       goTo("city", "Sela is knocking very softly.", S.city, 34, {
-        start: (g) => g.say("bryn", "Sela went to listen to the old city. She said it was listening back."),
+        start: (g) =>
+          g.say("bryn", "Sela went to listen to the old city. She said it was listening back."),
       }),
       {
         id: "sela",
@@ -155,9 +164,11 @@ export const CHAPTERS: Chapter[] = [
         mark: (g) => who(g, "sela").at,
         start: (g) => g.say("sela", "Slow. It's blind. It only knows what it hears."),
         tick: (g, dt) => {
-          const still = near(g, who(g, "sela").at, 9) && g.rig.cutting === null && !g.input.go && !g.input.hard;
+          const still =
+            near(g, who(g, "sela").at, 9) && g.rig.cutting === null && !g.input.go && !g.input.hard;
           g.vars.quiet = still ? (g.vars.quiet ?? 0) + dt : 0;
-          if (near(g, who(g, "sela").at, 12)) later(g, "hush", 0, () => g.say("sela", "Stop there. Let it settle."));
+          if (near(g, who(g, "sela").at, 12))
+            later(g, "hush", 0, () => g.say("sela", "Stop there. Let it settle."));
         },
         done: (g) => {
           if ((g.vars.quiet ?? 0) < 2) return false;
@@ -166,11 +177,17 @@ export const CHAPTERS: Chapter[] = [
         },
       },
       fetchAll("horns", "Fetch her two listening horns. Ping to fool it.", ["horn0", "horn1"], {
+        lamp: true,
         tool: "sonar",
-        start: (g) => g.say("sela", "My horns! I left two by the walls. Ping somewhere else and it'll go there."),
+        start: (g) =>
+          g.say(
+            "sela",
+            "My horns! I left two by the walls. Ping somewhere else and it'll go there.",
+          ),
       }),
       {
         id: "roof",
+        lamp: true,
         text: "Smash the columns. Drop the roof on it.",
         mark: (g) => {
           const up = [...g.solids.values()].filter((s) => s.id.startsWith("post") && !s.gone);
@@ -190,18 +207,24 @@ export const CHAPTERS: Chapter[] = [
           }
         },
         tick: (g) => {
-          if (near(g, S.hall, 18)) later(g, "posts", 0, () => g.say("sela", "Three columns will do it. Hit them hard."));
+          if (near(g, S.hall, 18))
+            later(g, "posts", 0, () => g.say("sela", "Three columns will do it. Hit them hard."));
         },
         done: (g) => g.roofs[0].state === "down",
       },
       goTo("out", "Get clear of the fall.", S.hallEnd, 7, {
         start: (g) => {
           const got = g.diggers.some((d) => d.mood === "buried");
-          g.say("sela", got ? "It's only sleeping. Deep. Good night, old thing." : "It won't cross that. Keep going.");
+          g.say(
+            "sela",
+            got
+              ? "It's only sleeping. Deep. Good night, old thing."
+              : "It won't cross that. Keep going.",
+          );
           if (!got)
             for (const d of g.diggers) {
               d.mood = "leaving";
-              d.keen = 0;
+              d.deaf = 40;
               d.ear = null;
               d.range = 60;
             }
@@ -222,16 +245,26 @@ export const CHAPTERS: Chapter[] = [
         start: (g) => g.say("sela", "Two sounds. Dripping, and under it, something that growls."),
         done: (g) => near(g, S.coldLake, 21) || near(g, S.lava, 23),
       },
-      fetchAll("flasks", "Two cold flasks on the lake bed. Hold your breath.", ["flask0", "flask1"], {
-        start: (g) => g.say("iven", "Hello up there! I dropped my cold flasks in the lake. I'd quite like them."),
-      }),
+      fetchAll(
+        "flasks",
+        "Two cold flasks on the lake bed. Hold your breath.",
+        ["flask0", "flask1"],
+        {
+          start: (g) =>
+            g.say(
+              "iven",
+              "Hello up there! I dropped my cold flasks in the lake. I'd quite like them.",
+            ),
+        },
+      ),
       {
         id: "quench",
         text: "Drill down. Let the cold lake onto the fire.",
         mark: (g) => (near(g, S.coldLake, 26) || len(g.rig.p) > 128 ? S.lava : who(g, "iven").at),
         start: (g) => g.say("iven", "I'm on a rock in a pot of lava. Anything cold would be nice."),
         tick: (g) => {
-          if (near(g, S.lava, 19)) later(g, "steam", 0, () => g.say("iven", "Mind the edge! It bites."));
+          if (near(g, S.lava, 19))
+            later(g, "steam", 0, () => g.say("iven", "Mind the edge! It bites."));
         },
         done: (g) => (g.tick % 30 === 0 && crusted(g) > 0.75) || near(g, who(g, "iven").at, 6),
       },
@@ -240,6 +273,7 @@ export const CHAPTERS: Chapter[] = [
         start: (g) => g.say("iven", "You dropped a lake on it. I love you."),
       },
       goTo("run", "It's coming up behind. Run, or freeze it.", S.ledge, 7, {
+        lamp: true,
         tool: "ice",
         start: (g) => {
           g.say("iven", "That made it angry. Shoot ice behind you if it gets close!");
@@ -262,7 +296,10 @@ export const CHAPTERS: Chapter[] = [
         },
         tick: (g) => {
           const w = g.worms.some((x) => dist(x.body[0], g.rig.p) < 16);
-          if (w) later(g, "worm", 0, () => g.say("sela", "Lantern worms. They mend holes. We're the holes."));
+          if (w)
+            later(g, "worm", 0, () =>
+              g.say("sela", "Lantern worms. They mend holes. We're the holes."),
+            );
         },
       }),
       {
@@ -271,8 +308,11 @@ export const CHAPTERS: Chapter[] = [
         mark: (g) => at(g.gas[0].at, naveF, 0, -4.5, 0),
         start: (g) => g.say("tamsin", "I climbed in its mouth. It shut. Smell that? Light it."),
         tick: (g) => {
-          if (g.gas[0].state === "lit") later(g, "fuse", 0, () => g.say("tamsin", "That's a hiss! Get back!"));
-          later(g, "flint", 26, () => g.say("odo", "There's crystal in the floor there. Hit it and it'll spark."));
+          if (g.gas[0].state === "lit")
+            later(g, "fuse", 0, () => g.say("tamsin", "That's a hiss! Get back!"));
+          later(g, "flint", 26, () =>
+            g.say("odo", "There's crystal in the floor there. Hit it and it'll spark."),
+          );
         },
         done: (g) => !!g.solids.get("jaw")?.gone,
       },
@@ -281,8 +321,10 @@ export const CHAPTERS: Chapter[] = [
         start: (g) => g.say("tamsin", "Best door I've ever seen."),
       },
       fetchAll("rope", "Legs hold on anything. Walk up a wall to her rope.", ["rope"], {
+        lamp: true,
         tool: "legs",
-        start: (g) => g.say("tamsin", "My rope's on the spine, right at the top. She has legs now. Go on."),
+        start: (g) =>
+          g.say("tamsin", "My rope's on the spine, right at the top. She has legs now. Go on."),
       }),
       goTo("gate", "Down to the middle.", S.gateIn, 8, {
         mark: (g) => gateMark(g, norm(S.gateIn), false),
@@ -308,7 +350,10 @@ export const CHAPTERS: Chapter[] = [
         start: (g) => g.say("maro", "Good, you brought a drill. It's holding me in. Three bolts."),
         tick: (g) => {
           const n = [0, 1, 2].filter((i) => g.solids.get(`bolt${i}`)?.gone).length;
-          if (n === 1) later(g, "b1", 0, () => g.say("maro", "One! Watch the arms. They've not stopped in a long time."));
+          if (n === 1)
+            later(g, "b1", 0, () =>
+              g.say("maro", "One! Watch the arms. They've not stopped in a long time."),
+            );
           if (n === 2) later(g, "b2", 0, () => g.say("maro", "Two! I can feel it breathing."));
         },
         done: (g) => [0, 1, 2].every((i) => g.solids.get(`bolt${i}`)?.gone),
@@ -323,9 +368,11 @@ export const CHAPTERS: Chapter[] = [
         },
       },
       goTo("leave", "Out by the far gate.", S.gateOut, 7, {
+        lamp: true,
         mark: (g) => gateMark(g, norm(S.gateOut), true),
         done: (g) => len(g.rig.p) > CORE + 9,
-        start: (g) => g.say("maro", "The ship can't hear us from here. Straight on, out the other side."),
+        start: (g) =>
+          g.say("maro", "The ship can't hear us from here. Straight on, out the other side."),
       }),
     ],
   },
@@ -339,13 +386,16 @@ export const CHAPTERS: Chapter[] = [
         start: (g) => g.say("maro", "Drive her hard. I've fixed the drill so she runs cool."),
       }),
       fetchAll("lens", "Take a clear crystal for the beacon.", ["lens"], {
-        start: (g) => g.say("odo", "The beacon needs a lens. There, in the floor. That big clear one."),
+        start: (g) =>
+          g.say("odo", "The beacon needs a lens. There, in the floor. That big clear one."),
       }),
       goTo("frost", "Keep climbing.", S.frost, 15, {
+        lamp: true,
         start: (g) => g.say("tamsin", "Oh, look at it. Nobody's ever stood here."),
       }),
       {
         id: "south",
+        lamp: true,
         text: "Break through.",
         mark: () => mul(S.south, 1.02),
         done: (g) => len(g.rig.p) > RADIUS - 0.5 && g.ground.ray(g.rig.p, norm(g.rig.p), 12) < 0,
@@ -382,6 +432,7 @@ export const CHAPTERS: Chapter[] = [
       },
       {
         id: "through",
+        lamp: true,
         text: "Through the middle!",
         mark: (g) => gateMark(g, norm(S.pit), true),
         start: (g) => g.say("sela", "It's singing. The whole thing is singing."),
@@ -389,11 +440,13 @@ export const CHAPTERS: Chapter[] = [
       },
       {
         id: "up",
+        lamp: true,
         text: "Up! Up! Up!",
         mark: () => S.pit,
         start: (g) => g.say("maro", "Every bit of heat you've got left. Hard!"),
         tick: (g) => {
-          if (len(g.rig.p) > 168) later(g, "half", 0, () => g.say("odo", "I know this dirt! That's my dirt!"));
+          if (len(g.rig.p) > 168)
+            later(g, "half", 0, () => g.say("odo", "I know this dirt! That's my dirt!"));
           if (len(g.rig.p) > 236) later(g, "sun", 0, () => g.say("bryn", "Is that daylight?"));
         },
         done: (g) => len(g.rig.p) > RADIUS - 0.8 && g.rig.p[1] > 170,

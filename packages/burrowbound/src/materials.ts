@@ -20,7 +20,7 @@ export const MAT = {
 } as const;
 export type Mat = (typeof MAT)[keyof typeof MAT];
 
-export interface Ground {
+export interface GroundKind {
   name: string;
   /** Metres a second through it, with a cool drill. */
   speed: number;
@@ -36,7 +36,7 @@ export interface Ground {
   sparks?: boolean;
 }
 
-export const GROUND: Ground[] = [
+export const GROUND: GroundKind[] = [
   { name: "loam", speed: 6.6, hard: 9.6, heat: 3, shake: 0.22, loud: 24 },
   { name: "sandstone", speed: 5.2, hard: 8.2, heat: 6.5, shake: 0.42, loud: 34 },
   { name: "sand", speed: 6, hard: 8.6, heat: 2, shake: 0.12, loud: 14 },

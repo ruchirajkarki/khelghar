@@ -2,7 +2,16 @@
 import { type Digger, loudness, stepDigger, stepWorm, stun, type Worm } from "./creatures";
 import { Flow } from "./flow";
 import { type Block, Ground, LOOSE } from "./ground";
-import { type Arm, type Gas, type Roof, type Rock, stepArm, stepGas, stepRock, stepRoof } from "./hazards";
+import {
+  type Arm,
+  type Gas,
+  type Rock,
+  type Roof,
+  stepArm,
+  stepGas,
+  stepRock,
+  stepRoof,
+} from "./hazards";
 import { MAT, type Mat } from "./materials";
 import {
   add,
@@ -29,9 +38,9 @@ import {
   IDLE,
   type Input,
   newRig,
+  RIG,
   type Rig,
   type RigEvent,
-  RIG,
   stepRig,
   type ToolId,
 } from "./rig";
@@ -39,7 +48,8 @@ import { type Solid, solidDistance } from "./solids";
 
 export const TICK = 1 / 60;
 
-export type Why = "digger" | "worm" | "rock" | "blast" | "arm" | "lava" | "water" | "fall" | "surge";
+export type Why =
+  "digger" | "worm" | "rock" | "blast" | "arm" | "lava" | "water" | "fall" | "surge";
 export type Speaker = CrewId | "ship";
 export type GameEvent =
   | RigEvent
@@ -85,6 +95,8 @@ export interface Step {
   done: (g: Game) => boolean;
   start?: (g: Game) => void;
   tick?: (g: Game, dt: number) => void;
+  /** Plant a lamp when it begins, to come back to. */
+  lamp?: boolean;
   /** Things to pick up in this step. */
   wants?: string[];
   /** The tool that helps here. */
@@ -344,6 +356,14 @@ export class Game {
     this.roofs = copy(k.roofs);
     this.gas = copy(k.gas);
     this.diggers = copy(k.diggers);
+    for (const d of this.diggers) {
+      if (d.mood === "buried") continue;
+      // It has gone home in the meantime.
+      d.p = [...d.home];
+      d.v = [0, 0, 0];
+      d.mood = "asleep";
+      d.deaf = 6;
+    }
     this.worms = copy(k.worms);
     this.arms = copy(k.arms);
     this.crew.forEach((c, i) => {
@@ -371,6 +391,7 @@ export class Game {
     this.step++;
     this.stepClock = 0;
     if (this.goal) {
+      if (this.goal.lamp) this.lamp();
       this.goal.start?.(this);
       this.emit({ kind: "goal", text: this.goal.text });
       return;
@@ -391,7 +412,8 @@ export class Game {
   nearSolids(p: V3, far: number): Solid[] {
     const out: Solid[] = [];
     for (const s of this.solids.values()) {
-      if (!s.gone && Math.hypot(p[0] - s.c[0], p[1] - s.c[1], p[2] - s.c[2]) < s.r + far) out.push(s);
+      if (!s.gone && Math.hypot(p[0] - s.c[0], p[1] - s.c[1], p[2] - s.c[2]) < s.r + far)
+        out.push(s);
     }
     return out;
   }
@@ -432,7 +454,9 @@ export class Game {
       if (s.hp <= 0) this.breakSolid(s.id);
     }
     const last = this.trail[this.trail.length - 1];
-    if (!last || dist(last, rig.p) > 1) this.trail.push([...rig.p]);
+    if (input.back && this.trail.length > 6 && dist(this.trail[this.trail.length - 2], rig.p) < 1.4)
+      this.trail.pop();
+    else if (!last || dist(last, rig.p) > 1) this.trail.push([...rig.p]);
 
     if (this.tick % (flow.busy > 5200 ? 3 : 2) === 0) {
       flow.focus = rig.p;
@@ -446,7 +470,7 @@ export class Game {
     for (const w of this.worms) if (dist(w.home, rig.p) < 75) stepWorm(this, w, dt);
     for (const r of this.roofs) stepRoof(this, r, dt);
     for (const k of this.gas) stepGas(this, k, dt);
-    if (len(rig.p) < 60) for (const a of this.arms) stepArm(this, a, dt);
+    if (this.arms.length && len(rig.p) < 60) for (const a of this.arms) stepArm(this, a, dt);
     this.rocks = this.rocks.filter((k) => stepRock(this, k, dt));
     this.stepGlobs(dt);
     this.stepSurge(dt);
@@ -479,6 +503,8 @@ export class Game {
       if (m) {
         const c = this.crew.find((x) => !x.aboard && dist(x.at, m) < 2);
         if (c) this.emit({ kind: "knock", at: m, who: c.id });
+        else if (this.items.some((i) => i.model === "pod" && !i.got && dist(i.at, m) < 1))
+          this.emit({ kind: "knock", at: m, who: "pod" });
       }
       if (s.done(this)) this.nextStep();
     }
@@ -490,7 +516,8 @@ export class Game {
     if (this.tick % 12 === 0) {
       const r = len(this.rig.p);
       let c = 0;
-      if (this.story.scene.plan.radius > 150) c = r < 90 && r > 34 ? 2.5 * clamp((90 - r) / 40, 0, 1) : 0;
+      if (this.story.scene.plan.radius > 150)
+        c = r < 90 && r > 34 ? 2.5 * clamp((90 - r) / 40, 0, 1) : 0;
       if (this.ground.matAt(this.rig.p) === MAT.ice) c -= 2;
       this.warmth = c;
     }
@@ -515,7 +542,8 @@ export class Game {
       const dir = norm(add(mul(f, Math.cos(lift)), mul(up, Math.sin(lift))));
       const t = this.cast(from, dir, 34);
       if (t < 0 || t < 5) continue;
-      const w = 1 + dot(dir, to) + (lift === 0 ? 0.25 : 0) + (dot(norm(rig.p), dir) > 0.2 ? 0.2 : 0);
+      const w =
+        1 + dot(dir, to) + (lift === 0 ? 0.25 : 0) + (dot(norm(rig.p), dir) > 0.2 ? 0.2 : 0);
       if (w > worth) {
         worth = w;
         best = { dir, hit: mad(from, dir, t), far: t };
@@ -570,7 +598,11 @@ export class Game {
           const vn = dot(rig.v, n);
           // Reel: strong and springy, and swinging is allowed.
           rig.v = mad(rig.v, n, clamp(15 - vn, 0, 60 * dt));
-          rig.v = mad(rig.v, norm(rig.p), RIG.pull * Math.min(1, len(rig.p) / this.ground.radius) * 0.55 * dt);
+          rig.v = mad(
+            rig.v,
+            norm(rig.p),
+            RIG.pull * Math.min(1, len(rig.p) / this.ground.radius) * 0.55 * dt,
+          );
           rig.loose = 0.2;
         }
       } else {

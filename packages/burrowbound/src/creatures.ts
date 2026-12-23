@@ -1,6 +1,7 @@
 /** What lives down there: the blind digger and the lantern worms. */
-import { GROUND, MAT } from "./materials";
+
 import type { Game } from "./game";
+import { GROUND, MAT } from "./materials";
 import {
   add,
   cross,
@@ -16,7 +17,7 @@ import {
   sub,
   type V3,
 } from "./math";
-import { ahead, hurt } from "./rig";
+import { ahead, } from "./rig";
 
 export type DiggerMood =
   | "asleep"
@@ -40,6 +41,8 @@ export interface Digger {
   ear: V3 | null;
   /** How sure it is, 0 to 1. */
   keen: number;
+  /** Seconds it hears nothing at all. */
+  deaf: number;
   home: V3;
   /** It never goes further from home than this. */
   range: number;
@@ -55,6 +58,7 @@ export const newDigger = (home: V3, range: number): Digger => ({
   t: 0,
   ear: null,
   keen: 0,
+  deaf: 0,
   home,
   range,
   bites: 0,
@@ -98,7 +102,10 @@ export function stepDigger(g: Game, d: Digger, dt: number) {
   d.t -= dt;
   const gap = dist(d.p, rig.p);
   const up = norm(d.p);
-  const heard = Math.max(...g.noises.map((n) => (dist(d.p, n.at) < n.loud ? n.loud : 0)), 0);
+  d.deaf = Math.max(0, d.deaf - dt);
+  if (d.deaf > 0) d.keen = 0;
+  const heard =
+    d.deaf > 0 ? 0 : Math.max(...g.noises.map((n) => (dist(d.p, n.at) < n.loud ? n.loud : 0)), 0);
   if (heard > 0 && d.mood !== "buried" && d.mood !== "stunned") {
     const n = g.noises.reduce((a, b) => (dist(d.p, b.at) < b.loud && b.loud > a.loud ? b : a), {
       at: d.p,
@@ -220,13 +227,14 @@ export function stepDigger(g: Game, d: Digger, dt: number) {
   }
   // Stand on the floor rather than in it.
   const deep = ground.solid(d.p) + DIGGER.size * 0.8;
-  if (deep > 0 && deep < DIGGER.size + 0.6 && !want) d.p = mad(d.p, ground.outward(d.p), Math.min(deep, dt * 6));
+  if (deep > 0 && deep < DIGGER.size + 0.6 && !want)
+    d.p = mad(d.p, ground.outward(d.p), Math.min(deep, dt * 6));
 
   if (gap < DIGGER.size + 1.9 && (d.mood === "lunging" || d.mood === "hunting")) {
     d.bites++;
     d.mood = "chewing";
     d.t = 3.2;
-    d.keen = 0;
+    d.deaf = 3;
     d.v = mul(d.v, 0.2);
     const away = norm(add(sub(rig.p, d.p), mul(norm(rig.p), 0.5)));
     rig.v = mad(rig.v, away, 13);

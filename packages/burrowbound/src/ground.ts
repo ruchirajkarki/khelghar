@@ -155,8 +155,7 @@ export class Maker {
                 w = new Float32Array(B3);
                 t = new Uint8Array(B3);
               }
-              w[i] =
-                clamp(0.5 - deep / CELL, 0, 1) * clamp((f.level - r) / CELL + 0.5, 0, 1);
+              w[i] = clamp(0.5 - deep / CELL, 0, 1) * clamp((f.level - r) / CELL + 0.5, 0, 1);
               t[i] = f.kind;
             }
           }
@@ -345,7 +344,7 @@ export class Ground {
           const py = (y - HALF) * CELL - a[1];
           const pz = (z - HALF) * CELL - a[2];
           let t = l > 0 ? (px * bx + py * by + pz * bz) / l : 0;
-          t = t < 0 ? 0 : t > 1 ? 1 : t;
+          t = t < 0 ? 0 : Math.min(t , 1);
           const e = Math.hypot(px - bx * t, py - by * t, pz - bz * t);
           if (e > r) continue;
           fn(

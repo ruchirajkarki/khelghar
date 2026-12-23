@@ -79,7 +79,7 @@ export class Flow {
 
   private cap(d: number) {
     const c = 0.5 - d / STEP / CELL;
-    return c < 0 ? 0 : c > 1 ? 1 : c;
+    return c < 0 ? 0 : Math.min(c , 1);
   }
 
   /** One beat of the current: call 20 times a second. */
@@ -327,7 +327,8 @@ export class Flow {
     for (let z = cz - q; z <= cz + q; z++)
       for (let y = cy - q; y <= cy + q; y++)
         for (let x = cx - q; x <= cx + q; x++) {
-          if ((x - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2 > q * q || !Ground.inside(x, y, z)) continue;
+          if ((x - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2 > q * q || !Ground.inside(x, y, z))
+            continue;
           const b = this.ground.block(blockKey(x >> 4, y >> 4, z >> 4));
           const i = (x & 15) + BLOCK * ((y & 15) + BLOCK * (z & 15));
           if (b.t?.[i] === kind && b.w) sum += b.w[i];
