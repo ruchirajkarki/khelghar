@@ -21,7 +21,7 @@ import {
   sub,
   type V3,
 } from "./math";
-import type { Crew, CrewId, Decor, Ember, Find, Scene } from "./planet";
+import type { Crew, CrewId, Decor, Ember, Find, Item, Scene } from "./planet";
 import {
   above,
   ahead,
@@ -46,7 +46,7 @@ export type GameEvent =
   | { kind: "say"; who: Speaker; text: string }
   | { kind: "knock"; at: V3; who: CrewId | "pod" }
   | { kind: "joined"; who: CrewId | "pod"; at: V3 }
-  | { kind: "got"; what: "ember" | "find"; at: V3; id?: string }
+  | { kind: "got"; what: "ember" | "find" | "item"; at: V3; id?: string }
   | { kind: "lamp"; at: V3 }
   | { kind: "towed"; why: Why }
   | { kind: "back" }
@@ -85,6 +85,8 @@ export interface Step {
   done: (g: Game) => boolean;
   start?: (g: Game) => void;
   tick?: (g: Game, dt: number) => void;
+  /** Things to pick up in this step. */
+  wants?: string[];
   /** The tool that helps here. */
   tool?: ToolId;
 }
@@ -139,6 +141,7 @@ interface Keep {
   step: number;
   crew: boolean[];
   embers: boolean[];
+  items: boolean[];
   trail: number;
   vars: Record<string, number>;
 }
@@ -160,6 +163,7 @@ export class Game {
   readonly crew: Crew[];
   readonly finds: Find[];
   readonly embers: Ember[];
+  readonly items: Item[];
   readonly decor: Decor[];
   roofs: Roof[];
   gas: Gas[];
@@ -208,6 +212,7 @@ export class Game {
     this.crew = scene.crew;
     this.finds = scene.finds;
     this.embers = scene.embers;
+    this.items = scene.items;
     this.decor = scene.decor;
     this.roofs = scene.roofs;
     this.gas = scene.gas;
@@ -307,6 +312,7 @@ export class Game {
       step: this.step,
       crew: this.crew.map((c) => c.aboard),
       embers: this.embers.map((e) => e.got),
+      items: this.items.map((e) => e.got),
       trail: this.trail.length,
       vars: { ...this.vars },
     };
@@ -345,6 +351,9 @@ export class Game {
     });
     this.embers.forEach((e, i) => {
       e.got = k.embers[i];
+    });
+    this.items.forEach((e, i) => {
+      e.got = k.items[i];
     });
     this.rocks = [];
     this.globs = [];
@@ -425,7 +434,7 @@ export class Game {
     const last = this.trail[this.trail.length - 1];
     if (!last || dist(last, rig.p) > 1) this.trail.push([...rig.p]);
 
-    if (this.tick % 3 === 0) {
+    if (this.tick % (flow.busy > 5200 ? 3 : 2) === 0) {
       flow.focus = rig.p;
       flow.step();
       for (const s of flow.steam.splice(0, 6)) this.emit({ kind: "steam", ...s });
@@ -447,6 +456,15 @@ export class Game {
       e.got = true;
       rig.fuel = Math.min(100, rig.fuel + 30);
       this.emit({ kind: "got", what: "ember", at: e.at });
+    }
+    for (const e of this.items) {
+      if (e.got || dist(e.at, rig.p) > 4) continue;
+      // Only what this chapter is after, so nothing goes missing early.
+      if (this.goal?.wants && !this.goal.wants.includes(e.id)) continue;
+      if (!this.goal?.wants) continue;
+      e.got = true;
+      if (e.model === "ember_big") rig.fuel = 100;
+      this.emit({ kind: "got", what: "item", at: e.at, id: e.id });
     }
     for (const k of this.finds) {
       if (k.got || dist(k.at, rig.p) > 3.8) continue;

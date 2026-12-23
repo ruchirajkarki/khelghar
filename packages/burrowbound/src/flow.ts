@@ -212,9 +212,9 @@ export class Flow {
         } else {
           if (over < (kind === LOOSE.lava ? 0.06 : 0.012)) continue;
           const down = (rn - r) / CELL;
-          if (down < -0.3 && fb < 1) {
-            // Falling: as much as there is room for.
-            q = Math.min(m, Math.max(0.02, (capB - mb) * 0.95), over * 0.8);
+          if (down < -0.3 && fb < 1.4) {
+            // Falling: as much as there is room for and a little over, which drives on what's below.
+            q = Math.min(m, Math.max(0.02, (capB * 1.4 - mb) * 0.95), over * 0.8);
           } else {
             q =
               (Math.min(capA, capB) * over * 0.55) /
@@ -223,7 +223,7 @@ export class Flow {
           if (kind === LOOSE.lava) q *= 0.3;
           q = Math.min(q, m);
         }
-        if (q < 0.0015) continue;
+        if (q < 0.003) continue;
         if (!nb.w || !nb.t) {
           nb.w = new Float32Array(BLOCK ** 3);
           nb.t = new Uint8Array(BLOCK ** 3);
@@ -231,7 +231,7 @@ export class Flow {
         nb.w[j] = mb + q;
         nb.t[j] = kind;
         m -= q;
-        if (q > 0.004) {
+        if (q > 0.007) {
           moved = true;
           if (!nb.live) nb.live = new Uint8Array(BLOCK ** 3);
           this.stirIn(nb.live, j, c + NEXT[k], 1);

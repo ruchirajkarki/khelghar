@@ -69,7 +69,7 @@ export const DIGGER = {
   dig: 5.4,
   run: 7.6,
   lunge: 15,
-  bite: 28,
+  bite: 22,
 };
 
 /** How far off the machine can be heard just now. */
@@ -220,12 +220,13 @@ export function stepDigger(g: Game, d: Digger, dt: number) {
   }
   // Stand on the floor rather than in it.
   const deep = ground.solid(d.p) + DIGGER.size * 0.8;
-  if (deep > 0 && !want) d.p = mad(d.p, ground.outward(d.p), Math.min(deep, dt * 6));
+  if (deep > 0 && deep < DIGGER.size + 0.6 && !want) d.p = mad(d.p, ground.outward(d.p), Math.min(deep, dt * 6));
 
   if (gap < DIGGER.size + 1.9 && (d.mood === "lunging" || d.mood === "hunting")) {
     d.bites++;
     d.mood = "chewing";
-    d.t = 2.6;
+    d.t = 3.2;
+    d.keen = 0;
     d.v = mul(d.v, 0.2);
     const away = norm(add(sub(rig.p, d.p), mul(norm(rig.p), 0.5)));
     rig.v = mad(rig.v, away, 13);

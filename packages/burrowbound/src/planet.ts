@@ -39,6 +39,14 @@ export interface Find {
   /** Which chapter it lies in. */
   chapter: number;
 }
+/** Something a chapter needs fetched. */
+export interface Item {
+  id: string;
+  model: string;
+  at: V3;
+  up: V3;
+  got: boolean;
+}
 export interface Ember {
   at: V3;
   up: V3;
@@ -57,6 +65,7 @@ export interface Scene {
   crew: Crew[];
   finds: Find[];
   embers: Ember[];
+  items: Item[];
   solids: Solid[];
   decor: Decor[];
   roofs: Roof[];
@@ -69,16 +78,18 @@ export interface Scene {
 const RAD = Math.PI / 180;
 /** A place by its angle from the launch meadow, its bearing, and its distance from the middle. */
 export const spot = (angle: number, bearing: number, r: number): V3 => [
-  Math.sin(angle * RAD) * Math.cos(bearing * RAD) * r,
-  Math.cos(angle * RAD) * r,
-  Math.sin(angle * RAD) * Math.sin(bearing * RAD) * r,
+  Math.sin(angle * RAD) * Math.cos(bearing * RAD) * r * WIDE,
+  Math.cos(angle * RAD) * r * WIDE,
+  Math.sin(angle * RAD) * Math.sin(bearing * RAD) * r * WIDE,
 ];
 
-export const RADIUS = 200;
+export const RADIUS = 280;
+/** Sites were laid out on a planet of 200 and spread out from there. */
+const WIDE = 1.4;
 
 export const SITE = {
-  pad: spot(5.5, 200, 200.6),
-  pit: spot(0.6, 180, 200),
+  pad: spot(4, 200, 200.4),
+  pit: spot(0.4, 180, 200),
   hollow: spot(12, 2, 168),
   chasm: spot(26, 16, 150),
   odo: spot(37, 26, 147),
@@ -90,10 +101,10 @@ export const SITE = {
   hallEnd: spot(114, 134, 104),
   coldLake: spot(120, 165, 103),
   lava: spot(121, 167, 73),
-  ledge: spot(140, 186, 84),
+  ledge: spot(149, 186, 90),
   nave: spot(158, 130, 66),
-  gateIn: spot(168, 60, 33),
-  gateOut: spot(178, 300, 33),
+  gateIn: spot(168, 60, 24),
+  gateOut: spot(178, 300, 24),
   crystals: spot(168, 330, 98),
   frost: spot(174, 300, 158),
   south: spot(178, 20, 200),
@@ -101,7 +112,7 @@ export const SITE = {
 } as const;
 
 export const CORE = 31;
-const LAVA_LEVEL = 69;
+export const LAVA_LEVEL = 73 * WIDE - 4;
 
 const near = (p: V3, x: number, y: number, z: number, a: number, b: number) =>
   1 - smooth(a, b, Math.hypot(p[0] - x, p[1] - y, p[2] - z));
@@ -113,7 +124,7 @@ export function land(x: number, y: number, z: number, noise: Noise): number {
   x *= s;
   y *= s;
   z *= s;
-  const south = smooth(40, -60, y);
+  const south = smooth(56, -84, y);
   const soft = noise(x / 46, y / 46, z / 46) * 5 + noise(x / 17, y / 17, z / 17) * 1.3;
   const n = noise(x / 34 + 9, y / 34, z / 34);
   const sharp = (0.6 - Math.abs(n)) * 11 + noise(x / 12, y / 12, z / 12) * 1.6 - 2;
@@ -132,16 +143,16 @@ function layer(r: number, x: number, y: number, z: number, noise: Noise, top: nu
   const deep = top - r;
   const wob = noise(x / 23, y / 23, z / 23);
   const south = y / (r || 1) < -0.62 + wob * 0.12;
-  if (deep < 1.6) return south || (y < -40 && wob > 0.1) ? MAT.snow : MAT.turf;
+  if (deep < 1.6) return south || (y < -56 && wob > 0.1) ? MAT.snow : MAT.turf;
   const s = r + wob * 7;
   if (south) {
-    if (s > 188) return MAT.snow;
-    if (s > 138) return noise(x / 9, y / 9, z / 9) > 0.5 ? MAT.slate : MAT.ice;
-    if (s > 62) return noise(x / 11, y / 11, z / 11) > 0.42 ? MAT.crystal : MAT.slate;
+    if (s > 264) return MAT.snow;
+    if (s > 193) return noise(x / 9, y / 9, z / 9) > 0.5 ? MAT.slate : MAT.ice;
+    if (s > 87) return noise(x / 11, y / 11, z / 11) > 0.42 ? MAT.crystal : MAT.slate;
   }
-  if (s > 160) return noise(x / 7, y / 7, z / 7) > 0.56 ? MAT.rubble : MAT.loam;
-  if (s > 121) return noise(x / 8, y / 8, z / 8) > 0.6 ? MAT.iron : MAT.sandstone;
-  if (s > 62) return noise(x / 11, y / 11, z / 11) > 0.52 ? MAT.crystal : MAT.slate;
+  if (s > 224) return noise(x / 7, y / 7, z / 7) > 0.56 ? MAT.rubble : MAT.loam;
+  if (s > 169) return noise(x / 8, y / 8, z / 8) > 0.6 ? MAT.iron : MAT.sandstone;
+  if (s > 87) return noise(x / 11, y / 11, z / 11) > 0.52 ? MAT.crystal : MAT.slate;
   return noise(x / 9, y / 9, z / 9) > 0.3 ? MAT.iron : MAT.basalt;
 }
 
@@ -162,6 +173,9 @@ export function bigPlanet(chapter = 1): Scene {
   const decor: Decor[] = [];
   const finds: Find[] = [];
   const embers: Ember[] = [];
+  const items: Item[] = [];
+  const item = (id: string, model: string, p: V3) =>
+    items.push({ id, model, at: p, up: norm(p), got: false });
   const rnd = randomFrom(4143);
   const put = (model: string, p: V3, fr: Frame, size = 1, up = fr.y) =>
     decor.push({ model, at: p, up, ahead: fr.z, size });
@@ -190,6 +204,12 @@ export function bigPlanet(chapter = 1): Scene {
     put(i % 3 === 0 ? "root_big" : "root", at(c, h, 0, 8.2, 0), h, 1);
   }
   find(1, at(S.hollow, h, -12.5, -2, -3));
+  // A side cave full of embers, off the glowing hollow.
+  const den = at(S.hollow, h, -24, -9, 6);
+  f.push({ op: "cave", s: ball(den, 7, 5, 7, { rough: 1.2, grain: 5 }) });
+  item("ember0", "ember_big", at(den, h, 0, -3, 0));
+  ember(at(den, h, 4, -2.6, 2));
+  ember(at(den, h, -4, -2.6, -2));
   ember(at(S.hollow, h, 6, -5, 11));
 
   // --- The chasm, and Odo's ledge ---
@@ -207,12 +227,13 @@ export function bigPlanet(chapter = 1): Scene {
   f.push({ op: "mat", s: ball(S.sandtrap, 11, 9, 11, { rough: 2, grain: 6 }), mat: MAT.sand });
   f.push({ op: "cave", s: ball(at(S.sandtrap, frameAt(S.sandtrap), 0, -13, 2), 8, 5, 8, { rough: 1.5, grain: 6 }) });
   find(2, at(S.sandtrap, frameAt(S.sandtrap), 3, -14.5, 5));
+  item("hose", "hose", at(S.sandtrap, frameAt(S.sandtrap), 0, -1, 0));
 
   // --- The drowned hall and the dry gallery under it ---
   const l = facingFrame(S.lake, S.city);
-  f.push({ op: "cave", s: ball(S.lake, 16, 11, 16, { rough: 2, grain: 8, beds: true }) });
+  f.push({ op: "cave", s: ball(S.lake, 14, 10.5, 14, { rough: 2, grain: 8, beds: true }) });
   if (chapter <= 2)
-    f.push({ op: "pool", s: ball(S.lake, 19), kind: LOOSE.water, level: len(S.lake) + 2.5 });
+    f.push({ op: "pool", s: ball(S.lake, 19), kind: LOOSE.water, level: len(S.lake) + 1 });
   const g = facingFrame(S.gallery, S.city);
   f.push({ op: "cave", s: ball(S.gallery, 20, 9, 17, { rough: 2.2, grain: 8, beds: true }) });
   if (chapter > 2)
@@ -230,6 +251,7 @@ export function bigPlanet(chapter = 1): Scene {
   f.push({ op: "cave", s: ball(at(S.city, t, 0, 2, 0), 33, 17, 33, { rough: 2.6, grain: 11, beds: true }) });
   f.push({ op: "mat", s: drum(at(S.city, t, 0, floor - 2, 0), 33, 4.5, { f: t }), mat: MAT.brick });
   f.push({ op: "add", s: drum(at(S.city, t, 0, floor - 5, 0), 33, 4.4, { f: t }), mat: MAT.brick });
+  f.push({ op: "cave", s: ball(at(S.city, t, 27, -14, 22), 5.5, 4, 5.5, { rough: 0.8, grain: 5 }) });
   const deck = floor - 0.5;
   solids.push(
     solid({
@@ -272,6 +294,8 @@ export function bigPlanet(chapter = 1): Scene {
     for (let i = 0; i < 3; i++) put("arch", at(S.city, t, 0, deck, s * (9 + i * 8)), t);
   find(3, at(S.city, t, -25, deck + 1.4, -13));
   find(3, at(S.city, t, 0, deck + 18.2, 0));
+  item("horn0", "horn", at(S.city, t, 23.5, deck + 1.2, 10));
+  item("horn1", "horn", at(S.city, t, -23, deck + 1.2, 13));
   ember(at(S.city, t, 17, deck + 0.6, -4));
   ember(at(S.city, t, -16, deck + 0.6, 7));
 
@@ -324,6 +348,8 @@ export function bigPlanet(chapter = 1): Scene {
     f.push({ op: "pool", s: ball(S.lava, 24), kind: LOOSE.lava, level: LAVA_LEVEL });
   else f.push({ op: "add", s: ball(at(S.lava, v, 0, -15, 0), 22, 11, 22), mat: MAT.basalt });
   put("pod", at(S.lava, v, -1.6, -1.2, -1.8), v, 0.8);
+  item("flask0", "flask", at(S.coldLake, k, 9, -5.6, 5));
+  item("flask1", "flask", at(S.coldLake, k, -10, -4.6, -4));
   find(4, at(S.coldLake, k, 11, 3, -6));
   find(4, at(S.lava, v, -15, 3.4, 8));
   const j = facingFrame(S.ledge, S.nave);
@@ -353,6 +379,7 @@ export function bigPlanet(chapter = 1): Scene {
       );
     }
   });
+  item("rope", "rope", at(S.nave, b, 2, 10.5, 2));
   put("spine", at(S.nave, b, 0, 7.2, 4), b);
   const skull = at(S.nave, b, 0, -5, -33);
   f.push({ op: "add", s: ball(skull, 9.5, 8.5, 9.5), mat: MAT.bone });
@@ -380,7 +407,7 @@ export function bigPlanet(chapter = 1): Scene {
   ember(at(S.nave, b, -6, -9, -7));
   const mid = mul(add(S.ledge, S.nave), 0.5);
   const worms = [
-    newWorm(0, mul(norm(mid), 80), 17, 0.2),
+    newWorm(0, mul(norm(mid), 105), 22, 0.2),
     newWorm(1, at(S.nave, b, 12, 6, 18), 20, 1.7),
     newWorm(2, at(S.nave, b, -12, 3, -8), 20, 3.1),
   ];
@@ -391,7 +418,11 @@ export function bigPlanet(chapter = 1): Scene {
   const gi = norm(S.gateIn);
   const go = norm(S.gateOut);
   const gu = norm(S.pit);
-  for (const d of [gi, go, gu]) f.push({ op: "cave", s: tube(mul(d, 26), mul(d, 41), 4.6), mat: MAT.plate, skin: 2 });
+  for (const d of [gi, go, gu]) {
+    f.push({ op: "cave", s: tube(mul(d, 26), mul(d, 41), 5) });
+    // It opens out like a funnel on the far side, so it is easy to come at.
+    f.push({ op: "cave", s: tube(mul(d, 38), mul(d, 47), 5, { r2: 10, rough: 1.2, grain: 6 }) });
+  }
   for (const d of [gi, go, gu]) {
     const fr = frameAt(d);
     put("gate", mul(d, CORE + 1), { x: fr.x, y: d, z: fr.z });
@@ -436,6 +467,7 @@ export function bigPlanet(chapter = 1): Scene {
     decor.push({ model: "crystal_giant", at: e, up: inn, ahead: q.z, size: 1 + (i % 3) * 0.25 });
     solids.push(solid({ id: `shard${i}`, model: "", at: e, s: { k: "tube", a: e, b: top, r: 1.5, r2: 0.7 }, mat: MAT.crystal, hp: 1.1 }));
   }
+  item("lens", "lens", at(S.crystals, q, 0, -11.4, 0));
   find(7, at(S.crystals, q, -6, -9, 9));
   ember(at(S.crystals, q, 6, -9.6, -3));
   const m = facingFrame(S.frost, S.south);
@@ -446,15 +478,15 @@ export function bigPlanet(chapter = 1): Scene {
   ember(at(S.frost, m, 9, -4, 8));
   const bf = facingFrame(S.beacon, S.south);
   put("beacon", mul(norm(S.beacon), RADIUS + 4), bf);
-  find(8, mul(norm(spot(5, 330, 200)), 203));
+  find(8, mul(norm(spot(5, 330, 200)), RADIUS + 3));
 
   // --- Little pockets everywhere, some with something in them ---
   const spots = Object.values(S) as V3[];
   const noise = noiseFrom(4143);
   let made = 0;
-  for (let i = 0; i < 260 && made < 70; i++) {
+  for (let i = 0; i < 700 && made < 190; i++) {
     const u = norm([rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1]);
-    const r = 50 + Math.sqrt(rnd()) * 132;
+    const r = 62 + Math.sqrt(rnd()) * 200;
     const e = mul(u, r);
     if (spots.some((s) => len(sub(s, e)) < 38)) continue;
     made++;
@@ -462,8 +494,8 @@ export function bigPlanet(chapter = 1): Scene {
     f.push({ op: "cave", s: ball(e, big * 1.3, big * 0.8, big, { rough: 1.2, grain: 5 }) });
     const roll = rnd();
     if (roll < 0.35) ember(add(e, mul(u, -big * 0.55)));
-    else if (roll < 0.55 && r > 120) f.push({ op: "pool", s: ball(e, big * 1.6), kind: LOOSE.water, level: r });
-    else if (roll < 0.7 && r < 90) f.push({ op: "pool", s: ball(e, big * 1.6), kind: LOOSE.lava, level: r - big * 0.35 });
+    else if (roll < 0.55 && r > 168) f.push({ op: "pool", s: ball(e, big * 1.6), kind: LOOSE.water, level: r });
+    else if (roll < 0.7 && r < 126) f.push({ op: "pool", s: ball(e, big * 1.6), kind: LOOSE.lava, level: r - big * 0.35 });
   }
   // Fuel along the ways people really go.
   const way: V3[] = [S.hollow, S.chasm, S.odo, S.lake, S.city, S.hall, S.coldLake, S.ledge, S.nave];
@@ -485,13 +517,14 @@ export function bigPlanet(chapter = 1): Scene {
     crewAt("tamsin", at(skull, b, 0.5, -4.8, -2)),
     { id: "maro", at: [0, 7.1, 0], up: [0, 1, 0], aboard: false },
   ];
-  const diggers = chapter <= 3 ? [newDigger(at(S.city, t, 27, -14, 22), 95)] : [];
+  const diggers = chapter <= 3 ? [newDigger(at(S.city, t, 27, -14, 22), 110)] : [];
 
   return {
     plan: { seed: 4143, radius: RADIUS, land, layer, features: f },
     crew,
     finds,
     embers,
+    items,
     solids,
     decor,
     roofs,

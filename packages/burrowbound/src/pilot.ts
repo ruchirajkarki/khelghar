@@ -119,13 +119,14 @@ export class Pilot {
       case "1:hook": {
         // Turn towards the hole, look up, hold, let go.
         if (g.hook) return { to: mark, look: true };
-        if (dist(rig.p, S.chasm) > 16 && this.stage < 2) return { to: S.chasm };
+        if (rig.held > 0.3 || dist(rig.p, S.chasm) > 22) return { to: S.chasm };
         const a = Math.floor(g.stepClock / 0.7) % 3;
         return { to: mark, look: true, pick: "winch", tool: a === 1 };
       }
       case "2:lake":
         return { to: mark };
       case "2:drain": {
+        if (this.stage < 2 && drowned(g) < 640) this.stage = 2;
         const under = at(S.lake, facingFrame(S.lake, S.city), 3, -15, 4);
         if (this.stage === 0) {
           if (dist(rig.p, S.gallery) < 11) this.stage = 1;
@@ -135,9 +136,14 @@ export class Pilot {
           if (dist(rig.p, S.lake) < 13 || rig.under > 0.4) this.stage = 2;
           return { to: this.skill.handy ? under : S.lake };
         }
-        // Out of the way of the water.
-        if (drowned(g) > 26 && rig.air < 0.5) return { to: mad(rig.p, norm(rig.p), 20), hard: true };
-        return { to: mad(rig.p, norm(rig.p), 5), stop: true };
+        // It's running. Out of the way, up beside the hall, and wait there.
+        const dry = at(S.lake, facingFrame(S.lake, S.city), 27, 7, 0);
+        if (dist(rig.p, dry) < 6) {
+          // Not moving? Go back and make the hole bigger.
+          if (g.stepClock > 75 && Math.floor(g.stepClock) % 40 === 0) this.stage = 0;
+          return { to: dry, stop: true };
+        }
+        return { to: dry };
       }
       case "3:city":
         return { to: mark, hard: false };
@@ -161,10 +167,10 @@ export class Pilot {
         }
         if (this.stage === 1) {
           // Down through the floor, until the fire shows.
-          if (g.ground.ray(rig.p, ahead(rig), 9) < 0 && len(rig.p) < 86) this.stage = 2;
+          if (g.ground.ray(rig.p, ahead(rig), 9) < 0 && len(rig.p) < 118) this.stage = 2;
           return { to: top, hard: true };
         }
-        if (len(rig.p) < 80) return { to: mark, hard: true };
+        if (len(rig.p) < 110) return { to: mark, hard: true };
         return { to: mark, stop: g.stepClock % 6 < 3 };
       }
       case "4:run": {
@@ -187,7 +193,7 @@ export class Pilot {
         return { to: this.round(rig.p, s.c, 11.5), hard: true };
       }
       case "6:maro":
-        return { to: mark, hard: dist(rig.p, mark) > 14 };
+        return { to: this.round(rig.p, mul(mark, 1.6), 11), hard: dist(rig.p, mark) > 18 };
       case "6:leave":
       case "8:through":
         return { to: this.round(rig.p, mark, 11), hard: true };
@@ -216,8 +222,10 @@ export class Pilot {
     const c = mad(p, f, t);
     const off = len(c);
     if (off > clear || t <= 0 || t >= l) return to;
-    const out = off > 0.5 ? mul(c, 1 / off) : above({ q: [0, 0, 0, 1] } as never);
-    return mul(out, clear + 3);
+    // Pick one side and stay with it.
+    const side: V3 = Math.abs(f[1]) < 0.8 ? [0, 1, 0] : [1, 0, 0];
+    const out = norm(off > 5 ? c : mad(side, f, -dot(side, f)));
+    return mul(out, clear + 4);
   }
 }
 const clamp1 = (x: number) => Math.max(-1, Math.min(1, x));

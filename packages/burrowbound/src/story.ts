@@ -1,8 +1,8 @@
 /** Eight chapters: down through the planet, out under the other sky, and home again. */
 import type { Chapter, Game, Step, Story } from "./game";
 import { LOOSE } from "./ground";
-import { add, at, dist, len, mul, norm, sub, type V3 } from "./math";
-import { bigPlanet, CORE, type CrewId, facingFrame, SITE as S } from "./planet";
+import { add, at, dist, dot, len, mul, norm, sub, type V3 } from "./math";
+import { bigPlanet, CORE, type CrewId, facingFrame, LAVA_LEVEL, RADIUS, SITE as S } from "./planet";
 import type { ToolId } from "./rig";
 
 const near = (g: Game, p: V3, r: number) => dist(g.rig.p, p) < r;
@@ -27,6 +27,28 @@ const goTo = (id: string, text: string, p: V3, r: number, more: Partial<Step> = 
   done: (g) => near(g, p, r),
   ...more,
 });
+/** A gate in the plate has to be come at straight: first the mouth, then the hole. */
+const gateMark = (g: Game, dir: V3, out: boolean): V3 => {
+  const p = g.rig.p;
+  const h = dist(mul(dir, Math.max(0, dot(p, dir))), p);
+  const r = dot(p, dir);
+  if (out) return h < 4.5 && r > 15 ? mul(dir, CORE + 14) : mul(dir, CORE - 11);
+  return h < 4.5 && r > 0 ? mul(dir, CORE - 3) : mul(dir, CORE + 13);
+};
+const item = (g: Game, id: string) => g.items.find((i) => i.id === id)!;
+/** Fetch some things, nearest first. */
+const fetchAll = (id: string, text: string, wants: string[], more: Partial<Step> = {}): Step => ({
+  id,
+  text,
+  wants,
+  mark: (g) =>
+    wants
+      .map((w) => item(g, w))
+      .filter((i) => !i.got)
+      .sort((a, b) => dist(a.at, g.rig.p) - dist(b.at, g.rig.p))[0]?.at ?? null,
+  done: (g) => wants.every((w) => item(g, w).got),
+  ...more,
+});
 /** Say something once, some seconds into a step. */
 const later = (g: Game, key: string, after: number, fn: () => void) => {
   if (g.vars[key] || g.stepClock < after) return;
@@ -40,10 +62,9 @@ const lakeF = facingFrame(S.lake, S.city);
 const naveF = facingFrame(S.nave, S.ledge);
 const skull = at(S.nave, naveF, 0, -5, -33);
 const roofPoint = at(S.chasm, facingFrame(S.chasm, S.odo), 0, 17, -5);
-const upGate = mul(norm(S.pit), CORE + 3);
 /** Cells on top of the lava, round Iven's rock. */
 const crust: V3[] = Array.from({ length: 10 }, (_, i) =>
-  at(S.lava, lavaF, Math.cos(i * 0.63) * 9, 68.3 - len(S.lava), Math.sin(i * 0.63) * 9),
+  at(S.lava, lavaF, Math.cos(i * 0.63) * 9, LAVA_LEVEL - 0.7 - len(S.lava), Math.sin(i * 0.63) * 9),
 );
 export const crusted = (g: Game) =>
   crust.filter((p) => g.ground.looseAt(p).kind !== LOOSE.lava).length / crust.length;
@@ -59,6 +80,12 @@ export const CHAPTERS: Chapter[] = [
       goTo("hollow", "Drive down. Follow the knocking.", S.hollow, 13, {
         start: (g) => g.say("ship", "There it is again. Five knocks. Somebody's alive down there."),
         tick: (g) => later(g, "dig", 9, () => g.say("ship", "Any way you like. It's all just ground.")),
+      }),
+      fetchAll("fuel", "The tank is low. Embers glow in the dark.", ["ember0"], {
+        start: (g) => {
+          g.rig.fuel = Math.min(g.rig.fuel, 34);
+          g.say("ship", "You left with half a tank. There's fuel in the ground. It glows.");
+        },
       }),
       {
         ...meet("odo", "Odo is close. Dig to him."),
@@ -83,6 +110,12 @@ export const CHAPTERS: Chapter[] = [
     from: { at: S.odo, look: norm(sub(S.lake, S.odo)) },
     par: [90, 170, 300],
     steps: [
+      fetchAll("hose", "Bryn's hose is in that sand. Dig it out.", ["hose"], {
+        start: (g) => g.say("odo", "Her pump's no good without a hose, and she dropped it in the sand."),
+        tick: (g) => {
+          if (near(g, S.sandtrap, 12)) later(g, "sand", 0, () => g.say("odo", "It runs like water! Keep moving."));
+        },
+      }),
       {
         id: "lake",
         text: "Bryn is knocking on something hollow.",
@@ -99,7 +132,7 @@ export const CHAPTERS: Chapter[] = [
           later(g, "plug", 14, () => g.say("odo", "Go under her and drill up. Then don't be under her."));
           if (near(g, S.gallery, 13)) later(g, "gal", 0, () => g.say("bryn", "Big empty cave? Lovely. Send it all down there."));
         },
-        done: (g) => g.tick % 30 === 0 && drowned(g) < 26,
+        done: (g) => g.tick % 30 === 0 && drowned(g) < 130,
       },
       {
         ...meet("bryn", "The hall is draining. Fetch Bryn."),
@@ -132,6 +165,10 @@ export const CHAPTERS: Chapter[] = [
           return true;
         },
       },
+      fetchAll("horns", "Fetch her two listening horns. Ping to fool it.", ["horn0", "horn1"], {
+        tool: "sonar",
+        start: (g) => g.say("sela", "My horns! I left two by the walls. Ping somewhere else and it'll go there."),
+      }),
       {
         id: "roof",
         text: "Smash the columns. Drop the roof on it.",
@@ -185,15 +222,18 @@ export const CHAPTERS: Chapter[] = [
         start: (g) => g.say("sela", "Two sounds. Dripping, and under it, something that growls."),
         done: (g) => near(g, S.coldLake, 21) || near(g, S.lava, 23),
       },
+      fetchAll("flasks", "Two cold flasks on the lake bed. Hold your breath.", ["flask0", "flask1"], {
+        start: (g) => g.say("iven", "Hello up there! I dropped my cold flasks in the lake. I'd quite like them."),
+      }),
       {
         id: "quench",
         text: "Drill down. Let the cold lake onto the fire.",
-        mark: (g) => (near(g, S.coldLake, 26) || len(g.rig.p) > 92 ? S.lava : who(g, "iven").at),
+        mark: (g) => (near(g, S.coldLake, 26) || len(g.rig.p) > 128 ? S.lava : who(g, "iven").at),
         start: (g) => g.say("iven", "I'm on a rock in a pot of lava. Anything cold would be nice."),
         tick: (g) => {
           if (near(g, S.lava, 19)) later(g, "steam", 0, () => g.say("iven", "Mind the edge! It bites."));
         },
-        done: (g) => (g.tick % 30 === 0 && crusted(g) > 0.55) || near(g, who(g, "iven").at, 6),
+        done: (g) => (g.tick % 30 === 0 && crusted(g) > 0.75) || near(g, who(g, "iven").at, 6),
       },
       {
         ...meet("iven", "It's setting hard. Get Iven off that rock."),
@@ -203,7 +243,7 @@ export const CHAPTERS: Chapter[] = [
         tool: "ice",
         start: (g) => {
           g.say("iven", "That made it angry. Shoot ice behind you if it gets close!");
-          g.startSurge(20, 5.3);
+          g.startSurge(20, 4.7);
           g.surge.held = 3.5;
         },
       }),
@@ -240,15 +280,21 @@ export const CHAPTERS: Chapter[] = [
         ...meet("tamsin", "Tamsin is in the skull.", 6.6),
         start: (g) => g.say("tamsin", "Best door I've ever seen."),
       },
-      goTo("gate", "Legs hold on to anything. Down to the middle.", S.gateIn, 8, {
-        start: (g) => g.say("tamsin", "I put legs on her. Walls, ceilings, go on."),
+      fetchAll("rope", "Legs hold on anything. Walk up a wall to her rope.", ["rope"], {
+        tool: "legs",
+        start: (g) => g.say("tamsin", "My rope's on the spine, right at the top. She has legs now. Go on."),
+      }),
+      goTo("gate", "Down to the middle.", S.gateIn, 8, {
+        mark: (g) => gateMark(g, norm(S.gateIn), false),
+        done: (g) => len(g.rig.p) < CORE + 2,
+        start: (g) => g.say("tamsin", "Down, then. I can hear the captain. Slow and steady."),
       }),
     ],
   },
   {
     no: 6,
     name: "The middle",
-    from: { at: mul(norm(S.gateIn), CORE + 6), look: mul(norm(S.gateIn), -1) },
+    from: { at: mul(norm(S.gateIn), CORE + 2), look: mul(norm(S.gateIn), -1) },
     par: [80, 150, 280],
     steps: [
       {
@@ -277,6 +323,8 @@ export const CHAPTERS: Chapter[] = [
         },
       },
       goTo("leave", "Out by the far gate.", S.gateOut, 7, {
+        mark: (g) => gateMark(g, norm(S.gateOut), true),
+        done: (g) => len(g.rig.p) > CORE + 9,
         start: (g) => g.say("maro", "The ship can't hear us from here. Straight on, out the other side."),
       }),
     ],
@@ -284,11 +332,14 @@ export const CHAPTERS: Chapter[] = [
   {
     no: 7,
     name: "The other sky",
-    from: { at: mul(norm(S.gateOut), CORE + 6), look: norm(S.gateOut) },
+    from: { at: mul(norm(S.gateOut), CORE + 11), look: norm(S.gateOut) },
     par: [100, 170, 300],
     steps: [
       goTo("crystals", "Up is the other way now. Climb.", S.crystals, 18, {
         start: (g) => g.say("maro", "Drive her hard. I've fixed the drill so she runs cool."),
+      }),
+      fetchAll("lens", "Take a clear crystal for the beacon.", ["lens"], {
+        start: (g) => g.say("odo", "The beacon needs a lens. There, in the floor. That big clear one."),
       }),
       goTo("frost", "Keep climbing.", S.frost, 15, {
         start: (g) => g.say("tamsin", "Oh, look at it. Nobody's ever stood here."),
@@ -297,9 +348,9 @@ export const CHAPTERS: Chapter[] = [
         id: "south",
         text: "Break through.",
         mark: () => mul(S.south, 1.02),
-        done: (g) => len(g.rig.p) > 199.5 && g.ground.ray(g.rig.p, norm(g.rig.p), 12) < 0,
+        done: (g) => len(g.rig.p) > RADIUS - 0.5 && g.ground.ray(g.rig.p, norm(g.rig.p), 12) < 0,
       },
-      goTo("beacon", "Light the beacon on the hill.", mul(norm(S.beacon), 204.5), 8.5, {
+      goTo("beacon", "Light the beacon on the hill.", mul(norm(S.beacon), RADIUS + 4.5), 8.5, {
         start: (g) => {
           g.vars.sky = 1;
           g.say("bryn", "Upside down, and there's still a sky.");
@@ -310,31 +361,31 @@ export const CHAPTERS: Chapter[] = [
   {
     no: 8,
     name: "The way home",
-    from: { at: mul(norm(S.beacon), 206.5), look: norm(sub(S.south, S.beacon)) },
+    from: { at: mul(norm(S.beacon), RADIUS + 6.5), look: norm(sub(S.south, S.beacon)) },
     par: [110, 160, 260],
     steps: [
       {
         id: "down",
         text: "Straight back through. Don't stop.",
-        mark: () => S.gateOut,
+        mark: (g) => gateMark(g, norm(S.gateOut), false),
         start: (g) => {
           g.say("ship", "I see your light! Something's boiling under you. Come home, now!");
           g.vars.sky = 1;
         },
         tick: (g) => {
-          if (!g.surge.on && len(g.rig.p) < 186) {
-            g.startSurge(24, 6.4);
+          if (!g.surge.on && len(g.rig.p) < RADIUS - 16) {
+            g.startSurge(34, 4.5);
             g.say("maro", "It's coming up behind us. All of it.");
           }
         },
-        done: (g) => near(g, S.gateOut, 9) || len(g.rig.p) < CORE + 2,
+        done: (g) => len(g.rig.p) < CORE + 1,
       },
       {
         id: "through",
         text: "Through the middle!",
-        mark: () => upGate,
+        mark: (g) => gateMark(g, norm(S.pit), true),
         start: (g) => g.say("sela", "It's singing. The whole thing is singing."),
-        done: (g) => near(g, upGate, 9) || g.rig.p[1] > CORE + 4,
+        done: (g) => len(g.rig.p) > CORE + 8,
       },
       {
         id: "up",
@@ -342,10 +393,10 @@ export const CHAPTERS: Chapter[] = [
         mark: () => S.pit,
         start: (g) => g.say("maro", "Every bit of heat you've got left. Hard!"),
         tick: (g) => {
-          if (len(g.rig.p) > 120) later(g, "half", 0, () => g.say("odo", "I know this dirt! That's my dirt!"));
-          if (len(g.rig.p) > 165) later(g, "sun", 0, () => g.say("bryn", "Is that daylight?"));
+          if (len(g.rig.p) > 168) later(g, "half", 0, () => g.say("odo", "I know this dirt! That's my dirt!"));
+          if (len(g.rig.p) > 236) later(g, "sun", 0, () => g.say("bryn", "Is that daylight?"));
         },
-        done: (g) => len(g.rig.p) > 199.2 && g.rig.p[1] > 120,
+        done: (g) => len(g.rig.p) > RADIUS - 0.8 && g.rig.p[1] > 170,
       },
       goTo("home", "To the ship.", S.pad, 17, {
         start: (g) => {

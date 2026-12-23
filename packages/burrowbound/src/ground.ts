@@ -13,7 +13,7 @@ export const BLOCK = 16;
 const B2 = BLOCK * BLOCK;
 const B3 = B2 * BLOCK;
 /** Blocks along each side of the world. */
-export const SIDE = 22;
+export const SIDE = 30;
 /** Cells along each side. */
 export const SPAN = SIDE * BLOCK;
 const HALF = SPAN / 2;

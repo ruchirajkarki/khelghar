@@ -205,8 +205,8 @@ export function stepRig(
       rig.out[2] + (n[2] - rig.out[2]) * k,
     ]);
   }
-  // Tracks hold on a floor, legs on anything.
-  rig.down = touch && (legs || dot(rig.out, sky) > 0.35 || g < 1);
+  // Tracks hold on a floor, legs on anything. In the middle there is no down to stand on.
+  rig.down = touch && g > 1.25 && (legs || dot(rig.out, sky) > 0.35);
   rig.loose = Math.max(0, rig.loose - dt);
   rig.sore += dt;
 
@@ -365,6 +365,16 @@ export function stepRig(
     // The exhaust pushes a little. Up here it hardly matters; in the middle it is how you fly.
     const thrust = going ? (hard ? 9 : 5) : input.back ? -4 : 0;
     rig.v = mad(rig.v, f, thrust * dt * smooth(6.5, 1.5, g) + thrust * 0.3 * dt);
+    if (going && g < 3) {
+      // Small jets kill the sideways drift, so it goes where it looks.
+      const along = mul(f, dot(rig.v, f));
+      const k = Math.min(1, dt * 1.7);
+      rig.v = [
+        rig.v[0] + (along[0] - rig.v[0]) * k,
+        rig.v[1] + (along[1] - rig.v[1]) * k,
+        rig.v[2] + (along[2] - rig.v[2]) * k,
+      ];
+    }
     const drag = 0.12 + smooth(3, 0.5, g) * 0.5 + rig.under * 1.6;
     rig.v = mul(rig.v, Math.max(0, 1 - drag * dt));
   }
