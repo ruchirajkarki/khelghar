@@ -136,6 +136,16 @@ export const GAMES: GameInfo[] = [
     tags: ["coop", "friends", "solo"],
   },
   {
+    slug: "five-of-me",
+    name: "Five of Me",
+    tagline:
+      "A co-op game where every teammate is you, a minute ago. Five of you, one stopped clock tower.",
+    status: "playable",
+    players: "1 player, twenty rooms",
+    emoji: "🕰️",
+    tags: ["solo", "puzzle"],
+  },
+  {
     slug: "tihar-lights",
     name: "Tihar Lights",
     tagline: "A calm logic puzzle. String lights between the houses until every diyo glows.",
@@ -412,6 +422,7 @@ export const COUNTED_AT_START: ReadonlySet<string> = new Set([
   "echolight",
   "first-contact",
   "foldlands",
+  "five-of-me",
   "khukuri-kingdoms",
   "legion-claim",
   "party-line",
