@@ -53,6 +53,7 @@
     "livekit-client": "^2.26.3",
     "@khelghar/rafting": "workspace:*",
     "@khelghar/dandi-biyo": "workspace:*",
+    "@khelghar/sandhook": "workspace:*",
     "@khelghar/holi": "workspace:*",
     "@khelghar/carrom": "workspace:*",
     "@khelghar/antakshari": "workspace:*",
