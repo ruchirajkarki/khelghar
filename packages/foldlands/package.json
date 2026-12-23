@@ -1,0 +1,20 @@
+{
+  "name": "@khelghar/foldlands",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Foldlands rules: a two-sided paper map that folds along grid lines, a courier who walks its roads, a solver that proves the fewest folds, a map generator and the daily map. Pure TypeScript.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "mutate": "stryker run ../../stryker.config.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}
