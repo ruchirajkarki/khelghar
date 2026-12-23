@@ -196,6 +196,7 @@ export type EventType =
   | "bump"
   | "roar"
   | "friend"
+  | "keepsake"
   | "phase"
   | "won"
   | "lost";
@@ -220,6 +221,8 @@ export interface FightSpec {
   /** Extra heart after losing here, 0 to 1. */
   mercy?: number;
   mods?: Mods;
+  /** A lost thing that hasn't been found here yet. */
+  lost?: { x: number; z: number };
 }
 
 /** One thing a blow can land on. */
@@ -232,6 +235,10 @@ interface Body {
 
 export const HEART = 100;
 /** How hard a piece hits: a little for having one, more for its weight. */
+/** How much quicker parts come off you than off them: building again is half the fun. */
+const STRIP = 2.6;
+/** What the heart has left each time its body bursts. */
+const LAST = [30, 22, 15, 10];
 const FORCE = { base: 4.5, mass: 1.25 };
 let shotId = 1;
 
@@ -254,6 +261,9 @@ export class Fight {
   after = 0;
   mods: Mods;
   spec: FightSpec;
+  /** The lost thing in this place: how far it has been coaxed out, 0 to 1. */
+  keepsake: { x: number; z: number; t: number; found: boolean } | null = null;
+  private bursts = 0;
   private landings: Landing[] = [];
   private feedWait = 2;
   /** The player's record of the fight. */
@@ -280,6 +290,7 @@ export class Fight {
       foe.parts.push(part);
     }
     set(foe.p, this.place.id === "belts" ? 5 : 0, 0, this.place.id === "belts" ? 0 : -mz * 0.8);
+    if (spec.lost) this.keepsake = { ...spec.lost, t: 0, found: false };
     this.scatter(this.place.start);
     for (const f of this.fighters) {
       f.d = dims(f.parts, f.plan);
@@ -651,13 +662,17 @@ export class Fight {
     const cap = f.team === 0 ? 24 : 40;
     this.wound(f, Math.min(cap, dmg * leak));
     if (part) {
-      part.hp -= dmg * (opt.sharp ? 1.25 : 1) * (f.team === 0 ? 1.7 : 1);
+      part.hp -= dmg * (opt.sharp ? 1.25 : 1) * (f.team === 0 ? STRIP : 1);
       if (opt.hot) part.heat = Math.max(part.heat, 3);
       f.pose.rattle(part, 12 + dmg * 0.4);
       if (part.hp <= 0) {
         const loose = this.tear(f, part, dx, dz, clamp(knock, 0.4, 2));
         if (by?.idx === 0) this.stats.torn++;
         if (loose && opt.crush) loose.wear++;
+      } else if (knock >= 1.5 && f.team === 0 && !blocked) {
+        // A really big blow takes the most battered piece with it.
+        const worn = f.parts.find((p) => p !== part && p.hp < p.max * 0.45);
+        if (worn) this.tear(f, worn, dx, dz, knock);
       }
     }
     // Weight decides who gives way.
@@ -667,7 +682,7 @@ export class Fight {
     f.pose.shove(f, dx, dz, dmg * 0.9);
     if (!f.act?.move.armour) {
       f.poise -= dmg * (blocked ? 0.4 : 1) * (bare || f.steady > 0 ? 0 : 1);
-      if (f.poise <= 0 && f.floor <= 0) {
+      if (f.poise <= 0 && f.floor <= 0 && f.parts.length) {
         f.poise = this.poise(f);
         f.act = null;
         f.charge = 0;
@@ -697,6 +712,10 @@ export class Fight {
     if (n > 5) this.say("heart", f.pose.heart, clamp(n / 20, 0.2, 1.5), f.idx);
     if (f.idx === 0) this.stats.worst = Math.min(this.stats.worst, f.heart);
     if (f.heart > 0) return;
+    if (f.idx === 0 && f.parts.length) {
+      this.burst(f);
+      return;
+    }
     f.heart = 0;
     f.brain?.end?.(f, this);
     if (f.heart > 0) return;
@@ -710,6 +729,21 @@ export class Fight {
       this.tear(f, p, Math.sin(a), Math.cos(a), 0.7 + this.r() * 0.5, false);
     }
     if (f.idx === 1) this.fighters[0].safe = 99;
+  }
+
+  /** The last blow takes the body, not the heart: you're left bare, with one chance to build again. */
+  private burst(f: Fighter) {
+    f.heart = LAST[Math.min(LAST.length - 1, this.bursts++)];
+    f.act = null;
+    f.stun = 0;
+    f.floor = 0;
+    f.safe = 1.3;
+    this.slow = 0.6;
+    for (const p of [...f.parts]) {
+      const a = this.r() * Math.PI * 2;
+      this.tear(f, p, Math.sin(a), Math.cos(a), 0.9 + this.r() * 0.6);
+    }
+    f.safe = 1.3;
   }
 
   private aimPart(f: Fighter, front: boolean, low: boolean, high: number): Part | null {
@@ -1352,6 +1386,15 @@ export class Fight {
       if (f.plan !== "swarm" || f.parts.length === 0) this.magnet(f, dt);
     this.junk(dt);
     this.waves(dt);
+    const k = this.keepsake;
+    if (k && !k.found) {
+      const near = this.you.pulling && Math.hypot(this.you.p.x - k.x, this.you.p.z - k.z) < 4.2;
+      k.t = clamp(k.t + (near ? dt / 1.6 : -dt), 0, 1);
+      if (k.t >= 1) {
+        k.found = true;
+        this.say("keepsake", { x: k.x, y: 1, z: k.z }, 1, 0);
+      }
+    }
     for (const f of this.fighters) {
       f.stunned = f.stun > 0;
       f.grounded = f.p.y < 0.02;
@@ -1638,6 +1681,8 @@ export class Fight {
   private waves(dt: number) {
     for (let i = this.shots.length - 1; i >= 0; i--) {
       const s = this.shots[i];
+      // The King clears the air when he begins to breathe in.
+      if (!s) continue;
       s.life -= dt;
       if (s.lob) s.v.y -= 16 * dt;
       s.p.x += s.v.x * dt;
@@ -1666,6 +1711,7 @@ export class Fight {
     }
     for (let i = this.rings.length - 1; i >= 0; i--) {
       const w = this.rings[i];
+      if (!w) continue;
       const was = w.r;
       w.r += w.v * dt;
       for (const f of this.fighters) {

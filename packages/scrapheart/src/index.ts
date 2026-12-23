@@ -9,3 +9,4 @@ export * from "./pieces";
 export * from "./pilot";
 export * from "./places";
 export * from "./pose";
+export * from "./run";
