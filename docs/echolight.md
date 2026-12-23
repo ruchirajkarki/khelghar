@@ -103,7 +103,7 @@ $run sounds.py recordings ../../../public ../../../src/app/echolight/sprite.ts p
 - `sculpt.py` is the kit: animals are modelled as distance fields (muscle, bone and folds melted together), meshed, unwrapped, and their relief, shade, colour and thinness baked from the field itself. Bone weights come from the same field. `render.py` (Blender) renders any of them large to judge it.
 - The bat is after _Corynorhinus_ and _Myotis_, the stalker after whip spiders (_Phrynus_), the snag and eel after morays, the viperfish and the olm, the moth after _Bombyx mori_.
 - Rock, gravel, moss and boulders start from CC0 photographs and scans (Poly Haven, ambientCG), the moon from NASA's map. Sounds are CC0 recordings from freesound.org. All on `/credits`.
-- `sounds.py` prints each effect's loudness, peak, spectrum and what is left of it on a phone speaker. The ambience (`cave.mp3`) and the colony (`colony.mp3`) are left alone.
+- `sounds.py` prints each effect's loudness, peak, spectrum and what is left of it on a phone speaker. The ambience (`cave.mp3`) and the colony (`colony.mp3`) are cut by `ambience.py` and are left alone: the owner likes them.
 
 ## Picture levels
 
