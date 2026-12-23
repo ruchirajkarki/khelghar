@@ -269,6 +269,7 @@ export class CaveView {
       keep: 2.1,
       still: true,
       glass: 1,
+      tint: "#f0dcd8",
       blood: "#ffb0a0",
     });
     const drop = skinMaterial(this.echoes, this.propMaps, {

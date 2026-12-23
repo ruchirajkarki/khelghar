@@ -87,7 +87,7 @@ function hollow(s: number, z: number): number {
 /** What wind, water and breakage did to it. */
 function carve(x: number, y: number, z: number, bed: number): number {
   // Next to nothing on the bat's own plane.
-  const free = step(0.2, 2.1, Math.abs(z)) * (z > 0 ? 0.35 : 1);
+  const free = step(0.2, 2.1, Math.abs(z)) * (z > 0 ? 0.6 : 1);
   const flow = flowAt(x, y, z);
   const raw = 1 - flow;
   let d =
@@ -626,7 +626,7 @@ function dress(cave: Cave, rock: Rock, models: Models, random: Random, growth: n
     }
   }
   for (const p of cave.perches)
-    own(to.props(p.x, p.y), "perch", stand(v3(p.x, p.y + 0.42, -0.1), UP, 0, 1));
+    own(to.props(p.x, p.y), "perch", stand(v3(p.x, p.y + 0.12, -0.08), UP, 0, 1.05));
   for (const h of cave.hunters) {
     if (h.kind !== "snag") continue;
     // What it left on the nearest floor.

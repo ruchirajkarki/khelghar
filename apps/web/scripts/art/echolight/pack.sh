@@ -49,8 +49,8 @@ one() { # name, size, wet size
 
 layers rock-512 512 150 200
 layers rock-1024 1024 150 200
-one bat 1024 256
-one pup 512 128
+one bat 512 128
+one pup 256 64
 one stalker 512 128
 one snag 512 128
 one eel 512 128

@@ -519,7 +519,7 @@ void main() {
 
 const SKIN = /* glsl */ `
 ${HEAD}
-uniform sampler2D uColour, uRelief, uWet;
+uniform sampler2D uColour, uRelief, uWet, uDetail;
 uniform vec3 uTint, uRim, uBlood;
 uniform float uKeep, uSelf, uFelt, uGlass;
 varying vec3 vPos, vNormal;
@@ -570,12 +570,18 @@ void main() {
     soft += uRim * uSelf * 0.1;
     warm += uRim * uSelf * through(n, v, normalize(vec3(0.3, 0.4, -0.9))) * 0.3;
   }
-  float rim = pow(1.0 - abs(dot(n, v)), 3.0);
+  float rim = pow(1.0 - abs(dot(n, v)), 3.5);
   vec3 o = skin * soft + shine * (1.0 - rough * 0.75);
   o += skin * uBlood * warm * thin * 1.7;
-  /* Glass: light runs about inside and leaves by the edges. */
-  o += uGlass * (skin * gTotal * (0.35 + rim * 1.6) + gBright[0] * float(gCount > 0) * pow(max(0.0, dot(reflect(-v, n), normalize(vec3(0.3, 0.6, 0.7)))), 30.0) * 2.0);
-  o += gFront * skin * 0.45 + uRim * rim * uSelf * 0.42;
+  /* Glass: dark in the middle, light at the edges, and the cave thrown back off its faces. */
+  if (uGlass > 0.0) {
+    vec3 off = reflect(-v, n);
+    float world = texture2D(uDetail, off.xy * 0.42 + vPos.xy * 0.015).r;
+    float lamp = pow(max(0.0, dot(off, normalize(vec3(0.3, 0.6, 0.7)))), 40.0);
+    o = mix(o, o * 0.55, uGlass);
+    o += uGlass * gTotal * (skin * (0.12 + rim * 1.5) + vec3(1.0, 0.95, 0.88) * (smoothstep(0.5, 0.78, world) * (0.16 + rim) + lamp * 1.1));
+  }
+  o += gFront * skin * 0.45 + uRim * rim * uSelf * 0.3;
   gl_FragColor = vec4(finish(o), 1.0);
 }`;
 
