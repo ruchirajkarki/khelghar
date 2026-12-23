@@ -54,6 +54,7 @@
     "@khelghar/carrom": "workspace:*",
     "@khelghar/antakshari": "workspace:*",
     "@khelghar/paragliding": "workspace:*",
+    "@khelghar/echolight": "workspace:*",
     "@khelghar/map-pin": "workspace:*",
     "@khelghar/khukuri-kingdoms": "workspace:*",
     "@khelghar/legion-claim": "workspace:*",
