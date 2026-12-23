@@ -270,6 +270,16 @@ export const GAMES: GameInfo[] = [
     tags: ["tycoon", "solo"],
   },
   {
+    slug: "wobblekin",
+    name: "Wobblekin",
+    tagline:
+      "Breed soft little creatures that have never walked before, and watch each generation learn to cross dunes, streams and gaps.",
+    status: "playable",
+    players: "1 player, with a new island every day",
+    emoji: "🐾",
+    tags: ["solo", "casual"],
+  },
+  {
     slug: "carrom",
     name: "Carrom",
     tagline: "Flick the striker, pot your coins, chase the queen. Rules you can change.",
@@ -419,5 +429,6 @@ export const COUNTED_AT_START: ReadonlySet<string> = new Set([
   "pottery",
   "teahouse-trail",
   "tihar-lights",
+  "wobblekin",
   "yatra",
 ]);

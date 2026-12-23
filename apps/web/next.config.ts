@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
     "@khelghar/map-pin",
     "@khelghar/antakshari",
     "@khelghar/teahouse-trail",
+    "@khelghar/wobblekin",
     "@khelghar/dandi-biyo",
     "@khelghar/baghchal",
     "@khelghar/holi",
