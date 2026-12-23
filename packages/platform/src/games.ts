@@ -145,6 +145,15 @@ export const GAMES: GameInfo[] = [
     tags: ["puzzle", "daily", "solo"],
   },
   {
+    slug: "foldlands",
+    name: "Foldlands",
+    tagline: "The map is paper. Fold it until two far-off roads meet, and carry the letter across.",
+    status: "playable",
+    players: "Solo: 24 story maps and a new one every day",
+    emoji: "🗺️",
+    tags: ["puzzle", "daily", "solo"],
+  },
+  {
     slug: "lukamari",
     name: "Lukamari",
     tagline:
@@ -280,6 +289,16 @@ export const GAMES: GameInfo[] = [
     tags: ["arcade", "solo", "friends", "daily"],
   },
   {
+    slug: "echolight",
+    name: "Echolight",
+    tagline:
+      "A blind bat sees only what its voice touches. Find the lost pups, and don't wake what listens.",
+    status: "playable",
+    players: "Solo: ten caves, and a new one every night",
+    emoji: "🦇",
+    tags: ["solo", "arcade"],
+  },
+  {
     slug: "map-pin",
     name: "Drop the Pin: Nepal",
     tagline:
@@ -380,7 +399,9 @@ export const COUNTED_AT_START: ReadonlySet<string> = new Set([
   "akshar",
   "chiya",
   "chungi",
+  "echolight",
   "first-contact",
+  "foldlands",
   "khukuri-kingdoms",
   "legion-claim",
   "party-line",

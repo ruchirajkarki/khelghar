@@ -21,6 +21,7 @@ before changing the game, and update the doc in the same change.
 | Everest Climb                         | [everest.md](everest.md)                   | Playable                |
 | Lukamari (hide and seek)              | [lukamari.md](lukamari.md)                 | Playable                |
 | Tihar Lights                          | [tihar-lights.md](tihar-lights.md)         | Playable                |
+| Foldlands                             | [foldlands.md](foldlands.md)               | Playable                |
 | Chungi                                | [chungi.md](chungi.md)                     | Playable                |
 | Momo Shop Rush                        | [momo-shop.md](momo-shop.md)               | Playable                |
 | Mokshapat (snakes and ladders)        | [mokshapat.md](mokshapat.md)               | Playable                |
@@ -33,6 +34,7 @@ before changing the game, and update the doc in the same change.
 | Holi Colour Battle                    | [holi.md](holi.md)                         | Playable                |
 | Antakshari                            | [antakshari.md](antakshari.md)             | Playable                |
 | Pokhara Paragliding                   | [paragliding.md](paragliding.md)           | Playable                |
+| Echolight (blind bat, 3D)             | [echolight.md](echolight.md)               | Playable                |
 | Yatra (3D village adventure)          | [yatra.md](yatra.md)                       | Playable (first region) |
 | Dandi Biyo                            | [dandi-biyo.md](dandi-biyo.md)             | Playable                |
 | Drop the Pin: Nepal                   | [map-pin.md](map-pin.md)                   | Playable                |

@@ -30,6 +30,7 @@ const nextConfig: NextConfig = {
     "@khelghar/themes",
     "@khelghar/mask-dance",
     "@khelghar/tihar-lights",
+    "@khelghar/foldlands",
     "@khelghar/word-puzzle",
     "@khelghar/lobby",
     "@khelghar/lakhe-chase",
@@ -39,6 +40,7 @@ const nextConfig: NextConfig = {
     "@khelghar/mokshapat",
     "@khelghar/ludo",
     "@khelghar/safari",
+    "@khelghar/echolight",
   ],
   // The strategy game was first built as Gadhi; keep its old address working.
   async redirects() {
