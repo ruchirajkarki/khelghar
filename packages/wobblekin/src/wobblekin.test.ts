@@ -331,6 +331,13 @@ describe("the voyage", () => {
     expect(bringBack(s, 2).camp).toHaveLength(3);
   });
 
+  it("never gives a stray a name somebody has", () => {
+    for (let seed = 0; seed < 300; seed++) {
+      const s = sail(recordRace(newGame(seed), [{ id: 1, result: home(12) }]), ISLANDS[1].id);
+      expect(new Set(s.kin.map((k) => nameText(k.name))).size).toBe(s.kin.length);
+    }
+  });
+
   it("sends the slowest away, never one that hasn't had its go", () => {
     const s = recordRace(
       start,

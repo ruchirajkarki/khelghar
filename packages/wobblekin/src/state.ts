@@ -140,10 +140,15 @@ export function sail(s: State, id: string): State {
   if (!island || !isOpen(s, id)) return s;
   const out: State = { ...s, island: id };
   if (!island.stray || id.startsWith("tide-") || s.met.includes(id)) return out;
+  // No two in the family called the same.
+  const rng = rngFor(s, `stray:${id}`);
+  const known = new Set(s.kin.map((k) => k.name.join()));
+  let name = freshName(rng);
+  for (let tries = 0; known.has(name.join()) && tries < 40; tries++) name = freshName(rng);
   const stray: Kin = {
     id: s.next,
     genes: island.stray,
-    name: freshName(rngFor(s, `stray:${id}`)),
+    name,
     gen: 0,
     mum: null,
     dad: null,
