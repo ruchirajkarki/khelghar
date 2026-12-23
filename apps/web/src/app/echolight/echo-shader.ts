@@ -100,7 +100,7 @@ export class Echoes {
     this.uniforms.uVoice.value[slot].set(c.r, c.g, c.b);
   }
 
-  private fill(slot: number, { spread: { d, buried, w, h } }: Sound) {
+  private fill(slot: number, { spread: { d, buried, w, h, reach } }: Sound) {
     const out = this.data.subarray(slot * SIZE * SIZE * 4, (slot + 1) * SIZE * SIZE * 4);
     out.fill(0);
     const at = (i: number, j: number) => (i < 0 || j < 0 || i >= w || j >= h ? FAR : d[j * w + i]);
@@ -108,8 +108,20 @@ export class Echoes {
       for (let i = 0; i < SIZE; i++) {
         const o = (j * SIZE + i) * 4;
         const v = at(i, j);
-        out[o] = half(Math.min(200, v));
-        if (v >= FAR) continue;
+        if (v >= FAR) {
+          // Just past where it ran out in the open, so it dims to nothing there
+          // rather than stopping at the last square.
+          let past = 200;
+          for (const [a, b] of AROUND) {
+            const q = at(i + a, j + b);
+            if (q < FAR && !buried[(j + b) * w + i + a])
+              past = Math.min(past, Math.max(reach, q + Math.hypot(a, b) * STEP));
+          }
+          out[o] = half(past);
+          if (past < 200) out[o + 3] = half(1);
+          continue;
+        }
+        out[o] = half(v);
         // Where the sound dies inside solid rock its light fades first, or the
         // map's own squares would show.
         let edge = 1;
