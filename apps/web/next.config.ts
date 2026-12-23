@@ -29,6 +29,7 @@ const nextConfig: NextConfig = {
     "@khelghar/themes",
     "@khelghar/mask-dance",
     "@khelghar/tihar-lights",
+    "@khelghar/foldlands",
     "@khelghar/word-puzzle",
     "@khelghar/lobby",
     "@khelghar/lakhe-chase",
