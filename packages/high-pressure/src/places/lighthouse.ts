@@ -4,18 +4,24 @@ import { Build } from "../build";
 export function lighthouse() {
   const b = new Build("lighthouse", "The Old Light", "The lighthouse, dark for thirty years", {
     sky: "storm",
-    lo: [-26, 0, -26],
-    hi: [22, 40, 20],
-    start: [-15, 1.7, 14],
-    yaw: -0.8,
+    lo: [-66, 0, -26],
+    hi: [22, 40, 24],
+    start: [-57, 1.7, 14],
+    yaw: -1.4,
     sea: -0.4,
-    par: 130,
+    par: 90,
     keep: 0,
   });
   // Rocks out to the point.
   const rock = (x: number, z: number, r: number, top: number) =>
     b.cyl("stone", [x, -3, z], r, top + 3, { tint: "#77736c" });
-  b.box("stone", [-22, -3, 11], [-10, 1.4, 18], { tint: "#8d877b" });
+  b.box("stone", [-63, -3, 10], [-52, 1.4, 18], { tint: "#8d877b" });
+  rock(-47, 13.4, 2, 1.5);
+  rock(-41, 11, 1.6, 2);
+  rock(-35.4, 13.6, 1.9, 1.3);
+  rock(-29.6, 10.6, 1.6, 2.6);
+  rock(-23, 13, 2.2, 1.6);
+  b.box("stone", [-18.4, -3, 10], [-11, 1.4, 17], { tint: "#8d877b" });
   rock(-7.6, 11.6, 1.7, 1.3);
   rock(-3.4, 9, 1.5, 2);
   rock(0.8, 10.4, 1.4, 1.5);
@@ -45,17 +51,17 @@ export function lighthouse() {
     });
   // Steps winding up outside: ledges, a hop apart.
   const ledge = (i: number) => {
-    const a = i * 0.8 + 1.1;
+    const a = i * 0.66 + 1.1;
     const y = 4.4 + i * 1.9;
     const r = 3.1 - Math.min(5, Math.floor((y - 3) / 4)) * 0.16;
-    const x = cx + Math.cos(a) * (r + 0.85);
-    const z = cz + Math.sin(a) * (r + 0.85);
-    b.box("stone", [x - 0.95, y - 0.22, z - 0.95], [x + 0.95, y, z + 0.95], { tint: "#a8a196" });
+    const x = cx + Math.cos(a) * (r + 1.15);
+    const z = cz + Math.sin(a) * (r + 1.15);
+    b.box("stone", [x - 1.4, y - 0.22, z - 1.4], [x + 1.4, y, z + 1.4], { tint: "#a8a196" });
     return { x, y, z };
   };
   const steps = Array.from({ length: 12 }, (_, i) => ledge(i));
   // Gallery and lamp room.
-  b.cyl("stone", [cx, 27, cz], 4.3, 0.35, { tint: "#a8a196" });
+  b.cyl("stone", [cx, 27, cz], 3.5, 0.35, { tint: "#a8a196" });
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + 0.39;
     b.cyl("steel", [cx + Math.cos(a) * 1.9, 27.35, cz + Math.sin(a) * 1.9], 0.08, 3.1, {
@@ -77,17 +83,23 @@ export function lighthouse() {
     b.lamp(x, y + 1.6, z, "#ff9a4d", 0.5);
     return { x, y: y + 0.85, z };
   };
+  const on = (i: number) => brazier(steps[i].x, steps[i].y, steps[i].z);
   const warmth = [
-    brazier(-12, 1.4, 12.4),
-    brazier(-3.4, 2, 9),
-    brazier(4.9, 2.4, 7),
+    brazier(-54, 1.4, 11.6),
+    brazier(-41.6, 2, 10.4),
+    brazier(-29.6, 2.6, 9.8),
+    brazier(-14, 1.4, 11.4),
+    brazier(5.4, 2.4, 6.8),
     brazier(-2, 3, -0.4),
-    brazier(steps[3].x, steps[3].y, steps[3].z),
-    brazier(steps[7].x, steps[7].y, steps[7].z),
-    brazier(steps[11].x, steps[11].y, steps[11].z),
+    on(3),
+    on(7),
+    on(11),
   ];
-  b.hydrant(-13.6, 1.4, 16, 60).hydrant(-4.4, 3, 1.4, 60);
-  b.track([-20, 1.4, 15], [-12, 1.4, 15]);
+  b.hydrant(-56.4, 1.4, 16.6, 60)
+    .hydrant(-16.8, 1.4, 15.6, 60)
+    .hydrant(-4.4, 3, 1.4, 60)
+    .hydrant(steps[6].x + 0.8, steps[6].y, steps[6].z + 0.8, 60);
+  b.track([-61, 1.4, 15], [-53, 1.4, 15]);
   const p = b.place;
   p.finale = { lamp: { x: cx, y: 28.4, z: cz }, warmth };
   p.wind = { x: 2, y: 0, z: 0 };
@@ -95,7 +107,7 @@ export function lighthouse() {
   p.folk.push(
     {
       kind: "spark",
-      at: { x: -14.4, y: 1.4, z: 12.6 },
+      at: { x: -55.4, y: 1.4, z: 12.6 },
       name: "the salamander",
       calls: ["Prrt?", "Brrr."],
     },
@@ -122,7 +134,7 @@ export function lighthouse() {
     },
     {
       on: "near",
-      at: warmth[5],
+      at: warmth[7],
       r: 3,
       who: "Station",
       text: "Nearly there. It's looking up. It can smell the lamp oil.",

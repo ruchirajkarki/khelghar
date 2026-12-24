@@ -1686,7 +1686,7 @@ export class Game {
       if (dist(w, f.p) < 3) this.lastWarm = i;
     });
     if (near > 0.08) this.warmth += DT * 0.42;
-    else if (f.state === "held") this.warmth -= DT * (this.mode === "fly" ? 0.052 : 0.036);
+    else if (f.state === "held") this.warmth -= DT * (this.mode === "fly" ? 0.07 : 0.045);
     this.warmth = clamp(this.warmth, 0, 1);
     // It sneezes a doused brazier alight again.
     if (this.tick % 90 === 0 && this.warmth > 0.15)
