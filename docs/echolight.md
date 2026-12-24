@@ -107,7 +107,20 @@ $run sounds.py recordings ../../../public ../../../src/app/echolight/sprite.ts p
 
 ## Picture levels
 
-Low, medium and high (`quality.ts`), picked from the device and changeable in Settings. The view steps down by itself when frames stay slow. BUDGET
+Low, medium and high (`quality.ts`), picked from the device and changeable in Settings. The view steps down by itself when frames stay slow.
+
+About 3 MB loads before you can fly; the rest follows in the background.
+
+Heaviest view found in any cave (three loud calls from spots all over it, phone-shaped screen, December 2026):
+
+|                               | Low     | Medium  | High           | Budget  |
+| ----------------------------- | ------- | ------- | -------------- | ------- |
+| Draw calls                    | 40      | 40      | 40 (ending 45) | 100     |
+| Triangles                     | 116,841 | 198,497 | 197,367        | 200,000 |
+| Textures on the graphics card | 9 MB    | 22 MB   | 22 MB          | 100 MB  |
+| Download, all of it           | 4.3 MB  | 8.7 MB  | 8.7 MB         | 10 MB   |
+
+High adds finer rock, a second scale of relief and more pixels; it carries fewer props than you would guess, to stay inside the budget. Cave 8 is the heaviest, for its moss. After changing `cell`, `growth` or a prop, look at `view.cost` there first.
 
 A flight's `Game` is announced in the page with an `echolight` event when it starts, and the view with an `echolight-view` event, so a browser check can steer through the real controls and read what a frame costs (`view.cost`). Nothing on the site listens.
 
