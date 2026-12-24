@@ -142,7 +142,7 @@ export function theatre() {
   b.box("concrete", [20.2, 0, -25.6], [27, 1.2, -19.4], { tint: "#a8a297" });
   b.ramp("planks", [27, 1.2, -22.6], [31.4, 0.05, -22.6], 3.2);
   b.put("crate", 26, 1.2, -25).put("barrel", 25.2, 1.2, -20).put("lamp", 28, 0, -18);
-  b.put("engine", -9, 0, 6, 1)
+  b.put("engine", -10, 0, 9.4, 1)
     .put("lamp", -1, 0.12, 1.2)
     .put("lamp", 21, 0.12, 1.2)
     .put("tree", 30, 0.1, -8);

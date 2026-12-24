@@ -129,7 +129,7 @@ export function tower() {
     .put("bricks", 21.4, 0, -20.3)
     .put("timber", 24, 0, -4)
     .put("privy", 28, 0, -5, 0)
-    .put("engine", -11, 0, 6, 1);
+    .put("engine", -14, 0, 9.4, 1);
   b.put("lamp", -3, 0.12, 1.2).put("lamp", 14, 0.12, 1.2).put("lamp", 27, 0.12, 1.2);
   b.lamp(-3, 4.3, 1.2).lamp(14, 4.3, 1.2).lamp(27, 4.3, 1.2);
   for (const [x, y, z] of [

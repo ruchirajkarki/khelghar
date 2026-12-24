@@ -1036,8 +1036,8 @@ def bogie():
     for s in (-1, 1):
         m += [box(d, 0.12, 0.26, 2.2, s * 0.78, 0.36, 0, 0.03)]
         for z in (-0.7, 0.7):
-            m += [join(ring(STEEL, 0.32, 0.05, seg=22, sides=6, ax="x"), cyl(d, 0.3, 0.05, 18).turn("z", pi / 2).at(0.025, 0, 0), cyl(STEEL, 0.07, 0.14, 10).turn("z", pi / 2).at(0.07, 0, 0)).at(s * 0.72, 0.37, z)]
-            m += [ring(STEEL, 0.07, 0.014, s * 0.78, 0.64 + i * 0.035, z * 0.4, 12, 4) for i in range(4)]
+            m += [join(ring(STEEL, 0.32, 0.05, seg=16, sides=4, ax="x"), cyl(d, 0.3, 0.05, 12).turn("z", pi / 2).at(0.025, 0, 0), cyl(STEEL, 0.07, 0.14, 7).turn("z", pi / 2).at(0.07, 0, 0)).at(s * 0.72, 0.37, z)]
+            m += [ring(STEEL, 0.07, 0.014, s * 0.78, 0.64 + i * 0.035, z * 0.4, 8, 3) for i in range(3)]
     return m
 
 
@@ -1048,24 +1048,24 @@ def pine():
     y = 1.8
     while y < 8.5:
         k = (8.9 - y) / 7.2
-        n = 7
+        n = 9
         for i in range(n):
             a = i / n * 2 * pi + y * 2.1 + rng.uniform(-0.2, 0.2)
             L = 1.75 * k * rng.uniform(0.8, 1.1) + 0.15
             c, s = np.cos(a), np.sin(a)
             side = np.array([-s, 0, c])
             for q in range(2):
-                t = 0.38 * k + 0.12
+                t = 0.24 * k + 0.09
                 r0, r1 = np.array([0, y + 0.1, 0]), np.array([c * L, y - 0.42 * L + rng.uniform(-0.05, 0.05), s * L])
                 mid = (r0 + r1) / 2 + (0, 0.12, 0)
                 up = np.array([0, 0.1 * (1 - 2 * q), 0])
                 V = [r0, mid + side * t + up * 0.5 - (0, 0.1, 0), r1, mid - side * t + up * 0.5 - (0, 0.1, 0), mid + (0, 0.1, 0)]
                 N = np.array([c * 0.4, 0.8, s * 0.4])
-                mm = Mesh(V, [N] * 5, [(0, 0), (0.3, 0.3), (0.6, 0), (0.3, -0.3), (0.3, 0)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (1, 0, 4), (2, 1, 4), (3, 2, 4), (0, 3, 4)] if q == 0 else [], "forest #4a6b48")
+                mm = Mesh(V, [N] * 5, [(0, 0), (0.3, 0.3), (0.6, 0), (0.3, -0.3), (0.3, 0)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (1, 0, 4), (2, 1, 4), (3, 2, 4), (0, 3, 4)] if q == 0 else [], "velvet #1f3a22")
                 mm.col *= rng.uniform(0.6, 1.2)
                 if q == 0:
                     m.append(mm)
-        y += 0.36 + 0.2 * k
+        y += 0.38 + 0.2 * k
     return m
 
 
@@ -1128,7 +1128,7 @@ def lens():
 
 @model
 def cupola():
-    c = "steel #3d5a52"
+    c = "steel #a8332a"
     m = [lathe(c, [(2.5, 0), (2.45, 0.1), (2.2, 0.55), (1.6, 1.15), (0.9, 1.55), (0.3, 1.75), (0.28, 2.0), (0.4, 2.1), (0.4, 2.25), (0.15, 2.4), (0.04, 2.5), (0.03, 3.6), (0, 3.62)], 28)]
     m += [tube(c, [(r * np.cos(a), y + 0.02, r * np.sin(a)) for r, y in [(2.45, 0.1), (2.2, 0.55), (1.6, 1.15), (0.9, 1.55), (0.3, 1.75)]], 0.035, 5) for a in np.linspace(0, 2 * pi, 13)[:-1]]
     rail = [ring("steel #33403c", 4.05, 0.03, 0, y - 3.4, 0, 48, 6) for y in (0.5, 0.95)] + around(16, 4.05, lambda: rod("steel #33403c", (0, 0, 0), (0, 0.95, 0), 0.025, 5), -3.4)
@@ -1316,10 +1316,10 @@ def pane_grid(w, h, nx, ny, look, z, bar=0.035):
 def front_window():
     """On every house across the road, so kept light: eased edges only where the light catches."""
     f = "painted #e6e0d0"
-    m = [box("tiles #ffcf8a glow", 0.98, 1.56, 0.02, 0, 0.02, 0.02, 0), box(f, 0.1, 1.7, 0.12, -0.54, 0, 0.05, 0, "v"), box(f, 0.1, 1.7, 0.12, 0.54, 0, 0.05, 0, "v"), box(f, 1.3, 0.12, 0.16, 0, 1.6, 0.06, 0.02, "l"), box("stone #b9ad9a", 1.36, 0.1, 0.26, 0, -0.08, 0.1, 0.02)]
+    m = [box("plaster #ffb050 glow", 0.98, 1.56, 0.02, 0, 0.02, 0.02, 0), box(f, 0.1, 1.7, 0.12, -0.54, 0, 0.05, 0, "v"), box(f, 0.1, 1.7, 0.12, 0.54, 0, 0.05, 0, "v"), box(f, 1.3, 0.12, 0.16, 0, 1.6, 0.06, 0.02, "l"), box("stone #b9ad9a", 1.36, 0.1, 0.26, 0, -0.08, 0.1, 0.02)]
     m += [box(f, 0.05, 1.6, 0.05, 0, 0.02, 0.05, 0, "v")] + [box(f, 0.98, 0.045, 0.05, 0, y, 0.05, 0) for y in (0.54, 1.07)]
     for s in (-1, 1):
-        q = [box("painted #4f6f62", 0.5, 1.66, 0.04, 0, 0, 0, 0.01, "v")] + [box("painted #3d574c", 0.4, 0.05, 0.012, 0, 0.14 + i * 0.2, 0.024, 0) for i in range(8)]
+        q = [box("painted #4f6f62", 0.5, 1.66, 0.04, 0, 0, 0, 0, "v")] + [box("painted #3d574c", 0.38, 0.09, 0.012, 0, 0.16 + i * 0.3, 0.024, 0) for i in range(5)]
         m.append(join(*q).at(s * 0.86, 0.0, 0.04))
     return m
 
@@ -1327,7 +1327,7 @@ def front_window():
 @model
 def front_door():
     m = [box("painted #5b2f28", 0.98, 2.3, 0.06, 0, 0, 0.03, 0.01, "v"), box("stone #b9ad9a", 0.16, 2.5, 0.2, -0.58, 0, 0.06, 0.02), box("stone #b9ad9a", 0.16, 2.5, 0.2, 0.58, 0, 0.06, 0.02), box("stone #b9ad9a", 1.4, 0.2, 0.26, 0, 2.44, 0.08, 0.02), box("stone #a89a86", 1.4, 0.14, 0.5, 0, 0, 0.2, 0.02)]
-    m += [box("painted #6d3a31", 0.34, h, 0.03, s * 0.23, y, 0.065, 0.01, "v") for s in (-1, 1) for y, h in ((0.3, 0.75), (1.2, 0.85))] + [ball(BRASS, 0.035, 0.38, 1.05, 0.1, 8), ring(BRASS, 0.07, 0.012, 0, 1.55, 0.09, 14, 5, "z"), box("tiles #ffcf8a glow", 0.86, 0.22, 0.02, 0, 2.1, 0.07, 0.003)]
+    m += [box("painted #6d3a31", 0.34, h, 0.03, s * 0.23, y, 0.065, 0.01, "v") for s in (-1, 1) for y, h in ((0.3, 0.75), (1.2, 0.85))] + [ball(BRASS, 0.035, 0.38, 1.05, 0.1, 8), ring(BRASS, 0.07, 0.012, 0, 1.55, 0.09, 14, 5, "z"), box("plaster #ffb050 glow", 0.86, 0.22, 0.02, 0, 2.1, 0.07, 0.003)]
     return m
 
 

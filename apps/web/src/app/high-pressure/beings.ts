@@ -25,7 +25,8 @@ export class Being {
     q: Fineness,
   ) {
     const b = assets.being(name);
-    this.material = surfaceMaterial(shared, q);
+    // People never melt away for the camera.
+    this.material = surfaceMaterial(shared, q, { uCut: { value: 0 } });
     this.own = this.material.uniforms.uOwn.value as THREE.Vector4;
     this.tint = this.material.uniforms.uTint.value as THREE.Vector3;
     this.own.w = 0.5;

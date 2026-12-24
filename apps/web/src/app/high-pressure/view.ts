@@ -33,65 +33,17 @@ interface Sky {
   lift: number;
   /** Brightness of the picture of the sky. */
   back: number;
+  /** How brightly lit windows and lamps burn. */
+  night: number;
 }
 
 /** The sun stands where it is in the photograph, turned to suit the streets. */
 const SKIES: Record<Place["sky"], Sky> = {
-  day: {
-    sun: [0.45, 0.78, 0.5],
-    sunCol: [2.5, 2.25, 1.85],
-    up: [0.5, 0.66, 0.95],
-    mid: [0.62, 0.68, 0.74],
-    low: [0.3, 0.27, 0.23],
-    fog: [0.6, 0.7, 0.82],
-    far: 150,
-    lift: 0.92,
-    back: 1,
-  },
-  dawn: {
-    sun: [0.62, 0.42, 0.55],
-    sunCol: [1.75, 1.05, 0.72],
-    up: [0.34, 0.38, 0.6],
-    mid: [0.56, 0.44, 0.5],
-    low: [0.2, 0.17, 0.17],
-    fog: [0.55, 0.45, 0.5],
-    far: 120,
-    lift: 1.05,
-    back: 0.85,
-  },
-  dusk: {
-    sun: [-0.58, 0.46, 0.6],
-    sunCol: [1.95, 1.12, 0.56],
-    up: [0.26, 0.34, 0.54],
-    mid: [0.44, 0.38, 0.38],
-    low: [0.17, 0.14, 0.12],
-    fog: [0.46, 0.41, 0.42],
-    far: 120,
-    lift: 1.05,
-    back: 0.72,
-  },
-  night: {
-    sun: [-0.45, 0.72, 0.5],
-    sunCol: [0.34, 0.45, 0.68],
-    up: [0.075, 0.115, 0.215],
-    mid: [0.085, 0.105, 0.165],
-    low: [0.05, 0.05, 0.06],
-    fog: [0.035, 0.055, 0.1],
-    far: 90,
-    lift: 1.42,
-    back: 0.17,
-  },
-  storm: {
-    sun: [0.3, 0.8, 0.5],
-    sunCol: [0.22, 0.27, 0.34],
-    up: [0.11, 0.14, 0.19],
-    mid: [0.12, 0.145, 0.18],
-    low: [0.06, 0.065, 0.07],
-    fog: [0.075, 0.09, 0.115],
-    far: 60,
-    lift: 1.35,
-    back: 0.16,
-  },
+  day: { sun: [0.45, 0.78, 0.5], sunCol: [2.0, 1.78, 1.42], up: [0.34, 0.47, 0.72], mid: [0.4, 0.45, 0.5], low: [0.17, 0.15, 0.13], fog: [0.42, 0.52, 0.64], far: 330, lift: 0.86, back: 0.9, night: 0.12 },
+  dawn: { sun: [0.62, 0.42, 0.55], sunCol: [1.6, 0.86, 0.55], up: [0.19, 0.22, 0.38], mid: [0.34, 0.25, 0.29], low: [0.1, 0.085, 0.09], fog: [0.36, 0.28, 0.32], far: 260, lift: 0.95, back: 0.62, night: 0.55 },
+  dusk: { sun: [-0.58, 0.42, 0.6], sunCol: [1.75, 0.88, 0.38], up: [0.13, 0.185, 0.33], mid: [0.24, 0.2, 0.21], low: [0.08, 0.066, 0.06], fog: [0.27, 0.23, 0.25], far: 260, lift: 0.95, back: 0.48, night: 0.6 },
+  night: { sun: [-0.45, 0.72, 0.5], sunCol: [0.3, 0.41, 0.64], up: [0.06, 0.095, 0.185], mid: [0.065, 0.085, 0.14], low: [0.035, 0.036, 0.046], fog: [0.03, 0.048, 0.088], far: 170, lift: 1.3, back: 0.16, night: 0.5 },
+  storm: { sun: [0.3, 0.8, 0.5], sunCol: [0.2, 0.25, 0.32], up: [0.1, 0.13, 0.18], mid: [0.105, 0.13, 0.165], low: [0.05, 0.055, 0.06], fog: [0.07, 0.085, 0.11], far: 85, lift: 1.3, back: 0.16, night: 0.5 },
 };
 
 const V = new THREE.Vector3();
@@ -297,8 +249,9 @@ export class View {
       uLift: { value: sky.lift },
       uRain: { value: place.sky === "storm" ? 0.75 : 0 },
       uHero: { value: new THREE.Vector3() },
-      uCut: { value: 1.25 },
+      uCut: { value: 1.6 },
       uBack: { value: sky.back },
+      uNight: { value: sky.night },
     };
     this.solid = surfaceMaterial(this.shared, this.fine);
     const glass = this.glassMaterial();
@@ -335,7 +288,7 @@ export class View {
       bits: q.bits,
     });
     this.scene.add(this.fx.group);
-    this.blanket = this.piece("blanket");
+    this.blanket = this.piece("blanket", this.whole());
     this.moving();
     this.persons();
     this.prev.set(game.p.x, game.p.y, game.p.z);
@@ -393,6 +346,13 @@ export class View {
     const m = new THREE.Mesh(g, material);
     m.layers.enable(2);
     this.scene.add(m);
+    return m;
+  }
+
+  /** The same surface, never melting away. */
+  private whole() {
+    const m = surfaceMaterial(this.shared, this.fine, { uCut: { value: 0 } });
+    this.trash.push(m);
     return m;
   }
 
@@ -690,8 +650,8 @@ void main() {
   vec4 s = texture(uStill, (vPos + R * 4.0 - uLo) * uInv);
   c += (fireCol(l) * l * 3.0 + s.rgb * s.rgb) * (f + 0.12);
   // Foam where the crests are, and round anything standing in it.
-  float crest = smoothstep(0.105, 0.17, length(g)) * step(1.0, uRough);
-  c += (uSkyUp + uSkyMid) * crest * 0.35;
+  float crest = smoothstep(0.13, 0.26, length(g) * (0.7 + 0.3 * sin(p.x * 5.1 + p.y * 3.7))) * step(1.0, uRough);
+  c += (uSkyUp + uSkyMid) * crest * 0.16;
   c = mix(c, uFog, haze(far));
   gl_FragColor = vec4(tone(c), 1.0);
 }`,
@@ -731,7 +691,7 @@ void main() {
   p = mod(p - cameraPosition + box * 0.5, box) - box * 0.5 + cameraPosition;
   vec3 d = normalize(fall);
   vec3 s = normalize(cross(d, cameraPosition - p));
-  vec3 w = p + s * position.x * 0.006 - d * position.y * (0.5 + iS.w * 0.4);
+  vec3 w = p + s * position.x * 0.011 - d * position.y * (0.5 + iS.w * 0.4);
   vPos = p;
   vK = position.y;
   gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
@@ -743,8 +703,8 @@ varying float vK;
 void main() {
   float open = texture(uStill, (vPos - uLo) * uInv).a;
   if (open < 0.3) discard;
-  vec3 c = airLight(vPos) * 2.4 + 0.05;
-  gl_FragColor = vec4(tone(c), 0.32 * (1.0 - vK * 0.5));
+  vec3 c = airLight(vPos) * 2.0 + 0.09;
+  gl_FragColor = vec4(tone(c), 0.42 * (1.0 - vK * 0.5));
 }`,
     });
     this.trash.push(geo, mat);
@@ -920,7 +880,7 @@ void main() {
       this.shared.uCut.value = 0;
       return;
     }
-    this.shared.uCut.value = 1.25;
+    this.shared.uCut.value = 1.6;
     // Follow closely across, a touch late up and down.
     const p = this.camAt;
     p.x = this.at.x;

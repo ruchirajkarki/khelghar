@@ -574,7 +574,7 @@ varying vec3 vPos;
 void main() {
   float r = dot(vQ, vQ);
   if (r > 1.0) discard;
-  float k = 1.0 - r;
+  float k = (1.0 - r) * smoothstep(0.8, 2.6, length(vPos - cameraPosition));
   vec3 c;
   float a;
   if (vFire > 0.0) {
@@ -781,7 +781,7 @@ export class Fx {
         n.y * s + Math.random() * 2.4,
         n.z * s + (Math.random() - 0.5) * 4.4,
         0.45,
-        foam ? 0.05 : 0.014 + Math.random() * 0.012,
+        foam ? 0.045 : 0.01 + Math.random() * 0.009,
       );
     }
     if (now - this.lastSplash < 0.045) return;
@@ -882,7 +882,7 @@ export class Fx {
       const kind = FUELS[s.fuel];
       const id = L[k].i;
       const wild = ((id * 37) % 17) / 17;
-      const tall = kind.tall * (0.42 + 0.72 * s.flame) * (0.8 + wild * 0.45);
+      const tall = kind.tall * (0.5 + 0.82 * s.flame) * (0.85 + wild * 0.5);
       const under = s.n.y < -0.5;
       const paint = s.fuel === "paint";
       const c = paint ? PAINTS[id % PAINTS.length] : PAINTS[0];
@@ -894,7 +894,7 @@ export class Fx {
         lean + (wild - 0.5) * 0.3,
         time * (17 + wild * 5) + id * 11.3,
         Math.min(1, 0.3 + s.flame * 0.75),
-        0.72 + wild * 0.25,
+        0.92 + wild * 0.3,
         c[0],
         c[1],
         c[2],

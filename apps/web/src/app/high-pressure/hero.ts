@@ -28,7 +28,7 @@ export class Hero {
   constructor(assets: Assets, shared: Shared, q: Fineness) {
     this.body = new Being(assets, "hero", shared, q);
     this.body.own.w = 0.9;
-    this.nozzleMaterial = surfaceMaterial(shared, q);
+    this.nozzleMaterial = surfaceMaterial(shared, q, { uCut: { value: 0 } });
     this.nozzle = new THREE.Mesh(pack(assets.part("nozzle")), this.nozzleMaterial);
     this.nozzle.scale.setScalar(1.05);
     this.nozzle.layers.enable(2);
@@ -223,9 +223,9 @@ export class HoseView {
         uv[k * 2] = j / this.sides / 2;
         uv[k * 2 + 1] = i * 0.9;
         // Canvas red.
-        col[k * 4] = 100;
-        col[k * 4 + 1] = 38;
-        col[k * 4 + 2] = 30;
+        col[k * 4] = 66;
+        col[k * 4 + 1] = 22;
+        col[k * 4 + 2] = 18;
         col[k * 4 + 3] = 235;
         surf[k * 4] = 17;
       }
@@ -248,7 +248,7 @@ export class HoseView {
     this.geo.setAttribute("aCol", new THREE.BufferAttribute(col, 4, true));
     this.geo.setAttribute("aSurf", new THREE.BufferAttribute(surf, 4, false));
     this.geo.setIndex(idx);
-    this.material = surfaceMaterial(shared, q);
+    this.material = surfaceMaterial(shared, q, { uCut: { value: 0 } });
     this.mesh = new THREE.Mesh(this.geo, this.material);
     this.mesh.frustumCulled = false;
     this.mesh.layers.enable(2);

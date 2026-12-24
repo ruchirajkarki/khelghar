@@ -380,7 +380,7 @@ function madeUp(bag: Bag, d: PropDef) {
         0.02,
       );
     }
-    put(0, rise * 0.42, 0, 0.5, 0.5, 0.33, L("tiles"), linear("#ffcf8a"), GLOW, 0.02);
+    put(0, rise * 0.42, 0, 0.5, 0.5, 0.33, L("tiles"), linear("#ffb050"), GLOW, 0.02);
     return;
   }
   throw new Error(`Don't know how to make ${d.model}`);
@@ -550,7 +550,7 @@ export function surroundings(
     putBox(bag, { x: 0, y: -0.62, z: 0 }, { x: 130, y: 0.3, z: 60 }, UPRIGHT, {
       layer: L("forest"),
       code: KEEP,
-      c: [0.9, 1, 0.85],
+      c: [0.42, 0.55, 0.36],
       bevel: 0,
       world: true,
     });
@@ -590,7 +590,7 @@ export function surroundings(
     const step = 0.9;
     const ns = Math.floor(LOOP / step) * 2;
     const sleepers = instanced(sb.geometry(), ns);
-    const n = 210;
+    const n = 150;
     const pine = new Bag();
     pine.model(assets.part("pine"), M.identity());
     const pines = instanced(pine.geometry(), n);
@@ -678,7 +678,7 @@ export function surroundings(
             putBox(b, { x, y: 1.9 + f * 3.1, z: s * deep }, { x: 0.52, y: 0.8, z: 0.05 }, UPRIGHT, {
               layer: L("tiles"),
               code: on ? GLOW : 0,
-              c: on ? [0.55, 0.32, 0.12] : [0.03, 0.04, 0.05],
+              c: on ? [0.6, 0.3, 0.08] : [0.03, 0.04, 0.05],
               bevel: 0,
               world: false,
             });

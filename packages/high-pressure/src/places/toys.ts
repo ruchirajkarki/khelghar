@@ -159,7 +159,7 @@ export function toys() {
     .put("crate", -2, 0.1, -7)
     .put("crate", -3.3, 0.1, -7.2, 0, { turn: 0.2 })
     .put("crate", -2.6, 1.2, -7.1, 0, { turn: -0.3, scale: 0.85 });
-  b.put("barrel", -5.4, 0.1, -10).put("barrel", -6.3, 0.1, -10.4).put("engine", -15, 0, 6, 1);
+  b.put("barrel", -5.4, 0.1, -10).put("barrel", -6.3, 0.1, -10.4).put("engine", -18, 0, 9.4, 1);
   b.put("lamp", -4, 0.12, 1.2)
     .put("lamp", 13, 0.12, 1.2)
     .put("lamp", 31.6, 0.12, 1.2)

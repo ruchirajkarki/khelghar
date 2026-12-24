@@ -77,6 +77,7 @@ uniform float uFogFar;
 uniform float uTime;
 uniform float uLift;
 uniform float uRain;
+uniform float uNight;
 uniform vec3 uHero;
 uniform float uCut;
 uniform vec4 uOwn; // soot, wet, glow scale, shine
@@ -134,7 +135,7 @@ void main() {
       float off = length(vPos - cameraPosition - h * t) / max(0.25, t);
       float keep = smoothstep(uCut * 0.62, uCut, off) + smoothstep(0.8, 0.92, t);
       if (vNor.y > 0.6 && vPos.y < uHero.y - 0.3) keep = 1.0;
-      if (keep < hash(gl_FragCoord.xy) + 0.02) discard;
+      if (keep < 1.0 && keep < hash(gl_FragCoord.xy) + 0.02) discard;
     }
   }
 
@@ -239,7 +240,7 @@ void main() {
   // Embers in what has burned.
   float ember = smoothstep(0.5, 1.0, s) * smoothstep(0.32, 0.9, skin.r) * smoothstep(0.55, 0.25, speck);
   c += vec3(1.6, 0.28, 0.03) * ember * (0.6 + 0.4 * sin(uTime * 2.1 + vPos.x * 5.0 + vPos.y * 3.0)) * (1.0 - wet);
-  if ((code & 4) != 0) c = alb * 2.6 * uOwn.z + c * 0.25;
+  if ((code & 4) != 0) c = alb * 2.1 * uOwn.z * uNight + c * 0.3;
   // A thin bright rim keeps you and the folk clear of the background.
   c += uOwn.w * pow(1.0 - nv, 3.0) * (dome * 0.9 + fire * 0.35 + lamp * 0.5);
 

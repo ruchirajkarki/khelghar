@@ -33,7 +33,8 @@ export function house(
     roofTint?: string;
     fuel?: boolean;
     y?: number;
-    front?: "s" | "n" | "e" | "w";
+    /** Which sides have windows: s, n, e, w. Leave out what nobody sees. */
+    sides?: string;
   } = {},
 ): number {
   const y0 = o.y ?? 0;
@@ -50,18 +51,20 @@ export function house(
       scale: 1,
       tint: o.tint,
     });
+  // Across the road only the front shows; elsewhere all but the back.
+  const sides = o.sides ?? (z0 >= 10 ? "n" : "sew");
   for (let f = 0; f < floors; f++) {
     const nx = Math.max(1, Math.floor((x1 - x0) / 2.6));
     for (let i = 0; i < nx; i++) {
       const x = x0 + ((i + 0.5) / nx) * (x1 - x0);
-      side(f, x, z1, 0);
-      side(f, x, z0, Math.PI);
+      if (sides.includes("s")) side(f, x, z1, 0);
+      if (sides.includes("n")) side(f, x, z0, Math.PI);
     }
     const nz = Math.max(1, Math.floor((z1 - z0) / 3));
     for (let i = 0; i < nz; i++) {
       const z = z0 + ((i + 0.5) / nz) * (z1 - z0);
-      side(f, x1, z, Math.PI / 2);
-      side(f, x0, z, -Math.PI / 2);
+      if (sides.includes("e")) side(f, x1, z, Math.PI / 2);
+      if (sides.includes("w")) side(f, x0, z, -Math.PI / 2);
     }
   }
   const roof = o.roof ?? "x";

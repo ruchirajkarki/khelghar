@@ -317,7 +317,7 @@ export function makeNight(seed: number, number = 0): Place {
   if (twist === "windy")
     p.gusts.push({ v: { x: wind * 1.8, y: 0, z: 0 }, every: 12, lasts: 2.4, above: 7 });
 
-  b.put("engine", -12, 0, 6, 1)
+  b.put("engine", -16.6, 0, 9.4, 1)
     .put("barrel", -3, 0.12, 1)
     .put("tree", total + 5, 0.1, 10)
     .put("cart", -2.4, 0.12, -4, 0)

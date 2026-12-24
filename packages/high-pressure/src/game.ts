@@ -417,6 +417,8 @@ export class Game {
     this.look.yaw = place.start.yaw;
     this.crew = { p: { ...place.blanket[0] }, along: 0, yaw: 0, squash: 0 };
     Object.assign(this.crew, this.onTrack(this.p));
+    this.crew.along += 4;
+    this.crew.p = this.trackPoint(this.crew.along);
     this.hose = new Hose(this.solids);
     this.hose.couple(this.hosePoint(0), place.hydrants[0].hose, this.waist());
     for (let i = 0; i < 110; i++)
@@ -1540,7 +1542,10 @@ export class Game {
       const t = this.lands2(flying);
       want = t;
     }
-    const to = this.onTrack(want).along;
+    let to = this.onTrack(want).along;
+    // Nobody to catch and you're on the ground: they keep out of your way.
+    if (!flying && this.held.length === 0 && this.grounded && Math.abs(this.p.y - this.crew.p.y) < 1.5)
+      to += this.crew.along >= to ? 4 : -4;
     const c = this.crew;
     const go = clamp(to - c.along, -1, 1) * (flying ? 9.5 : 6.6) * DT;
     if (Math.abs(to - c.along) > 0.05) {

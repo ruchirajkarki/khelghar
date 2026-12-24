@@ -162,7 +162,7 @@ export function fireworks() {
     .put("toybox", 33, 0.05, -8.8, 1)
     .put("trunk", 38, 0.05, -6.3, 2);
 
-  b.put("engine", -13, 0, 6, 1)
+  b.put("engine", -15.6, 0, 9.4, 1)
     .put("lamp", -2.6, 0.12, 1.2)
     .put("lamp", 17, 0.12, 1.2)
     .put("lamp", 30, 0.12, 1.2);

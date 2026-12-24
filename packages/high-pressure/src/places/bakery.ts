@@ -145,7 +145,7 @@ export function bakery() {
     .put("lamp", 14.9, 0.12, 1.2)
     .put("lamp", 4, 0.12, 11.2);
   b.lamp(-5, 4.3, 1.2).lamp(14.9, 4.3, 1.2).lamp(4, 4.3, 11.2);
-  b.put("engine", -14.5, 0, 6, 1);
+  b.put("engine", -18.6, 0, 9.4, 1);
   b.put("tree", 22, 0.1, 11).put("tree", -19, 0.1, 11);
   b.put("barrel", 6.8, 0.1, -14).put("crate", 8, 0.1, -14.4).put("cart", 12, 0.1, -15, 1);
   b.hydrant(-6.5, 0.12, 1.1, 46).hydrant(15, 0.12, 2, 46);
