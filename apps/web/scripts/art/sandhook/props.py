@@ -427,7 +427,7 @@ def stone():
         rad.append(np.interp(t, [0, 0.12, 0.5, 0.85, 1], [1.75, 1.6, 1.25, 0.8, 0.2]))
     b.add(limb(pts, rad, (1.25, 1, 1)), "x", 0.3, skin="bone")
     b.detail = masonry(1.4)
-    s.put("rib", b, (-3, -3.6, -26), (3, 26.5, 2.4), 0.2, 1900, 0.25, foot=3.0, views=[(20, 6, 1.4), (80, 12, 1.4)])
+    s.put("rib", b, (-3, -3.6, -26), (3, 26.5, 2.4), 0.2, 680, 0.25, foot=3.0, views=[(20, 6, 1.4), (80, 12, 1.4)])
     # A skull, half buried, big as a house: whose ribs these are.
     b = Body(2.2)
     b.add(egg((0, 3.4, 0), (5.2, 4.0, 4.2)), "x", 1.0, skin="bone")
@@ -441,7 +441,7 @@ def stone():
         x = 5.0 + i * 0.75
         b.add(limb([(x, 0.2, 2.55 - 0.14 * i), (x + 0.1, -1.3, 2.7 - 0.14 * i)], [0.36, 0.12]), "x", 0.1, True, "bone", late=True)
     b.detail = masonry(1.6)
-    s.put("skull", b, (-6, -1.8, -5.6), (12.4, 8.4, 5.6), 0.2, 3000, 0.25, foot=2.6)
+    s.put("skull", b, (-6, -1.8, -5.6), (12.4, 8.4, 5.6), 0.2, 1900, 0.25, foot=2.6)
     # Towers of the city under the wind.
     b = Body(1.6)
     b.add(box((0, 6, 0), (3.6, 9, 3.6), 0.35, (0, 8, 0), 0.24), "x", 0.2, skin="stone")
@@ -458,7 +458,7 @@ def stone():
         a = i / 12 * 6.283
         b.add(limb([(2.9 * np.cos(a), 9.1, 2.9 * np.sin(a)), (4.3 * np.cos(a), 9.15, 4.3 * np.sin(a))], [0.15, 0.13]), "x", 0.05, skin="wood")
     b.detail = masonry(1.0)
-    s.put("tower_a", b, (-5, -3.2, -5), (5, 17.8, 5), 0.17, 2300, 0.25, foot=3.0)
+    s.put("tower_a", b, (-5, -3.2, -5), (5, 17.8, 5), 0.17, 1150, 0.25, foot=3.0)
     b = Body(1.6)
     b.add(limb([(0, -3, 0), (0, 9, 0), (0, 12.6, 0)], [4.0, 3.2, 3.4]), "x", 0.2, skin="plaster")
     b.cut(limb([(0, 9.4, 0), (0, 20, 0)], [2.5, 2.7]), 0.2)
@@ -469,7 +469,7 @@ def stone():
         a = i / 7 * 6.283 + 0.3
         b.cut(box((3.3 * np.cos(a), 5.2, 3.3 * np.sin(a)), (0.9, 0.95, 0.4), 0.3, (0, -np.degrees(a), 0)), 0.1)
     b.detail = masonry(1.0)
-    s.put("tower_b", b, (-4.8, -3.2, -4.8), (4.8, 13.4, 4.8), 0.16, 2000, 0.25, foot=3.0)
+    s.put("tower_b", b, (-4.8, -3.2, -4.8), (4.8, 13.4, 4.8), 0.16, 1000, 0.25, foot=3.0)
     # A length of wall with an arcade; and its weak place, bricked up in a hurry.
     b = Body(1.4)
     b.add(box((0, 2.6, 0), (5.8, 5.2, 1.2), 0.2, None, 0.0), "x", 0.2, skin="stone")
@@ -480,7 +480,7 @@ def stone():
         b.cut(egg((x, 4.6, 1.3), (1.35, 1.3, 0.6)), 0.12)
     b.cut(box((5.4, 8.4, 0), (1.6, 1.5, 2), 0.3, (0, 0, 32)), 0.4)
     b.detail = masonry(1.0)
-    s.put("wall", b, (-6.2, -2.8, -1.8), (6.2, 9.2, 1.8), 0.13, 1700, 0.25, foot=2.4)
+    s.put("wall", b, (-6.2, -2.8, -1.8), (6.2, 9.2, 1.8), 0.13, 850, 0.25, foot=2.4)
     b = Body(1.4)
     b.add(box((0, 2.4, 0), (5.6, 5.0, 0.9), 0.25), "x", 0.2, skin="plaster")
     rng = np.random.default_rng(5)
@@ -491,7 +491,7 @@ def stone():
     b.add(limb([(-5.2, 2.4, 1.3), (5.2, 3.0, 1.3)], 0.17), "x", 0.05, True, "wood")
     b.add(limb([(-5.2, 5.4, 1.2), (5.2, 5.0, 1.2)], 0.17), "x", 0.05, True, "wood")
     b.detail = masonry(1.0)
-    s.put("gate", b, (-6.2, -2.8, -1.9), (6.2, 8.4, 1.9), 0.13, 1500, 0.25, foot=2.4, tint=dict(plaster="#e3c08d", wood="#6b4a30"))
+    s.put("gate", b, (-6.2, -2.8, -1.9), (6.2, 8.4, 1.9), 0.13, 900, 0.25, foot=2.4, tint=dict(plaster="#e3c08d", wood="#6b4a30"))
     # Natural stone: bars of it across the soft miles, and boulders.
     for name, seed, size in (("bar", 5, (5.6, 5.2, 2.4)), ("rock_a", 6, (2.1, 1.7, 1.7)), ("rock_b", 7, (2.4, 1.0, 2.0))):
         b = Body(1.6)
@@ -502,7 +502,7 @@ def stone():
             c[1] = abs(c[1]) * 1.15
             b.add(box(c, np.array(size) * (0.22 + 0.22 * rng.random(3)), 0.25 * size[2] / 2, tuple(rng.random(3) * 60 - 30)), "x", 0.45 * size[2] / 2, skin="rock")
         b.detail = masonry(size[2] / 2.0)
-        s.put(name, b, (-size[0] * 1.3, -size[1] * 0.4, -size[2] * 1.5), (size[0] * 1.3, size[1] * 2.0, size[2] * 1.5), size[2] * 0.055, 1300 if name == "bar" else 800, 0.25 if name == "bar" else 0.125, foot=1.2)
+        s.put(name, b, (-size[0] * 1.3, -size[1] * 0.4, -size[2] * 1.5), (size[0] * 1.3, size[1] * 2.0, size[2] * 1.5), size[2] * 0.055, 640 if name == "bar" else 520, 0.25 if name == "bar" else 0.125, foot=1.2)
     # Glass: shards standing where lightning went to ground, and the crusted root of one strike.
     b = Body(0.9)
     rng = np.random.default_rng(8)
@@ -539,7 +539,7 @@ def stone():
         h = [2.2, 4.2, 5.4, 4.4, 2.4][i]
         b.add(limb([(x, -2, 0), (x - 0.4, h * 0.5, 0.1), (x - 1.3, h, 0.2)], [2.0, 1.35, 0.2], (1.25, 1, 0.55)), "x", 0.8, skin="bone")
     b.detail = masonry(1.5)
-    s.put("plate", b, (-8, -3.6, -2.6), (7.5, 6.4, 2.6), 0.16, 1500, 0.25, foot=2.2, tint=dict(bone="#a5714c", bone2="#5e3a28"))
+    s.put("plate", b, (-8, -3.6, -2.6), (7.5, 6.4, 2.6), 0.16, 640, 0.25, foot=2.2, tint=dict(bone="#a5714c", bone2="#5e3a28"))
     s.save()
 
 

@@ -417,9 +417,10 @@ export class View {
         const side = i % 2 ? 1 : -1;
         places.push({
           x,
-          z: mid + wayAt("open", x) + side * (52 + ((i * 53) % 60)),
+          z: mid + wayAt("open", x) + side * (84 + ((i * 53) % 70)),
           yaw: 0.1 * side + ((i * 7) % 5) * 0.08,
           size: 1.1 + ((i * 29) % 10) * 0.09,
+          up: -3.4,
         });
       }
       put(shapes.get("plate"), skin, places);
@@ -1173,7 +1174,9 @@ export class View {
     }
     // Under the sand with it: dim and close.
     const under =
-      mode === "mount" && beast && !ride.great ? Math.max(0, beast.depth - 0.45) * 1.6 : 0;
+      mode === "mount" && beast && !ride.great && ride.mount.rise >= 1
+        ? Math.max(0, beast.depth - 0.45) * 1.6
+        : 0;
     const base = ride.land.spec.style === "storm" ? 0.0022 : 0;
     air.uMurk.value += (base + under * 0.05 - air.uMurk.value) * (1 - Math.exp(-dt * 6));
   }

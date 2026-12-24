@@ -48,7 +48,7 @@ function nested(): BufferGeometry {
     const side = HALF * 2 + 1;
     for (let j = -HALF; j <= HALF; j++)
       for (let i = -HALF; i <= HALF; i++) at.push(i * size, size, j * size);
-    // Leave out the middle, which the finer square covers, but overlap a little.
+    // Leave out the middle, which the finer square covers. They overlap by two cells on the same surface, so no crack can show.
     const hole = ring ? HALF / 2 - 2 : 0;
     for (let j = -HALF; j < HALF; j++) {
       for (let i = -HALF; i < HALF; i++) {
@@ -169,13 +169,6 @@ export class Sand {
           if (size < 3.0) {
             vec2 away = abs(p - uEye.xz) / ${(SPAN / 2).toFixed(1)};
             h += texture2D(uTrail, p / ${SPAN.toFixed(1)}).r * (1.0 - smoothstep(0.8, 0.95, max(away.x, away.y)));
-          }
-          if (size > 1.0) {
-            // Duck under the finer square.
-            float s2 = size * 0.5;
-            vec2 m2 = floor(uEye.xz / size) * size;
-            vec2 in2 = abs(p - m2);
-            if (max(in2.x, in2.y) < s2 * ${HALF.toFixed(1)} - size * 0.6) h -= size * 1.4;
           }
           vec3 transformed = vec3(p.x, h, p.y);
           vAt = transformed;`,

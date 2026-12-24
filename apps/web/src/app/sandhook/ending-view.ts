@@ -1,5 +1,5 @@
 /** The last picture: the desert opens its eye, looks at you, and lies down again. */
-import { Land, WORLD } from "@khelghar/sandhook";
+import { CELL, GRID, Land, WORLD } from "@khelghar/sandhook";
 import {
   CircleGeometry,
   Group,
@@ -18,6 +18,7 @@ import { skinned, type View } from "./view";
 
 const X = WORLD / 2;
 const Z = WORLD / 2;
+const LAKE = { x: X + 50, z: Z + 34 };
 const X_AXIS = new Vector3(1, 0, 0);
 const a = new Vector3();
 const b = new Vector3();
@@ -66,6 +67,13 @@ export class EndingView {
       view.assets.skin("rider"),
     ]);
     const land = new Land({ style: "sleeper", seed: 113, tall: 0.55 });
+    // A hollow for the water to find.
+    for (let j = 0; j < GRID; j++) {
+      for (let i = 0; i < GRID; i++) {
+        const d = Math.hypot(i * CELL - LAKE.x, j * CELL - LAKE.z);
+        if (d < 46) land.grid[j * GRID + i] -= 7 * (1 - d / 46) ** 0.8;
+      }
+    }
     this.land = land;
     await view.ground(land, LOOKS.gold, tell);
     const add = (name: string) => {
@@ -90,7 +98,7 @@ export class EndingView {
     p.head.set(0, 0, -0.32);
     this.person = person;
     this.group.add(person.mesh);
-    this.lake = new Mesh(new CircleGeometry(30, 56), waterMaterial());
+    this.lake = new Mesh(new CircleGeometry(46, 56), waterMaterial());
     this.lake.rotation.x = -Math.PI / 2;
     this.lake.visible = false;
     this.group.add(this.lake);
@@ -126,7 +134,7 @@ export class EndingView {
       (1 - 0.9 * Math.max(0, Math.sin(Math.min(Math.PI, Math.max(0, (t - 15.4) * 5)))));
     // The lids turn about the middle of the eye, which the model keeps at (0, 9, 11.2).
     for (const [i, lid] of this.lids.entries()) {
-      const angle = i === 0 ? (1 - open) * 1.05 : -(1 - open) * 0.42;
+      const angle = i === 0 ? (1 - open) * 0.5 : -(1 - open) * 0.32;
       q.setFromAxisAngle(X_AXIS, angle);
       a.set(0, 9, 11.2);
       b.copy(a).applyQuaternion(q);
@@ -161,15 +169,15 @@ export class EndingView {
     if (this.lake) {
       const fill = part(t, 25, 31);
       this.lake.visible = fill > 0;
-      this.lake.scale.setScalar(0.2 + fill * 0.8);
-      this.lake.position.set(X + 44, land.height(X + 44, Z + 26) - 1.2 + fill * 2.2, Z + 26);
+      this.lake.scale.setScalar(1);
+      this.lake.position.set(LAKE.x, land.height(LAKE.x, LAKE.z) + fill * 4.4, LAKE.z);
     }
     // Camera: low behind you as it rises, in to the eye, then away over the dunes.
     const cam = view.camera;
     const tall = view.portrait ? 1.35 : 1;
     const near = part(t, 6.5, 13);
     const away = part(t, 19, 31);
-    a.set(px + 7 * tall, py + 2.4, pz + 15 * tall);
+    a.set(px + 1.7, py + 1.9, pz + 7.5 * tall);
     b.set(X + 5, head.position.y + 9, Z + 11.2 + 15 * tall);
     d.set(X + 66 * tall, ground + 40 * tall, Z + 96 * tall);
     a.lerp(b, near).lerp(d, away);

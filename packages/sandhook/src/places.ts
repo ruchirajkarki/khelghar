@@ -70,7 +70,7 @@ export function furnish(land: Land, quest: Quest) {
       }
       for (const k of [-0.5, 0.5]) post(h.x, z0 + h.at + k * 11, 5.4, 8, "wall", Math.PI / 2, 1);
     }
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 66; i++) {
       const x = 180 + r() * 1560;
       const side = r() < 0.5 ? -1 : 1;
       const z = mid + wayAt("open", x) + side * (46 + r() * 90);

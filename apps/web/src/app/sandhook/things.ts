@@ -64,8 +64,12 @@ function modelFor(post: Post, i: number): { name: string; r: number; top: number
 
 interface Kind {
   mesh: InstancedMesh;
-  posts: { post: Post; r: number; top: number }[];
+  posts: { post: Post; r: number; top: number; odd: number }[];
+  /** How many, from the front, are close enough to throw a shadow. */
+  close: number;
 }
+
+const away = (p: Post, x: number, z: number) => apart(p.x, x) ** 2 + apart(p.z, z) ** 2;
 
 export class Posts {
   readonly group = new Group();
@@ -83,7 +87,7 @@ export class Posts {
       const k = modelFor(post, i);
       if (!shapes.has(k.name)) return;
       const list = by.get(k.name) ?? [];
-      list.push({ post, r: k.r, top: k.top });
+      list.push({ post, r: k.r, top: k.top, odd: (Math.sin(i * 91.7) * 43758.5) % 1 });
       by.set(k.name, list);
     });
     for (const [name, posts] of by) {
@@ -91,7 +95,17 @@ export class Posts {
       mesh.castShadow = mesh.receiveShadow = true;
       mesh.frustumCulled = false;
       this.group.add(mesh);
-      this.kinds.push({ mesh, posts });
+      const kind: Kind = { mesh, posts, close: 0 };
+      // Far things needn't be drawn again for shadows nobody can see.
+      let all = 0;
+      mesh.onBeforeShadow = () => {
+        all = mesh.count;
+        mesh.count = Math.min(all, kind.close);
+      };
+      mesh.onAfterShadow = () => {
+        mesh.count = all;
+      };
+      this.kinds.push(kind);
     }
   }
 
@@ -101,18 +115,27 @@ export class Posts {
     this.cz = z;
     for (const k of this.kinds) {
       let n = 0;
-      for (const { post, r, top } of k.posts) {
+      k.posts.sort((a, b) => away(a.post, x, z) - away(b.post, x, z));
+      k.close = 0;
+      for (const { post, r, top, odd } of k.posts) {
         const dx = apart(post.x, x);
         const dz = apart(post.z, z);
+        const far = Math.hypot(dx, dz);
         const reach = post.kind === "rib" || post.kind === "tower" ? this.far : this.far * 0.7;
-        if (post.gone || dx * dx + dz * dz > reach * reach) continue;
-        const wide = post.r / r;
-        const tall = post.kind === "rib" ? 1 : Math.max(wide * 0.6, post.top / top);
+        if (post.gone || far > reach) continue;
+        if (far < 62) k.close = n + 1;
+        const o = Math.abs(odd);
+        const bar = post.lean === 2;
+        const wide = (post.r / r) * (bar ? 1.05 + o * 0.45 : 1);
+        const tall =
+          post.kind === "rib"
+            ? 1
+            : Math.max((post.r / r) * 0.6, post.top / top) * (bar ? 0.6 + o * 0.75 : 1);
         const y = land.height(post.x, post.z) - (1 - this.risen) * (post.top + 3);
         p.set(x + dx, y, z + dz);
-        // Ribs arch in over the way, whichever side they stand.
-        q.setFromAxisAngle(Y, -post.yaw);
-        m.compose(p, q, s.set(wide, tall, wide));
+        // Ribs arch in over the way, whichever side they stand. No two rocks of a bar face alike.
+        q.setFromAxisAngle(Y, -post.yaw + (bar ? (odd > 0 ? Math.PI : 0) + odd * 0.5 : 0));
+        m.compose(p, q, s.set(wide, tall, bar ? wide * 1.3 : wide));
         k.mesh.setMatrixAt(n++, m);
       }
       k.mesh.count = n;
@@ -291,7 +314,7 @@ export class Bolt {
   private age = 1;
 
   constructor() {
-    const g = new PlaneGeometry(1, 1, 1, 34);
+    const g = new PlaneGeometry(1, 1, 1, 60);
     const mat = new ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -299,9 +322,9 @@ export class Bolt {
       blending: AdditiveBlending,
       uniforms: { uSeed: { value: 0 }, uAge: { value: 1 } },
       vertexShader: `uniform float uSeed; varying float vX; varying float vY; float h(float n){ return fract(sin(n * 91.7 + uSeed) * 43758.5) - 0.5; }
-        void main(){ float v = position.y + 0.5; vX = position.x * 2.0; vY = v; float i = floor(v * 34.0 + 0.5);
+        void main(){ float v = position.y + 0.5; vX = position.x * 2.0; vY = v; float i = floor(v * 60.0 + 0.5);
           vec4 w = modelMatrix * vec4(0.0, v * 190.0, 0.0, 1.0); vec3 r = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
-          float big = h(floor(i / 5.0)) * 26.0 + h(i) * 9.0; w.xyz += r * (big * smoothstep(0.0, 0.12, v) + position.x * mix(1.6, 4.0, v)); w.z += h(i + 40.0) * 8.0 * smoothstep(0.0, 0.12, v);
+          float big = h(floor(i / 6.0)) * 22.0 * smoothstep(0.0, 0.2, v) + h(i) * 11.0 * smoothstep(0.0, 0.03, v); w.xyz += r * (big + position.x * mix(0.7, 2.6, v)); w.z += h(i + 40.0) * 8.0 * smoothstep(0.0, 0.05, v);
           gl_Position = projectionMatrix * viewMatrix * w; }`,
       fragmentShader: `uniform float uAge; varying float vX; varying float vY; void main(){ float c = 1.0 - abs(vX); float k = pow(c, 7.0) * 9.0 + pow(c, 2.0) * 0.7; k *= (1.0 - uAge) * (0.6 + 0.4 * step(0.5, fract(uAge * 7.0))); gl_FragColor = vec4(vec3(0.86, 0.9, 1.0) * k, k); }`,
     });
