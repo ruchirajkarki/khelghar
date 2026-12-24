@@ -97,19 +97,27 @@ export function stepLoose(l: Loose, place: Place, dt: number, landings: Landing[
       }
     }
   }
-  if (deep > 0) l.p.y += deep * 0.6;
+  if (deep > 0.008) l.p.y += (deep - 0.008) * 0.35;
   if (touch) {
-    const d = 1 - 2.2 * dt;
+    // The slower it goes, the more the ground holds it.
+    const calm = l.v.x ** 2 + l.v.z ** 2 + l.w.x ** 2 + l.w.y ** 2 + l.w.z ** 2 < 3;
+    const d = Math.exp(-(calm ? 9 : 2.2) * dt);
     l.w.x *= d;
     l.w.y *= d;
     l.w.z *= d;
+    if (calm) {
+      l.v.x = bx + (l.v.x - bx) * d;
+      l.v.z = bz + (l.v.z - bz) * d;
+    }
   }
   const busy =
     (l.v.x - bx) ** 2 +
     l.v.y ** 2 +
     (l.v.z - bz) ** 2 +
     (l.w.x ** 2 + l.w.y ** 2 + l.w.z ** 2) * 0.2;
-  l.still = touch >= 1 && busy < 0.35 ? l.still + dt : 0;
+  // Small rocking counts as lying still; a real knock starts it over.
+  if (busy > 1.6) l.still = 0;
+  else if (touch) l.still += dt;
   if (l.still > 0.35) {
     l.v.x = l.v.y = l.v.z = 0;
     l.w.x = l.w.y = l.w.z = 0;

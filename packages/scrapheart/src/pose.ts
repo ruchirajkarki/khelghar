@@ -222,6 +222,9 @@ export class Posture {
   private fresh = true;
   private time = 0;
   private trunk = quat();
+  private chestC = v3();
+  private chestQ = quat();
+  private shoulders = [v3(), v3()];
   aim = 0;
   /** Where a chain's links are. */
   trail: V3[] = [];
@@ -424,8 +427,8 @@ export class Posture {
     euler(this.trunk, this.aim + this.twist, pitch, L[1] + sway);
     const T = this.trunk;
     const pelvis = set(A, f.p.x, f.p.y + hipY, f.p.z);
-    const chestC = v3();
-    const chestQ = quat();
+    const chestC = this.chestC;
+    const chestQ = this.chestQ;
     if (quad) {
       // On all fours the chest lies along the back, belly down.
       mulQ(chestQ, T, LYING);
@@ -441,7 +444,7 @@ export class Posture {
       rotate(o, chestQ, x, y, z);
       return set(o, o.x + chestC.x, o.y + chestC.y, o.z + chestC.z);
     };
-    const chest = f.parts.find((p) => p.slot === "chest");
+    const chest = at(f.parts, "chest");
     if (chest) place(chest, chestC, chestQ, dt);
     const spot = chest ? (PIECES[chest.id].heart ?? [0, 0.05, 0.92]) : [0, 0, 0];
     inChest(this.heart, (spot[0] * d.cw) / 2, (spot[1] * d.ch) / 2, (spot[2] * d.cd) / 2);
@@ -451,7 +454,7 @@ export class Posture {
     for (let i = 0; i < n; i++) {
       const s = i % 2 === 0 ? -1 : 1;
       const slot = (quad ? ["legR", "legL", "hindR", "hindL"] : ["legR", "legL"])[i] as SlotId;
-      const part = f.parts.find((p) => p.slot === slot);
+      const part = at(f.parts, slot);
       const foot = this.feet[i].p;
       if (crane) {
         if (part) {
@@ -490,7 +493,7 @@ export class Posture {
         set(E, C.x - D.x * half * 0.8, C.y - D.y * half * 0.8, C.z - D.z * half * 0.8);
         this.bone(KNEE, E, 0.055 + 0.035 * d.s);
       } else this.bone(KNEE, foot, 0.05 + 0.03 * d.s);
-      const plate = quad ? undefined : f.parts.find((p) => p.slot === (i === 0 ? "thR" : "thL"));
+      const plate = quad ? undefined : at(f.parts, i === 0 ? "thR" : "thL");
       if (plate) {
         const size = PIECES[plate.id].size;
         mixV(C, hip, KNEE, 0.5);
@@ -528,8 +531,8 @@ export class Posture {
     else {
       for (let i = 0; i < 2; i++) {
         const s = i === 0 ? -1 : 1;
-        const part = f.parts.find((p) => p.slot === (i === 0 ? "armR" : "armL"));
-        const shoulder = inChest(v3(), s * (d.cw / 2 + 0.05 * d.s), d.ch * 0.32, 0);
+        const part = at(f.parts, i === 0 ? "armR" : "armL");
+        const shoulder = inChest(this.shoulders[i], s * (d.cw / 2 + 0.05 * d.s), d.ch * 0.32, 0);
         const target = this.reachFor(f, i, part, vf);
         const h = this.hands[i];
         const rate = act?.phase === "hit" ? 42 : act?.phase === "wind" ? 20 : 11;
@@ -592,7 +595,7 @@ export class Posture {
     }
 
     // Head: finds what it's looking at, a beat behind the body.
-    const head = f.parts.find((p) => p.slot === "head");
+    const head = at(f.parts, "head");
     if (head) {
       const size = PIECES[head.id].size;
       if (quad) inChest(B, 0, d.ch * 0.5 + 0.02, d.cd * 0.2);
@@ -619,7 +622,7 @@ export class Posture {
     }
 
     // Back and plates.
-    const back = f.parts.find((p) => p.slot === "back");
+    const back = at(f.parts, "back");
     if (back) {
       const size = PIECES[back.id].size;
       if (quad) {
@@ -636,7 +639,7 @@ export class Posture {
     if (!quad) {
       for (let i = 0; i < 2; i++) {
         const s = i === 0 ? -1 : 1;
-        const pad = f.parts.find((p) => p.slot === (i === 0 ? "shR" : "shL"));
+        const pad = at(f.parts, i === 0 ? "shR" : "shL");
         if (!pad) continue;
         const size = PIECES[pad.id].size;
         if (size[1] > 1.5) {
@@ -652,7 +655,7 @@ export class Posture {
         }
         place(pad, C, Q1, dt);
       }
-      const hip = f.parts.find((p) => p.slot === "hip");
+      const hip = at(f.parts, "hip");
       if (hip) {
         const size = PIECES[hip.id].size;
         rotate(C, T, 0, -size[1] * 0.18, d.cd * 0.42 + size[2] / 2 + 0.02);
@@ -711,7 +714,7 @@ export class Posture {
     const d = f.d;
     for (let i = 0; i < 2; i++) {
       const s = i === 0 ? -1 : 1;
-      const part = f.parts.find((p) => p.slot === (i === 0 ? "shR" : "shL"));
+      const part = at(f.parts, i === 0 ? "shR" : "shL");
       if (!part) continue;
       const size = PIECES[part.id].size;
       inChest(C, s * d.cw * 0.33, d.ch * 0.5 + size[1] * 0.36, -d.cd * 0.12);
@@ -787,7 +790,7 @@ export class Posture {
         rotate(B, Q1, (spot[0] * size[0]) / 2, (spot[1] * size[1]) / 2, (spot[2] * size[2]) / 2);
         set(this.heart, C.x + B.x, C.y + B.y, C.z + B.z);
         copyQ(this.heartQ, Q1);
-        const head = f.parts.find((p) => p.slot === "head");
+        const head = at(f.parts, "head");
         if (head) {
           const hs = PIECES[head.id].size;
           rotate(B, Q1, 0, size[1] / 2 + hs[1] / 2, size[2] * 0.28);
@@ -801,6 +804,11 @@ export class Posture {
     }
     if (f.v.x ** 2 + f.v.z ** 2 > 1) for (const p of links) this.rattle(p, 0.06);
   }
+}
+
+function at(parts: readonly Part[], slot: SlotId): Part | undefined {
+  for (let i = 0; i < parts.length; i++) if (parts[i].slot === slot) return parts[i];
+  return undefined;
 }
 
 const legWheels = (parts: readonly Part[]) =>
