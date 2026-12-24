@@ -497,6 +497,18 @@ export class World {
       this.beam(prop, h, base, mid, k, add);
       trunks.push(this.trunkFor(h.s, base, side, h.kind === "springy" ? 0.62 : 0.95));
     });
+    // One more, past the last: the bough where the way ends and somebody may be waiting.
+    const end = holds[holds.length - 1];
+    if (this.scenery.outside !== "none") {
+      const side = end.u > 0 ? 1 : -1;
+      path.right(p0, end.s + 8);
+      const r = new THREE.Vector3(p0.x, 0, p0.z);
+      path.place(p1, end.s + 8, 0, end.h);
+      const mid = new THREE.Vector3(p1.x, p1.y, p1.z);
+      const base = mid.clone().addScaledVector(r, side * 5.5 * 1.5);
+      this.beam("bough_a", { ...end, id: -1, s: end.s + 8, kind: "branch" }, base, mid, 1.5, add);
+      trunks.push(this.trunkFor(end.s + 8, base, side, 1.3));
+    }
     const mine = this.crowd("trunk_a", undefined, 26, 0, this.quality.far, true);
     mine.spots.push(...trunks);
     // Each with a head of leaves.

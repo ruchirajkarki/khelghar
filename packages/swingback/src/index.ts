@@ -6,3 +6,5 @@ export * from "./random";
 export * from "./tuning";
 export * from "./vec";
 export * from "./places";
+export * from "./daily";
+export * from "./progress";
