@@ -352,12 +352,12 @@ def heap(name, long, deep, tall, count, seed):
     from mathutils import Euler, Vector, noise
     r = random.Random(seed)
     paints = [junk.P(*c, w) for c in ((0.42, 0.07, 0.05), (0.08, 0.2, 0.36), (0.5, 0.45, 0.33), (0.1, 0.24, 0.17), (0.5, 0.26, 0.05), (0.3, 0.32, 0.34), (0.55, 0.53, 0.48)) for w in (0.55, 0.75)]
-    hi = lambda x, z: max(0.0, 1 - (abs(x) / long) ** 2.4 - (abs(z) / deep) ** 2) ** 0.62 * tall
+    hi = lambda x, z: max(0.0, 1 - (abs(x) / long) ** 2.4 - (abs(z) / deep) ** 2) ** 0.8 * tall
     names = [n for n in junk.ALL if n in SIZES and max(SIZES[n]) < 2 and n not in ("sinew", "joint", "heart", "ladder", "stool") and n not in SPECIAL] + ["car", "tyre", "tyre", "door", "bonnet", "washer", "drum", "fridge", "oven", "tin"]
     high = []
     for i in range(count):
         n = r.choice(names)
-        if n == "car" and i > count * 0.12:
+        if n == "car" and i > count * 0.05:
             n = "drum"
         junk.TINT = r.choice(paints)
         ob = make([n])[n]
@@ -397,7 +397,7 @@ def heap(name, long, deep, tall, count, seed):
         ob = bpy.data.objects.new(name, me)
         sc.collection.objects.link(ob)
         return ob
-    dirt = skin(0.93, True)
+    dirt = skin(0.86, True)
     dirt.data.materials.append(kit.material(kit.M("scan", (0.7, 0.6, 0.52), scan="brown_mud_rocks_01", size=1.3)))
     high.append(dirt)
     low = skin(1.0, False)
@@ -409,8 +409,10 @@ def heap(name, long, deep, tall, count, seed):
     dg.update()
     for v in low.data.vertices:
         hit, loc, *_ = sc.ray_cast(dg, Vector((v.co.x, v.co.y, 9)), Vector((0, 0, -1)))
-        if hit and v.co.z > 0.05:
+        if hit and v.co.z > 0.3:
             v.co.z = v.co.z * 0.35 + loc.z * 0.65
+        elif v.co.z <= 0.3:
+            v.co.z = min(v.co.z, 0.0) - 0.25
     low.hide_viewport = False
     low.hide_set(False)
     # One mesh bakes far quicker than a hundred and fifty.
@@ -467,9 +469,9 @@ def heap(name, long, deep, tall, count, seed):
 if mode == "heaps":
     SPECIAL = set(json.load(open(os.environ["SCRAP_SIZES"].replace("sizes", "special"))))
     light(os.path.join(os.environ["SCRAP_TEX"], "../hdr/kloofendal_48d_partly_cloudy_puresky.hdr"), 0.9, 2.2)
-    a = heap("mound", 3.4, 3.4, 2.5, 90, 4)
+    a = heap("mound", 3.4, 3.4, 2.5, 230, 4)
     a.hide_render = True
-    c = heap("ridge", 6.5, 3.0, 3.1, 150, 11)
+    c = heap("ridge", 6.5, 3.0, 3.1, 430, 11)
     c.hide_render = False
     a.hide_render = False
     a.location = (-10, 0, 0)
