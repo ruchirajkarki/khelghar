@@ -47,7 +47,18 @@ Numbers are in `TUNING` (`game.ts`) and `FIRE` / `FUELS` (`fire.ts`). Fixed step
 
 `Pilot` (`pilot.ts`) plays with the same stick, look and buttons, with hands as slow and shaky as `HANDS` says: clumsy, fair and sharp. The tests need a pilot to finish every call and a sample of nights. The seeds used for nights (`daily-seeds.ts`) were each finished by a fair and a clumsy pilot (`scripts/check-nights.ts`). The same pilots set the pace, par and `keep` of each call.
 
-PILOT_TABLE
+Three goes each, with the numbers as they are now: calls won, time to win, how much still stood, brass out of 3.
+
+| Call       | Clumsy                  | Fair                     | Sharp                    |
+| ---------- | ----------------------- | ------------------------ | ------------------------ |
+| bakery     | 3 of 3, 252 s, 70%, 2.3 | 3 of 3, 211 s, 68%, 2.3  | 3 of 3, 229 s, 59%, 2.0  |
+| toys       | 3 of 3, 158 s, 58%, 3.0 | 3 of 3, 128 s, 54%, 2.3  | 3 of 3, 142 s, 43%, 1.7  |
+| theatre    | 2 of 3, 186 s, 75%, 1.3 | 3 of 3, 193 s, 71%, 2.7  | 3 of 3, 148 s, 85%, 3.0  |
+| ship       | 3 of 3, 243 s, 50%, 1.3 | 3 of 3, 185 s, 53%, 1.0  | 3 of 3, 143 s, 77%, 2.3  |
+| fireworks  | 3 of 3, 233 s, 55%, 1.7 | 3 of 3, 159 s, 54%, 1.7  | 3 of 3, 122 s, 83%, 3.0  |
+| tower      | 2 of 3, 376 s, 35%, 1.3 | 2 of 3, 356 s, 26%, 0.7  | 3 of 3, 343 s, 23%, 1.0  |
+| railway    | 2 of 3, 304 s, 14%, 0.7 | 3 of 3, 236 s, 25%, 1.3  | 3 of 3, 230 s, 75%, 2.7  |
+| lighthouse | 0 of 3, 0 s, 100%, 0.0  | 1 of 3, 166 s, 100%, 0.7 | 3 of 3, 260 s, 100%, 2.0 |
 
 ## Code map
 
