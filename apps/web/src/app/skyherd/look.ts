@@ -189,7 +189,7 @@ export class Daylight {
     uAir: { value: new THREE.Vector4() },
     uTime: { value: 0 },
     /** Lightning: where, and how bright. */
-    uFlash: { value: new THREE.Vector4() },
+    uFlash: { value: new THREE.Vector4(0, 0, 0, 0) },
   };
   hour: Hour = "morning";
   exposure = 1;
