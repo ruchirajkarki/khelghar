@@ -423,7 +423,16 @@ def wreck():
     q = [(x + r.uniform(-0.35, 0.35), y + r.uniform(-0.3, 0.3)) for x, y in inner]
     face = outer[:1] + inner[:1] + q[1:-1] + inner[-1:] + outer[:0:-1]
     out.append(prism(face, 8, "rust", "#7a5140"))
-    out.append(prism([(x * 1.012, y * 1.008) for x, y in outer] , 5.2, "rust", "#46545a") if False else None)
+    # Her plates: paint above, red lead below, laid over each other round the outside.
+    O = np.array(outer)
+    for i, (p, q_) in enumerate(zip(O, O[1:])):
+        for k, z in enumerate((-2.7, 0, 2.7)):
+            low = (p[1] + q_[1]) / 2 < 8
+            c_ = ("#6b2f27", "#74352b") if low else ("#46606a", "#3d545d")
+            m = (p + q_) / 2
+            o = 0.06 + 0.05 * ((i + k) % 2)
+            n = unit(np.array([m[0], (m[1] - 8) * 0.8]))
+            out.append(bar((*(p + n * o), z), (*(q_ + n * o), z), 2.74, 0.12, "paint" if (i * 3 + k) % 4 else "rust", c_[k % 2]))
     # Ribs and torn plates round the hole.
     for z in (-4.2, -1.4, 1.4, 4.2):
         for p, k in zip(inner, inner[1:]):
@@ -651,7 +660,7 @@ def hangar():
     for z in np.arange(-25, 26, 10):
         out.append(box(30, 1.2, 0.8, "steel", 0, 27, z, 0.05, "#5d6a66"))
     for z in (-30.3, 30.3):
-        out += [box(31, 1.4, 1.2, "steel", 0, 28, z, 0.08, "#d9a21f"), box(13, 6.5, 0.4, "paint", 0, 31.4, z, 0.08, RED)] + [ball(0.3, "lamp", x, 29, z * 1.02, 5, glow=2) for x in np.linspace(-14, 14, 9)]
+        out += [box(31, 1.4, 1.2, "steel", 0, 28, z, 0.08, "#d9a21f"), box(13, 6.5, 0.4, "paint", 0, 31.4, z, 0.08, "#2f5a6b")] + [ball(0.3, "lamp", x, 29, z * 1.02, 5, glow=2) for x in np.linspace(-14, 14, 9)]
         # A painted ring and star on the front.
         out += [ring(2.4, 0.25, "paint", 0, 34.6, z * 1.008, 26, 6, tint="#eeeae0")]
         star = [((2.0 if i % 2 == 0 else 0.8) * np.sin(np.pi * i / 5), (2.0 if i % 2 == 0 else 0.8) * np.cos(np.pi * i / 5)) for i in range(10)]
@@ -781,10 +790,10 @@ def leap():
 
 SETS = {
     "canyon": {"spire": spire(), "stub": stub(), "arch": (arch(), {"reach": 8}), "rockgate": (rockgate(), {"reach": 8, "longest": 6}), "trestle": (trestle(), {"longest": 7}), "railway": (railway(), {"longest": 7, "floor": False}), "locomotive": (locomotive(), {"floor": False}), "coach": (coach(), {"floor": False}), "watertower": watertower(), "headframe": headframe(), "cactus": cactus(), "scrub": scrub(), "boulder": boulder(2.3, 1.7, 7, n=18), "buzzard": (bird("#3a2f28"), {"floor": False})},
-    "storm": {"freighter": (freighter(), {"floor": False, "longest": 5}), "rig": (rig(), {"floor": False, "longest": 6}), "stack": stack(), "wreck": (wreck(), {"floor": False}), "buoy": (buoy(), {"floor": False}), "lifeboat": (lifeboat(), {"floor": False}), "gull": (bird("#e8e8e4"), {"floor": False})},
+    "storm": {"freighter": (freighter(), {"floor": False, "longest": 5}), "rig": (rig(), {"floor": False, "longest": 6}), "stack": stack(), "wreck": (wreck(), {"floor": False}), "buoy": (buoy(), {"floor": False}), "lifeboat": (lifeboat(), {"floor": False}), "rocklight": __import__("town").lighthouse(True)},
     "clouds": {"balloon-a": (balloon(["#b5463c", "#efe7d6"]), {"floor": False}), "balloon-b": (balloon(["#2f6b74", "#e0b33c", "#2f6b74", "#efe7d6"]), {"floor": False}), "balloon-c": (balloon(["#e0b33c", "#b5463c", "#efe7d6", "#2f6b74"]), {"floor": False}), "airship": (airship(), {"floor": False}), "airship-prop": (prop(), {"floor": False}), "peak": peak(), "observatory": observatory(), "pylon": pylon(), "kite": (kite(), {"floor": False}), "goose": (bird("#b8b2a6"), {"floor": False})},
     "launchpad": {"rocket": (rocket(), {"floor": False}), "gantry": (gantry(), {"longest": 7}), "hangar": (hangar(), {"longest": 7, "reach": 9}), "mast": (mast(), {"longest": 6}), "sphere": sphere(), "rack": (rack(), {"longest": 7}), "dish": dish(), "bunker": bunker(), "truck": truck(), "cones": cones()},
-    "common": {"gate": (gate(), {"floor": False}), "hoop": (hoop(), {"floor": False}), "leap": (leap(), {"floor": False})},
+    "common": {**__import__("town").SHARED, **__import__("train").PARTS, **{k: (v, {"floor": False, "reach": 0.12, "longest": 9}) for k, v in __import__("people").hats().items()}, "gate": (gate(), {"floor": False}), "hoop": (hoop(), {"floor": False}), "leap": (leap(), {"floor": False}), "gull": (bird("#e8e8e4"), {"floor": False})},
 }
 if __name__ == "__main__":
     for name, m in SETS.items():

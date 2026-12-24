@@ -21,7 +21,7 @@ MATS = {
     "siding": (4, 1.6, 0, "#e8e6df"),
     "wood": (5, 1.7, 0, "#8a7358"),
     "steel": (6, 2.0, 0.55, "#7f8a90"),
-    "rust": (7, 1.8, 0.35, "#8c5a3c"),
+    "rust": (7, 3.0, 0.35, "#8c5a3c"),
     "sheet": (8, 2.0, 0.5, "#9aa3a5"),
     "concrete": (9, 3.0, 0, "#a5a49d"),
     "cobble": (10, 2.4, 0, "#8d8880"),
@@ -41,6 +41,7 @@ MATS = {
     "brass": (22, 0.6, 1.0, "#c79a4a"),
     "iron": (22, 1.0, 0.6, "#3a3d40"),
     "glass": (23, 1.4, 0.2, "#2f3d47"),
+    "smooth_leather": (0, 0.7, 0, "#7a2f26"),
     "lamp": (22, 1.0, 0, "#ffe2ad"),
     "hot": (7, 1.2, 0, "#ff7a2a"),
 }
@@ -553,8 +554,8 @@ class Glb:
 
     def add(self, name, p, ao):
         col = np.concatenate([p.col, ao[:, None]], 1)
-        # Second uv: which surface, and how metal and how bright it glows.
-        two = np.stack([p.mat[:, 0], p.mat[:, 1] * 0.5 + p.mat[:, 2]], 1)
+        # Second uv: which surface plus half of how metal it is, then how bright it glows.
+        two = np.stack([p.mat[:, 0] + p.mat[:, 1] * 0.5, p.mat[:, 2]], 1)
         prim = {
             "attributes": {
                 "POSITION": self.acc(p.v.astype(F), "VEC3", 34962),

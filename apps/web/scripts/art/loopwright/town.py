@@ -639,17 +639,59 @@ def station():
     return join(out)
 
 
+def figure(coat, legs, skin, hair, hat, wave, seed):
+    """Someone in the crowd, about 1.7 m, waving."""
+    r = np.random.default_rng(seed)
+    out = [
+        pipe([(0, 0.78, 0), (0, 1.0, 0.01), (0, 1.25, 0.0), (0, 1.42, 0.01), (0, 1.5, 0.01)], [0.15, 0.15, 0.17, 0.13, 0.06], "canvas", 9, coat).scale(1.12, 1, 0.8),
+        pipe([(0, 1.45, 0), (0, 1.56, -0.01)], 0.05, "smooth_leather", 7, skin), ball(0.105, "smooth_leather", 0, 1.64, -0.01, 7, tint=skin, squash=1.18), ball(0.112, "canvas", 0, 1.675, 0.022, 7, tint=hair),
+        ball(0.018, "smooth_leather", 0, 1.63, -0.115, 4, tint=skin), ball(0.012, "iron", 0.037, 1.655, -0.103, 3), ball(0.012, "iron", -0.037, 1.655, -0.103, 3),
+    ]
+    if hat:
+        out += [turned([(0.2, 1.73), (0.115, 1.74), (0.11, 1.82), (0.07, 1.86), (0, 1.865)], "canvas", 12, tint=hat), turned([(0, 1.725), (0.2, 1.728)], "canvas", 12, tint=hat)]
+    for s in (-1, 1):
+        out += [pipe([(s * 0.09, 0.82, 0), (s * 0.1, 0.45, -0.02), (s * 0.1, 0.08, 0.02)], [0.09, 0.068, 0.05], "canvas", 7, legs), pipe([(s * 0.1, 0.05, 0.06), (s * 0.11, 0.045, -0.12)], [0.05, 0.04], "smooth_leather", 6, "#2a1c18")]
+        up = wave == 2 or (wave == 1 and s > 0)
+        P = [(s * 0.17, 1.38, 0), (s * 0.33, 1.52, -0.05), (s * (0.3 + 0.12 * r.random()), 1.82, -0.1)] if up else [(s * 0.17, 1.38, 0), (s * 0.24, 1.12, 0.02), (s * 0.2, 0.92, -0.1)]
+        out += [pipe(P, [0.062, 0.05, 0.036], "canvas", 7, coat), ball(0.045, "smooth_leather", *(np.array(P[-1]) + (np.array(P[-1]) - np.array(P[-2])) * 0.12), 5, tint=skin)]
+    return join(out)
+
+
+def crowd():
+    """Nine people along a platform."""
+    r = np.random.default_rng(12)
+    coats = ["#a8372c", "#2f6b74", "#e0b33c", "#5d4b7a", "#efe7d6", "#39503a", "#c9762f", "#26364f", "#b56a7a"]
+    skins = ["#d9a98c", "#8a5a3c", "#edc6ad", "#a9724e", "#5f3b28"]
+    hairs = ["#241712", "#8a5a33", "#c9c6c0", "#4a1f16", "#b98a4a"]
+    out = []
+    for i in range(9):
+        k = 0.72 if i % 4 == 3 else r.uniform(0.94, 1.06)
+        out.append(figure(coats[i], ["#2a2d33", "#4d5b7a", "#6d5a45"][i % 3], skins[(i * 3) % 5], hairs[(i * 2 + 1) % 5], [None, "#d8b878", None, "#22242a"][i % 4], (i * 2) % 3, i).scale(k).yaw(r.uniform(50, 100)).at(r.uniform(-1.0, 1.0), 0, -8 + i * 2 + r.uniform(-0.4, 0.4)))
+    return join(out)
+
+
+def perch():
+    """A little stand on a pole for someone waiting to be scooped up. Boards at y = 0."""
+    out = [box(1.9, 0.14, 1.9, "wood", y=-0.14, bevel=0.02), box(2.05, 0.24, 2.05, "wood", y=-0.4, bevel=0.03, tint="#6d5a45"), bar((0.7, -0.4, 0.7), (0, -2.2, 0), 0.12, 0.12, "wood"), bar((-0.7, -0.4, 0.7), (0, -2.2, 0), 0.12, 0.12, "wood"), bar((0.7, -0.4, -0.7), (0, -2.2, 0), 0.12, 0.12, "wood"), bar((-0.7, -0.4, -0.7), (0, -2.2, 0), 0.12, 0.12, "wood")]
+    for x in (-0.88, 0.88):
+        out += [turned([(0.05, 0), (0.05, 0.3), (0.03, 0.4), (0.04, 0.95), (0.06, 1.02), (0, 1.08)], "paint", 7, x, 0, 0.88, tint=WHITE)]
+    out += [bar((-0.88, 0.95, 0.88), (0.88, 0.95, 0.88), 0.06, 0.07, "paint", WHITE), pipe([(0.88, 1, 0.88), (0.88, 4.2, 0.88)], 0.04, "brass", 6)]
+    out.append(sheet(lambda u, v: np.stack([0.88 - u * 1.9, 4.1 - v * 1.0 + 0.08 * np.sin(u * 7), 0.88 + 0.18 * np.sin(u * 5)], 1), 10, 3, "canvas", "#e0b33c", both=True))
+    return join(out)
+
+
 M = {
     "terrace-a": terrace(("plaster", "#e6c9b0"), ("slate", None), "#2f6b74", 1),
     "terrace-b": terrace(("plaster", "#bfd3cf"), ("tile", None), "#b5463c", 2),
     "terrace-c": terrace(("brick", None), ("slate", None), "#24473f", 3),
     "villa": villa(), "hotel": hotel(), "shop": shop(), "clocktower": clocktower(), "towngate": towngate(),
     "pier": pier(), "pavilion": pavilion(), "ferris": ferris(), "ferris-wheel": (wheel(), {"floor": False, "longest": 6}), "gondola": (gondola(), {"floor": False}),
-    "helter": helter(), "carousel": carousel(), "bigtop": bigtop(), "lighthouse": lighthouse(), "rocklight": lighthouse(True),
+    "helter": helter(), "carousel": carousel(), "bigtop": bigtop(), "lighthouse": lighthouse(),
     "trawler": (trawler(), {"floor": False}), "rowboat": rowboat(),
     "hut-a": hut("#c9635a"), "hut-b": hut("#4f8c9a"), "hut-c": hut("#e0b33c"), "hut-d": hut("#e8e6df"),
     "parasol": parasol(), "bunting": (bunting(), {"floor": False}), "lamp": lamp(), "rocks": rocks(),
-    "oldtrack": (oldtrack(), {"longest": 9}), "station": (station(), {"floor": False, "longest": 6}),
+    "oldtrack": (oldtrack(), {"longest": 9}),
 }
+SHARED = {"station": (station(), {"floor": False, "longest": 6}), "crowd": crowd(), "perch": (perch(), {"floor": False})}
 if __name__ == "__main__":
     finish(M, sys.argv[1])

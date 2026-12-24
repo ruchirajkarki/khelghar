@@ -43,7 +43,14 @@ def model(name):
 
 
 C, N = {}, {}
-tex = lambda d, p, i: d.setdefault(i, np.asarray(Image.open(f"{maps}/{p}_{i:02}.png"), F) / 255)
+
+
+def tex(d, p, i):
+    if i not in d:
+        d[i] = np.asarray(Image.open(f"{maps}/{p}_{i:02}.png"), F) / 255
+    return d[i]
+
+
 lin = lambda c: np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 srgb = lambda c: np.where(c <= 0.0031308, c * 12.92, 1.055 * np.clip(c, 0, None) ** (1 / 2.4) - 0.055)
 W, H, SS = 520, 420, 2
@@ -96,12 +103,13 @@ def shoot(m, view):
     T = unit((e1 * d2[:, 1:] - e2 * d1[:, 1:]) / det)
     B = unit((e2 * d1[:, :1] - e1 * d2[:, :1]) / det)
     U = get(uv)
-    L = np.round(two[I[:, 0], 0]).astype(int)
+    L = np.floor(two[I[:, 0], 0] + 1e-3).astype(int)
     c4, nm = np.zeros((len(I), 4), F), np.zeros((len(I), 2), F)
     for i in np.unique(L):
         s = L == i
-        x = (np.floor(U[s, 0] * 512).astype(int)) % 512
-        yy = (np.floor(U[s, 1] * 512).astype(int)) % 512
+        k_ = tex(C, "c", int(i)).shape[0]
+        x = (np.floor(U[s, 0] * k_).astype(int)) % k_
+        yy = (np.floor(U[s, 1] * k_).astype(int)) % k_
         c4[s] = tex(C, "c", int(i))[yy, x]
         nm[s] = tex(N, "n", int(i))[yy, x][:, [0, 3]] * 2 - 1
     nb = unit(n0 + (T * nm[:, :1] + B * nm[:, 1:]) * 0.8)
@@ -110,11 +118,10 @@ def shoot(m, view):
     blocked = sc.run((p + ns * 0)[on].astype(F) + (np.where(floor[on][:, None], [[0, 0.02, 0]], 0)).astype(F) + sun.astype(F) * 0.05, np.tile(sun.astype(F), (on.sum(), 1)), query="OCCLUDED")
     lit[on] = (blocked != 0) if blocked.dtype == bool else (blocked < 0)
     cc = get(col)
-    base = lin(cc[:, :3]) * lin(c4[:, :3]) / 0.22
+    base = lin(cc[:, :3]) * lin(c4[:, :3]) / np.where(L == 99, 1, 0.22)[:, None]
     ao = cc[:, 3:]
-    pack = two[I[:, 0], 1]
-    glow = np.floor(pack + 1e-3)
-    metal = np.clip((pack - glow) * 2, 0, 1)[:, None]
+    glow = two[I[:, 0], 1]
+    metal = np.clip((two[I[:, 0], 0] - L) * 2, 0, 1)[:, None]
     rough = np.clip(c4[:, 3:], 0.05, 1)
     nl = np.clip(nb @ sun, 0, 1)[:, None] * lit[body][:, None] * np.clip((face @ sun)[:, None] * 6, 0, 1)
     hv = unit(sun - dirs[body])
@@ -138,8 +145,56 @@ def shoot(m, view):
     return (np.clip(srgb(x), 0, 1) * 255).astype(np.uint8)
 
 
+def person(name, pose):
+    """One rider, posed: "jaw=20,0,0;armR=90,0,0" (degrees about x, y, z)."""
+    from PIL import Image as I
+
+    C[99] = np.asarray(I.open(src.replace(".glb", "_c.png")), F) / 255
+    N[99] = np.asarray(I.open(src.replace(".glb", "_n.png")), F) / 255
+    N[99] = np.concatenate([N[99][..., :3], 1 - N[99][..., 3:]], -1)
+    a = j["meshes"][0]["primitives"][0]["attributes"]
+    v, nn, uv, jo, we = [acc(a[k]) for k in ("POSITION", "NORMAL", "TEXCOORD_0", "JOINTS_0", "WEIGHTS_0")]
+    t = acc(j["meshes"][0]["primitives"][0]["indices"]).reshape(-1, 3)
+    ids = {n["name"]: i for i, n in enumerate(j["nodes"])}
+    turns = {}
+    for q in pose.split(";") if pose else []:
+        b_, r = q.split("=")
+        r = [float(x) for x in r.split(",")]
+        X, Y, Z = np.radians(r[:3])
+        rx = np.array([[1, 0, 0], [0, np.cos(X), -np.sin(X)], [0, np.sin(X), np.cos(X)]])
+        ry = np.array([[np.cos(Y), 0, np.sin(Y)], [0, 1, 0], [-np.sin(Y), 0, np.cos(Y)]])
+        rz = np.array([[np.cos(Z), -np.sin(Z), 0], [np.sin(Z), np.cos(Z), 0], [0, 0, 1]])
+        turns[b_] = (rx @ ry @ rz, np.array(r[3:6]) if len(r) > 3 else np.zeros(3))
+    rest, now = {}, {}
+
+    def walk(i, R, T, R0, T0):
+        n = j["nodes"][i]
+        tr = np.array(n.get("translation", [0, 0, 0]))
+        q, off = turns.get(n["name"], (np.eye(3), np.zeros(3)))
+        T1, R1 = T + R @ (tr + off), R @ q
+        rest[i], now[i] = T0 + tr, (R1, T1)
+        for c in n.get("children", []):
+            walk(c, R1, T1, R0, T0 + tr)
+
+    walk(ids["hips"], np.eye(3), np.zeros(3), np.eye(3), np.zeros(3))
+    vo, no = np.zeros_like(v), np.zeros_like(nn)
+    for k in range(4):
+        for i in np.unique(jo[:, k]):
+            m = jo[:, k] == i
+            R, T = now[int(i)]
+            vo[m] += we[m, k : k + 1] * ((v[m] - rest[int(i)]) @ R.T + T).astype(F)
+            no[m] += we[m, k : k + 1] * (nn[m] @ R.T).astype(F)
+    return [vo, unit(no), uv, np.tile(np.array([99, 0], F), (len(v), 1)), np.ones((len(v), 4), F), t]
+
+
 rows = []
-for name in names.split(","):
+if j["meshes"][0]["primitives"][0]["attributes"].get("JOINTS_0") is not None:
+    # names is a list of poses here, split by "|".
+    for pose in names.split("|"):
+        m = person(src, pose)
+        rows.append(np.concatenate([shoot(m, q) for q in views], 1))
+    names = ""
+for name in filter(None, names.split(",")):
     m = model(name)
     rows.append(np.concatenate([shoot(m, q) for q in views], 1))
 Image.fromarray(np.concatenate(rows, 0)).save(out)

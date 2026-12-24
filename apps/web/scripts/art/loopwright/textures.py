@@ -26,7 +26,7 @@ LAYERS = [
     ("weathered_plank_siding", 0.35, 0.8, 1.0),
     ("weathered_planks", 0.6, 1.0, 1.0),
     ("blue_metal_plate", 0.15, 0.8, 0.7),
-    ("rusty_metal_02", 0.9, 1.0, 1.0),
+    ("rusty_metal_02", 0.45, 0.85, 1.0),
     ("corrugated_iron_02", 0.5, 0.9, 1.2),
     ("concrete_wall_008", 0.7, 1.0, 1.0),
     ("cobblestone_floor_08", 0.6, 1.0, 1.2),
@@ -134,7 +134,7 @@ def hdr(path):
 
 
 SKIES = {
-    "seaside": ("qwantani_late_afternoon_puresky", 1.0),
+    "seaside": ("kloofendal_48d_partly_cloudy_puresky", 1.0),
     "factory": ("kloofendal_misty_morning_puresky", 1.0),
     "canyon": ("qwantani_afternoon_puresky", 0.95),
     "storm": ("kloofendal_overcast_puresky", 0.5),
