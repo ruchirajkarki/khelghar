@@ -232,7 +232,8 @@ export class Nav {
         if (k === 1) continue;
         // Diagonals must not cut corners.
         if (x && z && (this.kind(i + x) === 1 || this.kind(i + z * nx * ny) === 1)) continue;
-        if (y && (x || z) && this.kind(i + y * nx) === 1 && this.kind(i + x + z * nx * ny) === 1) continue;
+        if (y && (x || z) && this.kind(i + y * nx) === 1 && this.kind(i + x + z * nx * ny) === 1)
+          continue;
         let w = l * STEP * (k === 3 ? 1 : y < 0 ? 1.05 : y > 0 ? 1.9 : 1.6);
         if (o.fear) {
           const h = this.heat[j];

@@ -183,8 +183,7 @@ export class Assets {
             at: at[i],
           })),
         });
-      } else if ((o as THREE.Mesh).isMesh)
-        this.kit.set(named(o), unpack(o as THREE.Mesh, true));
+      } else if ((o as THREE.Mesh).isMesh) this.kit.set(named(o), unpack(o as THREE.Mesh, true));
     });
   }
 

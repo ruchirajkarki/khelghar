@@ -11,11 +11,13 @@ import { TOWN, townMap } from "./places/town-map";
 import { dist, vec } from "./vec";
 
 /** Models that are not furniture: drawn by the page under these names. */
-const DRAWN = /^(frame|stairs|gable):|^(front:window|front:door|bow|bogie|loco|brazier|lens|cupola|hydrant)$/;
+const DRAWN =
+  /^(frame|stairs|gable):|^(front:window|front:door|bow|bogie|loco|brazier|lens|cupola|hydrant)$/;
 
 function sound(p: Place) {
   const g = new Game(p);
-  for (const d of p.props) expect(d.model in MODELS || DRAWN.test(d.model), `${p.id}: ${d.model}`).toBe(true);
+  for (const d of p.props)
+    expect(d.model in MODELS || DRAWN.test(d.model), `${p.id}: ${d.model}`).toBe(true);
   for (const d of p.loose) expect(LOOSE_MODELS as readonly string[], p.id).toContain(d.model);
   // Everyone has room to stand, and a floor.
   const start = vec(p.start.at.x, p.start.at.y + 0.6, p.start.at.z);
@@ -52,11 +54,15 @@ describe("every call", () => {
     sound(placeById(id));
   });
 
-  it.each(ORDER)("%s can be won with fair hands on the real controls", { timeout: 240_000 }, (id) => {
-    const g = won(() => placeById(id), HANDS.fair, 5);
-    expect(g.waiting().length).toBe(0);
-    expect(g.result().brass).toBeGreaterThan(0);
-  });
+  it.each(ORDER)(
+    "%s can be won with fair hands on the real controls",
+    { timeout: 240_000 },
+    (id) => {
+      const g = won(() => placeById(id), HANDS.fair, 5);
+      expect(g.waiting().length).toBe(0);
+      expect(g.result().brass).toBeGreaterThan(0);
+    },
+  );
 
   it("hides one tortoise in each, and none of them is needed", () => {
     for (const id of ORDER) {
@@ -107,7 +113,8 @@ describe("nights", () => {
   });
 
   it("a sample can be won again", { timeout: 300_000 }, () => {
-    for (let i = 0; i < NIGHTS.length; i += Math.ceil(NIGHTS.length / 6)) won(() => makeNight(NIGHTS[i]), HANDS.fair, 2);
+    for (let i = 0; i < NIGHTS.length; i += Math.ceil(NIGHTS.length / 6))
+      won(() => makeNight(NIGHTS[i]), HANDS.fair, 2);
   });
 });
 

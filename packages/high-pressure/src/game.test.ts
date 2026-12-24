@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Build } from "./build";
-import { DT, Game, idle, type Input } from "./game";
+import { DT, Game, type Input, idle } from "./game";
 import type { Place } from "./place";
 import { bakery } from "./places/bakery";
 import { theatre } from "./places/theatre";
@@ -119,7 +119,11 @@ describe("fire", () => {
     go(g, 0.2);
     // The front of the stack, from in front of it.
     go(g, 1.6, { spray: true, pitch: -0.12, y: 0.4 });
-    expect(near(g).filter((s) => s.n.z > 0.5).every((s) => s.flame === 0)).toBe(true);
+    expect(
+      near(g)
+        .filter((s) => s.n.z > 0.5)
+        .every((s) => s.flame === 0),
+    ).toBe(true);
   });
 
   it("comes back from hot embers, but not from soaked ones", () => {
@@ -154,7 +158,9 @@ describe("fire", () => {
     const h = new Game(yard(oil));
     h.foam = 40;
     go(h, 4, { spray: true, pitch: -0.2, y: 0.5 });
-    expect(near(h).reduce((a, s) => a + s.flame, 0)).toBeLessThan(near(g).reduce((a, s) => a + s.flame, 0) * 0.5);
+    expect(near(h).reduce((a, s) => a + s.flame, 0)).toBeLessThan(
+      near(g).reduce((a, s) => a + s.flame, 0) * 0.5,
+    );
   });
 
   it("spreads upwards faster than down", () => {
@@ -282,7 +288,9 @@ describe("the place", () => {
   });
 
   it("glass breaks when you fly through it", () => {
-    const g = new Game(yard((b) => b.wall("brick", [-4, -4], [4, -4], 0, 5, [{ at: 4, wide: 2, low: 0, tall: 3 }])));
+    const g = new Game(
+      yard((b) => b.wall("brick", [-4, -4], [4, -4], 0, 5, [{ at: 4, wide: 2, low: 0, tall: 3 }])),
+    );
     expect(go(g, 1.4, { y: 1 })).toContain("smash");
     expect(g.p.z).toBeLessThan(-4);
   });
@@ -290,7 +298,12 @@ describe("the place", () => {
   it("wheels turn under the jet", () => {
     const g = new Game(
       yard((b) =>
-        b.place.wheels.push({ at: { x: 0, y: 1.4, z: -5 }, yaw: 0, hint: "", job: { do: "sprinkler", lo: { x: -2, y: 0, z: -9 }, hi: { x: 2, y: 2, z: -6 } } }),
+        b.place.wheels.push({
+          at: { x: 0, y: 1.4, z: -5 },
+          yaw: 0,
+          hint: "",
+          job: { do: "sprinkler", lo: { x: -2, y: 0, z: -9 }, hi: { x: 2, y: 2, z: -6 } },
+        }),
       ),
     );
     expect(go(g, 2, { spray: true, pitch: 0.0 })).toContain("wheel");

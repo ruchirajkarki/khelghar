@@ -79,11 +79,13 @@ export function tower() {
     .put("reel", 12, 4.08, -8, 1)
     .put("bricks", 13, 4.08, -17);
   b.put("timber", 11, 8.08, -16, 1).put("mixer", 5, 8.08, -10).put("crate", 5.5, 8.08, -18.4);
-  b.put("reel", 4, 12.08, -15.4, 0)
-    .put("timber", 4, 12.08, -7.4, 0)
-    .put("bricks", 13.6, 12.08, -7);
-  b.put("timber", 12, 16.08, -8.4, 1).put("crate", 3.2, 16.08, -8).put("privy", 14, 16.08, -18.6, 0);
-  b.put("timber", 4.6, 20.08, -16, 0).put("reel", 12.6, 20.08, -17.4, 1).put("crate", 5.6, 20.08, -19);
+  b.put("reel", 4, 12.08, -15.4, 0).put("timber", 4, 12.08, -7.4, 0).put("bricks", 13.6, 12.08, -7);
+  b.put("timber", 12, 16.08, -8.4, 1)
+    .put("crate", 3.2, 16.08, -8)
+    .put("privy", 14, 16.08, -18.6, 0);
+  b.put("timber", 4.6, 20.08, -16, 0)
+    .put("reel", 12.6, 20.08, -17.4, 1)
+    .put("crate", 5.6, 20.08, -19);
   b.put("bricks", 13, 24.08, -16.6).put("timber", 4, 24.08, -7, 0);
   b.put("timber", 3.6, 28.08, -16.4, 1)
     .put("crate", 12.4, 28.08, -8)

@@ -213,7 +213,8 @@ export function townMap(
   ] as const;
   const tints = ["#c9b28b", "#b7c0b0", "#d8c6a4", "#c8a98c", "#aebcc4", "#e0cdbd"];
   plain.forEach(([x0, z0, x1, z1, f], i) => {
-    house(b, x0, z0, x1, z1, f, { sides: "s",
+    house(b, x0, z0, x1, z1, f, {
+      sides: "s",
       tint: tints[i % 6],
       mat: i % 3 === 1 ? "brick" : "plaster",
       roof: i % 2 ? "x" : "z",
@@ -230,7 +231,8 @@ export function townMap(
     [20, -28, 28, -18, 2],
   ] as const;
   upper.forEach(([x0, z0, x1, z1, f], i) => {
-    house(b, x0, z0, x1, z1, f, { sides: "s",
+    house(b, x0, z0, x1, z1, f, {
+      sides: "s",
       y: 4,
       tint: tints[(i + 2) % 6],
       mat: i % 3 === 0 ? "brick" : "plaster",

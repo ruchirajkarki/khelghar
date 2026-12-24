@@ -3,17 +3,39 @@ import type { Result } from "./game";
 import { ORDER } from "./places";
 import { fresh, open, read, record, streak } from "./progress";
 
-const done = (o: Partial<Result> = {}): Result => ({ time: 100, kept: 0.7, cross: 0, catches: 0, tortoise: false, brass: 2, ...o });
+const done = (o: Partial<Result> = {}): Result => ({
+  time: 100,
+  kept: 0.7,
+  cross: 0,
+  catches: 0,
+  tortoise: false,
+  brass: 2,
+  ...o,
+});
 
 describe("the save", () => {
   it("survives anything", () => {
-    for (const junk of [null, 3, "x", [], { places: 4 }, { places: { bakery: null } }, { settings: { look: "fast", level: "ultra" } }, { places: { bakery: { time: Number.NaN } } }])
+    for (const junk of [
+      null,
+      3,
+      "x",
+      [],
+      { places: 4 },
+      { places: { bakery: null } },
+      { settings: { look: "fast", level: "ultra" } },
+      { places: { bakery: { time: Number.NaN } } },
+    ])
       expect(read(junk)).toEqual(fresh());
-    expect(read(JSON.parse(JSON.stringify(record(fresh(), "bakery", done())))).places.bakery).toEqual({ brass: 2, time: 100, kept: 0.7, tortoise: false });
+    expect(
+      read(JSON.parse(JSON.stringify(record(fresh(), "bakery", done())))).places.bakery,
+    ).toEqual({ brass: 2, time: 100, kept: 0.7, tortoise: false });
   });
 
   it("drops places and nights that don't exist, and tames numbers", () => {
-    const p = read({ places: { castle: done(), bakery: done({ brass: 99, kept: 5 }) }, nights: { tomorrow: done(), "2026-12-24": done() } });
+    const p = read({
+      places: { castle: done(), bakery: done({ brass: 99, kept: 5 }) },
+      nights: { tomorrow: done(), "2026-12-24": done() },
+    });
     expect(Object.keys(p.places)).toEqual(["bakery"]);
     expect(p.places.bakery.brass).toBe(3);
     expect(p.places.bakery.kept).toBe(1);
@@ -38,7 +60,8 @@ describe("the save", () => {
 
   it("counts nights in a row", () => {
     let p = fresh();
-    for (const d of ["2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01"]) p = record(p, d, done(), true);
+    for (const d of ["2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01"])
+      p = record(p, d, done(), true);
     expect(streak(p, "2027-01-01")).toBe(4);
     expect(streak(p, "2027-01-02")).toBe(4);
     expect(streak(p, "2027-01-03")).toBe(0);

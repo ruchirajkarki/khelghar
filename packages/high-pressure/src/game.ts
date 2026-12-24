@@ -1050,12 +1050,19 @@ export class Game {
       p.y += (s.v?.y ?? 0) * DT;
     }
     // Running at something no higher than you are: over it, without thinking.
-    if (ground && this.walled > 0.05 && this.push.x * this.wall.x + this.push.z * this.wall.z < -0.45) {
+    if (
+      ground &&
+      this.walled > 0.05 &&
+      this.push.x * this.wall.x + this.push.z * this.wall.z < -0.45
+    ) {
       const x = p.x - this.wall.x * 0.55;
       const z = p.z - this.wall.z * 0.55;
       let up = 0;
       for (const h of [0.45, 0.75, 1.05])
-        if (!this.solids.blocked(vec(x, p.y + h + BODY.low, z), 0.27) && !this.solids.blocked(vec(x, p.y + h + BODY.high, z), 0.27)) {
+        if (
+          !this.solids.blocked(vec(x, p.y + h + BODY.low, z), 0.27) &&
+          !this.solids.blocked(vec(x, p.y + h + BODY.high, z), 0.27)
+        ) {
           up = h;
           break;
         }
@@ -1565,7 +1572,12 @@ export class Game {
     }
     let to = this.onTrack(want).along;
     // Nobody to catch and you're on the ground: they keep out of your way.
-    if (!flying && this.held.length === 0 && this.grounded && Math.abs(this.p.y - this.crew.p.y) < 1.5)
+    if (
+      !flying &&
+      this.held.length === 0 &&
+      this.grounded &&
+      Math.abs(this.p.y - this.crew.p.y) < 1.5
+    )
       to += this.crew.along >= to ? 4 : -4;
     const c = this.crew;
     const go = clamp(to - c.along, -1, 1) * (flying ? 9.5 : 6.6) * DT;

@@ -259,7 +259,12 @@ export class Pilot {
     const y = this.g.p.y;
     const way = this.nav.seek(
       this.g.p,
-      (_, p, kind) => kind === 3 && p.y > y + 2.6 && p.y < y + up && this.g.solids.slope(p) < 0.2 && this.g.fire.warmth(p, 1.6) < 0.1,
+      (_, p, kind) =>
+        kind === 3 &&
+        p.y > y + 2.6 &&
+        p.y < y + up &&
+        this.g.solids.slope(p) < 0.2 &&
+        this.g.fire.warmth(p, 1.6) < 0.1,
       { goal: aim, short: 6, fear: 6, most: 40000 },
     );
     if (!way) return up < 9 ? this.hop(aim, 10.5) : false;
@@ -284,7 +289,9 @@ export class Pilot {
     });
     // Up a tower it goes one hydrant at a time.
     if (best && dist(now.at, best) > now.hose * 0.8)
-      for (const h of all) if (h !== now && dist(h.at, now.at) < now.hose * 0.75 && dist(h.at, to) < dist(now.at, to)) best = h.at;
+      for (const h of all)
+        if (h !== now && dist(h.at, now.at) < now.hose * 0.75 && dist(h.at, to) < dist(now.at, to))
+          best = h.at;
     return best;
   }
 
