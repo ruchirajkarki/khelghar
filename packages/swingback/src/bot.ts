@@ -103,6 +103,15 @@ export class Bot {
   private lean(h: Hold | null): number {
     const g = this.game;
     if (!h) return 0;
+    if (this.way !== "main" && g.hold?.way !== "main") {
+      const sun = g.course.fruit.find(
+        (f) => f.kind === "sun" && !g.eaten[f.id] && f.s > g.s + 0.5 && f.s < g.s + 12,
+      );
+      if (sun) {
+        const u = g.course.path.across(sun.at, g.s) - g.course.path.across(g.p, g.s);
+        return clamp(Math.atan2(u, sun.s - g.s) / 0.5, -1, 1);
+      }
+    }
     const wall = g.course.walls.find((w) => w.from > g.s - 4 && w.from < h.s && w.from < g.s + 14);
     if (wall) {
       const u = wall.u - g.course.path.across(g.p, g.s);

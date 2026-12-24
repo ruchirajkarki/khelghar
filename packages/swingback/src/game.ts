@@ -126,6 +126,7 @@ export class Game {
   private timer = 0;
   private from = vec();
   private around = 0;
+  private loops = 0;
   private lastFwdV = vec();
   private lastFwdAt = -9;
   readonly bends = new Map<number, Bend>();
@@ -175,6 +176,7 @@ export class Game {
     this.nextRest = course.rests.filter((c) => c <= first.s + 1).length;
     this.fruitFrom = 0;
     this.lastHold = first;
+    copy(this.p, first.a);
     this.settle();
     this.gait = gaitAt(course, this.s);
     this.lean = leanAt(course, this.s, 0);
@@ -191,7 +193,7 @@ export class Game {
   // --- Where things are ---------------------------------------------------------
 
   private settle() {
-    this.s = this.course.path.find(this.p.x || this.p.z ? this.p : this.course.holds[0].a, this.s);
+    this.s = this.course.path.find(this.p, this.s);
     this.course.path.ahead(this.fwd, this.s);
     this.course.path.right(this.right, this.s);
   }
@@ -409,6 +411,7 @@ export class Game {
     this.mode = "hang";
     this.held = 0;
     this.around = 0;
+    this.loops = 0;
     this.target = null;
     this.leaf = 0;
     if (h.kind === "bird" && !this.birds.has(h.id)) this.birds.set(h.id, this.time);
@@ -460,7 +463,15 @@ export class Game {
     this.bestChain = Math.max(this.bestChain, this.chain);
     this.flow = Math.min(1, this.flow + (clean ? 0.085 : 0.03));
     const far = this.lastHold ? Math.max(0, h.s - this.lastHold.s) : 0;
-    this.points("catch", Math.round((6 + far + flight * 14) * (clean ? 1.5 : 1)));
+    if (this.fresh(h.s)) this.points("catch", Math.round((6 + far + flight * 14) * (clean ? 1.5 : 1)));
+  }
+
+  /** Paid once for each stretch: falling back and doing it again earns nothing. */
+  private paid = 0;
+  private fresh(s: number): boolean {
+    if (s <= this.paid + 0.5) return false;
+    this.paid = s;
+    return true;
   }
 
   points(what: string, base: number) {
@@ -580,7 +591,7 @@ export class Game {
     if (Math.abs(this.around) > Math.PI * 2) {
       this.around -= Math.sign(this.around) * Math.PI * 2;
       this.events.push({ type: "loop", count: 1 });
-      this.points("loop", 30);
+      if (++this.loops <= 3) this.points("loop", 30);
       this.flow = Math.min(1, this.flow + 0.04);
     }
     const f = dot(this.v, this.fwd);
@@ -699,7 +710,7 @@ export class Game {
         const u = this.course.path.across(this.p, this.s);
         const k = clamp((wall.u - u) * 6, -T.help, T.help);
         addTo(this.v, this.right, (k - dot(this.v, this.right) * 2) * DT);
-      } else if (this.target) this.assist(this.target);
+      } else if (!this.towardSlide() && this.target) this.assist(this.target);
       if (this.catching()) return;
       this.useLeaf(input);
     } else {
@@ -875,6 +886,24 @@ export class Game {
 
   // --- Slides and walls --------------------------------------------------------------
 
+  /** Something to slide down lies below, with no hold to reach for before its end: drift over it. */
+  private towardSlide(): boolean {
+    for (const sl of this.course.slides) {
+      if (this.s < sl.s - 5 || this.s > sl.to - 3) continue;
+      if (this.target && this.target.s > this.s && this.target.s < sl.to) continue;
+      const span = sl.at[sl.at.length - 1];
+      slideAlong(t0, t1, sl, clamp((this.s + 2 - sl.s) / (sl.to - sl.s), 0, 1) * span);
+      const { path } = this.course;
+      const off = path.across(t0, this.s + 2) - path.across(this.p, this.s);
+      const k = clamp(off * 7, -T.help, T.help);
+      addTo(this.v, this.right, (k - dot(this.v, this.right) * 2.2) * DT);
+      // Thrown too high to come down in time: fold up and drop.
+      if (this.p.y > t0.y + 3 && this.s > sl.s + 6) this.v.y -= 9 * DT;
+      return true;
+    }
+    return false;
+  }
+
   private touchSlide(): boolean {
     for (const sl of this.course.slides) {
       if (this.s < sl.s - 3 || this.s > sl.to + 1) continue;
@@ -889,7 +918,7 @@ export class Game {
           at = lerp(sl.at[i], sl.at[i + 1], t);
         }
       }
-      if (near > 2.1 || at > sl.at[sl.at.length - 1] - 2 || this.v.y > 6) continue;
+      if (near > 2.6 || at > sl.at[sl.at.length - 1] - 2 || this.v.y > 6) continue;
       this.slide = sl;
       this.slideAt = at;
       slideAlong(t0, t1, sl, at);
@@ -901,7 +930,7 @@ export class Game {
       this.chain++;
       this.bestChain = Math.max(this.bestChain, this.chain);
       this.flow = Math.min(1, this.flow + 0.05);
-      this.points("slide", 25);
+      if (this.fresh(sl.s)) this.points("slide", 25);
       return true;
     }
     return false;
@@ -963,7 +992,7 @@ export class Game {
       this.chain++;
       this.bestChain = Math.max(this.bestChain, this.chain);
       this.flow = Math.min(1, this.flow + 0.05);
-      this.points("wall", 25);
+      if (this.fresh(w.from)) this.points("wall", 25);
       return true;
     }
     return false;
@@ -1077,7 +1106,7 @@ export class Game {
     for (let i = Math.max(0, this.fruitFrom - 40); i < fruit.length; i++) {
       const f = fruit[i];
       if (f.s > this.s + 5) break;
-      if (this.eaten[f.id] || dist(f.at, this.p) > (f.kind === "fig" ? 1.9 : 2.3)) continue;
+      if (this.eaten[f.id] || dist(f.at, this.p) > (f.kind === "fig" ? 1.9 : f.kind === "sun" ? 2.8 : 2.3)) continue;
       this.eaten[f.id] = 1;
       this.events.push({ type: "fruit", kind: f.kind, id: f.id, at: f.at });
       if (f.kind === "fig") {

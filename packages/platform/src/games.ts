@@ -339,6 +339,16 @@ export const GAMES: GameInfo[] = [
     tags: ["arcade", "party", "friends", "solo"],
   },
   {
+    slug: "swingback",
+    name: "Swingback",
+    tagline:
+      "Swing hand over hand through a forest on a walking giant's back. Let go as it steps and fly twice as far.",
+    status: "playable",
+    players: "Solo, with a new crossing every day",
+    emoji: "🐒",
+    tags: ["solo", "arcade"],
+  },
+  {
     slug: "chariot-pull",
     name: "Chariot Pull",
     tagline:
@@ -427,6 +437,7 @@ export const COUNTED_AT_START: ReadonlySet<string> = new Set([
   "legion-claim",
   "party-line",
   "pottery",
+  "swingback",
   "teahouse-trail",
   "tihar-lights",
   "wobblekin",

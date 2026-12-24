@@ -59,7 +59,7 @@ void clearView() {
   ape /= max(to, 1e-4);
   float along = dot(d, ape);
   float off = length(d - ape * along);
-  float open = (1.0 - smoothstep(0.55, 1.0, off / (uApe.w * (0.35 + 0.65 * clamp(along / to, 0.0, 1.0))))) * (1.0 - smoothstep(to - 2.2, to - 0.8, along));
+  float open = (1.0 - smoothstep(0.55, 1.0, off / (uApe.w * (0.35 + 0.65 * clamp(along / to, 0.0, 1.0))))) * (1.0 - smoothstep(to - 4.2, to - 2.6, along));
   open = max(open, 1.0 - smoothstep(1.2, 4.0, length(d)));
   float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
   if (open > n) discard;
@@ -80,7 +80,7 @@ vec3 swayed(vec3 at, float k) {
 
 type Shader = THREE.WebGLProgramParametersWithUniforms;
 
-function common(shader: Shader, air: Air, world: string) {
+function common(shader: Shader, air: Air, world: string, far?: number) {
   Object.assign(shader.uniforms, air);
   shader.vertexShader = shader.vertexShader
     .replace("#include <common>", `#include <common>\n${SWAY}`)
@@ -90,7 +90,11 @@ function common(shader: Shader, air: Air, world: string) {
     // Haze is laid on in linear light, before the picture is toned.
     .replace(
       "#include <opaque_fragment>",
-      "#include <opaque_fragment>\ngl_FragColor.rgb = throughAir(gl_FragColor.rgb, vAt);",
+      far === undefined
+        ? "#include <opaque_fragment>\ngl_FragColor.rgb = throughAir(gl_FragColor.rgb, vAt);"
+        : `#include <opaque_fragment>
+if (distance(vAt, cameraPosition) < 150.0) discard;
+gl_FragColor.rgb = throughAir(gl_FragColor.rgb, cameraPosition + (vAt - cameraPosition) * ${far.toFixed(3)});`,
     );
 }
 
@@ -139,7 +143,7 @@ export function solid(
   stack: Stack,
   air: Air,
   relief: boolean,
-  o: { tint?: THREE.ColorRepresentation; clear?: boolean; double?: boolean } = {},
+  o: { tint?: THREE.ColorRepresentation; clear?: boolean; double?: boolean; lift?: number } = {},
 ): THREE.MeshStandardMaterial {
   const [a, b] = surface.split(".").map((x) => LAYERS.indexOf(x));
   const second = b === undefined ? a : b;
@@ -169,7 +173,7 @@ ${RELIEF}`,
 vec4 ca = texture(uColour, vec3(vUvs, ${a}.0));
 vec4 cb = texture(uColour, vec3(vUvs * 1.37, ${second}.0));
 mixed = clamp((vLook.y * 1.7 - 0.35 + (cb.a - ca.a) * 0.7) * 2.2, 0.0, 1.0);
-diffuseColor.rgb *= mix(ca.rgb, cb.rgb, mixed) * vLook.x * vLook.x;
+diffuseColor.rgb *= mix(ca.rgb, cb.rgb, mixed) * vLook.x * vLook.x * ${(o.lift ?? 1.25).toFixed(2)};
 diffuseColor.rgb *= mix(1.0, 0.55, uWet);`,
       )
       .replace(
@@ -185,15 +189,15 @@ normal = bumped(normal, -vViewPosition, vUvs, (mix(vec2(ra.r, ra.a), vec2(rb.r, 
           : "",
       );
   };
-  m.customProgramCacheKey = () => `solid ${a} ${second} ${relief} ${o.clear}`;
+  m.customProgramCacheKey = () => `solid ${a} ${second} ${relief} ${o.clear} ${o.lift}`;
   return m;
 }
 
 /** Leaves: cut out, lit through from behind, moved by everything. */
-export function leafy(sheet: THREE.Texture, air: Air, tint: THREE.ColorRepresentation = 0xffffff) {
+export function leafy(sheet: THREE.Texture, air: Air, tint: THREE.ColorRepresentation = 0xffffff, far?: number) {
   const m = new THREE.MeshStandardMaterial({ map: sheet, color: tint, side: THREE.DoubleSide, alphaTest: 0.38, roughness: 0.66 });
   m.onBeforeCompile = (shader) => {
-    common(shader, air, placed("aLook.z"));
+    common(shader, air, placed("aLook.z"), far);
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nattribute vec3 aLook; varying vec3 vLook;")
       .replace("#include <uv_vertex>", "#include <uv_vertex>\nvLook = aLook;")
@@ -215,7 +219,7 @@ export function leafy(sheet: THREE.Texture, air: Air, tint: THREE.ColorRepresent
 #endif`,
       );
   };
-  m.customProgramCacheKey = () => "leafy";
+  m.customProgramCacheKey = () => `leafy ${far}`;
   return m;
 }
 
@@ -230,6 +234,7 @@ export function skinned(skin: Skin, air: Air, o: { tint?: THREE.ColorRepresentat
       air,
       `vec4 mvPosition = vec4(transformed, 1.0);
 vAt = (modelMatrix * mvPosition).xyz; mvPosition = modelViewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition;`,
+      o.far,
     );
     shader.uniforms.uTint = tint;
     shader.uniforms.uSkinRelief = { value: skin.relief };
@@ -272,7 +277,6 @@ normal = bumped(normal, -vViewPosition, vMapUv, vec2(r.r, r.a) * 2.0 - 1.0);`,
   reflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[0].color * rim * ${o.fur ? "0.32" : "0.12"} * skin.a;
 #endif`,
       );
-    if (o.far !== undefined) shader.fragmentShader = shader.fragmentShader.replace("throughAir(gl_FragColor.rgb, vAt)", `throughAir(gl_FragColor.rgb, cameraPosition + (vAt - cameraPosition) * ${o.far.toFixed(3)})`);
   };
   m.customProgramCacheKey = () => `skin ${o.fur} ${o.relief} ${o.far}`;
   return m;

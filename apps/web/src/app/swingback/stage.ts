@@ -23,7 +23,7 @@ import { SCENERY } from "./scenery";
 import { leafy, newAir, solid, type Stack } from "./surfaces";
 import { World } from "./world";
 
-export const COAT = { you: "#d9a55c", mother: "#c9a06a", father: "#3a3029", little: "#e7cb98", ghost: "#8fb4c4" };
+export const COAT = { you: "#e9c793", mother: "#c9a06a", father: "#3a3029", little: "#e7cb98", ghost: "#8fb4c4" };
 /** Where on the giant each place is: along its back at the start and end, and how high. In the model's units. */
 const ON: Record<string, [number, number, number]> = {
   tail: [-10.5, -4.5, 0.2],
@@ -242,7 +242,7 @@ export class Stage {
     let giant: Giant | null = null;
     let woods: THREE.Material | null = null;
     if (giantFile && giantSkin) {
-      woods = leafy(leaves, air, "#b8c79a");
+      woods = leafy(leaves, air, "#b8c79a", 0.3);
       giant = new Giant(giantFile.scene, giantSkin, woods, air, 0.3);
       giant.group.scale.setScalar(BIG);
       root.add(giant.group);
@@ -392,7 +392,7 @@ export class Stage {
     else this.around(game, dt);
     const cam = this.eye.camera;
     com.set(game.p.x, game.p.y, game.p.z);
-    air.uApe.value.set(com.x, com.y, com.z, 3.4);
+    air.uApe.value.set(com.x, com.y, com.z, 2.5);
 
     const flow = set.world.waters.length ? flowing(game.sinceStep, gait.every) : 1;
     set.world.update(game, cam, time, flow);

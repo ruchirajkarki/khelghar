@@ -256,9 +256,13 @@ export class World {
     const ds = 2.6;
     const rows = 17;
     const p = vec();
-    const wallish = this.solid(sc.wall.surface, sc.wall.tint);
-    void wallish;
-    const material = this.solid(sc.ground.surface, sc.ground.tint, false);
+    const material = this.shared("ground", () =>
+      solid(sc.ground.surface, this.stack, this.air, this.quality.relief, {
+        tint: sc.ground.tint,
+        clear: false,
+        lift: 1.9,
+      }),
+    );
     for (let from = -34; from < end + 46; from += ds * (rows - 1)) {
       const at = new Float32Array(rows * cols * 3);
       const uv = new Float32Array(rows * cols * 2);
@@ -348,6 +352,7 @@ export class World {
     const { far, growth } = this.quality;
     const sc = this.scenery;
     const big: Record<string, number> = { trunk_a: 20, trunk_b: 22, crown_a: 7, crown_b: 7, spur: 9, antler: 9, fur: 13 };
+    const tops: { s: number; x: number; y: number; z: number; size: number; turn: number }[] = [];
     for (const g of sc.growth) {
       const tree = g.prop.startsWith("trunk");
       const crown = g.prop.startsWith("crown");
@@ -385,6 +390,28 @@ export class World {
         const spot = this.spot(s, u, y, size, r() * 6.28, tip, big[g.prop] ?? 2.2, tree ? lerp(0.9, 1.2, r()) : 1);
         near.spots.push(spot);
         away?.spots.push(spot);
+        // Every tree carries a head of leaves over its cut top.
+        if (tree) {
+          const top = spot.m[13] + 31 * spot.m[5];
+          for (let k = 0; k < 2; k++) {
+            const a = r() * 6.28;
+            const o = k * 3.4 * size;
+            const wide = lerp(1.0, 1.4, r()) * size;
+            tops.push({ s, x: spot.x + Math.cos(a) * o, y: top - k * 3.5, z: spot.z + Math.sin(a) * o, size: wide, turn: r() * 6.28 });
+          }
+        }
+      }
+    }
+    if (tops.length) {
+      const tint = sc.growth.find((g) => g.prop.startsWith("crown"))?.tint;
+      const heads = this.crowd("crown_a", tint, 60, 0, Math.min(far, 62), true);
+      const away = this.crowd("crown_far", tint, 90, 62, far);
+      for (const t of tops) {
+        q.setFromAxisAngle(UP, t.turn);
+        m4.compose(at.set(t.x, t.y, t.z), q, sz.setScalar(t.size));
+        const spot = { s: t.s, x: t.x, y: t.y, z: t.z, r: 7 * t.size, m: Float32Array.from(m4.elements) };
+        heads.spots.push(spot);
+        away.spots.push(spot);
       }
     }
     for (const c of this.crowds) c.spots.sort((a, b) => a.s - b.s);
@@ -749,7 +776,7 @@ void main() {
         if (f.s > game.s + 75 || n >= most) break;
         const bob = Math.sin(time * 1.6 + id) * 0.12;
         q.setFromAxisAngle(UP, g.kind === "fig" ? id : time * 0.9 + id);
-        const k = g.kind === "leaf" ? 0.8 : g.kind === "sun" ? 1.15 : 1;
+        const k = g.kind === "leaf" ? 0.8 : g.kind === "sun" ? 1.05 : 0.62;
         m4.compose(at.set(f.at.x, f.at.y + bob, f.at.z), q, sz.set(k, k, k));
         for (const m of g.meshes) m.setMatrixAt(n, m4);
         n++;

@@ -52,7 +52,7 @@ void main() {
   float el = degrees(asin(clamp(d.y, -1.0, 1.0)));
   float row = (90.0 - max(el, 0.4)) / 180.0 * 1024.0 / 520.0;
   vec3 c = texture2D(uPhoto, vec2(az + uTurn, 1.0 - row)).rgb;
-  c = c / max(vec3(1.0) - c * 0.32, 0.1);
+  c = c / max(vec3(1.0) - c * 0.32, 0.1) * 0.62;
   float sun = max(dot(d, uSunDir), 0.0);
   vec3 haze = mix(uHaze, uSunHaze, pow(sun, 5.0) * 0.75 + sun * 0.12);
   c = mix(haze, c, smoothstep(-1.0, 16.0, el) * 0.92);

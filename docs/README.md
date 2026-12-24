@@ -27,6 +27,7 @@ before changing the game, and update the doc in the same change.
 | Momo Shop Rush                        | [momo-shop.md](momo-shop.md)               | Playable                |
 | Mokshapat (snakes and ladders)        | [mokshapat.md](mokshapat.md)               | Playable                |
 | Lakhe chase (festival tag)            | [lakhe-chase.md](lakhe-chase.md)           | Playable                |
+| Swingback (swing across a giant)      | [swingback.md](swingback.md)               | Playable                |
 | Carrom                                | [carrom.md](carrom.md)                     | Playable                |
 | Chiya Pasal                           | [chiya-pasal.md](chiya-pasal.md)           | Playable                |
 | Teahouse Trail (trekking lodge)       | [teahouse-trail.md](teahouse-trail.md)     | Playable                |

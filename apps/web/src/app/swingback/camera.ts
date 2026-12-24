@@ -34,7 +34,7 @@ export class Eye {
     const quick = Math.min(1, Math.max(0, (speed - 6) / 11));
     const ease = (k: number) => (this.fresh ? 1 : 1 - Math.exp(-dt * k));
     const sliding = game.mode === "slide" ? 1 : 0;
-    this.back += ((tall ? 13.5 : 10.5) + quick * 3.2 - sliding * 1.5 - this.back) * ease(1.6);
+    this.back += ((tall ? 11.5 : 9) + quick * 3.2 - sliding * 1.5 - this.back) * ease(1.6);
 
     const u = path.across(game.p, game.s);
     // Toward the next holds, a little.

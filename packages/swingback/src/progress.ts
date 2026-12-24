@@ -94,12 +94,12 @@ export function finishDaily(p: Progress, key: string, score: number): Progress {
 
 /** Scores that earn a second and a third leaf (the first is for getting there). Set from simulated players. */
 export const LEAVES: Record<string, [number, number]> = {
-  tail: [5600, 7600],
-  ribs: [5900, 8000],
-  flank: [6200, 8400],
-  spine: [6100, 8400],
-  ears: [5900, 7900],
-  crown: [6500, 9000],
+  tail: [6200, 8800],
+  ribs: [6200, 8800],
+  flank: [5900, 8300],
+  spine: [5700, 8200],
+  ears: [6100, 8400],
+  crown: [6600, 9000],
   daily: [3600, 5200],
 };
 export function leavesFor(id: string, score: number): 0 | 1 | 2 | 3 {
