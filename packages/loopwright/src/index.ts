@@ -1,7 +1,7 @@
 export * from "./code";
 export * from "./course";
 export * from "./daily";
-export { type Head, newHead, speedAt } from "./head";
+export { type Head, lay, newHead, speedAt } from "./head";
 export { KINDS } from "./kinds";
 export * from "./people";
 export * from "./pilot";

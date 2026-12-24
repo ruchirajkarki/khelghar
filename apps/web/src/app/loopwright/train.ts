@@ -47,7 +47,7 @@ export class Train {
     const frame = mesh("mirror");
     frame.layers.disable(LAYER_TRAIN);
     this.glass = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.98, 0.4),
+      new THREE.PlaneGeometry(0.98, 0.5),
       new THREE.MeshBasicMaterial({ toneMapped: false }),
     );
     this.glass.position.z = 0.012;

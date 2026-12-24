@@ -134,6 +134,7 @@ export class Person {
     shadow: boolean,
   ) {
     this.root = r.root;
+    this.pictures = [r.colour, r.relief];
     const { mesh } = r;
     this.mirrorMesh = mesh;
     this.material = new THREE.MeshStandardMaterial({ map: r.colour, roughness: 1, metalness: 0 });

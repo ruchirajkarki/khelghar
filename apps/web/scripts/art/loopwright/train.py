@@ -157,12 +157,12 @@ def lever():
 
 
 def mirror():
-    """The frame of the driver's mirror and the arch that carries it. Glass is 0.98 by 0.4, middle at the origin, facing back (+z)."""
-    w, h = 0.49, 0.2
+    """The frame of the driver's mirror and the arch that carries it. Glass is 0.98 by 0.5, middle at the origin, facing back (+z)."""
+    w, h = 0.49, 0.25
     a = np.linspace(0, 2 * np.pi, 44, endpoint=False)
     k = 2 / 5
     P = np.stack([np.sign(np.cos(a)) * np.abs(np.cos(a)) ** k * (w + 0.02), np.sign(np.sin(a)) * np.abs(np.sin(a)) ** k * (h + 0.02), 0 * a], 1)
-    out = [pipe(P, 0.03, "brass", 8, closed=True), pipe(P * 1.05 + [0, 0, -0.03], 0.02, "brass", 6, closed=True), box(1.0, 0.42, 0.04, "wood", 0, -0.21, -0.045, 0.01, "#5b3a26")]
+    out = [pipe(P, 0.03, "brass", 8, closed=True), pipe(P * 1.05 + [0, 0, -0.03], 0.02, "brass", 6, closed=True), box(1.0, 0.52, 0.04, "wood", 0, -0.26, -0.045, 0.01, "#5b3a26")]
     # Shell crest and scrolls.
     for i in range(7):
         t = np.radians(-60 + 20 * i)
