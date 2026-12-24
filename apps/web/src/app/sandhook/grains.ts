@@ -9,6 +9,7 @@ import {
   Vector3,
 } from "three";
 import { AIR_HEAD, air } from "./air";
+import { ground } from "./sand";
 
 export class Grains {
   readonly points: Points<BufferGeometry, ShaderMaterial>;
@@ -43,6 +44,7 @@ export class Grains {
       blending: NormalBlending,
       uniforms: {
         ...air,
+        ...ground,
         uScale: { value: 600 },
         uSand: { value: null },
         uShine: { value: 0 },
@@ -51,7 +53,7 @@ export class Grains {
       vertexShader: /* glsl */ `attribute vec4 aHow; varying vec4 vHow; varying vec3 vAt; uniform float uScale;
         void main(){ vHow = aHow; vAt = position; vec4 p = viewMatrix * vec4(position, 1.0);
           gl_Position = projectionMatrix * p; gl_PointSize = aHow.y <= 0.0 ? 0.0 : clamp(aHow.x * uScale / max(0.2, -p.z), 1.0, 220.0); }`,
-      fragmentShader: /* glsl */ `varying vec4 vHow; varying vec3 vAt; uniform vec3 uSand; uniform vec3 uMid; uniform vec3 uSunLight; uniform float uShine; uniform float uLit;
+      fragmentShader: /* glsl */ `varying vec4 vHow; varying vec3 vAt; uniform vec3 uSand; uniform vec3 uMid; uniform vec3 uSunLight; uniform float uShine; uniform float uLit; uniform sampler2D uLandMap;
         ${AIR_HEAD}
         float h1(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float n1(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
@@ -61,7 +63,8 @@ export class Grains {
           if (r > 1.0 || vHow.y <= 0.0) discard;
           vec3 look = normalize(vAt - cameraPosition);
           float back = pow(max(dot(look, uSun), 0.0), 5.0);
-          vec3 lit = uSand * (uSunLight * uLit * (0.62 + back * 1.1) + uMid * 0.42);
+          float shade = texture2D(uLandMap, vAt.xz / 2048.0).b;
+          vec3 lit = uSand * (uSunLight * uLit * shade * (0.62 + back * 1.1) + uMid * 0.42);
           float a;
           if (vHow.z < 0.5) {
             // A handful in flight: thick in the middle, breaking into specks at its edge.

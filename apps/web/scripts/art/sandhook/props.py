@@ -65,7 +65,7 @@ def look(p, n, o, k, scale, tint=None, sandy=1.0, foot=0.0):
         lay("plaster", mix(c("plaster", "#d6b48a"), c("plaster2", "#a97a52"), np.clip(0.35 + 0.8 * s, 0, 1)) * ph, 0.94)
     if "bone" in k:
         g = fbm(q, (4, 1.2, 4), 4, 57)
-        lay("bone", mix(c("bone", "#ddcaa4"), c("bone2", "#a07f58"), np.clip(0.3 + 0.55 * g + 0.3 * s, 0, 1)), 0.78)
+        lay("bone", mix(c("bone", "#ddcaa4"), c("bone2", "#a07f58"), np.clip(0.24 + 0.24 * g + 0.16 * s, 0, 1)), 0.78)
     if "cloth" in k:
         lay("cloth", c("cloth", "#b5472b") * (0.92 + 0.14 * fbm(q, 9, 3, 59))[:, None], 0.94)
     if "cloth2" in k:
