@@ -70,8 +70,8 @@ export const LOOKS: Record<Light | "camp", Look> = {
     exposure: 0.7,
   },
   gold: {
-    height: 14,
-    round: 60,
+    height: 17,
+    round: 12,
     sun: c("#ffb86b"),
     sunPower: 4.6,
     top: c("#3a6796"),
