@@ -623,9 +623,9 @@ export class Battle {
         const r = Math.hypot(dx, dz) + 0.01;
         if (r < 7)
           s.body.kick(
-            (-dx / r) * dt * (1 - r / 7) * 2.4 * this.drainOn,
+            (-dx / r) * dt * (1 - r / 7) * 1.7 * this.drainOn,
             0,
-            (-dz / r) * dt * (1 - r / 7) * 2.4 * this.drainOn,
+            (-dz / r) * dt * (1 - r / 7) * 1.7 * this.drainOn,
             0,
             -0.3,
             0,
