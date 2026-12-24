@@ -413,6 +413,13 @@ def heap(name, long, deep, tall, count, seed):
             v.co.z = v.co.z * 0.35 + loc.z * 0.65
     low.hide_viewport = False
     low.hide_set(False)
+    # One mesh bakes far quicker than a hundred and fifty.
+    bpy.ops.object.select_all(action="DESELECT")
+    for ob in high:
+        ob.select_set(True)
+    bpy.context.view_layer.objects.active = high[0]
+    bpy.ops.object.join()
+    high = [bpy.context.view_layer.objects.active]
     m = kit.material(kit.M("plastic", (0.5, 0.5, 0.5)))
     lm = m.copy()
     low.data.materials.append(lm)
