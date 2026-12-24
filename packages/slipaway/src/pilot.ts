@@ -424,10 +424,16 @@ export class Pilot {
       const state = `${night.open.size}${night.crab.friend}${!night.carry}${night.fans.map((f) => f.speed > 0.35)}${Math.round(night.flood)}`;
       if (state !== this.known) this.ways.forget();
       this.known = state;
-      this.way = this.ways.find(body.pos, goal, Math.max(0.3, close * 0.8), 60_000);
+      this.way = this.ways.find(body.pos, goal, Math.max(0.3, close * 0.8), 150_000);
       copy(this.wayGoal, goal);
       this.wi = 0;
       if (!this.way) {
+        if (body.hold?.live && this.calls < 3) {
+          // Riding on somebody: get off first.
+          this.calls++;
+          inp.jump = true;
+          return false;
+        }
         if (this.calls++ > (this.thirst ? 1 : 4))
           this.trouble = `no way in ${this.night.area} from ${fmt(body.pos)} to ${fmt(goal)}`;
         this.think = 0.5;
@@ -593,7 +599,7 @@ export function rooms(route: Route): Record<AreaId, Task[]> {
     hall: [{ go: [17.2, 0.25, 2.6], keep: true }],
     kitchen:
       route === "hatch"
-        ? [{ work: ["hatch-chain"] }, { go: [27, 1.3, 5.5], keep: true }]
+        ? [{ work: ["hatch-chain"] }, { go: [26.5, 0.7, 5.5], keep: true }]
         : [
             { hold: "hood-switch", from: [21.35, 2.62, 0.5] },
             { go: [22, 3.7, 0.8] },

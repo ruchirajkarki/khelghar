@@ -172,7 +172,8 @@ export class Ways {
               cost.set(q, n);
               came.set(q, c);
               at.set(q, [i + x, j + y, k + z]);
-              push(n + dist(o, b), q);
+              // Lean toward the goal: a good way found soon beats the best way found late.
+              push(n + dist(o, b) * 1.6, q);
             }
           }
     }

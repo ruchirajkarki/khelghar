@@ -49,7 +49,7 @@ One connected building, drawn once in `building.ts`:
 
 **The nightly errand** (`errand.ts`): five things left behind, a different five each night (Kathmandu
 date, number 1 is 23 December 2026), in two to four rooms next to each other with every way open. Fetch
-them and be back in the water you started in. Under 2:00 is three shells, under 3:30 two; being
+them and be back in the water you started in. Under 1:15 is three shells, under 2:10 two; being
 carried back costs one.
 
 ## Octopus facts it leans on

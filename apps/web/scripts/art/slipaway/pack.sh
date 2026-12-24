@@ -31,8 +31,8 @@ for s in 512 1024; do
     cut relief "$raw/surf_$i" "$tmp/b$i.png" "$s"
     a+=("$tmp/a$i.png") b+=("$tmp/b$i.png")
   done
-  ktx create --format R8G8B8A8_SRGB --assign-tf srgb --layers 16 $LZ --qlevel 128 "${a[@]}" "$t/surfaces-$s-colour.ktx2"
-  ktx create --format R8G8B8A8_UNORM --assign-tf linear --layers 16 $LZ --qlevel 170 "${b[@]}" "$t/surfaces-$s-relief.ktx2"
+  ktx create --format R8G8B8A8_SRGB --assign-tf srgb --layers 16 $LZ --qlevel $([ "$s" = 512 ] && echo 128 || echo 48) "${a[@]}" "$t/surfaces-$s-colour.ktx2"
+  ktx create --format R8G8B8A8_UNORM --assign-tf linear --layers 16 $LZ --qlevel $([ "$s" = 512 ] && echo 160 || echo 64) "${b[@]}" "$t/surfaces-$s-relief.ktx2"
 done
 one() { # name, size
   cut colour "$raw/$1" "$tmp/a.png" "$2"

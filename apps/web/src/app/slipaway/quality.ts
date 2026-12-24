@@ -20,7 +20,7 @@ export interface Quality {
 
 export const QUALITY: Record<Level, Quality> = {
   low: { ratio: 1.15, shadow: 512, torch: false, fine: false, life: 0.45, blend: false },
-  medium: { ratio: 1.6, shadow: 1024, torch: true, fine: true, life: 0.75, blend: true },
+  medium: { ratio: 1.6, shadow: 1024, torch: true, fine: false, life: 0.75, blend: true },
   high: { ratio: 2, shadow: 1024, torch: true, fine: true, life: 1, blend: true },
 };
 

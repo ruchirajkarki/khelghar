@@ -364,6 +364,7 @@ export class Night {
     this.home = e.start;
     this.people = e.people.map((p) => this.person(p.kind, p.walk, p.keen, p.start));
     this.bowl = false;
+    this.crab.friend = true;
     this.enter(this.areaAt((this.body.pools.find((p) => p.id === e.start) as { lo: V3 }).lo));
   }
 
