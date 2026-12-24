@@ -156,7 +156,10 @@ export function solid(
     shader.uniforms.uColour = stack.colour;
     shader.uniforms.uRelief = stack.relief;
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute vec3 aLook; varying vec2 vUvs; varying vec3 vLook;")
+      .replace(
+        "#include <common>",
+        "#include <common>\nattribute vec3 aLook; varying vec2 vUvs; varying vec3 vLook;",
+      )
       .replace("#include <uv_vertex>", "#include <uv_vertex>\nvUvs = uv; vLook = aLook;")
       .replace("#include <worldpos_vertex>", SHADOW_SWAY("aLook.z"));
     shader.fragmentShader = shader.fragmentShader
@@ -194,8 +197,19 @@ normal = bumped(normal, -vViewPosition, vUvs, (mix(vec2(ra.r, ra.a), vec2(rb.r, 
 }
 
 /** Leaves: cut out, lit through from behind, moved by everything. */
-export function leafy(sheet: THREE.Texture, air: Air, tint: THREE.ColorRepresentation = 0xffffff, far?: number) {
-  const m = new THREE.MeshStandardMaterial({ map: sheet, color: tint, side: THREE.DoubleSide, alphaTest: 0.38, roughness: 0.66 });
+export function leafy(
+  sheet: THREE.Texture,
+  air: Air,
+  tint: THREE.ColorRepresentation = 0xffffff,
+  far?: number,
+) {
+  const m = new THREE.MeshStandardMaterial({
+    map: sheet,
+    color: tint,
+    side: THREE.DoubleSide,
+    alphaTest: 0.38,
+    roughness: 0.66,
+  });
   m.onBeforeCompile = (shader) => {
     common(shader, air, placed("aLook.z"), far);
     shader.vertexShader = shader.vertexShader
@@ -209,7 +223,10 @@ export function leafy(sheet: THREE.Texture, air: Air, tint: THREE.ColorRepresent
         "clearView();\n#include <map_fragment>\ndiffuseColor.rgb *= vLook.x * mix(1.0, 0.7, uWet);",
       )
       // Both faces take the light the bunch would.
-      .replace("#include <normal_fragment_begin>", "vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;")
+      .replace(
+        "#include <normal_fragment_begin>",
+        "vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;",
+      )
       .replace(
         "#include <lights_fragment_end>",
         `#include <lights_fragment_end>
@@ -224,8 +241,15 @@ export function leafy(sheet: THREE.Texture, air: Air, tint: THREE.ColorRepresent
 }
 
 /** A creature's own skin, or the hair on it. tint colours what its map marks as coat. */
-export function skinned(skin: Skin, air: Air, o: { tint?: THREE.ColorRepresentation; fur?: boolean; relief?: boolean; far?: number } = {}) {
-  const m = new THREE.MeshStandardMaterial({ map: skin.colour, side: o.fur ? THREE.DoubleSide : THREE.FrontSide });
+export function skinned(
+  skin: Skin,
+  air: Air,
+  o: { tint?: THREE.ColorRepresentation; fur?: boolean; relief?: boolean; far?: number } = {},
+) {
+  const m = new THREE.MeshStandardMaterial({
+    map: skin.colour,
+    side: o.fur ? THREE.DoubleSide : THREE.FrontSide,
+  });
   const tint = { value: new THREE.Color(o.tint ?? 0xffffff) };
   m.userData.tint = tint;
   m.onBeforeCompile = (shader) => {
@@ -241,7 +265,10 @@ vAt = (modelMatrix * mvPosition).xyz; mvPosition = modelViewMatrix * mvPosition;
     shader.uniforms.uSkinWet = { value: skin.wet };
     if (o.fur) {
       shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", "#include <common>\nattribute vec4 color; varying float vTip;")
+        .replace(
+          "#include <common>",
+          "#include <common>\nattribute vec4 color; varying float vTip;",
+        )
         .replace("#include <uv_vertex>", "#include <uv_vertex>\nvTip = color.r;");
     }
     shader.fragmentShader = shader.fragmentShader
@@ -258,9 +285,16 @@ diffuseColor.rgb *= skin.rgb * mix(vec3(1.0), uTint, skin.a) ${o.fur ? "* (0.35 
       )
       .replace(
         "#include <roughnessmap_fragment>",
-        o.fur ? "float roughnessFactor = 0.78;" : "float roughnessFactor = max(texture2D(uSkinWet, vMapUv).g, 0.06);",
+        o.fur
+          ? "float roughnessFactor = 0.78;"
+          : "float roughnessFactor = max(texture2D(uSkinWet, vMapUv).g, 0.06);",
       )
-      .replace("#include <normal_fragment_begin>", o.fur ? "vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;" : "#include <normal_fragment_begin>")
+      .replace(
+        "#include <normal_fragment_begin>",
+        o.fur
+          ? "vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;"
+          : "#include <normal_fragment_begin>",
+      )
       .replace(
         "#include <normal_fragment_maps>",
         o.fur || o.relief === false
@@ -288,13 +322,22 @@ export function ripe(kind: "fig" | "sun" | "glow", air: Air) {
     kind === "fig"
       ? { color: 0x8c2f3d, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4 }
       : kind === "sun"
-        ? { color: 0xe8a21c, roughness: 0.3, clearcoat: 0.6, emissive: 0xb85c00, emissiveIntensity: 0.55 }
+        ? {
+            color: 0xe8a21c,
+            roughness: 0.3,
+            clearcoat: 0.6,
+            emissive: 0xb85c00,
+            emissiveIntensity: 0.55,
+          }
         : { color: 0xb8a48a, roughness: 0.5, emissive: 0x2fd6b0, emissiveIntensity: 1 },
   );
   m.onBeforeCompile = (shader) => {
     common(shader, air, placed("0.0"));
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute vec3 aLook; varying vec3 vLook; varying vec2 vUvs;")
+      .replace(
+        "#include <common>",
+        "#include <common>\nattribute vec3 aLook; varying vec3 vLook; varying vec2 vUvs;",
+      )
       .replace("#include <uv_vertex>", "#include <uv_vertex>\nvLook = aLook; vUvs = uv;");
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vLook; varying vec2 vUvs;")
@@ -306,7 +349,10 @@ export function ripe(kind: "fig" | "sun" | "glow", air: Air) {
 diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${kind === "fig" ? "vec3(0.45, 0.5, 0.42)" : "vec3(1.1, 0.7, 0.3)"}, smoothstep(0.35, 0.95, vUvs.y));
 diffuseColor.rgb *= vLook.x * (0.9 + 0.3 * step(0.86, freckle)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.32, 0.38, 0.12), smoothstep(0.2, 0.0, vUvs.y));`,
       )
-      .replace("#include <emissivemap_fragment>", kind === "glow" ? "totalEmissiveRadiance *= gill * gill * 1.6;" : "");
+      .replace(
+        "#include <emissivemap_fragment>",
+        kind === "glow" ? "totalEmissiveRadiance *= gill * gill * 1.6;" : "",
+      );
   };
   m.customProgramCacheKey = () => kind;
   return m;

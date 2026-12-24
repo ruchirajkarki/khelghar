@@ -57,7 +57,12 @@ export class Eye {
     const s = game.s - this.back;
     path.place(a, s, this.side * 0.92, 0);
     // Height follows the gibbon loosely, so swings read as swings.
-    const y = game.p.y + 2.7 + (tall ? 1.1 : 0) - this.high * 0.4 + (game.course.path.slopeAt(game.s) < 0 ? 1 : 0);
+    const y =
+      game.p.y +
+      2.7 +
+      (tall ? 1.1 : 0) -
+      this.high * 0.4 +
+      (game.course.path.slopeAt(game.s) < 0 ? 1 : 0);
     goal.set(a.x, y, a.z);
     if (this.fresh) this.at.copy(goal);
     this.at.x += (goal.x - this.at.x) * ease(9);

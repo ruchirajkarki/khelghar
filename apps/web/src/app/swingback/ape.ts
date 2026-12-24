@@ -71,14 +71,21 @@ export class Ape {
   private materials: THREE.Material[] = [];
   private tumble = 0;
 
-  constructor(scene: THREE.Object3D, skin: Skin, air: Air, tint: THREE.ColorRepresentation, relief: boolean) {
+  constructor(
+    scene: THREE.Object3D,
+    skin: Skin,
+    air: Air,
+    tint: THREE.ColorRepresentation,
+    relief: boolean,
+  ) {
     this.near = cloneRig(scene);
     const bones = new Map<string, THREE.Bone>();
     const body = skinned(skin, air, { tint, relief });
     const fur = skinned(skin, air, { tint, fur: true });
     this.materials.push(body, fur);
     this.near.traverse((o) => {
-      if ((o as THREE.Bone).isBone) bones.set(o.name.replace(/^gibbon(-far)?:?/, ""), o as THREE.Bone);
+      if ((o as THREE.Bone).isBone)
+        bones.set(o.name.replace(/^gibbon(-far)?:?/, ""), o as THREE.Bone);
       const m = o as THREE.SkinnedMesh;
       if (m.isSkinnedMesh) {
         m.material = (m.material as THREE.Material).name.endsWith("fur") ? fur : body;
@@ -121,7 +128,13 @@ export class Ape {
   }
 
   /** Point a bone (that rests along `rest`) at a direction in the body's own space. */
-  private aim(bone: THREE.Bone, rest: THREE.Vector3, to: THREE.Vector3, parent: THREE.Quaternion, out: THREE.Quaternion) {
+  private aim(
+    bone: THREE.Bone,
+    rest: THREE.Vector3,
+    to: THREE.Vector3,
+    parent: THREE.Quaternion,
+    out: THREE.Quaternion,
+  ) {
     q0.setFromUnitVectors(rest, t0.copy(to).applyQuaternion(q1.copy(parent).invert()));
     bone.quaternion.copy(q0);
     out.copy(parent).multiply(q0);
@@ -133,7 +146,9 @@ export class Ape {
     const d = t2.copy(target).sub(root);
     const l = Math.min(d.length(), UPPER + FORE - 0.02);
     d.normalize();
-    const a = Math.acos(THREE.MathUtils.clamp((UPPER * UPPER + l * l - FORE * FORE) / (2 * UPPER * l), -1, 1));
+    const a = Math.acos(
+      THREE.MathUtils.clamp((UPPER * UPPER + l * l - FORE * FORE) / (2 * UPPER * l), -1, 1),
+    );
     const side = t3.copy(bendTo).addScaledVector(d, -bendTo.dot(d)).normalize();
     const upper = t4.copy(d).multiplyScalar(Math.cos(a)).addScaledVector(side, Math.sin(a));
     const elbow = t5.copy(root).addScaledVector(upper, UPPER);
@@ -143,7 +158,10 @@ export class Ape {
   }
 
   private shoulder(s: Side, chest: THREE.Quaternion) {
-    return t7.set(0, 0.28, 0.27 * s.z).applyQuaternion(chest).add(t8.set(0.02, 0.74, 0));
+    return t7
+      .set(0, 0.28, 0.27 * s.z)
+      .applyQuaternion(chest)
+      .add(t8.set(0.02, 0.74, 0));
   }
 
   private curl(s: Side, closed: number) {
@@ -165,7 +183,8 @@ export class Ape {
     const flat = Math.hypot(vel.x, vel.z);
     // Face where it's going, but never spin round on a backswing.
     want.copy(fwd);
-    if (flat > 3 && vel.dot(fwd) > 0) want.addScaledVector(t0.set(vel.x / flat, 0, vel.z / flat), 1.4);
+    if (flat > 3 && vel.dot(fwd) > 0)
+      want.addScaledVector(t0.set(vel.x / flat, 0, vel.z / flat), 1.4);
     want.normalize();
     this.facing.lerp(want, 1 - Math.exp(-dt * 7)).normalize();
 
@@ -191,7 +210,8 @@ export class Ape {
     } else if (mode === "air") {
       // Lie into the flight.
       want.addScaledVector(vel, game.leaf ? 0.02 : 0.045);
-    } else if (mode === "wall" && game.wall) want.addScaledVector(t0.set(game.right.x, 0, game.right.z), -game.wall.side * 0.75);
+    } else if (mode === "wall" && game.wall)
+      want.addScaledVector(t0.set(game.right.x, 0, game.right.z), -game.wall.side * 0.75);
     else if (mode === "slide" && game.slide) {
       slideAlong(v0, v1, game.slide, game.slideAt);
       want.set(0, 1, 0).addScaledVector(t0.set(v1.x, v1.y, v1.z), -0.55);
@@ -354,12 +374,21 @@ export class Ape {
 
   private nextHold(game: Game) {
     const { holds } = game.course;
-    for (let i = game.near(game.s + 3); i < holds.length && holds[i].s < game.s + 26; i++) if (holds[i].way === "main") return holds[i];
+    for (let i = game.near(game.s + 3); i < holds.length && holds[i].s < game.s + 26; i++)
+      if (holds[i].way === "main") return holds[i];
     return null;
   }
 
   /** The family, waiting: sitting on a bough or dancing about on it. */
-  rest(at: THREE.Vector3, face: THREE.Vector3, kind: Rest, time: number, dt: number, seed: number, lookAt?: THREE.Vector3) {
+  rest(
+    at: THREE.Vector3,
+    face: THREE.Vector3,
+    kind: Rest,
+    time: number,
+    dt: number,
+    seed: number,
+    lookAt?: THREE.Vector3,
+  ) {
     const beat = Math.sin(time * (kind === "cheer" ? 7 : 1.3) + seed);
     this.facing.copy(face).setY(0).normalize();
     this.up.set(0, 1, 0).addScaledVector(this.facing, kind === "sit" ? 0.12 : 0.04);
@@ -375,7 +404,10 @@ export class Ape {
     this.spine.rotation.set(0, 0, -0.15 + beat * 0.015);
     this.chest.rotation.set(beat * (kind === "cheer" ? 0.12 : 0.02), 0, -0.05);
     hipQ.setFromEuler(this.hips.rotation);
-    chestQ.copy(hipQ).multiply(q0.setFromEuler(this.spine.rotation)).multiply(q1.setFromEuler(this.chest.rotation));
+    chestQ
+      .copy(hipQ)
+      .multiply(q0.setFromEuler(this.spine.rotation))
+      .multiply(q1.setFromEuler(this.chest.rotation));
     this.sides.forEach((s, i) => {
       if (kind === "cheer") {
         const w = Math.sin(time * 7 + seed + i);
@@ -422,8 +454,12 @@ const ZV = V(0, 0, 1);
 const ZN = V(0, 0, -1);
 const DOWN = V(0, -1, 0);
 const [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9] = Array.from({ length: 10 }, () => V());
-const [vel, fwd, want, grip, com, right, ahead, local, arms, fores, legs, calves, bend] = Array.from({ length: 13 }, () => V());
-const [q0, q1, bodyQ, inv, hipQ, spineQ, chestQ, armQ, foreQ, handQ] = Array.from({ length: 10 }, () => new THREE.Quaternion());
+const [vel, fwd, want, grip, com, right, ahead, local, arms, fores, legs, calves, bend] =
+  Array.from({ length: 13 }, () => V());
+const [q0, q1, bodyQ, inv, hipQ, spineQ, chestQ, armQ, foreQ, handQ] = Array.from(
+  { length: 10 },
+  () => new THREE.Quaternion(),
+);
 const m0 = new THREE.Matrix4();
 const v0 = vec();
 const v1 = vec();

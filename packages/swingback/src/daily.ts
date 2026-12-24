@@ -40,7 +40,13 @@ export function daily(key: string = nepalDateKey()): Daily {
   const look = looks[Math.floor(r() * looks.length)];
   const twists = Object.keys(TWISTS) as Daily["twist"][];
   const twist = twists[Math.floor(r() * twists.length)];
-  return { key, number: dailyNumber(key), look, twist, course: crossing(`daily-${key}`, look, twist, r) };
+  return {
+    key,
+    number: dailyNumber(key),
+    look,
+    twist,
+    course: crossing(`daily-${key}`, look, twist, r),
+  };
 }
 
 function crossing(id: string, look: string, twist: Daily["twist"], r: Rng): Course {
@@ -107,7 +113,9 @@ function crossing(id: string, look: string, twist: Daily["twist"], r: Rng): Cour
       plain(17, { wide: 9 });
     },
     () => {
-      b.fur(10, { u: across(1.2) }).fur(9.5, { u: across(1), h: 0.4 }).fur(9.5, { u: across(1), h: 0.4 });
+      b.fur(10, { u: across(1.2) })
+        .fur(9.5, { u: across(1), h: 0.4 })
+        .fur(9.5, { u: across(1), h: 0.4 });
       plain(10.5, { wide: 8 });
     },
   ];
@@ -122,7 +130,10 @@ function crossing(id: string, look: string, twist: Daily["twist"], r: Rng): Cour
     b.turn(pick(-0.5, 0.5), 60);
     phrases[k]();
     if (suns.has(n)) {
-      b.side(`sun${n}`).springy(8, { u: 4 * side(), h: 2.8 }).fruit("sun", 5, 0.6, 1.3).back();
+      b.side(`sun${n}`)
+        .springy(8, { u: 4 * side(), h: 2.8 })
+        .fruit("sun", 5, 0.6, 1.3)
+        .back();
       b.branch(10, { wide: 8 });
     }
     if (n === 4) b.rest().call();

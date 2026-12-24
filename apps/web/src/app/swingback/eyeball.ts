@@ -27,12 +27,21 @@ export class GiantEye {
     const a = course.path.yawAt(this.s);
     // Faces across the way, and back toward whoever is coming.
     this.group.rotation.y = -a + Math.PI / 2 - 0.5 + Math.PI;
-    this.group.rotation.y = Math.atan2(p.x * 0.82 - Math.sin(a) * 0.57, p.z * 0.82 + Math.cos(a) * 0.57);
+    this.group.rotation.y = Math.atan2(
+      p.x * 0.82 - Math.sin(a) * 0.57,
+      p.z * 0.82 + Math.cos(a) * 0.57,
+    );
 
-    const m = new THREE.MeshPhysicalMaterial({ roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.03 });
+    const m = new THREE.MeshPhysicalMaterial({
+      roughness: 0.12,
+      clearcoat: 1,
+      clearcoatRoughness: 0.03,
+    });
     m.onBeforeCompile = (s) => {
       s.uniforms.uIris = { value: new THREE.Color(tint) };
-      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vO;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvO = normalize(position);");
+      s.vertexShader = s.vertexShader
+        .replace("#include <common>", "#include <common>\nvarying vec3 vO;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvO = normalize(position);");
       s.fragmentShader = s.fragmentShader
         .replace(
           "#include <common>",
@@ -85,7 +94,13 @@ diffuseColor.rgb = c;`,
       }
     g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
     g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-    g.setAttribute("aLook", new THREE.Float32BufferAttribute(new Float32Array(at.length).map((_, i) => (i % 3 === 0 ? 1 : 0)), 3));
+    g.setAttribute(
+      "aLook",
+      new THREE.Float32BufferAttribute(
+        new Float32Array(at.length).map((_, i) => (i % 3 === 0 ? 1 : 0)),
+        3,
+      ),
+    );
     g.setIndex(index);
     g.computeVertexNormals();
     this.made.push(g);
@@ -102,7 +117,10 @@ diffuseColor.rgb = c;`,
         // From the lid's edge (i = 0, level with the eye) back over the ball.
         const e = (i / rows) * 1.75;
         const a = (j / cols) * Math.PI;
-        const fold = 0.13 * Math.sin(e * 15 + Math.sin(a * 2) * 1.2) * Math.min(1, e * 3) + (i === 0 ? 0.0 : 0.22) + 0.12 * wave(a * 5, e * 5, 6);
+        const fold =
+          0.13 * Math.sin(e * 15 + Math.sin(a * 2) * 1.2) * Math.min(1, e * 3) +
+          (i === 0 ? 0.0 : 0.22) +
+          0.12 * wave(a * 5, e * 5, 6);
         const r = R + 0.14 + fold;
         const x = Math.cos(a);
         const y = Math.sin(a) * Math.sin(e);
@@ -124,7 +142,11 @@ diffuseColor.rgb = c;`,
         const k = i / rows;
         const r = R * (0.92 + k * 1.6);
         const w = 1 + 0.22 * Math.cos(a * 2) * k;
-        const z = 1.9 - k * k * 6.5 + Math.sin(k * 21 + wave(a * 2, 1, 5)) * 0.42 * (1 - k * 0.6) + wave(a * 3, k * 4, 8) * 0.5 * k;
+        const z =
+          1.9 -
+          k * k * 6.5 +
+          Math.sin(k * 21 + wave(a * 2, 1, 5)) * 0.42 * (1 - k * 0.6) +
+          wave(a * 3, k * 4, 8) * 0.5 * k;
         at.push(Math.cos(a) * r * w * 1.12, Math.sin(a) * r * 0.86, z);
         uv.push((j / cols) * 8, k * 2.2);
       }
@@ -142,7 +164,8 @@ diffuseColor.rgb = c;`,
       this.want = 0;
       if (this.blink < -0.28) this.blink = 3.5 + Math.random() * 3;
     }
-    this.open += (this.want - this.open) * (1 - Math.exp(-dt * (this.want < 0.1 && near < 46 ? 14 : 2.2)));
+    this.open +=
+      (this.want - this.open) * (1 - Math.exp(-dt * (this.want < 0.1 && near < 46 ? 14 : 2.2)));
     const o = this.open;
     this.lids[0].rotation.x = -0.05 - o * 0.72;
     this.lids[1].rotation.x = 0.05 + o * 0.42;

@@ -121,7 +121,11 @@ export class Birds {
 /** The claw that scratches: placed where the game says the hold is. */
 export class Claws {
   private list: { hold: Hold; group: THREE.Group }[] = [];
-  constructor(course: Course, parts: { geometry: THREE.BufferGeometry; material: THREE.Material }[], parent: THREE.Object3D) {
+  constructor(
+    course: Course,
+    parts: { geometry: THREE.BufferGeometry; material: THREE.Material }[],
+    parent: THREE.Object3D,
+  ) {
     for (const hold of course.holds.filter((h) => h.kind === "claw")) {
       const group = new THREE.Group();
       for (const q of parts) {
@@ -147,7 +151,9 @@ export class Claws {
       c.group.quaternion.setFromRotationMatrix(m4.makeBasis(dir, UP, right));
       const every = c.hold.every!;
       const t = (game.time % every) / every;
-      c.group.rotateZ(-0.25 + Math.sin(Math.min(1, Math.max(0, (t - 0.18) / 0.44)) * Math.PI) * 0.35);
+      c.group.rotateZ(
+        -0.25 + Math.sin(Math.min(1, Math.max(0, (t - 0.18) / 0.44)) * Math.PI) * 0.35,
+      );
     }
   }
 }
@@ -184,8 +190,18 @@ export class Giant {
       const front = n.startsWith("arm");
       const t = n.at(-1);
       this.set(n, 0, 0, swing * 0.26 * amount);
-      this.set(front ? `fore${t}` : `shin${t}`, 0, 0, (front ? -lift * 0.5 : lift * 0.32 - 0.04) * amount);
-      this.set(front ? `hand${t}` : `foot${t}`, 0, 0, (front ? lift * 0.4 : -lift * 0.3) * amount - swing * 0.12 * amount);
+      this.set(
+        front ? `fore${t}` : `shin${t}`,
+        0,
+        0,
+        (front ? -lift * 0.5 : lift * 0.32 - 0.04) * amount,
+      );
+      this.set(
+        front ? `hand${t}` : `foot${t}`,
+        0,
+        0,
+        (front ? lift * 0.4 : -lift * 0.3) * amount - swing * 0.12 * amount,
+      );
     }
     const sway = Math.sin(w) * amount;
     const bob = Math.sin(w * 2) * amount;

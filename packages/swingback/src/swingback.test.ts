@@ -8,8 +8,8 @@ import {
   finishDaily,
   finishPlace,
   Game,
-  type Input,
   ghostAt,
+  type Input,
   LEAVES,
   leavesFor,
   nepalDateKey,
@@ -196,7 +196,8 @@ describe("courses", () => {
       expect(c.rests.length).toBeGreaterThan(2);
       expect(c.calls.length).toBeGreaterThan(1);
       expect(c.end).toBeGreaterThan(650);
-      for (const h of c.holds) for (const v of [h.a, h.b]) expect(Number.isFinite(v.x + v.y + v.z)).toBe(true);
+      for (const h of c.holds)
+        for (const v of [h.a, h.b]) expect(Number.isFinite(v.x + v.y + v.z)).toBe(true);
     }
   });
 
@@ -246,9 +247,26 @@ describe("what's kept", () => {
     expect(p.places.tail).toEqual({ score: 5000, seconds: 100, falls: 2, suns: [0, 1] });
   });
   it("reads rubbish as a new journey, and keeps what makes sense", () => {
-    for (const x of [null, 3, "x", [], { places: 4 }, { places: { tail: null } }, { resting: { place: "moon", rest: 1 } }])
+    for (const x of [
+      null,
+      3,
+      "x",
+      [],
+      { places: 4 },
+      { places: { tail: null } },
+      { resting: { place: "moon", rest: 1 } },
+    ])
       expect(readProgress(x, IDS)).toEqual(newProgress());
-    const p = readProgress({ places: { tail: { score: "9", seconds: 1 }, ribs: { score: 80.4, seconds: Number.NaN, falls: -3, suns: [2, 2, 9, "a"] } }, quality: "huge" }, IDS);
+    const p = readProgress(
+      {
+        places: {
+          tail: { score: "9", seconds: 1 },
+          ribs: { score: 80.4, seconds: Number.NaN, falls: -3, suns: [2, 2, 9, "a"] },
+        },
+        quality: "huge",
+      },
+      IDS,
+    );
     expect(p.places).toEqual({ ribs: { score: 80, seconds: 0, falls: 0, suns: [2] } });
     expect(p.quality).toBe("auto");
     const full = finishDaily(finishPlace(newProgress(), "tail", best), "2027-01-01", 900);
@@ -270,7 +288,9 @@ describe("what's kept", () => {
     expect(leavesFor("tail", LEAVES.tail[1])).toBe(3);
   });
   it("packs a ghost small and unpacks it where it was", () => {
-    const pts = Array.from({ length: 300 }, (_, i) => vec(i * 0.9, Math.sin(i / 5) * 4 - 20, -i * 1.3));
+    const pts = Array.from({ length: 300 }, (_, i) =>
+      vec(i * 0.9, Math.sin(i / 5) * 4 - 20, -i * 1.3),
+    );
     const text = packGhost(pts);
     expect(text.length).toBeLessThan(2500);
     const g = unpackGhost(text)!;

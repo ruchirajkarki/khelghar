@@ -6,8 +6,8 @@
 import {
   type Course,
   type Game,
-  hash,
   type Hold,
+  hash,
   lerp,
   type Rng,
   rng,
@@ -19,7 +19,7 @@ import * as THREE from "three";
 import type { Assets } from "./assets";
 import type { Quality } from "./quality";
 import { SCENERY, type Scenery } from "./scenery";
-import { type Air, leafy, ripe, solid, type Stack } from "./surfaces";
+import { type Air, leafy, ripe, type Stack, solid } from "./surfaces";
 
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -84,7 +84,8 @@ class Crowd {
     }
     this.count = n;
     for (const m of this.meshes) {
-      if (m !== this.meshes[0]) (m.instanceMatrix.array as Float32Array).set(to.subarray(0, n * 16));
+      if (m !== this.meshes[0])
+        (m.instanceMatrix.array as Float32Array).set(to.subarray(0, n * 16));
       m.count = n;
       m.visible = n > 0;
       m.instanceMatrix.clearUpdateRanges();
@@ -279,8 +280,19 @@ export class World {
           const t = j / cut - a;
           // A smooth curve through the outline.
           const g = (k: "u" | "h") => {
-            const [q0, q1, q2, q3] = [line[Math.max(0, a - 1)][k], line[a][k], line[a + 1][k], line[Math.min(n - 1, a + 2)][k]];
-            return 0.5 * (2 * q1 + (q2 - q0) * t + (2 * q0 - 5 * q1 + 4 * q2 - q3) * t * t + (3 * q1 - q0 - 3 * q2 + q3) * t * t * t);
+            const [q0, q1, q2, q3] = [
+              line[Math.max(0, a - 1)][k],
+              line[a][k],
+              line[a + 1][k],
+              line[Math.min(n - 1, a + 2)][k],
+            ];
+            return (
+              0.5 *
+              (2 * q1 +
+                (q2 - q0) * t +
+                (2 * q0 - 5 * q1 + 4 * q2 - q3) * t * t +
+                (3 * q1 - q0 - 3 * q2 + q3) * t * t * t)
+            );
           };
           let u = g("u");
           let h = g("h");
@@ -291,7 +303,12 @@ export class World {
           let calm = 1;
           for (const w of this.course.walls)
             if (s > w.from - 3 && s < w.to + 3 && Math.abs(u - w.u) < 1.5) calm = 0.22;
-          const lump = (wave(s * 0.09, u * 0.12, 1) + 0.5 * wave(s * 0.27, u * 0.3 + h * 0.2, 2) + 0.28 * wave(s * 0.7, u * 0.6 + h * 0.5, 3)) * sc.rough * calm;
+          const lump =
+            (wave(s * 0.09, u * 0.12, 1) +
+              0.5 * wave(s * 0.27, u * 0.3 + h * 0.2, 2) +
+              0.28 * wave(s * 0.7, u * 0.6 + h * 0.5, 3)) *
+            sc.rough *
+            calm;
           const steep = sc.outside === "none" || Math.abs(u) > 8 ? 0.6 : 0.1;
           h += lump * (1 - steep * 0.5);
           u += lump * steep * Math.sign(u || 1);
@@ -320,7 +337,10 @@ export class World {
       for (let o = 0; o < rows * cols; o++) {
         const drift = 0.5 + 0.5 * wave(uv[o * 2] * 1.1, uv[o * 2 + 1] * 1.1, 5);
         const up = Math.max(0, nn.getY(o));
-        look[o * 3 + 1] = Math.min(1, Math.max(0, sc.ground.moss * (up * 0.75 + drift * 0.65 - 0.12)));
+        look[o * 3 + 1] = Math.min(
+          1,
+          Math.max(0, sc.ground.moss * (up * 0.75 + drift * 0.65 - 0.12)),
+        );
       }
       g.computeBoundingSphere();
       this.made.push(g);
@@ -332,33 +352,85 @@ export class World {
 
   // --- What grows ----------------------------------------------------------------------
 
-  private crowd(name: string, tint: string | undefined, most: number, min: number, max: number, shadow = false) {
-    const c = new Crowd(name, this.parts(name, tint), most, min, max, shadow && this.quality.shadow > 0, this.group);
+  private crowd(
+    name: string,
+    tint: string | undefined,
+    most: number,
+    min: number,
+    max: number,
+    shadow = false,
+  ) {
+    const c = new Crowd(
+      name,
+      this.parts(name, tint),
+      most,
+      min,
+      max,
+      shadow && this.quality.shadow > 0,
+      this.group,
+    );
     this.crowds.push(c);
     return c;
   }
 
-  private spot(s: number, u: number, y: number, size: number, turn: number, tip: THREE.Vector3 | null, r: number, stretch = 1): Spot {
+  private spot(
+    s: number,
+    u: number,
+    y: number,
+    size: number,
+    turn: number,
+    tip: THREE.Vector3 | null,
+    r: number,
+    stretch = 1,
+  ): Spot {
     this.course.path.place(p0, s, u, 0);
     at.set(p0.x, y, p0.z);
     q.setFromAxisAngle(UP, turn);
     if (tip) q.premultiply(q2.setFromUnitVectors(UP, tip));
     m4.compose(at, q, sz.set(size, size * stretch, size));
-    return { s, x: at.x, y: at.y + r * 0.4, z: at.z, r: r * size, m: Float32Array.from(m4.elements) };
+    return {
+      s,
+      x: at.x,
+      y: at.y + r * 0.4,
+      z: at.z,
+      r: r * size,
+      m: Float32Array.from(m4.elements),
+    };
   }
 
   private plant(r: Rng) {
     const { path, end } = this.course;
     const { far, growth } = this.quality;
     const sc = this.scenery;
-    const big: Record<string, number> = { trunk_a: 20, trunk_b: 22, crown_a: 7, crown_b: 7, spur: 9, antler: 9, fur: 13 };
+    const big: Record<string, number> = {
+      trunk_a: 20,
+      trunk_b: 22,
+      crown_a: 7,
+      crown_b: 7,
+      spur: 9,
+      antler: 9,
+      fur: 13,
+    };
     const tops: { s: number; x: number; y: number; z: number; size: number; turn: number }[] = [];
     for (const g of sc.growth) {
       const tree = g.prop.startsWith("trunk");
       const crown = g.prop.startsWith("crown");
-      const reach = tree || crown ? far : g.prop === "rock_a" || g.prop === "rock_b" || g.prop === "mushrooms" ? far * 0.8 : far * 0.52;
-      const near = this.crowd(g.prop, g.tint, tree ? 40 : crown ? 60 : 130, 0, tree || crown ? Math.min(reach, 62) : reach, tree || crown);
-      const away = tree || crown ? this.crowd(tree ? "trunk_far" : "crown_far", g.tint, 90, 62, reach) : null;
+      const reach =
+        tree || crown
+          ? far
+          : g.prop === "rock_a" || g.prop === "rock_b" || g.prop === "mushrooms"
+            ? far * 0.8
+            : far * 0.52;
+      const near = this.crowd(
+        g.prop,
+        g.tint,
+        tree ? 40 : crown ? 60 : 130,
+        0,
+        tree || crown ? Math.min(reach, 62) : reach,
+        tree || crown,
+      );
+      const away =
+        tree || crown ? this.crowd(tree ? "trunk_far" : "crown_far", g.tint, 90, 62, reach) : null;
       const n = Math.round(((end + 80) / 10) * g.per * (tree || crown ? 1 : growth));
       for (let i = 0; i < n; i++) {
         const s = -30 + ((i + r()) / n) * (end + 80);
@@ -387,7 +459,16 @@ export class World {
           continue;
         } else if (y < line - 60) continue;
         if (!tree && !crown) y -= 0.12;
-        const spot = this.spot(s, u, y, size, r() * 6.28, tip, big[g.prop] ?? 2.2, tree ? lerp(0.9, 1.2, r()) : 1);
+        const spot = this.spot(
+          s,
+          u,
+          y,
+          size,
+          r() * 6.28,
+          tip,
+          big[g.prop] ?? 2.2,
+          tree ? lerp(0.9, 1.2, r()) : 1,
+        );
         near.spots.push(spot);
         away?.spots.push(spot);
         // Every tree carries a head of leaves over its cut top.
@@ -397,7 +478,14 @@ export class World {
             const a = r() * 6.28;
             const o = k * 3.4 * size;
             const wide = lerp(1.0, 1.4, r()) * size;
-            tops.push({ s, x: spot.x + Math.cos(a) * o, y: top - k * 3.5, z: spot.z + Math.sin(a) * o, size: wide, turn: r() * 6.28 });
+            tops.push({
+              s,
+              x: spot.x + Math.cos(a) * o,
+              y: top - k * 3.5,
+              z: spot.z + Math.sin(a) * o,
+              size: wide,
+              turn: r() * 6.28,
+            });
           }
         }
       }
@@ -409,7 +497,14 @@ export class World {
       for (const t of tops) {
         q.setFromAxisAngle(UP, t.turn);
         m4.compose(at.set(t.x, t.y, t.z), q, sz.setScalar(t.size));
-        const spot = { s: t.s, x: t.x, y: t.y, z: t.z, r: 7 * t.size, m: Float32Array.from(m4.elements) };
+        const spot = {
+          s: t.s,
+          x: t.x,
+          y: t.y,
+          z: t.z,
+          r: 7 * t.size,
+          m: Float32Array.from(m4.elements),
+        };
         heads.spots.push(spot);
         away.spots.push(spot);
       }
@@ -439,8 +534,10 @@ export class World {
       if (h.s > s + 14) break;
       if (Math.abs(h.u - u) < room + 4.5) return true;
     }
-    for (const sl of slides) if (s > sl.s - 8 && s < sl.to + 10 && Math.abs(u) < room + 5) return true;
-    for (const w of this.course.walls) if (s > w.from - 6 && s < w.to + 6 && Math.abs(u) < room + 6) return true;
+    for (const sl of slides)
+      if (s > sl.s - 8 && s < sl.to + 10 && Math.abs(u) < room + 5) return true;
+    for (const w of this.course.walls)
+      if (s > w.from - 6 && s < w.to + 6 && Math.abs(u) < room + 6) return true;
     return false;
   }
 
@@ -453,7 +550,15 @@ export class World {
     const add = (prop: string, x: Shown) => {
       let g = this.holds.get(prop);
       if (!g) {
-        const c = new Crowd(prop, this.parts(prop), 26, 0, 999, this.quality.shadow > 0, this.group);
+        const c = new Crowd(
+          prop,
+          this.parts(prop),
+          26,
+          0,
+          999,
+          this.quality.shadow > 0,
+          this.group,
+        );
         g = { crowd: c, list: [] };
         this.holds.set(prop, g);
       }
@@ -490,7 +595,10 @@ export class World {
         if (h.kind === "liana" && this.scenery.outside !== "none") {
           // Something for it to be tied to.
           const y = top.y + 0.15;
-          const from = top.clone().addScaledVector(right, side * 6.4).setY(y);
+          const from = top
+            .clone()
+            .addScaledVector(right, side * 6.4)
+            .setY(y);
           this.beam("bough_b", h, from, top, 1.15, add);
           trunks.push(this.trunkFor(h.s, from, side, 1.1));
         }
@@ -501,7 +609,11 @@ export class World {
         if (bone === "rib") {
           const k = Math.max(0.85, wide / 10);
           const y = path.lineAt(h.s) + this.groundAt(h.s, h.u) - 2;
-          const m = new THREE.Matrix4().makeBasis(across, UP, new THREE.Vector3().crossVectors(across, UP));
+          const m = new THREE.Matrix4().makeBasis(
+            across,
+            UP,
+            new THREE.Vector3().crossVectors(across, UP),
+          );
           m.scale(new THREE.Vector3(k, Math.max(0.8, (mid.y - y) / 16.5), 1));
           m.setPosition(mid);
           add("rib", { hold: h, prop: "rib", rest: m, base: mid, span: 999 });
@@ -511,11 +623,24 @@ export class World {
           const m = new THREE.Matrix4().makeBasis(d, UP, new THREE.Vector3().crossVectors(d, UP));
           m.scale(new THREE.Vector3(k, bone === "spur" ? 1.5 : 1.4, 1.1));
           m.setPosition(mid.clone().addScaledVector(d, -5.5 * k));
-          add(bone, { hold: h, prop: bone, rest: m, base: mid.clone().addScaledVector(d, -8 * k), span: 14 });
+          add(bone, {
+            hold: h,
+            prop: bone,
+            rest: m,
+            base: mid.clone().addScaledVector(d, -8 * k),
+            span: 14,
+          });
         }
         return;
       }
-      const prop = h.kind === "springy" ? "springy" : h.kind === "dead" ? "dead" : h.seed % 2 ? "bough_a" : "bough_b";
+      const prop =
+        h.kind === "springy"
+          ? "springy"
+          : h.kind === "dead"
+            ? "dead"
+            : h.seed % 2
+              ? "bough_a"
+              : "bough_b";
       const from = side > 0 ? b : a;
       const to = side > 0 ? a : b;
       const d = to.clone().sub(from).normalize();
@@ -547,7 +672,17 @@ export class World {
         const u = path.across({ x: t.m[12], y: 0, z: t.m[14] }, t.s);
         for (let i = 0; i < 2; i++) {
           const o = u + Math.sign(u || 1) * lerp(1, 6, r());
-          heads.spots.push(this.spot(t.s + lerp(-3, 4, r()), o, path.lineAt(t.s) + lerp(10, 16, r()), lerp(0.7, 1.05, r()), r() * 6, null, 7));
+          heads.spots.push(
+            this.spot(
+              t.s + lerp(-3, 4, r()),
+              o,
+              path.lineAt(t.s) + lerp(10, 16, r()),
+              lerp(0.7, 1.05, r()),
+              r() * 6,
+              null,
+              7,
+            ),
+          );
         }
       }
     for (const c of [mine, heads]) c.spots.sort((a, b) => a.s - b.s);
@@ -555,7 +690,14 @@ export class World {
   }
 
   /** A bough from its trunk through the place to hold. */
-  private beam(prop: string, h: Hold, base: THREE.Vector3, mid: THREE.Vector3, k: number, add: (p: string, x: Shown) => void) {
+  private beam(
+    prop: string,
+    h: Hold,
+    base: THREE.Vector3,
+    mid: THREE.Vector3,
+    k: number,
+    add: (p: string, x: Shown) => void,
+  ) {
     const d = mid.clone().sub(base).normalize();
     const z = new THREE.Vector3().crossVectors(d, UP).normalize();
     const y = new THREE.Vector3().crossVectors(z, d);
@@ -594,14 +736,31 @@ export class World {
         const c = new THREE.Vector3(o.x, o.y, o.z).addScaledVector(dir, over);
         const z = new THREE.Vector3().crossVectors(dir, UP).normalize();
         const y = new THREE.Vector3().crossVectors(z, dir);
-        const r = thick * (sl.kind === "tusk" ? lerp(1.35, 0.25, Math.max(0, t) ** 1.6) : lerp(1.2, 0.75, Math.max(0, t))) * (1 + 0.07 * wave(i * 0.5, 0, 4));
+        const r =
+          thick *
+          (sl.kind === "tusk"
+            ? lerp(1.35, 0.25, Math.max(0, t) ** 1.6)
+            : lerp(1.2, 0.75, Math.max(0, t))) *
+          (1 + 0.07 * wave(i * 0.5, 0, 4));
         c.addScaledVector(y, -r + 0.05);
         for (let j = 0; j <= sides; j++) {
           const a = (j / sides) * Math.PI * 2;
-          const v = c.clone().addScaledVector(z, Math.cos(a) * r).addScaledVector(y, Math.sin(a) * r * (1 + (sl.kind === "tusk" ? 0 : 0.06 * wave(i * 0.6, j * 1.3, 7))));
+          const v = c
+            .clone()
+            .addScaledVector(z, Math.cos(a) * r)
+            .addScaledVector(
+              y,
+              Math.sin(a) * r * (1 + (sl.kind === "tusk" ? 0 : 0.06 * wave(i * 0.6, j * 1.3, 7))),
+            );
           at.push(v.x, v.y, v.z);
           uv.push((j / sides) * Math.max(1, Math.round(thick * 3)), (i * 1.4) / 2.6);
-          look.push(1, sl.kind === "tusk" ? 0.1 : Math.max(0, 0.35 + Math.sin(a) * 0.35 + 0.3 * wave(i * 0.35, j, 3)), 0);
+          look.push(
+            1,
+            sl.kind === "tusk"
+              ? 0.1
+              : Math.max(0, 0.35 + Math.sin(a) * 0.35 + 0.3 * wave(i * 0.35, j, 3)),
+            0,
+          );
         }
       }
       const rows = at.length / 3 / (sides + 1);
@@ -623,7 +782,12 @@ export class World {
         g.computeVertexNormals();
       }
       this.made.push(g);
-      const m = new THREE.Mesh(g, this.solid(sl.kind === "tusk" ? "bone.moss" : sl.kind === "root" ? "vine.moss" : "bark.moss"));
+      const m = new THREE.Mesh(
+        g,
+        this.solid(
+          sl.kind === "tusk" ? "bone.moss" : sl.kind === "root" ? "vine.moss" : "bark.moss",
+        ),
+      );
       m.castShadow = m.receiveShadow = true;
       this.group.add(m);
     }
@@ -656,7 +820,11 @@ export class World {
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
-      uniforms: { uTime: { value: 0 }, uFlow: { value: 1 }, uTint: { value: new THREE.Color("#cfe3e6") } },
+      uniforms: {
+        uTime: { value: 0 },
+        uFlow: { value: 1 },
+        uTint: { value: new THREE.Color("#cfe3e6") },
+      },
       vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       fragmentShader: `
 varying vec2 vUv; uniform float uTime; uniform float uFlow; uniform vec3 uTint;
@@ -709,7 +877,8 @@ void main() {
     if (this.waterMaterial) {
       this.waterMaterial.uniforms.uTime.value = time;
       this.waterMaterial.uniforms.uFlow.value = flow;
-      for (const w of this.waters) w.visible = w.position.distanceToSquared(eye.position) < 120 * 120;
+      for (const w of this.waters)
+        w.visible = w.position.distanceToSquared(eye.position) < 120 * 120;
     }
   }
 
@@ -742,7 +911,11 @@ void main() {
         if (b && x.span < 900) {
           // Turned about its root by as much as the hold has moved.
           at.setFromMatrixPosition(x.rest);
-          dir.set(x.hold.a.x + x.hold.b.x, x.hold.a.y + x.hold.b.y, x.hold.a.z + x.hold.b.z).multiplyScalar(0.5).sub(x.base).normalize();
+          dir
+            .set(x.hold.a.x + x.hold.b.x, x.hold.a.y + x.hold.b.y, x.hold.a.z + x.hold.b.z)
+            .multiplyScalar(0.5)
+            .sub(x.base)
+            .normalize();
           sz.copy(dir).multiplyScalar(x.span);
           sz.x += b.x;
           sz.y += b.y;
@@ -758,7 +931,10 @@ void main() {
       first.setMatrixAt(n++, m4);
     }
     for (const m of crowd.meshes) {
-      if (m !== first) (m.instanceMatrix.array as Float32Array).set((first.instanceMatrix.array as Float32Array).subarray(0, n * 16));
+      if (m !== first)
+        (m.instanceMatrix.array as Float32Array).set(
+          (first.instanceMatrix.array as Float32Array).subarray(0, n * 16),
+        );
       m.count = n;
       m.visible = n > 0;
       m.instanceMatrix.needsUpdate = true;

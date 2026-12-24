@@ -3,14 +3,89 @@ import * as THREE from "three";
 import type { Air } from "./surfaces";
 
 export type Burst = "leaves" | "spray" | "fluff" | "dirt" | "bark" | "spark" | "juice";
-const KINDS: Record<Burst, { n: number; speed: number; up: number; fall: number; life: number; size: number; shape: number; colours: string[] }> = {
-  leaves: { n: 12, speed: 3.2, up: 1.5, fall: 3.2, life: 2.2, size: 0.34, shape: 1, colours: ["#6d8a2a", "#93a83c", "#4c6a1e", "#b59a35"] },
-  spray: { n: 46, speed: 6.5, up: 8, fall: 15, life: 1.1, size: 0.2, shape: 0, colours: ["#e9f5f6", "#c7dfe3"] },
-  fluff: { n: 22, speed: 3, up: 3.4, fall: 1.4, life: 2.4, size: 0.26, shape: 0, colours: ["#d9cfc4", "#b9a79a"] },
-  dirt: { n: 26, speed: 5, up: 6.5, fall: 15, life: 0.95, size: 0.22, shape: 0, colours: ["#4a3826", "#6b5236", "#382a1c"] },
-  bark: { n: 14, speed: 3.5, up: 2, fall: 13, life: 1.2, size: 0.18, shape: 1, colours: ["#8c7550", "#5e4a30", "#cbb890"] },
-  spark: { n: 16, speed: 3.4, up: 2, fall: 1.2, life: 0.9, size: 0.17, shape: 2, colours: ["#ffd76a", "#fff0bd"] },
-  juice: { n: 10, speed: 3, up: 2.6, fall: 11, life: 0.7, size: 0.15, shape: 0, colours: ["#c4374a", "#f0b3a0"] },
+const KINDS: Record<
+  Burst,
+  {
+    n: number;
+    speed: number;
+    up: number;
+    fall: number;
+    life: number;
+    size: number;
+    shape: number;
+    colours: string[];
+  }
+> = {
+  leaves: {
+    n: 12,
+    speed: 3.2,
+    up: 1.5,
+    fall: 3.2,
+    life: 2.2,
+    size: 0.34,
+    shape: 1,
+    colours: ["#6d8a2a", "#93a83c", "#4c6a1e", "#b59a35"],
+  },
+  spray: {
+    n: 46,
+    speed: 6.5,
+    up: 8,
+    fall: 15,
+    life: 1.1,
+    size: 0.2,
+    shape: 0,
+    colours: ["#e9f5f6", "#c7dfe3"],
+  },
+  fluff: {
+    n: 22,
+    speed: 3,
+    up: 3.4,
+    fall: 1.4,
+    life: 2.4,
+    size: 0.26,
+    shape: 0,
+    colours: ["#d9cfc4", "#b9a79a"],
+  },
+  dirt: {
+    n: 26,
+    speed: 5,
+    up: 6.5,
+    fall: 15,
+    life: 0.95,
+    size: 0.22,
+    shape: 0,
+    colours: ["#4a3826", "#6b5236", "#382a1c"],
+  },
+  bark: {
+    n: 14,
+    speed: 3.5,
+    up: 2,
+    fall: 13,
+    life: 1.2,
+    size: 0.18,
+    shape: 1,
+    colours: ["#8c7550", "#5e4a30", "#cbb890"],
+  },
+  spark: {
+    n: 16,
+    speed: 3.4,
+    up: 2,
+    fall: 1.2,
+    life: 0.9,
+    size: 0.17,
+    shape: 2,
+    colours: ["#ffd76a", "#fff0bd"],
+  },
+  juice: {
+    n: 10,
+    speed: 3,
+    up: 2.6,
+    fall: 11,
+    life: 0.7,
+    size: 0.15,
+    shape: 0,
+    colours: ["#c4374a", "#f0b3a0"],
+  },
 };
 const MOST = 420;
 
@@ -43,8 +118,15 @@ export class Effects {
   private group = new THREE.Group();
   private colour = new THREE.Color();
 
-  constructor(parent: THREE.Object3D, air: Air, motes: number, rain: number, private glow: boolean) {
-    const zero = (n: number) => new THREE.BufferAttribute(new Float32Array(MOST * n), n).setUsage(THREE.DynamicDrawUsage);
+  constructor(
+    parent: THREE.Object3D,
+    air: Air,
+    motes: number,
+    rain: number,
+    private glow: boolean,
+  ) {
+    const zero = (n: number) =>
+      new THREE.BufferAttribute(new Float32Array(MOST * n), n).setUsage(THREE.DynamicDrawUsage);
     this.geo.setAttribute("position", zero(3));
     this.geo.setAttribute("aV", zero(4));
     this.geo.setAttribute("aBorn", zero(4));
@@ -83,7 +165,14 @@ void main() {
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
-        uniforms: { uTime: this.time, uPx: this.mat.uniforms.uPx, uWind: air.uWind, uSunHaze: air.uSunHaze, uLift: { value: 0 }, uGlow: { value: glow ? 1 : 0 } },
+        uniforms: {
+          uTime: this.time,
+          uPx: this.mat.uniforms.uPx,
+          uWind: air.uWind,
+          uSunHaze: air.uSunHaze,
+          uLift: { value: 0 },
+          uGlow: { value: glow ? 1 : 0 },
+        },
         vertexShader: `
 uniform float uTime; uniform float uPx; uniform vec4 uWind; uniform float uLift; uniform float uGlow; varying float vA; varying float vGlow;
 void main() {
@@ -147,7 +236,10 @@ void main() {
     for (let k = 0; k < 2; k++) {
       const n = 22;
       const sg = new THREE.BufferGeometry();
-      sg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 6), 3).setUsage(THREE.DynamicDrawUsage));
+      sg.setAttribute(
+        "position",
+        new THREE.BufferAttribute(new Float32Array(n * 6), 3).setUsage(THREE.DynamicDrawUsage),
+      );
       const fade = new Float32Array(n * 2);
       const index: number[] = [];
       for (let i = 0; i < n; i++) {
@@ -170,7 +262,10 @@ void main() {
       );
       mesh.frustumCulled = false;
       this.group.add(mesh);
-      this.streaks.push({ mesh, at: Array.from({ length: n }, () => new THREE.Vector3(0, -999, 0)) });
+      this.streaks.push({
+        mesh,
+        at: Array.from({ length: n }, () => new THREE.Vector3(0, -999, 0)),
+      });
     }
 
     const quad = (frag: string, uniforms: Record<string, THREE.IUniform>, additive: boolean) =>
@@ -209,7 +304,12 @@ float glow = exp(-r * r * 5.0) * 0.35; gl_FragColor = vec4(1.0, 0.87, 0.5, (ring
     this.mat.uniforms.uPx.value = px;
   }
 
-  burst(kind: Burst, at: { x: number; y: number; z: number }, along?: { x: number; y: number; z: number }, more = 1) {
+  burst(
+    kind: Burst,
+    at: { x: number; y: number; z: number },
+    along?: { x: number; y: number; z: number },
+    more = 1,
+  ) {
     const k = KINDS[kind];
     const a = this.geo.attributes;
     const n = Math.round(k.n * more);
@@ -219,16 +319,40 @@ float glow = exp(-r * r * 5.0) * 0.35; gl_FragColor = vec4(1.0, 0.87, 0.5, (ring
       const t = Math.random() * 6.283;
       const r = Math.sqrt(Math.random());
       const sp = k.speed * (0.4 + Math.random() * 0.9);
-      a.position.setXYZ(j, at.x + (Math.random() - 0.5) * 0.7, at.y + (Math.random() - 0.5) * 0.4, at.z + (Math.random() - 0.5) * 0.7);
-      a.aV.setXYZW(j, Math.cos(t) * r * sp + (along?.x ?? 0) * 0.35, k.up * (0.2 + Math.random()) + (along?.y ?? 0) * 0.2, Math.sin(t) * r * sp + (along?.z ?? 0) * 0.35, k.fall);
-      a.aBorn.setXYZW(j, this.time.value, k.life * (0.6 + Math.random() * 0.6), k.size * (0.6 + Math.random() * 0.8), k.shape);
+      a.position.setXYZ(
+        j,
+        at.x + (Math.random() - 0.5) * 0.7,
+        at.y + (Math.random() - 0.5) * 0.4,
+        at.z + (Math.random() - 0.5) * 0.7,
+      );
+      a.aV.setXYZW(
+        j,
+        Math.cos(t) * r * sp + (along?.x ?? 0) * 0.35,
+        k.up * (0.2 + Math.random()) + (along?.y ?? 0) * 0.2,
+        Math.sin(t) * r * sp + (along?.z ?? 0) * 0.35,
+        k.fall,
+      );
+      a.aBorn.setXYZW(
+        j,
+        this.time.value,
+        k.life * (0.6 + Math.random() * 0.6),
+        k.size * (0.6 + Math.random() * 0.8),
+        k.shape,
+      );
       this.colour.set(k.colours[i % k.colours.length]);
       a.aColour.setXYZ(j, this.colour.r, this.colour.g, this.colour.b);
     }
     for (const q of Object.values(a)) q.needsUpdate = true;
   }
 
-  update(time: number, dt: number, eye: THREE.Camera, hands: THREE.Vector3[], flow: number, lift: number) {
+  update(
+    time: number,
+    dt: number,
+    eye: THREE.Camera,
+    hands: THREE.Vector3[],
+    flow: number,
+    lift: number,
+  ) {
     this.time.value = time;
     (this.motes.material as THREE.ShaderMaterial).uniforms.uLift.value += lift * dt;
     this.streaks.forEach((s, k) => {
@@ -245,7 +369,9 @@ float glow = exp(-r * r * 5.0) * 0.35; gl_FragColor = vec4(1.0, 0.87, 0.5, (ring
         const q = s.at[Math.min(i + 1, s.at.length - 1)];
         d.subVectors(p, q);
         c.subVectors(eye.position, p);
-        d.cross(c).normalize().multiplyScalar(0.075 * (1 - i / s.at.length));
+        d.cross(c)
+          .normalize()
+          .multiplyScalar(0.075 * (1 - i / s.at.length));
         a.setXYZ(i * 2, p.x + d.x, p.y + d.y, p.z + d.z);
         a.setXYZ(i * 2 + 1, p.x - d.x, p.y - d.y, p.z - d.z);
       }

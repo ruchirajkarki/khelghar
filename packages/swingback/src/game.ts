@@ -463,7 +463,8 @@ export class Game {
     this.bestChain = Math.max(this.bestChain, this.chain);
     this.flow = Math.min(1, this.flow + (clean ? 0.085 : 0.03));
     const far = this.lastHold ? Math.max(0, h.s - this.lastHold.s) : 0;
-    if (this.fresh(h.s)) this.points("catch", Math.round((6 + far + flight * 14) * (clean ? 1.5 : 1)));
+    if (this.fresh(h.s))
+      this.points("catch", Math.round((6 + far + flight * 14) * (clean ? 1.5 : 1)));
   }
 
   /** Paid once for each stretch: falling back and doing it again earns nothing. */
@@ -545,7 +546,8 @@ export class Game {
     const off = dot(this.v, t3) - dot(this.gripV, t3);
     addTo(this.v, t3, -off * Math.min(1, T.turn * DT));
     const along = dot(this.v, t2) - dot(this.gripV, t2);
-    if (Math.abs(along) > 0.3 && len(this.v) > 0.01) addTo(this.v, t2, Math.abs(off) * T.turn * DT * 0.6 * Math.sign(along));
+    if (Math.abs(along) > 0.3 && len(this.v) > 0.01)
+      addTo(this.v, t2, Math.abs(off) * T.turn * DT * 0.6 * Math.sign(along));
     if (!this.sticky || input.hold) {
       const vine = h.kind === "liana" ? 1 : 0;
       const want = T.pumpTo + T.flowSpeed * this.flow + vine * 1.2;
@@ -571,7 +573,11 @@ export class Game {
     sub(t1, this.p, this.grip);
     const far = unit(t1);
     copy(this.p, this.grip);
-    addTo(this.p, t1, Math.max(far > this.arm ? this.arm : far + Math.min(this.arm - far, 9 * DT), 0.5));
+    addTo(
+      this.p,
+      t1,
+      Math.max(far > this.arm ? this.arm : far + Math.min(this.arm - far, 9 * DT), 0.5),
+    );
     const out = dot(this.v, t1) - dot(this.gripV, t1);
     if (out > 0 || far >= this.arm * 0.98) addTo(this.v, t1, -out);
     const pull = Math.max(0, (along * along) / this.arm - dot(this.g, t1) * -1);
@@ -1106,7 +1112,11 @@ export class Game {
     for (let i = Math.max(0, this.fruitFrom - 40); i < fruit.length; i++) {
       const f = fruit[i];
       if (f.s > this.s + 5) break;
-      if (this.eaten[f.id] || dist(f.at, this.p) > (f.kind === "fig" ? 1.9 : f.kind === "sun" ? 2.8 : 2.3)) continue;
+      if (
+        this.eaten[f.id] ||
+        dist(f.at, this.p) > (f.kind === "fig" ? 1.9 : f.kind === "sun" ? 2.8 : 2.3)
+      )
+        continue;
       this.eaten[f.id] = 1;
       this.events.push({ type: "fruit", kind: f.kind, id: f.id, at: f.at });
       if (f.kind === "fig") {

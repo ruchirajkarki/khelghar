@@ -41,7 +41,8 @@ export const Hud = forwardRef<HudHandle, { onPause: () => void }>(function Hud({
         line.current.textContent = text;
       }
       if (flow.current) flow.current.style.transform = `scaleX(${game.flow.toFixed(3)})`;
-      if (way.current) way.current.style.transform = `scaleX(${Math.min(1, Math.max(0, game.s / game.course.end)).toFixed(3)})`;
+      if (way.current)
+        way.current.style.transform = `scaleX(${Math.min(1, Math.max(0, game.s / game.course.end)).toFixed(3)})`;
       if (s.leaves !== game.leaves && leaves.current) {
         s.leaves = game.leaves;
         leaves.current.textContent = game.leaves === 1 ? "1 leaf" : `${game.leaves} leaves`;
@@ -95,23 +96,47 @@ export const Hud = forwardRef<HudHandle, { onPause: () => void }>(function Hud({
   return (
     <div className={`pointer-events-none absolute inset-0 text-[#fdf6e6] select-none ${shade}`}>
       <div className="absolute inset-x-0 top-0 h-[3px] bg-black/25">
-        <div ref={way} className="h-full origin-left bg-[#f3d79a]" style={{ transform: "scaleX(0)" }} />
+        <div
+          ref={way}
+          className="h-full origin-left bg-[#f3d79a]"
+          style={{ transform: "scaleX(0)" }}
+        />
       </div>
       <div className="absolute top-[calc(12px+env(safe-area-inset-top))] left-[calc(14px+env(safe-area-inset-left))]">
         <span ref={score} className="block text-3xl leading-none font-semibold tabular-nums">
           0
         </span>
         <div className="mt-1.5 h-1.5 w-28 overflow-hidden rounded-[2px] bg-black/35">
-          <div ref={flow} className="h-full origin-left bg-[#f3d79a]" style={{ transform: "scaleX(0)" }} />
+          <div
+            ref={flow}
+            className="h-full origin-left bg-[#f3d79a]"
+            style={{ transform: "scaleX(0)" }}
+          />
         </div>
         <span ref={line} className="mt-1 block h-5 text-sm font-medium" />
-        <span ref={popped} className="block text-sm font-semibold text-[#ffe2a0] transition-opacity duration-300" style={{ opacity: 0 }} />
+        <span
+          ref={popped}
+          className="block text-sm font-semibold text-[#ffe2a0] transition-opacity duration-300"
+          style={{ opacity: 0 }}
+        />
       </div>
       <div className="absolute top-[calc(10px+env(safe-area-inset-top))] right-[calc(12px+env(safe-area-inset-right))] flex items-center gap-3">
         <span ref={leaves} className="text-sm font-medium" />
-        <div ref={stepBox} className="group size-9 transition-transform duration-150" data-now="no" title="The giant's next step">
+        <div
+          ref={stepBox}
+          className="group size-9 transition-transform duration-150"
+          data-now="no"
+          title="The giant's next step"
+        >
           <svg viewBox="0 0 36 36" className="size-full -rotate-90" aria-hidden>
-            <circle cx="18" cy="18" r="15" fill="rgb(0 0 0 / 0.3)" stroke="rgb(253 246 230 / 0.3)" strokeWidth="3" />
+            <circle
+              cx="18"
+              cy="18"
+              r="15"
+              fill="rgb(0 0 0 / 0.3)"
+              stroke="rgb(253 246 230 / 0.3)"
+              strokeWidth="3"
+            />
             <circle
               ref={step}
               cx="18"
@@ -125,7 +150,10 @@ export const Hud = forwardRef<HudHandle, { onPause: () => void }>(function Hud({
               strokeDashoffset="100"
             />
             {/* A foot, solid while its step will throw you. */}
-            <g transform="rotate(90 18 18)" className="fill-[#fdf6e6] opacity-40 group-data-[now=yes]:fill-[#ffd77a] group-data-[now=yes]:opacity-100">
+            <g
+              transform="rotate(90 18 18)"
+              className="fill-[#fdf6e6] opacity-40 group-data-[now=yes]:fill-[#ffd77a] group-data-[now=yes]:opacity-100"
+            >
               <path d="M11.5 20c0-4 2.8-6.5 6.5-6.5s6.5 2.5 6.5 6.5-2.5 5.5-6.5 5.5-6.5-1.5-6.5-5.5Z" />
               <circle cx="12.4" cy="12.4" r="1.9" />
               <circle cx="18" cy="10.4" r="2" />
@@ -157,14 +185,31 @@ export const Hud = forwardRef<HudHandle, { onPause: () => void }>(function Hud({
         style={{ opacity: 0 }}
       >
         <svg viewBox="0 0 64 64" className="size-16" aria-hidden>
-          <circle cx="32" cy="32" r="25" fill="none" stroke="currentColor" strokeWidth="2.5" className="opacity-80 group-data-[which=let-go]:opacity-25" />
-          <circle cx="32" cy="32" r="13" fill="currentColor" className="transition-transform duration-300 [transform-origin:32px_32px] group-data-[which=let-go]:-translate-y-3 group-data-[which=let-go]:scale-75 group-data-[which=let-go]:opacity-60" />
+          <circle
+            cx="32"
+            cy="32"
+            r="25"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            className="opacity-80 group-data-[which=let-go]:opacity-25"
+          />
+          <circle
+            cx="32"
+            cy="32"
+            r="13"
+            fill="currentColor"
+            className="transition-transform duration-300 [transform-origin:32px_32px] group-data-[which=let-go]:-translate-y-3 group-data-[which=let-go]:scale-75 group-data-[which=let-go]:opacity-60"
+          />
         </svg>
         <p className="text-lg font-semibold">Hold to swing</p>
       </div>
       <div ref={thumb} className="absolute top-0 left-0" style={{ opacity: 0 }}>
         <div className="absolute -top-10 -left-10 size-20 rounded-full border-2 border-[#fdf6e6]/25" />
-        <div ref={nub} className="absolute -top-3.5 -left-3.5 size-7 rounded-full bg-[#fdf6e6]/35" />
+        <div
+          ref={nub}
+          className="absolute -top-3.5 -left-3.5 size-7 rounded-full bg-[#fdf6e6]/35"
+        />
       </div>
     </div>
   );

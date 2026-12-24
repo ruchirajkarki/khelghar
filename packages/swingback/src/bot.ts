@@ -205,14 +205,19 @@ export class Bot {
           if (big && g.gait.every && !light && here < 9) return this.out;
           const a = this.imagine(x);
           const good =
-            a.slide || (a.got && next && a.got.s >= next.s - 0.5 && (a.clean || light || here > skill.patience));
+            a.slide ||
+            (a.got &&
+              next &&
+              a.got.s >= next.s - 0.5 &&
+              (a.clean || light || here > skill.patience));
           if (good) this.letGoAt = now + slip;
         } else if (here > 14 && rising) this.letGoAt = now;
       } else {
         const at = Math.atan2(g.v.y, flat);
         const learned = this.tries >= 2 && g.gait.every > 0 && here < 9;
         const light = g.sinceStep > STEP.press && g.sinceStep < STEP.fall - 0.4;
-        if (here > 0.5 && f > 2.5 && at > this.aim - here * 0.08 && (!learned || light)) this.letGoAt = now + slip;
+        if (here > 0.5 && f > 2.5 && at > this.aim - here * 0.08 && (!learned || light))
+          this.letGoAt = now + slip;
       }
       return this.out;
     }

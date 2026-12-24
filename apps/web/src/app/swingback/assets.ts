@@ -22,7 +22,9 @@ function unpack(mesh: THREE.Mesh, root: THREE.Object3D): THREE.BufferGeometry {
   const read = (name: string, size: number) => {
     const a = from.attributes[name];
     const out = new Float32Array(n * size);
-    if (a) for (let i = 0; i < n; i++) for (let k = 0; k < size; k++) out[i * size + k] = a.getComponent(i, k);
+    if (a)
+      for (let i = 0; i < n; i++)
+        for (let k = 0; k < size; k++) out[i * size + k] = a.getComponent(i, k);
     return new THREE.BufferAttribute(out, size);
   };
   to.setAttribute("position", read("position", 3));

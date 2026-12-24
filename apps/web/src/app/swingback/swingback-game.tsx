@@ -7,9 +7,9 @@ import {
   daily,
   finishDaily,
   finishPlace,
-  GHOST_HZ,
   Game,
   type GameEvent,
+  GHOST_HZ,
   ghostAt,
   leavesFor,
   openPlaces,
@@ -156,7 +156,19 @@ export function SwingbackGame() {
           const kind = e.hold.kind;
           v.eye.bump(Math.min(0.5, e.speed / 40));
           if (kind === "bird") v.burst("fluff", p, vel);
-          else v.burst(kind === "dead" ? "bark" : kind === "bone" || kind === "claw" ? "dirt" : kind === "fur" ? "fluff" : "leaves", g.grip, vel, e.clean ? 1.2 : 0.6);
+          else
+            v.burst(
+              kind === "dead"
+                ? "bark"
+                : kind === "bone" || kind === "claw"
+                  ? "dirt"
+                  : kind === "fur"
+                    ? "fluff"
+                    : "leaves",
+              g.grip,
+              vel,
+              e.clean ? 1.2 : 0.6,
+            );
           if (taught.current < 3 && ++taught.current === 3) hud.current?.hint(null);
           else if (taught.current < 3) hud.current?.hint("let-go");
           break;
@@ -179,7 +191,18 @@ export function SwingbackGame() {
           break;
         case "down":
           v.eye.bump(1);
-          v.burst(e.into === "sea" || e.into === "pool" ? "spray" : e.into === "mud" ? "dirt" : e.into === "fluff" ? "fluff" : "leaves", p, undefined, 2);
+          v.burst(
+            e.into === "sea" || e.into === "pool"
+              ? "spray"
+              : e.into === "mud"
+                ? "dirt"
+                : e.into === "fluff"
+                  ? "fluff"
+                  : "leaves",
+            p,
+            undefined,
+            2,
+          );
           break;
         case "toss":
           v.eye.bump(0.6);
@@ -214,7 +237,8 @@ export function SwingbackGame() {
           break;
         case "rest": {
           const r = run.current;
-          if (r && r.id !== "daily") save({ ...latest.current, resting: { place: r.id, rest: e.index } });
+          if (r && r.id !== "daily")
+            save({ ...latest.current, resting: { place: r.id, rest: e.index } });
           break;
         }
         case "done":
@@ -226,12 +250,16 @@ export function SwingbackGame() {
     [sounds, save],
   );
 
-  const onFrame = useCallback((g: Game) => {
-    if (controls.current) hud.current?.frame(g, controls.current);
-    const t = trail.current;
-    if (g.mode !== "done" && t.length <= g.clock * GHOST_HZ) t.push({ x: g.p.x, y: g.p.y, z: g.p.z });
-    sounds.frame(g);
-  }, [sounds]);
+  const onFrame = useCallback(
+    (g: Game) => {
+      if (controls.current) hud.current?.frame(g, controls.current);
+      const t = trail.current;
+      if (g.mode !== "done" && t.length <= g.clock * GHOST_HZ)
+        t.push({ x: g.p.x, y: g.p.y, z: g.p.z });
+      sounds.frame(g);
+    },
+    [sounds],
+  );
 
   const start = useCallback(
     async (r: Run, rest = 0) => {
@@ -287,7 +315,12 @@ export function SwingbackGame() {
     if (controls.current) controls.current.active = false;
     v.pace = 0.35;
     const p = latest.current;
-    const was = r.id === "daily" ? (p.daily?.key === r.key ? p.daily.score : 0) : (p.places[r.id]?.score ?? 0);
+    const was =
+      r.id === "daily"
+        ? p.daily?.key === r.key
+          ? p.daily.score
+          : 0
+        : (p.places[r.id]?.score ?? 0);
     const suns = [...new Set([...(p.places[r.id]?.suns ?? []), ...g.suns])].sort();
     const out: Result = {
       run: r,
@@ -306,7 +339,15 @@ export function SwingbackGame() {
     save(
       r.id === "daily"
         ? finishDaily(p, r.key, g.score)
-        : { ...finishPlace(p, r.id, { score: g.score, seconds: g.clock, falls: g.falls, suns: g.suns }), ended: p.ended || last },
+        : {
+            ...finishPlace(p, r.id, {
+              score: g.score,
+              seconds: g.clock,
+              falls: g.falls,
+              suns: g.suns,
+            }),
+            ended: p.ended || last,
+          },
     );
     setTimeout(() => {
       if (view.current !== v || run.current !== r) return;
@@ -366,7 +407,8 @@ export function SwingbackGame() {
     view.current = v;
     const c = new Controls(host.current, { first: () => sounds.wake(), pause });
     controls.current = c;
-    if (process.env.NODE_ENV !== "production" || location.hash === "#check") (window as unknown as { swingback: unknown }).swingback = { stage: v, controls: c };
+    if (process.env.NODE_ENV !== "production" || location.hash === "#check")
+      (window as unknown as { swingback: unknown }).swingback = { stage: v, controls: c };
     setScreen("loading");
     v.load((k) => !gone && setLoaded(k)).then(
       async () => {
@@ -430,7 +472,12 @@ export function SwingbackGame() {
   const next = IDS.find((id) => !progress.places[id]) ?? null;
   const resting = progress.resting;
   const sunsFound = Object.values(progress.places).reduce((n, b) => n + b.suns.length, 0);
-  const button = (kind: "main" | "second" | "quiet") => (kind === "main" ? lobbyUi.button : kind === "second" ? lobbyUi.secondaryButton : lobbyUi.quietButton);
+  const button = (kind: "main" | "second" | "quiet") =>
+    kind === "main"
+      ? lobbyUi.button
+      : kind === "second"
+        ? lobbyUi.secondaryButton
+        : lobbyUi.quietButton;
   const tap = (f: () => void) => () => {
     sounds.wake();
     sounds.tap();
@@ -484,7 +531,13 @@ export function SwingbackGame() {
         <p className={lobbyUi.label}>Your best run, beside you</p>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {[true, false].map((q) => (
-            <button key={String(q)} type="button" aria-pressed={progress.ghost === q} className={lobbyUi.chip(progress.ghost === q)} onClick={tap(() => save({ ...progress, ghost: q }))}>
+            <button
+              key={String(q)}
+              type="button"
+              aria-pressed={progress.ghost === q}
+              className={lobbyUi.chip(progress.ghost === q)}
+              onClick={tap(() => save({ ...progress, ghost: q }))}
+            >
               {q ? "Show" : "Hide"}
             </button>
           ))}
@@ -493,24 +546,33 @@ export function SwingbackGame() {
     </div>
   );
 
-  const panel = "pointer-events-auto max-h-full w-full max-w-md overflow-y-auto rounded-md bg-surface p-5 text-fg ring-1 ring-line";
+  const panel =
+    "pointer-events-auto max-h-full w-full max-w-md overflow-y-auto rounded-md bg-surface p-5 text-fg ring-1 ring-line";
 
   return (
-    <div className={`relative overflow-hidden rounded-md bg-[#20302c] ${stage.full ? "min-h-0 flex-1 rounded-none" : "h-[82svh] max-h-[860px] min-h-[500px]"}`}>
+    <div
+      className={`relative overflow-hidden rounded-md bg-[#20302c] ${stage.full ? "min-h-0 flex-1 rounded-none" : "h-[82svh] max-h-[860px] min-h-[500px]"}`}
+    >
       <div ref={host} className="absolute inset-0 touch-none" />
       {(screen === "play" || screen === "paused") && <Hud ref={hud} onPause={pause} />}
 
       {(screen === "loading" || opening) && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#20302c] text-[#f3ead6]">
-          <p className="font-heading text-xl">{screen === "loading" ? "Climbing onto its tail" : "Going on"}</p>
+          <p className="font-heading text-xl">
+            {screen === "loading" ? "Climbing onto its tail" : "Going on"}
+          </p>
           <div className="h-1 w-40 overflow-hidden bg-black/30">
-            <div className="h-full origin-left bg-[#f3d79a] transition-transform duration-300" style={{ transform: `scaleX(${screen === "loading" ? loaded : 1})` }} />
+            <div
+              className="h-full origin-left bg-[#f3d79a] transition-transform duration-300"
+              style={{ transform: `scaleX(${screen === "loading" ? loaded : 1})` }}
+            />
           </div>
         </div>
       )}
       {screen === "failed" && (
         <p className="absolute inset-x-6 top-1/3 text-center text-[#f3ead6]">
-          This game draws in 3D, and it couldn't start here. Try turning on hardware acceleration, another browser, or loading the page again.
+          This game draws in 3D, and it couldn't start here. Try turning on hardware acceleration,
+          another browser, or loading the page again.
         </p>
       )}
 
@@ -520,11 +582,21 @@ export function SwingbackGame() {
             {progress.ended && !next ? (
               <p className="text-muted">You're home. The giant walks on, and so can you.</p>
             ) : (
-              <p className="text-muted">{resting ? `Resting in ${PLACES.find((p) => p.id === resting.place)?.name.toLowerCase()}.` : "They're still calling."}</p>
+              <p className="text-muted">
+                {resting
+                  ? `Resting in ${PLACES.find((p) => p.id === resting.place)?.name.toLowerCase()}.`
+                  : "They're still calling."}
+              </p>
             )}
             <div className="relative mt-3">
               {/* biome-ignore lint/performance/noImgElement: a plain picture under the map */}
-              <img src="/art/swingback/giant.webp" alt="" width={900} height={420} className="w-full" />
+              <img
+                src="/art/swingback/giant.webp"
+                alt=""
+                width={900}
+                height={420}
+                className="w-full"
+              />
               {PLACES.map((p) => {
                 const is = open.includes(p.id);
                 const best = progress.places[p.id];
@@ -538,7 +610,11 @@ export function SwingbackGame() {
                     onClick={tap(() => void start(placeRun(p.id)))}
                     style={{ left: `${x}%`, top: `${y}%` }}
                     className={`absolute grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 text-sm font-semibold tabular-nums ${
-                      best ? "border-bg bg-accent text-accent-fg" : is ? "border-accent bg-surface text-fg" : "border-line bg-surface/70 text-muted"
+                      best
+                        ? "border-bg bg-accent text-accent-fg"
+                        : is
+                          ? "border-accent bg-surface text-fg"
+                          : "border-line bg-surface/70 text-muted"
                     }`}
                   >
                     {IDS.indexOf(p.id) + 1}
@@ -554,11 +630,23 @@ export function SwingbackGame() {
                 void start(r, resting?.rest ?? 0);
               })}
             >
-              {resting ? "Swing on" : next ? `Go on to ${PLACES.find((p) => p.id === next)?.name.toLowerCase()}` : "Start again from the tail"}
+              {resting
+                ? "Swing on"
+                : next
+                  ? `Go on to ${PLACES.find((p) => p.id === next)?.name.toLowerCase()}`
+                  : "Start again from the tail"}
             </button>
-            <button type="button" className={`${button("second")} mt-2 w-full justify-between gap-3`} onClick={tap(() => void start(dailyRun()))}>
+            <button
+              type="button"
+              className={`${button("second")} mt-2 w-full justify-between gap-3`}
+              onClick={tap(() => void start(dailyRun()))}
+            >
               <span>Today's crossing</span>
-              <span className="text-sm font-normal text-muted tabular-nums">{progress.daily?.key === today.key ? `Best ${progress.daily.score.toLocaleString("en")}` : `Number ${today.number}`}</span>
+              <span className="text-sm font-normal text-muted tabular-nums">
+                {progress.daily?.key === today.key
+                  ? `Best ${progress.daily.score.toLocaleString("en")}`
+                  : `Number ${today.number}`}
+              </span>
             </button>
             <ol className="mt-4 border-t border-line text-sm">
               {PLACES.map((p, i) => {
@@ -588,7 +676,12 @@ export function SwingbackGame() {
             <div className="mt-3 flex items-center justify-between gap-2">
               <span className="text-sm text-muted">{`${sunsFound} of 18 sun figs`}</span>
               <span className="flex gap-2">
-                <button type="button" className={button("quiet")} aria-expanded={settings} onClick={tap(() => setSettings(!settings))}>
+                <button
+                  type="button"
+                  className={button("quiet")}
+                  aria-expanded={settings}
+                  onClick={tap(() => setSettings(!settings))}
+                >
                   Settings
                 </button>
                 {stage.full && (
@@ -611,13 +704,22 @@ export function SwingbackGame() {
               Swing on
             </button>
             <div className="flex flex-wrap gap-2">
-              <button type="button" className={button("quiet")} onClick={tap(() => run.current && void start(run.current))}>
+              <button
+                type="button"
+                className={button("quiet")}
+                onClick={tap(() => run.current && void start(run.current))}
+              >
                 Start over
               </button>
               <button type="button" className={button("quiet")} onClick={tap(goHome)}>
                 Leave
               </button>
-              <button type="button" className={button("quiet")} aria-expanded={settings} onClick={tap(() => setSettings(!settings))}>
+              <button
+                type="button"
+                className={button("quiet")}
+                aria-expanded={settings}
+                onClick={tap(() => setSettings(!settings))}
+              >
                 Settings
               </button>
               {stage.full && (
@@ -632,11 +734,15 @@ export function SwingbackGame() {
               <dl className="space-y-1 border-t border-line pt-3 text-sm text-muted">
                 <div>
                   <dt className="inline font-semibold text-fg">Touch or mouse: </dt>
-                  <dd className="inline">press to reach and hold on, let go to fly, slide to lean</dd>
+                  <dd className="inline">
+                    press to reach and hold on, let go to fly, slide to lean
+                  </dd>
                 </div>
                 <div>
                   <dt className="inline font-semibold text-fg">Keys: </dt>
-                  <dd className="inline">hold Space, lean with the arrows or A and D, P to pause</dd>
+                  <dd className="inline">
+                    hold Space, lean with the arrows or A and D, P to pause
+                  </dd>
                 </div>
               </dl>
             )}
@@ -662,8 +768,14 @@ export function SwingbackGame() {
               <h2 className="text-2xl leading-tight">{result.run.name}</h2>
               <Leaves n={result.leaves} size={26} />
             </div>
-            <p className="mt-2 text-4xl font-semibold tabular-nums">{result.score.toLocaleString("en")}</p>
-            <p className="text-sm text-muted">{result.newBest ? "Your best so far" : `Your best is ${result.best.toLocaleString("en")}`}</p>
+            <p className="mt-2 text-4xl font-semibold tabular-nums">
+              {result.score.toLocaleString("en")}
+            </p>
+            <p className="text-sm text-muted">
+              {result.newBest
+                ? "Your best so far"
+                : `Your best is ${result.best.toLocaleString("en")}`}
+            </p>
             <dl className="mt-3 border-t border-line text-sm">
               {[
                 ["Longest line", `${result.chain} holds`],
@@ -685,22 +797,38 @@ export function SwingbackGame() {
                 </div>
               )}
             </dl>
-            {result.leaves < 3 && <p className="mt-3 text-sm text-muted">Longer lines without a fall are worth the most.</p>}
+            {result.leaves < 3 && (
+              <p className="mt-3 text-sm text-muted">
+                Longer lines without a fall are worth the most.
+              </p>
+            )}
             {(() => {
               const n = result.run.id === "daily" ? null : IDS[IDS.indexOf(result.run.id) + 1];
               return (
                 <div className="mt-4 flex flex-wrap gap-2">
                   {n ? (
-                    <button type="button" className={`${button("main")} w-full`} onClick={tap(() => void start(placeRun(n)))}>
+                    <button
+                      type="button"
+                      className={`${button("main")} w-full`}
+                      onClick={tap(() => void start(placeRun(n)))}
+                    >
                       {`On to ${PLACES.find((p) => p.id === n)?.name.toLowerCase()}`}
                     </button>
                   ) : (
-                    <button type="button" className={`${button("main")} w-full`} onClick={tap(() => void start(result.run))}>
+                    <button
+                      type="button"
+                      className={`${button("main")} w-full`}
+                      onClick={tap(() => void start(result.run))}
+                    >
                       Swing it again
                     </button>
                   )}
                   {n && (
-                    <button type="button" className={button("quiet")} onClick={tap(() => void start(result.run))}>
+                    <button
+                      type="button"
+                      className={button("quiet")}
+                      onClick={tap(() => void start(result.run))}
+                    >
                       Swing it again
                     </button>
                   )}

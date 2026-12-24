@@ -82,7 +82,11 @@ export class Sounds {
     return c.decodeAudioData(await r.arrayBuffer());
   }
 
-  private loop(c: AudioContext, buffer: AudioBuffer, to: AudioNode): [AudioBufferSourceNode, GainNode] {
+  private loop(
+    c: AudioContext,
+    buffer: AudioBuffer,
+    to: AudioNode,
+  ): [AudioBufferSourceNode, GainNode] {
     const s = c.createBufferSource();
     s.buffer = buffer;
     s.loop = true;
@@ -120,7 +124,8 @@ export class Sounds {
     this.quiet = quiet;
     const c = this.ctx;
     if (!c || !this.airGain) return;
-    if (this.wetGain) this.wetGain.gain.value = name === "ears" ? 0.6 : name === "ribs" ? 0.34 : 0.2;
+    if (this.wetGain)
+      this.wetGain.gain.value = name === "ears" ? 0.6 : name === "ribs" ? 0.34 : 0.2;
     const level = quiet ? 0.5 : 0.8;
     if (this.air?.name === name) {
       this.air.gain.gain.setTargetAtTime(level, c.currentTime, 0.6);
@@ -144,7 +149,8 @@ export class Sounds {
 
   setOn(on: boolean) {
     this.on = on;
-    if (this.ctx && this.out) this.out.gain.setTargetAtTime(on ? 0.95 : 0, this.ctx.currentTime, 0.05);
+    if (this.ctx && this.out)
+      this.out.gain.setTargetAtTime(on ? 0.95 : 0, this.ctx.currentTime, 0.05);
   }
   pause(p: boolean) {
     this.stopped = p;
@@ -157,7 +163,18 @@ export class Sounds {
     this.ctx = null;
   }
 
-  private play(name: Name, gain = 1, o: { rate?: number; pan?: number; dull?: number; wet?: number; after?: number; duck?: number } = {}) {
+  private play(
+    name: Name,
+    gain = 1,
+    o: {
+      rate?: number;
+      pan?: number;
+      dull?: number;
+      wet?: number;
+      after?: number;
+      duck?: number;
+    } = {},
+  ) {
     const { ctx: c, out, sheet } = this;
     if (!c || !out || !sheet || !this.on || c.state !== "running" || this.playing >= MOST) return;
     const takes = SPRITE[name];
@@ -207,17 +224,32 @@ export class Sounds {
 
   private grab(h: Hold, speed: number, pan: number) {
     const g = 0.55 + Math.min(0.45, speed / 34);
-    const kind: Name = h.kind === "liana" ? "grab_vine" : h.kind === "bone" || h.kind === "claw" ? "grab_bone" : h.kind === "fur" || h.kind === "bird" ? "grab_fur" : "grab_wood";
+    const kind: Name =
+      h.kind === "liana"
+        ? "grab_vine"
+        : h.kind === "bone" || h.kind === "claw"
+          ? "grab_bone"
+          : h.kind === "fur" || h.kind === "bird"
+            ? "grab_fur"
+            : "grab_wood";
     this.play(kind, g, { pan });
     if (h.kind === "bird") this.play("bill", 0.7, { pan, after: 0.12 });
-    else if (h.kind !== "bone" && speed > 8) this.play("creak", 0.75, { after: 0.07, rate: h.kind === "springy" ? 1.3 : h.kind === "dead" ? 0.8 : 1 });
+    else if (h.kind !== "bone" && speed > 8)
+      this.play("creak", 0.75, {
+        after: 0.07,
+        rate: h.kind === "springy" ? 1.3 : h.kind === "dead" ? 0.8 : 1,
+      });
   }
 
   event(e: GameEvent, g: Game) {
     const to = (x: number, z: number) => ((x - g.p.x) * g.right.x + (z - g.p.z) * g.right.z) / 9;
     switch (e.type) {
       case "grab":
-        this.grab(e.hold, e.speed, to((e.hold.a.x + e.hold.b.x) / 2, (e.hold.a.z + e.hold.b.z) / 2));
+        this.grab(
+          e.hold,
+          e.speed,
+          to((e.hold.a.x + e.hold.b.x) / 2, (e.hold.a.z + e.hold.b.z) / 2),
+        );
         break;
       case "release":
         this.play(e.thrown ? "thrown" : "let_go", e.sweet || e.thrown ? 1 : 0.7);
@@ -233,10 +265,23 @@ export class Sounds {
         break;
       case "call":
         // Fainter the farther there is to go.
-        this.play("family", 0.75 - 0.35 * this.far, { wet: 1.4, dull: 6500 - 4200 * this.far, duck: 0.45 });
+        this.play("family", 0.75 - 0.35 * this.far, {
+          wet: 1.4,
+          dull: 6500 - 4200 * this.far,
+          duck: 0.45,
+        });
         break;
       case "down":
-        this.play(e.into === "sea" || e.into === "pool" ? "land_water" : e.into === "mud" ? "land_mud" : e.into === "fluff" ? "land_fluff" : "land_moss", 1);
+        this.play(
+          e.into === "sea" || e.into === "pool"
+            ? "land_water"
+            : e.into === "mud"
+              ? "land_mud"
+              : e.into === "fluff"
+                ? "land_fluff"
+                : "land_moss",
+          1,
+        );
         break;
       case "toss":
         this.play("toss", 0.95);
@@ -267,14 +312,20 @@ export class Sounds {
       case "moment":
         if (e.what === "bolt") this.play("thunder", 1, { wet: 0.8, duck: 0.3 });
         else if (e.what === "storm") this.play("thunder", 0.5, { rate: 0.8, wet: 1 });
-        else if (["steps", "sea", "lie-down", "wake", "eye", "lean"].includes(e.what)) this.play("moan", e.what === "eye" ? 1 : 0.7, { wet: 1, duck: 0.5 });
+        else if (["steps", "sea", "lie-down", "wake", "eye", "lean"].includes(e.what))
+          this.play("moan", e.what === "eye" ? 1 : 0.7, { wet: 1, duck: 0.5 });
         else if (e.what === "scratch" || e.what === "shake") this.play("shudder", 1, { wet: 0.8 });
-        else if (e.what === "birds" || e.what === "flock" || e.what === "bird") for (let i = 0; i < 4; i++) this.play("wing", 0.6, { after: i * 0.21 });
+        else if (e.what === "birds" || e.what === "flock" || e.what === "bird")
+          for (let i = 0; i < 4; i++) this.play("wing", 0.6, { after: i * 0.21 });
         else if (e.what === "family") this.play("little", 0.8, { wet: 0.8 });
         break;
       case "done":
         this.play("you", 1, { wet: 1, after: 0.2 });
-        this.play("family", 0.7 - 0.3 * this.far, { wet: 1.3, after: 1.1, dull: 6500 - 4200 * this.far });
+        this.play("family", 0.7 - 0.3 * this.far, {
+          wet: 1.3,
+          after: 1.1,
+          dull: 6500 - 4200 * this.far,
+        });
         break;
     }
   }
@@ -283,9 +334,14 @@ export class Sounds {
     const { ctx: c, rush } = this;
     if (!c || !rush) return;
     const speed = Math.hypot(g.v.x, g.v.y, g.v.z);
-    const k = g.mode === "down" || g.mode === "done" ? 0 : Math.max(0, Math.min(1, (speed - 5) / 13));
+    const k =
+      g.mode === "down" || g.mode === "done" ? 0 : Math.max(0, Math.min(1, (speed - 5) / 13));
     const t = c.currentTime;
-    rush.gain.gain.setTargetAtTime(k * k * 0.75 + Math.min(0.35, Math.hypot(g.wind.x, g.wind.z) * 0.05), t, 0.08);
+    rush.gain.gain.setTargetAtTime(
+      k * k * 0.75 + Math.min(0.35, Math.hypot(g.wind.x, g.wind.z) * 0.05),
+      t,
+      0.08,
+    );
     rush.tone.frequency.setTargetAtTime(420 + k * 4200, t, 0.08);
     this.slide?.gain.setTargetAtTime(g.mode === "slide" ? 0.75 : 0, t, 0.05);
     if (g.mode === "wall" && g.time > this.stride) {

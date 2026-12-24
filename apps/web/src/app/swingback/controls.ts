@@ -48,8 +48,10 @@ export class Controls {
     this.thumb.dx = this.input.x * FULL;
     this.thumb.dy = -this.input.y * FULL;
     // Slide past the end and the middle comes along, so turning back answers at once.
-    if (Math.abs(e.clientX - this.from.x) > FULL) this.from.x = e.clientX - Math.sign(e.clientX - this.from.x) * FULL;
-    if (Math.abs(e.clientY - this.from.y) > FULL) this.from.y = e.clientY - Math.sign(e.clientY - this.from.y) * FULL;
+    if (Math.abs(e.clientX - this.from.x) > FULL)
+      this.from.x = e.clientX - Math.sign(e.clientX - this.from.x) * FULL;
+    if (Math.abs(e.clientY - this.from.y) > FULL)
+      this.from.y = e.clientY - Math.sign(e.clientY - this.from.y) * FULL;
   };
   private up = (e: PointerEvent) => {
     if (e.pointerId !== this.pointer) return;
@@ -60,7 +62,11 @@ export class Controls {
 
   private key = (e: KeyboardEvent) => {
     if (!this.active || e.ctrlKey || e.metaKey || e.altKey) return;
-    if ((e.target as HTMLElement).closest?.("input, select, textarea, button, a") && e.code !== "KeyP") return;
+    if (
+      (e.target as HTMLElement).closest?.("input, select, textarea, button, a") &&
+      e.code !== "KeyP"
+    )
+      return;
     if (e.code === "KeyP" || e.code === "Escape") {
       this.on.pause();
       return;
@@ -103,4 +109,16 @@ export class Controls {
     window.removeEventListener("blur", this.drop);
   }
 }
-const MINE = new Set(["Space", "KeyJ", "Enter", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "KeyA", "KeyD", "KeyW", "KeyS"]);
+const MINE = new Set([
+  "Space",
+  "KeyJ",
+  "Enter",
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "ArrowDown",
+  "KeyA",
+  "KeyD",
+  "KeyW",
+  "KeyS",
+]);

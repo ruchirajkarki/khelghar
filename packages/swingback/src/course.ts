@@ -182,7 +182,11 @@ export class Path {
       while (k < all.length - 1 && all[k + 1][0] <= s) k++;
       const [a, b] = [all[k], all[Math.min(k + 1, all.length - 1)]];
       raw.push(
-        b[0] > a[0] ? lerp(a[1], b[1], clamp((s - a[0]) / (b[0] - a[0]), 0, 1)) : s < a[0] ? a[1] : b[1],
+        b[0] > a[0]
+          ? lerp(a[1], b[1], clamp((s - a[0]) / (b[0] - a[0]), 0, 1))
+          : s < a[0]
+            ? a[1]
+            : b[1],
       );
     }
     const at = (list: number[], i: number) => list[clamp(i, 0, list.length - 1)];

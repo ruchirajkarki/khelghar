@@ -20,10 +20,16 @@ import { GiantEye } from "./eyeball";
 import { Outside } from "./outside";
 import { type Level, QUALITY } from "./quality";
 import { SCENERY } from "./scenery";
-import { leafy, newAir, solid, type Stack } from "./surfaces";
+import { leafy, newAir, type Stack, solid } from "./surfaces";
 import { World } from "./world";
 
-export const COAT = { you: "#e9c793", mother: "#c9a06a", father: "#3a3029", little: "#e7cb98", ghost: "#8fb4c4" };
+export const COAT = {
+  you: "#e9c793",
+  mother: "#c9a06a",
+  father: "#3a3029",
+  little: "#e7cb98",
+  ghost: "#8fb4c4",
+};
 /** Where on the giant each place is: along its back at the start and end, and how high. In the model's units. */
 const ON: Record<string, [number, number, number]> = {
   tail: [-10.5, -4.5, 0.2],
@@ -98,10 +104,14 @@ export class Stage {
     private level: Level,
     private on: StageEvents,
   ) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: level !== "low", powerPreference: "high-performance" });
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: level !== "low",
+      powerPreference: "high-performance",
+    });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.info.autoReset = false;
-    this.renderer.domElement.style.cssText = "display:block;width:100%;height:100%;touch-action:none";
+    this.renderer.domElement.style.cssText =
+      "display:block;width:100%;height:100%;touch-action:none";
     host.appendChild(this.renderer.domElement);
     this.assets = new Assets(this.renderer);
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
@@ -179,7 +189,10 @@ export class Stage {
     await new Promise((r) => setTimeout(r, 4000));
     if (this.gone || !this.stack) return;
     try {
-      const [c, r] = await Promise.all([this.assets.texture("surfaces-1024-colour"), this.assets.texture("surfaces-1024-relief")]);
+      const [c, r] = await Promise.all([
+        this.assets.texture("surfaces-1024-colour"),
+        this.assets.texture("surfaces-1024-relief"),
+      ]);
       if (this.gone || !this.stack || !this.quality.fine) return;
       this.stack.colour.value = c;
       this.stack.relief.value = r;
@@ -191,7 +204,10 @@ export class Stage {
   }
 
   private async makeApe(tint: string, far: boolean) {
-    const [g, skin] = await Promise.all([this.assets.file(far ? "gibbon-far" : this.quality.fur === "near" ? "gibbon" : "gibbon-far"), this.assets.skin("gibbon")]);
+    const [g, skin] = await Promise.all([
+      this.assets.file(far ? "gibbon-far" : this.quality.fur === "near" ? "gibbon" : "gibbon-far"),
+      this.assets.skin("gibbon"),
+    ]);
     return new Ape(g.scene, skin, this.air, tint, this.quality.relief && !far);
   }
 
@@ -234,9 +250,23 @@ export class Stage {
     root.add(world.group);
     const outside = new Outside(sc, photo, air, root);
     const effects = new Effects(root, air, quality.motes, sc.rain ?? 0, sc.outside === "none");
-    const flying = birdFile && birdSkin ? new Birds(course, birdFile.scene, birdSkin, air, root) : new Birds({ ...course, holds: [] } as Course, new THREE.Group(), null as never, air, root);
+    const flying =
+      birdFile && birdSkin
+        ? new Birds(course, birdFile.scene, birdSkin, air, root)
+        : new Birds(
+            { ...course, holds: [] } as Course,
+            new THREE.Group(),
+            null as never,
+            air,
+            root,
+          );
     const horn = course.holds.some((h) => h.kind === "claw")
-      ? this.assets.part("claw").map((p) => ({ geometry: p.geometry, material: solid(p.surface, this.stack!, air, quality.relief) }))
+      ? this.assets
+          .part("claw")
+          .map((p) => ({
+            geometry: p.geometry,
+            material: solid(p.surface, this.stack!, air, quality.relief),
+          }))
       : [];
     const claws = new Claws(course, horn, root);
     let giant: Giant | null = null;
@@ -247,7 +277,13 @@ export class Stage {
       giant.group.scale.setScalar(BIG);
       root.add(giant.group);
     }
-    const eye = course.moments.some((m) => m.what === "eye") ? new GiantEye(course, solid("hide.moss", this.stack!, air, quality.relief, { tint: "#b9a48c" }), root) : null;
+    const eye = course.moments.some((m) => m.what === "eye")
+      ? new GiantEye(
+          course,
+          solid("hide.moss", this.stack!, air, quality.relief, { tint: "#b9a48c" }),
+          root,
+        )
+      : null;
     const family: Ape[] = [];
     if (course.moments.some((m) => m.what === "family"))
       for (const t of [COAT.father, COAT.mother, COAT.little]) {
@@ -259,7 +295,20 @@ export class Stage {
     if (this.gone) return;
     this.scene.add(root);
     if (!this.ape.group.parent) this.scene.add(this.ape.group);
-    this.set = { id: look, course, world, outside, effects, birds: flying, claws, eye, giant, woods, family, root };
+    this.set = {
+      id: look,
+      course,
+      world,
+      outside,
+      effects,
+      birds: flying,
+      claws,
+      eye,
+      giant,
+      woods,
+      family,
+      root,
+    };
     this.fit();
     this.eye.cut();
   }
@@ -382,10 +431,22 @@ export class Stage {
     const { gait } = game;
     const heave = rise(game.sinceStep, gait.every, gait.heave);
     air.uTime.value = time;
-    air.uWind.value.set(game.wind.x * 0.05, 0, game.wind.z * 0.05, Math.min(1.2, 0.25 + Math.hypot(game.wind.x, game.wind.z) * 0.12));
-    air.uThick.value.set(set.world.scenery.air[0], set.world.scenery.air[1], path.lineAt(game.s) + set.world.scenery.air[2]);
+    air.uWind.value.set(
+      game.wind.x * 0.05,
+      0,
+      game.wind.z * 0.05,
+      Math.min(1.2, 0.25 + Math.hypot(game.wind.x, game.wind.z) * 0.12),
+    );
+    air.uThick.value.set(
+      set.world.scenery.air[0],
+      set.world.scenery.air[1],
+      path.lineAt(game.s) + set.world.scenery.air[2],
+    );
     // The footfall runs through the forest from behind.
-    air.uRipple.value.set(-20 + game.sinceStep * 95, gait.every ? gait.heave * 0.9 * Math.exp(-game.sinceStep * 0.9) : 0);
+    air.uRipple.value.set(
+      -20 + game.sinceStep * 95,
+      gait.every ? gait.heave * 0.9 * Math.exp(-game.sinceStep * 0.9) : 0,
+    );
 
     this.ape.update(game, dt, this.input.hold);
     if (this.view === "play") this.eye.update(game, dt, time, heave);
@@ -408,17 +469,37 @@ export class Stage {
     this.lamp.position.copy(com).add(t0.set(game.fwd.x * 5, 3.5, game.fwd.z * 5));
 
     fwd.set(game.fwd.x, 0, game.fwd.z);
-    set.outside.update(cam.position, fwd, game.lean, heave, 9 + (gait.every ? 22 * Math.exp(-game.sinceStep) : -9), dt, this.eye.calm);
+    set.outside.update(
+      cam.position,
+      fwd,
+      game.lean,
+      heave,
+      9 + (gait.every ? 22 * Math.exp(-game.sinceStep) : -9),
+      dt,
+      this.eye.calm,
+    );
     this.tide(game, dt);
     this.placeGiant(game, dt);
 
     const [r, l] = this.hands;
     r.copy(com).add(t0.set(game.right.x * 0.35, 1.2, game.right.z * 0.35));
     l.copy(com).add(t0.set(-game.right.x * 0.35, 1.2, -game.right.z * 0.35));
-    set.effects.update(time, dt, cam, this.hands, game.mode === "air" ? Math.max(0, game.flow - 0.25) : 0, game.wind.y);
+    set.effects.update(
+      time,
+      dt,
+      cam,
+      this.hands,
+      game.mode === "air" ? Math.max(0, game.flow - 0.25) : 0,
+      game.wind.y,
+    );
     if (game.target && game.mode === "air") {
       game.handhold(v0, game.target, game.p);
-      set.effects.aim(v0, Math.max(0, Math.hypot(v0.x - com.x, v0.y - com.y, v0.z - com.z) - TUNING.arm), cam, dt);
+      set.effects.aim(
+        v0,
+        Math.max(0, Math.hypot(v0.x - com.x, v0.y - com.y, v0.z - com.z) - TUNING.arm),
+        cam,
+        dt,
+      );
     } else set.effects.aim(null, 0, cam, dt);
     if (!this.quality.shadow) {
       const g = path.lineAt(game.s) + set.world.groundAt(game.s, path.across(game.p, game.s));
@@ -457,7 +538,11 @@ export class Stage {
     giant.walk(this.stride, game.gait.every ? 1 : 0.1, this.time);
     // It walks toward -z, whichever way the path on its back winds.
     giant.group.rotation.set(0, Math.PI / 2, 0);
-    giant.group.position.set(game.p.x, game.course.path.lineAt(game.s) - 30 - high * BIG, game.p.z + x * BIG);
+    giant.group.position.set(
+      game.p.x,
+      game.course.path.lineAt(game.s) - 30 - high * BIG,
+      game.p.z + x * BIG,
+    );
   }
   private stride = 0;
 
@@ -473,7 +558,15 @@ export class Stage {
       course.path.place(v0, last.s + 8, (k - 0.5) * 9, last.h + (i === 2 ? 0.1 : 0));
       t0.set(v0.x, v0.y, v0.z);
       t1.set(-this.game!.fwd.x, 0, -this.game!.fwd.z);
-      f.rest(t0, t1, this.game!.s > course.end - 40 || i === 2 ? "cheer" : "sit", this.time, dt, i * 2.1, com);
+      f.rest(
+        t0,
+        t1,
+        this.game!.s > course.end - 40 || i === 2 ? "cheer" : "sit",
+        this.time,
+        dt,
+        i * 2.1,
+        com,
+      );
     });
   }
 
@@ -509,7 +602,11 @@ export class Stage {
     const yaw = path.yawAt(game.s);
     const swing = Math.sin(a) * 0.75 + (this.view === "family" ? Math.PI : 0.15);
     const d = (this.view === "family" ? 11 : 8.5) * tall;
-    cam.position.set(v0.x + Math.sin(yaw + swing) * d, v0.y + 1 + (this.view === "family" ? 1.6 : 0), v0.z - Math.cos(yaw + swing) * d);
+    cam.position.set(
+      v0.x + Math.sin(yaw + swing) * d,
+      v0.y + 1 + (this.view === "family" ? 1.6 : 0),
+      v0.z - Math.cos(yaw + swing) * d,
+    );
     cam.lookAt(v0.x, v0.y + (tall > 1 ? 1.4 : 0.6), v0.z);
     if (cam.fov !== 48) {
       cam.fov = 48;

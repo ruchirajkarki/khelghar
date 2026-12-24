@@ -19,9 +19,36 @@ export interface Quality {
 }
 
 export const QUALITY: Record<Level, Quality> = {
-  low: { ratio: 1, shadow: 0, far: 95, growth: 0.5, fine: false, relief: false, motes: 60, fur: "far" },
-  medium: { ratio: 1.5, shadow: 1024, far: 125, growth: 0.75, fine: true, relief: true, motes: 130, fur: "near" },
-  high: { ratio: 2, shadow: 2048, far: 170, growth: 1, fine: true, relief: true, motes: 240, fur: "near" },
+  low: {
+    ratio: 1,
+    shadow: 0,
+    far: 95,
+    growth: 0.5,
+    fine: false,
+    relief: false,
+    motes: 60,
+    fur: "far",
+  },
+  medium: {
+    ratio: 1.5,
+    shadow: 1024,
+    far: 125,
+    growth: 0.75,
+    fine: true,
+    relief: true,
+    motes: 130,
+    fur: "near",
+  },
+  high: {
+    ratio: 2,
+    shadow: 2048,
+    far: 170,
+    growth: 1,
+    fine: true,
+    relief: true,
+    motes: 240,
+    fur: "near",
+  },
 };
 
 /** A guess from what the browser says about the device. It drops by itself if this was too hopeful. */

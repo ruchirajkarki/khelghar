@@ -167,7 +167,15 @@ void main() {
   private uMove: { value: number };
 
   /** roll and heave come from the giant: everything outside tips the other way. */
-  update(eye: THREE.Vector3, forward: THREE.Vector3, roll: number, heave: number, pace: number, dt: number, still: boolean) {
+  update(
+    eye: THREE.Vector3,
+    forward: THREE.Vector3,
+    roll: number,
+    heave: number,
+    pace: number,
+    dt: number,
+    still: boolean,
+  ) {
     this.moved += pace * dt;
     this.uMove.value = -this.moved;
     this.flash.value *= Math.exp(-dt * 7);
@@ -176,7 +184,11 @@ void main() {
     if (!still) this.group.position.y -= heave * 9;
     if (this.sea) {
       this.sea.visible = this.seaLevel > -900;
-      this.sea.position.set(Math.round(eye.x / 25) * 25, this.seaLevel - heave * 0.7, Math.round(eye.z / 25) * 25);
+      this.sea.position.set(
+        Math.round(eye.x / 25) * 25,
+        this.seaLevel - heave * 0.7,
+        Math.round(eye.z / 25) * 25,
+      );
       this.land.visible = !this.sea.visible;
     }
   }

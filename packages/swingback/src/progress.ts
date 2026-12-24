@@ -31,13 +31,17 @@ export const newProgress = (): Progress => ({
   ghost: true,
 });
 
-const num = (x: unknown, hi = 1e7) => (typeof x === "number" && Number.isFinite(x) ? Math.max(0, Math.min(hi, x)) : 0);
+const num = (x: unknown, hi = 1e7) =>
+  typeof x === "number" && Number.isFinite(x) ? Math.max(0, Math.min(hi, x)) : 0;
 
 export function readProgress(raw: unknown, ids: readonly string[]): Progress {
   const p = newProgress();
   if (!raw || typeof raw !== "object") return p;
   const o = raw as Record<string, unknown>;
-  const places = (o.places && typeof o.places === "object" ? o.places : {}) as Record<string, unknown>;
+  const places = (o.places && typeof o.places === "object" ? o.places : {}) as Record<
+    string,
+    unknown
+  >;
   for (const id of ids) {
     const b = places[id] as Record<string, unknown> | undefined;
     if (!b || typeof b !== "object" || !num(b.score)) continue;
@@ -45,7 +49,9 @@ export function readProgress(raw: unknown, ids: readonly string[]): Progress {
       score: Math.round(num(b.score)),
       seconds: num(b.seconds),
       falls: Math.round(num(b.falls)),
-      suns: Array.isArray(b.suns) ? [...new Set(b.suns.filter((x) => x === 0 || x === 1 || x === 2))].sort() as number[] : [],
+      suns: Array.isArray(b.suns)
+        ? ([...new Set(b.suns.filter((x) => x === 0 || x === 1 || x === 2))].sort() as number[])
+        : [],
     };
   }
   const r = o.resting as { place?: unknown; rest?: unknown } | null;
@@ -53,7 +59,12 @@ export function readProgress(raw: unknown, ids: readonly string[]): Progress {
     p.resting = { place: r.place as string, rest: Math.floor(num(r.rest, 40)) };
   const d = o.daily as Record<string, unknown> | null;
   if (d && typeof d === "object" && typeof d.key === "string" && /^\d{4}-\d\d-\d\d$/.test(d.key))
-    p.daily = { key: d.key, score: Math.round(num(d.score)), streak: Math.round(num(d.streak, 9999)), days: Math.round(num(d.days, 9999)) };
+    p.daily = {
+      key: d.key,
+      score: Math.round(num(d.score)),
+      streak: Math.round(num(d.streak, 9999)),
+      days: Math.round(num(d.days, 9999)),
+    };
   p.ended = o.ended === true;
   if (o.quality === "low" || o.quality === "medium" || o.quality === "high") p.quality = o.quality;
   p.calm = o.calm === true;
@@ -88,7 +99,12 @@ export function finishDaily(p: Progress, key: string, score: number): Progress {
   const yesterday = new Date(Date.parse(key) - 86_400_000).toISOString().slice(0, 10);
   return {
     ...p,
-    daily: { key, score, streak: d?.key === yesterday ? d.streak + 1 : 1, days: (d?.days ?? 0) + 1 },
+    daily: {
+      key,
+      score,
+      streak: d?.key === yesterday ? d.streak + 1 : 1,
+      days: (d?.days ?? 0) + 1,
+    },
   };
 }
 
@@ -100,7 +116,7 @@ export const LEAVES: Record<string, [number, number]> = {
   spine: [5700, 8200],
   ears: [6100, 8400],
   crown: [6600, 9000],
-  daily: [3600, 5200],
+  daily: [4300, 6000],
 };
 export function leavesFor(id: string, score: number): 0 | 1 | 2 | 3 {
   if (score <= 0) return 0;
