@@ -141,6 +141,27 @@ export const CREDITS: CreditSection[] = [
         note: "Self-hosted from apps/web/public/fonts, with the licence text. Unchanged.",
       },
       {
+        id: "loopwright-sounds",
+        name: "Coaster, crowd, weather and machine recordings on Freesound",
+        by: "Andriejus, AnthonyRamirez, bvaudio, CHallSmith, craigsmith, DiscoverSound, ericnorcross81, esperar, fran_marenco, frodeims, FunWithSound, Further_Roman, gsparrysound, jakubp.jp, JWS24, LadyImperatrix, Latawoo, melisandepope, monotraum, MPooman, Mrthenoronha, Sadiquecat, Sanderboah, sevenbsb, tec_studio, thenudo, Topschool, TRP, unfa, Urkki69 and YannSauvin",
+        usedIn: "Everything you hear in Half a Coaster",
+        license: "CC0 1.0 (each recording, checked on its own page)",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://freesound.org/",
+        note: "Changed: cut, filtered, made mono, levelled and looped. Every recording's number is listed in apps/web/scripts/art/loopwright/sounds.py.",
+      },
+      {
+        id: "loopwright-surfaces",
+        name: "Photographed surfaces and skies from Poly Haven",
+        by: "Poly Haven: Rob Tuytel, Greg Zaal, Jarod Guest, Dimitrios Savva, Dario Barresi, Amal Kumar, Jenelle van Heerden, Rico Cilliers, Charlotte Baglioni, Sergej Majboroda, Matterfield and colormass",
+        usedIn:
+          "Brick, stone, wood, metal, sand and rock on the models of Half a Coaster, and its skies",
+        license: "CC0 1.0",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://polyhaven.com/license",
+        note: "Changed: made smaller, evened out, recoloured and compressed. The names are listed in apps/web/scripts/art/loopwright/textures.py. The models are our own.",
+      },
+      {
         id: "wobblekin-tide",
         name: "Water over rocks as tide recedes",
         by: "earthcalling (PDSounds, via Wikimedia Commons)",

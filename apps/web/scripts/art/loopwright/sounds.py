@@ -19,10 +19,10 @@ from scipy.ndimage import uniform_filter1d
 from scipy.signal import butter, sosfilt, sosfiltfilt
 
 SOURCES = {
-    "ratchet": 171510, "coaster": 535910, "onboard": 588642, "wheels": 438768, "park": 486175, "park2": 98181,
-    "girl": 575675, "scream": 360465, "joy": 801291, "man": 557125, "woohoo": 468898, "kid": 620397, "laugh": 434108, "yawn": 447460,
+    "ratchet": 171510, "onboard": 588642, "wheels": 438768, "park": 486175, "park2": 98181,
+    "girl": 575675, "scream": 360465, "joy": 801291, "man": 557125, "woohoo": 468898, "kid": 620397, "laugh": 434108,
     "gasp": 480774, "cheer": 480725, "clap": 738152, "carwind": 439242, "harbour": 208074, "storm": 616222, "thunder": 796529,
-    "factory": 790753, "press": 866648, "desert": 675710, "steam": 470646, "whistle": 870876, "highwind": 575268, "rocket": 803852,
+    "factory": 790753, "press": 866648, "desert": 675710, "whistle": 870876, "highwind": 575268, "rocket": 803852,
     "fireworks": 212671, "generator": 367176, "night": 425425, "burner": 778358, "hammer": 662889, "iron": 371353, "wrench": 349398,
     "crash": 717566, "splash": 560886, "bell": 582523, "tick": 543692,
 }
