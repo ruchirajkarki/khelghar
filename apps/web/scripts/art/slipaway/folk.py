@@ -134,7 +134,7 @@ def face(who, jaw=1.0, nose=1.0, age=0.0):
 
 
 COLORS = dict(
-    skin="#b9795a", lips="#93493f", eye="#e6e0d6", hair="#4a4038", shoe="#1d1a18", sole="#2e2a28", belt="#241c16", metal="#b9b3a4",
+    skin="#b9795a", lips="#a35a4a", eye="#e6e0d6", hair="#4a4038", shoe="#1d1a18", sole="#2e2a28", belt="#241c16", metal="#b9b3a4",
 )
 
 
@@ -168,12 +168,23 @@ def painter(who, colors):
 
 
 def make(who, name, colors, tris):
-    m = sculpt(who.body, (-0.36, -0.02, -0.72), (0.36, 1.92, 0.72), 0.011 if DRAFT else 0.0065, tris, NAMES, SIZE, 0.035)
+    v, t = polygonise(who.body.field, (-0.36, -0.02, -0.72), (0.36, 1.92, 0.72), 0.011 if DRAFT else 0.0065, tris)
+    n = gradient(who.body.field, v, 0.004)
+    w = who.body.weights(v, NAMES, 0.035)
     at = Atlas(SIZE)
-    at.add(m, (0, 0, 1, 1), field=who.body.field, paint=painter(who, colors), reach=0.09, slide=0.02)
+    how = dict(field=who.body.field, paint=painter(who, colors), reach=0.09, slide=0.02)
+    # The face gets a quarter of the texture to itself.
+    up = v[t][:, :, 1].min(1) > 1.5
+    ms = []
+    for pick, rect in ((up, (0, 0, 0.5, 0.5)), (~up, (0, 0.5, 1, 1))):
+        q = t[pick]
+        ids = np.unique(q)
+        src, t2, uv = unwrap(v[ids], np.searchsorted(ids, q), SIZE // 2, 3)
+        m = Mesh(v[ids][src], t2, uv, n[ids][src], w[ids][src])
+        ms.append(at.add(m, rect, **how))
     at.save(OUT, name)
     g = Glb()
-    g.mesh(name, [(m, name)], BONES)
+    g.mesh(name, [(join(*ms), name)], BONES)
     g.save(f"{OUT}/{name}.glb")
 
 
@@ -215,7 +226,7 @@ def pell_marks(p, n, rgb, is_):
 
 
 pell.marks = pell_marks
-make(pell, "guard", dict(jumper="#24384a", ribbing="#1c2c3c", trousers="#23262b", shirt="#b9c2c6", tie="#2a1f2c", hair="#a49c92", cap="#1b2733", band="#0e1319", peak="#0c0d10", skin="#c08a6c"), 9000)
+make(pell, "guard", dict(jumper="#24384a", ribbing="#1c2c3c", trousers="#23262b", shirt="#b9c2c6", tie="#2a1f2c", hair="#a49c92", cap="#1b2733", band="#0e1319", peak="#0c0d10", skin="#c08a6c", lips="#a86c56"), 9000)
 
 # --- Dot -------------------------------------------------------------------------
 
@@ -224,8 +235,13 @@ dot_.top, dot_.legs, dot_.sleeve, dot_.cuff, dot_.glove, dot_.iris = "shirt", "t
 frame(dot_, belly=0.015, narrow=0.92, bust=1)
 face(dot_, jaw=0.94, nose=0.95)
 # Tabard with a pocket.
-dot_.add(block((0.02, 1.14, 0), (0.15, 0.26, 0.15), 0.1), "spine", "apron", 0.03)
-dot_.add(block((0.155, 1.03, 0), (0.016, 0.065, 0.095), 0.012), "spine", "apron", 0.01)
+trunk = Body()
+for shape, bone, melt, both in dot_.body.parts[:5]:
+    trunk.add(shape, bone, melt, both)
+# It lies over whatever is underneath, front and back, open at the sides.
+tabard = lambda p: np.maximum(trunk.base(p) - 0.013 - 0.02 * smooth(1.0, 0.8, p[:, 1]), np.maximum(np.maximum(0.8 - p[:, 1], p[:, 1] - 1.41 - 0.06 * smooth(0.05, 0.1, np.abs(p[:, 2]))), np.abs(p[:, 2]) - 0.135) * 0.9)
+dot_.add(tabard, "spine", "apron", 0.006)
+dot_.add(block((0.15, 1.02, 0), (0.014, 0.06, 0.09), 0.012), "spine", "apron", 0.01)
 # Hair in a bun, fringe, and big headphones.
 dot_.add(egg((-0.03, 1.715, 0), (0.098, 0.097, 0.09)), "head", "hair", 0.012)
 dot_.add(egg((0.05, 1.752, 0.02), (0.05, 0.026, 0.05), -0.5), "head", "hair", 0.02, True)

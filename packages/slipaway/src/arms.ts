@@ -133,10 +133,10 @@ export class Arms {
   }
 
   private outward(m: Arm) {
-    const { heading, n } = this.body;
-    norm(cross(this.right, heading, n));
+    const { face, n } = this.body;
+    norm(cross(this.right, face, n));
     set(this.out, 0, 0, 0);
-    add(this.out, heading, Math.cos(m.angle));
+    add(this.out, face, Math.cos(m.angle));
     add(this.out, this.right, Math.sin(m.angle));
     return this.out;
   }
@@ -204,7 +204,13 @@ export class Arms {
     const { body } = this;
     // Where this foot would like to be.
     const tuck = body.match > 0.4 && body.pace < 0.3 ? smooth(0.4, 1, body.match) : 0;
-    const spread = mix(0.56 + 0.07 * Math.sin(m.phase * 3), 0.3, tuck) * (1 + 0.45 * body.squeeze);
+    const spread =
+      mix(
+        0.56 + 0.07 * Math.sin(m.phase * 3),
+        body.shape ? (body.shape === "snow" ? 0.3 : 0.2) : 0.32,
+        tuck,
+      ) *
+      (1 + 0.45 * body.squeeze);
     copy(this.a, body.pos);
     add(this.a, this.out, spread);
     add(this.a, body.vel, Math.min(0.17, 0.4 / Math.max(1, body.pace)));

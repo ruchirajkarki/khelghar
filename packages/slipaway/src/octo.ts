@@ -113,6 +113,8 @@ export class Octo {
   n = v3(0, 1, 0);
   /** Which way it is going, along the surface. */
   heading = v3(0, 0, -1);
+  /** Which way its eyes face: along the ground forwards, but jetting, backside first. */
+  face = v3(0, 0, -1);
   mode: Mode = "swim";
   /** 1 soaked, 0 dry. */
   wet = 1;
@@ -251,6 +253,27 @@ export class Octo {
     else this.fly(inp, press, dt);
     this.water(dt);
     this.skin(inp, dt);
+    this.turnFace(dt);
+  }
+
+  private turnFace(dt: number) {
+    const { n, face } = this;
+    const back = this.mode === "swim" && this.pace > 0.9 ? -1 : 1;
+    copy(this.a, this.heading);
+    scale(this.a, back);
+    flatten(this.a, n);
+    flatten(face, n);
+    if (len(face) < 0.05) copy(face, this.a);
+    if (len(face) < 0.05) return;
+    norm(face);
+    if (len(this.a) < 0.05) return;
+    norm(this.a);
+    cross(this.c, n, face);
+    const angle = Math.atan2(dot(this.a, this.c), dot(this.a, face));
+    const go = clamp(angle * Math.min(1, dt * 9), -8 * dt, 8 * dt);
+    scale(face, Math.cos(go));
+    add(face, this.c, Math.sin(go));
+    norm(face);
   }
 
   private grip(inp: Input, press: boolean, dt: number) {
@@ -707,7 +730,7 @@ export class Octo {
 
   /** Right-hand side of the body, along the surface. */
   right(out: V3): V3 {
-    return norm(cross(out, this.heading, this.n));
+    return norm(cross(out, this.face, this.n));
   }
 }
 

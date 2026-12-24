@@ -49,3 +49,4 @@ dist/
 # mutation testing (StrykerJS)
 **/reports/mutation/
 .stryker-tmp/
+__pycache__/

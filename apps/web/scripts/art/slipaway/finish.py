@@ -8,7 +8,7 @@ import sys
 from kit import *
 
 RAW, OUT = sys.argv[1:3]
-RANGE = 4.0
+RANGE = 1.5
 
 
 def encode(l):

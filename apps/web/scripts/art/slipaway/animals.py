@@ -173,7 +173,7 @@ def sealion():
 
     def paint(p, n):
         q = mirror(p)
-        c = mix(lin("#5a4030"), lin("#8a6a4c"), smooth(-0.2, 0.6, fbm(p, 5, 3, 3)) * 0.6 + 0.4 * smooth(0.0, -0.8, n[:, 1]))
+        c = mix(lin("#5a4030"), lin("#8a6a4c"), smooth(-0.6, 0.9, fbm(p, 7, 3, 3)) * 0.45 + 0.4 * smooth(0.0, -0.8, n[:, 1]))
         c = mix(c, lin("#2a1d18"), np.maximum(smooth(0.13, 0.05, p[:, 1]) * smooth(0.25, 0.34, np.abs(p[:, 2])), smooth(-0.8, -0.95, p[:, 0])))
         c = mix(c, lin("#9c8062"), 0.6 * smooth(0.62, 0.7, p[:, 0]))
         c = mix(c, lin("#120d0c"), ball(p, (0.746, 0.992, 0), 0.016, 0.022))
@@ -231,9 +231,9 @@ def whaleshark():
         s = np.arctan2(p[:, 1] + 0.3, np.abs(p[:, 2])) if False else p[:, 1] * 0.9 + np.abs(p[:, 2]) * 0.0
         u = np.stack([p[:, 0] * g * 0.62, (np.arctan2(q[:, 2], p[:, 1] + 0.12)) * 3.1, 0 * p[:, 0]], 1).astype(F)
         k = np.floor(u + 0.5)
-        jitter = 0.16 * np.stack([noise(k.astype(F) + 0.5, 0.77, 3), noise(k.astype(F) + 0.5, 0.77, 6), 0 * p[:, 0]], 1)
+        jitter = 0.3 * np.stack([noise(k.astype(F) + 0.5, 0.77, 3), noise(k.astype(F) + 0.5, 0.77, 6), 0 * p[:, 0]], 1)
         d = np.linalg.norm(u - k - jitter, axis=1)
-        dots = smooth(0.23, 0.15, d)
+        dots = smooth(0.0, 0.06, 0.2 + 0.09 * noise(k.astype(F) + 0.5, 0.77, 9) - d)
         bars = smooth(0.1, 0.04, np.abs((p[:, 0] * g * 0.62) % 1.0 - 0.5 + 0.06 * noise(p, 6, 4))) * 0.45
         c = mix(c, lin("#d9e0d6"), np.maximum(dots, bars) * top * 0.9)
         gill = smooth(0.022, 0.006, np.min([np.abs(p[:, 0] - x + 0.15 * p[:, 1] ** 2) for x in (1.02, 1.12, 1.22, 1.32, 1.42)], axis=0)) * smooth(0.4, 0.5, np.abs(p[:, 2])) * smooth(-0.32, -0.2, p[:, 1]) * smooth(0.28, 0.15, p[:, 1])

@@ -464,10 +464,10 @@ class Atlas:
 
     def save(self, path, name):
         a, b = fill(self.a, self.done), fill(self.b, self.done)
-        # Colour is stored with its shade; the relief keeps both slopes and roughness.
+        # Colour is stored with its shade, and roughness beside it; the relief keeps both slopes.
         rgb = srgb(a[..., :3] * b[..., 3:])
         put = lambda im, tag: Image.fromarray((np.clip(im, 0, 1) * 255 + 0.5).astype(np.uint8)).save(f"{path}/{name}_{tag}.png")
-        put(np.concatenate([rgb, a[..., 3:]], -1), "a")
+        put(np.concatenate([rgb, b[..., 2:3]], -1), "a")
         put(b[..., :3], "b")
 
 

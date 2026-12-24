@@ -3,7 +3,7 @@ sixteen layers that both the rooms and the octopus's skin are painted with.
 
   python textures.py <output folder> <folder for downloads>
 
-surf_<n>_a.png: colour, height. surf_<n>_b.png: normal x, normal y, roughness.
+surf_<n>_a.png: colour, roughness. surf_<n>_b.png: normal x, normal y, height.
 means.json: the average colour of each, for the light bake.
 """
 
@@ -100,8 +100,8 @@ for i, (src, level, keep, contrast, relief) in enumerate(LAYERS):
     n = np.clip((n[..., :2] * 2 - 1) * relief, -1, 1) * 0.5 + 0.5
     r = load(d / "r.jpg", "L")
     r = np.full((SIZE, SIZE), 0.5) if r is None else r
-    a = np.concatenate([np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055), h[..., None]], -1)
-    b = np.concatenate([n, r[..., None]], -1)
+    a = np.concatenate([np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055), r[..., None]], -1)
+    b = np.concatenate([n, h[..., None]], -1)
     for tag, m in (("a", a), ("b", b)):
         Image.fromarray((np.clip(m, 0, 1) * 255 + 0.5).astype(np.uint8)).save(OUT / f"surf_{i}_{tag}.png")
     means.append([float(q) for q in c.mean((0, 1))])

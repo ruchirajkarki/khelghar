@@ -83,7 +83,7 @@ void layFlat(int axis, float layer, vec3 p, vec3 n, vec3 dx, vec3 dy, out vec4 c
   nr = T * q.x + B * q.y + N * sqrt(max(0.05, 1. - dot(q, q)));
   // Lay the relief over the curve of the thing itself.
   nr = normalize(n + (nr - N) );
-  ro = b.g;
+  ro = ca.a;
 }
 void surf(float layer, vec3 p, vec3 n, out vec4 ca, out vec3 nr, out float ro) {
   vec3 a = abs(n); vec3 dx = dFdx(p), dy = dFdy(p);
@@ -226,7 +226,7 @@ export function bakedMaterial(shared: Shared, o: BakedOptions): THREE.MeshStanda
       f,
       "#include <lights_fragment_maps>",
       `vec3 baked = ${map ? "texture2D(uBake, vMap).rgb" : "vLit"};
-      baked = baked * baked * 4. * uBakeGain * mix(.42, 1., keyShade);
+      baked = baked * baked * 1.5 * uBakeGain * mix(.42, 1., keyShade);
       // Bumps catch the light a little, even though the light is baked flat.
       baked *= 1. + .55 * (sNor.y - normalize(vN).y) + .35 * (dot(sNor, normalize(vec3(.4, .1, .5))) - dot(normalize(vN), normalize(vec3(.4, .1, .5))));
       irradiance += max(baked, 0.) * PI;
@@ -393,7 +393,7 @@ export function creatureMaterial(
     f = must(
       f,
       "#include <roughnessmap_fragment>",
-      "float roughnessFactor = clamp(rel.g * roughness, .06, 1.);",
+      "float roughnessFactor = clamp(col.a * roughness, .06, 1.);",
     );
     f = must(
       f,
@@ -501,7 +501,7 @@ export function skinMaterial(shared: Shared, maps: Maps): THREE.MeshStandardMate
     f = must(
       f,
       "#include <roughnessmap_fragment>",
-      "float roughnessFactor = clamp(mix(mix(rel.g * 1.75, rel.g * .62, uWet), sRough, took * .8), .1, 1.);",
+      "float roughnessFactor = clamp(mix(mix(col.a * 1.75, col.a * .62, uWet), sRough, took * .8), .1, 1.);",
     );
     f = must(
       f,
