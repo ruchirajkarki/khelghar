@@ -84,7 +84,7 @@ vec3 swayed(vec3 at, float k) {
 
 type Shader = THREE.WebGLProgramParametersWithUniforms;
 
-function common(shader: Shader, air: Air, world: string, far?: number) {
+function common(shader: Shader, air: Air, world: string, far?: number, from = 150) {
   Object.assign(shader.uniforms, air);
   shader.vertexShader = shader.vertexShader
     .replace("#include <common>", `#include <common>\n${SWAY}`)
@@ -97,7 +97,7 @@ function common(shader: Shader, air: Air, world: string, far?: number) {
       far === undefined
         ? "#include <opaque_fragment>\ngl_FragColor.rgb = throughAir(gl_FragColor.rgb, vAt);"
         : `#include <opaque_fragment>
-if (distance(vAt, cameraPosition) < 150.0) discard;
+if (distance(vAt, cameraPosition) < ${from.toFixed(1)}) discard;
 gl_FragColor.rgb = throughAir(gl_FragColor.rgb, cameraPosition + (vAt - cameraPosition) * ${far.toFixed(3)});`,
     );
 }
@@ -221,7 +221,7 @@ export function leafy(
     envMapIntensity: 0.75,
   });
   m.onBeforeCompile = (shader) => {
-    common(shader, air, placed("aLook.z"), far);
+    common(shader, air, placed("aLook.z"), far, 215);
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nattribute vec3 aLook; varying vec3 vLook;")
       .replace("#include <uv_vertex>", "#include <uv_vertex>\nvLook = aLook;")

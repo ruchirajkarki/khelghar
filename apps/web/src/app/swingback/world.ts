@@ -211,9 +211,9 @@ export class World {
             [f + 0.05, -4],
             [f, 0],
             [f + 0.1, 4],
-            [f + 0.8, top - 5],
-            [f + 3, top - 1],
-            [f + 9, top],
+            [f + 0.9, top - 7],
+            [f + 3.4, top - 3],
+            [f + 9, top - 0.8],
             [f + 24, top - 6],
           ];
           const [wu, wh] = rows[Math.min(i, 9)];
