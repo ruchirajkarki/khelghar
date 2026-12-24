@@ -16,8 +16,12 @@ pack() { npx --yes gltfpack@1 -i "$1" -o "$2" -kn -km -kv -cc -vp 14 -vtf -vn 9 
 
 for f in guard cleaner penguin crab sealion whaleshark gull; do pack "$raw/$f.glb" "$m/$f.glb"; done
 # These are measured in the shaders, so their places stay plain numbers.
-for f in octopus small moving; do pack "$raw/$f.glb" "$m/$f.glb" -vpf; done
-pack "$raw/octopus.glb" "$m/octopus-low.glb" -vpf -si 0.45
+for f in small moving; do pack "$raw/$f.glb" "$m/$f.glb" -vpf; done
+pack "$raw/octopus.glb" "$m/octopus.glb" -vpf -si 0.5
+pack "$raw/octopus.glb" "$m/octopus-low.glb" -vpf -si 0.26
+# Shoals of small fish, and the Great Tank seen through the hall's window.
+pack "$raw/small.glb" "$m/shoal.glb" -vpf -si 0.3 -sa
+pack "$rooms/tank.glb" "$m/tank-far.glb" -vp 16 -si 0.22 -sa
 pack "$raw/guard.glb" "$m/guard-low.glb" -si 0.45
 for f in "$rooms"/*.glb; do pack "$f" "$m/$(basename "$f")" -vp 16; done
 cp "$rooms"/*.webp "$t/"

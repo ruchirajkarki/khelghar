@@ -273,20 +273,26 @@ const DUCT: [number, number] = [5.35, 6.15];
 
 function vents(p: Plan) {
   p.in("vents");
+  // Room by room, not one big box: what lies between the ducts isn't inside them.
+  for (const [x0, x1, z0, z1, y1] of [
+    [21.6, 22.4, 0.6, 11.4, 6.15],
+    [13.6, 34, 3.6, 4.4, 6.15],
+    [22.4, 25, 8.6, 9.4, 6.15],
+    [27.6, 28.4, 4.4, 7.6, 6.15],
+    [25, 28.4, 7.6, 10.6, 6.95],
+    [13.65, 14.35, 3.65, 4.35, 5.4],
+    [33.25, 33.95, 3.65, 4.35, 5.4],
+  ])
+    p.rooms.push({ area: "vents", lo: { x: x0, y: 5.28, z: z0 }, hi: { x: x1, y: y1, z: z1 } });
   p.rooms.push({
     area: "vents",
-    lo: { x: 13.5, y: 5.2, z: 0.5 },
-    hi: { x: 34.2, y: 7.1, z: 11.6 },
+    lo: { x: 21.65, y: 3.45, z: 0.65 },
+    hi: { x: 22.35, y: 5.4, z: 1.35 },
   });
   p.rooms.push({
     area: "vents",
-    lo: { x: 21.55, y: 3.45, z: 0.55 },
-    hi: { x: 22.45, y: 5.4, z: 1.45 },
-  });
-  p.rooms.push({
-    area: "vents",
-    lo: { x: 21.55, y: 3.65, z: 10.55 },
-    hi: { x: 22.45, y: 5.4, z: 11.45 },
+    lo: { x: 21.65, y: 3.65, z: 10.65 },
+    hi: { x: 22.35, y: 5.4, z: 11.35 },
   });
   p.ducts(
     MAT.duct,

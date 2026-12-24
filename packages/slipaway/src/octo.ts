@@ -708,7 +708,15 @@ export class Octo {
   private skin(inp: Input, dt: number) {
     const still = this.pace < 0.2 && this.mode !== "swing" && this.mode !== "air";
     const was = this.match;
-    if (still) {
+    if (still && !this.hold) {
+      // Afloat there's nothing to copy, unless she means to be something.
+      const near = inp.hide ? this.world.probe(this.pos, this.t) : null;
+      if (near?.solid && near.d < 0.7) {
+        this.mat = near.solid.mat;
+        this.tint = near.solid.tint ?? 0xffffff;
+        this.match = Math.min(1, this.match + dt / BODY.hideFast);
+      } else this.match = Math.max(0, this.match - dt * 3);
+    } else if (still) {
       if (this.hold && this.match < 0.15) {
         this.mat = this.hold.mat;
         this.tint = this.hold.tint ?? 0xffffff;

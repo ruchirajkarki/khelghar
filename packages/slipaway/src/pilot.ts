@@ -424,7 +424,12 @@ export class Pilot {
       const state = `${night.open.size}${night.crab.friend}${!night.carry}${night.fans.map((f) => f.speed > 0.35)}${Math.round(night.flood)}`;
       if (state !== this.known) this.ways.forget();
       this.known = state;
-      this.way = this.ways.find(body.pos, goal, Math.max(0.3, close * 0.8), 150_000);
+      this.way = this.ways.find(
+        body.pos,
+        goal,
+        Math.max(0.3, close * 0.8),
+        this.calls > 1 ? 700_000 : 150_000,
+      );
       copy(this.wayGoal, goal);
       this.wi = 0;
       if (!this.way) {

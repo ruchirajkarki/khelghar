@@ -9,6 +9,8 @@ from kit import *
 
 RAW, OUT = sys.argv[1:3]
 RANGE = 1.5
+# Rooms with less in them get by with less light map.
+SIZE = dict(kitchen=768, vents=384, penguins=512, shop=768, plant=768)
 
 
 def encode(l):
@@ -30,7 +32,8 @@ for area in sys.argv[3:] or ["hall", "kitchen", "vents", "penguins", "shop", "pl
     m = l["map"].astype(F)
     mask = m.sum(-1) > 0
     m = fill(calm(m, mask), mask)
-    Image.fromarray((encode(m) * 255 + 0.5).astype(np.uint8)).save(f"{OUT}/{area}.webp", quality=88, method=6)
+    size = SIZE.get(area, m.shape[0])
+    Image.fromarray((encode(m) * 255 + 0.5).astype(np.uint8)).resize((size, size), Image.LANCZOS).save(f"{OUT}/{area}.webp", quality=88, method=6)
     g = Glb()
     walls = Mesh(d["wv"], d["wt"], d["wuv"], d["wn"], None, d["wc"])
     prims = [(walls, "walls")]

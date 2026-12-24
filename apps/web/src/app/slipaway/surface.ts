@@ -613,7 +613,7 @@ export function glassMaterial(
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
-    uniforms: { uEnv: env, uMurk: shared.u.uMurk, uGain: { value: 1 } },
+    uniforms: { uEnv: env, uMurk: shared.u.uMurk, uGain: { value: 0.6 } },
     vertexShader:
       "varying vec3 vP; varying vec3 vN; void main() { vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vN = mat3(modelMatrix) * normal; gl_Position = projectionMatrix * viewMatrix * w; }",
     fragmentShader: `uniform samplerCube uEnv; uniform float uGain; varying vec3 vP; varying vec3 vN;

@@ -13,7 +13,7 @@ export default function SlipawayPage() {
     <GamePage
       title="Slipaway"
       blurb="You're an octopus. Tonight you're breaking out of the aquarium."
-      width="max-w-6xl"
+      width="6xl"
     >
       <SlipawayLoader />
     </GamePage>

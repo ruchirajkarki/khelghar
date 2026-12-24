@@ -50,6 +50,21 @@ interface Room {
   materials: THREE.Material[];
 }
 
+/** The Great Tank has a lighter copy, for seeing it through the hall's window. */
+type RoomKey = AreaId | "tank-far";
+
+/** How much brighter than the bake each room is shown: eyes get used to the dark. */
+const GAIN: Record<AreaId, number> = {
+  hall: 3.6,
+  kitchen: 3.1,
+  vents: 9,
+  penguins: 1.7,
+  shop: 5.2,
+  plant: 6,
+  tank: 3.6,
+  roof: 3.6,
+};
+
 interface Gate {
   solid: Solid;
   object: THREE.Object3D;
@@ -82,8 +97,8 @@ const DOORS: { a: AreaId; b: AreaId; at: [number, number, number]; far: number; 
 const MURK: Record<AreaId, [number, number, number, number]> = {
   hall: [0.008, 0.02, 0.032, 0.016],
   kitchen: [0.03, 0.026, 0.02, 0.008],
-  vents: [0.004, 0.005, 0.007, 0.07],
-  penguins: [0.05, 0.09, 0.13, 0.022],
+  vents: [0.012, 0.012, 0.013, 0.03],
+  penguins: [0.05, 0.09, 0.13, 0.014],
   shop: [0.02, 0.016, 0.014, 0.012],
   plant: [0.016, 0.018, 0.016, 0.022],
   tank: [0.006, 0.03, 0.055, 0.02],
@@ -118,8 +133,8 @@ export class Stage {
   /** The camera is under water. */
   shadedUnder = false;
   private shared: Shared;
-  private rooms = new Map<AreaId, Room>();
-  private loadingRoom = new Set<AreaId>();
+  private rooms = new Map<RoomKey, Room>();
+  private loadingRoom = new Set<RoomKey>();
   private q: Quality;
   private moving!: THREE.MeshStandardMaterial;
   private glow!: THREE.ShaderMaterial;
@@ -344,11 +359,11 @@ export class Stage {
   }
   private make: { guard?: () => Folk; cleaner?: () => Folk } = {};
 
-  private async room(area: AreaId) {
-    if (this.rooms.has(area) || this.loadingRoom.has(area)) return;
-    this.loadingRoom.add(area);
+  private async room(area: AreaId, key: RoomKey = area) {
+    if (this.rooms.has(key) || this.loadingRoom.has(key)) return;
+    this.loadingRoom.add(key);
     const { assets, shared } = this;
-    const [parts, light] = await Promise.all([assets.parts(area), assets.picture(area, false)]);
+    const [parts, light] = await Promise.all([assets.parts(key), assets.picture(area, false)]);
     if (this.gone) return;
     light.minFilter = THREE.LinearMipmapLinearFilter;
     light.generateMipmaps = true;
@@ -363,21 +378,24 @@ export class Stage {
         m.geometry.setAttribute("mapUv", m.geometry.attributes.uv);
         mat = bakedMaterial(shared, { kind: "walls", light });
         materials.push(mat);
+        (mat.userData.own.uBakeGain as { value: number }).value = GAIN[area];
       } else if (name === "detail") {
         mat = bakedMaterial(shared, { kind: "detail" });
         materials.push(mat);
+        (mat.userData.own.uBakeGain as { value: number }).value = GAIN[area];
       } else mat = name === "glow" ? this.glow : name === "signs" ? this.signs : this.glass;
       m.material = mat;
       m.matrixAutoUpdate = false;
       w.decompose(m.position, m.quaternion, m.scale);
       m.updateMatrix();
       m.receiveShadow = name === "walls" || name === "detail";
-      if (m.receiveShadow) statics.push(m);
+      // The torch throws the shadows of big things; small ones have theirs baked.
+      if (name === "walls") statics.push(m);
       if (name === "glass") m.renderOrder = 2;
       group.add(m);
     }
     for (const p of this.night.plan.pools) {
-      if (p.area !== area) continue;
+      if (p.area !== area || key !== area) continue;
       const g = new THREE.PlaneGeometry(p.hi.x - p.lo.x, p.hi.z - p.lo.z);
       g.rotateX(-Math.PI / 2);
       const m = new THREE.Mesh(g, this.water);
@@ -388,8 +406,8 @@ export class Stage {
     }
     group.visible = false;
     this.scene.add(group);
-    this.rooms.set(area, { group, statics, env: null, cube: null, materials });
-    this.mirror(area);
+    this.rooms.set(key, { group, statics, env: null, cube: null, materials });
+    if (key === area) this.mirror(area);
   }
 
   /** What the room looks like from its middle, for everything shiny in it. */
@@ -514,11 +532,12 @@ export class Stage {
     if (area === "hall" || area === "tank") {
       if (this.fish.some((f) => f.area === area)) return;
       const parts = await assets.model("small");
+      const shoal = await assets.model("shoal");
       const maps = await assets.skin("small");
       if (this.gone) return;
       const mat = creatureMaterial(shared, maps, { swim: true });
-      const get = (n: string) => {
-        const o = parts.scene.getObjectByName(n);
+      const get = (n: string, from = parts) => {
+        const o = from.scene.getObjectByName(n);
         let m: THREE.Mesh | null = null;
         o?.traverse((c) => {
           if ((c as THREE.Mesh).isMesh) m = c as THREE.Mesh;
@@ -531,7 +550,7 @@ export class Stage {
         n: number,
         places: (i: number) => { c: V3; r: number; h: number; s: number; p: number; k: number },
       ) => {
-        const src = get(name);
+        const src = get(name, shoal);
         const g = src.geometry.clone();
         const swim = new Float32Array(n * 4);
         for (let i = 0; i < n; i++)
@@ -1025,11 +1044,16 @@ export class Stage {
       seen.clear();
       seen.add("roof");
     }
+    const far = seen.has("tank") && night.area === "hall";
     for (const a of AREAS) {
       const r = this.rooms.get(a);
-      if (r) r.group.visible = seen.has(a);
-      else if (seen.has(a)) void this.room(a).catch(() => {});
+      const on = seen.has(a) && !(a === "tank" && far);
+      if (r) r.group.visible = on;
+      else if (on) void this.room(a).catch(() => {});
     }
+    const window = this.rooms.get("tank-far");
+    if (window) window.group.visible = far;
+    else if (far) void this.room("tank", "tank-far").catch(() => {});
     const here = this.rooms.get(night.area);
     if (here) {
       this.scene.environment = here.env;
@@ -1099,7 +1123,7 @@ export class Stage {
 
   /** How brightly things are lit where they stand. */
   private lit(p: V3): number {
-    return 0.28 + 1.5 * this.night.lightAt(p);
+    return 0.55 + 1.6 * this.night.lightAt(p);
   }
 
   private lighting(dt: number) {
@@ -1136,7 +1160,7 @@ export class Stage {
     this.keyColor.g += (this.b.y - this.keyColor.g) * k;
     this.keyColor.b += (this.b.z - this.keyColor.b) * k;
     this.key.color.copy(this.keyColor).lerp(new THREE.Color(1, 1, 1), 0.25);
-    this.key.intensity = 0.25 + 2.6 * (1 - Math.exp(-sum * 0.09));
+    this.key.intensity = 0.7 + 3.4 * (1 - Math.exp(-sum * 0.09));
     // Move the shadow's window in whole texels, or its edge crawls.
     const g = 4.8 / this.q.shadow;
     this.key.target.position.set(
@@ -1291,8 +1315,11 @@ export class Stage {
         this.folk.set(p, f);
       }
       const on = seen.has(p.area);
-      f.body.puppet.group.visible = on;
-      f.torch.visible = on;
+      // Don't let anybody's back fill the screen.
+      const c = this.camera.position;
+      const close = Math.hypot(p.pos.x - c.x, p.pos.z - c.z) < 0.75 && c.y < p.pos.y + 2.1;
+      f.body.puppet.group.visible = on && !close;
+      f.torch.visible = on && !close;
       if (f.beam) f.beam.mesh.visible = on && p.mood !== "asleep";
       if (!on) continue;
       f.body.update(
@@ -1414,7 +1441,7 @@ export class Stage {
   private swimmers(_dt: number) {
     const t = this.shared.u.uTime.value;
     for (const f of this.fish) {
-      f.mesh.visible = this.seen.has(f.area) && this.outro <= 0;
+      f.mesh.visible = this.night.area === f.area && this.outro <= 0;
       if (!f.mesh.visible) continue;
       f.at.forEach((p, i) => {
         const a = p.p + t * p.s;
