@@ -126,6 +126,8 @@ export class Person {
   out = 0;
   hatOn = true;
 
+  readonly pictures: THREE.Texture[];
+
   constructor(
     readonly id: string,
     r: Rider3D,

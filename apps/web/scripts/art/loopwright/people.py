@@ -263,10 +263,10 @@ def person(o):
     h.add(egg((0.042, 0.722, -0.062), (0.024, 0.02, 0.018)), "skin", "head", 0.022, True)
     h.add(rod((0.012, 0.781, -0.083), (0.05, 0.783, -0.066), 0.0095, 0.0075), "skin", "brow", 0.018, True)
     nl, nw = o.get("nose", 1), o.get("nosew", 1)
-    h.add(rod((0, 0.772, -0.083), (0, 0.73, -0.1 - 0.012 * nl), 0.0085, 0.0115 * nw), "skin", "head", 0.016)
-    h.add(egg((0, 0.727, -0.103 - 0.012 * nl), (0.0125 * nw, 0.011, 0.012)), "skin", "head", 0.01)
-    h.add(egg((0.0125 * nw, 0.7235, -0.095 - 0.007 * nl), (0.0075, 0.007, 0.009)), "skin", "head", 0.007, True)
-    h.cut(egg((0.007 * nw, 0.717, -0.101 - 0.008 * nl), (0.0035, 0.003, 0.0045)), 0.002, True)
+    h.add(rod((0, 0.772, -0.083), (0, 0.732, -0.097 - 0.011 * nl), 0.0078, 0.0098 * nw), "skin", "head", 0.016)
+    h.add(egg((0, 0.7295, -0.0995 - 0.011 * nl), (0.0108 * nw, 0.0095, 0.0105)), "skin", "head", 0.01)
+    h.add(egg((0.0112 * nw, 0.7255, -0.093 - 0.007 * nl), (0.0066, 0.0062, 0.0085)), "skin", "head", 0.007, True)
+    h.cut(egg((0.0066 * nw, 0.7195, -0.099 - 0.008 * nl), (0.0035, 0.003, 0.0045)), 0.002, True)
     h.add(egg((0.08, 0.748, 0.014), (0.0085, 0.028, 0.017)), "skin", "head", 0.008, True)
     h.cut(egg((0.0885, 0.75, 0.01), (0.0045, 0.017, 0.009)), 0.005, True)
     # Eye sockets, then lids and lips.
@@ -359,7 +359,7 @@ def painter(o, clay):
         keys, D = clay.look(p)
         D = D.copy()
         if "lip" in keys:
-            D[:, keys.index("lip")] += 0.0006
+            D[:, keys.index("lip")] += 0.0021
         W = np.exp(-np.maximum(D - D.min(1, keepdims=True), 0) / 0.0005)
         W /= W.sum(1, keepdims=True)
         col, rough = np.zeros((len(p), 3), F), np.zeros(len(p), F)
@@ -386,6 +386,10 @@ def painter(o, clay):
                     c = c * (1 - s[:, None]) + hexl(o["shadow"]) * s[:, None]
                 inside = np.clip((-0.077 - (-0.0)) * 0 + step(-0.0815, -0.074, z), 0, 1) * np.exp(-(((y - 0.6955) / 0.011) ** 4)) * step(0.028, 0.02, x) * (n[:, 1] * (p[:, 1] - 0.6955) < 0.002)
                 c = c * (1 - inside[:, None]) + hexl("#3a0f10") * inside[:, None]
+            elif k == "lip":
+                x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
+                deep = np.clip(step(-0.0845, -0.0775, z) * np.exp(-(((y - 0.6955) / 0.012) ** 4)), 0, 1)
+                c = c * (1 - deep[:, None]) + hexl("#3a0f10") * deep[:, None]
             elif pat and k in pat[0]:
                 c = pat[1](p, c, k)
             if k in ("hair", "beard"):
@@ -449,6 +453,12 @@ def build(name, o, out):
         x, y, s = rect
         A_[y : y + s, x : x + s] = a
         N_[y : y + s, x : x + s] = m
+        if clay is h:
+            # Nothing grows across the mouth: behind it are teeth and a dark pouch.
+            q = v[src][t2]
+            c = q.mean(1)
+            across = (q[:, :, 1].min(1) < 0.6958) & (q[:, :, 1].max(1) > 0.6952)
+            t2 = t2[~((across | (np.abs(c[:, 1] - 0.6955) < 0.003)) & (np.abs(c[:, 0]) < 0.0225) & (c[:, 2] < -0.07))]
         w = clay.weights(v[src], NAMES, spread)
         if fix:
             w = fix(v[src], w)
@@ -515,13 +525,13 @@ def build(name, o, out):
         put(v + c, t, n, u, np.eye(len(NAMES), dtype=F)[[I[eb]]].repeat(len(v), 0), (3, 643, 122))
         # Lid: half a slightly bigger ball, resting back over the top of the eye.
         v, t, n, th = dome(R * 1.09, 0, 88, 14, 5)
-        k = np.radians(90 - o.get("lid", 22))
+        k = np.radians(117 - o.get("lid", 22))
         m = np.array([[1, 0, 0], [0, np.cos(k), -np.sin(k)], [0, np.sin(k), np.cos(k)]], F)
         v, n = v @ m.T, n @ m.T
         put(v + c, t, n, np.full((len(v), 2), 0.5, F), np.eye(len(NAMES), dtype=F)[[I[lb]]].repeat(len(v), 0), (131, 643, 122))
     for bone, y, d in (("head", 0.7005, -1), ("jaw", 0.6885, 1)):
         a = np.linspace(-0.95, 0.95, 9)
-        x, z = np.sin(a) * 0.0215, -0.0845 + (1 - np.cos(a)) * 0.022
+        x, z = np.sin(a) * 0.0195, -0.0835 + (1 - np.cos(a)) * 0.02
         lo, hi = (y - 0.0025, y + 0.006) if d < 0 else (y - 0.006, y + 0.002)
         v = np.concatenate([np.stack([x, np.full(9, lo), z], 1), np.stack([x, np.full(9, hi), z], 1)]).astype(F)
         t = np.array([q for i in range(8) for q in ((i, 9 + i, i + 1), (i + 1, 9 + i, 10 + i))])
@@ -532,9 +542,28 @@ def build(name, o, out):
         u = np.concatenate([np.stack([np.linspace(0, 1, 9), np.full(9, 0.9)], 1), np.stack([np.linspace(0, 1, 9), np.full(9, 0.1)], 1)])
         put(v, t, n, u, np.eye(len(NAMES), dtype=F)[[I[bone]]].repeat(18, 0), (259, 643, 122))
 
+    # The pouch.
+    A_[640 : 640 + e, 3 * e : 4 * e] = np.concatenate([np.tile(hexl("#3d1113"), (e, e, 1)), np.full((e, e, 1), 0.6)], -1)
+    gu, gv = np.meshgrid(np.linspace(-1, 1, 7), np.linspace(0, 1, 7), indexing="ij")
+    gu, gv = gu.ravel(), gv.ravel()
+    a = gv * np.pi
+    side = np.sqrt(1 - 0.75 * gu**2)
+    v = np.stack([gu * 0.027, 0.6955 + 0.0125 * np.cos(a) * side, -0.0775 + 0.022 * gu**2 + 0.036 * np.sin(a) * side], 1).astype(F)
+    t = np.array([q for i in range(6) for j in range(6) for q in ((i * 7 + j, i * 7 + j + 1, i * 7 + j + 8), (i * 7 + j, i * 7 + j + 8, i * 7 + j + 7))])
+    n = unit(A(0, 0.6955, -0.12) - v).astype(F)
+    fn = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
+    if (fn * n[t[:, 0]]).sum() < 0:
+        t = t[:, ::-1]
+    w = np.zeros((len(v), len(NAMES)), F)
+    w[:, I["jaw"]] = step(0.35, 0.65, gv)
+    w[:, I["head"]] = 1 - w[:, I["jaw"]]
+    put(v, t, n, np.full((len(v), 2), 0.5, F), w, (387, 643, 122))
+
     v, t, n, u, w = np.concatenate(V), np.concatenate(T), np.concatenate(NN), np.concatenate(U), np.concatenate(W)
     # A slightly bigger head on a shorter neck: faces have to read in a small mirror.
-    top = w[:, [I[q] for q in ("neck", "head", "jaw", "brow", "mouth", "eyeR", "eyeL", "lidR", "lidL")]].sum(1) > 0.5
+    # The pieces went in this order: head, body, two hands, then eyes, lids and teeth.
+    part_of = np.repeat(np.arange(len(V)), [len(q) for q in V])
+    top = (part_of == 0) | (part_of > 3)
     v = np.where(top[:, None], raised(v), v).astype(F)
     save(f"{out}/{name}.glb", name, v, t, n, u, w)
     c = np.concatenate([srgb(A_[..., :3]), A_[..., 3:]], -1)
@@ -599,7 +628,7 @@ def save(path, name, v, t, n, u, w):
 
 
 def hair_nan(h):
-    h.add(egg((0, 0.808, 0.028), (0.0855, 0.088, 0.09)), "hair", "head", 0.006)
+    h.add(egg((0, 0.812, 0.016), (0.0865, 0.092, 0.094)), "hair", "head", 0.006)
     h.add(egg((0.068, 0.785, 0.004), (0.022, 0.04, 0.045)), "hair", "head", 0.012, True)
     h.add(egg((0, 0.842, 0.105), (0.043, 0.04, 0.038)), "hair", "head", 0.008)
     h.cut(egg((0, 0.752, -0.11), (0.064, 0.072, 0.06)), 0.008) if False else None
@@ -623,7 +652,7 @@ def hair_teen(h):
 
 
 def hair_clerk(h):
-    h.add(egg((0, 0.808, 0.026), (0.083, 0.08, 0.09)), "hair", "head", 0.005)
+    h.add(egg((0, 0.812, 0.018), (0.084, 0.084, 0.092)), "hair", "head", 0.005)
     for s in (-1, 1):
         h.add(chain([(s * 0.002, 0.7115, -0.106), (s * 0.02, 0.709, -0.1), (s * 0.037, 0.7125, -0.084), (s * 0.045, 0.72, -0.077)], [0.0055, 0.0062, 0.0036, 0.0015]), "beard", "mouth", 0.004)
 
@@ -671,9 +700,9 @@ def dress_clerk(b):
 
 
 def dress_singer(b):
-    b.add(egg((0, 0.53, 0.04), (0.066, 0.05, 0.06)), "skin", "chest", 0.03)
-    b.add(egg((0, 0.47, -0.03), (0.1, 0.055, 0.05)), "skin", "chest", 0.03)
-    b.add(rod((0.09, 0.51, 0.045), (0.15, 0.495, 0.045), 0.056, 0.058), "skin", "chest", 0.03, True)
+    b.add(egg((0, 0.53, 0.04), (0.075, 0.055, 0.068)), "skin", "chest", 0.03)
+    b.add(egg((0, 0.475, -0.025), (0.118, 0.055, 0.068)), "skin", "chest", 0.03)
+    b.add(rod((0.08, 0.512, 0.045), (0.15, 0.497, 0.045), 0.066, 0.066), "skin", "chest", 0.03, True)
 
 
 def dress_sailor(b):
@@ -702,7 +731,7 @@ def spangles(p, c, k):
 
 
 WHO = {
-    "nan": dict(skin="#d9a98c", iris="#5f7f8f", browc="#b9b2a8", old=1, wide=1.18, belly=0.5, bust=0.9, jaw=1.06, jowl=True, nose=1.0, nosew=1.1, lip="#a45a55", blush=0.8, lid=30, hand=0.92, skirt=True, knit=True,
+    "nan": dict(skin="#d9a98c", iris="#5f7f8f", browc="#b9b2a8", old=1, wide=1.18, belly=0.5, bust=0.9, jaw=1.06, jowl=True, nose=0.55, nosew=1.05, lip="#a45a55", blush=0.8, lid=30, hand=0.92, skirt=True, knit=True,
                 looks=dict(hair="#c9c6c0", shirt="#8a7bb0", sleeve="#8a7bb0", fore="#8a7bb0", collar="#efe7dc", legs="#4d5b7a", shoe="#3a2c28"), hair=hair_nan, dress=dress_nan, pattern=(("legs",), flowers)),
     "kid": dict(skin="#8a5a3c", iris="#3a2415", browc="#1d1410", jaw=1.06, chin=-0.003, nose=0.3, nosew=1.0, wide=0.82, arm=0.86, blush=0.35, lid=12, lip="#8f4a40", hand=0.86,
                 looks=dict(hair="#1b1310", shirt="#c23b2e", sleeve="#c23b2e", fore="#8a5a3c", legs="#3d5a80", shoe="#e6e1d6"), hair=hair_kid, dress=dress_plain, pattern=(("shirt", "sleeve"), stripes), cuffs=False),
