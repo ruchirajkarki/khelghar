@@ -60,6 +60,8 @@ export class Sounds {
       if (this.ac.state === "suspended" && !this.held) void this.ac.resume();
       return;
     }
+    // Nobody has touched the page yet: it would only be refused, with a warning.
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     const AC =
       window.AudioContext ??
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;

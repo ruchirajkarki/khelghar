@@ -46,7 +46,7 @@ def _norm(v):
     return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
 
 
-def shoot(m, a_png, b_png, out, views, size=(900, 640), ground=None, sun=(0.45, 0.62, 0.55), fov=26):
+def shoot(m, a_png, b_png, out, views, size=(900, 640), clear=False, sun=(0.45, 0.62, 0.55), fov=26):
     A_ = np.asarray(Image.open(a_png).convert("RGBA"), F) / 255
     B_ = np.asarray(Image.open(b_png).convert("RGBA"), F) / 255
     A_[..., :3] = np.where(A_[..., :3] <= 0.04045, A_[..., :3] / 12.92, ((A_[..., :3] + 0.055) / 1.055) ** 2.4)
@@ -132,6 +132,8 @@ def shoot(m, a_png, b_png, out, views, size=(900, 640), ground=None, sun=(0.45, 
             img[ok] = col
         img = img * 0.8
         img = np.clip(img * (2.51 * img + 0.03) / (img * (2.43 * img + 0.59) + 0.14), 0, 1) ** (1 / 2.2)
+        if clear:
+            img = np.concatenate([img, ok[..., None].astype(img.dtype)], -1)
         shots.append((img * 255).astype(np.uint8))
     rows = []
     cols = 2 if len(shots) > 1 else 1

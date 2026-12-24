@@ -64,7 +64,10 @@ export class Engine {
   }
 
   private hide = () => {
-    if (document.visibilityState !== "hidden") return;
+    if (document.visibilityState !== "hidden") {
+      if (!this.held) this.sounds.pause(false);
+      return;
+    }
     this.hands.drop();
     this.sounds.pause(true);
     if (this.ride && !this.held) this.hooks.onPause();
@@ -79,6 +82,9 @@ export class Engine {
     this.ending?.dispose();
     this.ending = null;
     this.hands.drop();
+    // A finished or paused ride leaves the sound stopped.
+    this.held = false;
+    this.sounds.pause(false);
   }
 
   /** Build a ride and begin. Resolves once it's moving; false if something newer took its place. */

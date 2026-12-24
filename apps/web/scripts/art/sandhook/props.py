@@ -130,6 +130,8 @@ class Sheet:
         self.at.save(RAW, self.name)
         self.g.save(f"{RAW}/{self.name}.glb")
         for name, m, views in self.all:
+            if name == "spike":
+                np.savez(f"{RAW}/spike.npz", v=m.v, t=m.t, uv=m.uv, n=m.n, shade=m.shade)
             shoot(m, f"{RAW}/{self.name}_a.png", f"{RAW}/{self.name}_b.png", f"{RAW}/{self.name}-{name}.png", views or [(35, 14, 1.35), (120, 24, 1.35)], size=(560, 520))
 
 

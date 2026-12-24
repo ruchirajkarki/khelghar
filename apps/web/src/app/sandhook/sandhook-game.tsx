@@ -70,6 +70,7 @@ export function SandhookGame() {
   const begin = useCallback((q: Quest) => {
     const e = engine.current;
     if (!e) return;
+    e.sounds.unlock();
     retry.current = () => begin(q);
     setPanel(null);
     setOutcome(null);
@@ -104,6 +105,7 @@ export function SandhookGame() {
   const home = useCallback(() => {
     const e = engine.current;
     if (!e) return;
+    e.sounds.unlock();
     retry.current = home;
     setPanel(null);
     setOutcome(null);
