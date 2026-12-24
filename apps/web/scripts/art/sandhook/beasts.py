@@ -190,6 +190,13 @@ def lid(o, top):
     return m
 
 
+def only(body, skin, n):
+    """As if every spot were this one kind of skin."""
+    k = {part[4]: np.zeros(n, F) for part in body.parts}
+    k[skin] = np.ones(n, F)
+    return k
+
+
 def finish(b, body, lo, hi, paint, faces, step, eye=None, extra=None, tex=0.8, eyes=None, views=None):
     names = b.names()
     m = sculpt(body, lo, hi, step * (1.7 if DRAFT else 1), faces, names, int(SIZE * tex), spread=0.25)
@@ -214,7 +221,7 @@ def finish(b, body, lo, hi, paint, faces, step, eye=None, extra=None, tex=0.8, e
         m2 = lid(o, top)
         w = tex + 0.004
         creased = lambda p: 0.02 * o["r"] * (np.abs(np.sin(np.linalg.norm(p - o["at"], axis=1) / o["r"] * 60)) + 2 * fbm(p, 5 / o["r"], 3, 3))
-        at.add(m2, (w, y + 0.004, side * 0.5), bend=creased, fine=0.01 * o["r"], paint=lambda p, n, k: {**paint(p, n, k * 0.92, {o["skin"]: np.ones(len(p), F)}), "ao": 0.9})
+        at.add(m2, (w, y + 0.004, side * 0.5), bend=creased, fine=0.01 * o["r"], paint=lambda p, n, k: {**paint(p, n, k * 0.92, only(body, o["skin"], len(p))), "ao": 0.9})
         y += side * 0.5
         for twin in (False, True):
             t = m2.moved(np.diag([1, 1, -1])) if twin else m2
@@ -653,7 +660,7 @@ def wen():
     """After sail-backed synapsids, walruses and very old elephants: loose skin, a beard of
     bristles, a sail torn by a hundred years of wind, one tusk, one white eye."""
     b = Beast("wen", 6.8, 7.0, 12)
-    c = C(skin="#7b6f69", dark="#3a322f", pale="#b9aa9a", grey="#cfc6b8", sail="#8a4a34", saild="#4a2620", spine="#a08d74", tusk="#d9c7a0", tuskd="#7d6040", sand="#a98d6c", burn="#d9c3b5")
+    c = C(skin="#5f534d", dark="#2f2825", pale="#8f7f70", grey="#a89c8c", sail="#8a4a34", saild="#4a2620", spine="#a08d74", tusk="#d9c7a0", tuskd="#7d6040", sand="#a98d6c", burn="#b89c8c")
     b.bone("jaw", "head", (-4.7, -0.7, 0))
     b.bone("lid", "head", (-3.78, 0.72, 1.38), True)
     b.bone("arm1", b.nearest(-10.4), (-10.4, -1.1, 2.6), True)

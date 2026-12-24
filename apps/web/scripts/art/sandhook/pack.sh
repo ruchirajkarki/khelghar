@@ -27,7 +27,7 @@ for n in ${*:-$all}; do
   *)
     npx --yes gltfpack@1 -i "$raw/$n.glb" -o "$m/$n.glb" $squeeze >/dev/null
     size=2048
-    case $n in rider | raider | camp | sleeper) size=1024 ;; esac
+    case $n in rider | raider | camp) size=1024 ;; esac
     pic colour "$raw/$n" "$tmp/a.png" $size
     pic relief "$raw/$n" "$tmp/b.png" $size
     colour "$tmp/a.png" "$t/$n-colour.ktx2" 170

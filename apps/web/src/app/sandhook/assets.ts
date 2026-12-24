@@ -17,7 +17,7 @@ const WORLD = 2048;
 export function skinMaterial(
   colour: THREE.Texture,
   relief: THREE.Texture,
-  options: { double?: boolean; glow?: boolean } = {},
+  options: { double?: boolean; close?: THREE.Texture; tiles?: number } = {},
 ) {
   const m = new THREE.MeshStandardMaterial({
     map: colour,
@@ -26,7 +26,13 @@ export function skinMaterial(
     side: options.double ? THREE.DoubleSide : THREE.FrontSide,
     vertexColors: true,
   });
-  const own = { uRelief: { value: relief }, uSandy: { value: 0 } };
+  const own = {
+    uRelief: { value: relief },
+    uClose: { value: options.close ?? null },
+    uTiles: { value: options.tiles ?? 1 },
+  };
+  // The finest wrinkles, too small for the baked picture, tile over it close by.
+  if (options.close) m.defines = { ...m.defines, CLOSE: "" };
   m.userData.own = own;
   m.onBeforeCompile = (shader) => {
     breathe(shader);
@@ -34,7 +40,7 @@ export function skinMaterial(
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "#include <common>",
-        "#include <common>\nuniform sampler2D uRelief; uniform sampler2D uLandMap;",
+        "#include <common>\nuniform sampler2D uRelief; uniform sampler2D uClose; uniform float uTiles; uniform sampler2D uLandMap;",
       )
       .replace(
         "#include <roughnessmap_fragment>",
@@ -45,6 +51,11 @@ export function skinMaterial(
         /* glsl */ `
         vec4 rl = texture2D(uRelief, vMapUv);
         vec2 rn = vec2(rl.g, rl.a) * 2.0 - 1.0;
+        #ifdef CLOSE
+          vec4 cl = texture2D(uClose, vMapUv * uTiles);
+          rn += (vec2(cl.g, cl.a) * 2.0 - 1.0) * 0.55 * (1.0 - smoothstep(9.0, 34.0, length(vViewPosition)));
+          rn = clamp(rn, -0.92, 0.92);
+        #endif
         {
           vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition);
           vec2 st0 = dFdx(vMapUv), st1 = dFdy(vMapUv);
@@ -106,6 +117,9 @@ export class Assets {
   /** Bytes of texture on the graphics card, and bytes fetched. */
   bytes = 0;
 
+  /** Half-size pictures, for small phones. */
+  small = false;
+
   constructor(renderer: THREE.WebGLRenderer) {
     this.ktx = new KTX2Loader()
       .setTranscoderPath("/basis/")
@@ -140,12 +154,15 @@ export class Assets {
     return t;
   }
 
-  async skin(name: string, options?: { double?: boolean }): Promise<THREE.MeshStandardMaterial> {
-    const [a, b] = await Promise.all([
-      this.texture(`${name}-colour`),
-      this.texture(`${name}-relief`),
+  /** tiles: how often the fine wrinkles repeat across this picture; none if left out. */
+  async skin(name: string, options: { double?: boolean; tiles?: number } = {}) {
+    const low = this.small ? "-low" : "";
+    const [a, b, close] = await Promise.all([
+      this.texture(`${name}-colour${low}`),
+      this.texture(`${name}-relief${low}`),
+      options.tiles && !this.small ? this.texture("hide") : undefined,
     ]);
-    return skinMaterial(a, b, options);
+    return skinMaterial(a, b, { ...options, close });
   }
 
   dispose() {

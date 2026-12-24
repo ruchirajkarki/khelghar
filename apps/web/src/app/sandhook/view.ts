@@ -117,7 +117,6 @@ export class View {
   private yachts: Yacht[] = [];
   private relics: { cairn: Mesh; thing: Mesh; light: Mesh }[] = [];
   private irons: Mesh[] = [];
-  private storm: Mesh<CylinderGeometry, ShaderMaterial> | null = null;
   private hook: Mesh | null = null;
   gear: Shapes | null = null;
   gearSkin: MeshStandardMaterial | null = null;
@@ -165,6 +164,7 @@ export class View {
     r.domElement.addEventListener("webglcontextlost", this.onLost);
     r.domElement.addEventListener("webglcontextrestored", this.onBack);
     this.assets = new Assets(r);
+    this.assets.small = level === "low";
     const quality = QUALITY[level];
     this.trails = new Trails(r, quality.trails);
     this.grains = new Grains(quality.grains);
@@ -307,10 +307,11 @@ export class View {
   }
 
   async beastOf(id: BeastId, far = false) {
-    const key = far ? `${id}-far` : id;
+    const light = far || this.assets.small;
+    const key = light ? `${id}-far` : id;
     let s = this.sources.get(key);
     if (!s) {
-      s = await Creature.load(this.assets, id, far);
+      s = await Creature.load(this.assets, id, light);
       this.sources.set(key, s);
     }
     return s;
@@ -503,7 +504,6 @@ export class View {
     mesh.position.set(WORLD / 2, 0, WORLD / 2);
     mesh.frustumCulled = false;
     mesh.renderOrder = 12;
-    this.storm = mesh;
     return mesh;
   }
 
@@ -523,7 +523,6 @@ export class View {
     this.yachts = [];
     this.relics = [];
     this.irons = [];
-    this.storm = null;
     this.posts?.dispose();
     this.flags?.dispose();
     this.posts = null;
@@ -711,8 +710,8 @@ export class View {
         old.creature.dispose();
       }
       const id = beast.shape.id;
-      const plainOne = !!beast.place || this.level === "low";
-      const got = this.sources.get(plainOne && id === "tarrow" ? "tarrow-far" : id);
+      const plainOne = this.assets.small || (!!beast.place && id === "tarrow");
+      const got = this.sources.get(plainOne ? `${id}-far` : id);
       if (!got) {
         delete this.shown[i];
         continue;

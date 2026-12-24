@@ -115,7 +115,7 @@ export const QUESTS: readonly Quest[] = [
     hazards: CHASMS.map((b) => ({ x: b.from, kind: "gap" as const, at: 0, w: b.to - b.from })),
     raiders: [330, 1480],
     relics: [{ id: "bell", name: "Goat bell", x: 610, z: -84 }],
-    par: 118,
+    par: 124,
   },
   {
     id: "tarrow",
@@ -151,7 +151,7 @@ export const QUESTS: readonly Quest[] = [
     ],
     raiders: [280, 560, 1500],
     relics: [{ id: "spur", name: "Raider's compass", x: 430, z: 82 }],
-    par: 118,
+    par: 122,
   },
   {
     id: "grindle",
@@ -184,7 +184,7 @@ export const QUESTS: readonly Quest[] = [
     ],
     raiders: [300, 1500],
     relics: [{ id: "tile", name: "Blue roof tile", x: 560, z: -80 }],
-    par: 118,
+    par: 124,
   },
   {
     id: "wen",

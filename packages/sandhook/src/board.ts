@@ -4,7 +4,7 @@
  * swinging out wide on a rope to pass whatever is towing you.
  */
 import { GLASS, type Land, SINK } from "./land";
-import { clamp, copy, dot, ease, lerp, toward, type V3, v3, wrap, yawOf } from "./maths";
+import { clamp, copy, dot, ease, lerp, toward, v3, wrap, yawOf } from "./maths";
 
 export interface BoardSpec {
   id: string;
