@@ -23,6 +23,7 @@ os.makedirs(out, exist_ok=True)
 SIZES = json.load(open(os.environ["SCRAP_SIZES"]))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
+bpy.context.preferences.edit.use_global_undo = False
 sc.render.engine = "CYCLES"
 sc.cycles.device = "CPU"
 sc.render.threads_mode = "FIXED"
@@ -396,6 +397,15 @@ def heap(name, long, deep, tall, count, seed):
     low.select_set(True)
     bpy.context.view_layer.objects.active = low
     for kind, how, n in (("colour", "EMIT", 8), ("orm", "EMIT", 8), ("tint", "EMIT", 1), ("normal", "NORMAL", 8)):
+        file = os.path.join(out, f"{name}-{kind}.png")
+        if os.path.exists(file):
+            im = bpy.data.images.load(file)
+            im.name = f"{name}-{kind}"
+            im.colorspace_settings.name = "sRGB" if kind == "colour" else "Non-Color"
+            continue
+        if time.time() - START > float(os.environ.get("BUDGET", "480")):
+            print("MORE TO DO", flush=True)
+            sys.exit(3)
         im = bpy.data.images.new(f"{name}-{kind}", 1024, 512)
         im.colorspace_settings.name = "sRGB" if kind == "colour" else "Non-Color"
         kit.use(kind if how == "EMIT" else "look")
