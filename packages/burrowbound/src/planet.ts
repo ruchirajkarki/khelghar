@@ -21,7 +21,7 @@ import {
   sub,
   type V3,
 } from "./math";
-import { ball, box, drum, tube } from "./shapes";
+import { ball, box, drum, sdf, tube } from "./shapes";
 import { type Solid, solid } from "./solids";
 
 export type CrewId = "odo" | "bryn" | "sela" | "iven" | "tamsin" | "maro";
@@ -544,6 +544,17 @@ export function bigPlanet(chapter = 1): Scene {
   const spots = Object.values(S) as V3[];
   const noise = noiseFrom(4143);
   let made = 0;
+  // The straight ways home stay clear of fire.
+  const lines: [V3, V3][] = [
+    [S.south, S.gateOut],
+    [S.beacon, S.gateOut],
+    [S.gateOut, S.crystals],
+    [S.crystals, S.frost],
+    [S.pit, [0, CORE, 0]],
+    [S.nave, S.gateIn],
+  ];
+  const offLine = (p: V3) =>
+    Math.min(...lines.map(([a, b2]) => sdf({ k: "tube", a, b: b2, r: 0 }, p[0], p[1], p[2])));
   for (let i = 0; i < 700 && made < 190; i++) {
     const u = norm([rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1]);
     const r = 62 + Math.sqrt(rnd()) * 200;
@@ -556,7 +567,7 @@ export function bigPlanet(chapter = 1): Scene {
     if (roll < 0.35) ember(add(e, mul(u, -big * 0.55)));
     else if (roll < 0.55 && r > 168)
       f.push({ op: "pool", s: ball(e, big * 1.6), kind: LOOSE.water, level: r });
-    else if (roll < 0.7 && r < 126)
+    else if (roll < 0.7 && r < 126 && offLine(e) > 20)
       f.push({ op: "pool", s: ball(e, big * 1.6), kind: LOOSE.lava, level: r - big * 0.35 });
   }
   // Fuel along the ways people really go.

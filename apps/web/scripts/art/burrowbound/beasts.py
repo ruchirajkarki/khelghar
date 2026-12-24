@@ -117,14 +117,14 @@ for ringno, (count, R, long, rr) in enumerate(((11, 0.27, 0.62, 0.085), (9, 0.15
 for k in (-1, 1):
     put(ball((k * 0.1, 3.4, 0.0), 0.055, MAW, 10, 6), "head")
 # Under-slung jaw with peg teeth.
-put(ball((0, 2.45, -0.5), 0.5, HIDE, 18, 10, (0.8, 1.25, 0.42)), "jaw")
-put(ball((0, 2.55, -0.38), 0.42, MAW, 16, 8, (0.8, 1.2, 0.3)), "jaw")
+put(ball((0, 2.5, -0.72), 0.55, HIDE, 18, 10, (0.85, 1.35, 0.42)), "jaw")
+put(ball((0, 2.62, -0.58), 0.46, MAW, 16, 8, (0.85, 1.25, 0.32)), "jaw")
 for i in range(9):
     a = math.pi * (i / 8) - math.pi / 2
-    c = V((math.sin(a) * 0.34, 2.55 + math.cos(a) * 0.48, -0.42))
-    put(rod(c, c + V((0, 0.03, 0.2)), 0.05, CLAW, 7, r2=0.014), "jaw")
+    c = V((math.sin(a) * 0.4, 2.65 + math.cos(a) * 0.55, -0.62))
+    put(rod(c, c + V((0, 0.03, 0.27)), 0.06, CLAW, 7, r2=0.014), "jaw")
     c = V((math.sin(a) * 0.32, 2.62 + math.cos(a) * 0.42, -0.24))
-    put(rod(c, c + V((0, 0.03, -0.17)), 0.045, CLAW, 7, r2=0.012), "head")
+    put(rod(c, c + V((0, 0.03, -0.24)), 0.055, CLAW, 7, r2=0.012), "head")
 # Spades: five great claws on each hand, two on each hind foot.
 for k in (-1, 1):
     s = "l" if k < 0 else "r"
@@ -143,9 +143,12 @@ for k in (-1, 1):
 # Horn plates down the back, bristles between.
 for i in range(8):
     y = 1.35 - i * 0.5
-    w = 0.85 - abs(i - 2.5) * 0.09
-    z = 1.3 - 0.035 * (i - 1.5) ** 2 - (0.15 if i == 0 else 0)
-    o = ball((0, 0, 0), 1, PLATE, 18, 8, (w, 0.36, 0.2), cut=-0.1)
+    w = 1.12 - abs(i - 2.5) * 0.12
+    hit, p, n, _ = body.ray_cast(V((0, y, 4)), V((0, 0, -1)))
+    z = (p.z if hit else 1.2) + 0.1
+    o = ball((0, 0, 0), 1, PLATE, 20, 9, (w, 0.44, 0.3), cut=-0.1)
+    for v in o.data.vertices:
+        v.co.z -= 0.34 * v.co.x ** 2
     rough_up(o, 0.05, 3.0, i)
     move(o, (0, y, z - 0.12), Matrix.Rotation(0.22 + (i - 2.5) * 0.07, 3, "X"))
     put(o, "rump" if y < -0.7 else "body" if y < 0.9 else "neck")
@@ -195,7 +198,7 @@ for o, b in follow:
 digger = join([o for o, _ in follow], "digger")
 
 # --- The lantern worm: 19 m of soft rings, straight along y, head at the top --
-WHITE = hide("wormskin", (0.62, 0.5, 0.4), (0.3, 0.12, 0.08), 3.4, 0.26, 0.03)
+WHITE = hide("wormskin", (0.78, 0.6, 0.5), (0.42, 0.14, 0.1), 3.4, 0.24, 0.03)
 LIGHT = paint("lantern", (0.75, 1.0, 0.45), 0.3, dirt=0, bump=0, glow=(0.6, 1, 0.3, 3))
 LONG, N = 17 * 1.05, 17
 prof = [(0, 1.1), (0.42, 1.08), (0.62, 0.96), (0.78, 0.7)]

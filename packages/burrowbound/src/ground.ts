@@ -402,8 +402,8 @@ export class Ground {
     });
   }
 
-  /** Fill the open cells of a ball with loose stuff. */
-  pour(c: V3, r: number, kind: Loose) {
+  /** Fill the open cells of a ball with loose stuff. `still`: it stays put until something stirs it. */
+  pour(c: V3, r: number, kind: Loose, still = false) {
     this.around(c, c, r, (k, i, _e, x, y, z) => {
       if (k.d[i] > -10) return;
       if (!k.w || !k.t) {
@@ -414,7 +414,7 @@ export class Ground {
       k.t[i] = kind;
       k.w[i] = 1;
       this.markCell(x, y, z, k);
-      this.onChange?.(Ground.cell(x, y, z));
+      if (!still) this.onChange?.(Ground.cell(x, y, z));
     });
   }
 

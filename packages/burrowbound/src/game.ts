@@ -751,7 +751,8 @@ export class Game {
   }
   /** Put lava in whatever is open here. */
   private pour(c: V3, r: number) {
-    this.ground.pour(c, r, LOOSE.lava);
+    // It fills the tunnel as it comes rather than running ahead downhill.
+    this.ground.pour(c, r, LOOSE.lava, true);
   }
 
   /** Where the drill's nose is. */

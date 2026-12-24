@@ -31,7 +31,7 @@ def fresh():
 
 
 def paint(name, color, rough=0.5, metal=0.0, wear=0.0, under=(0.32, 0.3, 0.28), under_metal=1.0, dirt=0.5,
-          dirt_color=(0.05, 0.035, 0.022), bump=0.15, grain=60.0, streak=0.0, vary=0.12, glow=None, dents=0.0, kind=None):
+          dirt_color=(0.05, 0.035, 0.022), bump=0.15, grain=60.0, streak=0.0, vary=0.12, glow=None, dents=0.0, kind=None, mud=0.0):
     """color shows on top; wear lets `under` through on edges and in scratches; dirt gathers in corners."""
     m = bpy.data.materials.get(name)
     if m:
@@ -108,6 +108,11 @@ def paint(name, color, rough=0.5, metal=0.0, wear=0.0, under=(0.32, 0.3, 0.28), 
     met = metal
     if wear > 0:
         chips = ramp(math_("ADD", math_("MULTIPLY", edge, 0.9), math_("MULTIPLY", mid, 0.75)), 1.12 - wear * 0.75, 1.24 - wear * 0.75)
+        # Knocks out in the open too, not just on the corners.
+        spots = ramp(math_("ADD", noise(5.5, 9, 0.72), math_("MULTIPLY", mid, 0.18)), 0.86 - wear * 0.2, 0.9 - wear * 0.2)
+        rim = ramp(math_("ADD", noise(5.5, 9, 0.72), math_("MULTIPLY", mid, 0.18)), 0.82 - wear * 0.2, 0.86 - wear * 0.2)
+        base = mix(math_("MULTIPLY", rim, 0.65), base, (0.16, 0.06, 0.025))
+        chips = math_("MAXIMUM", chips, spots)
         base = mix(chips, base, under)
         rgh = math_("ADD", math_("MULTIPLY", rgh, math_("SUBTRACT", 1.0, chips)), math_("MULTIPLY", chips, 0.42))
         met = math_("ADD", math_("MULTIPLY", metal, math_("SUBTRACT", 1.0, chips)), math_("MULTIPLY", chips, under_metal))
@@ -122,6 +127,14 @@ def paint(name, color, rough=0.5, metal=0.0, wear=0.0, under=(0.32, 0.3, 0.28), 
         base = mix(g, base, dirt_color)
         rgh = math_("ADD", rgh, math_("MULTIPLY", g, 0.35))
         met = math_("MULTIPLY", met, math_("SUBTRACT", 1.0, g))
+    if mud > 0:
+        sep = N("ShaderNodeSeparateXYZ")
+        L(co, sep.inputs[0])
+        low = math_("MULTIPLY_ADD", sep.outputs[2], -0.42, 0.28)
+        g = math_("MULTIPLY", ramp(math_("ADD", low, math_("ADD", math_("MULTIPLY", noise(3.2, 6, 0.65), 0.75), math_("MULTIPLY", fine, 0.12))), 0.62, 0.8), mud)
+        base = mix(g, base, (0.095, 0.052, 0.026))
+        rgh = math_("ADD", math_("MULTIPLY", rgh, math_("SUBTRACT", 1.0, g)), math_("MULTIPLY", g, 0.93))
+        met = math_("MULTIPLY", met, math_("SUBTRACT", 1.0, g))
     bmp = N("ShaderNodeBump")
     bmp.inputs["Strength"].default_value = 1.0
     bmp.inputs["Distance"].default_value = 0.012 * bump
@@ -130,10 +143,10 @@ def paint(name, color, rough=0.5, metal=0.0, wear=0.0, under=(0.32, 0.3, 0.28), 
         h = math_("ADD", h, math_("MULTIPLY", big, dents * 6))
     if kind == "cloth":
         w = N("ShaderNodeTexWave")
-        w.inputs["Scale"].default_value = 42
+        w.inputs["Scale"].default_value = 58
         w.inputs["Distortion"].default_value = 1.5
         L(co, w.inputs["Vector"])
-        h = math_("ADD", h, math_("MULTIPLY", w.outputs[1], 0.5))
+        h = math_("ADD", h, math_("MULTIPLY", w.outputs[1], 0.22))
         h = math_("ADD", h, math_("MULTIPLY", noise(4.2, 2, 0.4), 6.0))
     if kind == "wood":
         gr = noise(16.0, 6, 0.6, (1, 0.08, 1))

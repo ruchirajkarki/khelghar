@@ -17,10 +17,10 @@ args = sys.argv[sys.argv.index("--") + 1 :]
 OUT, MODE = args[0], (args[1] if len(args) > 1 else "full")
 fresh()
 
-OCHRE = paint("ochre", (0.62, 0.27, 0.035), 0.48, wear=0.42, streak=0.35, dirt=0.75, dents=0.15)
-CREAM = paint("cream", (0.62, 0.53, 0.38), 0.5, wear=0.4, streak=0.4, dirt=0.75, dents=0.1)
-IRON = paint("iron", (0.13, 0.125, 0.12), 0.55, 0.85, wear=0.35, under=(0.5, 0.47, 0.44), streak=0.35, dirt=0.7)
-STEEL = paint("steel", (0.42, 0.4, 0.38), 0.34, 1.0, wear=0.3, under=(0.75, 0.72, 0.68), dirt=0.6)
+OCHRE = paint("ochre", (0.62, 0.27, 0.035), 0.48, wear=0.42, streak=0.35, dirt=0.75, dents=0.15, mud=0.9)
+CREAM = paint("cream", (0.62, 0.53, 0.38), 0.5, wear=0.4, streak=0.4, dirt=0.75, dents=0.1, mud=0.9)
+IRON = paint("iron", (0.13, 0.125, 0.12), 0.55, 0.85, wear=0.35, under=(0.5, 0.47, 0.44), streak=0.35, dirt=0.7, mud=0.9)
+STEEL = paint("steel", (0.42, 0.4, 0.38), 0.34, 1.0, wear=0.3, under=(0.75, 0.72, 0.68), dirt=0.6, mud=0.6)
 BRASS = paint("brass", (0.62, 0.39, 0.13), 0.3, 1.0, wear=0.25, under=(0.85, 0.62, 0.3), dirt=0.85, dirt_color=(0.05, 0.045, 0.02))
 COPPER = paint("copper", (0.55, 0.22, 0.1), 0.34, 1.0, wear=0.2, under=(0.8, 0.42, 0.25), dirt=0.8, dirt_color=(0.04, 0.09, 0.07))
 RUBBER = paint("rubber", (0.022, 0.021, 0.02), 0.8, dirt=0.9, dirt_color=(0.12, 0.075, 0.04), bump=0.3)
@@ -74,6 +74,17 @@ for x in (-0.14, 0.04, 0.16):
 # The hatch rail and steps up the side.
 P.append(pipe([(-0.86, -0.62, 0.72), (-0.98, -0.6, 0.98), (-0.98, 0.0, 1.02), (-0.86, 0.04, 0.75)], 0.022, STEEL, 8))
 P.append(pipe([(0.86, -0.62, 0.72), (0.98, -0.6, 0.98), (0.98, 0.0, 1.02), (0.86, 0.04, 0.75)], 0.022, STEEL, 8))
+
+# A side hatch, a filler cap, and the machine's number in raised brass.
+P.append(move(ring((0, 0, 0), (1, 0, 0), 0.24, 0.026, IRON, 28, 8), (-1.13, -1.05, 0.05)))
+P.append(lathe([(0, 0), (0.22, 0), (0.22, 0.02), (0.15, 0.04), (0, 0.045)], CREAM, 26, ((-1.12, -1.05, 0.05), (-2, -1.05, 0.05))))
+P.append(rod((-1.17, -1.05, -0.06), (-1.17, -1.05, 0.16), 0.02, STEEL, 8))
+for pts in ([(1.165, -0.5, 0.17), (1.165, -0.2, 0.17), (1.15, -0.38, -0.2)],):
+    P.append(pipe([pts[0], V(pts[0]).lerp(V(pts[1]), 0.5), pts[1], V(pts[1]).lerp(V(pts[2]), 0.12), V(pts[1]).lerp(V(pts[2]), 0.6), pts[2]], 0.026, BRASS, 8, steps=3))
+for s in (-1, 1):
+    P.append(lathe([(0, 0), (0.085, 0), (0.095, 0.02), (0.085, 0.045), (0, 0.04)], BRASS, 20, ((s * 0.52, 0.93, 0.98), (s * 0.62, 1.4, 1.5))))
+    for i in range(5):
+        P.append(box((s * 1.02, -1.75 + i * 0.075, -0.05), (0.09, 0.03, 0.42), IRON, 0.008, 1, Matrix.Rotation(s * 0.35, 3, "Z")))
 
 # --- Engine deck, stacks, pipes ---------------------------------------------
 P.append(box((0, -1.25, 1.04), (0.9, 1.0, 0.34), IRON, 0.05, 3))

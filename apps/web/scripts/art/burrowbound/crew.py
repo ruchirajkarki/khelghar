@@ -194,7 +194,7 @@ for who in SUIT:
 if MODE == "look" or MODE == "full":
     for i, o in enumerate(people):
         o.location = ((i - 2.5) * 0.95, 0, 0)
-    studio(people, os.path.join(OUT, "crew.png"), views=((0, 6), (165, 12)), size=(1700, 700), spp=16, zoom=2.0)
+    studio(people, os.path.join(OUT, "crew.png"), views=((0, 6), (165, 12)), size=(1700, 700), spp=16, zoom=1.35)
     for o in people:
         o.location = (0, 0, 0)
 if MODE != "look":
