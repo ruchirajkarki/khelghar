@@ -360,6 +360,7 @@ export function BigLittleGame() {
         hurry: 0,
         pilot: (skill = "expert") => new Pilot(SKILLS[skill], 1),
         chapters: CHAPTERS,
+        special: { daily: () => dailyRound(dayKey(new Date())), ending: ENDING, wander: WANDER },
       };
     return () => {
       gone = true;
@@ -610,7 +611,9 @@ function Pads({ size, room, onJump, onSize }: { size: number; room: [boolean, bo
         onPointerDown={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          e.currentTarget.setPointerCapture(e.pointerId);
+          try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+          } catch {}
           onJump(true);
         }}
         onPointerUp={() => onJump(false)}
@@ -632,6 +635,7 @@ declare global {
       each?: () => void;
       pilot: (skill?: keyof typeof SKILLS) => Pilot;
       chapters: Chapter[];
+      special: { daily: () => Chapter; ending: Chapter; wander: Chapter };
     };
   }
 }

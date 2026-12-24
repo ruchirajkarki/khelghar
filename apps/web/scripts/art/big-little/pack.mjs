@@ -11,6 +11,7 @@ await MeshoptSimplifier.ready;
 const [, , raw, pub, only = ""] = process.argv;
 const out = `${pub}/models/big-little`;
 mkdirSync(out, { recursive: true });
+let total = 0;
 
 /** Just enough of the .npz format. */
 function npz(path) {
@@ -186,21 +187,21 @@ function write(file, pieces) {
 }
 
 const names = readdirSync(raw).filter((f) => f.endsWith(".npz") && !f.includes(".skin")).map((f) => f.slice(0, -4));
-let total = 0;
 const group = (file, list) => {
   if (only && !file.startsWith(only)) return;
   if (list.length) total += write(file, list.map(([n, info, lods]) => squeeze(n, info, lods)));
 };
 const house = names.filter((n) => /\.[012]$/.test(n));
-group(
-  "town",
-  [
-    ...["streets", "highstreet", "land", "walls", "breakwater", "pier"].map((n) => [n, { name: n, kind: "part" }, n === "land" ? [0.5] : [0.4, 0.12]]),
-    ["hills", { name: "hills", kind: "far" }, []],
-    ...names.filter((n) => n.startsWith("props")).map((n) => [n, { name: n, kind: "props" }, [0.35, 0.08]]),
-    ...house.map((n) => [n, { name: n.slice(0, -2), kind: "house", lod: +n.at(-1) }, []]),
-  ],
-);
+const homes = (list) => list.map((n) => [n, { name: n.slice(0, -2), kind: "house", lod: +n.at(-1) }, []]);
+// The town first as seen from a street away, then its near detail.
+group("town", [
+  ...["streets", "highstreet", "land", "walls"].map((n) => [n, { name: n, kind: "part" }, n === "land" ? [0.5] : [0.4, 0.12]]),
+  ["hills", { name: "hills", kind: "far" }, []],
+  ...names.filter((n) => n.startsWith("props")).map((n) => [n, { name: n, kind: "props" }, [0.35, 0.08]]),
+  ...homes(house.filter((n) => !n.endsWith(".0"))),
+]);
+group("near", homes(house.filter((n) => n.endsWith(".0"))));
+group("shore", ["breakwater", "pier"].map((n) => [n, { name: n, kind: "part" }, [0.4, 0.12]]));
 group("gutter", names.filter((n) => n.startsWith("gutter")).map((n) => [n, { name: n, kind: "tiny" }, [0.4, 0.1]]));
 group("cove", [["cove", { name: "cove", kind: "tiny" }, [0.4, 0.08]]]);
 for (const n of names.filter((n) => n.startsWith("room_"))) group(n, [[n, { name: n, kind: "room" }, [0.42]]]);

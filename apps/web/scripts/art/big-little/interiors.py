@@ -84,7 +84,8 @@ def bakerydoor():
     m = [q for i, q in enumerate(m)]
     # Cut the dark board out of the middle so the hole is a hole.
     keep = [q for q in m if not (abs(q.v[:, 0]).max() < 0.1501 and q.v[:, 1].max() < 0.281)]
-    return join(keep)
+    # Hinged at its left edge.
+    return join(keep).move(0.6, 0, 0)
 
 
 def catflap():

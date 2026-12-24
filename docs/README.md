@@ -26,6 +26,7 @@ before changing the game, and update the doc in the same change.
 | Chungi                                | [chungi.md](chungi.md)                     | Playable                |
 | Momo Shop Rush                        | [momo-shop.md](momo-shop.md)               | Playable                |
 | Mokshapat (snakes and ladders)        | [mokshapat.md](mokshapat.md)               | Playable                |
+| Big Little (change size, 3D)          | [big-little.md](big-little.md)             | Playable                |
 | Lakhe chase (festival tag)            | [lakhe-chase.md](lakhe-chase.md)           | Playable                |
 | Carrom                                | [carrom.md](carrom.md)                     | Playable                |
 | Chiya Pasal                           | [chiya-pasal.md](chiya-pasal.md)           | Playable                |

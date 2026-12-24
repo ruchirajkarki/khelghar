@@ -96,7 +96,11 @@ export const DOORS: Door[] = [
   { id: "inn", say: "The inn's roof, for the chimney sweep", near: "rope", size: NORMAL, x: 18, y: 10.9, z: 4.4, r: 2.6, tall: 1.8, way: [w(18, 14, { size: HUGE, near: 0.8 }), w(18, 11.4, { near: 0.8 }), w(18, 5, { jump: true, size: NORMAL, at: 0.45, near: 1.6, y: 10.4, tall: 2.2 })], back: [w(18, 12, { near: 1 })] },
   { id: "flowers", say: "In the flower tub on Rope Walk", near: "ropeend", size: TINY, x: 36.5, y: PAVE + 0.42, z: 9.35, r: 0.3, tall: 0.15, way: [w(36.5, 10.6, { near: 0.25 }), w(36.5, 9.85, { size: TINY, near: 0.1 }), w(36.5, 9.45, { y: PAVE + 0.42, near: 0.16 })], back: [w(36.5, 10.6, { size: NORMAL, near: 0.5 })] },
   { id: "carousel", say: "The carousel, while it's turning", near: "pier", size: NORMAL, x: 74, y: 1.9, z: 21, r: 1.5, tall: 0.5, way: [w(68, 19.5), w(73.6, 21, { near: 0.8 })], back: [w(67, 19)] },
-  { id: "knot", say: "Down a knot-hole in the pier", near: "pier", size: TINY, x: 56, y: 1.1, z: 24, r: 0.3, tall: 0.15, way: [w(57.4, 24, { near: 0.3 }), w(56.9, 24, { size: TINY, near: 0.2 }), w(56, 24, { near: 0.05 }), w(55.96, 24, { y: 1.1, near: 0.2 })], back: [w(56.2, 24, { near: 0.1 })] },
+  { id: "knot", say: "Down a knot-hole in the pier", near: "pier", size: TINY, x: 56, y: 1.1, z: 24, r: 0.3, tall: 0.15, way: [w(57.4, 24, { near: 0.3 }), w(56.9, 24, { size: TINY, near: 0.2 }), w(56, 24, { near: 0.05 }), w(55.96, 24, { y: 1.1, near: 0.2 })], back: [
+      w(54, 12, { size: NORMAL, near: 0.8 }),
+      w(51.6, 11.9, { jump: true, y: 0.25, near: 0.6 }),
+      w(49.2, 11.9, { jump: true, y: ROAD, near: 0.7 }),
+    ] },
   { id: "post", say: "The post box on High Street", near: "low", size: NORMAL, x: 3.6, y: S(-17.4) + 0.1, z: -17.4, r: 0.7, tall: 0.5, way: [w(1.5, -16.5), w(3.4, -17.4, { near: 0.4 })] },
   { id: "tub", say: "The tub outside the tea rooms, for the bees", near: "high", size: TINY, x: -3.95, y: S(-24.5) + 0.52, z: -24.5, r: 0.3, tall: 0.16, way: [w(-2.9, -24.5, { near: 0.25 }), w(-3.45, -24.5, { size: TINY, near: 0.1 }), w(-3.85, -24.5, { y: S(-24.5) + 0.52, near: 0.16 })], back: [w(-2.6, -24.5, { size: NORMAL, near: 0.5 })] },
   { id: "arch", say: "The church tower's ledge, passed up by hand", near: "green", size: HUGE, x: 0, y: GREEN, z: -65, r: 1.4, tall: 2, way: [w(0, -53, { size: HUGE }), w(0, -58.6, { jump: true, near: 2.2 }), w(0, -64, { near: 1.4 })], back: [w(0, -61, { near: 1.4 }), w(0, -53, { jump: true, near: 1.4 })] },

@@ -49,7 +49,7 @@ def kerbs(x0, x1, z, y0, y1, seed, wide=0.16, inward=1, wet=False):
             L = x1 - x
         b = box(x + 0.004, x + L - 0.004, y0, y1, z, z + wide * inward, "stone", rgb("#b3aa9a") * r.uniform(0.85, 1.12), 0.018, 0.9)
         if wet:
-            b = dice(b, 0.085)
+            b = dice(b, 0.11)
             q = fbm(b.v * 9, 4, seed)
             # Chips and dips on the face the water runs by, never standing proud.
             b.v -= b.n * (np.maximum(0, q * 0.012 + 0.004) + smooth(0.55, 0.2, np.abs(fbm(b.v * 3.1, 3, 5))) * 0.004)[:, None]
@@ -123,11 +123,11 @@ def streets():
     g.append(box(-14.3, -14, 0.6, 1.2, 10, 10.36, "stone", "#a59c8c", 0.02))
     r = np.random.default_rng(9)
     # Grit, twigs, seeds and grass in the cracks: a landscape, seen from low enough.
-    for i in range(260):
+    for i in range(150):
         s = r.uniform(0.005, 0.016)
         z = 10.0 + (r.uniform(0.0, 0.05) if r.random() < 0.5 else 0.36 - r.uniform(0.0, 0.05))
         g.append(stone((s, s * 0.7, s), i % 7, "rock", ["#a79c8c", "#8d9499", "#a88673", "#6f6a63"][i % 4], 1, 0.2, 0.12).move(r.uniform(-43, -14.5), 1.0 + s * 0.2, z))
-    for i in range(90):
+    for i in range(60):
         x, side = r.uniform(-45, -14.4), r.integers(3)
         z, y = [(9.99, P), (10.37, R), (r.uniform(9.1, 9.8), P)][side]
         g.append(grass(9, 0.07, r).move(x, y - 0.012, z))
@@ -385,6 +385,8 @@ def pier():
     ramp = box(47.2, 50.1, 0.6, 1.24, 11, 18, "plank", "#a3988a", 0.01)
     ramp.v[(ramp.v[:, 0] > 49) & (ramp.v[:, 1] > 1), 1] = y
     out.append(ramp)
+    for i, (a, b) in enumerate(((50.0, 51.3), (51.3, 52.6))):
+        out.append(over(box(a + 0.01, b - 0.01, -4, 0.25, 10.9, 12.9, "stone", "#a59c8c", 0.04, 1.6), "moss", 0.6))
     # The arch you walk in under.
     for z in (11.2, 17.8):
         out.append(box(49.7, 50.1, 0.8, 5.2, z - 0.2, z + 0.2, "board", "#24405e", 0.03))
@@ -456,7 +458,7 @@ def main(path, out):
         for q in range(3):
             m = H.house(h, q)
             if q < 2:
-                m = dice(m, 1.7 if q == 0 else 3.5)
+                m = dice(m, 2.6 if q == 0 else 5)
             lods[(f"house_{h['id']}", q)] = put(m, h)
     for q in range(3):
         lods[("church", q)] = put(dice(H.church(q), [1.4, 3, 9][q]), dict(x=0, y=6.2, z=-72))

@@ -268,7 +268,7 @@ const e0 = new THREE.Euler();
 /** Someone on two legs: keeps its own time and slides from pose to pose. */
 export class Walker {
   phase = 0;
-  private was: Doing = "stand";
+  was: Doing = "stand";
   private blink = 2;
   look = 0;
   lift = 0;

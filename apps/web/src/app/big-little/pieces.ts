@@ -131,6 +131,5 @@ export function makePuppet(piece: Piece, material: THREE.Material, level = 0): P
   mesh.receiveShadow = true;
   root.add(mesh);
   mesh.bind(new THREE.Skeleton(list), new THREE.Matrix4());
-  mesh.bindMode = THREE.DetachedBindMode;
   return { mesh, root, bones, rest, tall: piece.head.hi[1] };
 }

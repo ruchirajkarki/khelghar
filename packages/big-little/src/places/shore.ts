@@ -97,6 +97,8 @@ export function fair(b: Builder) {
     [66, 30, 0.16],
   ], W, "deck");
   b.slope(48.6, 14.5, 7, 2.9, 0.6, 1.2, y, Math.PI / 2, W, "deck");
+  // A stone landing beside it, for anyone who falls in.
+  b.box(50, 52.6, -4, 0.25, 10.9, 12.9, W, "landing");
   b.prop("pier", (x0 + x1) / 2, y, (z0 + z1) / 2);
   for (let x = 52; x <= 86; x += 5.6) for (const z of [15, 24, 33]) b.cyl(x, z, 0.2, -4, y - 0.25, W | F.MINOR, "pile");
   // Beams under the deck: the smugglers' road.

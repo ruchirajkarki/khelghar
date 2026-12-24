@@ -45,14 +45,14 @@ interface Chunk {
 /** What each chapter needs before it starts, beyond the town itself. */
 const CAST: Record<string, string[]> = {
   whistle: ["juno", "parcel", "mimms", "trike", "bell", "whistle", "leaf", "toyarch", "toywall", "pebble", "barrel"],
-  bakery: ["juno", "mimms", "cat", "major", "cake", "rollingpin", "bakerydoor", "catflap", "key"],
+  bakery: ["juno", "mimms", "cat", "bakerydoor", "catflap", "major", "cake", "rollingpin", "bakerydoor", "catflap", "key"],
   clock: ["juno", "mimms", "gull", "cockerel", "washing", "crownwheel", "greatwheel", "peg", "bob", "clockhands", "pebble"],
   harbour: ["juno", "mimms", "duck", "duckflat", "bottle0", "bottle1", "bottle2", "fishingboat0", "fishingboat1", "fishingboat2", "paperboat", "rib", "squeaker"],
   fair: ["juno", "mimms", "horse", "engine", "wagon0", "wagon1", "wagon2", "wagon3", "banner0", "banner1", "banner2", "banner3", "trunks", "handle", "carousel", "barrel"],
   ending: ["juno", "mimms", "bell", "cake", "fishingboat0", "fishingboat1", "fishingboat2", "clockhands", "carousel", "parcel"],
   model: ["juno", "mimms", "anchor", "innsign", "lighthousetoy", "modeltable", "bell", "cake"],
 };
-const ROOMS: Record<string, string[]> = { whistle: ["gutter"], bakery: ["room_bakery"], clock: ["room_clock"], harbour: ["cove", "room_duck"], fair: [], ending: [], model: ["room_attic", "gutter"] };
+const ROOMS: Record<string, string[]> = { whistle: ["gutter"], bakery: ["room_bakery"], clock: ["room_clock"], harbour: ["cove", "shore", "room_duck"], fair: ["shore"], ending: ["shore"], model: ["room_attic", "gutter"] };
 const FOLK = ["constable", "baker", "nan", "carter", "girl"];
 
 export class WorldView {
@@ -194,6 +194,7 @@ export class WorldView {
       const was = this.houses.get(head.name);
       if (was) {
         was.levels[head.lod] = q.levels[0];
+        if (head.lod === 0) was.box = q.levels[0].boundingBox as THREE.Box3;
         return;
       }
     }
@@ -259,7 +260,7 @@ export class WorldView {
     );
     // The rest arrives while playing.
     void Promise.allSettled([
-      ...["gutter", "cove", "room_bakery", "gull", "carousel", "buoy", ...FOLK].map((n) => this.file(n)),
+      ...["near", "shore", "gutter", "cove", "room_bakery", "gull", "carousel", "buoy", ...FOLK].map((n) => this.file(n)),
       this.quality.big ? this.surfaces(true) : Promise.resolve(),
     ]).then(() => {
       if (this.game && !this.gone) this.dress();
@@ -384,8 +385,82 @@ export class WorldView {
         this.stage.add(o);
       }
     }
+    this.furnish(g);
     if (!this.buttons) this.buttons = this.makeButtons(g);
     if (g.chapter.id === "model" && !this.tableModel) this.tableModel = this.makeTable();
+  }
+
+  /** What stands in town unless this chapter's story says otherwise. */
+  private furnish(g: Game) {
+    const id = g.chapter.id;
+    const put = (name: string, model: string, x: number, y: number, z: number, turn = 0) => {
+      if (this.stage.getObjectByName(name)) return null;
+      const o = this.model(model);
+      if (!o) return null;
+      o.name = name;
+      o.position.set(x, y, z);
+      o.rotation.y = turn;
+      this.stage.add(o);
+      return o;
+    };
+    put("door", "bakerydoor", -7.1, 1.2, -0.68);
+    put("flap", "catflap", -6.5, 1.47, -0.64);
+    if (id !== "whistle" && id !== "wander" && id !== "ending" && id !== "title") put("bell", "bell", 0, 3.72, 27.5);
+    if (id !== "clock" && id !== "ending") put("hands", "clockhands", 0, 22.2, -69.1);
+    if (id !== "harbour" && id !== "ending")
+      for (const [i, x, z] of [
+        [0, -36, 40],
+        [1, 20, 44],
+        [2, -8, 46],
+      ])
+        put(`moored${i}`, `fishingboat${i}`, x, 0, z, i * 0.7);
+    if (!this.stage.getObjectByName("horses")) {
+      const p = this.models.get("horse");
+      if (!p) void this.file("horse").then(() => this.game && this.dress());
+      else {
+        const m = new THREE.InstancedMesh(p.levels[1], this.stone, 8);
+        m.name = "horses";
+        m.frustumCulled = false;
+        m.castShadow = true;
+        this.stage.add(m);
+      }
+    }
+  }
+
+  private drawFurniture(g: Game) {
+    const door = this.stage.getObjectByName("door");
+    if (door) {
+      const open = g.town.build.shapes.some((s) => s.tag === "bakerydoor" && s.off);
+      door.rotation.y += ((open ? -1.75 : 0) - door.rotation.y) * 0.08;
+    }
+    const flap = this.stage.getObjectByName("flap");
+    if (flap && door) {
+      flap.visible = Math.abs(door.rotation.y) < 0.05;
+      const near = Math.abs(g.hero.x + 6.5) < 0.4 && Math.abs(g.hero.z + 0.68) < 0.3 && g.hero.y < 1.6;
+      flap.rotation.x += ((near ? 1.2 * Math.sign(g.hero.vz || -1) : 0.06 * Math.sin(this.t * 1.1)) - flap.rotation.x) * (near ? 0.4 : 0.09);
+    }
+    for (let i = 0; i < 3; i++) {
+      const b = this.stage.getObjectByName(`moored${i}`);
+      if (b) b.rotation.set(0.03 * Math.sin(this.t * 1.1 + i), b.rotation.y, 0.045 * Math.sin(this.t * 0.9 + i * 2));
+    }
+    const horses = this.stage.getObjectByName("horses") as THREE.InstancedMesh | undefined;
+    if (!horses) return;
+    // All home, unless this is the night they bolted.
+    const home = g.chapter.id !== "fair" ? 8 : g.n.home2 ? 8 : g.n.home1 ? 5 : g.n.home0 ? 3 : 0;
+    const turn = g.time * 0.35;
+    const o = this.tmp;
+    for (let i = 0; i < home; i++) {
+      const a = turn + (i / 8) * Math.PI * 2 + 0.39;
+      const r = i % 2 ? 3.4 : 2.35;
+      o.position.set(CAROUSEL.x + Math.sin(a) * r, CAROUSEL.y + 0.55 + 0.32 * Math.sin(g.time * 1.6 + i * 1.9), CAROUSEL.z + Math.cos(a) * r);
+      o.rotation.set(0, a + Math.PI / 2, 0);
+      o.scale.setScalar(1.45);
+      o.updateMatrix();
+      horses.setMatrixAt(i, o.matrix);
+    }
+    horses.count = home;
+    horses.instanceMatrix.needsUpdate = true;
+    horses.visible = g.space === "town" && g.hero.x > 0;
   }
 
   /** Brass buttons, spinning where they lie. */
@@ -600,6 +675,7 @@ export class WorldView {
     this.drawCat(g, dt);
     this.drawMount(g, dt);
     this.drawMotions(g);
+    this.drawFurniture(g);
     this.drawButtons(g);
     this.drawHand(g, dt);
     this.folk?.update(g, dt, this.t);
@@ -636,7 +712,7 @@ export class WorldView {
       phase = (h.y + (h.x + h.z) * 0.6) / (h.h * 0.62);
     } else if (h.mode === "mantle") {
       d = "mantle";
-      phase = Math.min(1, w.phase > 1 ? 0 : w.phase + dt / 0.24);
+      phase = w.was === "mantle" ? Math.min(1, w.phase + dt / 0.24) : 0;
     } else if (h.mode === "swim") d = "swim";
     else if (h.mode === "air") d = h.gliding ? "glide" : h.vy > 0 ? "rise" : "fall";
     else if (this.cheer > 0 && speed < 0.1) d = "cheer";
@@ -1198,10 +1274,12 @@ export class WorldView {
         // On the model's table, Mimms' own house isn't there.
         if (place === "model" && c.name === "house_signal") show = false;
         if (place === "attic" || place === "clock") show = false;
+        // Pocketed, until the last fight.
+        if (c.name === "lighthouse" && g.chapter.id === "model" && place === "town" && g.beat < g.chapter.beats.findIndex((b) => b.id === "duel")) show = false;
       }
       c.mesh.visible = show;
       if (!show) continue;
-      const q = c.levels[Math.min(lod, c.levels.length - 1)] ?? c.levels[0];
+      const q = c.levels[Math.min(lod, c.levels.length - 1)] ?? c.levels[1] ?? c.levels[0];
       if (q && c.mesh.geometry !== q) c.mesh.geometry = q;
       c.mesh.castShadow = c.kind !== "far" && c.name !== "land" && lod < 2;
     }
@@ -1235,7 +1313,7 @@ export class WorldView {
       }
       const k = 1 / MODEL.scale;
       p.scale.setScalar(k);
-      p.position.set(-MODEL.x * k, 1.2 - MODEL.y * k - 0.35, -MODEL.z * k);
+      p.position.set(-MODEL.x * k, 1.2 - MODEL.y * k, -MODEL.z * k);
       p.traverse((o) => {
         o.castShadow = false;
       });
