@@ -201,7 +201,7 @@ if MODE != "look":
     for i, o in enumerate(people):
         o.location = (i * 3, 0, 0)
     unwrap(people, 0.002)
-    bake(people, OUT, "crew", 512 if MODE == "draft" else 2048, 4 if MODE == "draft" else 12)
+    bake(people, OUT, "crew", 512 if MODE == "draft" else 1024, 4 if MODE == "draft" else 12)
     for o in people:
         o.location = (0, 0, 0)
         o.parent = arm

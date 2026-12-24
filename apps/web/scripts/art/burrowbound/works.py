@@ -367,7 +367,7 @@ if MODE != "look":
     small = {o.name: 4.5 for o in objs if o.name.startswith("find_")}
     small |= {"hose": 4, "horn": 4, "flask": 4, "rope": 4, "lens": 3, "ember": 4, "ember_big": 2, "lamp": 3.5, "pod": 2, "bell": 1.7, "crates": 1.6, "lamp_old": 2, "winchframe": 1.3, "bolt": 1.3, "beacon": 1.1, "heart": 0.8, "ship": 0.9}
     unwrap(objs, 0.0012, weights=small)
-    bake(objs, OUT, "works", 512 if MODE == "draft" else 2048, 4 if MODE == "draft" else 12)
+    bake(objs, OUT, "works", 512 if MODE == "draft" else 2048, 4)
     for o in objs:
         o.location = (0, 0, 0)
     write(objs, os.path.join(OUT, "works.glb"), "works", keep_glow=("warm", "hot", "soul", "clear"))

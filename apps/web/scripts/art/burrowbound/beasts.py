@@ -238,7 +238,7 @@ if MODE != "draft":
 if MODE != "look":
     worm.location = (12, 0, 0)
     unwrap(objs, 0.002, weights={"worm": 0.62})
-    bake(objs, OUT, "beasts", 512 if MODE == "draft" else 2048, 4 if MODE == "draft" else 12)
+    bake(objs, OUT, "beasts", 512 if MODE == "draft" else 1024, 4 if MODE == "draft" else 12)
     worm.location = (0, 0, 0)
     ad = bpy.data.armatures.new("diggerbones")
     arm = bpy.data.objects.new("diggerbones", ad)

@@ -268,7 +268,7 @@ objs = list(parts.values())
 size = 512 if MODE == "draft" else 2048
 if MODE != "look":
     unwrap(objs, 0.002, weights={"body": 1.0, "drill": 1.15, "link": 1.2})
-    bake(objs, OUT, "machine", size, 4 if MODE == "draft" else 14, spread=set(parts) - {"body"})
+    bake(objs, OUT, "machine", size, 4 if MODE == "draft" else 8, spread=set(parts) - {"body"})
     # Pictures first: they need the full materials.
 if MODE != "draft":
     # Lay a few track links and legs as the game does, for the picture.
