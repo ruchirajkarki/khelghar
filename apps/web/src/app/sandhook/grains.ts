@@ -61,13 +61,13 @@ export class Grains {
           if (r > 1.0 || vHow.y <= 0.0) discard;
           vec3 look = normalize(vAt - cameraPosition);
           float back = pow(max(dot(look, uSun), 0.0), 5.0);
-          vec3 lit = uSand * (uSunLight * uLit * (0.95 + back * 1.6) + uMid * 0.55);
+          vec3 lit = uSand * (uSunLight * uLit * (0.62 + back * 1.1) + uMid * 0.42);
           float a;
           if (vHow.z < 0.5) {
-            // A clot of grains, not a disc: many small bits thrown together.
-            vec2 c = q * 3.4 + vHow.w * 37.0; float g = h1(floor(c * 2.6));
-            a = smoothstep(1.0, 0.15, r) * smoothstep(0.42, 0.7, g + (1.0 - r) * 0.32) * vHow.y;
-            lit *= 0.8 + 0.4 * g;
+            // A handful in flight: thick in the middle, breaking into specks at its edge.
+            float w = n1(q * 2.6 + vHow.w * 37.0) * 0.6 + n1(q * 7.0 + vHow.w * 11.0) * 0.4;
+            a = smoothstep(1.0, 0.1, r) * smoothstep(0.3, 0.72, w + (1.0 - r) * 0.34) * vHow.y * 0.8;
+            lit *= 0.82 + 0.3 * w;
           } else if (vHow.z < 1.5) {
             float w = n1(q * 1.7 + vHow.w * 31.0) * 0.62 + n1(q * 4.0 + vHow.w * 17.0) * 0.38;
             a = smoothstep(1.0, 0.0, r) * smoothstep(0.18, 0.85, w + (1.0 - r) * 0.3) * vHow.y;

@@ -17,7 +17,7 @@ const WORLD = 2048;
 export function skinMaterial(
   colour: THREE.Texture,
   relief: THREE.Texture,
-  options: { double?: boolean; close?: THREE.Texture; tiles?: number } = {},
+  options: { double?: boolean; close?: THREE.Texture; tiles?: number; fine?: number } = {},
 ) {
   const m = new THREE.MeshStandardMaterial({
     map: colour,
@@ -30,6 +30,7 @@ export function skinMaterial(
     uRelief: { value: relief },
     uClose: { value: options.close ?? null },
     uTiles: { value: options.tiles ?? 1 },
+    uFine: { value: options.fine ?? 0.55 },
   };
   // The finest wrinkles, too small for the baked picture, tile over it close by.
   if (options.close) m.defines = { ...m.defines, CLOSE: "" };
@@ -40,7 +41,7 @@ export function skinMaterial(
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "#include <common>",
-        "#include <common>\nuniform sampler2D uRelief; uniform sampler2D uClose; uniform float uTiles; uniform sampler2D uLandMap;",
+        "#include <common>\nuniform sampler2D uRelief; uniform sampler2D uClose; uniform float uTiles; uniform float uFine; uniform sampler2D uLandMap;",
       )
       .replace(
         "#include <roughnessmap_fragment>",
@@ -53,7 +54,7 @@ export function skinMaterial(
         vec2 rn = vec2(rl.g, rl.a) * 2.0 - 1.0;
         #ifdef CLOSE
           vec4 cl = texture2D(uClose, vMapUv * uTiles);
-          rn += (vec2(cl.g, cl.a) * 2.0 - 1.0) * 0.55 * (1.0 - smoothstep(9.0, 34.0, length(vViewPosition)));
+          rn += (vec2(cl.g, cl.a) * 2.0 - 1.0) * uFine * (1.0 - smoothstep(9.0, 34.0, length(vViewPosition)));
           rn = clamp(rn, -0.92, 0.92);
         #endif
         {
@@ -155,14 +156,36 @@ export class Assets {
   }
 
   /** tiles: how often the fine wrinkles repeat across this picture; none if left out. */
-  async skin(name: string, options: { double?: boolean; tiles?: number } = {}) {
-    const low = this.small ? "-low" : "";
+  async skin(name: string, options: { double?: boolean; tiles?: number; fine?: number } = {}) {
     const [a, b, close] = await Promise.all([
-      this.texture(`${name}-colour${low}`),
+      this.texture(`${name}-colour-low`),
       this.texture(`${name}-relief`),
       options.tiles && !this.small ? this.texture("hide") : undefined,
     ]);
-    return skinMaterial(a, b, { ...options, close });
+    const m = skinMaterial(a, b, { ...options, close });
+    // Good enough to start on; the full picture takes its place when it arrives.
+    if (!this.small) {
+      this.texture(`${name}-colour`).then(
+        (full) => {
+          m.map = full;
+          this.drop(`${name}-colour-low`);
+        },
+        () => {},
+      );
+    }
+    return m;
+  }
+
+  /** Let one picture go. */
+  private drop(name: string) {
+    this.maps
+      .get(name)
+      ?.then((t) => {
+        this.bytes -= weigh(t);
+        t.dispose();
+      })
+      .catch(() => {});
+    this.maps.delete(name);
   }
 
   dispose() {

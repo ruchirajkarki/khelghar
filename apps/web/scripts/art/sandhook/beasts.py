@@ -246,7 +246,7 @@ def moller():
     """After golden moles, wombats and manatees: a wedge of a head behind a pad of
     bare leather, a barrel of a body in velvet, hands like spades."""
     b = Beast("moller", 6.4, 6.6, 9)
-    c = C(fur="#5d4029", dark="#33241a", belly="#97754f", pad="#8d6a5c", pink="#a5776a", claw="#d3bf9a", clawd="#5b4532", sand="#c9a06c", scar="#b98f7c")
+    c = C(fur="#7a573a", dark="#4c3624", belly="#b08c62", pad="#8d6a5c", pink="#a5776a", claw="#d3bf9a", clawd="#5b4532", sand="#c9a06c", scar="#b98f7c")
     b.bone("jaw", "head", (-3.7, -0.9, 0))
     b.bone("lid", "head", (-3.02, 0.74, 1.46), True)
     sh = b.nearest(-8.2)
@@ -299,7 +299,7 @@ def moller():
         d = fur * fbm(p, (0.5, 1.7, 1.7), 2, 3) * 0.11 + pad * hide(p, 0.55, 4, fine)
         d += (fur * 0.7 + pad) * (folds(p, -6.4, 1.3, 0.3, 4.2, 2, 0.35) + folds(p, -16.2, 1.6, 0.14, 3.4, 5, -0.3))
         if fine:
-            d += fur * (ridged(p, (0.9, 5.5, 5.5), 3, 21) * 0.035 + ridged(p, (2.6, 17, 17), 2, 31) * 0.012)
+            d += fur * (ridged(p, (0.9, 5.5, 5.5), 3, 21) * 0.018 + ridged(p, (2.6, 17, 17), 2, 31) * 0.008)
             d += pad * np.exp(-(((p[:, 0] + 2.1) / 0.9) ** 2)) * 0.07 * np.abs(np.sin(p[:, 0] * 9 + p[:, 1] * 2))
             d += k.get("claw", 0) * (0.02 * np.sin(p[:, 2] * 40) + 0.012 * fbm(p, (2, 14, 14), 3, 8))
             q = p[:, 0] * 0.8 + p[:, 1] * 0.7 + 0.3 * fbm(p, 0.7, 2, 41)
@@ -313,7 +313,7 @@ def moller():
         s = fbm(p, (0.5, 1.6, 1.6), 4, 51)
         up = smooth(-2.6, 1.4, p[:, 1] + 0.7 * s)
         fur = mix(c["belly"], c["fur"], up)
-        fur = mix(fur, c["dark"], smooth(-0.1, 1.1, ridged(p, (0.5, 2.6, 2.6), 2, 61) * 0.5 + s * 0.5) * 0.55)
+        fur = mix(fur, c["dark"], smooth(-0.1, 1.1, ridged(p, (0.5, 2.6, 2.6), 2, 61) * 0.5 + s * 0.5) * 0.4)
         fur = mix(fur, c["belly"], 0.16 * smooth(0.45, 1.0, ridged(p, (2.6, 17, 17), 2, 31)))
         # Grey about the face: this one is old.
         fur = mix(fur, lin("#a39684"), 0.38 * smooth(-7, -2.5, p[:, 0]) * (0.6 + 0.4 * s))
@@ -325,7 +325,7 @@ def moller():
         for at in (-9.8, -10.5, -11.15):
             rgb = mix(rgb, c["scar"], 0.8 * np.exp(-(((q - at) / 0.13) ** 2)) * smooth(0.2, 1.4, p[:, 1]) * (p[:, 2] > 0))
         rgb = dusty(rgb, p, n, o, c["sand"], 0.7)
-        rgb = rgb * (0.45 + 0.55 * o)[:, None]
+        rgb = rgb * (0.62 + 0.38 * o)[:, None]
         rough = 0.93 * k.get("fur", 0) + 0.62 * k.get("pad", 0) + 0.42 * k.get("claw", 0)
         rough = np.where(p[:, 0] > -0.7, 0.42, rough)
         return dict(rgb=np.clip(rgb, 0, 1), rough=rough)

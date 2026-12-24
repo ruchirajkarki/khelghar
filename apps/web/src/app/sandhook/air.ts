@@ -129,7 +129,7 @@ void main() {
     vec2 m = (w - uSun * dot(w, uSun)).xz * 32.0;
     col = mix(col, vec3(0.95, 0.96, 0.92) * (1.25 - 0.45 * fbm2(m * 2.2 + 4.0)) * 1.5, edge * uDisc);
   } else {
-    col += uSunLight * smoothstep(0.99935, 0.9998, s) * 14.0 * uDisc * (1.0 - smoothstep(0.6, 1.0, uClouds) * 0.92);
+    col += (uGlow * pow(s, 420.0) * 0.9 + uSunLight * smoothstep(0.99972, 0.99992, s) * 14.0) * uDisc * (1.0 - smoothstep(0.6, 1.0, uClouds) * 0.92);
   }
   // Below the horizon and just above it: the same haze as the land.
   vec3 haze = mix(uHaze, uGlow * 1.25, pow(s, 6.0) * 0.6);

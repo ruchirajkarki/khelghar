@@ -213,7 +213,7 @@ export class Ride {
         // The first thing anyone sees: it comes up out of the sand right beside you.
         main.depth = 1;
         main.go("under", 1.3);
-        main.put(this.land, mid + 34, mid + 15, 0.1);
+        main.put(this.land, mid + 40, mid + 8, 0.05);
       }
       if (quest.beast === "tarrow") {
         const calm = { ...shape, spikes: [], length: 17 };

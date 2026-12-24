@@ -155,11 +155,11 @@ export class Hud {
     this.work = new Dial(this.el);
     this.hint = div(
       this.el,
-      "left:50%;bottom:21%;transform:translateX(-50%);max-width:min(86%,460px);text-align:center;font-weight:700;font-size:19px;line-height:1.25;color:#fff6e4;text-shadow:0 1px 3px rgba(20,8,0,.95),0 0 18px rgba(20,8,0,.75);opacity:0;transition:opacity .25s;text-wrap:balance",
+      "left:50%;top:calc(env(safe-area-inset-top,0px) + 112px);transform:translateX(-50%);max-width:min(86%,460px);text-align:center;font-weight:700;font-size:19px;line-height:1.25;color:#fff6e4;text-shadow:0 1px 3px rgba(20,8,0,.95),0 0 18px rgba(20,8,0,.75);opacity:0;transition:opacity .25s;text-wrap:balance",
     );
     this.pop = div(
       this.el,
-      "left:50%;top:24%;transform:translateX(-50%);text-align:center;font-weight:700;font-size:20px;color:#fff6e4;text-shadow:0 1px 3px rgba(20,8,0,.95),0 0 18px rgba(20,8,0,.75);opacity:0;transition:opacity .2s;white-space:nowrap",
+      "left:50%;top:31%;transform:translateX(-50%);text-align:center;font-weight:700;font-size:20px;color:#fff6e4;text-shadow:0 1px 3px rgba(20,8,0,.95),0 0 18px rgba(20,8,0,.75);opacity:0;transition:opacity .2s;white-space:nowrap",
     );
     this.edge = div(
       this.el,
@@ -209,7 +209,7 @@ export class Hud {
   react(e: RideEvent, ride: Ride) {
     switch (e.type) {
       case "trick":
-        this.say(`${e.name}  ${e.points}`);
+        this.say(`${e.name[0].toUpperCase()}${e.name.slice(1)}, ${e.points}`);
         break;
       case "flag":
         if (e.run > 1) this.say(`${e.run} flags in a row`, 1);

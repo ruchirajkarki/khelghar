@@ -226,6 +226,12 @@ export class Scarf {
         }
         at[0].copy(tie);
       }
+      // Whatever happened, cloth doesn't stretch.
+      for (let i = 1; i < KNOTS; i++) {
+        p.subVectors(at[i], at[i - 1]);
+        const l = p.length();
+        if (l > gapTo * 1.06) at[i].copy(at[i - 1]).addScaledVector(p, (gapTo * 1.06) / l);
+      }
       for (let i = 1; i < KNOTS; i++) at[i].y = Math.max(at[i].y, floor(at[i].x, at[i].z) + 0.03);
     }
     const pos = this.mesh.geometry.attributes.position.array as Float32Array;

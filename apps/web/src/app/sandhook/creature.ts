@@ -120,7 +120,7 @@ export class Creature {
   static async load(assets: Assets, id: BeastId, far = false) {
     const [file, material] = await Promise.all([
       assets.file(far ? `${id}-far` : id),
-      assets.skin(id, { tiles: 26 }),
+      assets.skin(id, { tiles: 26, fine: id === "moller" || id === "tarrow" ? 0.16 : 0.5 }),
     ]);
     let source: SkinnedMesh | undefined;
     file.scene.traverse((o) => {

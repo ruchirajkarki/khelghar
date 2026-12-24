@@ -174,10 +174,11 @@ export class Engine {
     if (e.type === "done") this.hooks.onDone(ride);
   }
 
-  /** One picture. */
-  draw(dt: number) {
+  /** One picture; or only move everything along, without the cost of drawing it. */
+  draw(dt: number, paint = true) {
     if (this.ride) {
-      this.view.frame(this.ride, dt);
+      this.view.frame(this.ride, dt, paint);
+      if (!paint) return;
       this.hud?.update(this.ride, this.view, this.hands, dt);
       this.sounds.ride(this.ride, dt);
     } else if (this.camp) this.camp.frame(dt);

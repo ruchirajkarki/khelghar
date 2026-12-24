@@ -280,7 +280,7 @@ export class View {
     this.sand = sand;
     this.world.add(sand.mesh);
     this.scene.environment = this.sky.light(this.renderer);
-    this.scene.environmentIntensity = look.sky;
+    this.scene.environmentIntensity = look.sky * 1.25;
     this.sun.color.copy(look.sun);
     this.sun.intensity = look.sunPower;
     this.renderer.toneMappingExposure = look.exposure;
@@ -1019,10 +1019,10 @@ export class View {
       let share = 0;
       if (ride.hooked) {
         toward = Math.atan2(ride.ring.z - me.z, ride.ring.x - me.x);
-        share = 0.68;
+        share = this.portrait ? 0.8 : 0.68;
       } else if (ride.quest.kind === "hunt" && beast && ride.after < 0) {
         toward = Math.atan2(beast.pos.z - me.z, beast.pos.x - me.x);
-        share = 0.55;
+        share = this.portrait ? 0.82 : 0.6;
       } else if (ride.great && !ride.great.waking) {
         const iron = ride.great.irons[ride.great.n];
         if (iron) {
@@ -1099,6 +1099,27 @@ export class View {
     const half = ride.land.height((a.x + b.x) / 2, (a.z + b.z) / 2) + 0.9;
     const line = (a.y + 1 + b.y) / 2;
     if (half > line) b.y += (half - line) * 2;
+    // Nor of the beast: lift over its back rather than look through it.
+    if (mode === "board" || mode === "thrown") {
+      for (const o of ride.beasts) {
+        if (o.shown < 0.4 || Math.hypot(o.pos.x - b.x, o.pos.z - b.z) > o.shape.length + 12)
+          continue;
+        for (let k = 1; k < 9; k++) {
+          const at = o.spine(this.f.at, o.shape.length * k * 0.105);
+          const wide = o.shape.girth[Math.min(12, Math.round(k * 1.26))];
+          for (const t of [0, 0.35, 0.65]) {
+            // Three spots along the line of sight.
+            const d = Math.hypot(b.x + (a.x - b.x) * t - at.x, b.z + (a.z - b.z) * t - at.z);
+            const in_ = 1 - d / (wide + 2.2);
+            if (in_ <= 0) continue;
+            const top = at.y + wide * 0.95 + 1.6;
+            const need = (top - (a.y + 1) * t) / (1 - t);
+            if (need > b.y) b.y += (need - b.y) * Math.min(1, in_ * 1.6);
+          }
+        }
+      }
+      b.y = Math.min(b.y, a.y + 13);
+    }
     c.set(a.x + hx * lookOn, a.y + lookUp, a.z + hz * lookOn);
     if (mode === "glory" && beast) c.y += 1;
     if (this.fresh) {
@@ -1143,7 +1164,7 @@ export class View {
   private was = new Vector3();
 
   /** Draw a ride as it is now, dt seconds after the last time. */
-  frame(ride: Ride, dt: number) {
+  frame(ride: Ride, dt: number, paint = true) {
     if (this.lost || !this.sand || !this.rider || this.land !== ride.land) return;
     const { me } = ride;
     air.uTime.value = ride.time;
@@ -1204,15 +1225,12 @@ export class View {
     }
     // Scarf: the wind is mostly your own speed.
     this.rider.person.spot(a, "chest", -0.1, 0.2, 0);
-    this.scarf.step(
-      a,
-      2.5 - this.moved.x / Math.max(dt, 0.008),
-      -this.moved.y,
-      1.2 - this.moved.z / Math.max(dt, 0.008),
-      ride.time,
-      dt,
-      (x, z) => ride.land.height(x, z),
+    const rush = Math.max(dt, 0.016);
+    b.set(2.5 - this.moved.x / rush, -this.moved.y / rush, 1.2 - this.moved.z / rush).clampLength(
+      0,
+      26,
     );
+    this.scarf.step(a, b.x, b.y, b.z, ride.time, dt, (x, z) => ride.land.height(x, z));
 
     ride.relics.forEach((r, i) => {
       const s = this.relics[i];
@@ -1267,7 +1285,8 @@ export class View {
         this.grains.puff(0.8, a, 20, 7, 0, 7, 6, 0.6, 1.8);
       }
     }
-    this.draw(ride.land, me.x, me.y, me.z, dt);
+    if (paint) this.draw(ride.land, me.x, me.y, me.z, dt);
+    else this.grains.step(dt, 3, 1.4);
   }
 
   /** The last part of any frame: trails, light, and the draw itself. */

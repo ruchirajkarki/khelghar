@@ -145,7 +145,7 @@ export class Sand {
       uDeep: { value: new Color().copy(col.deep) },
       uShine: { value: look.shine },
       uCliff: { value: land.spec.style === "chasms" ? 1 : 0 },
-      uWind: { value: land.spec.style === "storm" ? 1 : 0.35 },
+      uWind: { value: land.spec.style === "storm" ? 0.9 : 0.2 },
     };
     const material = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0 });
     material.defines = { ...material.defines, ...(fine ? { FINE: "" } : {}) };
@@ -243,7 +243,7 @@ export class Sand {
             stirred = clamp(t0.g, 0.0, 1.0) * here;
             D = mix(D, vec3(0.0), stirred * 0.75);
             D -= vec3(tx, 0.0, tz) * here * 1.9;
-            D += (T * (hs(floor(vAt.xz * 9.0)) - 0.5) + B * (hs(floor(vAt.zx * 9.0)) - 0.5)) * stirred * 0.32 * (1.0 - smoothstep(12.0, 45.0, far));
+            D += (T * (ns(vAt.xz * 5.0) - 0.5 + (ns(vAt.xz * 13.0) - 0.5) * 0.7) + B * (ns(vAt.zx * 5.0 + 3.7) - 0.5 + (ns(vAt.zx * 13.0) - 0.5) * 0.7)) * stirred * 0.55 * (1.0 - smoothstep(12.0, 45.0, far));
             sunShade *= 1.0 - clamp(-t0.r * 0.35, 0.0, 0.3) * here;
           }
           vec3 bump = normalize(N + D);
@@ -309,7 +309,7 @@ export class Sand {
           snake = smoothstep(0.62, 0.95, snake) * smoothstep(3.0, 14.0, far) * (1.0 - smoothstep(120.0, 420.0, far));
           outgoingLight = mix(outgoingLight, mix(uHaze, uGlow, 0.25) * (0.55 + 0.45 * sunShade), snake * uWind * (1.0 - glassy));
           // Night sand glows where it has been stirred.
-          outgoingLight += vec3(0.10, 0.62, 0.72) * uShine * stirred * (0.45 + 1.3 * hs(floor(vAt.xz * 14.0)) * hs(floor(vAt.zx * 5.0) + floor(uTime * 3.0)));
+          outgoingLight += vec3(0.10, 0.62, 0.72) * uShine * stirred * (0.4 + 1.3 * ns(vAt.xz * 9.0) * ns(vAt.zx * 3.0 + uTime * 0.7));
           #include <opaque_fragment>
           gl_FragColor.rgb = throughAir(gl_FragColor.rgb, vAt, cameraPosition);`,
         );

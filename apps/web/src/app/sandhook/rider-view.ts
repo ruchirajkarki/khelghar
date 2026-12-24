@@ -255,9 +255,12 @@ export class RiderView {
       this.board.matrix.compose(this.stray, q, v.set(1, 1, 1));
       return;
     }
-    inv.makeTranslation(-0.24, 1.18, 0);
+    inv.makeTranslation(-0.23, 1.1, 0);
     m.copy(this.person.root).multiply(inv);
-    inv.makeRotationZ(Math.PI / 2 + 0.12);
+    // Slung across the back at a slant.
+    inv.makeRotationX(0.75);
+    m.multiply(inv);
+    inv.makeRotationZ(Math.PI / 2 + 0.08);
     m.multiply(inv);
     this.board.matrix.copy(m);
   }
