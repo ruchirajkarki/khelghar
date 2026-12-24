@@ -254,10 +254,10 @@ def leaves():
 
     # A: a dense spray of broad leaves, for the canopy (0,0 512).
     s = Sheet(512, 512)
-    for ring, (r, m, d) in enumerate(((235, 11, (0.28, 0.5)), (190, 10, (0.45, 0.8)), (130, 7, (0.7, 1.1)))):
+    for ring, (r, m, d) in enumerate(((186, 12, (0.28, 0.5)), (150, 11, (0.45, 0.8)), (100, 8, (0.7, 1.1)))):
         for k in range(m):
             a = 2 * np.pi * (k + rng.random() * 0.6) / m + ring
-            sprig(s, (256, 256), (256 + np.cos(a) * r, 256 + np.sin(a) * r), "LeafSet024" if k % 3 else "LeafSet022", 78, 7, rng.uniform(-0.15, 0.15), (0.82, 0.95, 0.55), d)
+            sprig(s, (256, 256), (256 + np.cos(a) * r, 256 + np.sin(a) * r), "LeafSet024" if k % 3 else "LeafSet022", 66, 7, rng.uniform(-0.15, 0.15), (0.82, 0.95, 0.55), d)
     put(s, 0, 0)
     # B: one long leafy branch end, stalk at the bottom (512,0 256x512).
     s = Sheet(256, 512)

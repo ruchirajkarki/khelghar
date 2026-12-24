@@ -37,7 +37,8 @@ const ON: Record<string, [number, number, number]> = {
   flank: [0, 2.4, 1.2],
   spine: [1.6, 5, 2.4],
 };
-const BIG = 44;
+/** How much bigger than its model the giant ahead is, seen from each place. */
+const BIG: Record<string, number> = { tail: 44, ribs: 48, flank: 70, spine: 95 };
 
 export interface StageEvents {
   onEvent(e: GameEvent, game: Game): void;
@@ -274,7 +275,7 @@ export class Stage {
     if (giantFile && giantSkin) {
       woods = leafy(leaves, air, "#b8c79a", 0.3);
       giant = new Giant(giantFile.scene, giantSkin, woods, air, 0.3);
-      giant.group.scale.setScalar(BIG);
+      giant.group.scale.setScalar(BIG[look] ?? 50);
       root.add(giant.group);
     }
     const eye = course.moments.some((m) => m.what === "eye")
@@ -534,14 +535,15 @@ export class Stage {
     if (!giant) return;
     const [from, to, high] = ON[id] ?? ON.spine;
     const x = from + (to - from) * Math.min(1, game.s / game.course.end);
+    const big = BIG[id] ?? 50;
     this.stride = (this.stride + (game.gait.every ? dt / (game.gait.every * 2) : 0)) % 1;
     giant.walk(this.stride, game.gait.every ? 1 : 0.1, this.time);
     // It walks toward -z, whichever way the path on its back winds.
     giant.group.rotation.set(0, Math.PI / 2, 0);
     giant.group.position.set(
       game.p.x,
-      game.course.path.lineAt(game.s) - 30 - high * BIG,
-      game.p.z + x * BIG,
+      game.course.path.lineAt(game.s) - 30 - high * big,
+      game.p.z + x * big,
     );
   }
   private stride = 0;

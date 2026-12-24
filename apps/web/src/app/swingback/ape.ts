@@ -282,13 +282,20 @@ export class Ape {
             b.copy(d);
             closed = 0;
           } else {
-            a.set(-0.35, 0.25, s.z);
-            b.set(-0.1, 0.75, s.z * 0.6);
+            a.set(-0.7, -0.15, s.z * 0.75);
+            b.set(-0.65, 0.1, s.z * 0.35);
           }
         } else if (mode === "air") {
-          a.set(-0.15 + 0.2 * risen, 0.45 + 0.35 * risen, s.z);
-          b.set(0.25, 0.85, s.z * 0.5);
-          closed = 0.1;
+          // Thrown open as it leaves, then gathering: the next hand forward, the last one trailing.
+          const t = Math.min(1, game.air * 1.6);
+          if (i !== this.hand) {
+            a.set(0.55 + 0.3 * t, 0.75 - 0.2 * t, s.z * (0.75 - 0.3 * t));
+            b.set(0.85, 0.55 + 0.2 * risen, s.z * 0.12);
+          } else {
+            a.set(-0.5 - 0.3 * t, 0.5 - 0.9 * t, s.z * 0.7);
+            b.set(-0.75 + 0.3 * t, 0.35 - 0.7 * t, s.z * 0.45);
+          }
+          closed = 0.15;
         } else if (mode === "slide") {
           const w = Math.sin(game.time * 9 + i * 2) * 0.18;
           a.set(-0.1, 0.75 + w, s.z);
@@ -327,8 +334,8 @@ export class Ape {
         c.set(-0.55 + push * 0.55, -0.9, s.z * 0.05);
       } else if (mode === "air") {
         const k = game.leaf ? 0.25 : 0.65 * Math.max(0, -risen) + 0.2;
-        l.set(k - 0.35 * speed + (i ? 0.25 : -0.05), -1, s.z * 0.2);
-        c.set(-0.75 + (i ? 0.35 : 0), -0.75, s.z * 0.05);
+        l.set(k - 0.35 * speed + (i ? 0.75 : -0.15), -1 + (i ? 0.25 : 0), s.z * 0.2);
+        c.set(i ? -0.7 : -0.55, i ? -0.6 : -0.9, s.z * 0.05);
       } else if (mode === "slide") {
         l.set(1, 0.05, s.z * 0.35);
         c.set(0.85, -0.35, s.z * 0.1);

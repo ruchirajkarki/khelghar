@@ -359,12 +359,12 @@ def antler(seed):
 # --- The forest -----------------------------------------------------------------------
 
 
-def trunk(seed, h=34.0, r0=1.35, low=False):
+def trunk(seed, h=34.0, r0=1.35, low=False, bent=1.1):
     r = np.random.default_rng(seed)
     n = 6 if low else 18
     sides = 7 if low else 18
     y = np.concatenate([[-3.0], np.linspace(-1, h, n - 1) if low else np.concatenate([np.linspace(-1, 5, 7), np.linspace(7, h, n - 8)])])
-    P = np.stack([noise(np.stack([y * 0.09, y * 0, y * 0], 1), 1, seed) * 1.1, y, noise(np.stack([y * 0.09, y * 0, y * 0], 1), 1, seed + 3) * 1.1], 1)
+    P = np.stack([noise(np.stack([y * 0.09, y * 0, y * 0], 1), 1, seed) * bent, y, noise(np.stack([y * 0.09, y * 0, y * 0], 1), 1, seed + 3) * bent], 1)
     R = r0 * np.interp(y, [-3, 0, 4, 14, h], [1.25, 1.15, 0.92, 0.8, 0.55])
     m = pipe(P, R, sides, 2.6, 0.0 if low else 0.11, 0.9, 0.9, seed, cap=False, stretch=1.0)
     o = m.v - np.stack([np.interp(m.v[:, 1], y, P[:, 0]), m.v[:, 1], np.interp(m.v[:, 1], y, P[:, 2])], 1)
@@ -429,7 +429,7 @@ def bush(seed, cells_, n, tall, spread=0.9):
         a = i * 2.4 + r.normal(0, 0.25)
         d = V3(np.cos(a), 0, np.sin(a))
         s = spread * r.uniform(0.7, 1.15)
-        up = d * s + V3(0, 1, 0)
+        up = d * s * (0.55 + 0.6 * (i % 3) / 2) + V3(0, 1, 0)
         face = d * 1.0 - V3(0, s, 0)
         cell = cells_[i % len(cells_)]
         leaf.append(card(cell, d * 0.12, up, face, tall * r.uniform(0.75, 1.15), bend=r.uniform(0.6, 1.2) if cell != "grass" else 0.35, rows=3 if cell in ("fern", "broad") else 2, cols=2 if cell == "broad" else 1, cup=0.1 if cell == "broad" else 0, sway=(0, 0.45), shade=r.uniform(0.85, 1.1)))
@@ -460,16 +460,16 @@ def boulder(seed, faces=420):
 def mushrooms(seed):
     r = np.random.default_rng(seed)
     caps, stems = [], []
-    for i in range(7):
+    for i in range(5):
         a = i * 2.4
-        d = 0.28 * np.sqrt(i)
+        d = 0.3 * np.sqrt(i)
         h = r.uniform(0.45, 1.25) * (1 - 0.06 * i)
         w = h * r.uniform(0.32, 0.45)
         o = V3(np.cos(a) * d, 0, np.sin(a) * d)
         top = o + V3(np.cos(a) * 0.15 * i * 0.3, h, np.sin(a) * 0.15 * i * 0.3)
-        stems.append(pipe(walk(o - V3(0, 0.2, 0), top, 6, 0.04, i + 3), np.linspace(0.075, 0.045, 6) * (0.6 + h * 0.5), 7, 0.5, 0, 1, 0, i, cap=False, shade=0.95))
+        stems.append(pipe(walk(o - V3(0, 0.2, 0), top, 6, 0.04, i + 3), np.linspace(0.075, 0.045, 6) * (0.6 + h * 0.5), 5, 0.5, 0, 1, 0, i, cap=False, shade=0.95))
         prof = np.array([(0.0, 0.42), (0.35, 0.4), (0.72, 0.26), (0.97, 0.03), (1.0, -0.06), (0.9, -0.05), (0.5, 0.05), (0.08, 0.08)])
-        k = 14
+        k = 10
         V, U = [], []
         for j in range(k + 1):
             b = j / k * 2 * np.pi
@@ -575,6 +575,8 @@ save("sun", sun)
 save("leaf", big)
 save("trunk_a", trunk(21))
 save("trunk_b", trunk(32, 38, 1.7))
+# Straight, so a bough can be let into it at any height.
+save("trunk_c", trunk(43, 34, 1.4, bent=0.1))
 save("trunk_far", trunk(21, low=True))
 save("crown_a", crown(2))
 save("crown_b", crown(7, 6, 20))

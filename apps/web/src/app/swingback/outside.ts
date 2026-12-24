@@ -54,8 +54,8 @@ void main() {
   vec3 c = texture2D(uPhoto, vec2(az + uTurn, 1.0 - row)).rgb;
   c = c / max(vec3(1.0) - c * 0.32, 0.1) * 0.62;
   float sun = max(dot(d, uSunDir), 0.0);
-  vec3 haze = mix(uHaze, uSunHaze, pow(sun, 5.0) * 0.75 + sun * 0.12);
-  c = mix(haze, c, smoothstep(-1.0, 16.0, el) * 0.92);
+  vec3 haze = mix(uHaze, uSunHaze, pow(sun, 6.0) * 0.5 + sun * 0.06);
+  c = mix(haze, c, smoothstep(-1.0, 11.0, el) * 0.96);
   // Far ranges, each paler than the one before it.
   for (int i = 2; i >= 0; i--) {
     float k = float(i);
@@ -102,8 +102,8 @@ void main() {
   c *= 1.35;
   float far = length(vMap) / 1050.0;
   float sun = max(dot(d, uSunDir), 0.0);
-  vec3 haze = mix(uHaze, uSunHaze, pow(sun, 5.0) * 0.75 + sun * 0.12);
-  c = mix(c, haze, 1.0 - exp(-far * 4.2 - 0.22));
+  vec3 haze = mix(uHaze, uSunHaze, pow(sun, 6.0) * 0.5 + sun * 0.06);
+  c = mix(c, haze, 1.0 - exp(-far * 3.0 - 0.1));
   c += uFlash * 0.12;
   gl_FragColor = vec4(c, 1.0);
   #include <tonemapping_fragment>
@@ -147,7 +147,7 @@ void main() {
   float foam = smoothstep(1.28, 1.6, a + 0.35 * n2(p * 1.6 + uTime * 0.3)) * smoothstep(0.25, 0.75, n2(p * 3.1 - uTime * 0.2));
   c = mix(c, vec3(0.85, 0.92, 0.92), foam * 0.7);
   float s2 = max(dot(d, uSunDir), 0.0);
-  vec3 haze = mix(uHaze, uSunHaze, pow(s2, 5.0) * 0.75 + s2 * 0.12);
+  vec3 haze = mix(uHaze, uSunHaze, pow(s2, 6.0) * 0.5 + s2 * 0.06);
   c = mix(c, haze, 1.0 - exp(-far * 0.0042));
   gl_FragColor = vec4(c, 1.0);
   #include <tonemapping_fragment>

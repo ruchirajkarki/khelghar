@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Squeeze Swingback's models and textures into what the game loads.
-#   pack.sh <folder of raw files> <public folder> [models|surfaces|creatures|skies ...]
+#   pack.sh <folder of raw files> <public folder> [models|surfaces|leaves|creatures|skies ...]
 # Needs ktx (Khronos KTX-Software) on the PATH, and npx.
 set -euo pipefail
 raw=$1
@@ -33,6 +33,8 @@ surfaces() {
     ktx create --format R8G8B8A8_SRGB --assign-tf srgb --layers 8 $LZ --qlevel 130 "${c[@]}" "$t/surfaces-$size-colour.ktx2"
     ktx create --format R8G8B8A8_UNORM --assign-tf linear --layers 8 $LZ --qlevel 160 "${r[@]}" "$t/surfaces-$size-relief.ktx2"
   done
+}
+leaves() {
   cut colour "$raw/leaves" "$tmp/l.png" 1024
   ktx create --format R8G8B8A8_SRGB --assign-tf srgb $LZ --qlevel 200 "$tmp/l.png" "$t/leaves.ktx2"
 }
@@ -52,5 +54,5 @@ skies() {
   cp "$raw"/env_*.hdr "$t/"
   node "$here/webp.mjs" "$raw" "$t"
 }
-for w in "${@:-models surfaces creatures skies}"; do for f in $w; do $f; done; done
+for w in "${@:-models surfaces leaves creatures skies}"; do for f in $w; do $f; done; done
 ls -l "$m" "$t"

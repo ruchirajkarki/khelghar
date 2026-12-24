@@ -48,7 +48,7 @@ vec3 throughAir(vec3 c, vec3 at) {
   float low = exp(-max(0.0, (cameraPosition.y + at.y) * 0.5 - uThick.z) * uThick.y);
   float t = 1.0 - exp(-far * uThick.x * (0.35 + low));
   float sun = max(dot(ray, uSunDir), 0.0);
-  vec3 haze = mix(uHaze, uSunHaze, pow(sun, 5.0) * 0.75 + sun * 0.12);
+  vec3 haze = mix(uHaze, uSunHaze, pow(sun, 6.0) * 0.5 + sun * 0.06);
   return mix(c, haze, t);
 }
 // Clear a way between the eye and the gibbon, and off the lens.
@@ -208,7 +208,8 @@ export function leafy(
     color: tint,
     side: THREE.DoubleSide,
     alphaTest: 0.38,
-    roughness: 0.66,
+    roughness: 0.9,
+    envMapIntensity: 0.75,
   });
   m.onBeforeCompile = (shader) => {
     common(shader, air, placed("aLook.z"), far);
@@ -281,7 +282,7 @@ ${RELIEF}`,
       .replace(
         "#include <map_fragment>",
         `vec4 skin = texture2D(map, vMapUv);
-diffuseColor.rgb *= skin.rgb * mix(vec3(1.0), uTint, skin.a) ${o.fur ? "* (0.35 + 0.95 * vTip * vTip)" : ""};`,
+diffuseColor.rgb *= skin.rgb * mix(vec3(1.0), uTint, skin.a) ${o.fur ? "* (0.62 + 0.5 * vTip * vTip)" : ""};`,
       )
       .replace(
         "#include <roughnessmap_fragment>",
@@ -308,7 +309,7 @@ normal = bumped(normal, -vViewPosition, vMapUv, vec2(r.r, r.a) * 2.0 - 1.0);`,
         `#include <lights_fragment_end>
 #if NUM_DIR_LIGHTS > 0
   float rim = pow(1.0 - max(dot(normal, normalize(vViewPosition)), 0.0), 3.0) * max(dot(-normalize(vViewPosition), directionalLights[0].direction) * 0.5 + 0.5, 0.0);
-  reflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[0].color * rim * ${o.fur ? "0.32" : "0.12"} * skin.a;
+  reflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[0].color * rim * ${o.fur ? "0.1" : "0.06"} * skin.a;
 #endif`,
       );
   };
@@ -329,7 +330,7 @@ export function ripe(kind: "fig" | "sun" | "glow", air: Air) {
             emissive: 0xb85c00,
             emissiveIntensity: 0.55,
           }
-        : { color: 0xb8a48a, roughness: 0.5, emissive: 0x2fd6b0, emissiveIntensity: 1 },
+        : { color: 0x5b4c40, roughness: 0.5, emissive: 0x18c79c, emissiveIntensity: 1 },
   );
   m.onBeforeCompile = (shader) => {
     common(shader, air, placed("0.0"));
@@ -351,7 +352,7 @@ diffuseColor.rgb *= vLook.x * (0.9 + 0.3 * step(0.86, freckle)); diffuseColor.rg
       )
       .replace(
         "#include <emissivemap_fragment>",
-        kind === "glow" ? "totalEmissiveRadiance *= gill * gill * 1.6;" : "",
+        kind === "glow" ? "totalEmissiveRadiance *= (0.12 + gill * gill * 1.9);" : "",
       );
   };
   m.customProgramCacheKey = () => kind;

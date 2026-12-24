@@ -3,7 +3,7 @@ sky light, relief and baked shade.
 
   python look.py in.glb maps_folder out.png [views az,el,zoom;...] [mesh name] [pose bone=x,y,z;...]
 
-TINT=r,g,b colours a gibbon's coat. AT=x,y,z looks at a spot. W, H: size of each view.
+TINT=r,g,b colours a gibbon's coat. AT=x,y,z looks at a spot. CLEAR=1 leaves the background out. W, H: size of each view.
 """
 
 import json
@@ -247,6 +247,8 @@ def view(parts, maps, az, el, zoom, at=None, W=700, H=700):
         through = np.clip(-nl, 0, 1) * thin * lit
         col = rgb * ((dif * lit * 2.6 + through * 2.2)[:, None] * np.array([1, 0.94, 0.82]) + amb) + (spec * 2.6 + fres * 0.5)[:, None]
         out[m] = col * ss[:, None]
+    if os.environ.get("CLEAR"):
+        return np.concatenate([tone(out), (idb >= 0)[..., None].astype(float)], -1)
     return tone(out)
 
 

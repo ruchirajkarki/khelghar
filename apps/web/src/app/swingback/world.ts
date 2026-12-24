@@ -158,7 +158,11 @@ export class World {
 
   private solid(surface: string, tint = "#ffffff", clear = true) {
     return this.shared(`${surface} ${tint} ${clear}`, () =>
-      solid(surface, this.stack, this.air, this.quality.relief, { tint, clear }),
+      solid(surface, this.stack, this.air, this.quality.relief, {
+        tint,
+        clear,
+        lift: surface.startsWith("bone") ? 1.7 : 1.25,
+      }),
     );
   }
 
@@ -256,6 +260,8 @@ export class World {
     const cols = (n - 1) * cut + 1;
     const ds = 2.6;
     const rows = 17;
+    // Measured out from the middle, so one side changing shape doesn't drag the other's surface along.
+    const middle = (cols - 1) / 2;
     const p = vec();
     const material = this.shared("ground", () =>
       solid(sc.ground.surface, this.stack, this.air, this.quality.relief, {
@@ -273,6 +279,7 @@ export class World {
         this.outline(s, line);
         const base = path.lineAt(Math.max(0, s)) - path.yAt(Math.max(0, s));
         let run = 0;
+        let runMid = 0;
         let pu = 0;
         let ph = 0;
         for (let j = 0; j < cols; j++) {
@@ -297,12 +304,13 @@ export class World {
           let u = g("u");
           let h = g("h");
           if (j) run += Math.hypot(u - pu, h - ph);
+          if (j === middle) runMid = run;
           pu = u;
           ph = h;
           // Rolls, folds and lumps, less where feet run along a wall.
           let calm = 1;
           for (const w of this.course.walls)
-            if (s > w.from - 3 && s < w.to + 3 && Math.abs(u - w.u) < 1.5) calm = 0.22;
+            if (s > w.from - 3 && s < w.to + 3 && Math.abs(u - w.u) < 1.5) calm = 0.45;
           const lump =
             (wave(s * 0.09, u * 0.12, 1) +
               0.5 * wave(s * 0.27, u * 0.3 + h * 0.2, 2) +
@@ -319,6 +327,7 @@ export class World {
           const dip = Math.max(0, -lump) * 0.16;
           look.set([1 - dip - 0.1 * (0.5 + 0.5 * wave(s * 0.05, u * 0.07, 9)), 0, 0], o * 3);
         }
+        for (let j = 0; j < cols; j++) uv[(i * cols + j) * 2 + 1] -= runMid / 5.2;
       }
       const index: number[] = [];
       for (let i = 0; i < rows - 1; i++)
@@ -661,7 +670,7 @@ export class World {
       this.beam("bough_a", { ...end, id: -1, s: end.s + 8, kind: "branch" }, base, mid, 1.5, add);
       trunks.push(this.trunkFor(end.s + 8, base, side, 1.3));
     }
-    const mine = this.crowd("trunk_a", undefined, 26, 0, this.quality.far, true);
+    const mine = this.crowd("trunk_c", undefined, 26, 0, this.quality.far, true);
     mine.spots.push(...trunks);
     // Each with a head of leaves.
     const heads = this.crowd("crown_b", undefined, 30, 0, this.quality.far, false);
@@ -948,11 +957,11 @@ void main() {
       const most = g.meshes[0].instanceMatrix.count;
       for (const id of g.ids) {
         const f = fruit[id];
-        if (f.s < game.s - 14 || game.eaten[id]) continue;
+        if (f.s < game.s - 3 || game.eaten[id]) continue;
         if (f.s > game.s + 75 || n >= most) break;
         const bob = Math.sin(time * 1.6 + id) * 0.12;
         q.setFromAxisAngle(UP, g.kind === "fig" ? id : time * 0.9 + id);
-        const k = g.kind === "leaf" ? 0.8 : g.kind === "sun" ? 1.05 : 0.62;
+        const k = g.kind === "leaf" ? 0.8 : g.kind === "sun" ? 1.05 : 0.55;
         m4.compose(at.set(f.at.x, f.at.y + bob, f.at.z), q, sz.set(k, k, k));
         for (const m of g.meshes) m.setMatrixAt(n, m4);
         n++;
