@@ -393,6 +393,14 @@ def rough_up(o, amount, scale, seed=0, along=None):
 # --- Unwrap, bake, write ------------------------------------------------------
 
 
+def tick(what, t=[None]):
+    import time
+
+    n = time.time()
+    print(f"STUDIO {what} {0 if t[0] is None else n - t[0]:.0f}s", flush=True)
+    t[0] = n
+
+
 def unwrap(objs, margin=0.003, angle=60, weights=None):
     """Everything on one sheet. weights: name -> how much more sheet a part gets."""
     for x in bpy.context.selected_objects:
@@ -402,6 +410,7 @@ def unwrap(objs, margin=0.003, angle=60, weights=None):
             o.data.uv_layers.remove(o.data.uv_layers[0])
         o.data.uv_layers.new(name="UVMap")
         o.select_set(True)
+    tick("built")
     bpy.context.view_layer.objects.active = objs[0]
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
@@ -420,8 +429,9 @@ def unwrap(objs, margin=0.003, angle=60, weights=None):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(margin=margin, rotate=True)
+    bpy.ops.uv.pack_islands(margin=margin, rotate=True, shape_method="AABB", rotate_method="AXIS_ALIGNED")
     bpy.ops.object.mode_set(mode="OBJECT")
+    tick("unwrapped")
 
 
 def bake(objs, out, name, size, spp=12, spread=None):
@@ -454,7 +464,7 @@ def bake(objs, out, name, size, spp=12, spread=None):
         im.filepath_raw = os.path.join(out, f"{name}_{tag}.png")
         im.file_format = "PNG"
         im.save()
-        print("BAKED", name, tag, flush=True)
+        tick(f"baked {name} {tag}")
     for m in mats:
         names = m["nodes"]
         m.node_tree.links.new(m.node_tree.nodes[names[0]].outputs[0], m.node_tree.nodes[names[3]].inputs[0])
