@@ -313,7 +313,11 @@ export function BurrowboundGame() {
     document.addEventListener("visibilitychange", hide);
 
     // Tests may ask for more steps a frame than a slow machine would get.
-    const pace = Math.min(40, Number(new URLSearchParams(location.search).get("pace")) || 1);
+    const asked = new URLSearchParams(location.search);
+    const pace = Math.min(40, Number(asked.get("pace")) || 1);
+    // ...and draw only some of the frames.
+    const skip = pace > 1 ? Math.max(1, Number(asked.get("skip")) || 1) : 1;
+    let turn = 0;
     (window as unknown as { __knockdeep?: unknown }).__knockdeep = {
       stage: st,
       game: () => game.current,
@@ -339,7 +343,7 @@ export function BurrowboundGame() {
       if (playing) {
         setGoing(false);
         left += pace > 1 ? pace * TICK : Math.min(real, 0.085);
-        const input = ctl.read(dt);
+        const input = ctl.read(pace > 1 ? pace * TICK : dt);
         let n = 0;
         while (left >= TICK && n < 60) {
           st.mark();
@@ -355,6 +359,10 @@ export function BurrowboundGame() {
         }
         if (pace > 1) dt = Math.min(0.2, n * TICK);
         if (ctl.isHeld("go") || input.go || input.hard) used();
+        if (++turn % skip) {
+          st.follow(n * TICK);
+          return;
+        }
       }
       st.frame(dt, playing ? left / TICK : 1, !playing && screenNow.current === "play");
       snd.update(
@@ -772,6 +780,7 @@ export function BurrowboundGame() {
               {tool && (
                 <button
                   type="button"
+                  data-tool-button
                   className={`${padBtn} h-16 w-[4.75rem] text-[15px] ${wanted === tool ? "outline-2 outline-offset-2 outline-[#ffb765]" : ""}`}
                   {...press("tool")}
                 >

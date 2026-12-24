@@ -84,7 +84,7 @@ def build(who):
         put(pipe([c + V((0, 0.045, 0.01)), c + V((-k * 0.02, 0.085, -0.02)), c + V((-k * 0.035, 0.09, -0.055))], 0.02, DARKLEATHER, 7, steps=3), f"hand_{s}")
         # Knee pad and weighted boot.
         put(ball(V(t[1]) + V((0, 0.075, 0.0)), 0.065, LEATHER, 12, 8, (0.95, 0.5, 1.15)), f"shin_{s}")
-        put(lathe([(0.088, 0.02), (0.1, 0.05), (0.1, 0.2), (0.09, 0.22)], DARKLEATHER, 16, (V(n[1]) + V((0, 0, -0.03)), V(n[1]) + V((0, 0, 1)))), f"shin_{s}")
+        put(lathe([(0.1, 0.0), (0.118, 0.03), (0.118, 0.2), (0.1, 0.225)], DARKLEATHER, 16, (V(n[1]) + V((0, 0, -0.03)), V(n[1]) + V((0, 0, 1)))), f"shin_{s}")
         put(ball(V((k * 0.155, 0.06, 0.065)), 0.09, DARKLEATHER, 16, 10, (0.88, 1.7, 0.75)), f"foot_{s}")
         put(box((k * 0.155, 0.06, 0.018), (0.17, 0.33, 0.036), STEEL, 0.015), f"foot_{s}")
     # Collar and helmet.
@@ -99,7 +99,7 @@ def build(who):
     else:
         put(ball(hc, 0.19, hm, 30, 18, (1, 1, 0.97)), "head")
     # The big round window, its rim and bolts.
-    face = V((0, 0.15, 1.645))
+    face = V((0, 0.182 if who == "iven" else 0.15, 1.645))
     r = 0.115 if who != "maro" else 0.125
     put(ball(face + V((0, 0.0, 0)), r, VISOR, 22, 12, (1, 0.42, 1)), "head")
     put(ring(face + V((0, 0.022, 0)), (0, 1, 0), r, 0.02, BRASS, 28, 8), "head")

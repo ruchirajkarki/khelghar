@@ -164,7 +164,7 @@ link.hide_render = True
 sc.render.film_transparent = True
 sc.render.resolution_x, sc.render.resolution_y = 960, 720
 at = (0, 0.55, 0.05)
-light(at, 3, 75, 130, 22)
+light(at, 3, 330, 330, 90)
 cam.data.lens = 58
 aim(cam, V(at) + V((-5.6, 8.0, 2.3)), at)
 sc.render.filepath = f"{RAW}/thumb.png"
