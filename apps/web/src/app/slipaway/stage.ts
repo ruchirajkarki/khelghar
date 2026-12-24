@@ -62,7 +62,19 @@ const GAIN: Record<AreaId, number> = {
   shop: 5.2,
   plant: 6,
   tank: 3.6,
-  roof: 3.6,
+  roof: 5.2,
+};
+
+/** The same for whoever moves about in them. */
+const LIFT: Record<AreaId, number> = {
+  hall: 1.9,
+  kitchen: 1.9,
+  vents: 3.4,
+  penguins: 1,
+  shop: 1.7,
+  plant: 1.6,
+  tank: 1.5,
+  roof: 2.3,
 };
 
 interface Gate {
@@ -379,10 +391,12 @@ export class Stage {
         mat = bakedMaterial(shared, { kind: "walls", light });
         materials.push(mat);
         (mat.userData.own.uBakeGain as { value: number }).value = GAIN[area];
+        (mat.userData.own.uLeast as { value: number }).value = area === "vents" ? 0.09 : 0.012;
       } else if (name === "detail") {
         mat = bakedMaterial(shared, { kind: "detail" });
         materials.push(mat);
         (mat.userData.own.uBakeGain as { value: number }).value = GAIN[area];
+        (mat.userData.own.uLeast as { value: number }).value = area === "vents" ? 0.09 : 0.012;
       } else mat = name === "glow" ? this.glow : name === "signs" ? this.signs : this.glass;
       m.material = mat;
       m.matrixAutoUpdate = false;
@@ -1123,7 +1137,7 @@ export class Stage {
 
   /** How brightly things are lit where they stand. */
   private lit(p: V3): number {
-    return 0.55 + 1.6 * this.night.lightAt(p);
+    return (0.55 + 1.6 * this.night.lightAt(p)) * LIFT[this.night.area];
   }
 
   private lighting(dt: number) {
@@ -1160,7 +1174,7 @@ export class Stage {
     this.keyColor.g += (this.b.y - this.keyColor.g) * k;
     this.keyColor.b += (this.b.z - this.keyColor.b) * k;
     this.key.color.copy(this.keyColor).lerp(new THREE.Color(1, 1, 1), 0.25);
-    this.key.intensity = 0.7 + 3.4 * (1 - Math.exp(-sum * 0.09));
+    this.key.intensity = (0.7 + 3.2 * (1 - Math.exp(-sum * 0.09))) * (0.5 + 0.5 * LIFT[night.area]);
     // Move the shadow's window in whole texels, or its edge crawls.
     const g = 4.8 / this.q.shadow;
     this.key.target.position.set(
@@ -1297,6 +1311,21 @@ export class Stage {
     }
   }
 
+  /** Is somebody standing between the camera and her, and not about to grab her? */
+  private inTheWay(p: Person): boolean {
+    const c = this.camera.position;
+    const f = this.view.focus;
+    const dx = f.x - c.x;
+    const dz = f.z - c.z;
+    const l2 = dx * dx + dz * dz;
+    const px = p.pos.x - c.x;
+    const pz = p.pos.z - c.z;
+    if (Math.hypot(px, pz) < 0.6) return true;
+    const t = (px * dx + pz * dz) / Math.max(l2, 0.01);
+    if (t < 0 || t > 0.72) return false;
+    return Math.hypot(px - dx * t, pz - dz * t) < 0.42;
+  }
+
   private everyone(dt: number) {
     const { night, seen } = this;
     for (const p of [...this.folk.keys()]) if (!night.people.includes(p)) this.forget(p);
@@ -1316,8 +1345,7 @@ export class Stage {
       }
       const on = seen.has(p.area);
       // Don't let anybody's back fill the screen.
-      const c = this.camera.position;
-      const close = Math.hypot(p.pos.x - c.x, p.pos.z - c.z) < 0.75 && c.y < p.pos.y + 2.1;
+      const close = this.inTheWay(p);
       f.body.puppet.group.visible = on && !close;
       f.torch.visible = on && !close;
       if (f.beam) f.beam.mesh.visible = on && p.mood !== "asleep";
@@ -1329,6 +1357,7 @@ export class Stage {
           p.mood !== "asleep" &&
           Math.hypot(p.pos.x - night.body.pos.x, p.pos.z - night.body.pos.z) < 2,
       );
+      f.body.puppet.shadow(Math.hypot(p.pos.x - night.body.pos.x, p.pos.z - night.body.pos.z) < 4);
       f.body.puppet.own.uLit.value = this.lit({ x: p.pos.x, y: p.pos.y + 1.2, z: p.pos.z });
       const h = f.body.hand;
       if (p.kind === "guard") {
@@ -1371,6 +1400,7 @@ export class Stage {
       if (!p) return false;
       p.group.visible = seen.has(area);
       if (p.group.visible) p.own.uLit.value = this.lit({ x: at.x, y: at.y + up, z: at.z });
+      p.shadow(Math.hypot(at.x - night.body.pos.x, at.z - night.body.pos.z) < 4);
       return p.group.visible;
     };
     night.penguins.list.forEach((p, i) => {

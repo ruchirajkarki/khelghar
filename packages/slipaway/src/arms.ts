@@ -313,12 +313,15 @@ export class Arms {
     // Fast: a streamlined bundle behind. Slow: open like a hand, or dangling.
     const go = wet ? smooth(1.2, 4.6, v) : 0;
     const open = wet
-      ? mix(0.95 + 0.25 * Math.sin(this.time * 2.1 + m.phase), 0.16, go)
+      ? mix(1.25 + 0.3 * Math.sin(this.time * 2.1 + m.phase), 0.16, go)
       : body.mode === "swing"
         ? 0.35
         : mix(1.15, 0.55, smooth(1, 5, Math.abs(body.vel.y)));
-    if (wet) scale(copy(this.d, body.heading), -1);
-    else scale(copy(this.d, body.n), -1);
+    if (wet) {
+      // Jetting they stream behind; hovering they hang, and hold the water.
+      scale(copy(this.d, body.heading), -0.12 - go);
+      add(this.d, body.n, -0.85 * (1 - go));
+    } else scale(copy(this.d, body.n), -1);
     if (!wet && body.mode === "air" && body.vel.y > 0.4) add(this.d, body.vel, -0.18);
     norm(this.d);
     copy(this.a, this.out);

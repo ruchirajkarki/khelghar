@@ -7,6 +7,7 @@ import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 export class Puppet {
   readonly group = new THREE.Group();
   private bones = new Map<string, THREE.Bone>();
+  private meshes: THREE.Mesh[] = [];
   readonly own: { uLit: { value: number } };
 
   constructor(scene: THREE.Object3D, material: THREE.Material) {
@@ -24,10 +25,16 @@ export class Puppet {
         m.castShadow = true;
         m.receiveShadow = true;
         m.frustumCulled = false;
+        this.meshes.push(m);
       }
     });
     this.group.add(body);
     this.own = material.userData.own as { uLit: { value: number } };
+  }
+
+  /** Only those near her throw a shadow. */
+  shadow(on: boolean) {
+    for (const m of this.meshes) m.castShadow = on;
   }
 
   bone(name: string): THREE.Bone {

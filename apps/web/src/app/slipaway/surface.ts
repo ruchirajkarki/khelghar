@@ -165,7 +165,11 @@ export function bakedMaterial(shared: Shared, o: BakedOptions): THREE.MeshStanda
     ...(shared.blend ? { SURF_BLEND: 1 } : {}),
     ...(map ? { BAKED_MAP: 1 } : {}),
   };
-  const own = { uBake: { value: o.light ?? null }, uBakeGain: { value: 1 } };
+  const own = {
+    uBake: { value: o.light ?? null },
+    uBakeGain: { value: 1 },
+    uLeast: { value: 0.012 },
+  };
   m.userData.own = own;
   m.onBeforeCompile = (s: Shader) => {
     Object.assign(s.uniforms, shared.u, own);
@@ -191,7 +195,7 @@ export function bakedMaterial(shared: Shared, o: BakedOptions): THREE.MeshStanda
       `#include <common>
       ${COMMON}${WATER}
       ${map ? "uniform sampler2D uBake; varying vec2 vMap;" : "varying vec3 vLit;"}
-      uniform float uBakeGain; uniform float uRainy;
+      uniform float uBakeGain; uniform float uLeast; uniform float uRainy;
       varying vec3 vP; varying vec3 vN; varying vec4 vTint;
       vec4 sCol; vec3 sNor; float sRough;`,
     );
@@ -229,7 +233,9 @@ export function bakedMaterial(shared: Shared, o: BakedOptions): THREE.MeshStanda
       baked = baked * baked * 1.5 * uBakeGain * mix(.42, 1., keyShade);
       // Bumps catch the light a little, even though the light is baked flat.
       baked *= 1. + .55 * (sNor.y - normalize(vN).y) + .35 * (dot(sNor, normalize(vec3(.4, .1, .5))) - dot(normalize(vN), normalize(vec3(.4, .1, .5))));
-      irradiance += max(baked, 0.) * PI;
+      // Even an unlit corner has a little of the rest of the room in it.
+      baked = max(baked, 0.) + uLeast * vec3(.8, .95, 1.1) * (.7 + .3 * sNor.y) * mix(.5, 1., keyShade);
+      irradiance += baked * PI;
       #ifdef USE_ENVMAP
         radiance += getIBLRadiance(geometryViewDir, geometryNormal, material.roughness) * smoothstep(0., .22, dot(baked, vec3(.35, .45, .2)) + metalnessFactor * .1);
         if (metalnessFactor > .5) irradiance *= 1.;
@@ -552,9 +558,9 @@ export function eyeMaterial(shared: Shared): THREE.MeshStandardMaterial {
       f,
       "#include <map_fragment>",
       `vec2 e = vec2(vE.x, -vE.y); float r = length(e); float a = atan(e.y, e.x);
-      vec3 gold = mix(vec3(.62, .4, .09), vec3(.9, .72, .3), .5 + .5 * sin(a * 34. + sin(a * 9.) * 3.));
+      vec3 gold = mix(vec3(.8, .5, .1), vec3(1., .82, .36), .5 + .5 * sin(a * 34. + sin(a * 9.) * 3.));
       gold = mix(gold, vec3(.3, .13, .04), smoothstep(.5, .86, r));
-      float h = mix(.1, .42, uWide); float bar = length(max(abs(e - vec2(0., .03 * e.x * e.x)) - vec2(.42, h * .45), 0.)) - h * .55;
+      float h = mix(.07, .24, uWide); float bar = length(max(abs(e - vec2(0., .03 * e.x * e.x)) - vec2(.46, h * .4), 0.)) - h * .6;
       diffuseColor.rgb = mix(vec3(.008), gold, smoothstep(-.02, .05, bar));
       diffuseColor.rgb *= smoothstep(1.02, .84, r);`,
     );
@@ -562,7 +568,7 @@ export function eyeMaterial(shared: Shared): THREE.MeshStandardMaterial {
     f = must(
       f,
       "#include <opaque_fragment>",
-      `outgoingLight += gold * smoothstep(-.02, .05, bar) * .06 * uLit;\n${DYNAMIC_END}`,
+      `outgoingLight += gold * smoothstep(-.02, .05, bar) * .16 * uLit;\n${DYNAMIC_END}`,
     );
     s.fragmentShader = f;
   };
