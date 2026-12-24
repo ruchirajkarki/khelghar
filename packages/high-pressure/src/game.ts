@@ -416,7 +416,7 @@ export class Game {
     this.yaw = place.start.yaw;
     this.look.yaw = place.start.yaw;
     this.crew = { p: { ...place.blanket[0] }, along: 0, yaw: 0, squash: 0 };
-    this.crew.p = this.onTrack(this.p).p;
+    Object.assign(this.crew, this.onTrack(this.p));
     this.hose = new Hose(this.solids);
     this.hose.couple(this.hosePoint(0), place.hydrants[0].hose, this.waist());
     for (let i = 0; i < 110; i++)

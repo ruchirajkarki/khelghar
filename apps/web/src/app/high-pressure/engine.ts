@@ -34,7 +34,7 @@ export class Engine {
   onFrame: ((dt: number) => void) | null = null;
   onLost: (() => void) | null = null;
   private raf = 0;
-  private then = 0;
+  private since = 0;
   private owed = 0;
   private slow = 0;
   private quickest = 0;
@@ -155,8 +155,8 @@ export class Engine {
     this.raf = requestAnimationFrame(this.loop);
     const { view, game } = this;
     if (!view || !game || this.lost) return;
-    const dt = Math.min(1, (now - this.then) / 1000 || 0);
-    this.then = now;
+    const dt = Math.min(1, (now - this.since) / 1000 || 0);
+    this.since = now;
     const t0 = performance.now();
     if (this.playing) {
       const input = this.controls.read(dt);

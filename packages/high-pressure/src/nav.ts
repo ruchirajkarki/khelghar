@@ -20,6 +20,7 @@ export class Nav {
   private cost: Float32Array;
   private from: Int32Array;
   private mark: Int32Array;
+  private shutAt: Int32Array;
   private stamp = 0;
   private soft = new Set<number>();
   private heat: Float32Array;
@@ -37,6 +38,7 @@ export class Nav {
     this.cost = new Float32Array(n);
     this.from = new Int32Array(n);
     this.mark = new Int32Array(n);
+    this.shutAt = new Int32Array(n);
     this.heat = new Float32Array(n);
     this.refresh();
   }
@@ -129,12 +131,10 @@ export class Nav {
     V[i] = v;
   }
 
-  private popKey = 0;
   private pop(): number {
     const K = this.heapK;
     const V = this.heapV;
     const top = V[0];
-    this.popKey = K[0];
     const k = K.pop()!;
     const v = V.pop()!;
     const n = K.length;
@@ -188,45 +188,51 @@ export class Nav {
     }
     const goal = o.goal;
     const short = o.short ?? 0;
-    const guess = (p: Vec) =>
-      goal ? Math.max(0, Math.hypot(p.x - goal.x, p.y - goal.y, p.z - goal.z) - short) : 0;
+    const { nx, ny, nz } = this;
+    const { lo } = this.g.place;
+    const gx = goal ? (goal.x - lo.x) / STEP : 0;
+    const gy = goal ? (goal.y - lo.y) / STEP : 0;
+    const gz = goal ? (goal.z - lo.z) / STEP : 0;
+    // A little greedy: good ways rather than the very best, found much sooner.
+    const guess = (x: number, y: number, z: number) =>
+      goal ? Math.max(0, Math.hypot(x - gx, y - gy, z - gz) * STEP - short) * 1.35 : 0;
     this.mark[start] = this.stamp;
     this.cost[start] = 0;
     this.from[start] = -1;
-    this.push(guess(this.spot(start)), start);
+    this.shutAt[start] = 0;
+    this.push(0, start);
     let count = 0;
     const most = o.most ?? 60000;
+    const p = vec();
     while (this.heapK.length > 0) {
       const i = this.pop();
-      const p = this.spot(i);
+      if (this.shutAt[i] === this.stamp) continue;
+      this.shutAt[i] = this.stamp;
+      const ix = i % nx;
+      const iy = Math.floor(i / nx) % ny;
+      const iz = Math.floor(i / (nx * ny));
+      p.x = lo.x + ix * STEP;
+      p.y = lo.y + iy * STEP;
+      p.z = lo.z + iz * STEP;
       const c = this.cost[i];
-      if (this.popKey > c + guess(p) + 1e-3) continue;
-      const kind = this.kind(i);
-      if (done(i, p, kind)) {
+      if (done(i, p, this.kind(i))) {
         const path: Vec[] = [];
         for (let j = i; j >= 0; j = this.from[j]) path.push(this.spot(j));
         return path.reverse();
       }
       if (++count > most) return null;
       for (const [x, y, z, l] of WAYS) {
-        const j = this.shift(i, x, y, z);
-        if (j < 0) continue;
-        const k = this.kind(j);
+        const a = ix + x;
+        const b = iy + y;
+        const e = iz + z;
+        if (a < 0 || b < 0 || e < 0 || a >= nx || b >= ny || e >= nz) continue;
+        const j = a + nx * (b + ny * e);
+        if (this.shutAt[j] === this.stamp) continue;
+        const k = this.open[j] || this.kind(j);
         if (k === 1) continue;
         // Diagonals must not cut corners.
-        if (
-          x &&
-          z &&
-          (this.kind(this.shift(i, x, 0, 0)) === 1 || this.kind(this.shift(i, 0, 0, z)) === 1)
-        )
-          continue;
-        if (
-          y &&
-          (x || z) &&
-          this.kind(this.shift(i, 0, y, 0)) === 1 &&
-          this.kind(this.shift(i, x, 0, z)) === 1
-        )
-          continue;
+        if (x && z && (this.kind(i + x) === 1 || this.kind(i + z * nx * ny) === 1)) continue;
+        if (y && (x || z) && this.kind(i + y * nx) === 1 && this.kind(i + x + z * nx * ny) === 1) continue;
         let w = l * STEP * (k === 3 ? 1 : y < 0 ? 1.05 : y > 0 ? 1.9 : 1.6);
         if (o.fear) {
           const h = this.heat[j];
@@ -237,7 +243,7 @@ export class Nav {
         this.mark[j] = this.stamp;
         this.cost[j] = q;
         this.from[j] = i;
-        this.push(q + guess(this.spot(j)), j);
+        this.push(q + guess(a, b, e), j);
       }
     }
     return null;

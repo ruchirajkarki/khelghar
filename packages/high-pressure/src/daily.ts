@@ -100,7 +100,7 @@ export function makeNight(seed: number, number = 0): Place {
     yaw: -Math.PI / 2,
     par: 170,
     keep: 0.5,
-    pace: twist === "windy" ? 0.72 : 0.78,
+    pace: twist === "windy" ? 0.55 : 0.6,
   });
   const p = b.place;
   street(b, -20, total + 16, 0, 12);

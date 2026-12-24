@@ -204,6 +204,7 @@ export function HighPressureGame() {
         const place = id === NIGHT ? nightPlace(tonight) : placeById(id);
         const g = await e.open(place);
         countPlay("high-pressure");
+        g.forgive = live.current.progress.settings.help ? 0.16 : 0;
         c.start(place.start.yaw);
         taught.current = { spray: 0, fly: 0, carry: false };
         const first = id === "bakery" && !live.current.progress.places.bakery;

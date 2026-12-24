@@ -251,7 +251,31 @@ export class Pilot {
     this.route(vec(to.x, to.y - 0.6, to.z), 1.5);
   }
 
-  private route(to: Vec, near: number) {
+  /** Is this further than the hose will go? Then the way there is by another hydrant. */
+  private viaHydrant(to: Vec): Vec | null {
+    const g = this.g;
+    const all = g.place.hydrants;
+    const now = all[g.hydrant];
+    if (dist(now.at, to) < now.hose * 0.68) return null;
+    let best: Vec | null = null;
+    let near = dist(now.at, to) - 3;
+    all.forEach((h, i) => {
+      const d = dist(h.at, to);
+      if (i !== g.hydrant && d < near) {
+        near = d;
+        best = h.at;
+      }
+    });
+    // Up a tower it goes one hydrant at a time.
+    if (best && dist(now.at, best) > now.hose * 0.8)
+      for (const h of all) if (h !== now && dist(h.at, now.at) < now.hose * 0.75 && dist(h.at, to) < dist(now.at, to)) best = h.at;
+    return best;
+  }
+
+  private route(aim: Vec, close: number) {
+    const tap = this.viaHydrant(aim);
+    const to = tap ?? aim;
+    const near = tap ? 0.9 : close;
     const r2 = (near + 0.5) ** 2;
     const way = this.nav.seek(
       this.g.p,
@@ -262,6 +286,10 @@ export class Pilot {
   }
 
   private stand(at: Vec, far: number, n?: Vec) {
+    if (this.viaHydrant(at)) {
+      this.route(at, 1);
+      return;
+    }
     const from = vec();
     const mark = vec(
       at.x + (n?.x ?? 0) * 0.35,
