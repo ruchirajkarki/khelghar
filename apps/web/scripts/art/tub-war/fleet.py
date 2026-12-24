@@ -382,7 +382,7 @@ def mouse_flag(node, cloth, pale, at, w=0.5, h=0.34):
             r = h * (0.27 if k % 4 < 2 else 0.21)
             rows.append((x, cy + r * math.cos(a), cz + r * math.sin(a)))
         hole = [(x, cy + h * 0.09 * math.cos(TAU * k / 24), cz + h * 0.09 * math.sin(TAU * k / 24)) for k in range(24)]
-        loft(node, pale, [rows, hole], cap=(False, False), angle=0, flip=sx > 0)
+        loft(node, pale, [rows, hole], cap=(False, False), angle=0, flip=sx < 0)
         for s_ in (-1, 1):
             tube(node, pale, [(x * 1.0, cy - w * 0.33, cz - s_ * h * 0.34), (x, cy + w * 0.33, cz + s_ * h * 0.34)], h * 0.035, 4)
 

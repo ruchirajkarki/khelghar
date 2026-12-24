@@ -50,7 +50,7 @@ export const WHALE = {
   mouth: 4.4,
   tail: -5.6,
   swallow: 1.75,
-  bomb: 0.37,
+  bomb: 0.31,
   stun: 7,
 };
 

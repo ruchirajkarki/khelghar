@@ -542,8 +542,10 @@ export class Battle {
     if (!s.spec.hull.sinks || s.body.sunk) return;
     let h = s.side === "tin" ? harm / (this.def.luck ?? 1) : harm / (this.def.foes ?? 1);
     if (s.kind === "whale" && by !== "bomb") h *= this.whale?.mood === "stun" ? 0.4 : 0.1;
-    s.body.flood = Math.min(1, s.body.flood + h * 0.45);
-    s.body.leak += h * 0.55;
+    // The Leviathan is all one tank: it takes everything at once.
+    const now = s.kind === "whale" ? 1 : 0.45;
+    s.body.flood = Math.min(1, s.body.flood + h * now);
+    s.body.leak += h * (1 - now);
     if (by === "shot") s.shot += h;
     if (by !== "shot" || this.time - s.lastHurt.at > 2) s.lastHurt = { by, at: this.time };
     if (s.body.flood >= 1) s.body.sunk = true;
@@ -615,7 +617,7 @@ export class Battle {
       this.drainOn = Math.min(1, this.drainOn + dt * (d.from < 0 ? 0.07 : 0.3));
       const out = -water.pour(d.x, d.z, 1.1, -d.rate * dt * this.drainOn);
       water.drained += out;
-      this.pushRound(d.x, d.z, 9, 3.4 * this.drainOn, 0.02);
+      this.pushRound(d.x, d.z, 9, 2.7 * this.drainOn, 0.018);
       for (const s of this.ships) {
         if (s.gone || s.body.sunk) continue;
         const dx = s.body.x - d.x;
@@ -630,8 +632,8 @@ export class Battle {
             -0.3,
             0,
           );
-        if (r < 1.7 && s.spec.hull.sinks) {
-          s.body.flood = Math.min(1, s.body.flood + dt * 0.42 * this.drainOn ** 2);
+        if (r < 1.5 && s.spec.hull.sinks) {
+          s.body.flood = Math.min(1, s.body.flood + dt * 0.34 * this.drainOn ** 2);
           s.lastHurt = { by: "drain", at: time };
           if (s.body.flood >= 1) s.body.sunk = true;
         }

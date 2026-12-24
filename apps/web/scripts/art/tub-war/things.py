@@ -462,15 +462,15 @@ def dog():
     melt("dog@head", nose, [((0, -2.58, 4.18), (0.42, 0.3, 0.3)), ((0.2, -2.6, 4.08), (0.2, 0.2, 0.17)), ((-0.2, -2.6, 4.08), (0.2, 0.2, 0.17))], 0.05, 3, 500)
     for s_ in (-1, 1):
         # Set back under the brow, brown nearly to the rims, dark lids round them.
-        ball("dog@head", eye, (s_ * 0.66, -0.44, 4.68), 0.3, 16)
-        ball("dog@head", white, (s_ * 0.62, -0.735, 4.79), 0.04, 6)
+        ball("dog@head", eye, (s_ * 0.66, -0.5, 4.68), 0.31, 16)
+        ball("dog@head", white, (s_ * 0.6, -0.8, 4.8), 0.05, 6)
         for up in (1, -1):
             pts = []
             for k in range(11):
                 a = math.pi * k / 10
-                pts.append((s_ * (0.68 - 0.36 * math.cos(a)), -0.6 - 0.14 * math.sin(a), 4.68 + s_ * 0 - 0.05 * math.cos(a) + up * (0.2 if up > 0 else 0.17) * math.sin(a)))
-            tube("dog@head", lip, pts, [0.03 + 0.055 * math.sin(math.pi * k / 10) for k in range(11)], 6)
-        melt("dog@head", fur, [((s_ * 0.66, -0.36, 5.02), (0.46, 0.34, 0.17), (18, s_ * 8, 0))], 0.07, 4, 220)
+                pts.append((s_ * (0.67 - 0.33 * math.cos(a)), -0.6 - 0.1 * math.sin(a), 4.68 - 0.02 * math.cos(a) + up * 0.27 * math.sin(a)))
+            tube("dog@head", lip, pts, [0.035 + 0.025 * math.sin(math.pi * k / 10) for k in range(11)], 6)
+        melt("dog@head", fur, [((s_ * 0.62, -0.3, 5.12), (0.42, 0.34, 0.15), (14, s_ * -10, 0))], 0.07, 4, 220)
         lathe("dog@head", tooth, [(0.09, 0), (0.07, -0.18), (0, -0.42)], 8, at=(s_ * 0.44, -2.05, 3.6))
         melt("dog@ear" + ("L" if s_ > 0 else "R"), fur, [((s_ * 1.5, 0.85, 4.9), (0.35, 0.7, 0.45)), ((s_ * 1.85, 0.7, 4.3), (0.24, 0.82, 0.8), (0, s_ * -12, 0)), ((s_ * 1.95, 0.5, 3.6), (0.2, 0.66, 0.7), (0, s_ * -4, 0))], 0.1, 4, 620)
         n = "dog@paw" + ("L" if s_ > 0 else "R")
