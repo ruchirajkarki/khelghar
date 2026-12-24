@@ -242,7 +242,7 @@ export class Fire {
         const kind = FUELS[s.fuel];
         const room = s.room >= 0 ? this.rooms[s.room] : null;
         const air = room ? 0.45 + 0.75 * clamp(room.air + room.open, 0, 1) : 1;
-        s.left -= dt * s.flame * air;
+        s.left -= dt * s.flame * air * (0.35 + 0.65 * this.pace);
         if (s.left <= 0) {
           s.left = 0;
           s.flame = 0;

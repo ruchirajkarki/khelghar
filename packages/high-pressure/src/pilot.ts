@@ -251,6 +251,19 @@ export class Pilot {
     this.route(vec(to.x, to.y - 0.6, to.z), 1.5);
   }
 
+  /** A long way up: first to somewhere to stand part of the way there. */
+  private hop(aim: Vec, up = 6.4): boolean {
+    const y = this.g.p.y;
+    const way = this.nav.seek(
+      this.g.p,
+      (_, p, kind) => kind === 3 && p.y > y + 2.6 && p.y < y + up && this.g.solids.slope(p) < 0.2 && this.g.fire.warmth(p, 1.6) < 0.1,
+      { goal: aim, short: 6, fear: 6, most: 40000 },
+    );
+    if (!way) return up < 9 ? this.hop(aim, 10.5) : false;
+    this.path = way;
+    return true;
+  }
+
   /** Is this further than the hose will go? Then the way there is by another hydrant. */
   private viaHydrant(to: Vec): Vec | null {
     const g = this.g;
@@ -273,6 +286,7 @@ export class Pilot {
   }
 
   private route(aim: Vec, close: number) {
+    if (aim.y - this.g.p.y > 7 && this.hop(aim)) return;
     const tap = this.viaHydrant(aim);
     const to = tap ?? aim;
     const near = tap ? 0.9 : close;
@@ -286,7 +300,7 @@ export class Pilot {
   }
 
   private stand(at: Vec, far: number, n?: Vec) {
-    if (this.viaHydrant(at)) {
+    if (this.viaHydrant(at) || at.y - this.g.p.y > 7) {
       this.route(at, 1);
       return;
     }
@@ -432,7 +446,9 @@ export class Pilot {
       } else if (airborne && g.v.y < -7) fly = true;
       // Out of puff: get your boots on something first.
       if (g.grounded) {
-        if (g.pressure > 0.75) this.rest = false;
+        // Fill up before a climb.
+        if (up > 2 && g.pressure < 0.8) this.rest = true;
+        if (g.pressure > 0.97) this.rest = false;
       } else if (g.pressure < 0.14) this.rest = true;
       if (this.rest) {
         fly = !g.grounded && g.v.y < -6;

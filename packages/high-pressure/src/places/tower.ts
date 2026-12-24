@@ -11,7 +11,7 @@ export function tower() {
     yaw: -0.9,
     par: 240,
     keep: 0.55,
-    pace: 0.95,
+    pace: 0.5,
   });
   street(b, -18, 38, 0, 12);
   b.box("gravel", [-18, -0.6, -32], [38, 0, -1]);
@@ -143,10 +143,10 @@ export function tower() {
   ] as const)
     b.lamp(x, y, z, "#ffe0a8", 0.9);
 
-  b.hydrant(-2.4, 0.12, 2.2, 46)
-    .hydrant(6.8, 8.08, -5.2, 44)
-    .hydrant(14.6, 20.08, -5.4, 44)
-    .hydrant(1.2, 32.08, -5.2, 46);
+  b.hydrant(-2.4, 0.12, 2.2, 50)
+    .hydrant(6.8, 8.08, -5.2, 56)
+    .hydrant(14.6, 20.08, -5.4, 64)
+    .hydrant(1.2, 32.08, -5.2, 72);
   b.track([-9, 0, 5.2], [28, 0, 5.2]);
   b.fire(4, 4.6, -16, 1.6)
     .fire(12, 16.6, -8.4, 1.6)

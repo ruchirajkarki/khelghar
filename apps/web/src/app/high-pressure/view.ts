@@ -250,7 +250,7 @@ export class View {
     private q: Quality,
     maps: {
       colour: THREE.Texture;
-      relief: THREE.Texture | null;
+      relief: THREE.Texture;
       sky: THREE.Texture;
       flame: THREE.Texture;
       smoke: THREE.Texture;
@@ -368,7 +368,7 @@ export class View {
       renderer,
       assets,
       q,
-      { colour, relief, sky, flame, smoke, splash, water },
+      { colour, relief: assets.plain, sky, flame, smoke, splash, water },
       font,
     );
     await pause();

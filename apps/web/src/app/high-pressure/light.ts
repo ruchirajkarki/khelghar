@@ -171,7 +171,7 @@ export class LightBox {
   }
 
   /** Each cell evens out with the ones it is open to. */
-  private seep(f: Float32Array, much: number): Float32Array {
+  private seep(f: Float32Array<ArrayBuffer>, much: number): Float32Array<ArrayBuffer> {
     const { nx, ny, nz, open } = this;
     const out = new Float32Array(f.length);
     const dy = nx;

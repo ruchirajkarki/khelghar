@@ -802,8 +802,8 @@ export class Game {
       p.z = this.tip.z;
       // Round one corner too many: the line pops off and they run you another.
       if (sl > 0.3 || inp.fly) this.tug += DT;
-      if (this.tug > 1.5 && this.hose.bends.length > 2) this.reline();
-    } else this.tug = Math.max(0, this.tug - DT * 0.5);
+      if (this.tug > 1.3 && this.hose.bends.length > 2) this.reline();
+    } else this.tug = Math.max(0, this.tug - DT * 0.12);
     this.place.hydrants.forEach((h, i) => {
       if (i === this.hydrant || dist(h.at, p) > 1.7) return;
       this.hydrant = i;
