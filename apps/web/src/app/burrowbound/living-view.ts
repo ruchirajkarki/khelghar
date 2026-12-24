@@ -100,7 +100,7 @@ export class Person {
     string,
     { bone: THREE.Bone; rest: THREE.Quaternion; frame: THREE.Quaternion }
   >();
-  private readonly hips: THREE.Bone | null = null;
+  private hips: THREE.Bone | null = null;
   private readonly hipsAt = new THREE.Vector3();
   private from: Pose = "idle";
   private to: Pose = "idle";

@@ -359,6 +359,15 @@ export class GroundView {
     for (const m of this.pools.values()) m.instanceMatrix.needsUpdate = true;
   }
 
+  /** Nothing left to fetch or draw round here. */
+  get settled() {
+    if (this.waiting.size > 0 || !this.order.length) return false;
+    for (const o of this.order) {
+      const s = this.shown.get(o.key);
+      if (!s || s.busy) return false;
+    }
+    return true;
+  }
   get blocksDrawn() {
     let n = 0;
     for (const s of this.shown.values()) if (s.land?.visible) n++;

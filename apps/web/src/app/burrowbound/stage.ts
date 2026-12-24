@@ -251,16 +251,12 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
   }
   private fine() {
     if (!this.quality.fine) return;
-    void Promise.all([
-      this.assets.texture("ground-1024-colour"),
-      this.assets.texture("ground-1024-relief"),
-    ])
-      .then(([c, r]) => {
+    void this.assets
+      .texture("ground-1024-colour")
+      .then((c) => {
         if (!this.quality.fine) return;
         this.look.colour.value = c;
-        this.look.relief.value = r;
         this.assets.drop("ground-512-colour");
-        this.assets.drop("ground-512-relief");
       })
       .catch(() => {});
   }
@@ -379,6 +375,9 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
   private refresh(g: Game, all: boolean) {
     const eye = this.camera.position;
     const t = this.time;
+    frustum.setFromProjectionMatrix(
+      m4.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse),
+    );
     for (const [name, { set, members }] of this.placed) {
       if (name.startsWith("*")) continue;
       let any = false;
@@ -395,10 +394,15 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
                   : g.finds[m.id].at;
         const d = Math.hypot(at[0] - eye.x, at[1] - eye.y, at[2] - eye.z);
         const far = this.quality.far + 22;
-        if (d < far) any = true;
+        const seen = d < far && (d < 9 || frustum.intersectsSphere(ball.set(v.set(at[0], at[1], at[2]), 14 + (m.kind === "decor" ? 16 : 0))));
+        if (seen) any = true;
         const lively =
           m.kind === "ember" || m.kind === "find" || m.kind === "item" || m.kind === "solid";
         if (!all && (d > far || (!lively && !this.stale))) continue;
+        if (!seen && !all && m.kind === "solid") {
+          set.hide(m.i);
+          continue;
+        }
         if (m.kind === "decor") {
           const o = g.decor[m.id];
           if (this.broken.has(m.id)) set.hide(m.i);
@@ -938,7 +942,17 @@ gl_FragColor = vec4(land * (0.25 + 1.1 * pow(r, 1.6)), 0.1 + 0.85 * pow(r, 2.4))
     v.applyMatrix4(this.camera.projectionMatrix);
     return { x: v.x, y: v.y, front };
   }
-  /** Which way is right and up on screen, for steering. */
+  get settled() {
+    return this.ground.settled;
+  }
+  /** Keep the camera with the machine without drawing (for tests that skip ahead). */
+  follow(dt: number) {
+    const g = this.game;
+    if (!g) return;
+    if (!this.chase) this.chase = newChase(g);
+    stepChase(this.chase, g, dt, { back: this.wide < 0.8 ? 10.5 : 9.2, calm: this.comfort.calm });
+  }
+  /** What a frame costs. */
   numbers() {
     const i = this.renderer.info;
     return {
@@ -974,6 +988,8 @@ gl_FragColor = vec4(land * (0.25 + 1.1 * pow(r, 1.6)), 0.1 + 0.85 * pow(r, 2.4))
   }
 }
 const ORIGIN = new THREE.Vector3();
+const frustum = new THREE.Frustum();
+const ball = new THREE.Sphere();
 const up = new THREE.Vector3();
 const v = new THREE.Vector3();
 const v2 = new THREE.Vector3();

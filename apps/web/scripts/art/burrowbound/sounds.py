@@ -18,7 +18,7 @@ import sys
 import av
 import numpy as np
 import soundfile as sf
-from scipy.signal import butter, resample_poly, sosfiltfilt
+from scipy.signal import butter, fftconvolve, resample_poly, sosfiltfilt
 
 USED = {
     "0967": "Big diesel engine", "0184": "Drill", "3128": "Pneumatic jackhammer", "0303": "Grinding Metal Gate",
@@ -93,7 +93,7 @@ def cut(x, a, b, fade=0.006, tail=0.08):
 def hits(x, count, long, gap=0.16, before=0.008):
     """The loudest separate knocks in a recording."""
     w = int(0.01 * RATE)
-    e = np.sqrt(np.convolve(x**2, np.ones(w) / w, "same"))
+    e = np.sqrt(np.maximum(0, fftconvolve(x**2, np.ones(w) / w, "same")))
     rise = np.maximum(0, e - np.roll(e, 2 * w))
     out, rise = [], rise.copy()
     for _ in range(count):
@@ -116,7 +116,7 @@ def mix(*parts):
 
 def even(x, window=0.6, k=0.7):
     n = int(window * RATE)
-    e = np.sqrt(np.maximum(0, np.convolve(x**2, np.hanning(n) / np.hanning(n).sum(), "same"))) + 1e-4
+    e = np.sqrt(np.maximum(0, fftconvolve(x**2, np.hanning(n) / np.hanning(n).sum(), "same"))) + 1e-4
     return x * (e.mean() / e) ** k
 
 
@@ -226,6 +226,13 @@ bits["tick"] = level(cut(pitch(rings[3], 1.5), 0, 0.09, 0.001, 0.07), 0.5)
 beat = level(rec("0244"))
 bits["heart"] = level(np.tanh(mix((pitch(beat, 0.7), 1, 0), (level(band(pitch(rock[4], 0.4), 40, 600)), 0.4, 0.02)) * 1.3)[: int(1.1 * RATE)], 0.95)
 bits["horn"] = level(cut(pitch(rec("3321"), 0.62), 0.1, 4.6, 0.05, 1.2), 0.8)
+
+# A phone's speaker has no bottom: give the big ones something in the middle, and body to the spiky ones.
+bits["boom"] = level(np.tanh(mix((bits["boom"], 1, 0), (level(band(pitch(rec("1808"), 0.6), 350, 2600)), 0.8, 0), (bits["fall"][: int(1.6 * RATE)], 0.45, 0.12))[: int(2.8 * RATE)] * 1.6), 0.97)
+bits["heart"] = level(mix((bits["heart"], 1, 0), (level(band(pitch(rock[4], 0.7), 320, 1100))[: int(0.4 * RATE)], 0.3, 0.0)), 0.95)
+for n, k in {"bump": 5, "thud": 4, "soft": 3, "clang": 2.5, "splash": 4, "bite": 2, "hatch": 2.5, "squelch": 2.5}.items():
+    for m in [b for b in bits if b.startswith(n)]:
+        bits[m] = level(np.tanh(level(bits[m], 1) * k), np.abs(bits[m]).max() * 0.92)
 
 OUT.mkdir(parents=True, exist_ok=True)
 gap = np.zeros(int(0.06 * RATE))

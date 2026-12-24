@@ -26,10 +26,10 @@ if [[ $what == *models* ]]; then
   squeeze grown 0.7
 fi
 if [[ $what == *ground* ]]; then
-  for size in 512 1024; do
-    [[ -s "$t/ground-$size-colour.ktx2" ]] || ktx create --format R8G8B8A8_SRGB --assign-tf srgb --layers 18 $LZ --qlevel 150 "$ground/${size}"_*_a.png "$t/ground-$size-colour.ktx2"
-    [[ -s "$t/ground-$size-relief.ktx2" ]] || ktx create --format R8G8B8A8_UNORM --assign-tf linear --layers 18 $LZ --qlevel 170 "$ground/${size}"_*_b.png "$t/ground-$size-relief.ktx2"
-  done
+  # Big colour only: at arm's length the small relief under it is enough.
+  ktx create --format R8G8B8A8_SRGB --assign-tf srgb --layers 18 $LZ --qlevel 150 "$ground"/512_*_a.png "$t/ground-512-colour.ktx2"
+  ktx create --format R8G8B8A8_UNORM --assign-tf linear --layers 18 $LZ --qlevel 170 "$ground"/512_*_b.png "$t/ground-512-relief.ktx2"
+  ktx create --format R8G8B8A8_SRGB --assign-tf srgb --layers 18 $LZ --qlevel 60 "$ground"/1024_*_a.png "$t/ground-1024-colour.ktx2"
 fi
 if [[ $what == *sheets* ]]; then
   for s in machine crew beasts works; do
