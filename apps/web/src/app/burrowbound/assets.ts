@@ -19,7 +19,10 @@ export class Assets {
   bytes = 0;
 
   constructor(renderer: THREE.WebGLRenderer) {
-    this.ktx = new KTX2Loader().setTranscoderPath("/basis/").detectSupport(renderer).setWorkerLimit(2);
+    this.ktx = new KTX2Loader()
+      .setTranscoderPath("/basis/")
+      .detectSupport(renderer)
+      .setWorkerLimit(2);
   }
 
   model(name: string): Promise<GLTF> {
@@ -63,33 +66,35 @@ export class Assets {
   sheet(name: Sheet): Promise<THREE.MeshStandardMaterial> {
     let s = this.sheets.get(name);
     if (!s) {
-      s = Promise.all([this.texture(`${name}-colour`), this.texture(`${name}-normal`), this.texture(`${name}-orm`)]).then(
-        ([map, normalMap, orm]) => {
-          const m = new THREE.MeshStandardMaterial({
-            map,
-            normalMap,
-            aoMap: orm,
-            roughnessMap: orm,
-            metalnessMap: orm,
-            roughness: 1,
-            metalness: 1,
-            aoMapIntensity: 1,
-          });
-          m.name = name;
-          // Slope is kept as (x, x, x, y) so the two don't smudge each other when packed.
-          m.onBeforeCompile = (sh) => {
-            sh.fragmentShader = sh.fragmentShader.replace(
-              "#include <normal_fragment_maps>",
-              `vec4 slope = texture2D( normalMap, vNormalMapUv );
+      s = Promise.all([
+        this.texture(`${name}-colour`),
+        this.texture(`${name}-normal`),
+        this.texture(`${name}-orm`),
+      ]).then(([map, normalMap, orm]) => {
+        const m = new THREE.MeshStandardMaterial({
+          map,
+          normalMap,
+          aoMap: orm,
+          roughnessMap: orm,
+          metalnessMap: orm,
+          roughness: 1,
+          metalness: 1,
+          aoMapIntensity: 1,
+        });
+        m.name = name;
+        // Slope is kept as (x, x, x, y) so the two don't smudge each other when packed.
+        m.onBeforeCompile = (sh) => {
+          sh.fragmentShader = sh.fragmentShader.replace(
+            "#include <normal_fragment_maps>",
+            `vec4 slope = texture2D( normalMap, vNormalMapUv );
 vec3 mapN = vec3( slope.g * 2.0 - 1.0, slope.a * 2.0 - 1.0, 0.0 );
 mapN.z = sqrt( max( 0.05, 1.0 - dot( mapN.xy, mapN.xy ) ) );
 normal = normalize( tbn * mapN );`,
-            );
-          };
-          m.customProgramCacheKey = () => "burrow-sheet";
-          return m;
-        },
-      );
+          );
+        };
+        m.customProgramCacheKey = () => "burrow-sheet";
+        return m;
+      });
       s.catch(() => this.sheets.delete(name));
       this.sheets.set(name, s);
     }
@@ -140,7 +145,12 @@ export function glow(name: string): THREE.MeshStandardMaterial {
   let m = glows.get(key);
   if (!m) {
     const [c, k] = GLOW[key] ?? [0xffffff, 1];
-    m = new THREE.MeshStandardMaterial({ color: key === "clear" ? 0xffffff : 0x201408, emissive: c, emissiveIntensity: k, roughness: 0.25 });
+    m = new THREE.MeshStandardMaterial({
+      color: key === "clear" ? 0xffffff : 0x201408,
+      emissive: c,
+      emissiveIntensity: k,
+      roughness: 0.25,
+    });
     m.name = key;
     if (key === "glass") {
       m.color.set(0x8fa3a0);

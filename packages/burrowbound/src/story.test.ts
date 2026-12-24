@@ -9,8 +9,8 @@ import {
   Game,
   type GameEvent,
   IDLE,
-  len,
   LOOSE,
+  len,
   MAT,
   Pilot,
   playThrough,
@@ -150,7 +150,9 @@ describe("the daily dig", () => {
   });
 
   // One of each kind and then some: a year of them is played by `daily-year` below when asked for.
-  const days = process.env.DIG_DAYS ? Array.from({ length: Number(process.env.DIG_DAYS) }, (_, i) => i + 1) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const days = process.env.DIG_DAYS
+    ? Array.from({ length: Number(process.env.DIG_DAYS) }, (_, i) => i + 1)
+    : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
   it.each(days)(
     "dig %i can be won",
     (n) => {

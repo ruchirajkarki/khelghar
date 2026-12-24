@@ -344,7 +344,7 @@ export class Ground {
           const py = (y - HALF) * CELL - a[1];
           const pz = (z - HALF) * CELL - a[2];
           let t = l > 0 ? (px * bx + py * by + pz * bz) / l : 0;
-          t = t < 0 ? 0 : Math.min(t , 1);
+          t = t < 0 ? 0 : Math.min(t, 1);
           const e = Math.hypot(px - bx * t, py - by * t, pz - bz * t);
           if (e > r) continue;
           fn(

@@ -48,12 +48,23 @@ export class Effects {
   private readonly life: Float32Array;
   private readonly extra: Float32Array;
   private next = 0;
-  private bits: { p: THREE.Vector3; v: THREE.Vector3; q: THREE.Quaternion; w: THREE.Vector3; size: number; t: number }[] = [];
+  private bits: {
+    p: THREE.Vector3;
+    v: THREE.Vector3;
+    q: THREE.Quaternion;
+    w: THREE.Vector3;
+    size: number;
+    t: number;
+  }[] = [];
   private bit = 0;
   private readonly height = { value: 800 };
   private sprayClock = 0;
 
-  constructor(motes: number, chips: number, stone: { geometry: THREE.BufferGeometry; material: THREE.Material } | null) {
+  constructor(
+    motes: number,
+    chips: number,
+    stone: { geometry: THREE.BufferGeometry; material: THREE.Material } | null,
+  ) {
     this.n = motes;
     this.p = new Float32Array(motes * 3);
     this.v = new Float32Array(motes * 3);
@@ -62,7 +73,10 @@ export class Effects {
     this.life = new Float32Array(motes * 2);
     this.extra = new Float32Array(motes * 3);
     const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(this.p, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute(
+      "position",
+      new THREE.BufferAttribute(this.p, 3).setUsage(THREE.DynamicDrawUsage),
+    );
     g.setAttribute("tint", new THREE.BufferAttribute(this.c, 3).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute("kind", new THREE.BufferAttribute(this.s, 4).setUsage(THREE.DynamicDrawUsage));
     this.points = new THREE.Points(
@@ -103,7 +117,14 @@ void main() {
       this.chips = new THREE.InstancedMesh(stone.geometry, stone.material, chips);
       this.chips.frustumCulled = false;
       for (let i = 0; i < chips; i++) {
-        this.bits.push({ p: new THREE.Vector3(), v: new THREE.Vector3(), q: new THREE.Quaternion(), w: new THREE.Vector3(), size: 0, t: 9 });
+        this.bits.push({
+          p: new THREE.Vector3(),
+          v: new THREE.Vector3(),
+          q: new THREE.Quaternion(),
+          w: new THREE.Vector3(),
+          size: 0,
+          t: 9,
+        });
         this.chips.setMatrixAt(i, ZERO);
       }
     }
@@ -112,7 +133,11 @@ void main() {
     this.height.value = px / (2 * Math.tan((fov * Math.PI) / 360));
   }
   setLight(r: number, g: number, b: number) {
-    ((this.points.material as THREE.ShaderMaterial).uniforms.uLight.value as THREE.Color).setRGB(r, g, b);
+    ((this.points.material as THREE.ShaderMaterial).uniforms.uLight.value as THREE.Color).setRGB(
+      r,
+      g,
+      b,
+    );
   }
 
   puff(o: Puff) {
@@ -153,9 +178,17 @@ void main() {
     for (let i = 0; i < n && this.bits.length; i++) {
       const b = this.bits[this.bit];
       this.bit = (this.bit + 1) % this.bits.length;
-      b.p.set(at[0] + (Math.random() - 0.5) * 1.6, at[1] + (Math.random() - 0.5) * 1.6, at[2] + (Math.random() - 0.5) * 1.6);
+      b.p.set(
+        at[0] + (Math.random() - 0.5) * 1.6,
+        at[1] + (Math.random() - 0.5) * 1.6,
+        at[2] + (Math.random() - 0.5) * 1.6,
+      );
       b.v
-        .set(Math.random() - 0.5 + (dir?.[0] ?? 0), Math.random() - 0.5 + (dir?.[1] ?? 0), Math.random() - 0.5 + (dir?.[2] ?? 0))
+        .set(
+          Math.random() - 0.5 + (dir?.[0] ?? 0),
+          Math.random() - 0.5 + (dir?.[1] ?? 0),
+          Math.random() - 0.5 + (dir?.[2] ?? 0),
+        )
         .multiplyScalar(speed * (0.6 + Math.random()));
       b.w.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(16);
       b.size = size * (0.4 + Math.random() * 0.9);
@@ -171,24 +204,93 @@ void main() {
       this.sprayClock = 0;
       const m = rig.cutting;
       const hard = g.input.hard ? 1.6 : 1;
-      this.puff({ n: 2, at: nose, colour: DUST[m] ?? 0x776655, speed: 5 * hard, size: 0.85, life: 0.75, dir: back, spread: 1, grow: 1.6 });
+      this.puff({
+        n: 2,
+        at: nose,
+        colour: DUST[m] ?? 0x776655,
+        speed: 5 * hard,
+        size: 0.85,
+        life: 0.75,
+        dir: back,
+        spread: 1,
+        grow: 1.6,
+      });
       if (Math.random() < 0.4 * hard) this.stones(nose, 1, 7, 0.13, back);
       if (m === MAT.crystal || m === MAT.iron || m === MAT.plate || g.input.hard)
-        this.puff({ n: m === MAT.plate || m === MAT.iron ? 5 : 2, at: nose, colour: 0xffb050, speed: 11, size: 0.09, life: 0.4, dir: back, spread: 1.2, hot: 1.6, weight: 9, drag: 0.4 });
+        this.puff({
+          n: m === MAT.plate || m === MAT.iron ? 5 : 2,
+          at: nose,
+          colour: 0xffb050,
+          speed: 11,
+          size: 0.09,
+          life: 0.4,
+          dir: back,
+          spread: 1.2,
+          hot: 1.6,
+          weight: 9,
+          drag: 0.4,
+        });
     }
     if (rig.heat > 72 || rig.vent > 0) {
-      const u: V3 = [rig.p[0] / (len(rig.p) || 1), rig.p[1] / (len(rig.p) || 1), rig.p[2] / (len(rig.p) || 1)];
+      const u: V3 = [
+        rig.p[0] / (len(rig.p) || 1),
+        rig.p[1] / (len(rig.p) || 1),
+        rig.p[2] / (len(rig.p) || 1),
+      ];
       if (Math.random() < (rig.vent > 0 ? 0.9 : 0.25))
-        this.puff({ n: rig.vent > 0 ? 3 : 1, at: [rig.p[0] + u[0] * 1.6 + back[0] * 1.6, rig.p[1] + u[1] * 1.6 + back[1] * 1.6, rig.p[2] + u[2] * 1.6 + back[2] * 1.6], colour: 0xd8d4cc, speed: 3.2, size: 0.8, life: 1, dir: u, spread: 0.45, weight: -2, grow: 2 });
+        this.puff({
+          n: rig.vent > 0 ? 3 : 1,
+          at: [
+            rig.p[0] + u[0] * 1.6 + back[0] * 1.6,
+            rig.p[1] + u[1] * 1.6 + back[1] * 1.6,
+            rig.p[2] + u[2] * 1.6 + back[2] * 1.6,
+          ],
+          colour: 0xd8d4cc,
+          speed: 3.2,
+          size: 0.8,
+          life: 1,
+          dir: u,
+          spread: 0.45,
+          weight: -2,
+          grow: 2,
+        });
     }
     for (const k of g.gas) {
-      if (k.state === "burnt" || Math.hypot(k.at[0] - rig.p[0], k.at[1] - rig.p[1], k.at[2] - rig.p[2]) > 38) continue;
+      if (
+        k.state === "burnt" ||
+        Math.hypot(k.at[0] - rig.p[0], k.at[1] - rig.p[1], k.at[2] - rig.p[2]) > 38
+      )
+        continue;
       if (Math.random() < 0.3)
-        this.puff({ n: 1, at: [k.at[0] + (Math.random() - 0.5) * k.r * 1.5, k.at[1] + (Math.random() - 0.5) * k.r * 1.5, k.at[2] + (Math.random() - 0.5) * k.r * 1.5], colour: k.state === "lit" ? 0xffb050 : 0xb9b65a, speed: 0.4, size: 2.6, life: 2.6, grow: 0.7, drag: 0.4, hot: k.state === "lit" ? 0.7 : 0 });
+        this.puff({
+          n: 1,
+          at: [
+            k.at[0] + (Math.random() - 0.5) * k.r * 1.5,
+            k.at[1] + (Math.random() - 0.5) * k.r * 1.5,
+            k.at[2] + (Math.random() - 0.5) * k.r * 1.5,
+          ],
+          colour: k.state === "lit" ? 0xffb050 : 0xb9b65a,
+          speed: 0.4,
+          size: 2.6,
+          life: 2.6,
+          grow: 0.7,
+          drag: 0.4,
+          hot: k.state === "lit" ? 0.7 : 0,
+        });
     }
-    for (const k of g.globs) this.puff({ n: 1, at: k.p, colour: 0xd6f1ff, speed: 0.8, size: 0.5, life: 0.5, grow: 1 });
+    for (const k of g.globs)
+      this.puff({ n: 1, at: k.p, colour: 0xd6f1ff, speed: 0.8, size: 0.5, life: 0.5, grow: 1 });
     if (g.surge.on && Math.random() < 0.7)
-      this.puff({ n: 2, at: g.surge.p, colour: 0xff7a20, speed: 5, size: 0.2, life: 1, hot: 1.7, weight: 3 });
+      this.puff({
+        n: 2,
+        at: g.surge.p,
+        colour: 0xff7a20,
+        speed: 5,
+        size: 0.2,
+        life: 1,
+        hot: 1.7,
+        weight: 3,
+      });
   }
 
   on(ev: GameEvent, g: Game) {
@@ -198,20 +300,55 @@ void main() {
     };
     switch (ev.kind) {
       case "bump":
-        this.puff({ n: Math.round(4 + ev.power * 10), at: ev.at, colour: DUST[ev.mat] ?? 0x776655, speed: 3 + ev.power * 5, size: 0.8, life: 0.8, grow: 1.7 });
+        this.puff({
+          n: Math.round(4 + ev.power * 10),
+          at: ev.at,
+          colour: DUST[ev.mat] ?? 0x776655,
+          speed: 3 + ev.power * 5,
+          size: 0.8,
+          life: 0.8,
+          grow: 1.7,
+        });
         if (ev.power > 0.4) this.stones(ev.at, 4, 5, 0.16);
         break;
       case "through":
-        this.puff({ n: 14, at: ev.at, colour: DUST[ev.mat] ?? 0x776655, speed: 6, size: 1.2, life: 1.2, grow: 1.6 });
+        this.puff({
+          n: 14,
+          at: ev.at,
+          colour: DUST[ev.mat] ?? 0x776655,
+          speed: 6,
+          size: 1.2,
+          life: 1.2,
+          grow: 1.6,
+        });
         this.stones(ev.at, 8, 8, 0.24);
         break;
       case "splash":
-        this.puff({ n: 26, at: ev.at, colour: 0xc9e4e6, speed: 6 + ev.power * 5, size: 0.32, life: 0.8, dir: up(ev.at), weight: 14, drag: 0.3 });
+        this.puff({
+          n: 26,
+          at: ev.at,
+          colour: 0xc9e4e6,
+          speed: 6 + ev.power * 5,
+          size: 0.32,
+          life: 0.8,
+          dir: up(ev.at),
+          weight: 14,
+          drag: 0.3,
+        });
         break;
       case "burn":
       case "hurt":
         if (ev.kind === "burn" || ev.why === "lava" || ev.why === "surge")
-          this.puff({ n: 10, at: g.rig.p, colour: 0xff6a18, speed: 6, size: 0.2, life: 0.7, hot: 1.6, weight: 5 });
+          this.puff({
+            n: 10,
+            at: g.rig.p,
+            colour: 0xff6a18,
+            speed: 6,
+            size: 0.2,
+            life: 0.7,
+            hot: 1.6,
+            weight: 5,
+          });
         break;
       case "break": {
         const stone = ev.mat === MAT.crystal ? 0xe8e0d0 : ev.mat === MAT.iron ? 0x6a6058 : 0x9a8264;
@@ -221,48 +358,162 @@ void main() {
       }
       case "fall":
         for (let i = 0; i < 8; i++)
-          this.puff({ n: 5, at: [ev.at[0] + (Math.random() - 0.5) * ev.size, ev.at[1] + (Math.random() - 0.5) * ev.size, ev.at[2] + (Math.random() - 0.5) * ev.size], colour: 0x9a8264, speed: 4, size: 2.6, life: 2.4, grow: 1 });
+          this.puff({
+            n: 5,
+            at: [
+              ev.at[0] + (Math.random() - 0.5) * ev.size,
+              ev.at[1] + (Math.random() - 0.5) * ev.size,
+              ev.at[2] + (Math.random() - 0.5) * ev.size,
+            ],
+            colour: 0x9a8264,
+            speed: 4,
+            size: 2.6,
+            life: 2.4,
+            grow: 1,
+          });
         break;
       case "thud":
-        this.puff({ n: 8, at: ev.at, colour: 0x8f7a5a, speed: 5 * ev.power + 2, size: 1.3, life: 1.1, grow: 1.6 });
+        this.puff({
+          n: 8,
+          at: ev.at,
+          colour: 0x8f7a5a,
+          speed: 5 * ev.power + 2,
+          size: 1.3,
+          life: 1.1,
+          grow: 1.6,
+        });
         this.stones(ev.at, 5, 6, 0.3);
         break;
       case "churn":
-        this.puff({ n: 5, at: ev.at, colour: DUST[ev.mat] ?? 0x776655, speed: 6, size: 1.3, life: 0.9, grow: 1.3 });
+        this.puff({
+          n: 5,
+          at: ev.at,
+          colour: DUST[ev.mat] ?? 0x776655,
+          speed: 6,
+          size: 1.3,
+          life: 0.9,
+          grow: 1.3,
+        });
         this.stones(ev.at, 2, 8, 0.3);
         break;
       case "boom":
-        this.puff({ n: 34, at: ev.at, colour: 0xff9a35, speed: 20, size: 1.9, life: 0.6, hot: 2.2, grow: 2 });
-        this.puff({ n: 34, at: ev.at, colour: 0x4a4038, speed: 10, size: 2.8, life: 2.2, grow: 1.1 });
+        this.puff({
+          n: 34,
+          at: ev.at,
+          colour: 0xff9a35,
+          speed: 20,
+          size: 1.9,
+          life: 0.6,
+          hot: 2.2,
+          grow: 2,
+        });
+        this.puff({
+          n: 34,
+          at: ev.at,
+          colour: 0x4a4038,
+          speed: 10,
+          size: 2.8,
+          life: 2.2,
+          grow: 1.1,
+        });
         this.stones(ev.at, 22, 16, 0.4);
         break;
       case "steam":
-        this.puff({ n: 2, at: ev.at, colour: 0xe6e4df, speed: 3.5, size: 1.8, life: 1.7, dir: up(ev.at), spread: 0.6, weight: -2.5, grow: 1.4 });
+        this.puff({
+          n: 2,
+          at: ev.at,
+          colour: 0xe6e4df,
+          speed: 3.5,
+          size: 1.8,
+          life: 1.7,
+          dir: up(ev.at),
+          spread: 0.6,
+          weight: -2.5,
+          grow: 1.4,
+        });
         break;
       case "cast":
         this.puff({ n: 6, at: ev.at, colour: 0xa8e070, speed: 2, size: 0.9, life: 1.2, hot: 0.55 });
         break;
       case "freeze":
-        this.puff({ n: 16, at: ev.at, colour: 0xe2f5ff, speed: 6, size: 0.9, life: 0.9, grow: 1.4 });
+        this.puff({
+          n: 16,
+          at: ev.at,
+          colour: 0xe2f5ff,
+          speed: 6,
+          size: 0.9,
+          life: 0.9,
+          grow: 1.4,
+        });
         this.stones(ev.at, 3, 5, 0.16);
         break;
       case "got":
-        this.puff({ n: 18, at: ev.at, colour: ev.what === "ember" ? 0xff8a30 : 0xffe0a0, speed: 5, size: 0.24, life: 0.8, hot: 1.8, drag: 2.4 });
+        this.puff({
+          n: 18,
+          at: ev.at,
+          colour: ev.what === "ember" ? 0xff8a30 : 0xffe0a0,
+          speed: 5,
+          size: 0.24,
+          life: 0.8,
+          hot: 1.8,
+          drag: 2.4,
+        });
         break;
       case "clang":
-        this.puff({ n: 16, at: g.rig.p, colour: 0xffc060, speed: 13, size: 0.1, life: 0.5, hot: 2, drag: 0.4 });
+        this.puff({
+          n: 16,
+          at: g.rig.p,
+          colour: 0xffc060,
+          speed: 13,
+          size: 0.1,
+          life: 0.5,
+          hot: 2,
+          drag: 0.4,
+        });
         break;
       case "hook":
-        if (ev.hit) this.puff({ n: 6, at: ev.to, colour: 0xffc060, speed: 6, size: 0.1, life: 0.4, hot: 1.6 });
+        if (ev.hit)
+          this.puff({
+            n: 6,
+            at: ev.to,
+            colour: 0xffc060,
+            speed: 6,
+            size: 0.1,
+            life: 0.4,
+            hot: 1.6,
+          });
         break;
       case "drink":
-        if (Math.random() < 0.5) this.puff({ n: 2, at: ev.at, colour: 0xbfdcdd, speed: 2, size: 0.4, life: 0.5, dir: [(g.rig.p[0] - ev.at[0]) * 0.9, (g.rig.p[1] - ev.at[1]) * 0.9, (g.rig.p[2] - ev.at[2]) * 0.9], spread: 0.3 });
+        if (Math.random() < 0.5)
+          this.puff({
+            n: 2,
+            at: ev.at,
+            colour: 0xbfdcdd,
+            speed: 2,
+            size: 0.4,
+            life: 0.5,
+            dir: [
+              (g.rig.p[0] - ev.at[0]) * 0.9,
+              (g.rig.p[1] - ev.at[1]) * 0.9,
+              (g.rig.p[2] - ev.at[2]) * 0.9,
+            ],
+            spread: 0.3,
+          });
         break;
       case "leap":
         this.puff({ n: 8, at: ev.at, colour: 0x8f7a5a, speed: 4, size: 0.8, life: 0.7, grow: 1.4 });
         break;
       case "wake":
-        this.puff({ n: 60, at: [0, 0, 0], colour: 0xffb050, speed: 26, size: 0.5, life: 2, hot: 2, drag: 0.6 });
+        this.puff({
+          n: 60,
+          at: [0, 0, 0],
+          colour: 0xffb050,
+          speed: 26,
+          size: 0.5,
+          life: 2,
+          hot: 2,
+          drag: 0.6,
+        });
         break;
     }
   }
@@ -311,7 +562,8 @@ void main() {
         }
       }
       const a = b.w.length();
-      if (a > 0.01) b.q.premultiply(dq.setFromAxisAngle(ax.copy(b.w).multiplyScalar(1 / a), a * dt));
+      if (a > 0.01)
+        b.q.premultiply(dq.setFromAxisAngle(ax.copy(b.w).multiplyScalar(1 / a), a * dt));
       const s = b.size * (b.t > 1.9 ? Math.max(0, (2.4 - b.t) * 2) : 1);
       m.compose(b.p, b.q, sc.setScalar(s));
       this.chips?.setMatrixAt(i, m);

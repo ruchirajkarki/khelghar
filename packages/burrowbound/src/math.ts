@@ -31,7 +31,7 @@ export const lerp3 = (a: V3, b: V3, t: number): V3 => [
   a[1] + (b[1] - a[1]) * t,
   a[2] + (b[2] - a[2]) * t,
 ];
-export const clamp = (x: number, lo: number, hi: number) => (x < lo ? lo : Math.min(x , hi));
+export const clamp = (x: number, lo: number, hi: number) => (x < lo ? lo : Math.min(x, hi));
 export const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a), 0, 1);
   return t * t * (3 - 2 * t);

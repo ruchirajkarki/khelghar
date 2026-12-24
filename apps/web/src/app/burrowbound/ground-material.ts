@@ -30,7 +30,10 @@ export const newLook = (): GroundLook => ({
 
 /** Metres across one repeat, roughness, metal, and light of its own, by kind of ground. */
 const SIZE = [3.6, 6.5, 3, 4.2, 5.6, 3.2, 4.2, 5, 3.4, 2.4, 2.6, 3.8, 2.6, 4.5, 4.6, 4, 2.4, 2.8];
-const ROUGH = [0.95, 0.9, 0.96, 0.2, 0.68, 0.24, 0.55, 0.72, 0.92, 0.5, 0.86, 0.6, 0.95, 0.75, 0.46, 0.6, 0.92, 0.8];
+const ROUGH = [
+  0.95, 0.9, 0.96, 0.2, 0.68, 0.24, 0.55, 0.72, 0.92, 0.5, 0.86, 0.6, 0.95, 0.75, 0.46, 0.6, 0.92,
+  0.8,
+];
 const METAL = [0, 0, 0, 0, 0, 0, 0.25, 0, 0, 0, 0, 0, 0, 0, 0.85, 0, 0, 0];
 const list = (a: number[]) => a.map((x) => x.toFixed(3)).join(", ");
 const N = SIZE.length;
@@ -98,10 +101,18 @@ export type Wear = "land" | "shell" | "things";
  * `land`: corners carry how much of four kinds they are. `shell`: the same, seen
  * from afar, with a hole where the real ground is. `things`: each face is one kind.
  */
-export function groundMaterial(look: GroundLook, wear: Wear, detail: boolean, kinds?: [number, number, number, number]) {
+export function groundMaterial(
+  look: GroundLook,
+  wear: Wear,
+  detail: boolean,
+  kinds?: [number, number, number, number],
+) {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
   const things = wear === "things";
-  const uniforms = { uKinds: { value: new THREE.Vector4(...(kinds ?? [0, 0, 0, 0])) }, uFade: { value: 0 } };
+  const uniforms = {
+    uKinds: { value: new THREE.Vector4(...(kinds ?? [0, 0, 0, 0])) },
+    uFade: { value: 0 },
+  };
   m.userData.kinds = uniforms.uKinds.value;
   m.userData.fade = uniforms.uFade;
   if (things) m.side = THREE.DoubleSide;
@@ -250,7 +261,14 @@ export function liquidMaterial(look: GroundLook, lava: boolean) {
   const m = new THREE.MeshStandardMaterial(
     lava
       ? { color: 0x100500, roughness: 0.75 }
-      : { color: 0x0c2a2c, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.86, side: THREE.DoubleSide },
+      : {
+          color: 0x0c2a2c,
+          roughness: 0.06,
+          metalness: 0,
+          transparent: true,
+          opacity: 0.86,
+          side: THREE.DoubleSide,
+        },
   );
   m.customProgramCacheKey = () => `burrow-liquid-${lava}`;
   m.onBeforeCompile = (s) => {

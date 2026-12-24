@@ -79,7 +79,7 @@ export class Flow {
 
   private cap(d: number) {
     const c = 0.5 - d / STEP / CELL;
-    return c < 0 ? 0 : Math.min(c , 1);
+    return c < 0 ? 0 : Math.min(c, 1);
   }
 
   /** One beat of the current: call 20 times a second. */

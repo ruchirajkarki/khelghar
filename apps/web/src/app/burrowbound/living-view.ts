@@ -1,5 +1,12 @@
 /** Crew, the digger and the worms: skinned models moved by code. */
-import { type Crew, type CrewId, type Digger, type Game, type V3, WORM } from "@khelghar/burrowbound";
+import {
+  type Crew,
+  type CrewId,
+  type Digger,
+  type Game,
+  type V3,
+  WORM,
+} from "@khelghar/burrowbound";
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import { type Assets, dress, glow } from "./assets";
@@ -89,7 +96,10 @@ function poseAt(pose: Pose, t: number, k: number): { limbs: Limbs; lift: number;
 
 export class Person {
   readonly group = new THREE.Group();
-  private readonly bones = new Map<string, { bone: THREE.Bone; rest: THREE.Quaternion; frame: THREE.Quaternion }>();
+  private readonly bones = new Map<
+    string,
+    { bone: THREE.Bone; rest: THREE.Quaternion; frame: THREE.Quaternion }
+  >();
   private readonly hips: THREE.Bone | null = null;
   private readonly hipsAt = new THREE.Vector3();
   private from: Pose = "idle";
@@ -204,7 +214,9 @@ export class CrewView {
   update(g: Game, dt: number, rough: boolean) {
     if (!this.maker) return;
     for (const c of g.crew) {
-      const near = c.aboard || Math.hypot(c.at[0] - g.rig.p[0], c.at[1] - g.rig.p[1], c.at[2] - g.rig.p[2]) < 60;
+      const near =
+        c.aboard ||
+        Math.hypot(c.at[0] - g.rig.p[0], c.at[1] - g.rig.p[1], c.at[2] - g.rig.p[2]) < 60;
       let p = this.people.get(c.id);
       if (!near) {
         p?.group.removeFromParent();
@@ -224,7 +236,10 @@ export class CrewView {
           // Up and over onto the deck.
           const n = Math.min(1, t + dt * 1.25);
           this.leaping.set(c.id, n);
-          seat.set(SEATS[i][0], SEATS[i][1], SEATS[i][2]).applyQuaternion(this.seats.getWorldQuaternion(q)).add(this.seats.getWorldPosition(here));
+          seat
+            .set(SEATS[i][0], SEATS[i][1], SEATS[i][2])
+            .applyQuaternion(this.seats.getWorldQuaternion(q))
+            .add(this.seats.getWorldPosition(here));
           from.set(...c.at);
           p.group.position.lerpVectors(from, seat, n * n * (3 - 2 * n));
           up.set(...c.up);
@@ -243,7 +258,14 @@ export class CrewView {
         const d = Math.hypot(c.at[0] - g.rig.p[0], c.at[1] - g.rig.p[1], c.at[2] - g.rig.p[2]);
         if (p.group.parent !== this.scene) this.scene.add(p.group);
         this.stand(p, c, g.rig.p);
-        p.pose(d < 17 ? "wave" : g.mark && Math.hypot(c.at[0] - g.mark[0], c.at[1] - g.mark[1], c.at[2] - g.mark[2]) < 2 ? "knock" : "idle");
+        p.pose(
+          d < 17
+            ? "wave"
+            : g.mark &&
+                Math.hypot(c.at[0] - g.mark[0], c.at[1] - g.mark[1], c.at[2] - g.mark[2]) < 2
+              ? "knock"
+              : "idle",
+        );
       }
       p.update(dt);
     }
@@ -279,7 +301,10 @@ const basis = new THREE.Matrix4();
 
 export class DiggerView {
   readonly group = new THREE.Group();
-  private readonly bones = new Map<string, { bone: THREE.Bone; rest: THREE.Quaternion; frame: THREE.Quaternion }>();
+  private readonly bones = new Map<
+    string,
+    { bone: THREE.Bone; rest: THREE.Quaternion; frame: THREE.Quaternion }
+  >();
   private gait = 0;
   private lift = 0;
   private gape = 0;
@@ -290,7 +315,12 @@ export class DiggerView {
     root.traverse((o) => {
       const b = o as THREE.Bone;
       if ((o as THREE.SkinnedMesh).isSkinnedMesh) o.frustumCulled = false;
-      if (b.isBone) this.bones.set(b.name, { bone: b, rest: b.quaternion.clone(), frame: b.getWorldQuaternion(new THREE.Quaternion()) });
+      if (b.isBone)
+        this.bones.set(b.name, {
+          bone: b,
+          rest: b.quaternion.clone(),
+          frame: b.getWorldQuaternion(new THREE.Quaternion()),
+        });
     });
   }
   private set(name: string, x: number, y: number, z: number) {
@@ -308,23 +338,53 @@ export class DiggerView {
     this.gait = d.step * 1.15;
     const ease = (a: number, b: number, k: number) => a + (b - a) * Math.min(1, dt * k);
     this.lift = ease(this.lift, d.mood === "winding" ? 1 : d.mood === "lunging" ? -0.6 : 0, 6);
-    this.gape = ease(this.gape, d.mood === "winding" || d.mood === "lunging" ? 1 : d.mood === "chewing" ? 0.5 + 0.5 * Math.sin(t * 13) : 0.08, 9);
-    this.slump = ease(this.slump, d.mood === "stunned" || d.mood === "buried" || d.mood === "asleep" ? 1 : 0, 3);
+    this.gape = ease(
+      this.gape,
+      d.mood === "winding" || d.mood === "lunging"
+        ? 1
+        : d.mood === "chewing"
+          ? 0.5 + 0.5 * Math.sin(t * 13)
+          : 0.08,
+      9,
+    );
+    this.slump = ease(
+      this.slump,
+      d.mood === "stunned" || d.mood === "buried" || d.mood === "asleep" ? 1 : 0,
+      3,
+    );
     const s = Math.sin(this.gait);
     const w = Math.min(1, speed / 4);
     const breath = Math.sin(t * (this.slump > 0.5 ? 1.1 : 2.4)) * 0.03;
     const sniff = d.mood === "listening" ? 1 : 0;
     this.set("body", breath + this.lift * 0.26, s * 0.05 * w, s * 0.07 * w);
     this.set("rump", -this.lift * 0.3 - breath, -s * 0.12 * w, 0);
-    this.set("neck", -this.lift * 0.1 - this.slump * 0.2 + sniff * Math.sin(t * 2.1) * 0.14, s * 0.1 * w + sniff * Math.sin(t * 1.3) * 0.4, 0);
-    this.set("head", -this.slump * 0.25 + sniff * Math.sin(t * 7) * 0.05, sniff * Math.sin(t * 1.3 + 0.6) * 0.35, sniff * Math.sin(t * 2.6) * 0.12);
+    this.set(
+      "neck",
+      -this.lift * 0.1 - this.slump * 0.2 + sniff * Math.sin(t * 2.1) * 0.14,
+      s * 0.1 * w + sniff * Math.sin(t * 1.3) * 0.4,
+      0,
+    );
+    this.set(
+      "head",
+      -this.slump * 0.25 + sniff * Math.sin(t * 7) * 0.05,
+      sniff * Math.sin(t * 1.3 + 0.6) * 0.35,
+      sniff * Math.sin(t * 2.6) * 0.12,
+    );
     this.set("jaw", -this.gape * 0.75, 0, 0);
-    for (const [k, sd] of [["l", -1], ["r", 1]] as const) {
+    for (const [k, sd] of [
+      ["l", -1],
+      ["r", 1],
+    ] as const) {
       const a = this.gait + (k === "l" ? 0 : Math.PI);
       // A breast stroke: reach, spread, haul.
       const reach = Math.sin(a) * w;
       const out = Math.cos(a) * w;
-      this.set(`arm_${k}`, reach * 0.35 + this.lift * 0.9, -sd * (reach * 0.55 + this.lift * 0.3), sd * (0.12 - out * 0.35 - this.lift * 0.35 + this.slump * 0.1));
+      this.set(
+        `arm_${k}`,
+        reach * 0.35 + this.lift * 0.9,
+        -sd * (reach * 0.55 + this.lift * 0.3),
+        sd * (0.12 - out * 0.35 - this.lift * 0.35 + this.slump * 0.1),
+      );
       this.set(`spade_${k}`, reach * 0.25 - this.lift * 0.5, -sd * reach * 0.35, sd * out * 0.25);
       this.set(`leg_${k}`, -reach * 0.6, 0, sd * -out * 0.15);
     }
@@ -390,7 +450,8 @@ vec3 transformed = wormAt + (wormX * position.x + wormY * position.y) * ripple -
     for (const { spine, mesh } of this.meshes) {
       for (let i = 0; i < WORM.links; i++) spine.value[i].set(...body[i]);
       const m = mesh.material as THREE.MeshStandardMaterial;
-      if (!m.map && m.emissiveIntensity > 0) m.emissiveIntensity = cold ? 0.25 : 2 + Math.sin(t * 2.2) * 0.7;
+      if (!m.map && m.emissiveIntensity > 0)
+        m.emissiveIntensity = cold ? 0.25 : 2 + Math.sin(t * 2.2) * 0.7;
     }
   }
   dispose() {
@@ -401,7 +462,11 @@ vec3 transformed = wormAt + (wormX * position.x + wormY * position.y) * ripple -
   }
 }
 export async function loadBeasts(assets: Assets) {
-  const [digger, worm, sheet] = await Promise.all([assets.model("digger"), assets.model("worm"), assets.sheet("beasts")]);
+  const [digger, worm, sheet] = await Promise.all([
+    assets.model("digger"),
+    assets.model("worm"),
+    assets.sheet("beasts"),
+  ]);
   dress(digger.scene, sheet);
   dress(worm.scene, sheet);
   void glow;

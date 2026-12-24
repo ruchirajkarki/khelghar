@@ -49,14 +49,21 @@ export function buildShell(plan: Plan, n: number): Shell {
         const w = [y * u[2] - z * u[1], z * u[0] - x * u[2], x * u[1] - y * u[0]];
         const du = (high(x + u[0] * e, y + u[1] * e, z + u[2] * e) - r) / (e * plan.radius);
         const dw = (high(x + w[0] * e, y + w[1] * e, z + w[2] * e) - r) / (e * plan.radius);
-        const nn = [x - u[0] * du - w[0] * dw, y - u[1] * du - w[1] * dw, z - u[2] * du - w[2] * dw];
+        const nn = [
+          x - u[0] * du - w[0] * dw,
+          y - u[1] * du - w[1] * dw,
+          z - u[2] * du - w[2] * dw,
+        ];
         const nl = Math.hypot(nn[0], nn[1], nn[2]) * (1 / 127);
         normal.set([nn[0] / nl, nn[1] / nl, nn[2] / nl], v * 4);
         const m = plan.layer(r - 0.5, x * r, y * r, z * r, noise, r);
         const steep = Math.min(1, Math.hypot(du, dw) * 1.1);
         const snow = m === MAT.snow ? 1 : 0;
         mix.set([255 * (1 - snow) * (1 - steep), 255 * snow * (1 - steep), 255 * steep, 0], v * 4);
-        shade.set([255 * (0.75 + 0.25 * Math.min(1, Math.max(0, (r - plan.radius) / 6 + 0.5))), 0, 0, 0], v * 4);
+        shade.set(
+          [255 * (0.75 + 0.25 * Math.min(1, Math.max(0, (r - plan.radius) / 6 + 0.5))), 0, 0, 0],
+          v * 4,
+        );
       }
     for (let j = 0; j < n; j++)
       for (let i = 0; i < n; i++) {

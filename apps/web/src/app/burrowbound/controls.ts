@@ -44,7 +44,8 @@ export class Controls {
     const b = this.pad.getBoundingClientRect();
     this.stick = { id: e.pointerId, x: e.clientX, y: e.clientY, mouse: e.pointerType === "mouse" };
     this.pull = [0, 0];
-    if (!this.stick.mouse) this.thumb = { x: e.clientX - b.left, y: e.clientY - b.top, dx: 0, dy: 0 };
+    if (!this.stick.mouse)
+      this.thumb = { x: e.clientX - b.left, y: e.clientY - b.top, dx: 0, dy: 0 };
     this.move(e);
   };
   private move = (e: PointerEvent) => {
@@ -54,7 +55,10 @@ export class Controls {
       // Steer towards the pointer, measured from the middle of the picture.
       const b = this.pad.getBoundingClientRect();
       const r = Math.min(b.width, b.height) * 0.42;
-      this.pull = [soft((e.clientX - b.left - b.width / 2) / r), soft(-(e.clientY - b.top - b.height * 0.52) / r)];
+      this.pull = [
+        soft((e.clientX - b.left - b.width / 2) / r),
+        soft(-(e.clientY - b.top - b.height * 0.52) / r),
+      ];
       return;
     }
     const R = 58;

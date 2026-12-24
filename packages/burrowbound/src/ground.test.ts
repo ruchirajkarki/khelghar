@@ -101,7 +101,9 @@ describe("surface", () => {
             const into = norm(add(c, mul(v[0], -1)));
             expect(n[0] * into[0] + n[1] * into[1] + n[2] * into[2]).toBeGreaterThan(-0.05);
             const o = index[t] * 4;
-            expect((normal[o] * into[0] + normal[o + 1] * into[1] + normal[o + 2] * into[2]) / 127).toBeGreaterThan(0.3);
+            expect(
+              (normal[o] * into[0] + normal[o + 1] * into[1] + normal[o + 2] * into[2]) / 127,
+            ).toBeGreaterThan(0.3);
             // And it lies on the ball.
             const r = Math.hypot(v[0][0] - c[0], v[0][1] - c[1], v[0][2] - c[2]);
             expect(Math.abs(r - 8)).toBeLessThan(0.6);
@@ -128,24 +130,23 @@ describe("water, lava and sand", () => {
   };
 
   // Down is a different way at every place: try straight, slanting and sideways.
-  it.each([
-    [[0, 1, 0]],
-    [[1, 1, 1]],
-    [[-1, 0.2, 0.4]],
-  ] as [V3][])("drains through a hole towards the middle of the planet, at %j", (dir) => {
-    const { g, c, low, f, flow } = cave(dir, LOOSE.water);
-    const before = flow.amount(c, 11, LOOSE.water);
-    expect(before).toBeGreaterThan(200);
-    expect(flow.amount(low, 11, LOOSE.water)).toBe(0);
-    g.carve(at(c, f, 1, -2, 0), low, 2.5);
-    for (let i = 0; i < 700; i++) flow.step();
-    const above = flow.amount(c, 9, LOOSE.water);
-    expect(above).toBeLessThan(before * 0.2);
-    // None of it is lost or made on the way, but for the last damp.
-    const all = flow.amount(at(c, f, 2, -14, 0), 32, LOOSE.water);
-    expect(all).toBeGreaterThan(before * 0.93);
-    expect(all).toBeLessThan(before * 1.02);
-  });
+  it.each([[[0, 1, 0]], [[1, 1, 1]], [[-1, 0.2, 0.4]]] as [V3][])(
+    "drains through a hole towards the middle of the planet, at %j",
+    (dir) => {
+      const { g, c, low, f, flow } = cave(dir, LOOSE.water);
+      const before = flow.amount(c, 11, LOOSE.water);
+      expect(before).toBeGreaterThan(200);
+      expect(flow.amount(low, 11, LOOSE.water)).toBe(0);
+      g.carve(at(c, f, 1, -2, 0), low, 2.5);
+      for (let i = 0; i < 700; i++) flow.step();
+      const above = flow.amount(c, 9, LOOSE.water);
+      expect(above).toBeLessThan(before * 0.2);
+      // None of it is lost or made on the way, but for the last damp.
+      const all = flow.amount(at(c, f, 2, -14, 0), 32, LOOSE.water);
+      expect(all).toBeGreaterThan(before * 0.93);
+      expect(all).toBeLessThan(before * 1.02);
+    },
+  );
 
   it("stays put until something disturbs it", () => {
     const { flow } = cave([0, 1, 0], LOOSE.water);

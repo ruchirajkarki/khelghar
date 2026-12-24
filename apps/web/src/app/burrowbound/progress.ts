@@ -61,16 +61,25 @@ export function read(text: string | null): Save {
   s.flip = d.flip === true;
   if (typeof d.calm === "boolean") s.calm = d.calm;
   if (d.level === "low" || d.level === "medium" || d.level === "high") s.level = d.level;
-  if (Array.isArray(d.finds)) s.finds = [...new Set(d.finds.filter((x): x is string => typeof x === "string" && /^k\d{1,2}$/.test(x)))];
+  if (Array.isArray(d.finds))
+    s.finds = [
+      ...new Set(d.finds.filter((x): x is string => typeof x === "string" && /^k\d{1,2}$/.test(x))),
+    ];
   if (d.best && typeof d.best === "object")
-    for (const [k, x] of Object.entries(d.best)) if (/^[1-8]$/.test(k)) s.best[+k] = num(x, 1, 1e5, 1e5);
+    for (const [k, x] of Object.entries(d.best))
+      if (/^[1-8]$/.test(k)) s.best[+k] = num(x, 1, 1e5, 1e5);
   if (d.ways && typeof d.ways === "object")
     for (const [k, x] of Object.entries(d.ways))
-      if (/^[1-8]$/.test(k) && Array.isArray(x)) s.ways[+k] = x.filter((n) => typeof n === "number" && Math.abs(n) < 400).slice(0, 3000);
+      if (/^[1-8]$/.test(k) && Array.isArray(x))
+        s.ways[+k] = x.filter((n) => typeof n === "number" && Math.abs(n) < 400).slice(0, 3000);
   if (d.daily && typeof d.daily === "object")
     for (const [k, x] of Object.entries(d.daily)) {
       const q = x as Partial<DayScore> | null;
-      if (/^\d{1,5}$/.test(k) && q && typeof q === "object") s.daily[+k] = { seconds: num(q.seconds, 1, 1e5, 1e5), lamp: Math.round(num(q.lamp, 0, 3, 0)) };
+      if (/^\d{1,5}$/.test(k) && q && typeof q === "object")
+        s.daily[+k] = {
+          seconds: num(q.seconds, 1, 1e5, 1e5),
+          lamp: Math.round(num(q.lamp, 0, 3, 0)),
+        };
     }
   return s;
 }
@@ -112,4 +121,5 @@ export function wholeTrail(s: Save, g: Game, from: number): V3[] {
 export const lampFor = (seconds: number, par: [number, number, number]) =>
   seconds <= par[0] ? 3 : seconds <= par[1] ? 2 : seconds <= par[2] ? 1 : 0;
 export const LAMPS = ["Finished", "Bronze lamp", "Silver lamp", "Gold lamp"];
-export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+export const clock = (s: number) =>
+  `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;

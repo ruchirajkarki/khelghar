@@ -97,7 +97,8 @@ void main() {
         c: { value: new THREE.Color(deep ? 0xffb066 : night ? 0x5fbf90 : 0xfff0cf) },
         k: { value: deep ? 1.5 : night ? 0.7 : 3.2 },
       },
-      vertexShader: "varying vec3 d; void main() { d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      vertexShader:
+        "varying vec3 d; void main() { d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       fragmentShader: `varying vec3 d; uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform float k;
 void main() { vec3 n = normalize(d); vec3 x = mix(b, a, smoothstep(-0.25, 0.35, n.y));
 x += c * k * (smoothstep(0.86, 0.97, dot(n, normalize(vec3(0.5, 0.65, 0.35)))) + 0.4 * smoothstep(0.9, 0.98, dot(n, normalize(vec3(-0.7, 0.35, -0.5)))));

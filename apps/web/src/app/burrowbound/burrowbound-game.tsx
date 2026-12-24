@@ -5,8 +5,8 @@ import {
   type Daily,
   dailyDig,
   dailyNumber,
-  type GameEvent,
   Game,
+  type GameEvent,
   len,
   type Speaker,
   storyFrom,
@@ -21,14 +21,30 @@ import { useTheme } from "@/components/theme/theme-provider";
 import { countVisit } from "@/lib/count-play";
 import { Controls, type Press } from "./controls";
 import { ChapterList, DailyCard, Face, Keys, NAMES, Settings, Sheet } from "./panels";
-import { clock, fresh, keepProgress, LAMPS, lampFor, loadProgress, type Save, wayOf, wholeTrail } from "./progress";
+import {
+  clock,
+  fresh,
+  keepProgress,
+  LAMPS,
+  lampFor,
+  loadProgress,
+  type Save,
+  wayOf,
+  wholeTrail,
+} from "./progress";
 import { guessLevel, LEVELS, type Level } from "./quality";
 import { Sounds } from "./sounds";
 import { Stage } from "./stage";
 
 type Screen = "title" | "play" | "party" | "end" | "dayend";
 type Panel = null | "pause" | "chapters" | "settings" | "daily";
-const TOOL_NAMES: Record<ToolId, string> = { winch: "Winch", pump: "Pump", sonar: "Ping", ice: "Ice", legs: "Legs" };
+const TOOL_NAMES: Record<ToolId, string> = {
+  winch: "Winch",
+  pump: "Pump",
+  sonar: "Ping",
+  ice: "Ice",
+  legs: "Legs",
+};
 const WHY: Record<string, string> = {
   digger: "Bitten through.",
   worm: "Shoved about too much.",
@@ -140,7 +156,11 @@ export function BurrowboundGame() {
           if (e.what === "find" && e.id && !day.current) {
             if (!save.current.finds.includes(e.id)) save.current.finds.push(e.id);
             store();
-            setCard({ id: Date.now(), title: "Something somebody lost", text: `${save.current.finds.length} of ${TOTAL_FINDS} found` });
+            setCard({
+              id: Date.now(),
+              title: "Something somebody lost",
+              text: `${save.current.finds.length} of ${TOTAL_FINDS} found`,
+            });
           }
           break;
         case "chapter": {
@@ -165,7 +185,11 @@ export function BurrowboundGame() {
           wayFrom.current = g.trail.length;
           s.chapter = Math.max(s.chapter, e.done + 1);
           store();
-          setCard({ id: Date.now(), title: c.name, text: `${clock(e.seconds)}. ${LAMPS[lampFor(e.seconds, c.par)]}.` });
+          setCard({
+            id: Date.now(),
+            title: c.name,
+            text: `${clock(e.seconds)}. ${LAMPS[lampFor(e.seconds, c.par)]}.`,
+          });
           break;
         }
         case "ending":
@@ -207,7 +231,14 @@ export function BurrowboundGame() {
       const chapter = what.chapter ?? 1;
       const old = game.current;
       // The title already shows the first chapter waiting to start.
-      const same = !first && !what.daily && chapter === 1 && old && old.chapter.no === 1 && old.time === 0 && !old.over;
+      const same =
+        !first &&
+        !what.daily &&
+        chapter === 1 &&
+        old &&
+        old.chapter.no === 1 &&
+        old.time === 0 &&
+        !old.over;
       const g = same && old ? old : new Game(day.current ? day.current.story : storyFrom(chapter));
       game.current = g;
       startedAt.current = chapter;
@@ -283,7 +314,12 @@ export function BurrowboundGame() {
 
     // Tests may ask for more steps a frame than a slow machine would get.
     const pace = Math.min(40, Number(new URLSearchParams(location.search).get("pace")) || 1);
-    (window as unknown as { __knockdeep?: unknown }).__knockdeep = { stage: st, game: () => game.current, save, sounds: snd };
+    (window as unknown as { __knockdeep?: unknown }).__knockdeep = {
+      stage: st,
+      game: () => game.current,
+      save,
+      sounds: snd,
+    };
 
     let raf = 0;
     let last = performance.now();
@@ -321,7 +357,13 @@ export function BurrowboundGame() {
         if (ctl.isHeld("go") || input.go || input.hard) used();
       }
       st.frame(dt, playing ? left / TICK : 1, !playing && screenNow.current === "play");
-      snd.update(g, dt, playing || screenNow.current !== "play", screenNow.current === "play", st.camera);
+      snd.update(
+        g,
+        dt,
+        playing || screenNow.current !== "play",
+        screenNow.current === "play",
+        st.camera,
+      );
       hud(g, st, ctl, dt);
 
       // Drop the picture's cost when frames come slowly, and say nothing about it.
@@ -549,8 +591,18 @@ export function BurrowboundGame() {
       <div ref={pad} className="absolute inset-0 touch-none" aria-hidden />
 
       {playing && (
-        <div className="pointer-events-none absolute inset-0 z-10" style={{ padding: "env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)" }}>
-          <div ref={marker} className="absolute left-0 top-0 opacity-0 [&[data-in=true]_.arrow]:opacity-0" data-in="false">
+        <div
+          className="pointer-events-none absolute inset-0 z-10"
+          style={{
+            padding:
+              "env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)",
+          }}
+        >
+          <div
+            ref={marker}
+            className="absolute left-0 top-0 opacity-0 [&[data-in=true]_.arrow]:opacity-0"
+            data-in="false"
+          >
             <div className="absolute -translate-x-1/2 -translate-y-1/2">
               <span className="block size-3 rounded-full bg-[#ffb765] ring-2 ring-[#2a1807]" />
             </div>
@@ -558,14 +610,37 @@ export function BurrowboundGame() {
               className="absolute size-9 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-[#ffb765]"
               style={{ scale: "var(--ring)", opacity: "var(--glow)" }}
             />
-            <svg className="arrow absolute size-14 -translate-x-1/2 -translate-y-1/2" style={{ rotate: "var(--turn)" }} viewBox="-28 -28 56 56" aria-hidden>
-              <path d="M0 -26 L8 -14 L0 -17 L-8 -14 Z" fill="#ffb765" stroke="#2a1807" strokeWidth="1.5" />
+            <svg
+              className="arrow absolute size-14 -translate-x-1/2 -translate-y-1/2"
+              style={{ rotate: "var(--turn)" }}
+              viewBox="-28 -28 56 56"
+              aria-hidden
+            >
+              <path
+                d="M0 -26 L8 -14 L0 -17 L-8 -14 Z"
+                fill="#ffb765"
+                stroke="#2a1807"
+                strokeWidth="1.5"
+              />
             </svg>
-            <span ref={farText} className="absolute top-2.5 -translate-x-1/2 whitespace-nowrap text-sm font-semibold tabular-nums [text-shadow:0_1px_3px_#000,0_0_8px_#000]" />
+            <span
+              ref={farText}
+              className="absolute top-2.5 -translate-x-1/2 whitespace-nowrap text-sm font-semibold tabular-nums [text-shadow:0_1px_3px_#000,0_0_8px_#000]"
+            />
           </div>
           <div ref={aimRing} className="absolute left-0 top-0 opacity-0">
-            <svg className="size-11 -translate-x-1/2 -translate-y-1/2" viewBox="-22 -22 44 44" aria-hidden>
-              <circle r="15" fill="none" stroke="#fff3da" strokeWidth="2.5" strokeDasharray="14 9.5" />
+            <svg
+              className="size-11 -translate-x-1/2 -translate-y-1/2"
+              viewBox="-22 -22 44 44"
+              aria-hidden
+            >
+              <circle
+                r="15"
+                fill="none"
+                stroke="#fff3da"
+                strokeWidth="2.5"
+                strokeDasharray="14 9.5"
+              />
               <circle r="2.5" fill="#fff3da" />
             </svg>
           </div>
@@ -615,15 +690,27 @@ export function BurrowboundGame() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              {day.current && <span ref={clockEl} className="rounded-md bg-[#17110b]/70 px-2.5 py-2 font-semibold tabular-nums" />}
-              <button type="button" className={`${padBtn} h-11 px-3.5 text-sm`} onClick={() => pause(true)}>
+              {day.current && (
+                <span
+                  ref={clockEl}
+                  className="rounded-md bg-[#17110b]/70 px-2.5 py-2 font-semibold tabular-nums"
+                />
+              )}
+              <button
+                type="button"
+                className={`${padBtn} h-11 px-3.5 text-sm`}
+                onClick={() => pause(true)}
+              >
                 Pause
               </button>
             </div>
           </div>
 
           {card && (
-            <div key={card.id} className="absolute inset-x-0 top-[24%] flex justify-center px-4 motion-safe:animate-[fade_4.6s_ease-out_forwards]">
+            <div
+              key={card.id}
+              className="absolute inset-x-0 top-[24%] flex justify-center px-4 motion-safe:animate-[fade_4.6s_ease-out_forwards]"
+            >
               <div className="text-center [text-shadow:0_2px_10px_#000,0_0_2px_#000]">
                 <p className="font-heading text-3xl">{card.title}</p>
                 <p className="mt-1 tabular-nums">{card.text}</p>
@@ -633,7 +720,11 @@ export function BurrowboundGame() {
 
           {line && !towed && (
             <div className="absolute inset-x-2 bottom-[13.5rem] flex justify-center sm:bottom-6 sm:px-52">
-              <div key={line.id} className="flex max-w-md items-center gap-2.5 rounded-md bg-[#17110b]/85 p-2 pr-3.5" aria-live="polite">
+              <div
+                key={line.id}
+                className="flex max-w-md items-center gap-2.5 rounded-md bg-[#17110b]/85 p-2 pr-3.5"
+                aria-live="polite"
+              >
                 <Face who={line.who} />
                 <p className="text-[15px] leading-snug">
                   <span className="mr-1.5 font-semibold text-[#ffc27a]">{NAMES[line.who]}</span>
@@ -645,8 +736,12 @@ export function BurrowboundGame() {
 
           {hint && (
             <p className="absolute inset-x-6 bottom-[42%] text-center text-lg font-semibold [text-shadow:0_2px_8px_#000,0_0_3px_#000]">
-              <span className="pointer-coarse:hidden">Hold the mouse button to dig. Point where you want to go.</span>
-              <span className="hidden pointer-coarse:inline">Hold and pull with your thumb to dig.</span>
+              <span className="pointer-coarse:hidden">
+                Hold the mouse button to dig. Point where you want to go.
+              </span>
+              <span className="hidden pointer-coarse:inline">
+                Hold and pull with your thumb to dig.
+              </span>
             </p>
           )}
 
@@ -683,7 +778,11 @@ export function BurrowboundGame() {
                   {tool === "legs" ? "Leap" : TOOL_NAMES[tool]}
                 </button>
               )}
-              <button type="button" className={`${padBtn} h-[5.25rem] w-[5.25rem] bg-[#7a3a10]/85 text-base ring-[#ffb765]/60 active:bg-[#b3561a]`} {...press("hard")}>
+              <button
+                type="button"
+                className={`${padBtn} h-[5.25rem] w-[5.25rem] bg-[#7a3a10]/85 text-base ring-[#ffb765]/60 active:bg-[#b3561a]`}
+                {...press("hard")}
+              >
                 Hard
               </button>
             </div>
@@ -691,7 +790,9 @@ export function BurrowboundGame() {
 
           {towed && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/60">
-              <p className="px-6 text-center font-heading text-2xl">{towed} Winching you back to the lamp.</p>
+              <p className="px-6 text-center font-heading text-2xl">
+                {towed} Winching you back to the lamp.
+              </p>
             </div>
           )}
           {going && !towed && (
@@ -706,11 +807,14 @@ export function BurrowboundGame() {
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between bg-gradient-to-t from-black/70 via-transparent to-black/25 p-5 sm:p-8">
           <div className="[text-shadow:0_2px_14px_rgb(0_0_0/0.75)]">
             <p className="font-heading text-5xl leading-none sm:text-7xl">Knockdeep</p>
-            <p className="mt-2 max-w-sm text-lg leading-snug">Six knocks in the dark, one drill, and no wrong way down.</p>
+            <p className="mt-2 max-w-sm text-lg leading-snug">
+              Six knocks in the dark, one drill, and no wrong way down.
+            </p>
           </div>
           {failed ? (
             <p className="pointer-events-auto max-w-sm rounded-md bg-[#17110b]/90 p-3">
-              This device couldn't start the 3D picture. Close other tabs and load the page again, or try another browser.
+              This device couldn't start the 3D picture. Close other tabs and load the page again,
+              or try another browser.
             </p>
           ) : loaded ? (
             <div className="pointer-events-auto flex max-w-sm flex-col gap-2.5">
@@ -749,7 +853,10 @@ export function BurrowboundGame() {
             <div className="max-w-xs">
               <p className="mb-1.5 text-sm">Warming up the drill</p>
               <span className="block h-1.5 overflow-hidden rounded-[2px] bg-black/60">
-                <span className="block h-full origin-left bg-[#ffb765] transition-transform" style={{ transform: `scaleX(${part})` }} />
+                <span
+                  className="block h-full origin-left bg-[#ffb765] transition-transform"
+                  style={{ transform: `scaleX(${part})` }}
+                />
               </span>
             </div>
           )}
@@ -759,7 +866,9 @@ export function BurrowboundGame() {
       {screen === "party" && (
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end bg-gradient-to-t from-black/70 to-transparent p-6 sm:p-10">
           <p className="font-heading text-4xl sm:text-5xl">All six, and home by daylight.</p>
-          <p className="mt-2 max-w-md text-lg">Far below, something very large turns over, and goes back to sleep smiling.</p>
+          <p className="mt-2 max-w-md text-lg">
+            Far below, something very large turns over, and goes back to sleep smiling.
+          </p>
         </div>
       )}
 
@@ -787,10 +896,18 @@ export function BurrowboundGame() {
                 : "Some of their things are still down there. Any chapter can be dug again."}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <button type="button" className={`${lobbyUi.button} min-h-12`} onClick={() => setPanel("daily")}>
+              <button
+                type="button"
+                className={`${lobbyUi.button} min-h-12`}
+                onClick={() => setPanel("daily")}
+              >
                 Today's daily dig
               </button>
-              <button type="button" className="min-h-12 rounded-[5px] bg-[#17110b]/80 px-4 font-semibold ring-1 ring-[#f3e6cf]/35" onClick={leave}>
+              <button
+                type="button"
+                className="min-h-12 rounded-[5px] bg-[#17110b]/80 px-4 font-semibold ring-1 ring-[#f3e6cf]/35"
+                onClick={leave}
+              >
                 Back to the start
               </button>
             </div>
@@ -805,16 +922,29 @@ export function BurrowboundGame() {
             <p className="font-heading text-5xl tabular-nums">{clock(result.seconds)}</p>
             <p className="mt-1 text-lg">{LAMPS[result.lamp]}</p>
             <p className="mt-2 text-sm text-[#d9c7a8] tabular-nums">
-              Gold {clock(day.current.par[0])}, silver {clock(day.current.par[1])}, bronze {clock(day.current.par[2])}
+              Gold {clock(day.current.par[0])}, silver {clock(day.current.par[1])}, bronze{" "}
+              {clock(day.current.par[2])}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <button type="button" className={`${lobbyUi.button} min-h-12`} onClick={() => start({ daily: day.current?.number })}>
+              <button
+                type="button"
+                className={`${lobbyUi.button} min-h-12`}
+                onClick={() => start({ daily: day.current?.number })}
+              >
                 Dig it again
               </button>
-              <button type="button" className="min-h-12 rounded-[5px] bg-[#17110b]/80 px-4 font-semibold ring-1 ring-[#f3e6cf]/35" onClick={share}>
+              <button
+                type="button"
+                className="min-h-12 rounded-[5px] bg-[#17110b]/80 px-4 font-semibold ring-1 ring-[#f3e6cf]/35"
+                onClick={share}
+              >
                 {copied ? "Copied" : "Copy result"}
               </button>
-              <button type="button" className="min-h-12 rounded-[5px] bg-[#17110b]/80 px-4 font-semibold ring-1 ring-[#f3e6cf]/35" onClick={leave}>
+              <button
+                type="button"
+                className="min-h-12 rounded-[5px] bg-[#17110b]/80 px-4 font-semibold ring-1 ring-[#f3e6cf]/35"
+                onClick={leave}
+              >
                 Done
               </button>
             </div>
@@ -829,10 +959,20 @@ export function BurrowboundGame() {
       )}
 
       {panel === "pause" && (
-        <Sheet title={day.current ? `Daily dig ${day.current.number}` : `${game.current?.chapter.no}. ${game.current?.chapter.name}`}>
+        <Sheet
+          title={
+            day.current
+              ? `Daily dig ${day.current.number}`
+              : `${game.current?.chapter.no}. ${game.current?.chapter.name}`
+          }
+        >
           <p className="mb-3 text-muted">{goal}</p>
           <div className="flex flex-col gap-2">
-            <button type="button" className={`${lobbyUi.button} min-h-12`} onClick={() => pause(false)}>
+            <button
+              type="button"
+              className={`${lobbyUi.button} min-h-12`}
+              onClick={() => pause(false)}
+            >
               Keep digging
             </button>
             <button
@@ -856,7 +996,14 @@ export function BurrowboundGame() {
             )}
           </div>
           <div className="mt-4">
-            <Settings level={level} calm={calm} flip={flip} onLevel={changeLevel} onCalm={changeCalm} onFlip={changeFlip} />
+            <Settings
+              level={level}
+              calm={calm}
+              flip={flip}
+              onLevel={changeLevel}
+              onCalm={changeCalm}
+              onFlip={changeFlip}
+            />
           </div>
           <Keys />
         </Sheet>
@@ -873,7 +1020,14 @@ export function BurrowboundGame() {
       )}
       {panel === "settings" && (
         <Sheet title="Settings" onClose={() => setPanel(null)}>
-          <Settings level={level} calm={calm} flip={flip} onLevel={changeLevel} onCalm={changeCalm} onFlip={changeFlip} />
+          <Settings
+            level={level}
+            calm={calm}
+            flip={flip}
+            onLevel={changeLevel}
+            onCalm={changeCalm}
+            onFlip={changeFlip}
+          />
           <Keys />
         </Sheet>
       )}

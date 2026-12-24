@@ -8,8 +8,8 @@ import {
   hurt,
   IDLE,
   type Input,
-  len,
   LOOSE,
+  len,
   lookAlong,
   MAT,
   type Mat,
@@ -36,13 +36,21 @@ const plan = (mat: Mat = MAT.loam, features: Plan["features"] = []): Plan => ({
   layer: () => mat,
   features,
 });
-function run(p: Plan, from: V3, look: V3, seconds: number, drive: (t: number) => Partial<Input>, set?: (r: ReturnType<typeof newRig>) => void) {
+function run(
+  p: Plan,
+  from: V3,
+  look: V3,
+  seconds: number,
+  drive: (t: number) => Partial<Input>,
+  set?: (r: ReturnType<typeof newRig>) => void,
+) {
   const g = new Ground(p);
   const flow = new Flow(g);
   const rig = newRig(from, lookAlong(look, norm(from)));
   set?.(rig);
   const events: RigEvent[] = [];
-  for (let i = 0; i < seconds * 60; i++) stepRig(rig, g, flow, { ...IDLE, ...drive(i / 60) }, TICK, events);
+  for (let i = 0; i < seconds * 60; i++)
+    stepRig(rig, g, flow, { ...IDLE, ...drive(i / 60) }, TICK, events);
   return { rig, g, events };
 }
 
@@ -78,7 +86,13 @@ describe("the machine", () => {
   });
 
   it("falls in a cave and stands on its floor", () => {
-    const { rig, g } = run(plan(MAT.loam, [{ op: "cave", s: ball([0, 120, 0], 16) }]), [0, 128, 0], [1, 0, 0], 5, () => ({}));
+    const { rig, g } = run(
+      plan(MAT.loam, [{ op: "cave", s: ball([0, 120, 0], 16) }]),
+      [0, 128, 0],
+      [1, 0, 0],
+      5,
+      () => ({}),
+    );
     expect(rig.p[1]).toBeLessThan(108);
     expect(rig.down).toBe(true);
     expect(g.solid(rig.p)).toBeLessThan(-0.8);
@@ -99,7 +113,14 @@ describe("the machine", () => {
     const rig = newRig([0, 120, 0], lookAlong([-1, 0, 0], [0, 1, 0]));
     let near = 999;
     for (let i = 0; i < 60 * 20; i++) {
-      stepRig(rig, g, flow, { ...IDLE, go: true, steer: steerTo(rig, norm(sub(goal, rig.p))) }, TICK, []);
+      stepRig(
+        rig,
+        g,
+        flow,
+        { ...IDLE, go: true, steer: steerTo(rig, norm(sub(goal, rig.p))) },
+        TICK,
+        [],
+      );
       near = Math.min(near, dist(rig.p, goal));
     }
     expect(near).toBeLessThan(3);
@@ -112,9 +133,16 @@ describe("the machine", () => {
   });
 
   it("limps rather than stops with an empty tank", () => {
-    const { rig } = run(plan(), [0, 120, 0], [1, 0, 0], 4, () => ({ go: true }), (r) => {
-      r.fuel = 0;
-    });
+    const { rig } = run(
+      plan(),
+      [0, 120, 0],
+      [1, 0, 0],
+      4,
+      () => ({ go: true }),
+      (r) => {
+        r.fuel = 0;
+      },
+    );
     expect(rig.p[0]).toBeGreaterThan(8);
   });
 
@@ -139,13 +167,28 @@ describe("the machine", () => {
     const g = new Ground(plan(MAT.loam, [{ op: "cave", s: ball([0, 120, 0], 16) }]));
     const flow = new Flow(g);
     const rig = newRig([-6, 108, 0], lookAlong([1, 0, 0], [0, 1, 0]));
-    const post = solid({ id: "p", model: "column", at: [4, 104, 0], s: { k: "tube", a: [4, 104, 0], b: [4, 118, 0], r: 1.2 }, mat: MAT.brick, hp: 0.8 });
-    for (let i = 0; i < 60 * 5 && post.hp > 0; i++) stepRig(rig, g, flow, { ...IDLE, go: true }, TICK, [], 0, [post]);
+    const post = solid({
+      id: "p",
+      model: "column",
+      at: [4, 104, 0],
+      s: { k: "tube", a: [4, 104, 0], b: [4, 118, 0], r: 1.2 },
+      mat: MAT.brick,
+      hp: 0.8,
+    });
+    for (let i = 0; i < 60 * 5 && post.hp > 0; i++)
+      stepRig(rig, g, flow, { ...IDLE, go: true }, TICK, [], 0, [post]);
     expect(post.hp).toBeLessThanOrEqual(0);
   });
 
   it("is hurt by blows and mends when left alone", () => {
-    const { rig } = run(plan(), [0, 120, 0], [1, 0, 0], 12, () => ({}), (r) => hurt(r, 50));
+    const { rig } = run(
+      plan(),
+      [0, 120, 0],
+      [1, 0, 0],
+      12,
+      () => ({}),
+      (r) => hurt(r, 50),
+    );
     expect(rig.hull).toBeGreaterThan(55);
     expect(rig.hull).toBeLessThan(80);
   });

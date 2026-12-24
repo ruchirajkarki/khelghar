@@ -1,7 +1,7 @@
 /** Draws the ground: asks a worker for blocks near the camera and keeps their surfaces up to date. */
 import {
-  type BlockSkin,
   BLOCK,
+  type BlockSkin,
   blockAt,
   blockKey,
   CELL,
@@ -84,7 +84,8 @@ export class GroundView {
     this.growStale = true;
     for (const m of this.plain.values()) m.dispose();
     this.plain.clear();
-    for (const s of this.shown.values()) if (s.land) s.land.material = this.material(s.land.userData.kinds);
+    for (const s of this.shown.values())
+      if (s.land) s.land.material = this.material(s.land.userData.kinds);
   }
 
   private material(kinds: [number, number, number, number]) {
@@ -99,7 +100,13 @@ export class GroundView {
 
   /** The small things that grow, one model each. */
   setGrowth(models: Map<string, THREE.BufferGeometry>) {
-    const most: Partial<Record<ScatterKind, number>> = { s_grass: 1500, s_flower: 260, tree: 26, tree_b: 26, pine: 60 };
+    const most: Partial<Record<ScatterKind, number>> = {
+      s_grass: 1500,
+      s_flower: 260,
+      tree: 26,
+      tree_b: 26,
+      pine: 60,
+    };
     for (const k of SCATTER) {
       const g = models.get(k);
       if (!g) continue;
@@ -114,12 +121,19 @@ export class GroundView {
     this.growStale = true;
   }
 
-  private mesh(origin: V3, s: { position: Float32Array; normal: Int8Array; index: Uint16Array | Uint32Array }, m: THREE.Material) {
+  private mesh(
+    origin: V3,
+    s: { position: Float32Array; normal: Int8Array; index: Uint16Array | Uint32Array },
+    m: THREE.Material,
+  ) {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(s.position, 3));
     g.setAttribute("normal", new THREE.BufferAttribute(s.normal, 4, true));
     g.setIndex(new THREE.BufferAttribute(s.index, 1));
-    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(BLOCK_M / 2, BLOCK_M / 2, BLOCK_M / 2), BLOCK_M * 0.9);
+    g.boundingSphere = new THREE.Sphere(
+      new THREE.Vector3(BLOCK_M / 2, BLOCK_M / 2, BLOCK_M / 2),
+      BLOCK_M * 0.9,
+    );
     const mesh = new THREE.Mesh(g, m);
     mesh.position.set(...origin);
     mesh.updateMatrixWorld();
@@ -171,7 +185,11 @@ export class GroundView {
         s[name] = null;
       }
       if (!skin) continue;
-      const m = this.mesh(k.origin, skin, mat ?? this.material((skin as NonNullable<BlockSkin["ground"]>).kinds));
+      const m = this.mesh(
+        k.origin,
+        skin,
+        mat ?? this.material((skin as NonNullable<BlockSkin["ground"]>).kinds),
+      );
       if (name === "land") {
         const g = skin as NonNullable<BlockSkin["ground"]>;
         m.geometry.setAttribute("mixture", new THREE.BufferAttribute(g.mix, 4, true));
@@ -258,7 +276,11 @@ export class GroundView {
       s.busy = true;
       sent++;
       const first = !s.scatter;
-      this.ask({ kind: "skin", window: w, rev: s.asked, first }, [w.d.buffer, w.m.buffer, w.w.buffer]);
+      this.ask({ kind: "skin", window: w, rev: s.asked, first }, [
+        w.d.buffer,
+        w.m.buffer,
+        w.w.buffer,
+      ]);
     }
     if (missing === 0 && this.order.length > 0) this.ready = true;
 
@@ -379,4 +401,5 @@ const Y = new THREE.Vector3(0, 1, 0);
 const quat = new THREE.Quaternion();
 const turn = new THREE.Quaternion();
 const mat = new THREE.Matrix4();
+
 export { blockAt };

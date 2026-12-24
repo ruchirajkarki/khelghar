@@ -1,7 +1,7 @@
 /** Small things that grow or hang on the ground: worked out once from the land as it was made. */
 import {
-  type Block,
   BLOCK,
+  type Block,
   type BlockSkin,
   blockOrigin,
   buildSkin,
@@ -115,7 +115,13 @@ export class Untouched {
   block(key: number): Block {
     const b = this.ground.block(key);
     // Hand over a copy: these are about to be dug up.
-    return { ...b, d: b.d.slice(), m: b.m.slice(), w: b.w?.slice() ?? null, t: b.t?.slice() ?? null };
+    return {
+      ...b,
+      d: b.d.slice(),
+      m: b.m.slice(),
+      w: b.w?.slice() ?? null,
+      t: b.t?.slice() ?? null,
+    };
   }
   scatter(key: number): Scatter {
     const w = this.ground.window(key);

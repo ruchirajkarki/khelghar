@@ -16,7 +16,15 @@ export const NAMES: Record<Speaker, string> = {
   maro: "Captain Maro",
   ship: "The ship",
 };
-const FACE: Record<Speaker, number> = { odo: 0, bryn: 1, sela: 2, iven: 3, tamsin: 4, maro: 5, ship: 6 };
+const FACE: Record<Speaker, number> = {
+  odo: 0,
+  bryn: 1,
+  sela: 2,
+  iven: 3,
+  tamsin: 4,
+  maro: 5,
+  ship: 6,
+};
 
 export function Face({ who, size = 44 }: { who: Speaker; size?: number }) {
   return (
@@ -34,7 +42,17 @@ export function Face({ who, size = 44 }: { who: Speaker; size?: number }) {
   );
 }
 
-export function Sheet({ title, children, onClose, wide }: { title: string; children: ReactNode; onClose?: () => void; wide?: boolean }) {
+export function Sheet({
+  title,
+  children,
+  onClose,
+  wide,
+}: {
+  title: string;
+  children: ReactNode;
+  onClose?: () => void;
+  wide?: boolean;
+}) {
   return (
     <div className="absolute inset-0 z-30 flex items-end justify-center bg-black/55 p-2 sm:items-center sm:p-6">
       <div
@@ -107,7 +125,13 @@ export function Settings({
         <span className={lobbyUi.label}>Picture</span>
         <span className="flex gap-1.5">
           {LEVELS.map((l) => (
-            <button key={l} type="button" aria-pressed={level === l} className={`${lobbyUi.chip(level === l)} min-h-10`} onClick={() => onLevel(l)}>
+            <button
+              key={l}
+              type="button"
+              aria-pressed={level === l}
+              className={`${lobbyUi.chip(level === l)} min-h-10`}
+              onClick={() => onLevel(l)}
+            >
               {l[0].toUpperCase() + l.slice(1)}
             </button>
           ))}
@@ -118,15 +142,35 @@ export function Settings({
     </div>
   );
 }
-function Toggle({ label, on, set, row }: { label: string; on: boolean; set: (on: boolean) => void; row: string }) {
+function Toggle({
+  label,
+  on,
+  set,
+  row,
+}: {
+  label: string;
+  on: boolean;
+  set: (on: boolean) => void;
+  row: string;
+}) {
   return (
     <div className={row}>
       <span className={lobbyUi.label}>{label}</span>
       <span className="flex gap-1.5">
-        <button type="button" aria-pressed={!on} className={`${lobbyUi.chip(!on)} min-h-10`} onClick={() => set(false)}>
+        <button
+          type="button"
+          aria-pressed={!on}
+          className={`${lobbyUi.chip(!on)} min-h-10`}
+          onClick={() => set(false)}
+        >
           Off
         </button>
-        <button type="button" aria-pressed={on} className={`${lobbyUi.chip(on)} min-h-10`} onClick={() => set(true)}>
+        <button
+          type="button"
+          aria-pressed={on}
+          className={`${lobbyUi.chip(on)} min-h-10`}
+          onClick={() => set(true)}
+        >
           On
         </button>
       </span>
@@ -156,7 +200,15 @@ export function Keys() {
   );
 }
 
-export function DailyCard({ n, score, onStart }: { n: number; score?: DayScore; onStart: () => void }) {
+export function DailyCard({
+  n,
+  score,
+  onStart,
+}: {
+  n: number;
+  score?: DayScore;
+  onStart: () => void;
+}) {
   const k = KINDS[dailyKind(n)];
   return (
     <div>
@@ -164,7 +216,8 @@ export function DailyCard({ n, score, onStart }: { n: number; score?: DayScore; 
         Dig {n}: {k.name.toLowerCase()}
       </p>
       <p className="text-muted">
-        {k.line} Three pods are lost in a small planet. Bring all three back to daylight, quick as you can. Everyone gets the same one until midnight in Kathmandu.
+        {k.line} Three pods are lost in a small planet. Bring all three back to daylight, quick as
+        you can. Everyone gets the same one until midnight in Kathmandu.
       </p>
       {score && (
         <p className="mt-2 tabular-nums">

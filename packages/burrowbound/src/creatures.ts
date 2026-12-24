@@ -17,7 +17,7 @@ import {
   sub,
   type V3,
 } from "./math";
-import { ahead, } from "./rig";
+import { ahead } from "./rig";
 
 export type DiggerMood =
   | "asleep"

@@ -49,7 +49,12 @@ export class RigView {
     );
     this.line.visible = false;
     for (let i = 0; i < 4; i++)
-      this.feet.push({ from: new THREE.Vector3(), at: new THREE.Vector3(), to: new THREE.Vector3(), t: 1 });
+      this.feet.push({
+        from: new THREE.Vector3(),
+        at: new THREE.Vector3(),
+        to: new THREE.Vector3(),
+        t: 1,
+      });
   }
 
   async load(assets: Assets) {
@@ -149,14 +154,12 @@ export class RigView {
       const side = Math.sign(hx);
       const foot = this.feet[i];
       // Where this foot would like to be, in the world.
-      v0.set(side * 2.25, -1.3, hz * 1.25 - 0.3).applyQuaternion(this.group.quaternion).add(this.group.position);
+      v0.set(side * 2.25, -1.3, hz * 1.25 - 0.3)
+        .applyQuaternion(this.group.quaternion)
+        .add(this.group.position);
       v1.set(g.rig.v[0], g.rig.v[1], g.rig.v[2]).multiplyScalar(0.12);
       v0.add(v1);
-      const dir: V3 = [
-        v0.x - g.rig.p[0],
-        v0.y - g.rig.p[1],
-        v0.z - g.rig.p[2],
-      ];
+      const dir: V3 = [v0.x - g.rig.p[0], v0.y - g.rig.p[1], v0.z - g.rig.p[2]];
       const dl = Math.hypot(...dir) || 1;
       const t = g.ground.ray(g.rig.p, [dir[0] / dl, dir[1] / dl, dir[2] / dl], 3.6);
       const far = t > 0 ? t : 2.5;
@@ -191,8 +194,14 @@ export class RigView {
       d.normalize();
       const a = Math.acos(clamp((THIGH * THIGH + L * L - SHIN * SHIN) / (2 * THIGH * L), -1, 1));
       // The knee bends up and out.
-      v4.set(side * 0.7, 1, 0).addScaledVector(d, -v4.dot(d)).normalize();
-      v5.copy(d).multiplyScalar(Math.cos(a)).addScaledVector(v4, Math.sin(a)).multiplyScalar(THIGH).add(h);
+      v4.set(side * 0.7, 1, 0)
+        .addScaledVector(d, -v4.dot(d))
+        .normalize();
+      v5.copy(d)
+        .multiplyScalar(Math.cos(a))
+        .addScaledVector(v4, Math.sin(a))
+        .multiplyScalar(THIGH)
+        .add(h);
       bone(m4, h, v5, side);
       for (const m of this.thighs) m.setMatrixAt(i, m4);
       v3.copy(h).addScaledVector(d, L);
@@ -216,7 +225,12 @@ export class RigView {
     this.walk(g, dt, calm);
 
     // Shudder with what the drill is in; heave when it bites.
-    const want = rig.cutting !== null ? SHAKE[rig.cutting] * (g.input.hard ? 1.5 : 1) : rig.drill > 1 ? 0.05 : 0.015;
+    const want =
+      rig.cutting !== null
+        ? SHAKE[rig.cutting] * (g.input.hard ? 1.5 : 1)
+        : rig.drill > 1
+          ? 0.05
+          : 0.015;
     this.shudder += (want - this.shudder) * Math.min(1, dt * 9);
     const s = this.shudder * (calm ? 0.35 : 1);
     const t = g.time;
@@ -225,7 +239,11 @@ export class RigView {
       Math.sin(t * 83 + 1) * 0.026 * s,
       Math.sin(t * 57) * 0.02 * s + (rig.cutting !== null ? 0.05 : 0),
     );
-    this.hull.rotation.set(Math.sin(t * 61) * 0.008 * s, 0, Math.sin(t * 49 + 2) * 0.012 * s - rig.turn[0] * 0.05);
+    this.hull.rotation.set(
+      Math.sin(t * 61) * 0.008 * s,
+      0,
+      Math.sin(t * 49 + 2) * 0.012 * s - rig.turn[0] * 0.05,
+    );
     glow("tail").emissiveIntensity = g.input.back || rig.vent > 0 ? 7 : 2.2;
 
     // The winch line.
@@ -266,7 +284,9 @@ function bone(out: THREE.Matrix4, from: THREE.Vector3, to: THREE.Vector3, side: 
 const SHAKE = [0.22, 0.45, 0.12, 0.32, 0.55, 0.65, 1.1, 0.65, 0.75, 0.12, 0.6, 0.6, 0.2, 0.12, 1.2];
 
 /** Pieces of a model as plain geometry in its own space, so copies of it can be placed freely. */
-export function bakedParts(node: THREE.Object3D): { geometry: THREE.BufferGeometry; material: THREE.Material }[] {
+export function bakedParts(
+  node: THREE.Object3D,
+): { geometry: THREE.BufferGeometry; material: THREE.Material }[] {
   node.updateWorldMatrix(true, true);
   const home = new THREE.Matrix4();
   // The named node may itself carry the squeeze the packer put on it.

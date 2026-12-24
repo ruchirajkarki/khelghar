@@ -19,7 +19,7 @@ import { Assets, dress, glow } from "./assets";
 import { Effects } from "./effects";
 import { type GroundLook, groundMaterial, newLook } from "./ground-material";
 import { GroundView } from "./ground-view";
-import { CrewView, DiggerView, loadBeasts, WormView } from "./living-view";
+import { CrewView, type DiggerView, loadBeasts, type WormView } from "./living-view";
 import { Placed, stand } from "./placed";
 import { type Level, QUALITY, type Quality } from "./quality";
 import { bakedParts, RigView } from "./rig-view";
@@ -31,7 +31,8 @@ export interface Comfort {
 }
 export type Scene = "title" | "play" | "party" | "map";
 const FINDS = ["mug", "kettle", "watch", "book", "compass", "concertina", "boot", "bear"];
-export const findModel = (id: string) => FINDS[(Number(id.replace(/\D/g, "")) - 1) % FINDS.length] ?? "mug";
+export const findModel = (id: string) =>
+  FINDS[(Number(id.replace(/\D/g, "")) - 1) % FINDS.length] ?? "mug";
 
 interface Light {
   at: THREE.Vector3;
@@ -52,8 +53,14 @@ export class Stage {
   private readonly crew: CrewView;
   private effects: Effects;
   private readonly things: THREE.MeshStandardMaterial;
-  private readonly models = new Map<string, { geometry: THREE.BufferGeometry; material: THREE.Material }[]>();
-  private readonly placed = new Map<string, { set: Placed; members: { i: number; kind: string; id: number }[] }>();
+  private readonly models = new Map<
+    string,
+    { geometry: THREE.BufferGeometry; material: THREE.Material }[]
+  >();
+  private readonly placed = new Map<
+    string,
+    { set: Placed; members: { i: number; kind: string; id: number }[] }
+  >();
   private beasts: Awaited<ReturnType<typeof loadBeasts>> | null = null;
   private diggers: DiggerView[] = [];
   private worms: WormView[] = [];
@@ -97,7 +104,11 @@ export class Stage {
     readonly comfort: Comfort,
   ) {
     this.quality = QUALITY[level];
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: level !== "low", powerPreference: "high-performance" });
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: level !== "low",
+      powerPreference: "high-performance",
+    });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -146,7 +157,18 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     );
     this.cone.renderOrder = 6;
     this.cone.frustumCulled = false;
-    this.scene.add(this.sky.mesh, this.ground.group, this.hemi, this.sun, this.sun.target, this.beam, this.beam.target, this.aura, this.cone, this.effects.points);
+    this.scene.add(
+      this.sky.mesh,
+      this.ground.group,
+      this.hemi,
+      this.sun,
+      this.sun.target,
+      this.beam,
+      this.beam.target,
+      this.aura,
+      this.cone,
+      this.effects.points,
+    );
     this.rig.addTo(this.scene);
     const pm = new THREE.PMREMGenerator(this.renderer);
     for (const [n, d] of [
@@ -172,10 +194,11 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
   /** What the first minute needs. The rest follows by itself. */
   async load(step: (part: number) => void) {
     let n = 0;
-    const count = <T,>(p: Promise<T>) => p.then((x) => {
-      step(++n / 5);
-      return x;
-    });
+    const count = <T>(p: Promise<T>) =>
+      p.then((x) => {
+        step(++n / 5);
+        return x;
+      });
     const [colour, relief, grown, works, worksSheet] = await Promise.all([
       count(this.assets.texture("ground-512-colour")),
       count(this.assets.texture("ground-512-relief")),
@@ -206,7 +229,8 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
       this.models.set(o.name, parts);
     }
     dress(works.scene, worksSheet);
-    for (const o of works.scene.children.flatMap((c) => (c.name ? [c] : c.children))) this.models.set(o.name, bakedParts(o));
+    for (const o of works.scene.children.flatMap((c) => (c.name ? [c] : c.children)))
+      this.models.set(o.name, bakedParts(o));
     const growth = new Map<ScatterKind, THREE.BufferGeometry>();
     for (const k of SCATTER) {
       const m = this.models.get(k);
@@ -227,7 +251,10 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
   }
   private fine() {
     if (!this.quality.fine) return;
-    void Promise.all([this.assets.texture("ground-1024-colour"), this.assets.texture("ground-1024-relief")])
+    void Promise.all([
+      this.assets.texture("ground-1024-colour"),
+      this.assets.texture("ground-1024-relief"),
+    ])
       .then(([c, r]) => {
         if (!this.quality.fine) return;
         this.look.colour.value = c;
@@ -241,7 +268,11 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     this.scene.remove(this.effects.points);
     if (this.effects.chips) this.scene.remove(this.effects.chips);
     this.effects.dispose();
-    this.effects = new Effects(this.quality.motes, this.quality.chips, this.models.get("boulder")?.[0] ?? null);
+    this.effects = new Effects(
+      this.quality.motes,
+      this.quality.chips,
+      this.models.get("boulder")?.[0] ?? null,
+    );
     this.scene.add(this.effects.points);
     if (this.effects.chips) this.scene.add(this.effects.chips);
     this.resize();
@@ -365,7 +396,8 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
         const d = Math.hypot(at[0] - eye.x, at[1] - eye.y, at[2] - eye.z);
         const far = this.quality.far + 22;
         if (d < far) any = true;
-        const lively = m.kind === "ember" || m.kind === "find" || m.kind === "item" || m.kind === "solid";
+        const lively =
+          m.kind === "ember" || m.kind === "find" || m.kind === "item" || m.kind === "solid";
         if (!all && (d > far || (!lively && !this.stale))) continue;
         if (m.kind === "decor") {
           const o = g.decor[m.id];
@@ -387,8 +419,10 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
             set.set(m.i, m4);
           }
         } else {
-          const o = m.kind === "item" ? g.items[m.id] : m.kind === "ember" ? g.embers[m.id] : g.finds[m.id];
-          const wanted = m.kind !== "item" || !g.goal?.wants || g.goal.wants.includes(g.items[m.id].id);
+          const o =
+            m.kind === "item" ? g.items[m.id] : m.kind === "ember" ? g.embers[m.id] : g.finds[m.id];
+          const wanted =
+            m.kind !== "item" || !g.goal?.wants || g.goal.wants.includes(g.items[m.id].id);
           if (o.got || (m.kind === "item" && !wanted && g.items[m.id].model !== "pod")) {
             set.hide(m.i);
             continue;
@@ -398,7 +432,13 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
             // Turns slowly, a little off the ground, so it is easy to tell from rubbish.
             const f = frameAt(o.at, t * 0.7);
             const h = 0.25 + Math.sin(t * 1.6 + m.id) * 0.12;
-            stand(m4, [o.at[0] + up[0] * h, o.at[1] + up[1] * h, o.at[2] + up[2] * h], up, f.z, 1.5);
+            stand(
+              m4,
+              [o.at[0] + up[0] * h, o.at[1] + up[1] * h, o.at[2] + up[2] * h],
+              up,
+              f.z,
+              1.5,
+            );
           } else stand(m4, o.at, up, frameAt(o.at, m.id).z, m.kind === "ember" ? 1.35 : 1);
           set.set(m.i, m4);
         }
@@ -413,7 +453,9 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     const box = this.canvas.parentElement;
     const w = Math.max(1, box?.clientWidth ?? this.canvas.clientWidth);
     const h = Math.max(1, box?.clientHeight ?? this.canvas.clientHeight);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.quality.ratio) * this.scale);
+    this.renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, this.quality.ratio) * this.scale,
+    );
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.wide = w / h;
@@ -505,7 +547,9 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     up.copy(eye).multiplyScalar(1 / Math.max(1, er));
     const R = g.ground.radius;
     // How much sky is there to see from here?
-    const inOpen = er > R - 18 && (er > R + 14 || g.ground.ray([eye.x, eye.y, eye.z], [up.x, up.y, up.z], 40) < 0);
+    const inOpen =
+      er > R - 18 &&
+      (er > R + 14 || g.ground.ray([eye.x, eye.y, eye.z], [up.x, up.y, up.z], 40) < 0);
     this.out += ((inOpen ? 1 : 0) - this.out) * Math.min(1, dt * 2.2);
     if (this.modeTime < 0.05) this.out = inOpen ? 1 : 0;
     this.deep = 1 - this.out;
@@ -526,7 +570,12 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     if (!paused) {
       const nose = ahead(rig);
       const back: V3 = [-nose[0], -nose[1], -nose[2]];
-      this.effects.spray(g, [this.p.x + nose[0] * 3, this.p.y + nose[1] * 3, this.p.z + nose[2] * 3], back, dt);
+      this.effects.spray(
+        g,
+        [this.p.x + nose[0] * 3, this.p.y + nose[1] * 3, this.p.z + nose[2] * 3],
+        back,
+        dt,
+      );
       this.effects.update(dt, g);
     }
     const w = this.look.ping.value;
@@ -595,7 +644,11 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     }
     if (!this.chase) this.chase = newChase(g);
     const c = this.chase;
-    if (!paused) stepChase(c, g, Math.min(dt, 0.05), { back: this.wide < 0.8 ? 10.5 : 9.2, calm: this.comfort.calm });
+    if (!paused)
+      stepChase(c, g, Math.min(dt, 0.05), {
+        back: this.wide < 0.8 ? 10.5 : 9.2,
+        calm: this.comfort.calm,
+      });
     cam.position.set(...c.eye);
     cam.up.set(...c.up);
     v.set(...c.look);
@@ -612,7 +665,9 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
       cam.rotateZ(Math.sin(t * 31 + 4) * 0.014 * k);
     }
     // Speed opens the view.
-    const want = (this.wide < 0.8 ? 76 : this.wide < 1.3 ? 70 : 62) + (this.comfort.calm ? 0 : Math.min(9, Math.max(0, len(rig.v) - 7) * 1.1));
+    const want =
+      (this.wide < 0.8 ? 76 : this.wide < 1.3 ? 70 : 62) +
+      (this.comfort.calm ? 0 : Math.min(9, Math.max(0, len(rig.v) - 7) * 1.1));
     if (Math.abs(want - cam.fov) > 0.05) {
       cam.fov += (want - cam.fov) * Math.min(1, dt * 3);
       cam.updateProjectionMatrix();
@@ -630,7 +685,9 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     const r = len(rig.p);
     fogA.set(0x1a110a);
     if (R > 150) {
-      const ice = THREE.MathUtils.smoothstep(-rig.p[1], 90, 150) + (r > 128 && r < 158 && rig.p[0] < -60 ? 0.7 : 0);
+      const ice =
+        THREE.MathUtils.smoothstep(-rig.p[1], 90, 150) +
+        (r > 128 && r < 158 && rig.p[0] < -60 ? 0.7 : 0);
       fogA.lerp(fogB.set(0x0f1d26), Math.min(1, ice));
       fogA.lerp(fogB.set(0x24100a), THREE.MathUtils.smoothstep(r, 118, 60) * 0.7);
     }
@@ -653,7 +710,10 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     else v.copy(this.sky.sun);
     v.normalize();
     this.sun.color.set(n > 0.5 ? 0xa9c6dc : 0xffdfae);
-    this.sun.intensity = (n > 0.5 ? 1.15 : 3.3) * (this.mode === "map" ? 1 : Math.max(0, out - 0.05)) * (this.mode === "map" ? 1 : THREE.MathUtils.smoothstep(v.dot(up), -0.05, 0.25));
+    this.sun.intensity =
+      (n > 0.5 ? 1.15 : 3.3) *
+      (this.mode === "map" ? 1 : Math.max(0, out - 0.05)) *
+      (this.mode === "map" ? 1 : THREE.MathUtils.smoothstep(v.dot(up), -0.05, 0.25));
     this.sun.visible = this.sun.intensity > 0.01;
     this.sun.target.position.copy(this.mode === "map" ? ORIGIN : this.p);
     this.sun.position.copy(this.sun.target.position).addScaledVector(v, 95);
@@ -662,7 +722,8 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     this.beam.position.copy(v);
     v2.set(0, -0.12, -1).applyQuaternion(this.q);
     this.beam.target.position.copy(v).addScaledVector(v2, 20);
-    const low = rig.fuel <= 0 ? 0.45 + 0.3 * Math.sin(this.time * 13) * Math.sin(this.time * 7.3) : 1;
+    const low =
+      rig.fuel <= 0 ? 0.45 + 0.3 * Math.sin(this.time * 13) * Math.sin(this.time * 7.3) : 1;
     const dark = Math.max(this.deep, n * 0.8);
     this.beam.intensity = (12 + 105 * dark) * low * (this.mode === "map" ? 0 : 1);
     this.aura.position.copy(this.p).addScaledVector(up, 1.2).addScaledVector(v2, -2.6);
@@ -673,14 +734,24 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     cm.k.value = 0.085 * dark * low;
     cm.t.value = this.time;
     this.cone.visible = dark > 0.05 && this.mode === "play";
-    this.effects.setLight(...(([a, b, c]) => [a, b, c] as const)(out > 0.5 && n < 0.5 ? [1, 0.95, 0.85] : [0.5, 0.43, 0.35]));
+    this.effects.setLight(
+      ...(([a, b, c]) => [a, b, c] as const)(
+        out > 0.5 && n < 0.5 ? [1, 0.95, 0.85] : [0.5, 0.43, 0.35],
+      ),
+    );
 
     // Loose lights go to whatever glows nearest.
     const list: Light[] = [];
     const eye = this.camera.position;
     const add = (at: readonly number[], colour: number, power: number, far: number) => {
       const d = Math.hypot(at[0] - this.p.x, at[1] - this.p.y, at[2] - this.p.z);
-      if (d < 44) list.push({ at: new THREE.Vector3(at[0], at[1], at[2]), colour, power, far: d / Math.sqrt(power) });
+      if (d < 44)
+        list.push({
+          at: new THREE.Vector3(at[0], at[1], at[2]),
+          colour,
+          power,
+          far: d / Math.sqrt(power),
+        });
       void far;
     };
     const lift = (p: V3, h: number): V3 => {
@@ -690,8 +761,11 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     if (dark > 0.3) {
       for (const p of this.lamps) add(lift(p, 1.9), 0xffb060, 26, 16);
       for (const e of g.embers) if (!e.got) add(lift(e.at, 0.8), 0xff6a20, 12, 10);
-      for (const e of g.items) if (!e.got && e.model !== "pod") add(lift(e.at, 1.4), e.model === "ember_big" ? 0xff6a20 : 0xffe0b0, 16, 12);
-      for (const e of g.items) if (!e.got && e.model === "pod") add(lift(e.at, 2.2), 0xffa95a, 30, 14);
+      for (const e of g.items)
+        if (!e.got && e.model !== "pod")
+          add(lift(e.at, 1.4), e.model === "ember_big" ? 0xff6a20 : 0xffe0b0, 16, 12);
+      for (const e of g.items)
+        if (!e.got && e.model === "pod") add(lift(e.at, 2.2), 0xffa95a, 30, 14);
       for (const c of g.crew) if (!c.aboard) add(lift(c.at, 2.3), 0xffc27a, 30, 14);
       for (const w of g.worms) add(w.body[2], 0x9cff60, w.cold > 0 ? 4 : 22, 14);
       if (g.surge.on) add(lift(g.surge.p, 1), 0xff5a14, 90, 22);
@@ -734,20 +808,24 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     });
     this.flash.power *= Math.max(0, 1 - dt * 3.4);
     void eye;
-    glow("soul").emissiveIntensity = (g.chapter.no > 6 || g.crew[5]?.aboard ? 4.5 : 1.6) + Math.sin(this.time * 1.4) * 0.9;
+    glow("soul").emissiveIntensity =
+      (g.chapter.no > 6 || g.crew[5]?.aboard ? 4.5 : 1.6) + Math.sin(this.time * 1.4) * 0.9;
   }
 
   private creatures(g: Game, dt: number) {
     g.diggers.forEach((d, i) => {
       const o = this.diggers[i];
       if (!o) return;
-      o.group.visible = d.mood !== "buried" && Math.hypot(d.p[0] - this.p.x, d.p[1] - this.p.y, d.p[2] - this.p.z) < 75;
+      o.group.visible =
+        d.mood !== "buried" &&
+        Math.hypot(d.p[0] - this.p.x, d.p[1] - this.p.y, d.p[2] - this.p.z) < 75;
       if (o.group.visible) o.update(d, this.time, dt);
     });
     g.worms.forEach((w, i) => {
       const o = this.worms[i];
       if (!o) return;
-      o.group.visible = Math.hypot(w.body[8][0] - this.p.x, w.body[8][1] - this.p.y, w.body[8][2] - this.p.z) < 70;
+      o.group.visible =
+        Math.hypot(w.body[8][0] - this.p.x, w.body[8][1] - this.p.y, w.body[8][2] - this.p.z) < 70;
       if (o.group.visible) o.update(w.body, this.time + i * 3, w.cold > 0);
     });
     if (this.rocks) {
@@ -781,7 +859,8 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
       transparent: true,
       depthWrite: false,
       side: THREE.FrontSide,
-      vertexShader: "varying vec3 vN; varying vec3 vV; varying vec3 vP; void main() { vec4 m = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-m.xyz); vP = position; gl_Position = projectionMatrix * m; }",
+      vertexShader:
+        "varying vec3 vN; varying vec3 vV; varying vec3 vP; void main() { vec4 m = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-m.xyz); vP = position; gl_Position = projectionMatrix * m; }",
       fragmentShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP;
 void main() { float r = 1.0 - max(0.0, dot(normalize(vN), normalize(vV)));
 vec3 land = mix(vec3(0.62, 0.78, 0.86), vec3(0.55, 0.62, 0.3), smoothstep(-90.0, 60.0, vP.y));
@@ -808,16 +887,25 @@ gl_FragColor = vec4(land * (0.25 + 1.1 * pow(r, 1.6)), 0.1 + 0.85 * pow(r, 2.4))
         if (pts.length > 1) runs.push(pts.splice(0));
         else pts.length = 0;
       }
-      if (!pts.length || pts[pts.length - 1].distanceTo(v.set(...p)) > 4) pts.push(new THREE.Vector3(...p));
+      if (!pts.length || pts[pts.length - 1].distanceTo(v.set(...p)) > 4)
+        pts.push(new THREE.Vector3(...p));
       last = p;
     }
     if (pts.length > 1) runs.push(pts);
-    const core = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.1, 0.35), toneMapped: true });
+    const core = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(2.4, 1.1, 0.35),
+      toneMapped: true,
+    });
     for (const run of runs) {
       const curve = new THREE.CatmullRomCurve3(run, false, "centripetal");
-      group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, Math.min(2400, run.length * 3), 2.4, 6), core));
+      group.add(
+        new THREE.Mesh(new THREE.TubeGeometry(curve, Math.min(2400, run.length * 3), 2.4, 6), core),
+      );
     }
-    const heart = new THREE.Mesh(new THREE.SphereGeometry(g.ground.radius * 0.06, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.7, 0.7) }));
+    const heart = new THREE.Mesh(
+      new THREE.SphereGeometry(g.ground.radius * 0.06, 24, 16),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.7, 0.7) }),
+    );
     group.add(heart);
     this.mapGroup = group;
     this.scene.add(group);
@@ -895,4 +983,5 @@ const qq = new THREE.Quaternion();
 const fogA = new THREE.Color();
 const fogB = new THREE.Color();
 const fogC = new THREE.Color();
+
 export { above };

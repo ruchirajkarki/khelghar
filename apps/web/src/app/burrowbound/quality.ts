@@ -23,9 +23,42 @@ export interface Quality {
 }
 
 export const QUALITY: Record<Level, Quality> = {
-  low: { ratio: 1, far: 52, fine: false, detail: false, sunShadow: 0, lampShadow: 0, growth: 0.35, motes: 220, chips: 24, lights: 2 },
-  medium: { ratio: 1.5, far: 64, fine: false, detail: true, sunShadow: 1024, lampShadow: 0, growth: 0.65, motes: 420, chips: 44, lights: 3 },
-  high: { ratio: 2, far: 82, fine: true, detail: true, sunShadow: 2048, lampShadow: 1024, growth: 1, motes: 800, chips: 80, lights: 4 },
+  low: {
+    ratio: 1,
+    far: 52,
+    fine: false,
+    detail: false,
+    sunShadow: 0,
+    lampShadow: 0,
+    growth: 0.35,
+    motes: 220,
+    chips: 24,
+    lights: 2,
+  },
+  medium: {
+    ratio: 1.5,
+    far: 64,
+    fine: false,
+    detail: true,
+    sunShadow: 1024,
+    lampShadow: 0,
+    growth: 0.65,
+    motes: 420,
+    chips: 44,
+    lights: 3,
+  },
+  high: {
+    ratio: 2,
+    far: 82,
+    fine: true,
+    detail: true,
+    sunShadow: 2048,
+    lampShadow: 1024,
+    growth: 1,
+    motes: 800,
+    chips: 80,
+    lights: 4,
+  },
 };
 
 export function guessLevel(): Level {

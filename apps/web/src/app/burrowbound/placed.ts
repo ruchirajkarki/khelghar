@@ -5,7 +5,11 @@ export class Placed {
   private readonly parts: THREE.InstancedMesh[] = [];
   readonly group = new THREE.Group();
   readonly count: number;
-  constructor(parts: { geometry: THREE.BufferGeometry; material: THREE.Material }[], count: number, shadow = true) {
+  constructor(
+    parts: { geometry: THREE.BufferGeometry; material: THREE.Material }[],
+    count: number,
+    shadow = true,
+  ) {
     this.count = count;
     for (const p of parts) {
       const m = new THREE.InstancedMesh(p.geometry, p.material, count);
@@ -48,7 +52,11 @@ export function stand(
   y.set(up[0], up[1], up[2]).normalize();
   z.set(-ahead[0], -ahead[1], -ahead[2]);
   z.addScaledVector(y, -z.dot(y));
-  if (z.lengthSq() < 1e-6) z.set(Math.abs(y.x) < 0.9 ? 1 : 0, 0, Math.abs(y.x) < 0.9 ? 0 : 1).addScaledVector(y, -(Math.abs(y.x) < 0.9 ? y.x : y.z));
+  if (z.lengthSq() < 1e-6)
+    z.set(Math.abs(y.x) < 0.9 ? 1 : 0, 0, Math.abs(y.x) < 0.9 ? 0 : 1).addScaledVector(
+      y,
+      -(Math.abs(y.x) < 0.9 ? y.x : y.z),
+    );
   z.normalize();
   x.crossVectors(y, z);
   out.makeBasis(x, y, z);

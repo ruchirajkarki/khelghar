@@ -91,7 +91,7 @@ export function sdf(s: Shape, x: number, y: number, z: number): number {
       const pz = z - s.a[2];
       const l = bx * bx + by * by + bz * bz;
       let t = l > 0 ? (px * bx + py * by + pz * bz) / l : 0;
-      t = t < 0 ? 0 : Math.min(t , 1);
+      t = t < 0 ? 0 : Math.min(t, 1);
       const r = s.r + ((s.r2 ?? s.r) - s.r) * t;
       const qx = px - bx * t;
       const qy = py - by * t;
