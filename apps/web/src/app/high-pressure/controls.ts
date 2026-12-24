@@ -21,7 +21,10 @@ export class Controls {
   touch = false;
   private keys = new Set<string>();
   private down: Record<Hold, number> = { fly: 0, spray: 0, whirl: 0, toss: 0 };
-  private fingers = new Map<number, { is: "stick" | "look"; x: number; y: number; x0: number; y0: number }>();
+  private fingers = new Map<
+    number,
+    { is: "stick" | "look"; x: number; y: number; x0: number; y0: number }
+  >();
   private looked = 0;
   private off: (() => void)[] = [];
   private live = false;
@@ -31,12 +34,18 @@ export class Controls {
   onPause: (() => void) | null = null;
 
   constructor(private el: HTMLElement) {
-    const on = <K extends keyof WindowEventMap>(t: Window | Document | HTMLElement, k: K, f: (e: WindowEventMap[K]) => void, o?: AddEventListenerOptions) => {
+    const on = <K extends keyof WindowEventMap>(
+      t: Window | Document | HTMLElement,
+      k: K,
+      f: (e: WindowEventMap[K]) => void,
+      o?: AddEventListenerOptions,
+    ) => {
       t.addEventListener(k, f as EventListener, o);
       this.off.push(() => t.removeEventListener(k, f as EventListener, o));
     };
     on(window, "keydown", (e) => {
-      if (!this.live || e.repeat || (e.target as HTMLElement)?.closest?.("input, select, textarea")) return;
+      if (!this.live || e.repeat || (e.target as HTMLElement)?.closest?.("input, select, textarea"))
+        return;
       if (e.code === "Escape" || e.code === "KeyP") {
         if (!document.pointerLockElement) this.onPause?.();
         return;
@@ -80,7 +89,8 @@ export class Controls {
     on(window, "pointermove", (e) => {
       if (!this.live) return;
       if (e.pointerType === "mouse") {
-        if (document.pointerLockElement === this.el || e.buttons) this.turn(e.movementX, e.movementY, 0.0023);
+        if (document.pointerLockElement === this.el || e.buttons)
+          this.turn(e.movementX, e.movementY, 0.0023);
         return;
       }
       const f = this.fingers.get(e.pointerId);
@@ -142,7 +152,11 @@ export class Controls {
   private turn(dx: number, dy: number, k: number) {
     const s = k * this.settings.look;
     this.input.yaw -= dx * s;
-    this.input.pitch = clamp(this.input.pitch - dy * s * 0.85 * (this.settings.flipY ? -1 : 1), -1.4, 1.25);
+    this.input.pitch = clamp(
+      this.input.pitch - dy * s * 0.85 * (this.settings.flipY ? -1 : 1),
+      -1.4,
+      1.25,
+    );
     this.looked = 0.6;
   }
 

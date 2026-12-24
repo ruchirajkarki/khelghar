@@ -4,6 +4,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { type GLTF, GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import type { Part } from "./bag";
+import { LAYERS } from "./surfaces";
 
 const MODEL = "/models/high-pressure/";
 const TEXTURE = "/textures/high-pressure/";
@@ -60,8 +61,14 @@ export class Assets {
   private gone = false;
   /** Bytes of texture on the graphics card. */
   bytes = 0;
+  /** Stands in for the relief of every surface until it arrives. */
+  readonly plain: THREE.DataArrayTexture;
 
   constructor(private renderer: THREE.WebGLRenderer) {
+    const d = new Uint8Array(LAYERS.length * 4);
+    for (let i = 0; i < d.length; i += 4) d.set([128, 128, 185, 255], i);
+    this.plain = new THREE.DataArrayTexture(d, 1, 1, LAYERS.length);
+    this.plain.needsUpdate = true;
     this.ktx = new KTX2Loader()
       .setTranscoderPath("/basis/")
       .detectSupport(renderer)
@@ -186,6 +193,7 @@ export class Assets {
 
   dispose() {
     this.gone = true;
+    this.plain.dispose();
     for (const t of this.textures.values())
       void t.then(
         (x) => x.dispose(),

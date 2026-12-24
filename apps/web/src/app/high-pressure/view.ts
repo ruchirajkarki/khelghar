@@ -351,9 +351,8 @@ export class View {
     font: string,
     pause: () => Promise<void>,
   ): Promise<View> {
-    const [colour, relief, sky, flame, smoke, splash, water] = await Promise.all([
+    const [colour, sky, flame, smoke, splash, water] = await Promise.all([
       assets.surfaces("colour", q.surfaces),
-      q.relief ? assets.surfaces("relief", q.surfaces) : null,
       assets.picture(`sky-${game.place.sky}`, { srgb: true }),
       assets.picture("flame"),
       assets.picture("smoke"),
@@ -375,6 +374,14 @@ export class View {
     await pause();
     await v.light.bake(pause);
     v.light.update(0.1);
+    // Relief is the biggest file: play starts without it.
+    if (q.relief)
+      void assets.surfaces("relief", q.surfaces).then(
+        (t) => {
+          v.shared.uRelief.value = t;
+        },
+        () => {},
+      );
     return v;
   }
 
@@ -1324,6 +1331,12 @@ void main() {
     this.cost.calls = info.render.calls;
     this.cost.triangles = info.render.triangles;
     info.autoReset = true;
+  }
+
+  /** Draw the still shadows again (after the graphics card lost everything). */
+  refresh() {
+    this.stale = true;
+    this.lit = 1;
   }
 
   size(w: number, h: number) {

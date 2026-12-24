@@ -86,6 +86,12 @@ def level(x, db, peak=0.93):
     return x
 
 
+def tame(x, k=5.0):
+    """Hold back pops that stick out far above the rest."""
+    r = rms(x)
+    return np.tanh(x / (r * k)) * r * k
+
+
 def loop(x, over=0.9):
     """Fold the end over the start."""
     n = int(over * R)
@@ -131,7 +137,7 @@ ONE = {
     "whee0": (lambda: fade(first(cut(455547, lo=300), 1.6), 0.02, 0.3), -18),
     "whee1": (lambda: fade(first(cut(140723, lo=300), 1.6), 0.02, 0.3), -18),
     "fuse": (lambda: fade(first(cut(675769, 1, lo=400), 1.6), 0.05, 0.3), -22),
-    "whoomp": (lambda: fade(mix(first(cut(494827, 0.5, rate=0.6, hi=900), 1.3) * np.hanning(int(1.3 * R))[: int(1.3 * R)], first(onset(cut(750683, rate=0.55, hi=700)), 1.3) * 0.6), 0.01, 0.6), -13),
+    "whoomp": (lambda: fade(mix(first(cut(494827, 0.5, rate=0.6, hi=900), 1.3) * np.hanning(int(1.3 * R))[: int(1.3 * R)], first(onset(cut(750683, rate=0.55, hi=700)), 1.3) * 0.6, first(cut(563764, 8, 10, 0.8, 350, 2500), 1.3) * np.hanning(int(1.3 * R)) * 2.2), 0.01, 0.6), -13),
     "bounce0": (lambda: fade(mix(first(onset(cut(540276, rate=0.8)), 0.8), first(onset(cut(391945, rate=0.7)), 0.7)), b=0.3), -15),
     "flap0": (lambda: fade(first(onset(cut(391945)), 0.6), b=0.2), -20),
     "yow0": (lambda: fade(first(onset(cut(564873, rate=1.3, lo=150)), 0.9), b=0.2), -16),
@@ -156,8 +162,8 @@ ONE = {
 
 LOOPS = {
     "jet": (lambda: loop(mix(cut(852533, 2, 9, lo=160) / (rms(cut(852533, 2, 9, lo=160))), cut(371715, 0.6, 5.6, lo=300) / rms(cut(371715, 0.6, 5.6, lo=300)) * 0.5)[: int(5 * R)]), -17, 96),
-    "fire": (lambda: loop(mix(cut(508110, 2, 14, lo=80) / rms(cut(508110, 2, 14, lo=80)), cut(563764, 5, 17, lo=60) / rms(cut(563764, 5, 17, lo=60)) * 0.7)), -19, 80),
-    "roar": (lambda: loop(cut(494827, 0.2, None, 0.72, 50, 1700)), -17, 64),
+    "fire": (lambda: loop(tame(mix(cut(508110, 2, 14, lo=80) / rms(cut(508110, 2, 14, lo=80)), cut(563764, 5, 17, lo=60) / rms(cut(563764, 5, 17, lo=60)) * 0.7), 3.0)), -21, 80),
+    "roar": (lambda: loop(cut(494827, 0.2, None, 0.85, 50, 3200)), -17, 64),
     "night": (lambda: loop(cut(636576, 10, 24, lo=90)), -31, 56),
     "street": (lambda: loop(cut(250541, 10, 24, lo=120)), -31, 56),
     "sea": (lambda: loop(cut(692542, 4, 18, lo=70)), -26, 56),

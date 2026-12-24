@@ -9,5 +9,6 @@ export * from "./pilot";
 export * from "./place";
 export { ORDER, PLACES, placeById } from "./places";
 export { TOWN, townMap } from "./places/town-map";
+export * from "./progress";
 export * from "./solids";
 export * from "./vec";
