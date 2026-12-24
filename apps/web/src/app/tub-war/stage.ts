@@ -30,7 +30,8 @@ export interface StageOptions {
   onFrame: (battle: Battle) => void;
   /** The picture stepped down by itself. */
   onLevel: (level: Level) => void;
-  onLost: () => void;
+  /** The browser took the picture away, or gave it back. */
+  onLost: (lost: boolean) => void;
 }
 
 export interface Cost {
@@ -82,6 +83,7 @@ export class Stage {
   private paused = false;
   private hidden = false;
   private gone = false;
+  private lost = false;
   private level: Level;
   private ratio = 1;
   private shake = 0;
@@ -232,6 +234,8 @@ export class Stage {
       fleet.dispose();
       return false;
     }
+    // The place we've left can go from the graphics card.
+    if (this.place && this.place !== place) assets.drop([this.place, `${this.place}shell`]);
     this.clear();
     this.battle = battle;
     this.place = place;
@@ -356,7 +360,7 @@ export class Stage {
     this.frame = requestAnimationFrame(this.loop);
     const gap = Math.min(0.25, (now - this.last) / 1000 || 0);
     this.last = now;
-    if (this.hidden || !this.battle || !this.sea) return;
+    if (this.hidden || this.lost || !this.battle || !this.sea) return;
     if (!this.paused) this.play(gap);
     this.draw(this.paused ? 0 : gap);
     this.pacing(gap);
@@ -773,7 +777,14 @@ export class Stage {
     });
     on(el, "webglcontextlost", (e: Event) => {
       e.preventDefault();
-      this.o.onLost();
+      this.lost = true;
+      this.o.onLost(true);
+    });
+    on(el, "webglcontextrestored", () => {
+      // Three puts its own things back; ours are drawn afresh each frame.
+      this.lost = false;
+      this.last = performance.now();
+      this.o.onLost(false);
     });
   }
 

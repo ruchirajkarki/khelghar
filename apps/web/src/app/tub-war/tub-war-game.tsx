@@ -200,6 +200,7 @@ export function TubWarGame() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: the stage lives as long as the page
   useEffect(() => {
     let gone = false;
+    let gaveUp: ReturnType<typeof setTimeout> | undefined;
     const set = loadSettings();
     const first = set.picture === "auto" ? guessLevel() : set.picture;
     setSettings(set);
@@ -215,7 +216,14 @@ export function TubWarGame() {
         onEvents: (e, b) => run.current(e, b),
         onFrame: (b) => frame.current(b),
         onLevel: setLevel,
-        onLost: () => go("failed"),
+        onLost: (lost) => {
+          clearTimeout(gaveUp);
+          // Usually it comes back by itself in a moment.
+          if (lost) {
+            if (screenRef.current === "battle") go("paused");
+            gaveUp = setTimeout(() => go("failed"), 5000);
+          }
+        },
       });
     } catch {
       go("failed");
@@ -243,6 +251,7 @@ export function TubWarGame() {
     });
     return () => {
       gone = true;
+      clearTimeout(gaveUp);
       quiet();
       window.removeEventListener("pointerdown", wake);
       window.removeEventListener("keydown", wake);

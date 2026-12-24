@@ -486,6 +486,9 @@ export class Fleet {
   }
 
   dispose() {
+    this.root.traverse((o) => {
+      if ((o as THREE.SkinnedMesh).isSkinnedMesh) (o as THREE.SkinnedMesh).skeleton.dispose();
+    });
     for (const m of this.skins.values()) m.dispose();
     for (const m of [...Object.values(this.shots), this.torpedoes, this.links]) {
       m?.geometry.dispose();
