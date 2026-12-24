@@ -254,7 +254,7 @@ export class Stage {
     const relief = this.opts.level !== "low";
     const [common, surf, clouds] = await Promise.all([
       this.assets.models("common", this.opts.level === "high" ? "" : "-mid"),
-      this.assets.surfaces(this.q.surfaces),
+      this.assets.surfaces(256),
       this.assets.image("clouds"),
     ]);
     if (this.gone || this.common) return;
@@ -285,6 +285,22 @@ export class Stage {
     this.beads.frustumCulled = false;
     this.beads.setColorAt(0, new THREE.Color());
     this.scene.add(this.beads);
+    void this.sharpen();
+  }
+
+  /** The small surfaces are enough to start with; the fine ones follow while you ride. */
+  private async sharpen() {
+    if (this.q.surfaces === 256) return;
+    try {
+      const fine = await this.assets.surfaces(512);
+      if (this.gone || this.q.surfaces === 256) return;
+      this.u.uSurf.value = fine.colour;
+      this.u.uRelief.value = fine.relief;
+      this.assets.dropPicture("surfaces-256-colour");
+      this.assets.dropPicture("surfaces-256-relief");
+    } catch {
+      // The small ones will do.
+    }
   }
 
   /** Build a place. Gives false if something else was asked for meanwhile. */
