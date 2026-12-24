@@ -33,6 +33,7 @@ before changing the game, and update the doc in the same change.
 | Wobblekin (breed creatures)           | [wobblekin.md](wobblekin.md)               | Playable                |
 | Mato (pottery wheel)                  | [pottery.md](pottery.md)                   | In progress             |
 | Trishuli Rafting                      | [rafting.md](rafting.md)                   | Not started in code     |
+| Half a Coaster (loopwright)           | [loopwright.md](loopwright.md)             | Playable                |
 | Holi Colour Battle                    | [holi.md](holi.md)                         | Playable                |
 | Antakshari                            | [antakshari.md](antakshari.md)             | Playable                |
 | Pokhara Paragliding                   | [paragliding.md](paragliding.md)           | Playable                |

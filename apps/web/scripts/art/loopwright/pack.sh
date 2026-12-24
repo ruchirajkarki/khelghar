@@ -11,7 +11,7 @@ t=$3/textures/loopwright
 mkdir -p "$m" "$t"
 tmp=$(mktemp -d)
 trap 'rm -r "$tmp"' EXIT
-pack() { npx --yes gltfpack@1 "$@" -kn -km -kv -cc -vpf -vtf -vn 8 -vc 8 >/dev/null; }
+pack() { ${GLTFPACK:-npx --yes gltfpack@1} "$@" -kn -km -kv -cc -vpf -vtf -vn 8 -vc 8 >/dev/null; }
 
 if [[ " ${PARTS:-models people textures} " == *" models "* ]]; then
   for f in town factory canyon storm clouds launchpad common; do
@@ -24,7 +24,7 @@ fi
 LZ="--generate-mipmap --encode basis-lz --clevel 3"
 if [[ " ${PARTS:-models people textures} " == *" people "* ]]; then
   for p in nan kid teen clerk singer sailor; do
-    npx --yes gltfpack@1 -i "$raw/people/$p.glb" -o "$m/$p.glb" -kn -km -ke -kv -cc -vpf -vtf -vn 8 -si 0.62 >/dev/null
+    ${GLTFPACK:-npx --yes gltfpack@1} -i "$raw/people/$p.glb" -o "$m/$p.glb" -kn -km -ke -kv -cc -vpf -vtf -vn 8 -si 0.62 >/dev/null
     node "$here/shrink.mjs" "$raw/people/${p}_c.png" "$tmp/c.png" 512
     node "$here/shrink.mjs" "$raw/people/${p}_n.png" "$tmp/n.png" 512
     ktx create --format R8G8B8A8_SRGB --assign-tf srgb $LZ --qlevel 200 "$tmp/c.png" "$t/$p-colour.ktx2"

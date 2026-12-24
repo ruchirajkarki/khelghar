@@ -203,6 +203,16 @@ export const GAMES: GameInfo[] = [
     tags: ["coop", "friends", "solo"],
   },
   {
+    slug: "loopwright",
+    name: "Half a Coaster",
+    tagline:
+      "You're in the front car and the track ends just ahead. Draw hills, loops and jumps before the wheels get there.",
+    status: "playable",
+    players: "1 player, with a new ride every day",
+    emoji: "🎢",
+    tags: ["solo", "arcade"],
+  },
+  {
     slug: "mokshapat",
     name: "Mokshapat",
     tagline: "Snakes and ladders as it began: kindness lifts you up, anger pulls you down.",
@@ -425,6 +435,7 @@ export const COUNTED_AT_START: ReadonlySet<string> = new Set([
   "five-of-me",
   "khukuri-kingdoms",
   "legion-claim",
+  "loopwright",
   "party-line",
   "pottery",
   "teahouse-trail",

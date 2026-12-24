@@ -697,6 +697,8 @@ export class Stage {
   }
 
   private party = 0;
+  private laid = 0;
+  private hooted = false;
 
   private burst(
     at: THREE.Vector3,
@@ -1019,6 +1021,8 @@ export class Stage {
     if (it) {
       const { track } = it;
       const i = Math.min(track.n - 1, Math.floor(it.d / DS));
+      if (this.ride && track.n > this.laid + 7) this.sounds.lay();
+      if (track.n > this.laid + 7 || track.n < this.laid) this.laid = track.n;
       rails.update(track, course, it.d, this.now, !this.ride);
       train.place(track, it.d);
       if (this.ride?.phase === "failing" && this.ride.why !== "rollback") this.tumble(this.ride);
@@ -1056,6 +1060,11 @@ export class Stage {
         train.people.length,
         this.ride?.phase === "failing",
       );
+    }
+    if (it && this.place === "canyon") {
+      const s = it.track.s[Math.min(it.track.n - 1, Math.floor(it.d / DS))];
+      if (s > 640 && !this.hooted) this.sounds.whistle();
+      this.hooted = s > 640;
     }
     this.vents(dt);
     this.weather(dt);

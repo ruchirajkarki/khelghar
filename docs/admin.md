@@ -74,6 +74,7 @@ One row per play in `game_play` (`packages/platform/src/db/game-play-schema.ts`,
 | Foldlands                                               | the first fold on a map (once per map each visit)                  | the browser                                                                        |
 | Party Line                                              | the first night you sit down to on a visit (`countVisit()`)        | the browser                                                                        |
 | Wobblekin                                               | the first race of a visit (`countVisit()`)                         | the browser                                                                        |
+| Half a Coaster (loopwright)                             | each ride, as the train leaves                                     | the browser                                                                        |
 | Chiya Pasal, Teahouse Trail, Yatra                      | the first thing done on a visit, walking included (`countVisit()`) | the browser                                                                        |
 
 - **Browser counts are approximate.** Anyone could send them, so `/api/plays` takes only a known game, only from the site's own pages, and at most 30 a minute per address. Staff's own games count too.
