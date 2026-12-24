@@ -1,69 +1,73 @@
 /**
- * The cave's sound: real recordings (apps/web/scripts/art/echolight-sounds.py),
- * placed around the bat and rung through a cave made of noise. Your own voice
- * comes back off whatever it hits: crisp from stone, wet from water, and not at
- * all from moss.
+ * The cave's sound. Every effect is a real recording, cut and balanced by
+ * apps/web/scripts/art/echolight/sounds.py, with several takes of each. This
+ * places them round the bat: panned towards where they arrive from, dulled by
+ * every corner they turned, and rung through a cave as big as the one you're in.
+ * Your own voice comes back off whatever it hits: hard from stone, wavering
+ * from water, and not at all from moss.
  */
 import {
   type Cave,
   clearance,
   type Event,
+  FAR,
   type Game,
   poolAt,
   SOUND_SPEED,
+  type Sound,
   sample,
   TUNING,
+  travelled,
 } from "@khelghar/echolight";
+import { SPRITE } from "./sprite";
 
-const NAMES = [
-  "call",
-  "chirp",
-  "pup1",
-  "pup2",
-  "drip1",
-  "drip2",
-  "drip3",
-  "cave",
-  "colony",
-  "wings",
-  "stone",
-  "loose",
-  "bump",
-  "step1",
-  "step2",
-  "step3",
-  "crystal",
-  "growl",
-  "breath",
-  "snap",
-  "eat",
-  "bubbles",
-  "splash",
-] as const;
-type Name = (typeof NAMES)[number];
+type Effect = keyof typeof SPRITE;
 
 interface Options {
   /** Where it is, relative to the bat. */
   x?: number;
   y?: number;
+  /** How far it came round the corners, if that's known. */
+  path?: number;
   gain?: number;
   rate?: number;
-  /** How much of it goes to the cave's reverb. */
+  /** How much of it goes to the cave's echo. */
   wet?: number;
   delay?: number;
-  /** Cut everything above this. */
-  dull?: number;
+  /** 0 can be dropped when it's busy, 2 always plays and hushes the ambience. */
+  rank?: 0 | 1 | 2;
+}
+
+/** Sounds at once. Beyond this the least important gives way. */
+const VOICES = 18;
+/** Copies of one effect at once. */
+const SAME = 3;
+const AMBIENCE = 0.34;
+
+interface Voice {
+  name: Effect;
+  rank: number;
+  until: number;
+  stop: () => void;
 }
 
 export class CaveSounds {
   private ac: AudioContext | null = null;
   private master!: GainNode;
-  private hall!: ConvolverNode;
-  private buffers = new Map<Name, AudioBuffer>();
-  private wings: GainNode | null = null;
+  private small!: ConvolverNode;
+  private large!: ConvolverNode;
+  /** The ambience runs through here, so it can step back. */
+  private bed!: GainNode;
+  private effects: AudioBuffer | null = null;
+  private colony: AudioBuffer | null = null;
+  private voices: Voice[] = [];
+  private last = new Map<Effect, number>();
   private on = true;
-  private turn = 0;
   private gone = false;
+  /** How big the space round the bat is, 0 a crack, 1 a hall. */
+  private size = 0.4;
+  private breaths = 3;
+  private flutter = 0;
 
   /** Start up. Browsers only allow it from a tap, click or key. */
   unlock() {
@@ -78,214 +82,321 @@ export class CaveSounds {
     if (!AC) return;
     const ac = new AC();
     this.ac = ac;
-    const squash = ac.createDynamicsCompressor();
-    squash.threshold.value = -12;
-    squash.ratio.value = 5;
-    squash.connect(ac.destination);
+    // The last word on loudness: nothing gets past it to clip.
+    const limit = ac.createDynamicsCompressor();
+    limit.threshold.value = -9;
+    limit.knee.value = 8;
+    limit.ratio.value = 12;
+    limit.attack.value = 0.002;
+    limit.release.value = 0.16;
+    limit.connect(ac.destination);
     this.master = ac.createGain();
     this.master.gain.value = this.on ? 0.9 : 0;
-    this.master.connect(squash);
-    this.hall = ac.createConvolver();
-    this.hall.buffer = this.makeHall(ac);
-    const back = ac.createGain();
-    back.gain.value = 0.9;
-    this.hall.connect(back).connect(this.master);
-    void Promise.all(
-      NAMES.map(async (n) => {
-        try {
-          const r = await fetch(`/audio/echolight/${n}.mp3`);
-          if (!r.ok) return;
-          this.buffers.set(n, await ac.decodeAudioData(await r.arrayBuffer()));
-        } catch {
-          // A sound that won't load just stays silent.
-        }
-      }),
-    ).then(() => {
-      if (this.gone) return;
-      this.loop("cave", 0.34);
-      this.wings = this.loop("wings", 0);
-    });
+    this.master.connect(limit);
+    this.bed = ac.createGain();
+    this.bed.connect(this.master);
+    this.small = this.space(0.9, 5.2, 0.009, 0.85);
+    this.large = this.space(2.9, 2.2, 0.024, 0.95);
+    const load = async (file: string) => {
+      const r = await fetch(`/audio/echolight/${file}.mp3`);
+      if (!r.ok) throw new Error(`${file}: ${r.status}`);
+      return ac.decodeAudioData(await r.arrayBuffer());
+    };
+    // A sound that won't load just stays silent.
+    load("effects").then(
+      (b) => {
+        this.effects = b;
+      },
+      () => {},
+    );
+    load("colony").then(
+      (b) => {
+        this.colony = b;
+      },
+      () => {},
+    );
+    load("cave").then(
+      (b) => {
+        if (this.gone) return;
+        const s = ac.createBufferSource();
+        s.buffer = b;
+        s.loop = true;
+        const g = ac.createGain();
+        g.gain.value = AMBIENCE;
+        s.connect(g).connect(this.bed);
+        s.start();
+      },
+      () => {},
+    );
   }
 
-  /** Stone walls: a few early slaps, then a long tail that loses its top end. */
-  private makeHall(ac: AudioContext) {
-    const n = Math.floor(ac.sampleRate * 2.8);
+  /** Stone walls: a few early slaps, then a tail that loses its top end. */
+  private space(seconds: number, fade: number, first: number, level: number): ConvolverNode {
+    const ac = this.ac as AudioContext;
+    const n = Math.floor(ac.sampleRate * seconds);
     const b = ac.createBuffer(2, n, ac.sampleRate);
     for (let c = 0; c < 2; c++) {
       const d = b.getChannelData(c);
       let low = 0;
       for (let i = 0; i < n; i++) {
         const t = i / ac.sampleRate;
-        const open = 0.75 * Math.exp(-t * 2.6) + 0.05;
+        const open = 0.75 * Math.exp(-t * (fade + 0.4)) + 0.05;
         low += (Math.random() * 2 - 1 - low) * open;
-        d[i] = low * Math.exp(-t * 2.3) * Math.min(1, t / 0.02) * 0.5;
+        d[i] = low * Math.exp(-t * fade) * Math.min(1, t / (first * 1.4)) * 0.5;
       }
       for (let k = 0; k < 7; k++) {
-        const at = Math.floor((0.017 + k * 0.021 + Math.random() * 0.012) * ac.sampleRate);
-        d[at] += (k % 2 ? -1 : 1) * 0.55 * 0.78 ** k;
+        const at = Math.floor(
+          (first * (1 + k * 0.9) + Math.random() * first * 0.6) * ac.sampleRate,
+        );
+        if (at < n) d[at] += (k % 2 ? -1 : 1) * 0.55 * 0.78 ** k;
       }
     }
-    return b;
+    const node = ac.createConvolver();
+    node.buffer = b;
+    const back = ac.createGain();
+    back.gain.value = level;
+    node.connect(back).connect(this.master);
+    return node;
   }
 
-  private loop(name: Name, gain: number): GainNode | null {
-    const buffer = this.buffers.get(name);
-    if (!this.ac || !buffer) return null;
-    const s = this.ac.createBufferSource();
-    s.buffer = buffer;
-    s.loop = true;
-    const g = this.ac.createGain();
-    g.gain.value = gain;
-    s.connect(g).connect(this.master);
-    s.start();
-    return g;
+  /** The ambience steps back a moment for something that matters. */
+  private hush(depth: number, seconds: number) {
+    if (!this.ac) return;
+    const { gain } = this.bed;
+    const t = this.ac.currentTime;
+    gain.cancelScheduledValues(t);
+    gain.setTargetAtTime(depth, t, 0.03);
+    gain.setTargetAtTime(1, t + seconds, 0.35);
   }
 
-  play(name: Name, o: Options = {}) {
-    const { ac } = this;
-    const buffer = this.buffers.get(name);
-    if (!ac || !buffer || !this.on || ac.state !== "running") return;
-    const { x = 0, y = 0, gain = 1, rate = 1, wet = 0.4, delay = 0, dull } = o;
-    const far = Math.hypot(x, y);
-    const level = gain / (1 + (far / 7) ** 1.6);
+  play(name: Effect, o: Options = {}) {
+    const { ac, effects } = this;
+    if (!ac || !effects || !this.on || ac.state !== "running") return;
+    const { x = 0, y = 0, gain = 1, rate = 1, wet = 0.4, delay = 0, rank = 1 } = o;
+    const straight = Math.hypot(x, y);
+    const path = Math.max(straight, o.path ?? straight);
+    const level = (gain * 0.9) / (1 + (path / 7.5) ** 1.7);
     if (level < 0.012) return;
-    const at = ac.currentTime + delay;
+
+    const now = ac.currentTime;
+    this.voices = this.voices.filter((v) => v.until > now);
+    const same = this.voices.filter((v) => v.name === name);
+    if (same.length >= SAME) same[0].stop();
+    if (this.voices.length >= VOICES) {
+      const least = this.voices.reduce((a, b) => (b.rank < a.rank ? b : a));
+      if (least.rank > rank) return;
+      least.stop();
+    }
+
+    // Never the same take twice running, nor quite the same pitch or level.
+    const takes = SPRITE[name] as [number, number][];
+    let k = Math.floor(Math.random() * takes.length);
+    if (k === this.last.get(name)) k = (k + 1) % takes.length;
+    this.last.set(name, k);
+    const [start, length] = takes[k];
     const s = ac.createBufferSource();
-    s.buffer = buffer;
-    s.playbackRate.value = rate;
+    s.buffer = effects;
+    const speed = rate * (0.965 + Math.random() * 0.07);
+    s.playbackRate.value = speed;
+    const loud = level * (0.86 + Math.random() * 0.24);
+
     let out: AudioNode = s;
-    const soft = Math.min(dull ?? 20000, 14000 / (1 + far / 9));
-    if (soft < 12000) {
+    // Air takes a little off the top; every corner takes a lot.
+    const bent = path / Math.max(1, straight + 0.5);
+    const clear = 15000 / (1 + path / 11) / Math.max(1, bent) ** 1.9;
+    if (clear < 11500) {
       const f = ac.createBiquadFilter();
       f.type = "lowpass";
-      f.frequency.value = soft;
+      f.frequency.value = Math.max(650, clear);
       out = out.connect(f);
     }
-    if (ac.createStereoPanner) {
+    if (ac.createStereoPanner && straight > 0.3) {
       const p = ac.createStereoPanner();
-      p.pan.value = Math.max(-0.85, Math.min(0.85, x / 11));
+      p.pan.value = Math.max(-0.9, Math.min(0.9, x / 8.5));
       out = out.connect(p);
     }
     const dry = ac.createGain();
-    dry.gain.value = level;
+    // Far off, you hear more of the cave than of the thing.
+    dry.gain.value = loud * (1 - Math.min(0.45, path / 40));
     out.connect(dry).connect(this.master);
-    const send = ac.createGain();
-    // The further off, the more of it is cave.
-    send.gain.value = level * wet * (0.7 + far / 9);
-    out.connect(send).connect(this.hall);
-    s.start(at);
+    const send = loud * wet * (0.65 + path / 10);
+    const a = ac.createGain();
+    a.gain.value = send * (1 - this.size);
+    const b = ac.createGain();
+    b.gain.value = send * this.size;
+    out.connect(a).connect(this.small);
+    out.connect(b).connect(this.large);
+    s.start(now + delay, start, length);
+    const voice: Voice = {
+      name,
+      rank,
+      until: now + delay + length / speed,
+      stop: () => {
+        dry.gain.setTargetAtTime(0, ac.currentTime, 0.015);
+        s.stop(ac.currentTime + 0.08);
+        voice.until = 0;
+      },
+    };
+    this.voices.push(voice);
     s.onended = () => {
       dry.disconnect();
-      send.disconnect();
+      a.disconnect();
+      b.disconnect();
     };
+    if (rank === 2 && level > 0.12) this.hush(0.42, delay + Math.min(1.1, length));
   }
 
-  /** Your voice coming back from the walls around you. */
+  /** Something the rules made a sound with: it arrives by the way it really came. */
+  private from(game: Game, name: Effect, s: Sound, o: Options = {}) {
+    const { bat } = game;
+    let x = s.x - bat.x;
+    let y = s.y - bat.y;
+    const path = travelled(s.spread, bat.x, bat.y);
+    const straight = Math.hypot(x, y);
+    if (path < FAR && path > straight * 1.25) {
+      // Round a corner, it seems to come from the corner.
+      const e = 0.9;
+      const at = (dx: number, dy: number) =>
+        Math.min(60, travelled(s.spread, bat.x + dx, bat.y + dy));
+      const gx = at(e, 0) - at(-e, 0);
+      const gy = at(0, e) - at(0, -e);
+      const l = Math.hypot(gx, gy);
+      if (l > 0.05) {
+        x = (-gx / l) * straight;
+        y = (-gy / l) * straight;
+      }
+    }
+    // Past its reach it's a rumour: far, and dull.
+    this.play(name, { ...o, x, y, path: path < FAR ? path : straight * 1.9 + 6 });
+  }
+
+  /** Your voice coming back from the walls around you, and how big that says the cave is. */
   private answers(cave: Cave, game: Game, kind: "chirp" | "call") {
     const { bat } = game;
     const reach = TUNING.reach[kind];
-    const name = kind;
+    let space = 0;
     for (let k = 0; k < 8; k++) {
       const a = (k / 8) * Math.PI * 2 + 0.3;
       let d = 0.5;
       let x = bat.x;
       let y = bat.y;
       let wet = false;
-      while (d < reach) {
+      while (d < 17) {
         x = bat.x + Math.cos(a) * d;
         y = bat.y + Math.sin(a) * d;
         wet = poolAt(cave, x, y) >= 0;
         if (wet || clearance(cave, x, y) < 0.1) break;
         d += 0.35;
       }
-      if (d >= reach) continue;
-      const moss = sample(cave, cave.moss, x, y);
-      if (moss > 0.4) continue;
-      const gain = (kind === "call" ? 0.3 : 0.2) * (1 - d / reach) ** 1.3;
-      const at = { x: x - bat.x, y: y - bat.y, delay: 0.05 + (2 * d) / SOUND_SPEED, wet: 0.7 };
-      if (wet) {
-        this.play(name, { ...at, gain, rate: 0.97, dull: 2400 });
-        this.play(name, {
-          ...at,
-          gain: gain * 0.7,
-          rate: 1.025,
-          dull: 2400,
-          delay: at.delay + 0.03,
-        });
-      } else this.play(name, { ...at, gain, rate: 1.04 });
+      space += Math.min(9, d) / 8;
+      if (d >= reach || sample(cave, cave.moss, x, y) > 0.4) continue;
+      const gain = (kind === "call" ? 0.75 : 0.55) * (1 - d / reach) ** 1.2;
+      this.play(wet ? "echo_water" : "echo_stone", {
+        x: x - bat.x,
+        y: y - bat.y,
+        path: d * 0.5,
+        gain,
+        delay: 0.05 + (2 * d) / SOUND_SPEED,
+        wet: 0.55,
+        rate: kind === "call" ? 0.74 : 1,
+        rank: 0,
+      });
     }
+    this.size = Math.min(0.95, Math.max(0.08, (space - 1.6) / 4.2));
   }
 
   hear(events: Event[], game: Game) {
     const { bat, cave } = game;
-    const pick = (n: number) => {
-      this.turn = (this.turn + 1) % 997;
-      return this.turn % n;
-    };
     for (const e of events) {
-      const rel = (p: { x: number; y: number }) => ({ x: p.x - bat.x, y: p.y - bat.y });
+      const rel = (p: { x: number; y: number }) => rel_(p, bat);
       if (e.type === "sound") {
         const { sound: s } = e;
-        const at = rel(s);
-        const wobble = 0.95 + (pick(7) / 7) * 0.1;
-        if (s.kind === "chirp" || s.kind === "call") {
-          this.play(s.kind, {
-            gain: s.kind === "call" ? 0.8 : 0.5,
-            wet: s.kind === "call" ? 0.8 : 0.35,
-            rate: wobble,
-          });
-          this.answers(cave, game, s.kind);
-        } else if (s.kind === "pup")
-          this.play(pick(2) ? "pup1" : "pup2", { ...at, gain: 0.55, rate: wobble, wet: 0.7 });
-        else if (s.kind === "drip")
-          this.play((["drip1", "drip2", "drip3"] as const)[pick(3)], {
-            ...at,
-            gain: 0.6,
-            rate: wobble,
-            wet: 0.9,
-          });
-        else if (s.kind === "crystal")
-          this.play("crystal", {
-            ...at,
-            gain: 0.55,
-            rate: [1, 0.84, 1.12, 0.75][s.id % 4],
-            wet: 0.8,
-          });
-        else if (s.kind === "stone") this.play("stone", { ...at, gain: 1, wet: 1 });
-        else if (s.kind === "splash") this.play("splash", { ...at, gain: 0.7, wet: 0.6 });
-        else if (s.kind === "bump") this.play("bump", { gain: 0.5, rate: wobble });
-        else if (s.kind === "step")
-          this.play((["step1", "step2", "step3"] as const)[pick(3)], {
-            ...at,
-            gain: 0.75,
-            rate: wobble,
-            wet: 0.8,
-          });
-        else if (s.kind === "bubbles") this.play("bubbles", { ...at, gain: 0.9 });
-        else if (s.kind === "hiss") this.play("breath", { ...at, gain: 1, wet: 0.6 });
-      } else if (e.type === "stirred")
-        this.play("growl", {
-          ...rel(e.hunter),
-          gain: 0.8,
-          rate: e.hunter.kind === "eel" ? 0.8 : 1,
-          wet: 1,
-        });
-      else if (e.type === "strike" && e.hunter.kind !== "eel")
-        this.play("snap", { ...rel(e.hunter), gain: 1 });
-      else if (e.type === "eat") this.play("eat", { gain: 0.6, wet: 0.2 });
-      else if (e.type === "pupFound") {
-        this.play("pup1", { gain: 0.5, rate: 1.1 });
-        this.play("pup2", { gain: 0.5, rate: 1.22, delay: 0.17 });
-      } else if (e.type === "perch") this.play("wings", { gain: 0.3 });
-      else if (e.type === "stoneLoose") this.play("loose", { ...rel(e), gain: 0.8 });
-      else if (e.type === "breathless") this.play("chirp", { gain: 0.15, rate: 0.7, dull: 900 });
-      else if (e.type === "caught") this.play("snap", { gain: 1, rate: 0.7, wet: 1 });
-      else if (e.type === "home") this.play("colony", { gain: 0.35, wet: 0.5 });
+        const { kind } = s;
+        if (kind === "chirp" || kind === "call") {
+          this.play(kind, { wet: kind === "call" ? 0.75 : 0.35, rank: kind === "call" ? 2 : 1 });
+          this.answers(cave, game, kind);
+        } else if (kind === "pup") {
+          const riding = game.pups.some(
+            (p) => p.state !== "lost" && Math.hypot(p.x - s.x, p.y - s.y) < 1,
+          );
+          this.from(game, riding ? "pup_afraid" : "pup", s, { wet: 0.6, rank: 2 });
+        } else if (kind === "drip") this.from(game, "drip", s, { wet: 0.9, rank: 0 });
+        else if (kind === "crystal")
+          this.from(game, "crystal", s, { wet: 0.7, rate: [1, 0.94, 1.06, 0.89][s.id % 4] });
+        else if (kind === "stone") this.from(game, "stone", s, { wet: 0.9, rank: 2 });
+        else if (kind === "splash") {
+          const eel = game.hunters.some(
+            (h) => h.kind === "eel" && h.mood === "strike" && Math.hypot(h.x - s.x, h.y - s.y) < 3,
+          );
+          this.from(game, eel ? "plunge" : "splash", s, { wet: 0.6, rank: eel ? 2 : 1 });
+        } else if (kind === "bump") this.play("bump", { ...rel(s), wet: 0.3 });
+        else if (kind === "step") {
+          this.from(game, "step", s, { wet: 0.55, rank: 1 });
+          if (Math.random() < 0.12) this.from(game, "hunt_stalker", s, { gain: 0.8 });
+        } else if (kind === "bubbles") this.from(game, "bubbles", s, { rank: 2 });
+        else if (kind === "hiss") this.from(game, "hiss", s, { wet: 0.5, rank: 2 });
+      } else if (e.type === "stirred") {
+        const name =
+          e.hunter.kind === "snag"
+            ? "wake_snag"
+            : e.hunter.kind === "eel"
+              ? "wake_eel"
+              : "wake_stalker";
+        this.play(name, { ...rel(e.hunter), wet: 0.8, rank: 2 });
+      } else if (e.type === "strike" && e.hunter.kind !== "eel")
+        this.play("snap", { ...rel(e.hunter), rank: 2 });
+      else if (e.type === "eat") this.play("eat", { wet: 0.2 });
+      else if (e.type === "pupFound") this.play("pup_found", { wet: 0.4, rank: 2 });
+      else if (e.type === "perch") this.play("perch", { wet: 0.3 });
+      else if (e.type === "stoneLoose") this.play("crack", { ...rel(e), rank: 2 });
+      else if (e.type === "breathless") this.play("breath_out", { wet: 0.2 });
+      else if (e.type === "caught") this.play("caught", { wet: 0.8, rank: 2 });
+      else if (e.type === "home") {
+        this.play("home", { wet: 0.5, rank: 2 });
+        this.crowd(0.35, 0, 1);
+      }
     }
-    if (this.wings && this.ac) {
-      const v = game.status === "flying" ? 0.05 + Math.hypot(bat.vx, bat.vy) * 0.022 : 0;
-      this.wings.gain.setTargetAtTime(v, this.ac.currentTime, 0.12);
+    if (game.breaths > this.breaths) this.play("breath_back", { wet: 0.1, delay: 0.12, rank: 0 });
+    this.breaths = game.breaths;
+    // A moth on its way to you can be heard coming.
+    if (game.time > this.flutter || this.flutter > game.time + 1) {
+      this.flutter = game.time + 0.24;
+      for (const m of game.moths) {
+        if (m.eaten || game.time > m.drawnUntil) continue;
+        const at = rel_(m, bat);
+        if (Math.hypot(at.x, at.y) < 6) this.play("moth", { ...at, wet: 0.2, rank: 0 });
+      }
     }
+  }
+
+  /** One beat of your wings. */
+  beat(effort: number) {
+    this.play("wing", {
+      gain: 0.45 + effort * 0.55,
+      rate: 0.92 + effort * 0.16,
+      wet: 0.12,
+      rank: 0,
+    });
+  }
+
+  /** A button. */
+  tap() {
+    this.play("tap", { wet: 0.05 });
+  }
+
+  /** The colony's own voices, as they always were. */
+  private crowd(gain: number, delay: number, rate: number) {
+    const { ac, colony } = this;
+    if (!ac || !colony || !this.on) return;
+    const s = ac.createBufferSource();
+    s.buffer = colony;
+    s.playbackRate.value = rate;
+    const g = ac.createGain();
+    g.gain.value = gain;
+    s.connect(g).connect(this.master);
+    g.connect(this.large);
+    s.start(ac.currentTime + delay);
+    s.onended = () => g.disconnect();
   }
 
   /** The colony streaming past, at the very end. */
@@ -295,14 +406,17 @@ export class CaveSounds {
       [2.5, 0.92],
       [5, 1.06],
     ]) {
-      this.play("colony", { gain: 0.55, delay, rate });
-      this.play("wings", { gain: 0.9, delay: delay + 0.4, rate: rate * 0.9 });
+      this.crowd(0.55, delay, rate);
     }
-  }
-
-  /** Back to the title: only the cave itself. */
-  still() {
-    if (this.wings && this.ac) this.wings.gain.setTargetAtTime(0, this.ac.currentTime, 0.1);
+    for (let k = 0; k < 46; k++) {
+      this.play("wing", {
+        x: (Math.random() - 0.5) * 9,
+        gain: 0.5 + Math.random() * 0.5,
+        rate: 0.85 + Math.random() * 0.4,
+        delay: 0.3 + k * 0.15 + Math.random() * 0.1,
+        rank: 0,
+      });
+    }
   }
 
   setOn(on: boolean) {
@@ -321,3 +435,8 @@ export class CaveSounds {
     this.ac = null;
   }
 }
+
+const rel_ = (p: { x: number; y: number }, bat: { x: number; y: number }) => ({
+  x: p.x - bat.x,
+  y: p.y - bat.y,
+});
