@@ -257,6 +257,7 @@ export function SwingbackGame() {
       v.ghost = ghost ? (t, o) => ghostAt(ghost, t, o) : null;
       void v.wantGhost(!!ghost);
       sounds.place(r.look);
+      sounds.distance(r.id === "daily" ? 0.6 : 1 - (IDS.indexOf(r.id) + 0.5) / IDS.length);
       sounds.pause(false);
       setResult(null);
       setOpening(false);

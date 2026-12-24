@@ -1,0 +1,1 @@
+{ "extends": "./tsconfig.json", "include": ["src/app/swingback/*", "src/css.d.ts", "next-env.d.ts"], "compilerOptions": { "incremental": false, "noEmit": true } }
