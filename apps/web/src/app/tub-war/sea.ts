@@ -120,7 +120,9 @@ void main() {
   float here = eyeDepth(uv);
   float mine = -(viewMatrix * vec4(vPos, 1.0)).z;
   float thick = max(here - mine, 0.0);
-  vec2 bend = (viewMatrix * vec4(n.x, 0.0, n.z, 0.0)).xy * 0.11 * min(thick, 2.5) / (1.0 + mine * 0.09);
+  // Mostly the big shape of the wave: tiny ripples would tear the edges of things.
+  vec2 lean = mix(vN.xz, n.xz, 0.3);
+  vec2 bend = (viewMatrix * vec4(lean.x, 0.0, lean.y, 0.0)).xy * 0.11 * min(thick, 2.5) / (1.0 + mine * 0.09);
   float there = eyeDepth(uv + bend);
   // Never bend in something that stands in front of the water.
   if (there > mine) { uv += bend; thick = there - mine; }
@@ -345,10 +347,17 @@ export class Sea {
 /** A flat sheet over the water, only where there can be some. */
 function sheet(water: Water, place: PlaceId, dense: number): THREE.BufferGeometry {
   const p = PLACES[place];
-  const nx = water.nx * dense;
-  const nz = water.nz * dense;
   const step = CELL / dense;
-  const at = (i: number, k: number): [number, number] => [water.x0 + i * step, water.z0 + k * step];
+  const xs = Array.from({ length: water.nx * dense + 1 }, (_, i) => water.x0 + i * step);
+  const zs = Array.from({ length: water.nz * dense + 1 }, (_, k) => water.z0 + k * step);
+  if (place === "sea") {
+    // Out to the horizon: past the grid the sheet carries on at the level of its edge.
+    xs.unshift(-150, -70, -34, -18);
+    xs.push(18, 34, 70, 150);
+    zs.unshift(-150, -95, -60, -40, -28);
+  }
+  const nx = xs.length - 1;
+  const nz = zs.length - 1;
   const ids = new Int32Array((nx + 1) * (nz + 1)).fill(-1);
   const pos: number[] = [];
   const index: number[] = [];
@@ -356,16 +365,15 @@ function sheet(water: Water, place: PlaceId, dense: number): THREE.BufferGeometr
     const c = k * (nx + 1) + i;
     if (ids[c] < 0) {
       ids[c] = pos.length / 3;
-      const [x, z] = at(i, k);
-      pos.push(x, 0, z);
+      pos.push(xs[i], 0, zs[k]);
     }
     return ids[c];
   };
   for (let k = 0; k < nz; k++)
     for (let i = 0; i < nx; i++) {
-      const [x, z] = at(i + 0.5, k + 0.5);
-      if (inside(p, x, z) < -step * 1.2) continue;
-      if (place === "sea" && floor(p, x, z) > 1.6) continue;
+      const x = (xs[i] + xs[i + 1]) / 2;
+      const z = (zs[k] + zs[k + 1]) / 2;
+      if (place === "sea" ? floor(p, x, z) > 1.6 : inside(p, x, z) < -step * 1.2) continue;
       const a = vertex(i, k);
       const b = vertex(i + 1, k);
       const c = vertex(i, k + 1);

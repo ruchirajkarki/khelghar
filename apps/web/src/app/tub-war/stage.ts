@@ -93,6 +93,7 @@ export class Stage {
   private turn = 0;
   private wantTurn = 0;
   private zoom = 1;
+  private far = 1;
   /** Slow motion while something big happens, 1 is normal. */
   private pace = 1;
   /** A pretend player with its hand in the water, for the title screen. */
@@ -647,8 +648,20 @@ export class Stage {
     this.look.x += (tx - this.look.x) * k;
     this.look.z += (tz - this.look.z) * k;
     this.turn += (this.wantTurn - this.turn) * (now ? 1 : 1 - Math.exp(-dt * 7));
-    const back = (wide ? 11.2 : 13.4) * this.zoom;
-    const high = (wide ? 5.4 : 7.6) * this.zoom;
+    // Step back when the fleet spreads out, so nobody is cut off at the side.
+    let spread = 0;
+    for (const s of battle.ships)
+      if (
+        (s.side === "tin" || (s.side === "pirate" && s.body.z > z - 9)) &&
+        !s.body.sunk &&
+        !s.gone
+      )
+        spread = Math.max(spread, Math.abs(s.body.x - this.look.x) + s.spec.hull.long * 0.35);
+    const reach = Math.tan((camera.fov * Math.PI) / 360) * camera.aspect * 15;
+    const room = Math.min(1.5, Math.max(1, spread / reach));
+    this.far += (room - this.far) * (now ? 1 : 1 - Math.exp(-dt * 0.9));
+    const back = (wide ? 11.2 : 14) * this.zoom * this.far;
+    const high = (wide ? 5.4 : 7.9) * this.zoom * (0.35 + 0.65 * this.far);
     const a = this.turn;
     this.eye.set(this.look.x + Math.sin(a) * back, high, this.look.z + Math.cos(a) * back);
     camera.position.copy(this.eye);

@@ -214,7 +214,7 @@ export function stepWhale(b: Battle, w: Whale, dt: number) {
   const ox = body.x;
   const oz = body.z;
   body.x = clamp(body.x + Math.sin(w.heading) * speed * dt, -6, 6);
-  body.z = clamp(body.z + Math.cos(w.heading) * speed * dt, -13, 3);
+  body.z = clamp(body.z + Math.cos(w.heading) * speed * dt, -13, 0);
   const y = w.depth + s.eta * 0.6 * smooth(-2, 0, w.depth) - 0.3;
   const vy = (y - body.y) / dt;
   body.vx = (body.x - ox) / dt;

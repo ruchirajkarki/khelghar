@@ -76,7 +76,7 @@ ROOMS = dict(  # panorama, brightness, softness, warmth, which part is straight 
     sink=("kiara_interior", 1.25, 2.2, (1.04, 1, 0.94), 0.66),
     pool=("suburban_garden", 0.95, 1.4, (1, 1, 1), 0.33),
     barrel=("residential_garden", 0.8, 1.8, (0.94, 1, 1.04), 0.12),
-    fountain=("ladybrand_heritage_house", 1.6, 1.3, (1, 1, 1), 0.345),
+    fountain=("ladybrand_heritage_house", 1.6, 1.3, (0.62, 0.86, 1.75), 0.345),
     sea=("umhlanga_sunrise", 1.0, 0.8, (1, 1, 1), 0.595),
 )
 

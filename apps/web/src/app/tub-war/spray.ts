@@ -56,7 +56,7 @@ void main() {
   } else if (vKind < 1.5) {
     float s = smoothstep(1.0, 0.0, r + lump(vUv) * 0.45 * (1.0 - r * 0.5) + 0.08) * smoothstep(1.0, 0.7, r);
     c = uLight * 1.05 + uSunColor * 0.22;
-    a = s * 0.55 * (1.0 - vAge) * smoothstep(0.0, 0.12, vAge);
+    a = s * 0.34 * (1.0 - vAge) * smoothstep(0.0, 0.12, vAge);
   } else if (vKind < 2.5) {
     float s = smoothstep(1.0, 0.1, r + lump(vUv) * 0.5 * (1.0 - r * 0.5) + 0.08) * smoothstep(1.0, 0.7, r);
     c = (uLight * 0.62 + uSunColor * 0.18) * (0.75 + 0.35 * vUv.y);
@@ -306,7 +306,7 @@ void main() {
   vec4 p = projectionMatrix * viewMatrix * vec4(aAt.xyz, 1.0);
   // Same size on the screen wherever it is, so it can be read on a phone.
   vec2 s = vec2(projectionMatrix[0][0], projectionMatrix[1][1]) * aAt.w;
-  p.xy += position.xy * s * mix(p.w, 9.0, 0.35) * 0.055;
+  p.xy += position.xy * s * mix(p.w, 14.0, 0.12) * 0.05;
   p.z -= 0.02 * p.w;
   gl_Position = p;
 }

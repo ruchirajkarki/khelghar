@@ -26,9 +26,9 @@ for n in "$@"; do
     half=$((full / 2))
     node "$here/shrink.mjs" "$raw/${b}_orm.png" "$tmp/orm.png" "$half"
     node "$here/shrink.mjs" "$raw/${b}_normal.png" "$tmp/normal.png" "$((full > 1024 ? half : full))"
-    ktx create --format R8G8B8_SRGB --assign-tf srgb $LZ --qlevel 170 "$raw/${b}_color.png" "$t/${b}_color.ktx2"
-    ktx create --format R8G8B8_UNORM --assign-tf linear $LZ --qlevel 110 "$tmp/orm.png" "$t/${b}_orm.ktx2"
-    ktx create --format R8G8B8_UNORM --assign-tf linear $LZ --qlevel 180 "$tmp/normal.png" "$t/${b}_normal.ktx2"
+    ktx create --format R8G8B8_SRGB --assign-tf srgb $LZ --qlevel 120 "$raw/${b}_color.png" "$t/${b}_color.ktx2"
+    ktx create --format R8G8B8_UNORM --assign-tf linear $LZ --qlevel 80 "$tmp/orm.png" "$t/${b}_orm.ktx2"
+    ktx create --format R8G8B8_UNORM --assign-tf linear $LZ --qlevel 150 "$tmp/normal.png" "$t/${b}_normal.ktx2"
   done
 done
 du -sh "$m" "$t"
