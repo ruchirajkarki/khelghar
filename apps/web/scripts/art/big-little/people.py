@@ -103,7 +103,7 @@ def build(cfg):
         rig.fixed(join([b, b2, b3]), "eyes")
         lid = ball(r * 1.13, 2)
         keep = lid.v[lid.t].mean(1)
-        lid.t = lid.t[(keep[:, 1] > r * 0.36) & (keep[:, 2] > -r * 0.5)]
+        lid.t = lid.t[(keep[:, 1] > r * 0.24) & (keep[:, 2] > -r * 0.5)]
         paint(lid, "skin", skin * 0.86, 0.16)
         rig.fixed(lid.move(*(eye * [s, 1, 1] - [0, 0, 0.007 * e])), "lids")
         low = ball(r * 1.09, 2)
@@ -300,7 +300,7 @@ def clothes(rig, cfg, L):
         rig.tie(join([b, fl, bu]).turn(-0.12, "z").move(0.158 * k, hip - 0.02 * k, -0.02 * k), ["hips"], 3)
         st = np.array([(0.15, hip / k + 0.04, -0.015), (0.115, hip / k + 0.13, 0.085), (0.03, sh / k - 0.11, 0.108), (-0.07, sh / k + 0.012, 0.045), (-0.075, sh / k + 0.018, -0.03), (0.0, sh / k - 0.12, -0.112), (0.1, hip / k + 0.12, -0.1), (0.15, hip / k + 0.04, -0.03)]) * k
         rig.tie(tube(st, 0.009 * k, "leather", "#7a4527", 7, 0.3, flat=0.5), ["hips", "chest"], 4)
-        leg(0.052, 0.04, 0.034, "knit", "#c9b58f", 0.09, tris=420, crease=0.002)
+        leg(0.052, 0.04, 0.036, "knit", "#c9b58f", 0.09, 0.262 * k, 420, 0.002)
         boot(0.27 * k, "#b3261e")
     elif wear == "waistcoat":
         # Mimms: shirt, tweed waistcoat, bow tie, pinstripe trousers, spats.
@@ -308,19 +308,13 @@ def clothes(rig, cfg, L):
         f.bumps(folds(0.012 * k, 2))
         rig.tie(shape(f, 0.0075 * k, 3000, "linen", "#f3ecdc", 0.2), ["hips", "chest", *arms], 4)
         w = Clay()
-        w.egg((0, sh - 0.08 * k, -0.004 * k), (0.135 * k * (0.7 + 0.3 * g), 0.13 * k, 0.1 * k * (0.6 + 0.4 * g)), k=0.05 * k)
-        w.egg((0, hip + 0.1 * k, 0), (0.122 * k * g, 0.135 * k, 0.1 * k * g), k=0.07 * k)
+        w.egg((0, sh - 0.08 * k, -0.004 * k), (0.15 * k * (0.7 + 0.3 * g), 0.135 * k, 0.112 * k * (0.6 + 0.4 * g)), k=0.05 * k)
+        w.egg((0, hip + 0.09 * k, 0), (0.137 * k * g, 0.145 * k, 0.116 * k * g), k=0.07 * k)
         w.cone((sx * 0.95, sh + 0.03 * k, 0), (sx * 1.6, sh - 0.12 * k, 0), 0.05 * k, 0.05 * k, k=0.012 * k, cut=True, both=True)
         w.cone((0, neck + 0.05 * k, 0.06 * k), (0, sh - 0.13 * k, 0.13 * k), 0.07 * k, 0.012 * k, k=0.006 * k, cut=True)
         w.bumps(folds(0.004 * k, 5))
 
-        def weave(v, n):
-            c = np.tile(rgb(main), (len(v), 1))
-            a = (np.abs(((v[:, 0] / k * 26) % 1) - 0.5) < 0.09) | (np.abs(((v[:, 1] / k * 26) % 1) - 0.5) < 0.09)
-            c[a] = rgb(second)
-            return c
-
-        rig.tie(shape(w, 0.006 * k, 3200, "knit", main, 0.12, weave), ["hips", "chest"], 4)
+        rig.tie(shape(w, 0.006 * k, 3200, "knit", main, 0.12), ["hips", "chest"], 4)
         for i in range(4):
             rig.tie(ball(0.0085 * k, 1).scale((1, 1, 0.5)).move(0, sh - 0.14 * k - i * 0.045 * k, 0.107 * k), ["chest", "hips"], 4)
             paint(rig.parts[-1][0], "metal", BRASS)
@@ -332,7 +326,7 @@ def clothes(rig, cfg, L):
         for s, n in ((1, "L"), (-1, "R")):
             m_ = (np.array([sx, sh, 0]) * 0.45 + el * 0.55) * [s, 1, 1]
             rig.fixed(ring(0.052 * k, 0.006 * k, "metal", BRASS, 16, 6).turn(s * 0.48, "z").move(*m_), f"arm{n}")
-        leg(0.066, 0.05, 0.05, "knit", "#4b4a55", 0.16, ank * 0.9, 800, 0.01)
+        leg(0.056, 0.048, 0.048, "knit", "#4b4a55", 0.16, ank * 0.9, 800, 0.008)
         boot(0.1 * k, "#1e1a1a", "leather", r=0.92)
     elif wear == "uniform":
         f = torso(0.012 * k, hip - 0.05 * k, 0.012 * k, 1.05, 1.0)
@@ -354,14 +348,7 @@ def clothes(rig, cfg, L):
         f = torso(0.008 * k, knee - 0.04 * k if long else hip - 0.16 * k, 0.05 * k, 1.05, 0.96)
         f.bumps(lambda p: folds(0.008 * k, 7)(p) + 0.012 * k * np.sin(np.arctan2(p[:, 0], p[:, 2]) * 11) * smooth(hip, hip - 0.2 * k, p[:, 1]))
 
-        def print_(v, n):
-            c = np.tile(rgb(main), (len(v), 1))
-            if cfg.get("spots"):
-                a, _ = cells(v / k * 34, 3)
-                c[a < 0.26] = rgb(second)
-            return c
-
-        rig.tie(shape(f, 0.0075 * k, 4200, "linen", main, 0.2, print_), ["hips", "chest", *arms, "thighL", "thighR"], 4)
+        rig.tie(shape(f, 0.0075 * k, 4200, "linen", main, 0.2), ["hips", "chest", *arms, "thighL", "thighR"], 4)
         if cfg.get("apron", True):
             lo = knee - 0.0 * k if long else hip - 0.13 * k
 
@@ -374,33 +361,27 @@ def clothes(rig, cfg, L):
                 return np.stack([x, y, z], 1)
 
             rig.tie(sheet(ap, 14, 18, "linen", cfg.get("apronc", "#f3ecdc"), 0.2, two=True), ["hips", "chest", "thighL", "thighR"], 4)
-        leg(0.05, 0.043, 0.036, "knit", cfg.get("legs", "#6d6157"), 0.1, tris=420, crease=0.002)
+        leg(0.05, 0.043, 0.034, "knit", cfg.get("legs", "#6d6157"), 0.1, max(cfg.get("bootc", 0.1) - 0.012, 0.09) * k, 420, 0.002)
         boot(cfg.get("bootc", 0.1) * k, cfg.get("boot", "#4a2f22"), "leather" if cfg.get("bootc", 0.1) < 0.2 else "smooth")
     else:
         # A fisherman's jersey, or a child's.
-        f = torso(0.01 * k, hip - 0.045 * k, 0.006 * k, 1.06, 1.0)
+        f = torso(0.012 * k, hip - 0.055 * k, 0.03 * k, 1.06, 1.0)
         f.bumps(folds(0.009 * k, 8))
 
-        def stripe(v, n):
-            c = np.tile(rgb(main), (len(v), 1))
-            if cfg.get("stripes"):
-                c[(v[:, 1] / k * 22) % 1 < 0.42] = rgb(second)
-            return c
-
-        rig.tie(shape(f, 0.0075 * k, 3800, "knit", main, 0.1, stripe), ["hips", "chest", *arms], 4)
+        rig.tie(shape(f, 0.0075 * k, 3800, "knit", main, 0.1), ["hips", "chest", *arms], 4)
         rig.fixed(lathe([(0.055, 0), (0.063, 0.01), (0.06, 0.04), (0.05, 0.046)], "knit", main, 20, 0.08, flute=0.03, flutes=20).scale(k).move(0, neck - 0.018 * k, 0), "chest")
-        leg(0.066 * (0.6 + 0.4 * g), 0.052, 0.05, "linen", cfg.get("legs", "#3b4657"), 0.2, ank * 0.9, 800, 0.01)
+        leg(0.056 * (0.6 + 0.4 * g), 0.05, 0.048, "linen", cfg.get("legs", "#3b4657"), 0.2, ank * 0.9, 800, 0.01)
         boot(cfg.get("bootc", 0.1) * k, cfg.get("boot", "#3a2c22"), "leather" if cfg.get("bootc", 0.1) < 0.2 else "smooth")
 
 
 PEOPLE = dict(
     juno=dict(tall=1.4, hair="bob", hairc="#241710", wear="duffle", main="#2b7077", second="#e0a42c", iris="#4a2c16", face=4200, head=1.06),
-    mimms=dict(tall=1.78, girth=0.8, leg=1.08, head=0.86, hair="fringe", hairc="#b9b2a4", tache=1.0, hat="boater", wear="waistcoat", main="#7a5b34", second="#a9834a", iris="#4d6a78", nose=1.7, jaw=0.86, old=0.8),
+    mimms=dict(tall=1.78, girth=0.8, leg=1.08, head=0.86, hair="fringe", hairc="#b9b2a4", tache=1.0, hat="boater", wear="waistcoat", main="#6b5130", iris="#4d6a78", nose=1.7, jaw=0.86, old=0.8),
     constable=dict(tall=1.72, girth=1.35, belly=1.0, head=0.88, hair="short", hairc="#6b4a30", tache=0.2, hat="helmet", wear="uniform", main="#27324a", iris="#54707c", nose=1.25, jaw=1.15),
-    baker=dict(tall=1.58, girth=1.35, belly=0.8, head=0.94, hair="bun", hairc="#8a4a26", hat="baker", wear="apron", main="#c9695a", second="#f4e6cf", spots=1, iris="#4f6b3c", jaw=1.1, old=0.3),
+    baker=dict(tall=1.58, girth=1.35, belly=0.8, head=0.94, hair="bun", hairc="#8a4a26", hat="baker", wear="apron", main="#c9695a", iris="#4f6b3c", jaw=1.1, old=0.3),
     nan=dict(tall=1.46, girth=1.05, head=1.0, hair="bun", hairc="#cfc9be", hat="sou", wear="dress", main="#3f5d74", apron=True, apronc="#8a7a5c", iris="#5a7a86", nose=1.25, old=1.4, bootc=0.26, boot="#2f3b36"),
     carter=dict(tall=1.7, girth=1.1, head=0.9, hair="short", hairc="#1a1310", hat="cap", hatc="#6a5a48", wear="jersey", main="#d8cfb8", iris="#3a2416", legs="#4a4238"),
-    girl=dict(tall=1.12, girth=0.95, head=1.2, hair="plaits", hairc="#b5652c", wear="jersey", main="#f0e8d6", second="#b3322a", stripes=1, iris="#4c7a5a", legs="#3f5d74", bootc=0.18, boot="#d9a02c"),
+    girl=dict(tall=1.12, girth=0.95, head=1.2, hair="plaits", hairc="#b5652c", wear="jersey", main="#b3322a", iris="#4c7a5a", legs="#3f5d74", bootc=0.18, boot="#d9a02c"),
 )
 
 

@@ -961,6 +961,7 @@ const four: Chapter = {
     },
     {
       id: "squeak",
+      space: "duck",
       say: "Ride the draught and jump on the squeaker",
       save: { x: DUCK.x + 1.3, y: DUCK.y + 0.1, z: DUCK.z + 0.6, size: TINY },
       goal: { x: DUCK.x, y: DUCK.squeaker, z: DUCK.z, r: 0.34, tall: 0.12 },
@@ -1464,6 +1465,7 @@ const six: Chapter = {
     },
     {
       id: "little",
+      space: "model",
       say: "He's awake. Keep moving, and watch for the shadow",
       save: { x: 0, y: ROAD, z: 24, size: NORMAL, face: Math.PI },
       cut: say([0, 6, -6], [3, 2.4, 27], 3, "Osbert Mimms", "There's a mouse in my High Street."),
@@ -1475,6 +1477,7 @@ const six: Chapter = {
     },
     {
       id: "anchor",
+      space: "model",
       say: "Take back what's ours. The harbour anchor, at the end of the jetty",
       save: { x: 0, y: streetY(-26), z: -26, size: NORMAL, face: 0 },
       begin(g) {
@@ -1489,6 +1492,7 @@ const six: Chapter = {
     },
     {
       id: "sign",
+      space: "model",
       say: "The inn's sign, up on a market awning. Bounce for it",
       save: { x: -28, y: 1.05, z: 44, size: NORMAL, face: Math.PI },
       begin(g) {
@@ -1509,6 +1513,7 @@ const six: Chapter = {
     },
     {
       id: "steeple",
+      space: "model",
       say: "The lighthouse! He's stood it by the church",
       save: { x: 0, y: streetY(-26), z: -26, size: NORMAL, face: Math.PI },
       begin: (g) => {
@@ -1598,3 +1603,41 @@ function handDown(g: Game, every: number): boolean {
 
 export const CHAPTERS: Chapter[] = [one, two, three, four, five, six];
 export type { Beat };
+
+
+const look = (id: string, at: P3, from: P3, time: number, text: string, begin?: (g: Game) => void): Beat => ({ id, say: "", cut: { at, from, time, text }, begin, tick: () => true });
+
+/** How it all turned out. Nothing to do but watch. */
+export const ENDING: Chapter = {
+  id: "ending",
+  number: 0,
+  title: "The regatta",
+  about: "",
+  light: "dusk",
+  start: { x: -1.6, y: ROAD, z: 25.2, size: NORMAL, face: 0 },
+  allowed: [false, true, false],
+  gold: 0,
+  silver: 0,
+  areas: [],
+  setup(g) {
+    g.add("bell", "bell", 0, 3.72, 27.5);
+    g.add("cakepocket", "cake", 0, ROAD, 13.5, { s: 6 });
+    for (const [i, x, z] of [
+      [0, -36, 40],
+      [1, 20, 44],
+      [2, -8, 40],
+    ])
+      g.add(`boat${i}`, "fishingboat", x, 0, z, { c: i, t: i * 0.7 });
+    g.add("hands", "clockhands", 0, 22.2, -69.1);
+    g.add("mimmsguide", "mimmsstand", 1.6, ROAD, 25.6, { t: 0.3 });
+  },
+  beats: [
+    look("e1", [0, 3.4, 27.5], [-5, 4.4, 21], 5.5, "They held the regatta a week late, with all three boats, and rang the bell for it.", (g) => g.say("bellring", { x: 0, y: 3.4, z: 27.5 })),
+    look("e2", [-6, 1.2, 40], [6, 4.5, 26], 5.5, "Old Nan won by a length. Nan says two."),
+    look("e3", [0, 22, -70], [11, 25, -52], 5.5, "The clock runs four minutes fast now. Nobody has the heart to mention it."),
+    look("e4", [74, 4, 24], [58, 7, 18], 5.5, "The horses are home. One of them still smells of the sea.", (g) => g.say("music", { x: 74, y: 3, z: 24 })),
+    look("e5", [1.4, 2.4, 25.6], [-1.2, 2.7, 29.4], 6, "Osbert Mimms opened his attic to visitors. Little Tidewick, tuppence, and he'll show you your own front door."),
+    look("e6", [-1.6, 2.2, 25.2], [-3.9, 2.5, 28.2], 6, "And the whistle went back where it was borrowed from. Most of the time."),
+    look("e7", [0, 6, -4], [0, 9, 44], 7, "The end."),
+  ],
+};

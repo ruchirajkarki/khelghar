@@ -49,7 +49,7 @@ def kerbs(x0, x1, z, y0, y1, seed, wide=0.16, inward=1, wet=False):
             L = x1 - x
         b = box(x + 0.004, x + L - 0.004, y0, y1, z, z + wide * inward, "stone", rgb("#b3aa9a") * r.uniform(0.85, 1.12), 0.018, 0.9)
         if wet:
-            b = dice(b, 0.06)
+            b = dice(b, 0.085)
             q = fbm(b.v * 9, 4, seed)
             # Chips and dips on the face the water runs by, never standing proud.
             b.v -= b.n * (np.maximum(0, q * 0.012 + 0.004) + smooth(0.55, 0.2, np.abs(fbm(b.v * 3.1, 3, 5))) * 0.004)[:, None]
@@ -106,7 +106,7 @@ def streets():
     out["streets"] = join(S)
     # The gutter itself: a silt bed between wet stone banks.
     g = []
-    bed = sheet(lambda u, v: np.stack([-46 + 32 * u, np.full_like(u, 1.0), 10 + 0.36 * v], 1), 400, 8, "gravel", "#8a8076")
+    bed = sheet(lambda u, v: np.stack([-46 + 32 * u, np.full_like(u, 1.0), 10 + 0.36 * v], 1), 300, 6, "gravel", "#8a8076")
     if bed.n[:, 1].mean() < 0:
         bed.t, bed.n = bed.t[:, ::-1], -bed.n
     e = fbm(bed.v * 11, 4, 3)
@@ -408,6 +408,19 @@ def shaded(m, tree, far, rays=36, lift=2e-3):
     return m
 
 
+def split(m, cell):
+    """Cut a long piece into lengths along x, so only the near one is drawn finely."""
+    k = np.floor(m.v[m.t].mean(1)[:, 0] / cell).astype(int)
+    out = []
+    for c in np.unique(k):
+        t = m.t[k == c]
+        use, inv = np.unique(t, return_inverse=True)
+        q = M(m.v[use], inv.reshape(-1, 3), m.n[use], m.uv[use], m.col[use], m.lay[use], m.lb[use], m.mx[use])
+        q.ao = m.ao[use]
+        out.append(q)
+    return out
+
+
 def save(folder, name, m, **info):
     np.savez(f"{folder}/{name}.npz", v=m.v.astype(F), t=m.t.astype(np.uint32), n=m.n.astype(F), uv=m.uv.astype(F), col=m.col.astype(F), lay=m.lay, lb=m.lb, mx=m.mx.astype(F), ao=m.ao.astype(F))
     RAW[name] = dict(tris=len(m.t), verts=len(m.v), lo=m.v.min(0).tolist(), hi=m.v.max(0).tolist(), **info)
@@ -458,6 +471,12 @@ def main(path, out):
     tree = Tree(v, np.concatenate(T))
     say("tree", b, sum(len(x) for x in T))
     for k, m in chunks.items():
+        if k == "gutter":
+            m = shaded(m, tree, 0.22)
+            for i, q in enumerate(split(m, 4.0)):
+                save(out, f"gutter{i}", q, kind="tiny")
+            say(k, len(m.t))
+            continue
         reach = {"gutter": 0.22, "cove": 1.2, "land": 7}.get(k, 2.6)
         save(out, k, shaded(m, tree, reach), kind="ground" if k in ("streets", "highstreet", "land", "hills") else "part")
         say(k, len(m.t))
@@ -475,7 +494,7 @@ def main(path, out):
     from props import PROPS as Q
 
     many = dict(bottle=3, fishingboat=3, wagon=4, banner=4)
-    for n in ("rollingpin crownwheel peg bob greatwheel buoy carousel rib squeaker bell whistle leaf toyarch toywall cake key washing bottle fishingboat paperboat engine wagon banner trunks handle anchor innsign clockhands pebble duckflat modeltable barrel crate").split():
+    for n in ("rollingpin crownwheel peg bob greatwheel buoy carousel rib squeaker bell whistle leaf toyarch toywall cake key washing bottle fishingboat paperboat engine wagon banner trunks handle anchor innsign clockhands pebble duckflat modeltable barrel crate parcel").split():
         for c in range(many.get(n, 1)):
             m = Q[n](c) if n in many or n == "pebble" else Q[n]()
             size = np.linalg.norm(m.v.max(0) - m.v.min(0))

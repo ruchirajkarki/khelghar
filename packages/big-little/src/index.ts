@@ -15,3 +15,5 @@ export { BAKERY } from "./places/bakery";
 export { CLOCK } from "./places/clock";
 export { DUCK } from "./places/duck";
 export { CAROUSEL, COVE, LIGHT, PIER } from "./places/shore";
+export * from "./daily";
+export { GUTTER_WATER } from "./places/gutter";

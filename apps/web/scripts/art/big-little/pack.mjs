@@ -201,8 +201,8 @@ group(
     ...house.map((n) => [n, { name: n.slice(0, -2), kind: "house", lod: +n.at(-1) }, []]),
   ],
 );
-group("gutter", [["gutter", { name: "gutter", kind: "tiny" }, [0.4, 0.1]]]);
+group("gutter", names.filter((n) => n.startsWith("gutter")).map((n) => [n, { name: n, kind: "tiny" }, [0.4, 0.1]]));
 group("cove", [["cove", { name: "cove", kind: "tiny" }, [0.4, 0.08]]]);
-for (const n of names.filter((n) => n.startsWith("room_"))) group(n, [[n, { name: n, kind: "room" }, [0.4]]]);
+for (const n of names.filter((n) => n.startsWith("room_"))) group(n, [[n, { name: n, kind: "room" }, [0.42]]]);
 for (const n of names.filter((n) => n.startsWith("m_"))) group(n.slice(2), [[n, { name: n.slice(2), kind: "model" }, [0.35, 0.1]]]);
 console.log("total", (total / 1024).toFixed(0), "KB");

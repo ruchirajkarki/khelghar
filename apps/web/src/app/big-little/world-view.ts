@@ -44,13 +44,15 @@ interface Chunk {
 
 /** What each chapter needs before it starts, beyond the town itself. */
 const CAST: Record<string, string[]> = {
-  whistle: ["juno", "mimms", "trike", "bell", "whistle", "leaf", "toyarch", "toywall", "pebble", "barrel"],
+  whistle: ["juno", "parcel", "mimms", "trike", "bell", "whistle", "leaf", "toyarch", "toywall", "pebble", "barrel"],
   bakery: ["juno", "mimms", "cat", "major", "cake", "rollingpin", "bakerydoor", "catflap", "key"],
   clock: ["juno", "mimms", "gull", "cockerel", "washing", "crownwheel", "greatwheel", "peg", "bob", "clockhands", "pebble"],
   harbour: ["juno", "mimms", "duck", "duckflat", "bottle0", "bottle1", "bottle2", "fishingboat0", "fishingboat1", "fishingboat2", "paperboat", "rib", "squeaker"],
   fair: ["juno", "mimms", "horse", "engine", "wagon0", "wagon1", "wagon2", "wagon3", "banner0", "banner1", "banner2", "banner3", "trunks", "handle", "carousel", "barrel"],
+  ending: ["juno", "mimms", "bell", "cake", "fishingboat0", "fishingboat1", "fishingboat2", "clockhands", "carousel", "parcel"],
   model: ["juno", "mimms", "anchor", "innsign", "lighthousetoy", "modeltable", "bell", "cake"],
 };
+const ROOMS: Record<string, string[]> = { whistle: ["gutter"], bakery: ["room_bakery"], clock: ["room_clock"], harbour: ["cove", "room_duck"], fair: [], ending: [], model: ["room_attic", "gutter"] };
 const FOLK = ["constable", "baker", "nan", "carter", "girl"];
 
 export class WorldView {
@@ -239,12 +241,11 @@ export class WorldView {
 
   /** Everything the first moments need. `tell` hears how far along it is, 0 to 1. */
   async prepare(chapter: string, light: keyof typeof MOODS, tell: (share: number) => void) {
-    const rooms: Record<string, string[]> = { whistle: ["gutter"], bakery: ["room_bakery"], clock: ["room_clock"], harbour: ["cove", "room_duck"], fair: [], model: ["room_attic", "gutter"] };
     const jobs = [
       this.shared.uColour.value ? Promise.resolve() : this.surfaces(false),
       this.file("town"),
       this.setMood(MOODS[light]),
-      ...(rooms[chapter] ?? ["gutter"]).map((n) => this.file(n)),
+      ...(ROOMS[chapter] ?? ["gutter"]).map((n) => this.file(n)),
       ...(CAST[chapter] ?? CAST.whistle).map((n) => this.file(n)),
     ];
     let done = 0;
@@ -722,7 +723,7 @@ export class WorldView {
 
   /** Models that need a body: a sleeping Mimms, a gull on a chimney. */
   private standIn(name: string): THREE.Object3D | null {
-    const body: Record<string, string> = { mimmsasleep: "mimms", mimmssit: "mimms", gullsit: "gull", duck: "duck" };
+    const body: Record<string, string> = { mimmsasleep: "mimms", mimmssit: "mimms", mimmsstand: "mimms", gullsit: "gull", duck: "duck" };
     if (body[name]) {
       const p = this.puppet(body[name]);
       if (!p) return null;
@@ -734,6 +735,7 @@ export class WorldView {
         p.root.position.y = -0.17;
         o.userData.walker = new Walker(p);
       }
+      if (name === "mimmsstand") o.userData.walker = new Walker(p);
       o.userData.puppet = p;
       return o;
     }
@@ -741,7 +743,7 @@ export class WorldView {
   }
   private idle(p: Puppet, name: string, dt: number, data: Record<string, unknown>) {
     if (name === "gullsit") poseGull(p, 0, 0, this.t);
-    else if (data.walker) (data.walker as Walker).update("sit", dt, name === "mimmsasleep" ? this.t * 0.4 : this.t);
+    else if (data.walker) (data.walker as Walker).update(name === "mimmsstand" ? "wave" : "sit", dt, name === "mimmsasleep" ? this.t * 0.4 : this.t);
     else if (name === "duck") {
       p.root.rotation.z = 0.35;
       bend(p, "head", 0.2, 0.2 * Math.sin(this.t * 0.8), 0.2);

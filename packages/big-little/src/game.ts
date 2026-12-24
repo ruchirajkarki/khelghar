@@ -52,6 +52,8 @@ export interface Beat {
   goal?: Goal | ((g: Game) => Goal | null);
   need?: Size;
   save?: Save;
+  /** Where it happens, if not in the town itself. */
+  space?: Space;
   route?: Way[] | ((g: Game) => Way[]);
   begin?(g: Game): void;
   /** Every tick; true when the beat is done. */
@@ -172,6 +174,29 @@ export class Game {
   readonly say = (type: string, more: Record<string, unknown> = {}) => {
     this.events.push({ type, ...more });
   };
+
+  /** Pick a chapter up again partway: everything before that beat has happened, at once. */
+  skipTo(beat: number, time = 0, falls = 0) {
+    const to = Math.min(beat, this.chapter.beats.length - 1);
+    for (let i = 0; i < to; i++) {
+      if (i > 0) this.chapter.beats[i].begin?.(this);
+      this.ride = null;
+      this.runner = null;
+      this.duel = null;
+      this.chapter.beats[i].end?.(this);
+      if (this.chapter.beats[i].save) this.save = this.chapter.beats[i].save as Save;
+    }
+    this.space = to > 0 && this.chapter.beats[to].space ? (this.chapter.beats[to].space as Space) : "town";
+    this.beat = to;
+    this.cut = null;
+    this.cutLeft = 0;
+    this.clock = time;
+    this.falls = falls;
+    if (this.chapter.beats[to].save) this.save = this.chapter.beats[to].save as Save;
+    this.put(this.save);
+    this.enter();
+    this.events = [];
+  }
 
   get now(): Beat {
     return this.chapter.beats[Math.min(this.beat, this.chapter.beats.length - 1)];

@@ -1,8 +1,8 @@
 /** Follow one simulated player closely: trace.ts chapter beat [skill] [seed] [every] [seconds] */
-import { CHAPTERS, Game, makeTown, Pilot, SKILLS } from "../src";
+import { CHAPTERS, dailyRound, Game, makeTown, Pilot, SKILLS } from "../src";
 
 const [c = "1", beat = "", skill = "expert", seed = "1", every = "15", secs = "20"] = process.argv.slice(2);
-const g = new Game(CHAPTERS[+c - 1], makeTown());
+const g = new Game(c.includes("-") ? dailyRound(c) : CHAPTERS[+c - 1], makeTown());
 const p = new Pilot(SKILLS[skill as keyof typeof SKILLS], +seed);
 const q = p as unknown as { i: number };
 let shown = 0;

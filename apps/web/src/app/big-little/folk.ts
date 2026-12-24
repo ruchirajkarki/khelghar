@@ -54,6 +54,13 @@ const PLACES: Record<string, Spot[]> = {
     { who: "nan", x: 62, y: 1.6, z: 33.9, face: Math.PI, idle: "stand" },
     { who: "baker", x: 14, y: R, z: 9.7, face: 0.3, idle: "wave" },
   ],
+  ending: [
+    { who: "nan", x: -3.4, y: R, z: 22.6, face: 0.4, idle: "cheer" },
+    { who: "constable", x: 3.6, y: R, z: 23.6, face: 0.2, idle: "write" },
+    { who: "baker", x: -5.2, y: R, z: 24.6, face: 0.7, idle: "wave" },
+    { who: "carter", x: 4.8, y: R, z: 26.6, face: -0.4, idle: "cheer" },
+    { who: "girl", x: -3.0, y: R, z: 27.0, face: 0.6, idle: "cheer" },
+  ],
   model: [
     { who: "nan", x: -7, y: R, z: 26.4, face: 2.8, idle: "gasp" },
     { who: "baker", x: -4.8, y: R, z: 1.4, face: 0.3, idle: "gasp" },

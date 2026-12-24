@@ -66,3 +66,4 @@ export const LEAF_ROCKS: [number, number, number][] = [
   [-36.2, 10.2, 0.035],
   [-37.4, 10.3, 0.045],
 ];
+export const GUTTER_WATER = GUTTER.water;
