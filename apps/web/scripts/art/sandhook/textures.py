@@ -25,10 +25,10 @@ def put(x, name):
     Image.fromarray((np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8)).save(f"{RAW}/{name}.png")
 
 
-n = load("aerial_beach_01_n", 1024)
+n = load("aerial_beach_01_n", 512)
 x, y = n[..., 0] * 2 - 1, n[..., 1] * 2 - 1
 # Take the broad tilt out, so only ripples are left and nothing repeats.
-x, y = x - gaussian_filter(x, 90, mode="wrap"), y - gaussian_filter(y, 90, mode="wrap")
+x, y = x - gaussian_filter(x, 45, mode="wrap"), y - gaussian_filter(y, 45, mode="wrap")
 k = 0.5 / np.percentile(np.hypot(x, y), 97)
 put(np.stack([x * k * 0.5 + 0.5] * 3 + [y * k * 0.5 + 0.5], -1), "ripple")
 

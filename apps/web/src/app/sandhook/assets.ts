@@ -159,7 +159,7 @@ export class Assets {
     const low = this.small ? "-low" : "";
     const [a, b, close] = await Promise.all([
       this.texture(`${name}-colour${low}`),
-      this.texture(`${name}-relief${low}`),
+      this.texture(`${name}-relief`),
       options.tiles && !this.small ? this.texture("hide") : undefined,
     ]);
     return skinMaterial(a, b, { ...options, close });

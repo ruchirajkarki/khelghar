@@ -44,7 +44,7 @@ def build(name, c, raider=False):
         r = np.hypot((p[:, 0] + 0.012 + 0.02 * y) / 0.86, p[:, 2]) - (0.158 + 0.088 * y + w)
         d = np.maximum(np.abs(r) - 0.011, np.maximum(long + 0.012 * np.sin(p[:, 2] * 30) - p[:, 1], p[:, 1] - 1.0))
         # Open down the front and up the back.
-        return (np.maximum(d, 0.012 + 0.05 * y - np.abs(p[:, 2]) + np.where(p[:, 0] > 0, 0, 9)) * 0.85).astype(F)
+        return (np.maximum(d, 0.012 + 0.05 * y - np.abs(p[:, 2]) - np.where(p[:, 0] > 0, 0, 9)) * 0.85).astype(F)
 
     skirt.bound = (A(-0.02, 0.8, 0), 0.36)
 
@@ -189,7 +189,7 @@ def build(name, c, raider=False):
 
 
 LOOKS = dict(
-    rider=dict(face="#8a5a3c", lip="#7d4536", coat="#8e3a26", trouser="#3d4757", wrap="#c9b48a", scarf="#d08a2a", sash="#26656a", bind="#cdb88f", leather="#5c3820", glove="#6b4326", sole="#2a1c12", lens="#7a4a12", rope="#c2a878", trim="#ecd9a0"),
+    rider=dict(face="#8a5a3c", lip="#7d4536", coat="#8e3a26", trouser="#3d4757", wrap="#c9b48a", scarf="#d08a2a", sash="#26656a", bind="#ab9468", leather="#5c3820", glove="#6b4326", sole="#2a1c12", lens="#7a4a12", rope="#c2a878", trim="#ecd9a0"),
     raider=dict(face="#9a6a48", lip="#7d4536", coat="#3f3f42", trouser="#5a4634", wrap="#7c705f", scarf="#7d2420", sash="#6b5a3a", bind="#8d7c60", leather="#33241a", glove="#2c211a", sole="#1d1510", lens="#281505", rope="#9b8763", trim="#a89a7c"),
 )
 if __name__ == "__main__":

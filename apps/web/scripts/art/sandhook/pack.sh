@@ -29,14 +29,12 @@ for n in ${*:-$all}; do
     size=2048
     case $n in rider | raider | camp) size=1024 ;; esac
     pic colour "$raw/$n" "$tmp/a.png" $size
-    pic relief "$raw/$n" "$tmp/b.png" $size
-    colour "$tmp/a.png" "$t/$n-colour.ktx2" 170
-    relief "$tmp/b.png" "$t/$n-relief.ktx2" 190
-    # Half as big, for small phones.
+    colour "$tmp/a.png" "$t/$n-colour.ktx2" 130
+    # Half as big, for small phones. Relief is the same for everyone: finer skin is laid over it close by.
     pic colour "$raw/$n" "$tmp/a.png" $((size / 2))
-    pic relief "$raw/$n" "$tmp/b.png" $((size / 2))
-    colour "$tmp/a.png" "$t/$n-colour-low.ktx2" 170
-    relief "$tmp/b.png" "$t/$n-relief-low.ktx2" 190
+    colour "$tmp/a.png" "$t/$n-colour-low.ktx2" 130
+    pic relief "$raw/$n" "$tmp/b.png" 1024
+    relief "$tmp/b.png" "$t/$n-relief.ktx2" 180
     ;;
   esac
   # Lighter bodies for the herd and for small phones.
