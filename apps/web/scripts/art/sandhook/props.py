@@ -261,6 +261,20 @@ def gear():
         b.add(ring((0.04, y, 0), 0.05, 0.016, "y", 10), "x", 0.006, skin="rope")
     b.detail = rough_metal(0.4)
     s.put("pole", b, (-0.5, -0.55, -0.5), (0.5, 4.0, 0.5), 0.03, 620, 0.125, sandy=0.5)
+    # Raiders' barrier: sharpened stakes lashed crosswise with a net of rope between.
+    b = Body(0.8)
+    b.add(limb([(0, 1.5, -3.1), (0, 1.55, 3.1)], 0.13), "x", 0.03, skin="wood")
+    for i in range(7):
+        z = -2.7 + i * 0.9
+        k = 1 if i % 2 else -1
+        b.add(limb([(k * 1.35, -0.35, z), (0, 1.5, z), (-k * 1.25, 3.2, z + 0.1)], [0.1, 0.105, 0.02]), "x", 0.03, skin="wood")
+        b.add(ring((0, 1.52, z), 0.2, 0.04, "x", 10), "x", 0.015, skin="rope")
+    for i in range(6):
+        b.add(limb([(-0.7, 2.5, -2.9 + i * 0.95), (-0.45, 1.1, -2.45 + i * 0.95), (-0.75, 0.1, -2.9 + i * 0.95)], 0.036), "x", 0.01, skin="rope")
+    for y in (0.6, 1.2, 1.9, 2.4):
+        b.add(limb([(-0.62, y, -3.0), (-0.5, y - 0.12, 0), (-0.62, y, 3.0)], 0.036), "x", 0.01, skin="rope")
+    b.detail = rough_metal(0.8)
+    s.put("net", b, (-1.6, -0.4, -3.3), (1.6, 3.4, 3.3), 0.05, 1500, 0.125, tint=dict(wood="#5b4030"))
     # The cairn a relic waits on.
     b = Body(0.6)
     for i in range(12):

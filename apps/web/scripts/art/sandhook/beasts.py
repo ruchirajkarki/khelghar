@@ -153,26 +153,41 @@ def eye_paint(at, look, r, iris, inner, white, pupil=(0.16, 0.42), blind=False):
 
 
 def lids(body, at, r, look, skin, low=-0.5, high=0.34):
-    """Real eyelids: two pieces of shell over the ball. The top one hangs from its own bone and blinks."""
-    look = np.asarray(look, F) / np.linalg.norm(look)
+    """Eyelids for this eye: made as clean curved pieces in `finish`, not melted in."""
+    body.lids = dict(at=np.asarray(at, F), r=r, look=look, skin=skin, low=low, high=high)
+
+
+def lid(o, top):
+    """One piece of shell over the ball, thick at its edge, running back under the brow."""
+    look = np.asarray(o["look"], F) / np.linalg.norm(o["look"])
     side = np.cross(look, [0, 1, 0])
     side /= np.linalg.norm(side)
     up = np.cross(side, look)
-
-    def half(top):
-        def f(p):
-            q = (p - at) / r
-            d = np.linalg.norm(q, axis=1)
-            u, v = q @ side, q @ up
-            # The edge curves down towards the corners of the eye.
-            edge = (high - 0.42 * u * u - v) if top else (v - low - 0.38 * u * u)
-            return (np.maximum(np.maximum(np.abs(d - 1.13) - 0.09, edge), -0.1 - q @ look) * r * 0.85).astype(F)
-
-        f.bound = (np.asarray(at, F), 1.3 * r)
-        return f
-
-    body.add(half(True), "lid", 0.07 * r, True, skin, late=True)
-    body.add(half(False), "head", 0.07 * r, True, skin, late=True)
+    n, k = (30, 12) if o["r"] > 2 else (16, 8)
+    V = []
+    for j in range(k + 1):
+        t = j / k
+        for i in range(n + 1):
+            u = (i / n * 2 - 1) * 1.02
+            edge = (o["high"] - 0.42 * u * u) if top else (o["low"] + 0.38 * u * u)
+            # From the wet edge, round its lip, and back over the ball.
+            a0 = np.arcsin(np.clip(edge, -0.95, 0.95))
+            back = (1.75 if top else -1.6) - a0 * 0.15
+            a = a0 + (back - a0) * max(0, t - 0.12) / 0.88
+            rad = o["r"] * np.interp(t, [0, 0.06, 0.14, 0.3, 1], [1.02, 1.1, 1.17, 1.2, 1.34])
+            w = np.sqrt(max(0.0, 1 - min(1, u * u)))
+            d = side * u + (look * np.cos(a) + up * np.sin(a)) * max(w, 0.12)
+            V.append(o["at"] + d / np.linalg.norm(d) * rad)
+    T = []
+    for j in range(k):
+        for i in range(n):
+            q = j * (n + 1) + i
+            T += [(q, q + 1, q + n + 2), (q, q + n + 2, q + n + 1)]
+    U = [(0.02 + 0.96 * i / n, 0.02 + 0.96 * j / k) for j in range(k + 1) for i in range(n + 1)]
+    m = Mesh(np.array(V, F), T, np.array(U, F))
+    if np.einsum("ij,ij->i", m.n, m.v - o["at"]).sum() < 0:
+        m = Mesh(m.v, m.t[:, ::-1], m.uv)
+    return m
 
 
 def finish(b, body, lo, hi, paint, faces, step, eye=None, extra=None, tex=0.8, eyes=None, views=None):
@@ -193,6 +208,17 @@ def finish(b, body, lo, hi, paint, faces, step, eye=None, extra=None, tex=0.8, e
         if e.get("twin", True):
             # The other side uses the same picture.
             t = ball.moved(np.diag([1, 1, -1]))
+            parts.append(t)
+    o = body.lids
+    for top in (True, False):
+        m2 = lid(o, top)
+        w = tex + 0.004
+        creased = lambda p: 0.02 * o["r"] * (np.abs(np.sin(np.linalg.norm(p - o["at"], axis=1) / o["r"] * 60)) + 2 * fbm(p, 5 / o["r"], 3, 3))
+        at.add(m2, (w, y + 0.004, side * 0.5), bend=creased, fine=0.01 * o["r"], paint=lambda p, n, k: {**paint(p, n, k * 0.92, {o["skin"]: np.ones(len(p), F)}), "ao": 0.9})
+        y += side * 0.5
+        for twin in (False, True):
+            t = m2.moved(np.diag([1, 1, -1])) if twin else m2
+            t.w = np.eye(len(names), dtype=F)[[names.index(("lid.l" if twin else "lid.r") if top else "head")]].repeat(len(t.v), 0)
             parts.append(t)
     whole = join(*parts)
     g = Gltf()
@@ -413,7 +439,7 @@ def tarrow():
     back along it, a dip in the back you could sleep in."""
     line = lambda x: float(np.interp(x, [-20, -7, -5.4, -4.0, -2.6, -1.4, 0], [0, 0, 0.75, 2.0, 3.1, 3.55, 3.3]))
     b = Beast("tarrow", 3.0, 3.4, 9, line)
-    c = C(coat="#b98a5a", saddle="#6e4124", cream="#ead9b8", mane="#4a2c1b", horn="#5c4a3a", hornt="#1f1712", nose="#6b4c40", hoof="#33271f", sand="#d2b184")
+    c = C(coat="#b98a5a", saddle="#6e4124", cream="#c9b087", mane="#4a2c1b", horn="#5c4a3a", hornt="#1f1712", nose="#6b4c40", hoof="#33271f", sand="#d2b184")
     b.bone("jaw", "head", (-2.35, 2.95, 0))
     b.bone("lid", "head", (-1.96, 3.58, 0.43), True)
     b.bone("ear", "head", (-2.75, 3.95, 0.5), True)
@@ -439,7 +465,7 @@ def tarrow():
     body.cut(limb([(-0.5, 2.66, 0), (-0.9, 2.78, 0.26), (-1.6, 2.95, 0.4)], [0.035, 0.03, 0.02]), 0.06, True)
     # Horns, ringed, swept back and out.
     body.add(limb([(-2.2, 3.95, 0.24), (-2.6, 4.5, 0.4), (-3.4, 4.95, 0.68), (-4.4, 5.05, 1.0), (-5.4, 4.85, 1.12)], [0.21, 0.19, 0.155, 0.1, 0.025]), "head", 0.08, True, "horn")
-    body.add(limb([(-2.7, 3.92, 0.42), (-3.05, 4.05, 0.85), (-3.3, 3.95, 1.25)], [0.1, 0.17, 0.03], (1, 1.2, 0.5)), "ear", 0.08, True, "face")
+    body.add(limb([(-2.65, 3.9, 0.4), (-3.0, 4.02, 0.8), (-3.3, 3.9, 1.3)], [0.13, 0.22, 0.05], (1.1, 1.1, 0.8)), "ear", 0.08, True, "face")
     # Shoulder and haunch.
     body.add(egg((-6.9, 0.1, 1.05), (1.7, 1.9, 1.0), (0, 0, 14)), b.spine, 0.9, True, "coat")
     body.add(egg((-14.0, 0.2, 1.05), (1.9, 1.9, 1.05), (0, 0, -12)), b.spine, 0.9, True, "coat")
@@ -482,7 +508,7 @@ def tarrow():
             d += coat * (ridged(p, (1.1, 4.5, 4.5), 3, 21) * 0.02 + ridged(p, (3, 15, 15), 2, 31) * 0.008)
             d += mane * (ridged(p, (9, 2.2, 9), 3, 23) * 0.034 + ridged(p, (26, 5, 26), 2, 24) * 0.012)
             d += k.get("nose", 0) * hide(p, 0.16, 4) + k.get("face", 0) * (fbm(p, 9, 3, 25) * 0.007)
-            d += k.get("nose", 0) * 0.02 * np.abs(np.sin(p[:, 1] * 24 + p[:, 0] * 8))
+            d += k.get("nose", 0) * 0.02 * np.abs(np.sin(p[:, 1] * 24 + p[:, 0] * 8 + 2.5 * fbm(p, 3, 2, 26)))
             along_horn = -p[:, 0] + (p[:, 1] - 3.9) * 0.9
             d += k.get("horn", 0) * 0.03 * np.abs(np.sin(along_horn * 11)) * smooth(-5.2, -3.6, p[:, 0])
         return np.asarray(d, F)
@@ -743,7 +769,88 @@ def wen():
     return finish(b, body, (-39, -4.7, -7.6), (1.2, 10.4, 7.6), paint, 13500, 0.095, eyes=eyes)
 
 
-ALL = dict(moller=moller, kesh=kesh, tarrow=tarrow, grindle=grindle, wen=wen)
+# --- The Sleeper ----------------------------------------------------------------------------
+
+
+def sleeper():
+    """One side of a head as big as a hill, nose to +x, looking out along +z. After
+    tortoises, hippos and weathered sandstone. The eye's middle is at (0, 9, 11.2)."""
+    c = C(skin="#a8683f", pale="#d2a273", dark="#5b3220", plate="#c08a5c", sand="#d49a63")
+    eye, r = A(0, 9, 11.2), 4.4
+    look = A(0.08, 0.02, 1)
+    b = Body(7.0)
+    b.add(egg((-6, 3, 0), (24, 18, 14)), "x", 4, skin="hide")
+    b.add(egg((17, 0, 0), (17, 11, 11.5), (0, 0, -8)), "x", 5, skin="hide")
+    b.add(egg((30, -2, 2), (7, 7, 8)), "x", 4, skin="hide")
+    # Brow like a cliff, cheek folds, the socket.
+    b.add(limb([(-14, 14, 7), (-3, 17.2, 11.5), (9, 13.6, 12.6), (18, 8, 11)], [3.4, 3.6, 3.0, 2.0]), "x", 3, skin="hide")
+    b.add(egg((0, 8.6, 9.0), (9.5, 8, 5)), "x", 3, skin="hide")
+    b.add(limb([(-9, 3.4, 13), (1, 0.6, 14.2), (11, 3.0, 13.4)], [1.9, 2.3, 1.6]), "x", 2, skin="hide")
+    b.add(limb([(-13, -1.5, 13.4), (3, -4.6, 14.4), (17, -2.4, 12.6)], [2.4, 2.8, 1.8]), "x", 2.4, skin="hide")
+    b.cut(egg(eye + look * 1.2, (5.0, 4.0, 4.2)), 1.2)
+    b.cut(egg((34, 2.0, 6.6), (2.0, 1.4, 2.0), (0, 30, 20)), 1.0)
+    # Plates over the crown, like a reef.
+    rng = np.random.default_rng(21)
+    for i in range(16):
+        x = -26 + i * 2.6 + rng.random()
+        z = -3 + 9 * rng.random()
+        y = 20.5 * np.sqrt(max(0.05, 1 - ((x + 6) / 25) ** 2)) * np.sqrt(max(0.1, 1 - (z / 15) ** 2)) - 0.6
+        h = 1.6 + 1.9 * rng.random()
+        b.add(limb([(x, y - 1.5, z), (x - 0.5, y + h * 0.5, z + 0.2), (x - 1.4, y + h, z + 0.3)], [1.9, 1.3, 0.2], (1.3, 1, 0.75)), "x", 1.0, skin="plate")
+
+    def detail(p, k, fine):
+        h, pl = k.get("hide", 0), k.get("plate", 0)
+        ring = np.linalg.norm(p - eye, axis=1)
+        crease = np.exp(-(((ring - 8.6) / 3.2) ** 2))
+        d = h * fbm(p, 0.14, 2, 3) * 0.9 + h * crease * 0.75 * (np.abs(np.sin(ring * 2.3 + 1.6 * fbm(p, 0.2, 2, 5))) ** 0.6 - 0.6)
+        if fine:
+            a, e, w = cells(p, 0.62, 11)
+            d += h * (smooth(0.02, 0.26, e - a) * 0.26 * (0.7 + 0.3 * w) + ridged(p, (0.3, 0.9, 0.5), 4, 13) * 0.12 + fbm(p, 2.6, 4, 14) * 0.07)
+            d += pl * (ridged(p, (0.5, 1.6, 0.8), 4, 15) * 0.16 + fbm(p, 2.4, 4, 16) * 0.08)
+            for q0 in (3.1, 5.0, 5.7):
+                q = p[:, 0] * 0.35 + p[:, 1] * 0.94 + 1.2 * fbm(p, 0.12, 2, 41)
+                d -= h * 0.4 * np.exp(-(((q + q0 * 1.4) / 0.22) ** 2)) * smooth(8, 14, p[:, 0])
+        return np.asarray(d, F)
+
+    b.detail = detail
+
+    def paint(p, n, o, k):
+        s = fbm(p, 0.12, 5, 51)
+        a, e, w = cells(p, 0.62, 11)
+        bed = 0.5 + 0.5 * np.sin(p[:, 1] * 1.5 + 3 * s)
+        h = mix(c["skin"], c["pale"], np.clip(0.3 + 0.5 * s + 0.25 * bed, 0, 1)) * (0.84 + 0.22 * w)[:, None]
+        h = mix(h, c["dark"], (1 - smooth(0.02, 0.2, e - a)) * 0.55)
+        ring = np.linalg.norm(p - eye, axis=1)
+        h = mix(h, c["dark"], 0.5 * np.exp(-(((ring - 5.4) / 1.5) ** 2)))
+        pl = mix(c["plate"], c["pale"], np.clip(0.4 + 0.7 * fbm(p, (0.4, 1.4, 0.6), 4, 61), 0, 1))
+        rgb = h * k.get("hide", 0)[:, None] + (pl * k["plate"][:, None] if "plate" in k else 0)
+        rgb = dusty(rgb, p, n, o, c["sand"], 0.8)
+        return dict(rgb=np.clip(rgb * (0.42 + 0.58 * o)[:, None], 0, 1), rough=0.9)
+
+    tex = 0.75
+    m = sculpt(b, (-34, -12, -2), (39, 26, 18), 0.62 if DRAFT else 0.48, 11000, None, int(SIZE * tex), whole=True)
+    print("sleeper", len(m.t), flush=True)
+    at = Atlas(SIZE)
+    at.add(m, (0, 0, tex), field=b.field, plain=b.bulk, paint=lambda p, n, o: paint(p, n, o, b.kind(p)), reach=4.5, fine=0.06)
+    ball = eyeball(eye, r, look)
+    at.add(ball, (tex + 0.003, 0.003, 0.244), paint=eye_paint(eye, look, r, lin("#7a4a16"), lin("#f0b94e"), lin("#7d5b40"), (0.24, 0.5)))
+    g = Gltf()
+    whole = join(m, ball)
+    g.mesh("head", whole, "sleeper")
+    o = dict(at=eye, r=r, look=look, low=-0.45, high=0.3)
+    all_ = [whole]
+    for i, (name, top) in enumerate((("lid_top", True), ("lid_low", False))):
+        piece = lid(o, top)
+        creased = lambda p: 0.11 * np.abs(np.sin(np.linalg.norm(p - eye, axis=1) * 9 + 2 * fbm(p, 0.5, 2, 4))) + 0.16 * fbm(p, 1.6, 4, 3)
+        at.add(piece, (tex + 0.003 + i * 0.125, 0.253, 0.12), bend=creased, fine=0.05, paint=lambda p, n, k: {**paint(p, n, k * 0.9, dict(hide=np.ones(len(p), F))), "ao": 0.9})
+        g.mesh(name, piece, "sleeper")
+        all_.append(piece)
+    at.save(RAW, "sleeper")
+    g.save(f"{RAW}/sleeper.glb")
+    shoot(join(*all_), f"{RAW}/sleeper_a.png", f"{RAW}/sleeper_b.png", f"{RAW}/sleeper.png", [(80, 6, 1.7), (92, 2, 4.6, 0, 9, 12), (45, 16, 1.7), (130, 12, 1.7)])
+
+
+ALL = dict(moller=moller, kesh=kesh, tarrow=tarrow, grindle=grindle, wen=wen, sleeper=sleeper)
 if __name__ == "__main__":
     for n, f in ALL.items():
         if not ONLY or n in ONLY:

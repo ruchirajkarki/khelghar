@@ -608,7 +608,7 @@ class Photo:
 
     def __call__(self, p, n):
         w = np.abs(n) ** 4
-        w = w / w.sum(1, keepdims=True)
+        w = w / np.maximum(w.sum(1, keepdims=True), 1e-6)
         out = 0
         for ax, (i, j) in enumerate(((2, 1), (0, 2), (0, 1))):
             u = (p[:, i] * self.k * 1024).astype(np.int64) & 1023
