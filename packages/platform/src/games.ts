@@ -193,6 +193,16 @@ export const GAMES: GameInfo[] = [
     tags: ["arcade", "solo", "friends"],
   },
   {
+    slug: "skyherd",
+    name: "Skyherd",
+    tagline:
+      "Ride a great bird and herd clouds like sheep. Drive them over a dry valley and bring the rain.",
+    status: "playable",
+    players: "Solo, nine flights, and a new sky every day",
+    emoji: "☁️",
+    tags: ["solo", "arcade"],
+  },
+  {
     slug: "rafting",
     name: "Trishuli Rafting",
     tagline:
@@ -427,6 +437,7 @@ export const COUNTED_AT_START: ReadonlySet<string> = new Set([
   "legion-claim",
   "party-line",
   "pottery",
+  "skyherd",
   "teahouse-trail",
   "tihar-lights",
   "wobblekin",
