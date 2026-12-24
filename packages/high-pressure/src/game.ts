@@ -387,7 +387,7 @@ export class Game {
       this.fire.around(f.at, f.r, (s) => {
         if (s.shell < 0) this.fire.light(s, 0.75);
       });
-    this.fire.foresee(place.waves.map((w) => ({ time: w.time, fires: w.fires })));
+    if (!place.scene) this.fire.foresee(place.waves.map((w) => ({ time: w.time, fires: w.fires })));
     this.fire.step(0);
     for (const d of place.weak) {
       const solid = this.names.get(d.solid);
@@ -1864,7 +1864,7 @@ export class Game {
       }
     }
     if (this.tick % 6 !== 0) return;
-    if (this.place.finale) {
+    if (this.place.finale || this.place.scene) {
       // The keeper's braziers never run out.
       for (const s of this.fire.spots) if (s.left > 0) s.left = FUELS[s.fuel].lasts;
       return;

@@ -257,5 +257,7 @@ export interface Place {
   /** How fast fire spreads here: 1 is usual. */
   pace?: number;
   /** The last place plays by its own rule: keep the little one warm. */
+  /** Only looked at (the town map): nothing burns down and nothing ends. */
+  scene?: boolean;
   finale?: { lamp: Vec; warmth: Vec[] };
 }
