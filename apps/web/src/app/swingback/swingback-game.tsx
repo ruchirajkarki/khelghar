@@ -109,6 +109,7 @@ export function SwingbackGame() {
   const trail = useRef<Vec[]>([]);
   const latest = useRef(progress);
   const taught = useRef(0);
+  const onDone = useRef<(g: Game) => void>(() => {});
   const intro = useRef<{ hint: boolean; line: string } | null>(null);
   const today = useMemo<Daily>(() => daily(), []);
   const [life, setLife] = useState(0);
@@ -245,11 +246,10 @@ export function SwingbackGame() {
           break;
         }
         case "done":
-          finish(g);
+          onDone.current(g);
           break;
       }
     },
-    // biome-ignore lint/correctness/useExhaustiveDependencies: finish only reads refs
     [sounds, save],
   );
 
@@ -361,6 +361,10 @@ export function SwingbackGame() {
       } else setScreen("done");
     }, 1500);
   };
+
+  useEffect(() => {
+    onDone.current = finish;
+  });
 
   const goHome = useCallback(() => {
     const v = view.current;
