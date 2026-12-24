@@ -194,7 +194,7 @@ export const FLIGHTS: readonly FlightPlan[] = [
     dry: ["pan"],
     wind: { x: 1.5, z: 0.6 },
     fires: PINES,
-    par: 130,
+    par: 175,
   },
   {
     id: "narrows",
