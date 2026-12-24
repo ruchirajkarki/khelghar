@@ -131,8 +131,8 @@ export class Creature {
   }
 
   private base(j: Joint, s: number, beast: Beast) {
-    const f = beast.frame(this.f, s);
     const k = this.scale;
+    const f = beast.frame(this.f, s * k);
     m.set(
       f.fwd.x * k,
       f.up.x * k,
@@ -172,7 +172,7 @@ export class Creature {
 
     for (const { j, s } of this.spine) {
       this.base(j, s, beast);
-      const u = s / L;
+      const u = (s * this.scale) / L;
       // Muscles roll back along the body, more towards the tail, and wildly when it bucks.
       const swim =
         Math.sin(this.stroke - u * 5.2) * (0.03 + u * u * 0.16) * (beast.flying ? 0.5 : 1);
@@ -192,7 +192,7 @@ export class Creature {
     let to = 0;
     let up = 0;
     if (eyeOn && !beast.flying) {
-      const f = beast.frame(this.f, this.headS);
+      const f = beast.frame(this.f, this.headS * this.scale);
       const dx = eyeOn.x - f.at.x;
       const dy = eyeOn.y - f.at.y;
       const dz = eyeOn.z - f.at.z;

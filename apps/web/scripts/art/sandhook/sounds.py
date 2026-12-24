@@ -84,7 +84,8 @@ cache = {}
 def raw(i):
     if i not in cache:
         x, r = sf.read(RAW / f"{i}.mp3", always_2d=True)
-        x = x.mean(1)
+        # Nothing needs more than the first minute and a half.
+        x = x[: r * 90].mean(1)
         if r != R:
             x = resample_poly(x, R, r)
         cache[i] = x / max(1e-6, np.abs(x).max())
@@ -107,9 +108,15 @@ def band(x, lo=None, hi=None, order=3):
     return sosfiltfilt(s, x)
 
 
+def running(x, n):
+    """Average of every n in a row."""
+    c = np.cumsum(np.concatenate([[0], x]))
+    return (c[n:] - c[:-n]) / n
+
+
 def loud(x, win=0.02):
     n = int(win * R)
-    return np.sqrt(np.convolve(x**2, np.ones(n) / n, "same") + 1e-12)
+    return np.sqrt(np.maximum(running(np.pad(x, (n // 2, n - 1 - n // 2)) ** 2, n), 0) + 1e-12)
 
 
 def pick(i, seconds, n=1, rate=1.0, lead=0.03, skip=0.0, until=None):
@@ -181,6 +188,8 @@ def voice(ids, rate, seconds, n, hi=5200, lo=70, body=0.5):
         x = pick(i, seconds, 1 + k // len(ids), rate * r * (1 + 0.05 * (k % 3 - 1)))[-1]
         under = speed(x, 0.5)[: len(x)]
         y = unit(band(x, lo, hi)) + body * unit(band(under, 45, 900))[: len(x)]
+        # Rasp in the throat: overtones of the same call, where a phone can still play it.
+        y = unit(y) + 0.95 * unit(band(np.tanh(unit(x) * 2.6), 380, 2800))
         out.append(open_air(fade(warm(y), 0.05, 0.3), 1.3, 0.22))
     return out
 
@@ -217,7 +226,7 @@ E["land"] = [lay((unit(band(a, 110)), 0, 0.8), (unit(band(b, 500)), 0.02, 0.4)) 
 E["slam"] = [lay((unit(band(a, 90)), 0, 0.8), (unit(b), 0, 0.6), (unit(band(c, 400)), 0.05, 0.4)) for a, b, c in zip(pick("457528", 0.9, 2), pick("483236", 0.7, 2, 0.75), pick("326304", 1.0, 2))]
 E["tumble"] = [lay((unit(a), 0, 0.7), (unit(b), 0.35, 0.6), (unit(band(c, 300)), 0.1, 0.4)) for a, b, c in zip(pick("483236", 0.8, 2, 0.9), pick("383490", 0.7, 2, 0.8), pick("426174", 1.2, 2))]
 E["step"] = [fade(unit(band(x, 150)), 0.004, 0.06) for x in pick("383490", 0.24, 7, 1.15)]
-E["hop"] = [lay((unit(band(a, 300)), 0, 0.6), (unit(b), 0, 0.25)) for a, b in zip(pick("467301", 0.35, 3, 1.3), pick("875462", 0.35, 3, 1.2))]
+E["hop"] = [lay((unit(band(a, 300, 5500)), 0, 0.6), (unit(b), 0, 0.25)) for a, b in zip(pick("467301", 0.35, 3, 1.3), pick("875462", 0.35, 3, 1.2))]
 E["spray"] = [fade(unit(band(x, 500)), 0.03, 0.25) for x in pick("592379", 0.7, 4, 1.0) + pick("467301", 0.6, 2)]
 E["burst"] = [open_air(fade(lay((unit(band(a, 60)), 0, 0.7), (unit(b), 0.05, 0.6), (unit(band(c, 400)), 0.2, 0.5)), 0.01, 0.6), 1.2) for a, b, c in zip(pick("675736", 1.8, 3, 0.8), pick("870820", 1.8, 3), pick("326304", 1.6, 3, 0.8))]
 E["dive"] = [fade(lay((unit(band(a, 70, 4000)), 0, 0.7), (unit(b), 0.1, 0.5)), 0.03, 0.5) for a, b in zip(pick("82722", 1.4, 2, 0.7), pick("870820", 1.5, 2, 0.8))]
@@ -232,9 +241,9 @@ E["grind"] = [fade(lay((unit(band(a, 180, 6000)), 0, 0.6), (unit(b), 0.0, 0.5)),
 E["clench"] = [lay((unit(band(a, 90, 3000)), 0, 0.7), (unit(b), 0.03, 0.4)) for a, b in zip(pick("559079", 0.6, 2, 0.45), pick("423288", 0.4, 2, 0.6))]
 E["free"] = [open_air(lay((unit(band(a, 200)), 0, 0.8), (unit(b), 0.04, 0.5), (unit(band(c, 300)), 0.1, 0.3)), 1.6, 0.3) for a, b, c in zip(pick("399539", 1.3, 2, 0.8), pick("641048", 0.6, 2, 0.8), pick("401622", 0.8, 2))]
 E["great"] = [open_air(lay((unit(a), 0, 0.7), (unit(band(b, 60)), 0.1, 0.8), (unit(band(c, 150)), 0.0, 0.5)), 2.0, 0.35) for a, b, c in zip(pick("401622", 2.2, 1, 0.5), pick("675736", 2.4, 1, 0.6), pick("399539", 2.0, 1, 0.45))]
-E["quake"] = [fade(lay((unit(band(a, 50)), 0, 0.6), (unit(band(b, 200, 3000)), 0, 0.35)), 0.2, 1.2) for a, b in zip(pick("217657", 3.2, 2, 0.9), pick("719551", 3.2, 2, 1.3))]
+E["quake"] = [fade(lay((unit(band(a, 50)), 0, 0.5), (unit(band(b, 300, 3000)), 0, 0.6)), 0.2, 1.2) for a, b in zip(pick("217657", 3.2, 2, 0.9), pick("719551", 3.2, 2, 1.3))]
 E["thunder"] = [fade(unit(band(x, 60)), 0.003, 1.0) for x in pick("546677", 2.8, 2) + pick("267551", 2.8, 1)]
-E["sizzle"] = [fade(unit(band(x, 1200)), 0.2, 0.05) for x in pick("326304", 1.2, 2, 1.4)]
+E["sizzle"] = [fade(unit(band(x, 900, 7000)), 0.2, 0.05) for x in pick("326304", 1.2, 2, 0.8)]
 E["wreck"] = [open_air(lay((unit(a), 0, 0.8), (unit(b), 0.12, 0.6), (unit(c), 0.3, 0.3))) for a, b, c in zip(pick("589866", 1.5, 2), pick("562189", 0.8, 2, 0.9), pick("330638", 1.0, 2))]
 E["wall"] = [open_air(lay((unit(band(a, 70)), 0, 0.8), (unit(b), 0.05, 0.7), (unit(band(c, 80)), 0, 0.5))) for a, b, c in zip(pick("488660", 2.0, 2, 0.85), pick("562189", 0.9, 2, 0.7), pick("457528", 1.0, 2))]
 E["shout"] = [open_air(fade(unit(band(x, 220, 5000)), 0.02, 0.15), 0.9, 0.3) for x in pick("527737", 0.8, 5, 1.03)]
@@ -253,7 +262,7 @@ LEVEL = dict(throw=-19, hook=-14, creak=-25, sing=-21, fray=-17, snap=-11, land=
 def level(x, db):
     """Set by its loudest quarter second, as an ear would."""
     n = min(len(x), int(0.25 * R))
-    e = np.sqrt(np.convolve(x**2, np.ones(n) / n, "valid").max())
+    e = np.sqrt(running(x**2, n).max())
     y = x * 10 ** (db / 20) / max(1e-9, e)
     peak = np.abs(y).max()
     if peak > 0.85:

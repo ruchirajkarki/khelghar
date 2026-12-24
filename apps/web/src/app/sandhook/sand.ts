@@ -74,7 +74,7 @@ function nested(): BufferGeometry {
 }
 
 const HEIGHT = /* glsl */ `
-uniform highp sampler2D uGrid; uniform sampler2D uTrail; uniform vec4 uSwell; uniform float uPhase; uniform vec2 uEye;
+uniform highp sampler2D uGrid; uniform sampler2D uTrail; uniform vec4 uSwell; uniform float uPhase; uniform vec3 uEye;
 float cellAt(ivec2 c) { return texelFetch(uGrid, c & ${GRID - 1}, 0).r; }
 float landHeight(vec2 p) {
   vec2 q = p / ${(WORLD / GRID).toFixed(1)};

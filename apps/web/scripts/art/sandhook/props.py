@@ -73,9 +73,9 @@ def look(p, n, o, k, scale, tint=None, sandy=1.0, foot=0.0):
     if "rope" in k:
         lay("rope", c("rope", "#b79763") * (0.85 + 0.2 * fbm(q, 14, 2, 61))[:, None], 0.95)
     if "brass" in k:
-        lay("brass", mix(c("brass", "#b98a3c"), c("brass2", "#4e5a48"), smooth(0.2, 0.7, s + 0.15)), 0.34 + 0.3 * smooth(0.2, 0.7, s + 0.15))
+        lay("brass", mix(c("brass", "#8f6a34"), c("brass2", "#3c4438"), smooth(0.2, 0.7, s + 0.15)), 0.34 + 0.3 * smooth(0.2, 0.7, s + 0.15))
     if "glass" in k:
-        lay("glass", mix(c("glass", "#3f6a55"), c("glass2", "#c4d6ae"), np.clip(0.35 + 0.8 * s, 0, 1)), 0.08)
+        lay("glass", mix(c("glass", "#16221d"), c("glass2", "#5d6b4c"), np.clip(0.3 + 0.7 * s, 0, 1)), 0.06)
     if "leaf" in k:
         lay("leaf", mix(c("leaf", "#5f7a3c"), c("leaf2", "#a29a55"), np.clip(0.35 + 0.8 * s, 0, 1)), 0.7)
     if "dark" in k:
@@ -232,20 +232,20 @@ def gear():
 
     # A raider's sand yacht: three runners, a slatted deck, a raked mast.
     b = Body(0.9)
-    b.add(limb([(-2.6, 0.62, 0), (0.4, 0.55, 0), (3.1, 0.72, 0)], [0.17, 0.24, 0.12], (1, 0.8, 1.3)), "x", 0.06, skin="wood")
-    b.add(limb([(-1.0, 0.72, -2.25), (-1.0, 0.86, 0), (-1.0, 0.72, 2.25)], 0.11), "x", 0.05, skin="wood")
+    b.add(limb([(-2.8, 0.62, 0), (0.2, 0.52, 0), (3.2, 0.78, 0)], [0.26, 0.4, 0.14], (1, 0.75, 1.55)), "x", 0.06, skin="wood")
+    b.add(limb([(-1.0, 0.72, -2.25), (-1.0, 0.9, 0), (-1.0, 0.72, 2.25)], [0.12, 0.17, 0.12]), "x", 0.05, skin="wood")
     for x, z in ((-1.0, 2.25), (-1.0, -2.25), (2.75, 0)):
         b.add(limb([(x, 0.8, z), (x, 0.2, z)], [0.09, 0.07]), "x", 0.03, skin="iron")
         b.add(limb([(x - 0.75, 0.07, z), (x + 0.3, 0.05, z), (x + 0.72, 0.1, z), (x + 0.98, 0.34, z)], [0.05, 0.065, 0.055, 0.03], (1, 1, 1.6)), "x", 0.03, skin="iron")
     for i in range(7):
-        b.add(plank((-1.95 + i * 0.27, 0.86, 0), (0.115, 0.022, 0.78 - 0.03 * abs(i - 3)), r=0.015), "x", 0.006, skin="wood")
-    b.add(limb([(0.55, 0.7, 0), (0.32, 4.2, 0), (0.05, 6.5, 0)], [0.12, 0.09, 0.05]), "x", 0.03, skin="wood")
-    b.add(ring((0.05, 6.62, 0), 0.17, 0.035), "x", 0.02, skin="iron")
+        b.add(plank((-1.95 + i * 0.27, 0.86, 0), (0.125, 0.03, 1.0 - 0.04 * abs(i - 3)), r=0.015), "x", 0.006, skin="wood")
+    b.add(limb([(0.55, 0.7, 0), (0.32, 4.2, 0), (0.05, 6.5, 0)], [0.15, 0.11, 0.07]), "x", 0.03, skin="wood")
+    b.add(ring((0.05, 6.65, 0), 0.24, 0.05), "x", 0.02, skin="iron")
     b.add(limb([(0.5, 1.5, 0), (-2.9, 1.85, 0)], [0.065, 0.04]), "x", 0.02, skin="wood")
     for z in (-1, 1):
-        b.add(limb([(0.1, 6.2, 0), (-1.0, 0.85, z * 2.1)], 0.017), "x", 0.006, skin="rope")
+        b.add(limb([(0.1, 6.2, 0), (-1.0, 0.85, z * 2.1)], 0.032), "x", 0.006, skin="rope")
         b.add(limb([(-2.2, 0.85, z * 0.72), (-2.2, 1.35, z * 0.72), (-0.6, 1.3, z * 0.72), (-0.6, 0.85, z * 0.72)], 0.032), "x", 0.01, skin="wood")
-    b.add(limb([(0.1, 6.2, 0), (3.0, 0.8, 0)], 0.017), "x", 0.006, skin="rope")
+    b.add(limb([(0.1, 6.2, 0), (3.0, 0.8, 0)], 0.032), "x", 0.006, skin="rope")
     b.add(egg((-1.5, 1.05, 0.45), (0.3, 0.2, 0.22)), "x", 0.03, skin="cloth")
     b.add(box((-0.75, 1.08, -0.4), (0.24, 0.2, 0.24), 0.03), "x", 0.01, skin="wood")
     b.detail = rough_metal(0.8)
@@ -297,7 +297,7 @@ def relics(s):
         b = Body(0.1, 0.04)
         build(b)
         b.detail = rough_metal(0.09)
-        s.put(name, b, (-box_,) * 3, (box_,) * 3, 0.0085, 650, 0.125, tint=tint, sandy=sandy, views=[(35, 22, 1.3), (110, 40, 1.3)])
+        s.put(name, b, (-box_,) * 3, (box_,) * 3, 0.0058, 950, 0.125, tint=tint, sandy=sandy, views=[(35, 22, 1.3), (110, 40, 1.3)])
 
     def bowl(b):
         b.add(egg((0, 0, 0), (0.17, 0.125, 0.17)), "x", 0.01, skin="brass")

@@ -555,15 +555,19 @@ def grindle():
     """After ankylosaurs, alligator snapping turtles and armadillos: a beak, a brow like a
     step, plates grown out of the hide, and a tail with a boulder of bone on it."""
     b = Beast("grindle", 6.0, 6.3, 10)
-    c = C(hide="#6f6557", dark="#352f2a", belly="#a8977b", bone="#c9b892", boned="#6d5a42", beak="#3d342b", rust="#8a4a26", sand="#cf9563", lichen="#8f9a6a")
+    c = C(hide="#564a3c", dark="#2c2621", belly="#85735a", bone="#c9b892", boned="#6d5a42", beak="#3d342b", rust="#8a4a26", sand="#cf9563", lichen="#8f9a6a")
     b.bone("jaw", "head", (-4.1, -0.75, 0))
-    b.bone("lid", "head", (-3.34, 0.62, 1.54), True)
+    b.bone("lid", "head", (-3.2, 0.6, 1.72), True)
     b.bone("arm1", b.nearest(-9.0), (-9.0, -0.9, 2.9), True)
     b.bone("arm2", "arm1", (-8.8, -2.3, 4.1), True)
     b.bone("leg1", b.nearest(-19), (-19, -0.8, 2.3), True)
     b.bone("leg2", "leg1", (-19.6, -2.2, 3.2), True)
     rise, girth = np.array(b.sh["rise"]), np.array(b.sh["girth"])
     body = Body()
+    # Slim the skin over the snout, or it would swallow the beak.
+    slim = np.ones(len(rise))
+    slim[:3] = 0.4, 0.55, 0.85
+    rise, girth = rise * slim, girth * slim
     body.add(loft(b.xs, rise * 0.95, rise * 0.85, girth * 0.96, square=2.3), b.spine, 0.3, skin="hide")
     # Skull: a broad wedge with a hooked beak and shelves of bone over the eyes.
     body.add(egg((-3.9, 0.35, 0), (2.3, 1.25, 1.95), (0, 0, -6)), "head", 0.8, skin="hide")
@@ -611,12 +615,12 @@ def grindle():
     last = f"s{len(b.st) - 1}"
     body.add(egg((-28.0, 0.1, 0.72), (1.35, 0.85, 1.0)), last, 0.35, True, "bone")
     body.add(egg((-28.9, 0.15, 0), (0.9, 0.95, 0.9)), last, 0.35, skin="bone")
-    eye = A(-3.34, 0.62, 1.54)
+    eye = A(-3.2, 0.6, 1.72)
     look = A(0.5, 0.05, 0.86)
-    body.add(egg((-3.34, 0.62, 1.5), (0.74, 0.55, 0.42), (0, 28, 0)), "head", 0.2, True, "hide")
-    body.cut(egg(eye + look * 0.2, (0.46, 0.34, 0.46), (0, 28, 0)), 0.1, True)
+    body.add(egg((-3.2, 0.6, 1.62), (0.86, 0.66, 0.42), (0, 28, 0)), "head", 0.2, True, "hide")
+    body.cut(egg(eye + look * 0.24, (0.56, 0.45, 0.52), (0, 28, 0)), 0.1, True)
 
-    lids(body, eye, 0.44, look, "hide", -0.42, 0.26)
+    lids(body, eye, 0.52, look, "hide", -0.42, 0.26)
 
     def detail(p, k, fine):
         h, bone, beak = k.get("hide", 0), k.get("bone", 0), k.get("beak", 0)
@@ -649,7 +653,7 @@ def grindle():
         rough = 0.82 - 0.2 * k.get("bone", 0) - 0.38 * k.get("beak", 0)
         return dict(rgb=np.clip(rgb, 0, 1), rough=rough)
 
-    eyes = [dict(at=eye, r=0.44, look=look, iris=lin("#7a2f10"), inner=lin("#e07a24"), white=lin("#3a2a20"), pupil=(0.4, 0.15))]
+    eyes = [dict(at=eye, r=0.52, look=look, iris=lin("#7a2f10"), inner=lin("#e07a24"), white=lin("#3a2a20"), pupil=(0.4, 0.15))]
     return finish(b, body, (-30.4, -4.4, -6.8), (0.6, 5.4, 6.8), paint, 13500, 0.09, eyes=eyes)
 
 
