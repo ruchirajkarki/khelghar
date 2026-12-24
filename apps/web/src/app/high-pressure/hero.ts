@@ -4,7 +4,7 @@ import * as THREE from "three";
 import type { Assets } from "./assets";
 import { pack } from "./bag";
 import { Being } from "./beings";
-import { surfaceMaterial, type Fineness, type Shared } from "./shader";
+import { type Fineness, type Shared, surfaceMaterial } from "./shader";
 
 const V = new THREE.Vector3();
 const W = new THREE.Vector3();
@@ -105,7 +105,12 @@ export class Hero {
         ["l", 2.2],
       ] as const) {
         const w = sin(g.time * (fall > 0.4 ? 13 : 5) + ph);
-        b.turn(`leg.${n}`, -0.25 * (1 - fly) + 0.3 * fly + w * (0.12 + fall * 0.5), 0, (n === "r" ? -1 : 1) * (0.1 + fall * 0.15));
+        b.turn(
+          `leg.${n}`,
+          -0.25 * (1 - fly) + 0.3 * fly + w * (0.12 + fall * 0.5),
+          0,
+          (n === "r" ? -1 : 1) * (0.1 + fall * 0.15),
+        );
         b.turn(`shin.${n}`, 0.5 + w * 0.2 + fly * 0.15);
         b.turn(`foot.${n}`, 0.45);
       }
@@ -145,7 +150,15 @@ export class Hero {
         continue;
       }
       if (resting && n === "l") {
-        b.reach("l", new THREE.Vector3(0.45, -0.85, 0.15 + (g.grounded ? sin(t) * 0.5 * Math.min(1, speed / 4) : 0)).normalize(), 0.6);
+        b.reach(
+          "l",
+          new THREE.Vector3(
+            0.45,
+            -0.85,
+            0.15 + (g.grounded ? sin(t) * 0.5 * Math.min(1, speed / 4) : 0),
+          ).normalize(),
+          0.6,
+        );
         continue;
       }
       const to = new THREE.Vector3(hands.x - sh, hands.y - 0.615, hands.z).normalize();
@@ -157,9 +170,11 @@ export class Hero {
     // The nozzle sits in the right hand and points where the rules say.
     root.updateMatrixWorld(true);
     const hand = b.bone("hand.r").getWorldPosition(new THREE.Vector3());
-    if (!holding && !resting) hand.lerp(b.bone("hand.l").getWorldPosition(new THREE.Vector3()), 0.45);
+    if (!holding && !resting)
+      hand.lerp(b.bone("hand.l").getWorldPosition(new THREE.Vector3()), 0.45);
     this.nozzle.position.copy(hand).addScaledVector(this.aim, 0.05);
-    if (resting) this.aim.set(-Math.sin(this.yaw) * 0.5, -0.85, -Math.cos(this.yaw) * 0.5).normalize();
+    if (resting)
+      this.aim.set(-Math.sin(this.yaw) * 0.5, -0.85, -Math.cos(this.yaw) * 0.5).normalize();
     this.nozzle.quaternion.setFromUnitVectors(FWD, this.aim);
     const shake = g.jet * (calm ? 0.004 : 0.012);
     this.nozzle.position.x += (Math.random() - 0.5) * shake;
@@ -221,8 +236,14 @@ export class HoseView {
         const b = a + this.sides + 1;
         idx.push(a, a + 1, b + 1, a, b + 1, b);
       }
-    this.geo.setAttribute("position", new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
-    this.geo.setAttribute("normal", new THREE.BufferAttribute(this.nor, 3).setUsage(THREE.DynamicDrawUsage));
+    this.geo.setAttribute(
+      "position",
+      new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage),
+    );
+    this.geo.setAttribute(
+      "normal",
+      new THREE.BufferAttribute(this.nor, 3).setUsage(THREE.DynamicDrawUsage),
+    );
     this.geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
     this.geo.setAttribute("aCol", new THREE.BufferAttribute(col, 4, true));
     this.geo.setAttribute("aSurf", new THREE.BufferAttribute(surf, 4, false));
@@ -267,7 +288,8 @@ export class HoseView {
       else o.lerp(p, i > n - 4 ? 1 : 1 - Math.exp(-13 * dt));
       this.pts[i].copy(o);
       // Pressure runs through it.
-      if (g.jet > 0.1 && i > 1 && i < n - 2) this.pts[i].y += Math.sin(s * 5 - g.time * 40) * 0.008 * g.jet;
+      if (g.jet > 0.1 && i > 1 && i < n - 2)
+        this.pts[i].y += Math.sin(s * 5 - g.time * 40) * 0.008 * g.jet;
     }
     this.fresh = false;
     const T = new THREE.Vector3();

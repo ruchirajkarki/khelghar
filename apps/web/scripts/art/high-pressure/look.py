@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Photographs models for judging them: real surfaces, sun, sky and shadows, ray traced.
 
-  uv run --with numpy --with trimesh --with embreex --with pillow python look.py <file.glb> <surface folder> <out.jpg> <pixels> <columns> [name[@turn] ...]
+  uv run --with numpy --with trimesh --with embreex --with pillow python look.py <file.glb> <surface folder> <out.jpg> <pixels> <columns> [name[@turn[@height of the middle@zoom]] ...]
 """
 
 import json
@@ -174,8 +174,9 @@ if __name__ == "__main__":
     sheet = Image.new("RGB", (cols * px, rows * px))
     dr = ImageDraw.Draw(sheet)
     for i, w in enumerate(want):
-        name, _, a = w.partition("@")
-        im = shoot(ms[name], s, px, float(a or 0.6), tint=np.array([0.75, 0.25, 0.2]) if name in ("awning", "stall", "lantern", "curtain", "seats", "chair", "armchair", "drape", "bed", "vat", "ball", "funnel", "door") else None)
+        name, *a = w.split("@")
+        more = dict(eye_to=(0, float(a[1]), 0), zoom=float(a[2]), tilt=0.08) if len(a) > 2 else {}
+        im = shoot(ms[name], s, px, float(a[0]) if a else 0.6, **more, tint=np.array([0.75, 0.25, 0.2]) if name in ("awning", "stall", "lantern", "curtain", "seats", "chair", "armchair", "drape", "bed", "vat", "ball", "funnel", "door") else None)
         sheet.paste(Image.fromarray(im), (i % cols * px, i // cols * px))
         dr.text((i % cols * px + 6, i // cols * px + 4), name, fill="white")
     sheet.save(out, quality=88)

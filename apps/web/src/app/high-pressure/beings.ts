@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import type { Assets } from "./assets";
 import { pack } from "./bag";
-import { surfaceMaterial, type Fineness, type Shared } from "./shader";
+import { type Fineness, type Shared, surfaceMaterial } from "./shader";
 
 const E = new THREE.Euler();
 const Q = new THREE.Quaternion();
@@ -34,10 +34,14 @@ export class Being {
     const list = b.bones.map((d) => {
       const o = new THREE.Bone();
       // The loader numbers repeated names.
-      o.name = d.name.replace(/_\d+$/, "").replace(/(arm|fore|hand|leg|shin|foot|hind|paw)([rl])$/, "$1.$2");
+      o.name = d.name
+        .replace(/_\d+$/, "")
+        .replace(/(arm|fore|hand|leg|shin|foot|hind|paw)([rl])$/, "$1.$2");
       return o;
     });
-    const inverses = b.bones.map((d) => new THREE.Matrix4().makeTranslation(-d.at.x, -d.at.y, -d.at.z));
+    const inverses = b.bones.map((d) =>
+      new THREE.Matrix4().makeTranslation(-d.at.x, -d.at.y, -d.at.z),
+    );
     b.bones.forEach((d, i) => {
       const o = list[i];
       const p = d.parent >= 0 ? b.bones[d.parent].at : new THREE.Vector3();
@@ -149,7 +153,8 @@ export function poseFolk(
   const s = Math.sin;
   const fear = 1 - o.nerve;
   b.lift("hips", 0, 0, 0);
-  for (const n of ["leg.r", "leg.l", "shin.r", "shin.l", "foot.r", "foot.l", "spine", "chest"]) b.turn(n, 0);
+  for (const n of ["leg.r", "leg.l", "shin.r", "shin.l", "foot.r", "foot.l", "spine", "chest"])
+    b.turn(n, 0);
   if (o.piano) {
     // Playing, whatever the piano is doing.
     b.lift("hips", 0, -0.3, 0);
@@ -157,7 +162,15 @@ export function poseFolk(
       b.turn(`leg.${q}`, -1.35, 0, 0);
       b.turn(`shin.${q}`, 1.35);
       const h = s(t * 7 + (q === "r" ? 0 : 1.6)) * 0.12;
-      b.reach(q as "r", D.set((q === "r" ? -0.16 : 0.16) + s(t * 1.9 + (q === "r" ? 0 : 2)) * 0.14, -0.55 + h, 0.8).normalize(), 0.55);
+      b.reach(
+        q as "r",
+        D.set(
+          (q === "r" ? -0.16 : 0.16) + s(t * 1.9 + (q === "r" ? 0 : 2)) * 0.14,
+          -0.55 + h,
+          0.8,
+        ).normalize(),
+        0.55,
+      );
       b.turn(`hand.${q}`, 0.3 + s(t * 14 + (q === "r" ? 0 : 1)) * 0.3);
     }
     b.turn("spine", 0.12 + s(t * 1.7) * 0.08, 0, s(t * 0.9) * 0.08);
@@ -183,7 +196,15 @@ export function poseFolk(
   if (o.state === "thrown") {
     for (const q of ["r", "l"]) {
       const k = q === "r" ? 0 : 2.2;
-      b.reach(q as "r", D.set((q === "r" ? -1 : 1) * 0.8, 0.5 + s(t * 17 + k) * 0.5, s(t * 13 + k) * 0.5).normalize(), 0.3);
+      b.reach(
+        q as "r",
+        D.set(
+          (q === "r" ? -1 : 1) * 0.8,
+          0.5 + s(t * 17 + k) * 0.5,
+          s(t * 13 + k) * 0.5,
+        ).normalize(),
+        0.3,
+      );
       b.turn(`leg.${q}`, s(t * 15 + k) * 0.8, 0, (q === "r" ? -1 : 1) * 0.3);
       b.turn(`shin.${q}`, 0.6 + s(t * 12 + k) * 0.5);
     }
@@ -252,7 +273,12 @@ function beast(
   }
   const lazy = o.kind === "cat" ? 1 : 0.6;
   for (let i = 1; i <= 4; i++)
-    b.turn(`tail${i}`, o.kind === "cat" ? s(t * 0.9 + i * 0.5) * 0.12 : 0, s(t * (held ? 5 : 1.6) - i * 0.7) * 0.3 * lazy, 0);
+    b.turn(
+      `tail${i}`,
+      o.kind === "cat" ? s(t * 0.9 + i * 0.5) * 0.12 : 0,
+      s(t * (held ? 5 : 1.6) - i * 0.7) * 0.3 * lazy,
+      0,
+    );
   b.turn("neck", s(t * 0.7) * 0.08, s(t * 0.5) * 0.25 * (1 - go));
   b.turn("head", s(t * 0.9) * 0.08, s(t * 0.63 + 1) * 0.35 * (1 - go), s(t * 0.41) * 0.12);
   b.turn("body", held ? -0.1 : s(t * step * 2) * 0.05 * go, 0, 0);

@@ -151,6 +151,8 @@ class Garment:
             U.append(v[u][:, [(2, 1), (0, 2), (0, 1)][a]])
             WW.append(W[u])
         m = Mesh(np.concatenate(V), np.concatenate(N), np.concatenate(U), np.concatenate(T), self.look)
+        if self.look.startswith("plaster"):
+            m.uv *= 0.03  # skin is smooth: no grain blown up on it
         if self.tone:
             m.col = m.col * self.tone(m.v)
         return fix(m), np.concatenate(WW)
@@ -226,20 +228,20 @@ def face(J, P, G):
     f.tone = tone
     G.append(f)
     # Eyes: white, iris, pupil, a lid over the top.
-    e = r * 0.185
+    e = r * P.get('eye', 0.195)
     for s in (-1, 1):
         o = c + A(s * r * 0.335, r * 0.045, r * 0.72)
         G.append(Garment("tiles #f7f3ea", 260, e * 0.16).add("head", egg(o, e)))
         look = A(-s * 0.1, -0.02, 1)
         look /= np.linalg.norm(look)
-        G.append(Garment(f"tiles {P.get('iris', '#4a6b3a')}", 140, e * 0.08).add("head", egg(o + look * e * 0.62, (e * 0.6, e * 0.6, e * 0.46))))
-        G.append(Garment("steel #0a0807", 90, e * 0.06).add("head", egg(o + look * e * 0.8, (e * 0.34, e * 0.34, e * 0.34))))
+        G.append(Garment(f"tiles {P.get('iris', '#4a6b3a')}", 140, e * 0.08).add("head", egg(o + look * e * 0.62, (e * 0.68, e * 0.68, e * 0.42))))
+        G.append(Garment("steel #0a0807", 90, e * 0.06).add("head", egg(o + look * e * 0.84, (e * 0.42, e * 0.42, e * 0.3))))
         lid = Garment(skin, 220, e * 0.12)
-        lid.add("head", egg(o, e * 1.12)).cut(lambda p, o=o, e=e: -(p[:, 1] - o[1] - e * (0.42 - 0.12 * P.get("tired", 0) * 3)), e * 0.1)
+        lid.add("head", egg(o, e * 1.17)).cut(lambda p, o=o, e=e: -(p[:, 1] - o[1] - e * (0.42 - 0.12 * P.get("tired", 0) * 3)), e * 0.1)
         G.append(lid)
         b = Garment(P["hair"], 200, r * 0.03, r * 0.05)
         tilt = P.get("brow", 0.1)
-        b.add("head", limb(c + A(s * r * 0.12, r * (0.33 - tilt * 0.5), r * 0.93), c + A(s * r * 0.4, r * (0.38 + tilt * 0.2), r * 0.88), r * 0.05, r * 0.06)).add("head", limb(c + A(s * r * 0.4, r * (0.38 + tilt * 0.2), r * 0.88), c + A(s * r * 0.6, r * 0.27, r * 0.74), r * 0.06, r * 0.035))
+        b.add("head", limb(c + A(s * r * 0.13, r * (0.36 + tilt * 0.55), r * 0.93), c + A(s * r * 0.4, r * (0.39 + tilt * 0.25), r * 0.88), r * 0.05, r * 0.06)).add("head", limb(c + A(s * r * 0.4, r * (0.39 + tilt * 0.25), r * 0.88), c + A(s * r * 0.6, r * 0.25, r * 0.74), r * 0.06, r * 0.035))
         G.append(b)
     return c, r
 
@@ -392,7 +394,7 @@ def who(lo, hi):
 @who((-0.6, -0.05, -0.45), (0.6, 1.25, 0.45))
 def hero():
     """One metre tall, and mostly helmet."""
-    P = dict(k=0.6, neck=0.665, leg=0.3, hipw=0.075, shw=0.135, arm=0.33, drop=0.05, necklen=0.03, neckr=0.055, head=0.152, bulk=0.12, sleeve=0.057, thigh=0.07, foot=0.088, ankle=0.085, hand=0.058, skin="leather #e6b48e", hair="velvet #6b3a1e", iris="#3f6f86", jaw=1.08, nose=0.85, brow=-0.12, facef=3400, handf=1500, out=0.7)
+    P = dict(k=0.6, neck=0.665, leg=0.3, hipw=0.075, shw=0.135, arm=0.33, drop=0.05, necklen=0.03, neckr=0.055, head=0.152, bulk=0.12, sleeve=0.057, thigh=0.07, foot=0.088, ankle=0.085, hand=0.058, skin="plaster #e6b48e", hair="velvet #6b3a1e", iris="#3f7f96", jaw=1.08, nose=0.8, brow=0.12, eye=0.235, facef=3400, handf=1500, out=0.7)
     J = skeleton(P)
     G = []
     c, r = face(J, P, G)
@@ -445,19 +447,19 @@ def hero():
     G.append(Garment("steel #d8a848 metal", 500, 0.007, 0.006).add("chest", limb((0, 0.5, -0.1), (0, 0.5, -0.19), 0.04, 0.034)).add("chest", donut((0, 0.5, -0.17), 0.042, 0.012, ("x", pi / 2))).add("chest", donut((0, 0.5, -0.135), 0.046, 0.012, ("x", pi / 2))))
     G.append(Garment("leather #3a2417", 500, 0.008, 0.02).both("chest*", lambda s: limb((s * 0.085, 0.64, 0.075), (s * 0.05, 0.5, -0.12), 0.017, 0.017), 0.01).both("chest*", lambda s: limb((s * 0.09, 0.64, 0.07), (s * 0.075, 0.45, 0.13), 0.017, 0.017), 0.01))
     # Helmet: brass, with a comb and a badge.
-    hc = c + A(0, r * 0.42, -r * 0.05)
+    hc = c + A(0, r * 0.66, -r * 0.08)
 
     def shell(p):
         q = p - hc
-        return smin(egg(hc, (r * 1.16, r * 0.98, r * 1.26))(p), np.maximum(np.abs(np.hypot(q[:, 0] / 1.0, (q[:, 2] + r * 0.12) / 1.22) - r * 1.2) - r * 0.36, np.abs(q[:, 1] + r * (0.02 + 0.22 * np.clip(-q[:, 2] / r, 0, 2) ** 1.5 * 0.55) + (np.hypot(q[:, 0], q[:, 2]) - r) * 0.28) - r * 0.045), r * 0.12)
+        return smin(egg(hc, (r * 1.12, r * 0.9, r * 1.2))(p), np.maximum(np.abs(np.hypot(q[:, 0] / 0.94, (q[:, 2] + r * 0.2) / 1.2) - r * 1.15) - r * 0.32, np.abs(q[:, 1] + r * (0.08 + 0.22 * np.clip(-q[:, 2] / r, 0, 2) ** 1.5 * 0.55) + (np.hypot(q[:, 0], q[:, 2]) - r) * 0.28) - r * 0.045), r * 0.12)
 
     helm = Garment("steel #c23a28", 3000, 0.0075, 0.01).add("head", shell)
-    helm.cut(egg(hc - A(0, r * 0.1, 0), (r * 1.06, r * 0.92, r * 1.14)), 0.004)
-    helm.cut(lambda p: p[:, 1] - hc[1] + r * 0.62, 0.004)
+    helm.cut(egg(hc - A(0, r * 0.1, 0), (r * 1.03, r * 0.86, r * 1.1)), 0.004)
+    helm.cut(lambda p: p[:, 1] - hc[1] + r * 0.26 + np.clip(-(p[:, 2] - hc[2]) / r, 0, 2) * r * 0.3, 0.004)
     G.append(helm)
     comb = Garment("steel #e0b04c metal", 1100, 0.006, 0.012)
     a = np.linspace(-1.05, 1.15, 9)
-    pts = [hc + A(0, np.cos(t) * r * 1.03, -np.sin(t) * r * 1.3) for t in a]
+    pts = [hc + A(0, np.cos(t) * r * 0.94, -np.sin(t) * r * 1.23) for t in a]
     for p, q in zip(pts, pts[1:]):
         comb.add("head", limb(p, q, r * 0.1, r * 0.1, (0.45, 1, 1)))
     comb.add("head", brick(hc + A(0, r * 0.34, r * 1.2), (r * 0.34, r * 0.4, r * 0.05), r * 0.04, ("x", -0.28)))
@@ -475,7 +477,7 @@ def hero():
 
 
 def adult(**kw):
-    P = dict(k=1.0, neck=1.36, leg=0.8, hipw=0.095, shw=0.19, arm=0.6, drop=0.07, necklen=0.06, neckr=0.058, head=0.142, bulk=0.13, sleeve=0.06, thigh=0.082, foot=0.082, ankle=0.09, hand=0.058, skin="leather #dca47c", hair="velvet #4a3020", out=0.42)
+    P = dict(k=1.0, neck=1.36, leg=0.8, hipw=0.095, shw=0.19, arm=0.6, drop=0.07, necklen=0.06, neckr=0.058, head=0.142, bulk=0.13, sleeve=0.06, thigh=0.082, foot=0.082, ankle=0.09, hand=0.058, skin="plaster #dca47c", hair="velvet #4a3020", out=0.42)
     P.update(kw)
     s = P.pop("size", 1.0)
     for q in ("neck", "leg", "hipw", "shw", "arm", "drop", "necklen", "neckr", "bulk", "sleeve", "thigh", "foot", "ankle", "hand", "k"):
@@ -511,7 +513,7 @@ def buttons(ys, z, bone="chest", x=0.0, look="steel #d8a848 metal", r=0.014):
 
 @who(*ADULT)
 def baker():
-    P = adult(bulk=0.15, hair="velvet #5a3a24", skin="leather #e2ab86", nose=1.35, jaw=1.12, brow=0.15, hand=0.066)
+    P = adult(bulk=0.15, hair="velvet #5a3a24", skin="plaster #e2ab86", nose=1.35, jaw=1.12, brow=0.15, hand=0.066)
     J = skeleton(P)
     G = []
     c, r = face(J, P, G)
@@ -535,7 +537,7 @@ def baker():
 
 @who(*ADULT)
 def granny():
-    P = adult(size=0.86, head=0.14, hair="velvet #d9d6d0", skin="leather #e0b196", nose=1.2, jaw=0.95, tired=1, brow=0.05, bulk=0.14)
+    P = adult(size=0.86, head=0.14, hair="velvet #d9d6d0", skin="plaster #e0b196", nose=1.2, jaw=0.95, tired=1, brow=0.05, bulk=0.14)
     J = skeleton(P)
     G = []
     c, r = face(J, P, G)
@@ -562,7 +564,7 @@ def granny():
 
 @who((-0.5, -0.05, -0.4), (0.5, 1.35, 0.5))
 def twin():
-    P = adult(size=0.6, head=0.133, skin="leather #e8b795", hair="velvet #b5652c", nose=0.8, jaw=1.0, iris="#4a7a4a", brow=0.18, foot=0.08, hand=0.07, thigh=0.09, bulk=0.15)
+    P = adult(size=0.6, head=0.133, skin="plaster #e8b795", hair="velvet #b5652c", nose=0.8, jaw=1.0, iris="#4a7a4a", brow=0.18, foot=0.08, hand=0.07, thigh=0.09, bulk=0.15)
     J = skeleton(P)
     G = []
     c, r = face(J, P, G)
@@ -582,7 +584,7 @@ def twin():
 
 @who(*ADULT)
 def pianist():
-    P = adult(neck=1.42, leg=0.86, bulk=0.115, shw=0.175, hair="velvet #2a2422", skin="leather #d9a888", nose=1.5, jaw=0.9, brow=0.2, hand=0.062)
+    P = adult(neck=1.42, leg=0.86, bulk=0.115, shw=0.175, hair="velvet #2a2422", skin="plaster #d9a888", nose=1.5, jaw=0.9, brow=0.2, hand=0.062)
     J = skeleton(P)
     G = []
     c, r = face(J, P, G)
@@ -601,7 +603,7 @@ def pianist():
 
 @who(*ADULT)
 def actor():
-    P = adult(neck=1.38, leg=0.84, bulk=0.115, shw=0.165, hipw=0.1, hair="velvet #8a2f1e", skin="leather #b87a55", nose=0.85, jaw=0.88, brow=0.3, iris="#4a3420")
+    P = adult(neck=1.38, leg=0.84, bulk=0.115, shw=0.165, hipw=0.1, hair="velvet #8a2f1e", skin="plaster #b87a55", nose=0.85, jaw=0.88, brow=0.3, iris="#4a3420")
     J = skeleton(P)
     G = []
     c, r = face(J, P, G)
@@ -624,7 +626,7 @@ def actor():
 
 @who(*ADULT)
 def sailor():
-    P = adult(bulk=0.145, shw=0.2, hair="velvet #c9c4ba", skin="leather #b9764f", nose=1.4, jaw=1.1, brow=0.05, hand=0.068)
+    P = adult(bulk=0.145, shw=0.2, hair="velvet #c9c4ba", skin="plaster #b9764f", nose=1.4, jaw=1.1, brow=0.05, hand=0.068)
     J = skeleton(P)
     G = []
     c, r = face(J, P, G)
@@ -645,7 +647,7 @@ def sailor():
 
 @who(*ADULT)
 def builder():
-    P = adult(bulk=0.145, shw=0.205, hair="velvet #2a1d16", skin="leather #7f4f34", nose=1.2, jaw=1.05, brow=0.02, iris="#3a2618", hand=0.07)
+    P = adult(bulk=0.145, shw=0.205, hair="velvet #2a1d16", skin="plaster #7f4f34", nose=1.2, jaw=1.05, brow=0.02, iris="#3a2618", hand=0.07)
     J = skeleton(P)
     G = []
     c, r = face(J, P, G)
@@ -654,9 +656,9 @@ def builder():
     G += [shirt, trousers(J, P, "canvas #41597a", 1200, 0.017), *shoes(J, P, "leather #a8743c", 900, 0.013, tall=0.1)]
     hands(J, P, G, "leather #c9a05a")
     vest = Garment("canvas #e8832a", 1600, 0.013, 0.02)
-    vest.add("chest", lambda p: np.maximum(np.abs(shirt.field(p) - 0.01) - 0.009, np.maximum(np.abs(p[:, 0]) - 0.17, np.maximum(np.maximum(0.9 - p[:, 1], p[:, 1] - 1.37), np.where(p[:, 2] > 0, 0.035 + np.clip(p[:, 1] - 1.15, 0, 1) * 0.3 - np.abs(p[:, 0]), -1)))))
+    vest.add("chest", lambda p: np.maximum(np.abs(shirt.field(p) - 0.012) - 0.014, np.maximum(np.abs(p[:, 0]) - 0.17, np.maximum(np.maximum(0.9 - p[:, 1], p[:, 1] - 1.37), np.where(p[:, 2] > 0, 0.035 + np.clip(p[:, 1] - 1.15, 0, 1) * 0.3 - np.abs(p[:, 0]), -1)))))
     G.append(vest)
-    G.append(Garment("canvas #f0f4b0", 900, 0.011, 0.01).add("chest", lambda p: np.maximum(np.abs(vest.field(p) - 0.004) - 0.005, np.minimum(np.abs(p[:, 1] - 0.99) - 0.022, np.maximum(np.abs(np.abs(p[:, 0]) - 0.11) - 0.02, 0.9 - p[:, 1])))))
+    G.append(Garment("canvas #f0f4b0", 900, 0.011, 0.01).add("chest", lambda p: np.maximum(np.abs(vest.field(p) - 0.004) - 0.009, np.minimum(np.abs(p[:, 1] - 0.99) - 0.022, np.maximum(np.abs(np.abs(p[:, 0]) - 0.11) - 0.02, 0.9 - p[:, 1])))))
     G.append(Garment("leather #5b3a26", 500, 0.012, 0.01).add("spine", lambda p: np.maximum(np.abs(trouser_waist(P, p)) - 0.012, np.abs(p[:, 1] - 0.88) - 0.025)))
     hat = Garment("steel #e0a52a", 1300, 0.011, 0.02).add("head", egg(c + A(0, r * 0.5, -0.01), (r * 1.1, r * 0.95, r * 1.2))).add("head", egg(c + A(0, r * 0.52, r * 0.2), (r * 1.22, r * 0.07, r * 1.5))).add("head", limb(c + A(0, r * 1.38, r * 0.7), c + A(0, r * 1.4, -r * 0.8), 0.02, 0.02)).cut(lambda p: p[:, 1] - c[1] - r * 0.42, 0.006)
     G += [hat, mop(c, r, P["hair"], 500, 0.01, 2, 0.1, -0.3), moustache(c, r, P["hair"], 0.7, 0.0)]
@@ -669,7 +671,7 @@ def trouser_waist(P, p):
 
 @who(*ADULT)
 def driver():
-    P = adult(size=0.97, bulk=0.14, hair="velvet #7a746c", skin="leather #cf9a78", nose=1.25, jaw=1.0, brow=0.1, tired=1)
+    P = adult(size=0.97, bulk=0.14, hair="velvet #7a746c", skin="plaster #cf9a78", nose=1.25, jaw=1.0, brow=0.1, tired=1)
     J = skeleton(P)
     G = []
     c, r = face(J, P, G)
@@ -679,15 +681,15 @@ def driver():
     hands(J, P, G, "leather #6d4a30")
     G.append(Garment("canvas #a8302a", 500, 0.012, 0.03).add("neck", donut((0, 1.32, 0.01), 0.075, 0.022, ("x", 0.2))).add("neck", limb((0, 1.3, 0.085), (-0.03, 1.2, 0.14), 0.024, 0.012)))
     cap = Garment("canvas #33465e", 900, 0.012, 0.03).add("head", egg(c + A(0, r * 0.72, -r * 0.05), (r * 1.05, r * 0.62, r * 1.1))).add("head", lambda p: np.maximum(egg(c + A(0, r * 0.52, r * 0.6), (r * 0.72, r * 0.09, r * 0.85), ("x", 0.2))(p), c[2] + r * 0.4 - p[:, 2])).cut(lambda p: p[:, 1] - c[1] - r * 0.4, 0.008)
-    gog = Garment("steel #c99a4a metal", 420, 0.008, 0.006).both("head*", lambda s: donut(c + A(s * r * 0.3, r * 0.82, r * 0.93), r * 0.2, 0.012, ("x", pi / 2 - 0.5)))
-    G += [cap, gog, Garment("tiles #6f9aa8", 160, 0.009, 0.004).both("head*", lambda s: egg(c + A(s * r * 0.3, r * 0.82, r * 0.93), (r * 0.19, r * 0.19, 0.012), ("x", -0.5))), mop(c, r, P["hair"], 500, 0.012, 2, 0.1, -0.3), moustache(c, r, P["hair"], 1.15, 0.12)]
+    gog = Garment("steel #c99a4a metal", 420, 0.008, 0.006).both("head*", lambda s: donut(c + A(s * r * 0.3, r * 0.84, r * 1.03), r * 0.2, 0.013, ("x", pi / 2 - 0.5)))
+    G += [cap, gog, Garment("tiles #6f9aa8", 160, 0.009, 0.004).both("head*", lambda s: egg(c + A(s * r * 0.3, r * 0.84, r * 1.03), (r * 0.19, r * 0.19, 0.012), ("x", -0.5))), mop(c, r, P["hair"], 500, 0.012, 2, 0.1, -0.3), moustache(c, r, P["hair"], 1.15, 0.12)]
     return J, G
 
 
 @who(*ADULT)
 def crew():
     """The two who hold the blanket: big, calm, same uniform."""
-    P = adult(bulk=0.155, shw=0.21, hair="velvet #33241a", skin="leather #c98f6a", nose=1.2, jaw=1.12, hand=0.07)
+    P = adult(bulk=0.155, shw=0.21, hair="velvet #33241a", skin="plaster #c98f6a", nose=1.2, jaw=1.12, hand=0.07)
     J = skeleton(P)
     G = []
     c, r = face(J, P, G)

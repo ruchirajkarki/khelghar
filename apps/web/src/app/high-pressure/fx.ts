@@ -6,7 +6,10 @@ import { AIR, type Shared } from "./shader";
 
 const QUAD = () => {
   const g = new THREE.InstancedBufferGeometry();
-  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0]), 3));
+  g.setAttribute(
+    "position",
+    new THREE.BufferAttribute(new Float32Array([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0]), 3),
+  );
   g.setIndex([0, 1, 2, 0, 2, 3]);
   return g;
 };
@@ -179,9 +182,9 @@ void main() {
   much = smoothstep(cut * 0.55, cut * 0.55 + 0.75, much);
   hot *= 0.35 + 0.65 * vFade;
   if (much < 0.01) discard;
-  vec3 c = mix(vec3(0.32, 0.018, 0.0), vec3(1.7, 0.3, 0.022), smoothstep(0.1, 0.5, hot));
-  c = mix(c, vec3(3.0, 1.25, 0.2), smoothstep(0.42, 0.78, hot));
-  c = mix(c, vec3(3.6, 2.7, 1.3), smoothstep(0.74, 1.0, hot));
+  vec3 c = mix(vec3(0.32, 0.018, 0.0), vec3(1.7, 0.3, 0.022), smoothstep(0.08, 0.42, hot));
+  c = mix(c, vec3(3.0, 1.25, 0.2), smoothstep(0.4, 0.82, hot));
+  c = mix(c, vec3(3.6, 2.7, 1.3), smoothstep(0.86, 1.08, hot));
   // Paint burns in its own colour, most of all where it is cooler.
   c = mix(c, vC.rgb * (0.4 + 3.2 * hot), vC.a * (1.0 - hot * 0.6));
   float far = length(vPos - cameraPosition);
@@ -288,7 +291,8 @@ export class Jet {
     this.geo.setAttribute("aDir", dyn(this.dir, 3));
     this.geo.setAttribute("aInfo", dyn(this.info, 4));
     const idx: number[] = [];
-    for (let i = 0; i < this.rows - 1; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2);
+    for (let i = 0; i < this.rows - 1; i++)
+      idx.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2);
     this.geo.setIndex(idx);
     this.material = new THREE.ShaderMaterial(
       over({
@@ -362,7 +366,17 @@ void main() {
     let row = 0;
     const layer = (wide: number, body: number) => {
       let prev = -9;
-      const put = (x: number, y: number, z: number, dx: number, dy: number, dz: number, w: number, age: number, k: number) => {
+      const put = (
+        x: number,
+        y: number,
+        z: number,
+        dx: number,
+        dy: number,
+        dz: number,
+        w: number,
+        age: number,
+        k: number,
+      ) => {
         for (const s of [-1, 1]) {
           const i = row * 2 + (s > 0 ? 1 : 0);
           this.pos[i * 3] = x;
@@ -385,7 +399,8 @@ void main() {
         const y = p.p.y - p.v.y * back;
         const z = p.p.z - p.v.z * back;
         const joined = prev - p.n <= 3 && prev > 0;
-        if (q === 0 && p.age < 0.05) put(tip.x, tip.y, tip.z, p.v.x, p.v.y, p.v.z, 0.032 * wide, 0, body);
+        if (q === 0 && p.age < 0.05)
+          put(tip.x, tip.y, tip.z, p.v.x, p.v.y, p.v.z, 0.032 * wide, 0, body);
         else if (!joined && row > 0) {
           // A gap: fold the ribbon shut and open it again further on.
           const i = (row - 1) * 2;
@@ -416,7 +431,8 @@ void main() {
     layer(3.4, -0.8);
     this.geo.setDrawRange(0, Math.max(0, row - 1) * 6);
     this.mesh.visible = row > 1;
-    for (const n of ["position", "aDir", "aInfo"]) (this.geo.attributes[n] as THREE.BufferAttribute).needsUpdate = true;
+    for (const n of ["position", "aDir", "aInfo"])
+      (this.geo.attributes[n] as THREE.BufferAttribute).needsUpdate = true;
   }
 
   dispose() {
@@ -444,7 +460,24 @@ interface Puff {
   b: number;
 }
 
-const puff = (): Puff => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, age: 9, life: 1, size: 1, grow: 1, turn: 0, spin: 0, fade: 1, r: 1, g: 1, b: 1 });
+const puff = (): Puff => ({
+  x: 0,
+  y: 0,
+  z: 0,
+  vx: 0,
+  vy: 0,
+  vz: 0,
+  age: 9,
+  life: 1,
+  size: 1,
+  grow: 1,
+  turn: 0,
+  spin: 0,
+  fade: 1,
+  r: 1,
+  g: 1,
+  b: 1,
+});
 
 /** Drops and sparks: little streaks drawn as stretched points of light. */
 class Bits {
@@ -453,7 +486,21 @@ class Bits {
   private b: Float32Array;
   private c: Float32Array;
   private geo = new THREE.InstancedBufferGeometry();
-  list: { x: number; y: number; z: number; vx: number; vy: number; vz: number; age: number; life: number; size: number; fire: number; r: number; g: number; b: number }[];
+  list: {
+    x: number;
+    y: number;
+    z: number;
+    vx: number;
+    vy: number;
+    vz: number;
+    age: number;
+    life: number;
+    size: number;
+    fire: number;
+    r: number;
+    g: number;
+    b: number;
+  }[];
   private next = 0;
   readonly material: THREE.ShaderMaterial;
 
@@ -464,7 +511,10 @@ class Bits {
     this.a = new Float32Array(most * 4);
     this.b = new Float32Array(most * 4);
     this.c = new Float32Array(most * 4);
-    this.geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
+    this.geo.setAttribute(
+      "position",
+      new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3),
+    );
     this.geo.setIndex([0, 1, 2, 0, 2, 3]);
     for (const [n, d] of [
       ["iA", this.a],
@@ -475,7 +525,21 @@ class Bits {
       at.setUsage(THREE.DynamicDrawUsage);
       this.geo.setAttribute(n, at);
     }
-    this.list = Array.from({ length: most }, () => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, age: 9, life: 1, size: 0.02, fire: 0, r: 0, g: 0, b: 0 }));
+    this.list = Array.from({ length: most }, () => ({
+      x: 0,
+      y: 0,
+      z: 0,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+      age: 9,
+      life: 1,
+      size: 0.02,
+      fire: 0,
+      r: 0,
+      g: 0,
+      b: 0,
+    }));
     this.material = new THREE.ShaderMaterial(
       over({
         uniforms: { ...shared },
@@ -531,7 +595,18 @@ void main() {
     this.mesh.renderOrder = 7;
   }
 
-  throw(x: number, y: number, z: number, vx: number, vy: number, vz: number, life: number, size: number, fire = 0, colour?: readonly number[]) {
+  throw(
+    x: number,
+    y: number,
+    z: number,
+    vx: number,
+    vy: number,
+    vz: number,
+    life: number,
+    size: number,
+    fire = 0,
+    colour?: readonly number[],
+  ) {
     const q = this.list[this.next];
     this.next = (this.next + 1) % this.most;
     q.x = x;
@@ -581,7 +656,8 @@ void main() {
     }
     this.geo.instanceCount = n;
     this.mesh.visible = n > 0;
-    for (const k of ["iA", "iB", "iC"]) (this.geo.attributes[k] as THREE.InstancedBufferAttribute).needsUpdate = true;
+    for (const k of ["iA", "iB", "iC"])
+      (this.geo.attributes[k] as THREE.InstancedBufferAttribute).needsUpdate = true;
   }
 
   dispose() {
@@ -637,10 +713,27 @@ export class Fx {
     this.splashes.mesh.renderOrder = 7;
     this.puffs = Array.from({ length: size.smoke }, puff);
     this.hits = Array.from({ length: 26 }, puff);
-    this.group.add(this.flames.mesh, this.jet.mesh, this.splashes.mesh, this.bits.mesh, this.smokes.mesh);
+    this.group.add(
+      this.flames.mesh,
+      this.jet.mesh,
+      this.splashes.mesh,
+      this.bits.mesh,
+      this.smokes.mesh,
+    );
   }
 
-  smoke(p: Vec, o: { size: number; up: number; life: number; fade: number; grey: number; push?: Vec; warm?: number }) {
+  smoke(
+    p: Vec,
+    o: {
+      size: number;
+      up: number;
+      life: number;
+      fade: number;
+      grey: number;
+      push?: Vec;
+      warm?: number;
+    },
+  ) {
     const q = this.puffs[this.nextPuff];
     // Never cut short a puff that is still thick.
     if (q.age < q.life * 0.6 && o.grey < 0.5) return;
@@ -666,7 +759,13 @@ export class Fx {
   }
 
   steam(p: Vec, much: number) {
-    this.smoke(p, { size: 0.55 + Math.min(0.9, much * 0.5), up: 2.4, life: 1.3, fade: 0.55, grey: 2.6 });
+    this.smoke(p, {
+      size: 0.55 + Math.min(0.9, much * 0.5),
+      up: 2.4,
+      life: 1.3,
+      fade: 0.55,
+      grey: 2.6,
+    });
   }
 
   /** Water meets something. */
@@ -708,17 +807,52 @@ export class Fx {
       const a = Math.random() * 6.28;
       const r = Math.sqrt(1 - u * u);
       const s = 5 + power * 3.5 * (0.7 + Math.random() * 0.4);
-      this.bits.throw(p.x, p.y + 0.4, p.z, r * Math.cos(a) * s, u * s + 2.5, r * Math.sin(a) * s, 0.9 + Math.random() * 0.8, 0.045, 1, colour);
+      this.bits.throw(
+        p.x,
+        p.y + 0.4,
+        p.z,
+        r * Math.cos(a) * s,
+        u * s + 2.5,
+        r * Math.sin(a) * s,
+        0.9 + Math.random() * 0.8,
+        0.045,
+        1,
+        colour,
+      );
     }
     for (let i = 0; i < 7; i++)
-      this.smoke({ x: p.x, y: p.y + 0.5, z: p.z }, { size: 1.6, up: 1.6, life: 2.6, fade: 0.6, grey: 0.7, push: { x: (Math.random() - 0.5) * 5, y: Math.random() * 2, z: (Math.random() - 0.5) * 5 } });
+      this.smoke(
+        { x: p.x, y: p.y + 0.5, z: p.z },
+        {
+          size: 1.6,
+          up: 1.6,
+          life: 2.6,
+          fade: 0.6,
+          grey: 0.7,
+          push: {
+            x: (Math.random() - 0.5) * 5,
+            y: Math.random() * 2,
+            z: (Math.random() - 0.5) * 5,
+          },
+        },
+      );
   }
 
   sparks(p: Vec, n: number, speed: number) {
     for (let i = 0; i < n; i++) {
       const a = Math.random() * 6.28;
       const s = speed * (0.3 + Math.random() * 0.7);
-      this.bits.throw(p.x, p.y, p.z, Math.cos(a) * s, speed * (0.4 + Math.random()), Math.sin(a) * s, 0.8 + Math.random() * 1.1, 0.02 + Math.random() * 0.02, 1);
+      this.bits.throw(
+        p.x,
+        p.y,
+        p.z,
+        Math.cos(a) * s,
+        speed * (0.4 + Math.random()),
+        Math.sin(a) * s,
+        0.8 + Math.random() * 1.1,
+        0.02 + Math.random() * 0.02,
+        1,
+      );
     }
   }
 
@@ -777,7 +911,11 @@ export class Fx {
         const kind = FUELS[s.fuel];
         const inside = s.room >= 0;
         this.smoke(
-          { x: s.p.x + s.n.x * 0.3, y: s.p.y + kind.tall * (0.55 + s.flame * 0.45), z: s.p.z + s.n.z * 0.3 },
+          {
+            x: s.p.x + s.n.x * 0.3,
+            y: s.p.y + kind.tall * (0.55 + s.flame * 0.45),
+            z: s.p.z + s.n.z * 0.3,
+          },
           {
             size: inside ? 0.9 : 1.3,
             up: inside ? 1.3 : 2.5,
@@ -810,7 +948,11 @@ export class Fx {
     // Embers glow and smoulder.
     if (g.fire.embers > 0 && Math.random() < dt * 6) {
       const s = spots[Math.floor(Math.random() * spots.length)];
-      if (s.flame <= 0 && s.burnt && s.heat > 0.42) this.smoke({ x: s.p.x, y: s.p.y + 0.2, z: s.p.z }, { size: 0.45, up: 0.9, life: 2, fade: 0.4, grey: 0.7 });
+      if (s.flame <= 0 && s.burnt && s.heat > 0.42)
+        this.smoke(
+          { x: s.p.x, y: s.p.y + 0.2, z: s.p.z },
+          { size: 0.45, up: 0.9, life: 2, fade: 0.4, grey: 0.7 },
+        );
     }
     // Draw them, furthest first.
     const live: Puff[] = this.live;
@@ -831,7 +973,19 @@ export class Fx {
     sm.begin();
     for (const q of live) {
       const t = q.age / q.life;
-      sm.add(q.x, q.y, q.z, q.size, q.turn, t * 35, q.fade * Math.min(1, t * 9) * (1 - t * t), 1, q.r, q.g, q.b);
+      sm.add(
+        q.x,
+        q.y,
+        q.z,
+        q.size,
+        q.turn,
+        t * 35,
+        q.fade * Math.min(1, t * 9) * (1 - t * t),
+        1,
+        q.r,
+        q.g,
+        q.b,
+      );
     }
     sm.end();
     const sp = this.splashes;
@@ -840,7 +994,19 @@ export class Fx {
       if (q.age >= q.life) continue;
       q.age += dt;
       const t = q.age / q.life;
-      sp.add(q.x, q.y + (Math.abs(q.turn) < 0.4 ? q.size * 0.36 : 0), q.z, q.size, q.turn, t * 15, q.fade * (1 - t), 1, 1, 1, 1);
+      sp.add(
+        q.x,
+        q.y + (Math.abs(q.turn) < 0.4 ? q.size * 0.36 : 0),
+        q.z,
+        q.size,
+        q.turn,
+        t * 15,
+        q.fade * (1 - t),
+        1,
+        1,
+        1,
+        1,
+      );
     }
     sp.end();
     this.bits.update(dt);

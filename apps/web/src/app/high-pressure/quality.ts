@@ -21,9 +21,51 @@ export interface Quality {
 }
 
 export const QUALITY: Record<Level, Quality> = {
-  low: { level: "low", ratio: 1.25, pixels: 0.62, surfaces: 256, relief: false, fine: false, smooth: false, shadow: 1024, near: 256, flames: 60, smoke: 34, bits: 90, plain: true },
-  medium: { level: "medium", ratio: 1.75, pixels: 1.1, surfaces: 512, relief: true, fine: false, smooth: true, shadow: 2048, near: 512, flames: 100, smoke: 60, bits: 160, plain: true },
-  high: { level: "high", ratio: 2, pixels: 2.6, surfaces: 512, relief: true, fine: true, smooth: true, shadow: 2048, near: 1024, flames: 170, smoke: 100, bits: 260, plain: false },
+  low: {
+    level: "low",
+    ratio: 1.25,
+    pixels: 0.62,
+    surfaces: 256,
+    relief: false,
+    fine: false,
+    smooth: false,
+    shadow: 1024,
+    near: 256,
+    flames: 60,
+    smoke: 34,
+    bits: 90,
+    plain: true,
+  },
+  medium: {
+    level: "medium",
+    ratio: 1.75,
+    pixels: 1.1,
+    surfaces: 512,
+    relief: true,
+    fine: false,
+    smooth: true,
+    shadow: 2048,
+    near: 512,
+    flames: 100,
+    smoke: 60,
+    bits: 160,
+    plain: true,
+  },
+  high: {
+    level: "high",
+    ratio: 2,
+    pixels: 2.6,
+    surfaces: 512,
+    relief: true,
+    fine: true,
+    smooth: true,
+    shadow: 2048,
+    near: 1024,
+    flames: 170,
+    smoke: 100,
+    bits: 260,
+    plain: false,
+  },
 };
 
 export function guess(): Level {
@@ -34,4 +76,5 @@ export function guess(): Level {
   return cores <= 4 ? "medium" : "high";
 }
 
-export const lower = (l: Level): Level | null => (l === "high" ? "medium" : l === "medium" ? "low" : null);
+export const lower = (l: Level): Level | null =>
+  l === "high" ? "medium" : l === "medium" ? "low" : null;
