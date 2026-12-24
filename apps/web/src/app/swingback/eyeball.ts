@@ -26,7 +26,6 @@ export class GiantEye {
     course.path.right(p, this.s);
     const a = course.path.yawAt(this.s);
     // Faces across the way, and back toward whoever is coming.
-    this.group.rotation.y = -a + Math.PI / 2 - 0.5 + Math.PI;
     this.group.rotation.y = Math.atan2(
       p.x * 0.82 - Math.sin(a) * 0.57,
       p.z * 0.82 + Math.cos(a) * 0.57,

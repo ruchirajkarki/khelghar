@@ -73,6 +73,8 @@ interface Run {
   line: string;
   course: Course;
   key: string;
+  /** Picked up from this rest. */
+  rest?: number;
 }
 interface Result {
   run: Run;
@@ -275,7 +277,7 @@ export function SwingbackGame() {
         setScreen("failed");
         return;
       }
-      run.current = r;
+      run.current = { ...r, rest };
       trail.current = [];
       const have = latest.current.places[r.id];
       const g = new Game(r.course, { rest, suns: have?.suns });
@@ -334,7 +336,7 @@ export function SwingbackGame() {
       leaves: leavesFor(r.id, g.score),
       newBest: g.score > was,
     };
-    if (out.newBest && trail.current.length > 20) saveGhost(r.id, r.key, trail.current);
+    if (out.newBest && !r.rest && trail.current.length > 20) saveGhost(r.id, r.key, trail.current);
     const last = r.id === "crown";
     save(
       r.id === "daily"
@@ -342,7 +344,7 @@ export function SwingbackGame() {
         : {
             ...finishPlace(p, r.id, {
               score: g.score,
-              seconds: g.clock,
+              seconds: r.rest ? 0 : g.clock,
               falls: g.falls,
               suns: g.suns,
             }),
@@ -373,6 +375,7 @@ export function SwingbackGame() {
     sounds.pause(false);
     sounds.place(latest.current.resting?.place ?? "tail", true);
     if (v.game) {
+      if (v.game.mode === "done") v.begin(new Game(v.game.course));
       v.paused = false;
       v.pace = 1;
       v.input = { hold: false, x: 0, y: 0 };

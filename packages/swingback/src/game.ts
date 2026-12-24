@@ -307,10 +307,16 @@ export class Game {
         this.tossed();
         break;
       case "done": {
-        // Drift on into the nest.
-        addTo(this.v, this.g, DT * 0.2);
-        scale(this.v, 1 - DT * 2.5);
-        addTo(this.p, this.v, DT);
+        // Down onto the last bough, where the way ends.
+        const last = this.course.holds[this.course.holds.length - 1];
+        this.course.path.place(t0, last.s + 8, 0, last.h + 0.9);
+        const k = 1 - Math.exp(-DT * 4);
+        copy(t1, this.p);
+        this.p.x = lerp(this.p.x, t0.x, k);
+        this.p.y = lerp(this.p.y, t0.y, k);
+        this.p.z = lerp(this.p.z, t0.z, k);
+        sub(this.v, this.p, t1);
+        scale(this.v, 1 / DT);
         break;
       }
     }

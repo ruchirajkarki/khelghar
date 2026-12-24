@@ -59,7 +59,8 @@ interface Set {
   claws: Claws;
   eye: GiantEye | null;
   giant: Giant | null;
-  woods: THREE.Material | null;
+  /** Made just for this place. */
+  extra: THREE.Material[];
   family: Ape[];
   root: THREE.Group;
 }
@@ -76,8 +77,9 @@ export class Stage {
   private ape: Ape | null = null;
   private ghostApe: Ape | null = null;
   private set: Set | null = null;
-  private env: THREE.Texture | null = null;
+  private env: THREE.WebGLRenderTarget | null = null;
   private pmrem: THREE.PMREMGenerator;
+  private turn = 0;
   private raf = 0;
   private last = 0;
   private time = 0;
@@ -214,6 +216,8 @@ export class Stage {
 
   /** Build a place. `look` is whose scenery to use, for the daily run. */
   async open(course: Course, look: string) {
+    // Asked for another place meanwhile: only the last one gets built.
+    const turn = ++this.turn;
     const sc = SCENERY[look];
     const birds = course.holds.some((h) => h.kind === "bird");
     const [photo, light, leaves, birdFile, birdSkin, giantFile, giantSkin] = await Promise.all([
@@ -226,13 +230,24 @@ export class Stage {
       sc.giant ? this.assets.skin("giant") : null,
     ]);
     this.ape ??= await this.makeApe(COAT.you, false);
-    if (this.gone) return;
+    const family: Ape[] = [];
+    if (course.moments.some((m) => m.what === "family"))
+      for (const t of [COAT.father, COAT.mother, COAT.little]) {
+        const f = await this.makeApe(t, true);
+        if (t === COAT.little) f.group.scale.setScalar(0.62);
+        family.push(f);
+      }
+    if (this.gone || turn !== this.turn) {
+      for (const f of family) f.dispose();
+      return;
+    }
     this.close();
+    const extra: THREE.Material[] = [];
     const { air, quality } = this;
     this.pmrem.compileEquirectangularShader();
     const env = this.pmrem.fromEquirectangular(light);
     this.env?.dispose();
-    this.env = env.texture;
+    this.env = env;
     this.scene.environment = env.texture;
     this.scene.environmentIntensity = sc.ambient;
     this.renderer.toneMappingExposure = sc.exposure;
@@ -262,38 +277,28 @@ export class Stage {
             root,
           );
     const horn = course.holds.some((h) => h.kind === "claw")
-      ? this.assets
-          .part("claw")
-          .map((p) => ({
-            geometry: p.geometry,
-            material: solid(p.surface, this.stack!, air, quality.relief),
-          }))
+      ? this.assets.part("claw").map((p) => ({
+          geometry: p.geometry,
+          material: solid(p.surface, this.stack!, air, quality.relief),
+        }))
       : [];
+    extra.push(...horn.map((h) => h.material));
     const claws = new Claws(course, horn, root);
     let giant: Giant | null = null;
-    let woods: THREE.Material | null = null;
     if (giantFile && giantSkin) {
-      woods = leafy(leaves, air, "#b8c79a", 0.3);
+      const woods = leafy(leaves, air, "#b8c79a", 0.3);
+      extra.push(woods);
       giant = new Giant(giantFile.scene, giantSkin, woods, air, 0.3);
       giant.group.scale.setScalar(BIG[look] ?? 50);
       root.add(giant.group);
     }
-    const eye = course.moments.some((m) => m.what === "eye")
-      ? new GiantEye(
-          course,
-          solid("hide.moss", this.stack!, air, quality.relief, { tint: "#b9a48c" }),
-          root,
-        )
-      : null;
-    const family: Ape[] = [];
-    if (course.moments.some((m) => m.what === "family"))
-      for (const t of [COAT.father, COAT.mother, COAT.little]) {
-        const f = await this.makeApe(t, true);
-        if (t === COAT.little) f.group.scale.setScalar(0.62);
-        family.push(f);
-        root.add(f.group);
-      }
-    if (this.gone) return;
+    let eye: GiantEye | null = null;
+    if (course.moments.some((m) => m.what === "eye")) {
+      const lid = solid("hide.moss", this.stack!, air, quality.relief, { tint: "#b9a48c" });
+      extra.push(lid);
+      eye = new GiantEye(course, lid, root);
+    }
+    for (const f of family) root.add(f.group);
     this.scene.add(root);
     if (!this.ape.group.parent) this.scene.add(this.ape.group);
     this.set = {
@@ -306,7 +311,7 @@ export class Stage {
       claws,
       eye,
       giant,
-      woods,
+      extra,
       family,
       root,
     };
@@ -340,7 +345,7 @@ export class Stage {
     set.birds.dispose();
     set.eye?.dispose();
     set.giant?.dispose();
-    set.woods?.dispose();
+    for (const m of set.extra) m.dispose();
     for (const f of set.family) f.dispose();
     set.root.removeFromParent();
     this.set = null;
@@ -449,7 +454,21 @@ export class Stage {
       gait.every ? gait.heave * 0.9 * Math.exp(-game.sinceStep * 0.9) : 0,
     );
 
-    this.ape.update(game, dt, this.input.hold);
+    if (game.mode === "done") {
+      this.home += dt;
+      const last = game.course.holds[game.course.holds.length - 1];
+      path.place(v0, last.s + 8, 0, last.h + 0.15);
+      // It lands, then can't sit still.
+      if (this.home > 0.55) {
+        t0.set(v0.x, v0.y, v0.z);
+        t1.set(game.fwd.x, 0, game.fwd.z);
+        if (this.view === "family") t1.negate();
+        this.ape.rest(t0, t1, "cheer", time, dt, 0.7);
+      } else this.ape.update(game, dt, false);
+    } else {
+      this.home = 0;
+      this.ape.update(game, dt, this.input.hold);
+    }
     if (this.view === "play") this.eye.update(game, dt, time, heave);
     else this.around(game, dt);
     const cam = this.eye.camera;
@@ -547,6 +566,7 @@ export class Stage {
     );
   }
   private stride = 0;
+  private home = 0;
 
   private showFamily(dt: number) {
     const { family, course } = this.set!;

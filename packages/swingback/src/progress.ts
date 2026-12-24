@@ -78,6 +78,8 @@ export const openPlaces = (p: Progress, ids: readonly string[]) =>
 
 export function finishPlace(p: Progress, id: string, run: Best): Progress {
   const was = p.places[id];
+  // 0 seconds: a run picked up part way, which says nothing about the whole.
+  const least = (a: number, b: number) => (a && b ? Math.min(a, b) : a || b);
   return {
     ...p,
     resting: null,
@@ -85,7 +87,7 @@ export function finishPlace(p: Progress, id: string, run: Best): Progress {
       ...p.places,
       [id]: {
         score: Math.max(run.score, was?.score ?? 0),
-        seconds: was ? Math.min(run.seconds, was.seconds) : run.seconds,
+        seconds: least(run.seconds, was?.seconds ?? 0),
         falls: was ? Math.min(run.falls, was.falls) : run.falls,
         suns: [...new Set([...run.suns, ...(was?.suns ?? [])])].sort(),
       },
