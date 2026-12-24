@@ -624,7 +624,17 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
       // Swing slowly round the machine at the edge of the pit, with the round land behind.
       const f = frameAt(rig.p, 0);
       const t = this.modeTime;
-      const a = 2.35 + Math.sin(t * 0.07) * 0.55;
+      // From the side that has the ship standing behind.
+      const off: V3 = [
+        rig.p[0] - SITE.pad[0],
+        rig.p[1] - SITE.pad[1],
+        rig.p[2] - SITE.pad[2],
+      ];
+      const side = Math.atan2(
+        off[0] * f.z[0] + off[1] * f.z[1] + off[2] * f.z[2],
+        off[0] * f.x[0] + off[1] * f.x[1] + off[2] * f.x[2],
+      );
+      const a = side + 0.45 + Math.sin(t * 0.08) * 0.35;
       const r = this.wide < 0.8 ? 14.5 : 11.5;
       const h = 3.6;
       cam.position.set(

@@ -111,7 +111,7 @@ export function BurrowboundGame() {
   const clockEl = useRef<HTMLSpanElement>(null);
   const pulse = useRef(0);
 
-  useImmersiveStage(screen !== "title" || full);
+  useImmersiveStage(screen !== "title");
 
   const store = useCallback(() => {
     keepProgress(save.current);
