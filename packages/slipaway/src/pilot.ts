@@ -50,7 +50,7 @@ export const SKILLS: Record<"beginner" | "average" | "expert", Skill> = {
 };
 
 export type Task =
-  /** Go there. */
+  /** Go there; `keep` means through it, into the next room. */
   | { go: [number, number, number]; close?: number; keep?: boolean }
   /** Have the arms do these, all at once if they can be reached together. */
   | { work: string[]; from?: [number, number, number] }
@@ -85,6 +85,7 @@ export class Pilot {
   private thirst = false;
   private calls = 0;
   private parch = 0;
+  private known = "";
   private a = v3();
   private b = v3();
   look = { dx: 0, dy: 0 };
@@ -284,7 +285,11 @@ export class Pilot {
     }
     if ("go" in task) {
       const g = set(this.a, ...task.go);
-      if (this.toward(g, task.close ?? 0.45, inp, dt)) this.next();
+      if (this.toward(g, task.close ?? 0.45, inp, dt)) {
+        if (!task.keep) this.next();
+        // On the threshold: let go, and drop into the next room.
+        else inp.jump = Math.floor(night.time * 3) % 2 === 0;
+      }
       return null;
     }
     if ("work" in task || "hold" in task) {
@@ -392,7 +397,11 @@ export class Pilot {
     const { body } = this.night;
     if (dist(goal, body.pos) < close) return true;
     if (!this.way || dist(goal, this.wayGoal) > 0.6) {
-      this.ways.forget();
+      // What it knows of the building stays true until something opens or stops.
+      const { night } = this;
+      const state = `${night.open.size}${night.crab.friend}${night.fans.map((f) => f.speed > 0.35)}${Math.round(night.flood)}`;
+      if (state !== this.known) this.ways.forget();
+      this.known = state;
       this.way = this.ways.find(body.pos, goal, Math.max(0.3, close * 0.8), 60_000);
       copy(this.wayGoal, goal);
       this.wi = 0;
@@ -559,25 +568,29 @@ const IN: Record<AreaId, Task[]> = {
 export function rooms(route: Route): Record<AreaId, Task[]> {
   return {
     ...IN,
-    hall: [{ go: [17.2, 0.25, 2.6] }],
+    hall: [{ go: [17.2, 0.25, 2.6], keep: true }],
     kitchen:
       route === "hatch"
-        ? [{ work: ["hatch-chain"] }, { go: [27, 1.3, 5.5] }]
+        ? [{ work: ["hatch-chain"] }, { go: [27, 1.3, 5.5], keep: true }]
         : [
             { hold: "hood-switch", from: [21.35, 2.62, 0.5] },
-            { go: [22, 3.7, 0.8], keep: true },
-            { go: [22, 5.6, 2] },
+            { go: [22, 3.7, 0.8] },
+            { go: [22, 5.6, 2], keep: true },
           ],
     vents:
       route === "vents-shop"
-        ? [{ work: ["grille-shop"] }, { go: [22, 3.2, 11.2] }]
+        ? [{ work: ["grille-shop"] }, { go: [22, 3.35, 11.6], close: 0.3, keep: true }]
         : [{ go: [27.9, 5.7, 5] }, { go: [33.6, 5.6, 4.1] }, { go: [33.4, 4.7, 4.4] }],
-    penguins: [{ go: [35, -1, 7.2] }, { work: ["drain-l", "drain-r"] }, { go: [35, -1.1, 8.8] }],
+    penguins: [
+      { go: [35, -1, 7.2] },
+      { work: ["drain-l", "drain-r"] },
+      { go: [35, -1.1, 8.8], keep: true },
+    ],
     shop: [
       { take: "keys" },
       { go: [28.9, 0.6, 16.4] },
       { work: ["lock"] },
-      { go: [30.8, 0.2, 16.6] },
+      { go: [30.8, 0.2, 16.6], keep: true },
     ],
     plant: [
       { work: ["valve-a"] },
@@ -601,13 +614,13 @@ export function rooms(route: Route): Record<AreaId, Task[]> {
       },
       { when: (n) => !n.is("pin"), tasks: [{ work: ["pin"] }] },
       { work: ["skylight"] },
-      { go: [7.6, 9, 22.9] },
+      { go: [7.6, 9, 22.9], keep: true },
     ],
     roof: [
       { work: ["winch-a", "winch-b"], from: [1.6, 9.85, 27.4] },
       { until: (n) => n.gate >= 1 },
       { go: [-6, 0.8, 24] },
-      { go: [-14, -1, 24] },
+      { go: [-14, -1, 24], keep: true },
     ],
   };
 }

@@ -73,6 +73,7 @@ One row per play in `game_play` (`packages/platform/src/db/game-play-schema.ts`,
 | First Contact                                           | the first step forward in a visit                                  | the browser                                                                        |
 | Foldlands                                               | the first fold on a map (once per map each visit)                  | the browser                                                                        |
 | Party Line                                              | the first night you sit down to on a visit (`countVisit()`)        | the browser                                                                        |
+| Slipaway                                                | the first move of a night or an errand                             | the browser                                                                        |
 | Wobblekin                                               | the first race of a visit (`countVisit()`)                         | the browser                                                                        |
 | Chiya Pasal, Teahouse Trail, Yatra                      | the first thing done on a visit, walking included (`countVisit()`) | the browser                                                                        |
 

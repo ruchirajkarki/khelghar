@@ -141,6 +141,27 @@ export const CREDITS: CreditSection[] = [
         note: "Self-hosted from apps/web/public/fonts, with the licence text. Unchanged.",
       },
       {
+        id: "slipaway-surfaces",
+        name: "Sixteen photographed materials: plaster, tiles, steel, rock, sand, cloth and more",
+        by: "Poly Haven (painted_plaster_wall, large_grey_tiles, long_white_tiles, blue_metal_plate, plank_flooring_02, concrete_floor_worn_001, rock_face_03, coast_sand_01, terry_cloth, snow_02, asphalt_02, coral_ground_02) and ambientCG (Metal009, Metal032, Plastic010, Cardboard004)",
+        usedIn:
+          "Slipaway: the surfaces of the building, and the octopus's skin when it copies them",
+        license: "CC0 1.0",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://polyhaven.com/textures",
+        note: "ambientCG is at ambientcg.com. Changed: evened out, recoloured, made smaller and packed together (apps/web/scripts/art/slipaway/textures.py). Every model is our own.",
+      },
+      {
+        id: "slipaway-sounds",
+        name: "Thirty-five recordings of water, metal, people and animals from freesound.org",
+        by: "ross_sinc, Eneasz, kyles, vibe_crc, ristooooo1, Kinoton, vquera, Legnalegna55, SpliceSound, Raining-0n-Satrn, Ev-Dawg, idomusics, ivolipa, courter, vmgraw, esperar, trimono, craigsmith, Daxter31, MayaTakeda, al.barbosa, _Evile, CHallSmith, Autobot8299, BMacZero, unfa, cryptidcat, brunoboselli, TheWoodlandNomad, LamaMakesMusic, TRP, Frigus_XIII and KEVOY",
+        usedIn: "Slipaway (every sound)",
+        license: "CC0 1.0 (each one, checked on its own page)",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://freesound.org/",
+        note: "Changed: cut short, filtered, some bent in pitch, levelled, and the backgrounds looped. Every number is in apps/web/scripts/art/slipaway/sounds.py; any of them opens at freesound.org/s/ and its number.",
+      },
+      {
         id: "wobblekin-tide",
         name: "Water over rocks as tide recedes",
         by: "earthcalling (PDSounds, via Wikimedia Commons)",

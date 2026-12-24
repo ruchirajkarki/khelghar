@@ -359,6 +359,16 @@ export const GAMES: GameInfo[] = [
     tags: ["solo", "friends", "daily", "casual"],
   },
   {
+    slug: "slipaway",
+    name: "Slipaway",
+    tagline:
+      "You're an octopus, breaking out of the aquarium. Pour through gaps, cross the ceiling, and be a very good coral when the torch comes round.",
+    status: "playable",
+    players: "1 player: one night, eight rooms, and an errand every day",
+    emoji: "🐙",
+    tags: ["solo", "daily", "casual"],
+  },
+  {
     slug: "yatra",
     name: "Yatra",
     tagline:
@@ -427,6 +437,7 @@ export const COUNTED_AT_START: ReadonlySet<string> = new Set([
   "legion-claim",
   "party-line",
   "pottery",
+  "slipaway",
   "teahouse-trail",
   "tihar-lights",
   "wobblekin",
