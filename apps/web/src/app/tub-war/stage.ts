@@ -642,7 +642,7 @@ export class Stage {
     // Between the fleet and whoever is nearest ahead of it.
     const lead = far > -90 ? Math.max(-7, (far - z) * 0.42) : -3;
     const tx = x * (wide ? 0.45 : 0.62);
-    const tz = Math.min(p.hz - 6, Math.max(-p.hz + 8, z + lead));
+    const tz = Math.min(p.hz - 6, Math.max(-p.hz + 8, z + lead - (wide ? 0.8 : 2.4)));
     const k = now ? 1 : 1 - Math.exp(-dt * 1.15);
     this.look.x += (tx - this.look.x) * k;
     this.look.z += (tz - this.look.z) * k;

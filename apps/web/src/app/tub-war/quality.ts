@@ -17,7 +17,7 @@ export interface Quality {
 
 export const QUALITY: Record<Level, Quality> = {
   low: { ratio: 1, samples: 2, shadow: 512, mesh: 1, spray: 220 },
-  medium: { ratio: 1.5, samples: 4, shadow: 1024, mesh: 2, spray: 420 },
+  medium: { ratio: 1.5, samples: 2, shadow: 1024, mesh: 2, spray: 420 },
   high: { ratio: 2, samples: 4, shadow: 2048, mesh: 2, spray: 700 },
 };
 
