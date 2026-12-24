@@ -54,7 +54,7 @@ export class Bag {
   }
 
   /** A model from the kit, moved into place. Paint goes on for good. */
-  model(part: Part, m: THREE.Matrix4, tint?: readonly number[], code = 0) {
+  model(part: Part, m: THREE.Matrix4, tint?: readonly number[], code = 0, dark = false) {
     const base = this.size;
     const nm = new THREE.Matrix3().getNormalMatrix(m);
     const v = new THREE.Vector3();
@@ -80,6 +80,13 @@ export class Bag {
           b *= Math.sqrt(tint[2]);
         }
         c &= ~PAINT;
+      }
+      // Nobody home: the panes go dark.
+      if (dark && c & GLOW) {
+        c &= ~GLOW;
+        r = 0.1;
+        g = 0.12;
+        b = 0.15;
       }
       this.col.push(r, g, b, part.col[k + 3]);
       this.surf.push(part.surf[i * 2], c | code);

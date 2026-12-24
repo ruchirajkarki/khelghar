@@ -875,13 +875,18 @@ def nozzle():
 
 
 def blanket():
+    """Three rings of cloth, so the colours meet on a clean line."""
     from forge import ring, sheet
 
-    f = lambda u, v: (np.cos(u * 2 * pi) * v * 1.55, 0.02 - 0.16 * (1 - v**2) + 0.012 * np.sin(u * 2 * pi * 8) * v, np.sin(u * 2 * pi) * v * 1.55)
-    m = sheet("canvas #e9e2d2", f, 40, 10, 0.03)
-    r = np.hypot(m.v[:, 0], m.v[:, 2])
-    m.col = m.col * np.where((r < 0.52)[:, None], rgb("#c22a22") / rgb("#e9e2d2"), np.where((r > 1.38)[:, None], rgb("#c22a22") / rgb("#e9e2d2"), 1))
-    return [m, ring("canvas #8f7f60", 1.56, 0.03, 0, 0.02, 0, 40, 6)] + [ring("canvas #8f7f60", 0.07, 0.014, np.cos(a) * 1.62, 0.02, np.sin(a) * 1.62, 10, 5) for a in np.arange(12) * pi / 6]
+    def part(r0, r1, colour, n):
+        def f(u, v):
+            r = r0 + (r1 - r0) * v
+            return np.cos(u * 2 * pi) * r * 1.55, 0.02 - 0.16 * (1 - r**2) + 0.012 * np.sin(u * 2 * pi * 8) * r, np.sin(u * 2 * pi) * r * 1.55
+
+        return sheet(f"canvas {colour}", f, 40, n, 0.03)
+
+    m = [part(0, 0.34, "#c22a22", 2), part(0.34, 0.88, "#e9e2d2", 4), part(0.88, 1.0, "#c22a22", 1)]
+    return m + [ring("canvas #8f7f60", 1.56, 0.03, 0, 0.02, 0, 40, 6)] + [ring("canvas #8f7f60", 0.07, 0.014, np.cos(a) * 1.62, 0.02, np.sin(a) * 1.62, 10, 5) for a in np.arange(12) * pi / 6]
 
 
 if __name__ == "__main__":

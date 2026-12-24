@@ -133,7 +133,9 @@ void main() {
     float t = dot(vPos - cameraPosition, h) / hl;
     if (t < 0.9) {
       float off = length(vPos - cameraPosition - h * t) / max(0.25, t);
-      float keep = smoothstep(uCut * 0.62, uCut, off) + smoothstep(0.8, 0.92, t);
+      // The hole closes as it nears you, so it never eats the wall you are beside.
+      float r = uCut * smoothstep(0.9, 0.62, t);
+      float keep = smoothstep(r * 0.62, r + 0.001, off);
       if (vNor.y > 0.6 && vPos.y < uHero.y - 0.3) keep = 1.0;
       if (keep < 1.0 && keep < hash(gl_FragCoord.xy) + 0.02) discard;
     }
@@ -206,7 +208,8 @@ void main() {
   #else
     fire *= 0.6 + 0.4 * dot(N, Ng);
   #endif
-  vec3 c = body * ao * (dome * still.a + lamp + fire + uSkyLow * 0.12);
+  // Even a shut room has a little light to see by.
+  vec3 c = body * ao * (dome * still.a + lamp + fire + uSkyMid * 0.3 + uSkyLow * 0.4);
 
   // Sun or moon.
   float nl = clamp(dot(N, uSun), 0.0, 1.0);

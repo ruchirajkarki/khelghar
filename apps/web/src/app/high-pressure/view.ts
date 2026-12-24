@@ -1241,6 +1241,9 @@ void main() {
         continue;
       }
       b.mesh.visible = true;
+      // Shadows only for those close enough for you to see them.
+      if (b.root.position.distanceToSquared(this.at) < 80) b.mesh.layers.enable(2);
+      else b.mesh.layers.disable(2);
       poseFolk(
         b,
         {

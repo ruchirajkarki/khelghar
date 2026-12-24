@@ -167,6 +167,20 @@ export function townMap(
   b.put("funnel", -2.4, 4.8, 27, 0, { tint: "#d98a2b", scale: 0.9 })
     .put("mast", 12, 1.75, 27, 0, { scale: 0.9 })
     .put("lifeboat", 1, 4.9, 30, 1, { scale: 0.8 });
+  for (const x of [-3, -0.8, 1.4, 3.6])
+    b.place.props.push({ model: "front:window", at: { x, y: 2.5, z: 29.6 }, yaw: 0, scale: 0.62 });
+  for (const x of [-0.2, 1.5, 3.2])
+    b.place.props.push({ model: "front:window", at: { x, y: 5.3, z: 28.8 }, yaw: 0, scale: 0.6 });
+  b.box("planks", [-4.4, 4.8, 24], [5.4, 4.95, 30], { tint: "#a98a62" }).box(
+    "painted",
+    [-1.3, 7.2, 24.9],
+    [4.3, 7.35, 29.1],
+    { tint: "#d9d2bf" },
+  );
+  b.put("vent", 7.4, 1.75, 25)
+    .put("winch", 9.6, 1.75, 27, 1)
+    .put("crate", 7.2, 1.75, 29)
+    .put("crate", 8.5, 1.75, 29.2, 0, { turn: 0.3 });
   for (const x of [-8, 2, 12, 20]) b.put("bollard", x, 0.35, 18.1);
   // The old light, out on its rock.
   b.cyl("stone", [52, -4, 24], 7, 5.4, { tint: "#8d877b" });

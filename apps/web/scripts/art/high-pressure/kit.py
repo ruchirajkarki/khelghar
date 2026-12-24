@@ -229,7 +229,7 @@ def tree():
     tips.append((0, 4.5, 0))
     for i, t in enumerate(tips):
         m.append(rough(pillow("forest #40582c", 1.5, 1.15, 1.5, t[0] * 0.86, t[1] - 0.55, t[2] * 0.86, 8, 1.0), 0.18, 1.9, i))
-        m += leaves("velvet #5c7f30", (t[0] * 0.86, t[1] + 0.02, t[2] * 0.86), 0.9, 125, 0.3, 40 + i)
+        m += leaves("velvet #86b04a", (t[0] * 0.86, t[1] + 0.02, t[2] * 0.86), 0.9, 125, 0.3, 40 + i)
     return m
 
 
@@ -237,7 +237,7 @@ def tree():
 def tub():
     m = [lathe("concrete #b8b0a2", [(0.3, 0), (0.32, 0.04), (0.42, 0.42), (0.45, 0.44), (0.45, 0.52), (0.39, 0.52), (0.38, 0.46), (0, 0.46)], 20)]
     m.append(ball("forest #3f5a2c", 0.36, 0, 0.42, 0, 9, 0.9))
-    m += leaves("velvet #52782f", (0, 0.76, 0), 0.44, 260, 0.17, 8)
+    m += leaves("velvet #7aa646", (0, 0.76, 0), 0.44, 260, 0.17, 8)
     r = np.random.default_rng(2)
     for i in range(16):
         d = r.normal(size=3)

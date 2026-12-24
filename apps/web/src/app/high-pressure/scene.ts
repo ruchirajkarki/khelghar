@@ -456,7 +456,14 @@ export function build(
     if (MOVES.has(d.model)) continue;
     q.setFromAxisAngle(up, d.yaw);
     m.compose(at.set(d.at.x, d.at.y, d.at.z), q, size.setScalar(d.scale));
-    bag.model(assets.part(d.model), m, d.tint?.startsWith("#") ? linear(d.tint) : undefined);
+    bag.model(
+      assets.part(d.model),
+      m,
+      d.tint?.startsWith("#") ? linear(d.tint) : undefined,
+      0,
+      d.model.startsWith("front") &&
+        Math.abs(Math.sin(d.at.x * 12.9 + d.at.y * 78.2 + d.at.z * 37.7) * 43758.5) % 1 < 0.42,
+    );
     if (d.model === "sign" && d.tint && SIGNS[d.tint])
       signs.push(lettering(SIGNS[d.tint], font, m));
   }

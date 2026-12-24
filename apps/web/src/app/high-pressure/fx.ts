@@ -335,19 +335,19 @@ void main() {
   float body = abs(vSolid);
   float ropes = a.r * 0.6 + b.g * 0.55;
   // Solid at the nozzle, then ropes, then beads, then rain.
-  float tear = mix(-0.25, 0.86, smoothstep(0.0, 0.85, vAge));
-  float k = smoothstep(tear, tear + 0.4, ropes * (0.45 + 0.75 * edge)) * smoothstep(0.0, 0.25, edge);
-  k = mix(k, edge * edge * (0.12 + 0.3 * b.b) * (0.35 + vAge), mist) * body;
+  float tear = mix(-0.12, 0.84, smoothstep(0.0, 0.7, vAge));
+  float k = smoothstep(tear, tear + 0.34, ropes * (0.35 + 0.85 * edge)) * smoothstep(0.0, 0.35, edge);
+  k = mix(k, edge * edge * (0.1 + 0.55 * b.b * a.g) * (0.5 + vAge * 1.2) * smoothstep(0.0, 0.12, vAge), mist) * body;
   if (k < 0.012) discard;
   // Round as a rope of water: bright edges, a glint down the middle.
   float glint = smoothstep(0.62, 0.95, a.b) * 0.9 + smoothstep(0.75, 1.0, 1.0 - abs(x + 0.25)) * 0.5;
   vec3 air = airLight(vPos);
-  vec3 c = air * (0.55 + 0.75 * a.r + 0.6 * abs(x)) * vec3(0.82, 0.93, 1.0) + air * glint;
+  vec3 c = air * (0.18 + 0.85 * a.r * a.r + 0.45 * abs(x)) * vec3(0.72, 0.9, 1.0) + air * glint;
   c = mix(c, air * vec3(0.95, 0.98, 1.0) * 1.05, mist);
   float far = length(vPos - cameraPosition);
   c = mix(c, uFog, haze(far));
   k *= smoothstep(0.35, 1.1, far);
-  gl_FragColor = vec4(tone(c) * k, k * 0.9);
+  gl_FragColor = vec4(tone(c) * k, k * 0.82);
 }`,
       }),
     );
@@ -394,7 +394,7 @@ void main() {
       };
       for (let q = 0; q < o.length; q++) {
         const p = ps[o[q]];
-        const w = (0.045 + p.age * 0.3) * wide * (p.foam ? 1.7 : 1);
+        const w = (0.06 + p.age * 0.4) * wide * (p.foam ? 1.7 : 1);
         const x = p.p.x - p.v.x * back;
         const y = p.p.y - p.v.y * back;
         const z = p.p.z - p.v.z * back;
@@ -428,7 +428,7 @@ void main() {
       }
     };
     layer(1, 1);
-    layer(3.4, -0.8);
+    layer(3.6, -1);
     this.geo.setDrawRange(0, Math.max(0, row - 1) * 6);
     this.mesh.visible = row > 1;
     for (const n of ["position", "aDir", "aInfo"])
@@ -695,6 +695,7 @@ export class Fx {
   private roomOwed = 0;
   private list: { i: number; d: number }[] = [];
   private lastSplash = 0;
+  private lastMist = 0;
 
   constructor(
     private game: Game,
@@ -784,6 +785,21 @@ export class Fx {
         foam ? 0.045 : 0.01 + Math.random() * 0.009,
       );
     }
+    // A little cloud of spray hangs where it hits.
+    if (now - this.lastMist > 0.09) {
+      this.lastMist = now;
+      this.smoke(
+        { x: p.x + n.x * 0.2, y: p.y + n.y * 0.2, z: p.z + n.z * 0.2 },
+        {
+          size: 0.55,
+          up: 0.5,
+          life: 0.6,
+          fade: 0.4,
+          grey: 1.7,
+          push: { x: n.x * 1.4, y: n.y, z: n.z * 1.4 },
+        },
+      );
+    }
     if (now - this.lastSplash < 0.045) return;
     this.lastSplash = now;
     const q = this.hits[this.nextHit];
@@ -838,6 +854,30 @@ export class Fx {
       );
   }
 
+  /** Drops torn off the jet on its way. */
+  private torn = 0;
+  private fray(dt: number) {
+    if (this.game.jet < 0.3 || this.game.mode === "off") return;
+    this.torn += dt * 85;
+    const ps = this.game.parcels;
+    while (this.torn > 1) {
+      this.torn--;
+      const q = ps[Math.floor(Math.random() * ps.length)];
+      if (!q.live || q.age < 0.05) continue;
+      const j = 1.6 + q.age * 3;
+      this.bits.throw(
+        q.p.x,
+        q.p.y,
+        q.p.z,
+        q.v.x * 0.8 + (Math.random() - 0.5) * j,
+        q.v.y * 0.8 + (Math.random() - 0.5) * j,
+        q.v.z * 0.8 + (Math.random() - 0.5) * j,
+        0.4,
+        0.011 + Math.random() * 0.012,
+      );
+    }
+  }
+
   sparks(p: Vec, n: number, speed: number) {
     for (let i = 0; i < n; i++) {
       const a = Math.random() * 6.28;
@@ -859,6 +899,7 @@ export class Fx {
   update(dt: number, eye: THREE.Vector3, tip: THREE.Vector3, back: number, time: number) {
     const g = this.game;
     this.jet.update(tip, back);
+    this.fray(dt);
     // Flames: nearest first if there are too many.
     const L = this.list;
     L.length = 0;

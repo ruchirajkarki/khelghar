@@ -20,9 +20,9 @@ for w in $what; do
       # Names stay: the game finds models and bones by them.
       pack() { npx --yes gltfpack@1 -i "$1" -o "$2" -kn -km -ke -kv -cc -vtf -vp 14 -vn 8 -vc 8 "${@:3}" >/dev/null; }
       pack "$raw/kit.glb" "$m/kit.glb"
-      pack "$raw/kit.glb" "$m/kit-low.glb" -si 0.5
+      pack "$raw/kit.glb" "$m/kit-low.glb" -si 0.4
       pack "$raw/people.glb" "$m/people.glb"
-      pack "$raw/people.glb" "$m/people-low.glb" -si 0.42
+      pack "$raw/people.glb" "$m/people-low.glb" -si 0.3
       ;;
     surfaces)
       for size in 512 256; do
