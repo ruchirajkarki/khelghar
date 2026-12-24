@@ -191,7 +191,7 @@ export class World {
       let wall = null;
       for (const w of this.course.walls) {
         if (w.side !== side) continue;
-        const q = smooth(w.from - 7, w.from, s) * (1 - smooth(w.to, w.to + 7, s));
+        const q = smooth(w.from - 11, w.from, s) * (1 - smooth(w.to, w.to + 11, s));
         if (q > bias) {
           bias = q;
           wall = w;
@@ -611,8 +611,7 @@ export class World {
         const roof = path.lineAt(h.s) + this.roofAt(h.s, h.u) + 1;
         const long =
           h.kind === "liana" ? h.a.y - h.b.y : cave ? Math.max(8, roof - mid.y + 1.8) : 13;
-        const top =
-          h.kind === "liana" ? a : mid.clone().add(new THREE.Vector3(0, long - 1.8, 0));
+        const top = h.kind === "liana" ? a : mid.clone().add(new THREE.Vector3(0, long - 1.8, 0));
         const k = h.kind === "liana" ? long / 10 : long / 13;
         const m = new THREE.Matrix4().compose(
           top,
@@ -714,7 +713,12 @@ export class World {
         // Right over the cut top, then a couple more about it.
         const cap = new THREE.Matrix4().makeRotationY(t.s).scale(sz.setScalar(0.85));
         cap.setPosition(t.m[12], t.m[13] + 32 * t.m[5], t.m[14]);
-        heads.spots.push({ ...t, y: t.m[13] + 32 * t.m[5], r: 6, m: Float32Array.from(cap.elements) });
+        heads.spots.push({
+          ...t,
+          y: t.m[13] + 32 * t.m[5],
+          r: 6,
+          m: Float32Array.from(cap.elements),
+        });
         path.place(p0, t.s, 0, 0);
         const u = path.across({ x: t.m[12], y: 0, z: t.m[14] }, t.s);
         for (let i = 0; i < 2; i++) {

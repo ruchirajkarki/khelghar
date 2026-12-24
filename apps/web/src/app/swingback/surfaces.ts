@@ -147,7 +147,12 @@ export function solid(
   stack: Stack,
   air: Air,
   relief: boolean,
-  o: { tint?: THREE.ColorRepresentation; clear?: boolean | "lens"; double?: boolean; lift?: number } = {},
+  o: {
+    tint?: THREE.ColorRepresentation;
+    clear?: boolean | "lens";
+    double?: boolean;
+    lift?: number;
+  } = {},
 ): THREE.MeshStandardMaterial {
   const [a, b] = surface.split(".").map((x) => LAYERS.indexOf(x));
   const second = b === undefined ? a : b;

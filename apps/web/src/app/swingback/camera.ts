@@ -63,7 +63,9 @@ export class Eye {
       (tall ? 1.1 : 0) -
       this.high * 0.4 +
       (game.course.path.slopeAt(game.s) < 0 ? 1 : 0);
-    goal.set(a.x, y, a.z);
+    // Down a slide the way behind is higher up: stay over it, not under it.
+    const over = sliding ? path.lineAt(Math.max(0, s)) + 2.2 : -1e9;
+    goal.set(a.x, Math.max(y, over), a.z);
     if (this.fresh) this.at.copy(goal);
     this.at.x += (goal.x - this.at.x) * ease(9);
     this.at.z += (goal.z - this.at.z) * ease(9);

@@ -66,7 +66,7 @@ export const SCENERY: Record<string, Scenery> = {
     skyTint: "#fff0e0",
     skyLevel: 0.42,
     ambient: 0.6,
-    exposure: 0.88,
+    exposure: 1.02,
     haze: "#8fb0b8",
     sunHaze: "#ffd7a0",
     air: [0.0044, 0.03, -10],
