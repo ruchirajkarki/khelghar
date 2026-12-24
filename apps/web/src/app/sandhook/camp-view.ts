@@ -93,7 +93,7 @@ export class CampView {
     ]);
     const { shapes: stone, skin: stoneSkin } = await view.stones();
     const freed = ORDER.filter(done);
-    await Promise.all(freed.map((id) => view.beastOf(id)));
+    await Promise.all(freed.map((id) => view.beastOf(id, true)));
     const land = new Land({ style: "camp", seed: 5 });
     this.land = land;
     await view.ground(land, LOOKS.camp, tell);
@@ -223,26 +223,27 @@ export class CampView {
 
     // Palms, thicker each time you come home.
     const r = random(77);
-    const palms = 5 + count * 2 + (progress.ended ? 10 : 0);
+    const palms = 5 + count + (progress.ended ? 9 : 0);
     const trunks = new InstancedMesh(camp.get("palm") as never, skin, palms);
-    const fronds = new InstancedMesh(camp.get("frond") as never, skin, palms * 9);
+    const fronds = new InstancedMesh(camp.get("frond") as never, skin, palms * 8);
     let k = 0;
     for (let i = 0; i < palms; i++) {
       const t = i * 2.399 + 3.4;
-      const d = (progress.ended ? 29 : 15) + r() * 12;
-      const x = Math.cos(t) * d;
-      const z = Math.sin(t) * d;
+      const d = (progress.ended ? 29 : 15) + r() * 6;
+      // Never between you and the fire.
+      const shy = Math.cos(t - 1.05) > 0.62 ? Math.PI : 0;
+      const x = Math.cos(t + shy) * d;
+      const z = Math.sin(t + shy) * d;
       const size = 0.75 + r() * 0.5;
       const yaw = r() * 6;
-      const shy = Math.abs(Math.atan2(Math.sin(t - 1.0), Math.cos(t - 1.0))) < 0.75 ? 9 : 0;
-      a.set(MID + x + Math.cos(t) * shy, 0, MID + z + Math.sin(t) * shy);
+      a.set(MID + x, 0, MID + z);
       a.y = land.height(a.x, a.z);
       q.setFromAxisAngle(Y, yaw);
       m.compose(a, q, b.setScalar(size));
       trunks.setMatrixAt(i, m);
       const crown = new Vector3(1.35, 6.6, 0.1).applyMatrix4(m);
-      for (let j = 0; j < 9; j++) {
-        q.setFromAxisAngle(Y, (j / 9) * Math.PI * 2 + yaw + (j % 2) * 0.2);
+      for (let j = 0; j < 8; j++) {
+        q.setFromAxisAngle(Y, (j / 8) * Math.PI * 2 + yaw + (j % 2) * 0.2);
         const droop = new Quaternion().setFromAxisAngle(b.set(0, 0, 1), 0.25 - (j % 3) * 0.3);
         m.compose(crown, q.multiply(droop), b.setScalar(size * (0.95 + r() * 0.25)));
         fronds.setMatrixAt(k++, m);
@@ -254,7 +255,7 @@ export class CampView {
 
     // Your friends.
     for (const id of freed) {
-      const got = await view.beastOf(id);
+      const got = await view.beastOf(id, true);
       const [t, out, face] = BEDS[id];
       const beast = new Beast(
         { ...BEASTS[id], spikes: [], float: BEASTS[id].float - 0.9 },
@@ -263,6 +264,8 @@ export class CampView {
       beast.put(land, MID + Math.cos(t) * out, MID + Math.sin(t) * out, face, 0);
       beast.mood = "free";
       const creature = new Creature(got.source, got.material, id);
+      // Too far off for the shadow map, which stays close round the camp.
+      creature.mesh.castShadow = out < 38;
       this.beasts.push({ beast, creature });
       this.group.add(creature.mesh);
     }

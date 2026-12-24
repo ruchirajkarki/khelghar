@@ -263,9 +263,9 @@ export class Sand {
             vec2 g = vAt.xz * 0.8; vec2 gi = floor(g); float e = 9.0, e2 = 9.0;
             for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 c = gi + vec2(float(i), float(j));
               float d = distance(g, c + vec2(hs(c), hs(c + 7.7))); if (d < e) { e2 = e; e = d; } else if (d < e2) e2 = d; }
-            float crack = 1.0 - smoothstep(0.0, 0.07, e2 - e);
-            vec3 melt = mix(vec3(0.05, 0.16, 0.13), vec3(0.34, 0.46, 0.34), ns(vAt.xz * 0.35));
-            sand = mix(sand, mix(melt, vec3(0.8, 0.88, 0.76), crack * 0.55), glassy);
+            float crack = (1.0 - smoothstep(0.0, 0.035, e2 - e)) * smoothstep(0.35, 0.65, ns(vAt.xz * 0.5 + 4.0));
+            vec3 melt = mix(vec3(0.022, 0.05, 0.034), vec3(0.15, 0.17, 0.085), ns(vAt.xz * 0.16) * 0.7 + ns(vAt.xz * 0.9) * 0.3);
+            sand = mix(sand, mix(melt, vec3(0.5, 0.54, 0.4), crack * 0.4), glassy);
             bump = normalize(bump + vec3(ns(vAt.xz * 1.1) - 0.5, 0.0, ns(vAt.zx * 1.1 + 9.0) - 0.5) * 0.2 * glassy + vec3(crack * 0.25) * glassy);
           }
           diffuseColor.rgb = sand;

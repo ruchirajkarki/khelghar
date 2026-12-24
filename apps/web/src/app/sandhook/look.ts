@@ -67,7 +67,7 @@ export const LOOKS: Record<Light | "camp", Look> = {
     stars: 0,
     moon: false,
     shine: 0,
-    exposure: 0.8,
+    exposure: 0.7,
   },
   gold: {
     height: 14,
@@ -182,12 +182,12 @@ export const LOOKS: Record<Light | "camp", Look> = {
 /** The sand itself: lit colour, and what its shaded slip faces lean towards. */
 export const SANDS: Record<Style, { sand: Color; deep: Color }> = {
   open: { sand: c("#d9a86c"), deep: c("#a8683a") },
-  glass: { sand: c("#e2c79b"), deep: c("#b08a5e") },
+  glass: { sand: c("#d8b27e"), deep: c("#a27746") },
   night: { sand: c("#bfae98"), deep: c("#7c6f6c") },
   canyon: { sand: c("#cc7f4c"), deep: c("#8f4627") },
   storm: { sand: c("#a88a69"), deep: c("#6f5642") },
   sleeper: { sand: c("#dba377"), deep: c("#a2603f") },
-  sinks: { sand: c("#e6cfa2"), deep: c("#bd9766") },
+  sinks: { sand: c("#dcbd88"), deep: c("#ae8450") },
   chasms: { sand: c("#d5945c"), deep: c("#96532f") },
   blockade: { sand: c("#d8ac78"), deep: c("#a06d45") },
   city: { sand: c("#d8a566"), deep: c("#a3683b") },

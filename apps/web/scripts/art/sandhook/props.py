@@ -114,6 +114,18 @@ class Sheet:
         self.all.append((name, m, views))
         print(name, len(m.t), flush=True)
 
+    def leafy(self, name, m, side, paint, bend=None):
+        """A model built by hand from flat pieces, where a sculpt would need too many triangles."""
+        assert self.x + side <= 1.0001 or self.y + self.row + side <= 1.0001
+        if self.x + side > 1.0001:
+            self.x, self.y, self.row = 0.0, self.y + self.row, 0.0
+        self.at.add(m, (self.x + 2 / self.size, self.y + 2 / self.size, side - 4 / self.size), paint=paint, bend=bend, fine=0.004)
+        self.x += side
+        self.row = max(self.row, side)
+        self.g.mesh(name, m, self.name)
+        self.all.append((name, m, None))
+        print(name, len(m.t), flush=True)
+
     def save(self):
         self.at.save(RAW, self.name)
         self.g.save(f"{RAW}/{self.name}.glb")
@@ -613,17 +625,44 @@ def camp():
         b.add(egg((1.38 + 0.24 * np.cos(a), 6.35, 0.1 + 0.24 * np.sin(a)), (0.13, 0.26, 0.13)), "x", 0.03, skin="clay")
     b.detail = lambda p, k, fine: np.asarray(k.get("wood", 0) * (0.05 * np.abs(np.sin(p[:, 1] * 10 + 1.5 * np.sin(np.arctan2(p[:, 2], p[:, 0] - 0.4) * 3))) + (fbm(p, 6, 3, 5) * 0.03 if fine else 0)), F)
     s.put("palm", b, (-0.5, -0.7, -0.6), (2.0, 7.1, 0.8), 0.05, 1100, 0.125, tint=dict(wood="#8a6b4a", clay="#8a4a1e"))
-    b = Body(0.6, 0.03)
-    spine = [(0, 0, 0), (0.9, 0.42, 0), (1.9, 0.45, 0), (2.8, 0.05, 0), (3.4, -0.7, 0)]
-    b.add(limb(spine, [0.05, 0.035, 0.028, 0.02, 0.01]), "x", 0.01, skin="wood")
-    P = np.array(spine)
-    for i in range(23):
-        t = 0.1 + i / 23 * 0.9
-        q = np.array([np.interp(t * 4, range(5), P[:, k]) for k in range(3)])
-        ln = 0.85 * np.sin(np.pi * (0.16 + 0.8 * t)) ** 0.7
-        b.add(limb([q, q + A(0.34 * ln, 0.02, 0.6 * ln), q + A(0.62 * ln, -0.32 * ln, ln)], [0.03, 0.034, 0.006], (1.3, 0.5, 1)), "x", 0.008, True, "leaf")
-    b.detail = lambda p, k, fine: np.zeros(len(p), F)
-    s.put("frond", b, (-0.1, -1.35, -1.0), (3.7, 0.7, 1.0), 0.026, 900, 0.25, sandy=0.15)
+    spine = np.array([(0, 0, 0), (0.9, 0.42, 0), (1.9, 0.45, 0), (2.8, 0.05, 0), (3.4, -0.7, 0)], F)
+    at = lambda t: np.array([np.interp(t * 4, range(5), spine[:, k]) for k in range(3)], F)
+    V, U, T = [], [], []
+
+    def quad(a, b, c, d, u0, u1):
+        """Both faces of a strip from a-b to c-d."""
+        for flip in (0, 1):
+            k = len(V)
+            V.extend([a, b, c, d])
+            U.extend([(u0, 0.03), (u1, 0.03), (u0, 0.97), (u1, 0.97)])
+            T.extend([(k, k + 1, k + 3), (k, k + 3, k + 2)] if not flip else [(k, k + 3, k + 1), (k, k + 2, k + 3)])
+
+    for i in range(6):
+        a, c = at(i / 6), at((i + 1) / 6)
+        w = 0.045 * (1 - i / 7)
+        quad(a - A(0, 0, w), a + A(0, 0, w), c - A(0, 0, w * 0.85), c + A(0, 0, w * 0.85), 0.8, 0.97)
+    for i in range(24):
+        t = 0.08 + i / 24 * 0.92
+        q = at(t)
+        ln = 1.0 * np.sin(np.pi * (0.16 + 0.8 * t)) ** 0.7
+        for side in (-1, 1):
+            tip = q + A(0.62 * ln, (-0.34 + 0.12 * np.sin(i * 2.1)) * ln, side * ln)
+            mid = q + A(0.32 * ln, 0.05 * ln, side * 0.52 * ln)
+            wide = A(0.062, 0, -side * 0.018)
+            u0 = 0.05 + 0.18 * (i % 4)
+            quad(q - wide * 0.5, q + wide * 0.5, mid - wide, mid + wide, u0, u0 + 0.15)
+            quad(mid - wide, mid + wide, tip - wide * 0.1, tip + wide * 0.1, u0, u0 + 0.15)
+    frond = Mesh(np.array(V, F), T, np.array(U, F))
+    # Light comes through a leaf, so both faces take it from above.
+    frond.n = np.where(frond.n[:, 1:2] < 0, frond.n * A(1, -0.4, 1), frond.n)
+    frond.n /= np.linalg.norm(frond.n, axis=1, keepdims=True)
+
+    def leaf(p, n, o):
+        k = fbm(p, (2, 2, 2), 3, 5)
+        rgb = mix(lin("#58703a"), lin("#a59a57"), np.clip(0.3 + 0.7 * k + 0.35 * smooth(0.5, 1.0, np.abs(p[:, 2])), 0, 1))
+        return dict(rgb=mix(rgb, lin("#8a6b4a"), (np.abs(p[:, 2]) < 0.05).astype(F)) * (0.8 + 0.2 * np.sin(p[:, 0] * 160))[:, None], rough=0.62)
+
+    s.leafy("frond", frond, 0.125, leaf)
     # Small things that make it somebody's home.
     b = Body(0.4)
     b.add(egg((0, 0.38, 0), (0.33, 0.42, 0.33)), "x", 0.04, skin="clay")
