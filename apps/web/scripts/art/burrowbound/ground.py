@@ -2,11 +2,11 @@
 
   uv run --with numpy --with pillow --with scipy ground.py <folder of downloads> <output folder>
 
-One layer per kind of ground, in the order of MAT in packages/burrowbound, then lava.
+One layer per kind of ground, in the order of MAT in packages/burrowbound, then lava, bark and planks.
 <i>_a.png: colour with shade worked in, height in alpha.  <i>_b.png: slope x in rgb, slope y in alpha.
 Sources (1k JPG): Poly Haven excavated_soil_wall, cliff_side, sand_01, dark_rock_02,
 rock_face_03, dark_rock, rocks_ground_08, sandstone_cracks, cobblestone_floor_01,
-leafy_grass, snow_02, rusty_metal_02; ambientCG Ice003, Rock058, Lava004.
+leafy_grass, snow_02, rusty_metal_02, bark_brown_02, brown_planks_09; ambientCG Ice003, Rock058, Lava004.
 """
 
 import sys
@@ -47,6 +47,8 @@ LAYERS = [
     ("snow", ph("snow_02"), 0.3, (0.9, 0.96, 1.0), 0.75, 0.6, 1.0),
     ("plate", ph("rusty_metal_02"), 0.8, (1.0, 0.8, 0.55), 0.1, 1.2, 1.0),
     ("lava", acg("Lava004"), 1.0, (1.0, 0.4, 0.1), 0.3, 1.2, 1.0),
+    ("bark", ph("bark_brown_02"), 0.8, (1.0, 0.84, 0.66), 0.14, 1.1, 1.2),
+    ("planks", ph("brown_planks_09"), 0.75, (1.0, 0.8, 0.58), 0.12, 1.1, 1.1),
 ]
 
 

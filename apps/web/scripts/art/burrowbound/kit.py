@@ -178,14 +178,7 @@ def link(me, name, mat, smooth=40):
     for p in me.polygons:
         p.use_smooth = True
     if smooth is not None:
-        bpy.context.view_layer.objects.active = o
-        for x in bpy.context.selected_objects:
-            x.select_set(False)
-        o.select_set(True)
-        bpy.ops.object.shade_smooth_by_angle(angle=math.radians(smooth))
-        # Applied straight away so parts join cleanly.
-        for md in list(o.modifiers):
-            bpy.ops.object.modifier_apply(modifier=md.name)
+        me.set_sharp_from_angle(angle=math.radians(smooth))
     return o
 
 
@@ -516,6 +509,7 @@ def studio(objs, path, views=((35, 15), (145, 20), (0, 5), (215, 35)), size=(110
         sc.collection.objects.link(l)
         lights.append(l)
     sc.cycles.samples = spp
+    sc.cycles.max_bounces = 3
     sc.cycles.use_denoising = True
     sc.render.resolution_x, sc.render.resolution_y = size
     sc.view_settings.view_transform = "AgX"
@@ -524,6 +518,7 @@ def studio(objs, path, views=((35, 15), (145, 20), (0, 5), (215, 35)), size=(110
         o.location = frm
         o.rotation_euler = (mid - frm).to_track_quat("-Z", "Y").to_euler()
 
+    print("STUDIO", path, flush=True)
     for i, (az, el) in enumerate(views):
         a, e = math.radians(az), math.radians(el)
         d = V((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)))
