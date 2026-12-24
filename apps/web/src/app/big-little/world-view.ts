@@ -25,7 +25,7 @@ import { Folk } from "./folk";
 import { MOODS, type Mood } from "./look";
 import { makeShared, type Shared, townMaterial } from "./material";
 import { loadPieces, makePuppet, type Piece, type Puppet } from "./pieces";
-import { type Doing, poseCat, poseGull, poseHorse, Walker, bend } from "./puppets";
+import { bend, type Doing, poseCat, poseGull, poseHorse, Walker } from "./puppets";
 import { type Level, QUALITY } from "./quality";
 import { Specks } from "./specks";
 import { Waters } from "./water";
@@ -44,15 +44,101 @@ interface Chunk {
 
 /** What each chapter needs before it starts, beyond the town itself. */
 const CAST: Record<string, string[]> = {
-  whistle: ["juno", "parcel", "mimms", "trike", "bell", "whistle", "leaf", "toyarch", "toywall", "pebble", "barrel"],
-  bakery: ["juno", "mimms", "cat", "bakerydoor", "catflap", "major", "cake", "rollingpin", "bakerydoor", "catflap", "key"],
-  clock: ["juno", "mimms", "gull", "cockerel", "washing", "crownwheel", "greatwheel", "peg", "bob", "clockhands", "pebble"],
-  harbour: ["juno", "mimms", "duck", "duckflat", "bottle0", "bottle1", "bottle2", "fishingboat0", "fishingboat1", "fishingboat2", "paperboat", "rib", "squeaker"],
-  fair: ["juno", "mimms", "horse", "engine", "wagon0", "wagon1", "wagon2", "wagon3", "banner0", "banner1", "banner2", "banner3", "trunks", "handle", "carousel", "barrel"],
-  ending: ["juno", "mimms", "bell", "cake", "fishingboat0", "fishingboat1", "fishingboat2", "clockhands", "carousel", "parcel"],
+  whistle: [
+    "juno",
+    "parcel",
+    "mimms",
+    "trike",
+    "bell",
+    "whistle",
+    "leaf",
+    "toyarch",
+    "toywall",
+    "pebble",
+    "barrel",
+  ],
+  bakery: [
+    "juno",
+    "mimms",
+    "cat",
+    "bakerydoor",
+    "catflap",
+    "major",
+    "cake",
+    "rollingpin",
+    "bakerydoor",
+    "catflap",
+    "key",
+  ],
+  clock: [
+    "juno",
+    "mimms",
+    "gull",
+    "cockerel",
+    "washing",
+    "crownwheel",
+    "greatwheel",
+    "peg",
+    "bob",
+    "clockhands",
+    "pebble",
+  ],
+  harbour: [
+    "juno",
+    "mimms",
+    "duck",
+    "duckflat",
+    "bottle0",
+    "bottle1",
+    "bottle2",
+    "fishingboat0",
+    "fishingboat1",
+    "fishingboat2",
+    "paperboat",
+    "rib",
+    "squeaker",
+  ],
+  fair: [
+    "juno",
+    "mimms",
+    "horse",
+    "engine",
+    "wagon0",
+    "wagon1",
+    "wagon2",
+    "wagon3",
+    "banner0",
+    "banner1",
+    "banner2",
+    "banner3",
+    "trunks",
+    "handle",
+    "carousel",
+    "barrel",
+  ],
+  ending: [
+    "juno",
+    "mimms",
+    "bell",
+    "cake",
+    "fishingboat0",
+    "fishingboat1",
+    "fishingboat2",
+    "clockhands",
+    "carousel",
+    "parcel",
+  ],
   model: ["juno", "mimms", "anchor", "innsign", "lighthousetoy", "modeltable", "bell", "cake"],
 };
-const ROOMS: Record<string, string[]> = { whistle: ["gutter"], bakery: ["room_bakery"], clock: ["room_clock"], harbour: ["cove", "shore", "room_duck"], fair: ["shore"], ending: ["shore"], model: ["room_attic", "gutter"] };
+const ROOMS: Record<string, string[]> = {
+  whistle: ["gutter"],
+  bakery: ["room_bakery"],
+  clock: ["room_clock"],
+  harbour: ["cove", "shore", "room_duck"],
+  fair: ["shore"],
+  ending: ["shore"],
+  model: ["room_attic", "gutter"],
+};
 const FOLK = ["constable", "baker", "nan", "carter", "girl"];
 
 export class WorldView {
@@ -116,18 +202,30 @@ export class WorldView {
   ) {
     this.level = level;
     this.quality = QUALITY[level];
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: this.quality.smooth, powerPreference: "high-performance" });
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: this.quality.smooth,
+      powerPreference: "high-performance",
+    });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.info.autoReset = false;
-    this.ktx = new KTX2Loader().setTranscoderPath("/basis/").detectSupport(this.renderer).setWorkerLimit(2);
+    this.ktx = new KTX2Loader()
+      .setTranscoderPath("/basis/")
+      .detectSupport(this.renderer)
+      .setWorkerLimit(2);
     this.stone = townMaterial(this.shared, this.quality.fine);
     this.skin = this.stone;
     this.specks = new Specks(this.quality.specks);
     this.sky = new THREE.Mesh(
       new THREE.SphereGeometry(800, 32, 20),
-      new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false }),
+      new THREE.MeshBasicMaterial({
+        side: THREE.BackSide,
+        fog: false,
+        depthWrite: false,
+        toneMapped: false,
+      }),
     );
     this.sky.renderOrder = -1;
     this.sky.frustumCulled = false;
@@ -140,19 +238,40 @@ export class WorldView {
         transparent: true,
         depthWrite: false,
         uniforms: { uA: { value: 0 }, uC: { value: new THREE.Color("#05070c") } },
-        vertexShader: "varying vec2 p; void main() { p = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-        fragmentShader: "varying vec2 p; uniform float uA; uniform vec3 uC; void main() { float d = length(p); gl_FragColor = vec4(uC, uA * smoothstep(1.0, 0.72, d)); }",
+        vertexShader:
+          "varying vec2 p; void main() { p = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+        fragmentShader:
+          "varying vec2 p; uniform float uA; uniform vec3 uC; void main() { float d = length(p); gl_FragColor = vec4(uC, uA * smoothstep(1.0, 0.72, d)); }",
       }),
     );
     this.shadowSpot.visible = false;
     this.shadowSpot.renderOrder = 3;
     this.ringMesh = new THREE.Mesh(
       new THREE.RingGeometry(0.86, 1, 64).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: "#fff1cf", transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }),
+      new THREE.MeshBasicMaterial({
+        color: "#fff1cf",
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      }),
     );
     this.ringMesh.visible = false;
     this.ringMesh.renderOrder = 3;
-    this.scene.add(this.sky, this.sun, this.sun.target, this.lamp, this.lampB, this.town, this.stage, this.waters.sea, this.waters.gutter, this.specks.points, this.shadowSpot, this.ringMesh);
+    this.scene.add(
+      this.sky,
+      this.sun,
+      this.sun.target,
+      this.lamp,
+      this.lampB,
+      this.town,
+      this.stage,
+      this.waters.sea,
+      this.waters.gutter,
+      this.specks.points,
+      this.shadowSpot,
+      this.ringMesh,
+    );
     canvas.addEventListener("webglcontextlost", this.onLost);
     canvas.addEventListener("webglcontextrestored", this.onBack);
   }
@@ -227,7 +346,10 @@ export class WorldView {
 
   private async surfaces(big: boolean) {
     const n = big ? 1024 : 512;
-    const [colour, relief] = await Promise.all([this.texture(`colour-${n}`), this.texture(`relief-${n}`)]);
+    const [colour, relief] = await Promise.all([
+      this.texture(`colour-${n}`),
+      this.texture(`relief-${n}`),
+    ]);
     if (this.gone) {
       colour.dispose();
       relief.dispose();
@@ -260,7 +382,17 @@ export class WorldView {
     );
     // The rest arrives while playing.
     void Promise.allSettled([
-      ...["near", "shore", "gutter", "cove", "room_bakery", "gull", "carousel", "buoy", ...FOLK].map((n) => this.file(n)),
+      ...[
+        "near",
+        "shore",
+        "gutter",
+        "cove",
+        "room_bakery",
+        "gull",
+        "carousel",
+        "buoy",
+        ...FOLK,
+      ].map((n) => this.file(n)),
       this.quality.big ? this.surfaces(true) : Promise.resolve(),
     ]).then(() => {
       if (this.game && !this.gone) this.dress();
@@ -368,7 +500,8 @@ export class WorldView {
         this.stage.add(p.root);
       }
     }
-    if (!this.folk && FOLK.every((n) => this.models.has(n))) this.folk = new Folk(this, this.stage, g.chapter.id);
+    if (!this.folk && FOLK.every((n) => this.models.has(n)))
+      this.folk = new Folk(this, this.stage, g.chapter.id);
     for (const [i, m] of g.motions.entries()) {
       if (this.motionMesh.has(i)) continue;
       const o = this.model(m.m);
@@ -405,7 +538,8 @@ export class WorldView {
     };
     put("door", "bakerydoor", -7.1, 1.2, -0.68);
     put("flap", "catflap", -6.5, 1.47, -0.64);
-    if (id !== "whistle" && id !== "wander" && id !== "ending" && id !== "title") put("bell", "bell", 0, 3.72, 27.5);
+    if (id !== "whistle" && id !== "wander" && id !== "ending" && id !== "title")
+      put("bell", "bell", 0, 3.72, 27.5);
     if (id !== "clock" && id !== "ending") put("hands", "clockhands", 0, 22.2, -69.1);
     if (id !== "harbour" && id !== "ending")
       for (const [i, x, z] of [
@@ -436,12 +570,21 @@ export class WorldView {
     const flap = this.stage.getObjectByName("flap");
     if (flap && door) {
       flap.visible = Math.abs(door.rotation.y) < 0.05;
-      const near = Math.abs(g.hero.x + 6.5) < 0.4 && Math.abs(g.hero.z + 0.68) < 0.3 && g.hero.y < 1.6;
-      flap.rotation.x += ((near ? 1.2 * Math.sign(g.hero.vz || -1) : 0.06 * Math.sin(this.t * 1.1)) - flap.rotation.x) * (near ? 0.4 : 0.09);
+      const near =
+        Math.abs(g.hero.x + 6.5) < 0.4 && Math.abs(g.hero.z + 0.68) < 0.3 && g.hero.y < 1.6;
+      flap.rotation.x +=
+        ((near ? 1.2 * Math.sign(g.hero.vz || -1) : 0.06 * Math.sin(this.t * 1.1)) -
+          flap.rotation.x) *
+        (near ? 0.4 : 0.09);
     }
     for (let i = 0; i < 3; i++) {
       const b = this.stage.getObjectByName(`moored${i}`);
-      if (b) b.rotation.set(0.03 * Math.sin(this.t * 1.1 + i), b.rotation.y, 0.045 * Math.sin(this.t * 0.9 + i * 2));
+      if (b)
+        b.rotation.set(
+          0.03 * Math.sin(this.t * 1.1 + i),
+          b.rotation.y,
+          0.045 * Math.sin(this.t * 0.9 + i * 2),
+        );
     }
     const horses = this.stage.getObjectByName("horses") as THREE.InstancedMesh | undefined;
     if (!horses) return;
@@ -452,7 +595,11 @@ export class WorldView {
     for (let i = 0; i < home; i++) {
       const a = turn + (i / 8) * Math.PI * 2 + 0.39;
       const r = i % 2 ? 3.4 : 2.35;
-      o.position.set(CAROUSEL.x + Math.sin(a) * r, CAROUSEL.y + 0.55 + 0.32 * Math.sin(g.time * 1.6 + i * 1.9), CAROUSEL.z + Math.cos(a) * r);
+      o.position.set(
+        CAROUSEL.x + Math.sin(a) * r,
+        CAROUSEL.y + 0.55 + 0.32 * Math.sin(g.time * 1.6 + i * 1.9),
+        CAROUSEL.z + Math.cos(a) * r,
+      );
       o.rotation.set(0, a + Math.PI / 2, 0);
       o.scale.setScalar(1.45);
       o.updateMatrix();
@@ -478,9 +625,22 @@ export class WorldView {
       h.absarc(x, y, 0.14, 0, Math.PI * 2);
       s.holes.push(h);
     }
-    const geo = new THREE.ExtrudeGeometry(s, { depth: 0.16, bevelEnabled: true, bevelSize: 0.1, bevelThickness: 0.09, bevelSegments: 3, curveSegments: 22 });
+    const geo = new THREE.ExtrudeGeometry(s, {
+      depth: 0.16,
+      bevelEnabled: true,
+      bevelSize: 0.1,
+      bevelThickness: 0.09,
+      bevelSegments: 3,
+      curveSegments: 22,
+    });
     geo.translate(0, 0, -0.08);
-    const mat = new THREE.MeshStandardMaterial({ color: "#d9a441", metalness: 1, roughness: 0.24, emissive: "#6a4308", emissiveIntensity: 0.6 });
+    const mat = new THREE.MeshStandardMaterial({
+      color: "#d9a441",
+      metalness: 1,
+      roughness: 0.24,
+      emissive: "#6a4308",
+      emissiveIntensity: 0.6,
+    });
     const m = new THREE.InstancedMesh(geo, mat, list.length);
     m.frustumCulled = false;
     this.stage.add(m);
@@ -493,12 +653,18 @@ export class WorldView {
     for (const c of this.chunks) {
       if (c.kind === "far" || c.kind === "room" || c.kind === "tiny") continue;
       if (c.name === "house_signal") continue;
-      const m = new THREE.Mesh(c.levels[Math.min(1, c.levels.length - 1)] ?? c.levels[0], this.stone);
+      const m = new THREE.Mesh(
+        c.levels[Math.min(1, c.levels.length - 1)] ?? c.levels[0],
+        this.stone,
+      );
       m.receiveShadow = true;
       m.castShadow = c.kind === "house";
       g.add(m);
     }
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(150, 60).rotateX(-Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: "#2f7f93", roughness: 0.08, clearcoat: 1 }));
+    const sea = new THREE.Mesh(
+      new THREE.PlaneGeometry(150, 60).rotateX(-Math.PI / 2),
+      new THREE.MeshPhysicalMaterial({ color: "#2f7f93", roughness: 0.08, clearcoat: 1 }),
+    );
     sea.position.set(8, 0.02, 58);
     g.add(sea);
     g.scale.setScalar(MODEL.scale);
@@ -573,7 +739,17 @@ export class WorldView {
       case "land": {
         const p = e.power as number;
         this.land = h.size === HUGE ? 0.3 : 0.16;
-        if (p > 0.35) this.specks.burst(soft, x, y, z, e.heavy ? 16 : 7, s * (e.heavy ? 0.24 : 0.13), s * (e.heavy ? 3.2 : 1.4), s * 0.6);
+        if (p > 0.35)
+          this.specks.burst(
+            soft,
+            x,
+            y,
+            z,
+            e.heavy ? 16 : 7,
+            s * (e.heavy ? 0.24 : 0.13),
+            s * (e.heavy ? 3.2 : 1.4),
+            s * 0.6,
+          );
         if (e.heavy || h.size === HUGE) this.eye.jolt(h.size === HUGE ? 0.65 : 0.4);
         if (h.water?.tag === "sea" || h.water?.tag === "gutter") this.waters.ring(x, z, s, 1);
         break;
@@ -584,7 +760,8 @@ export class WorldView {
           this.eye.jolt(0.14);
           this.specks.burst(soft, x, y, z, 4, s * 0.1, s * 0.8, s * 0.2);
           if (h.water) this.waters.ring(x, z, s * 0.6, 0.8);
-        } else if (h.speed > h.body.run * 0.7 && this.steps % 2 === 0) this.specks.burst(soft, x, y, z, 2, s * 0.07, s * 0.6, s * 0.35);
+        } else if (h.speed > h.body.run * 0.7 && this.steps % 2 === 0)
+          this.specks.burst(soft, x, y, z, 2, s * 0.07, s * 0.6, s * 0.35);
         break;
       case "size":
         this.blow = 0.32;
@@ -602,7 +779,16 @@ export class WorldView {
       case "trip":
       case "bowled":
       case "ouch":
-        this.specks.burst(e.type === "bump" ? "spray" : "star", x, y + s * 0.5, z, 9, s * 0.12, s * 2.6, s * 1.6);
+        this.specks.burst(
+          e.type === "bump" ? "spray" : "star",
+          x,
+          y + s * 0.5,
+          z,
+          9,
+          s * 0.12,
+          s * 2.6,
+          s * 1.6,
+        );
         this.eye.jolt(0.45);
         break;
       case "hoop":
@@ -623,7 +809,16 @@ export class WorldView {
       case "stamp":
       case "clang":
       case "handdown":
-        this.specks.burst("dust", x, y, z, 18, e.type === "handdown" ? 0.5 : s * 0.22, e.type === "handdown" ? 5 : s * 3.4, s * 0.5);
+        this.specks.burst(
+          "dust",
+          x,
+          y,
+          z,
+          18,
+          e.type === "handdown" ? 0.5 : s * 0.22,
+          e.type === "handdown" ? 5 : s * 3.4,
+          s * 0.5,
+        );
         this.eye.jolt(0.7);
         break;
       case "growthing":
@@ -686,7 +881,13 @@ export class WorldView {
     this.light(g);
     this.cull(g);
     this.sky.position.copy(this.eye.camera.position);
-    this.specks.light(this.white.set(this.mood.colour).lerp(new THREE.Color(1, 1, 1), 0.6).multiplyScalar(this.mood.sky === "night" ? 0.45 : 1), this.size.y);
+    this.specks.light(
+      this.white
+        .set(this.mood.colour)
+        .lerp(new THREE.Color(1, 1, 1), 0.6)
+        .multiplyScalar(this.mood.sky === "night" ? 0.45 : 1),
+      this.size.y,
+    );
     this.renderer.info.reset();
     this.renderer.render(this.scene, this.eye.camera);
   }
@@ -705,7 +906,13 @@ export class WorldView {
     let phase: number | undefined;
     const speed = h.speed / h.body.run;
     if (g.out > 0) d = g.outWhy === "cat" ? "carried" : "tumble";
-    else if (h.mode === "ride") d = g.ride?.spec.id === "horse" || g.ride?.spec.id === "gull" ? "ride" : g.ride?.spec.id === "duckflight" ? "glide" : "stand";
+    else if (h.mode === "ride")
+      d =
+        g.ride?.spec.id === "horse" || g.ride?.spec.id === "gull"
+          ? "ride"
+          : g.ride?.spec.id === "duckflight"
+            ? "glide"
+            : "stand";
     else if (h.mode === "tumble") d = "tumble";
     else if (h.mode === "climb") {
       d = "climb";
@@ -724,8 +931,19 @@ export class WorldView {
     }
     w.update(d, dt, this.t, Math.min(1.3, speed), phase);
     // A squash as she lands, a stretch as she shoots off.
-    const st = h.dart > 0 ? 0.16 : this.land > 0 ? -0.12 * (this.land / 0.2) : h.blocked > 0 ? 0.2 * Math.sin(h.blocked * 40) : 0;
-    root.scale.set(s * (1 - st * 0.5), s * (1 + st * (h.dart > 0 ? -0.3 : 1)), s * (1 + (h.dart > 0 ? st * 2 : -st * 0.5)));
+    const st =
+      h.dart > 0
+        ? 0.16
+        : this.land > 0
+          ? -0.12 * (this.land / 0.2)
+          : h.blocked > 0
+            ? 0.2 * Math.sin(h.blocked * 40)
+            : 0;
+    root.scale.set(
+      s * (1 - st * 0.5),
+      s * (1 + st * (h.dart > 0 ? -0.3 : 1)),
+      s * (1 + (h.dart > 0 ? st * 2 : -st * 0.5)),
+    );
     root.rotation.set(0, h.face, 0, "YXZ");
     if (d === "tumble") root.rotation.x = this.t * (h.size === HUGE ? 5 : 10);
     if (h.dart > 0 && h.mode !== "climb") root.rotation.x = 0.55;
@@ -733,7 +951,8 @@ export class WorldView {
       root.rotation.z = -g.ride.lean * 0.3;
       if (g.ride.spec.id === "leaf") root.rotation.x = -0.05 + g.ride.dy * 0.4;
     }
-    if (h.dart > 0 && this.frame % 2 === 0) this.specks.add("star", h.x, h.y + h.h * 0.5, h.z, h.h * 0.12);
+    if (h.dart > 0 && this.frame % 2 === 0)
+      this.specks.add("star", h.x, h.y + h.h * 0.5, h.z, h.h * 0.12);
     root.visible = !(g.cut && Math.hypot(g.cut.from[0] - h.x, g.cut.from[2] - h.z) < h.shown * 1.2);
   }
 
@@ -773,15 +992,41 @@ export class WorldView {
       q.obj.position.set(t.x, t.y, t.z);
       q.obj.rotation.y = t.t;
       q.obj.scale.setScalar(Math.max(0.001, q.s));
-      if (id === "whistle" || id === "key" || id === "anchor" || id === "handle" || id === "sign" || id === "lightsmall") {
+      if (
+        id === "whistle" ||
+        id === "key" ||
+        id === "anchor" ||
+        id === "handle" ||
+        id === "sign" ||
+        id === "lightsmall"
+      ) {
         q.obj.rotation.y = this.t * 1.4;
-        q.obj.position.y += (id === "key" ? 0.02 : id === "whistle" ? 0.12 : 0.25) * (1 + 0.4 * Math.sin(this.t * 2.4));
+        q.obj.position.y +=
+          (id === "key" ? 0.02 : id === "whistle" ? 0.12 : 0.25) *
+          (1 + 0.4 * Math.sin(this.t * 2.4));
         if (id === "whistle") q.obj.scale.setScalar(q.s * 2.2);
-        if (Math.random() < dt * 5) this.specks.add("star", t.x + (Math.random() - 0.5) * 0.3, q.obj.position.y + 0.1, t.z, id === "key" ? 0.03 : 0.09, 0, 0.1, 0);
+        if (Math.random() < dt * 5)
+          this.specks.add(
+            "star",
+            t.x + (Math.random() - 0.5) * 0.3,
+            q.obj.position.y + 0.1,
+            t.z,
+            id === "key" ? 0.03 : 0.09,
+            0,
+            0.1,
+            0,
+          );
       }
-      if (t.m === "leaf" || t.m === "fishingboat") q.obj.rotation.set(0.04 * Math.sin(this.t * 1.7 + t.x), t.t, 0.05 * Math.sin(this.t * 1.3 + t.x));
-      if (id === "engine" || id.startsWith("wagon")) q.obj.position.y += 0.012 * Math.abs(Math.sin(this.t * 13 + t.x));
-      if (id === "engine" && Math.random() < dt * 14) this.specks.add("smoke", t.x - 1.4, t.y + 2.9, t.z, 0.4, 1.5, 1.8, 0);
+      if (t.m === "leaf" || t.m === "fishingboat")
+        q.obj.rotation.set(
+          0.04 * Math.sin(this.t * 1.7 + t.x),
+          t.t,
+          0.05 * Math.sin(this.t * 1.3 + t.x),
+        );
+      if (id === "engine" || id.startsWith("wagon"))
+        q.obj.position.y += 0.012 * Math.abs(Math.sin(this.t * 13 + t.x));
+      if (id === "engine" && Math.random() < dt * 14)
+        this.specks.add("smoke", t.x - 1.4, t.y + 2.9, t.z, 0.4, 1.5, 1.8, 0);
       const pup = q.obj.userData.puppet as Puppet | undefined;
       if (pup) this.idle(pup, t.m, dt, q.obj.userData);
     }
@@ -799,7 +1044,13 @@ export class WorldView {
 
   /** Models that need a body: a sleeping Mimms, a gull on a chimney. */
   private standIn(name: string): THREE.Object3D | null {
-    const body: Record<string, string> = { mimmsasleep: "mimms", mimmssit: "mimms", mimmsstand: "mimms", gullsit: "gull", duck: "duck" };
+    const body: Record<string, string> = {
+      mimmsasleep: "mimms",
+      mimmssit: "mimms",
+      mimmsstand: "mimms",
+      gullsit: "gull",
+      duck: "duck",
+    };
     if (body[name]) {
       const p = this.puppet(body[name]);
       if (!p) return null;
@@ -819,7 +1070,12 @@ export class WorldView {
   }
   private idle(p: Puppet, name: string, dt: number, data: Record<string, unknown>) {
     if (name === "gullsit") poseGull(p, 0, 0, this.t);
-    else if (data.walker) (data.walker as Walker).update(name === "mimmsstand" ? "wave" : "sit", dt, name === "mimmsasleep" ? this.t * 0.4 : this.t);
+    else if (data.walker)
+      (data.walker as Walker).update(
+        name === "mimmsstand" ? "wave" : "sit",
+        dt,
+        name === "mimmsasleep" ? this.t * 0.4 : this.t,
+      );
     else if (name === "duck") {
       p.root.rotation.z = 0.35;
       bend(p, "head", 0.2, 0.2 * Math.sin(this.t * 0.8), 0.2);
@@ -887,12 +1143,27 @@ export class WorldView {
         if (q.seat) {
           const m = q.seat.puppet.root;
           m.scale.setScalar(s * 0.92);
-          m.position.copy(root.position).add(new THREE.Vector3(-Math.sin(root.rotation.y) * 0.08 * s, 0.17 * s, -Math.cos(root.rotation.y) * 0.08 * s));
+          m.position
+            .copy(root.position)
+            .add(
+              new THREE.Vector3(
+                -Math.sin(root.rotation.y) * 0.08 * s,
+                0.17 * s,
+                -Math.cos(root.rotation.y) * 0.08 * s,
+              ),
+            );
           m.rotation.copy(root.rotation);
           q.seat.look = Math.sin(this.t * 1.3) > 0.4 ? 0.9 : 0;
-          q.seat.update("pedal", dt, this.t, 1, (q.puppet.bones.front.rotation.x / (Math.PI * 2)) % 1);
+          q.seat.update(
+            "pedal",
+            dt,
+            this.t,
+            1,
+            (q.puppet.bones.front.rotation.x / (Math.PI * 2)) % 1,
+          );
         }
-        if (Math.random() < dt * 8) this.specks.add("dust", r.x, r.y + 0.05 * s, r.z, 0.2 * s, 0, 0.3 * s, 0);
+        if (Math.random() < dt * 8)
+          this.specks.add("dust", r.x, r.y + 0.05 * s, r.z, 0.2 * s, 0, 0.3 * s, 0);
       } else if (q.model === "paperboat") {
         root.scale.setScalar(tall / 0.12);
         root.position.y = 0.0 + 0.012 * Math.sin(this.t * 3);
@@ -908,7 +1179,8 @@ export class WorldView {
       } else if (q.model === "horse") {
         root.scale.setScalar(tall);
         poseHorse(q.puppet, this.gallop, 1, this.t);
-        if (g.space === "town" && r.y < 0 && Math.random() < dt * 9) this.specks.burst("spray", r.x, 0, r.z, 5, tall * 0.09, tall * 0.6, tall * 0.7);
+        if (g.space === "town" && r.y < 0 && Math.random() < dt * 9)
+          this.specks.burst("spray", r.x, 0, r.z, 5, tall * 0.09, tall * 0.6, tall * 0.7);
       } else if (q.model === "cockerel") {
         root.scale.setScalar(tall);
         const a = this.gallop * Math.PI * 2;
@@ -917,7 +1189,10 @@ export class WorldView {
           ["R", Math.PI],
         ] as const) {
           bend(q.puppet, `leg${n}`, -0.9 * Math.sin(a + o));
-          const up = r.leg.size === HUGE ? 1.1 * Math.sin(this.t * 14) : 0.35 * Math.abs(Math.sin(this.t * 11));
+          const up =
+            r.leg.size === HUGE
+              ? 1.1 * Math.sin(this.t * 14)
+              : 0.35 * Math.abs(Math.sin(this.t * 11));
           bend(q.puppet, `wing${n}`, 0, 0, (n === "L" ? 1 : -1) * (0.3 + up));
         }
         bend(q.puppet, "head", 0.2 * Math.sin(a * 2));
@@ -948,17 +1223,50 @@ export class WorldView {
         bend(p, "legL", -0.55 * Math.sin(a) * m, 0, 0, 0.4);
         bend(p, "legR", 0.55 * Math.sin(a) * m, 0, 0, 0.4);
         bend(p, "armL", 0.5 * Math.sin(a) * m, 0, 0, 0.4);
-        bend(p, "armR", d.state === "stamp" ? -2.6 * Math.min(1, d.t / 0.6) * (d.ringOn ? 0 : 1) : wind ? -1.9 * wind : lunge ? -1.2 : -0.3, 0, 0, 0.35);
+        bend(
+          p,
+          "armR",
+          d.state === "stamp"
+            ? -2.6 * Math.min(1, d.t / 0.6) * (d.ringOn ? 0 : 1)
+            : wind
+              ? -1.9 * wind
+              : lunge
+                ? -1.2
+                : -0.3,
+          0,
+          0,
+          0.35,
+        );
         p.bones.key.rotation.z -= dt * (stuck ? 0.6 : d.state === "wind" ? 14 : 4);
         bend(p, "jaw", Math.max(0, Math.sin(this.t * 13)) * 0.12);
-        bend(p, "head", stuck ? 0.25 * Math.sin(this.t * 5) : 0, stuck ? 0.4 * Math.sin(this.t * 3) : 0, 0, 0.3);
-        root.rotation.x = -0.22 * wind + 0.5 * lunge + (stuck ? 0.55 : 0) + (d.beaten ? Math.min(1.5, d.t * 2.4) : 0);
+        bend(
+          p,
+          "head",
+          stuck ? 0.25 * Math.sin(this.t * 5) : 0,
+          stuck ? 0.4 * Math.sin(this.t * 3) : 0,
+          0,
+          0.3,
+        );
+        root.rotation.x =
+          -0.22 * wind +
+          0.5 * lunge +
+          (stuck ? 0.55 : 0) +
+          (d.beaten ? Math.min(1.5, d.t * 2.4) : 0);
         root.rotation.z = m * 0.07 * Math.sin(a);
       } else {
         const rock = Math.sin(this.t * 4.6);
         root.rotation.z = d.state === "stalk" ? rock * 0.14 : stuck ? 0.3 : 0;
-        root.rotation.x = -0.3 * wind + 0.34 * lunge + (stuck ? 0.2 : 0) + (d.state === "stamp" ? -0.5 * Math.min(1, d.t / 0.6) * (d.ringOn ? 0 : 1) : 0);
-        root.position.y += (d.state === "stalk" ? Math.abs(rock) * 0.05 : d.state === "stamp" && !d.ringOn ? Math.sin(Math.min(1, d.t / 0.7) * Math.PI) * 0.4 : 0) * k;
+        root.rotation.x =
+          -0.3 * wind +
+          0.34 * lunge +
+          (stuck ? 0.2 : 0) +
+          (d.state === "stamp" ? -0.5 * Math.min(1, d.t / 0.6) * (d.ringOn ? 0 : 1) : 0);
+        root.position.y +=
+          (d.state === "stalk"
+            ? Math.abs(rock) * 0.05
+            : d.state === "stamp" && !d.ringOn
+              ? Math.sin(Math.min(1, d.t / 0.7) * Math.PI) * 0.4
+              : 0) * k;
         bend(p, "beak", wind ? 0.35 * Math.abs(Math.sin(this.t * 20)) : 0);
         bend(p, "head", -0.2 * wind, stuck ? 0.5 * Math.sin(this.t * 3) : 0.1 * rock, 0);
         const sq = 1 + 0.12 * Math.sin(this.t * 16) * (reel || lunge ? 1 : 0);
@@ -967,14 +1275,39 @@ export class WorldView {
     } else if (q.walker) {
       const s = k / 1.8;
       root.scale.setScalar(s);
-      const doing: Doing = d.beaten || reel ? "tumble" : stuck ? "dizzy" : d.state === "stalk" ? "run" : d.state === "enter" ? "stand" : "swing";
-      const ph = d.state === "wind" ? wind * 0.55 : d.state === "lunge" ? 0.55 + lunge * 0.45 : d.state === "stamp" ? (d.ringOn ? 1 : Math.min(0.55, d.t * 0.8)) : (this.gallop = (this.gallop + dt * 1.1) % 1);
+      const doing: Doing =
+        d.beaten || reel
+          ? "tumble"
+          : stuck
+            ? "dizzy"
+            : d.state === "stalk"
+              ? "run"
+              : d.state === "enter"
+                ? "stand"
+                : "swing";
+      if (doing === "run") this.gallop = (this.gallop + dt * 1.1) % 1;
+      const ph =
+        d.state === "wind"
+          ? wind * 0.55
+          : d.state === "lunge"
+            ? 0.55 + lunge * 0.45
+            : d.state === "stamp"
+              ? d.ringOn
+                ? 1
+                : Math.min(0.55, d.t * 0.8)
+              : this.gallop;
       q.walker.update(doing, dt, this.t, 0.55, ph);
       if (doing === "tumble") root.rotation.x = -d.t * 5;
     }
     if (stuck && this.frame % 5 === 0) {
       const a = this.t * 5;
-      this.specks.add("star", d.x + Math.sin(a) * k * 0.3, d.y + k * 1.05, d.z + Math.cos(a) * k * 0.3, k * 0.09);
+      this.specks.add(
+        "star",
+        d.x + Math.sin(a) * k * 0.3,
+        d.y + k * 1.05,
+        d.z + Math.cos(a) * k * 0.3,
+        k * 0.09,
+      );
     }
     if (d.ringOn) {
       this.ringMesh.visible = true;
@@ -982,7 +1315,16 @@ export class WorldView {
       this.ringMesh.scale.setScalar(d.ring);
       if (this.frame % 2 === 0) {
         const a = Math.random() * Math.PI * 2;
-        this.specks.add("dust", d.x + Math.sin(a) * d.ring, d.y + k * 0.03, d.z + Math.cos(a) * d.ring, k * 0.16, 0, k * 0.4, 0);
+        this.specks.add(
+          "dust",
+          d.x + Math.sin(a) * d.ring,
+          d.y + k * 0.03,
+          d.z + Math.cos(a) * d.ring,
+          k * 0.16,
+          0,
+          k * 0.4,
+          0,
+        );
       }
     } else if (d.state === "wind" || d.state === "stamp") {
       // The ground it's about to cover.
@@ -1007,7 +1349,11 @@ export class WorldView {
     for (const q of list) {
       if (n >= 12) break;
       const pop = Math.min(1, q.t * 5);
-      o.position.set(q.x, q.y + (q.hit ? q.r * 2 * Math.sin(Math.min(1, q.t) * 3) : 0) + q.r * 0.6 * (1 - pop), q.z);
+      o.position.set(
+        q.x,
+        q.y + (q.hit ? q.r * 2 * Math.sin(Math.min(1, q.t) * 3) : 0) + q.r * 0.6 * (1 - pop),
+        q.z,
+      );
       o.rotation.set(0, q.x * 9, 0);
       o.scale.setScalar((q.r / 0.05) * pop);
       o.updateMatrix();
@@ -1042,7 +1388,16 @@ export class WorldView {
     root.position.set(c.x, c.y, c.z);
     root.rotation.y = c.face;
     this.catPhase = (this.catPhase + (c.v * dt) / (c.state === "pounce" ? 0.75 : 0.42)) % 1;
-    const doing = c.state === "watch" ? "crouch" : c.state === "pounce" ? "leap" : c.state === "purr" || c.state === "carry" || c.state === "doze" ? "sit" : c.state === "hide" ? "leap" : "walk";
+    const doing =
+      c.state === "watch"
+        ? "crouch"
+        : c.state === "pounce"
+          ? "leap"
+          : c.state === "purr" || c.state === "carry" || c.state === "doze"
+            ? "sit"
+            : c.state === "hide"
+              ? "leap"
+              : "walk";
     poseCat(this.cat, doing, this.catPhase, this.t, dt);
     if (c.state === "carry" && g.out > 0) {
       const h = this.juno?.puppet.root;
@@ -1074,7 +1429,17 @@ export class WorldView {
       obj.rotation.y += Math.PI / 2;
       obj.rotation.x = -r.lean * 0.35 + 0.05 * Math.sin(this.t * 5);
       obj.rotation.z = 0.06 * Math.sin(this.t * 4.1);
-      if (Math.random() < dt * 20) this.specks.add("spray", r.x + 0.1, r.y, r.z + (Math.random() - 0.5) * 0.1, 0.012, 0.2, 0.25, 0);
+      if (Math.random() < dt * 20)
+        this.specks.add(
+          "spray",
+          r.x + 0.1,
+          r.y,
+          r.z + (Math.random() - 0.5) * 0.1,
+          0.012,
+          0.2,
+          0.25,
+          0,
+        );
     } else if (r.spec.id === "gull") {
       obj.scale.setScalar(1.25);
       this.flap = (this.flap + dt * (r.dy > 0.02 || r.vv > 0.5 ? 2.3 : 0.7)) % 1;
@@ -1085,14 +1450,25 @@ export class WorldView {
     } else if (r.spec.id === "horse") {
       obj.scale.setScalar(1.9);
       this.gallop = (this.gallop + dt * 1.9 * r.pace) % 1;
-      if (puppet) poseHorse(puppet, r.hopY > 0.05 ? 0.2 : this.gallop, r.hopY > 0.05 ? 1.2 : 0.9, this.t);
+      if (puppet)
+        poseHorse(puppet, r.hopY > 0.05 ? 0.2 : this.gallop, r.hopY > 0.05 ? 1.2 : 0.9, this.t);
       obj.rotation.z = -r.lean * 0.25;
       if (Math.random() < dt * 10) this.specks.add("spark", r.x, r.y + 0.05, r.z, 0.06, 0, 1, 0);
     } else obj.rotation.y += this.t * 3;
     const list = r.spec.hoops;
     if (list) {
       if (!this.hoops) {
-        this.hoops = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.07, 10, 36), new THREE.MeshStandardMaterial({ color: "#f2c14e", metalness: 0.6, roughness: 0.3, emissive: "#a86a10", emissiveIntensity: 0.8 }), 12);
+        this.hoops = new THREE.InstancedMesh(
+          new THREE.TorusGeometry(1, 0.07, 10, 36),
+          new THREE.MeshStandardMaterial({
+            color: "#f2c14e",
+            metalness: 0.6,
+            roughness: 0.3,
+            emissive: "#a86a10",
+            emissiveIntensity: 0.8,
+          }),
+          12,
+        );
         this.hoops.frustumCulled = false;
         this.scene.add(this.hoops);
       }
@@ -1173,7 +1549,16 @@ export class WorldView {
       if (d > reach || Math.abs(h.y - v.y0) > 14) continue;
       const a = Math.random() * 6.28;
       const r = Math.random() * v.r * 0.7;
-      this.specks.add(v.tag === "smoke" ? "smoke" : "steam", v.x + Math.cos(a) * r, v.y0 + 0.02, v.z + Math.sin(a) * r, v.r * 0.55, v.ux * 0.1, v.uy * 0.8, v.uz * 0.1);
+      this.specks.add(
+        v.tag === "smoke" ? "smoke" : "steam",
+        v.x + Math.cos(a) * r,
+        v.y0 + 0.02,
+        v.z + Math.sin(a) * r,
+        v.r * 0.55,
+        v.ux * 0.1,
+        v.uy * 0.8,
+        v.uz * 0.1,
+      );
     }
   }
 
@@ -1182,9 +1567,19 @@ export class WorldView {
   private where(g: Game): "town" | "bakery" | "clock" | "attic" | "duck" | "model" {
     if (g.space !== "town") return g.space;
     const p = g.cut ? { x: g.cut.from[0], y: g.cut.from[1], z: g.cut.from[2] } : g.hero;
-    if (p.x > -13.7 && p.x < -4.8 && p.z > -9.2 && p.z < -0.8 && p.y < 4.4 && p.y > 1) return "bakery";
-    if (Math.abs(p.x) < 2.25 && p.z > -74.3 && p.z < -69.3 && p.y > 19.9 && p.y < 24.3) return "clock";
-    if (p.x > 23.4 && p.x < 36.6 && p.z > -68.1 && p.z < -55.7 && p.y > ATTIC.floor - 0.2 && p.y < 16.7) return "attic";
+    if (p.x > -13.7 && p.x < -4.8 && p.z > -9.2 && p.z < -0.8 && p.y < 4.4 && p.y > 1)
+      return "bakery";
+    if (Math.abs(p.x) < 2.25 && p.z > -74.3 && p.z < -69.3 && p.y > 19.9 && p.y < 24.3)
+      return "clock";
+    if (
+      p.x > 23.4 &&
+      p.x < 36.6 &&
+      p.z > -68.1 &&
+      p.z < -55.7 &&
+      p.y > ATTIC.floor - 0.2 &&
+      p.y < 16.7
+    )
+      return "attic";
     return "town";
   }
   private inside = 0;
@@ -1192,14 +1587,25 @@ export class WorldView {
   private light(g: Game) {
     const h = g.hero;
     const place = this.where(g);
-    const dark = place === "bakery" ? 0.55 : place === "clock" ? 0.6 : place === "attic" ? 0.7 : place === "duck" ? 0.35 : 0;
+    const dark =
+      place === "bakery"
+        ? 0.55
+        : place === "clock"
+          ? 0.6
+          : place === "attic"
+            ? 0.7
+            : place === "duck"
+              ? 0.35
+              : 0;
     this.inside += (dark - this.inside) * (g.cut ? 1 : 0.08);
     this.scene.environmentIntensity = this.mood.air * (1 - this.inside * 0.72);
     this.shared.uToy.value = place === "model" ? 1 : 0;
     this.shared.uWet.value = place === "model" ? 0 : this.mood.wet * (1 - this.inside);
     const s = Math.exp(Math.log(this.eye.tall));
     // Shadows as fine as she is small.
-    const half = g.cut ? 12 : Math.min(60, Math.max(0.75, s * (h.size === HUGE ? 4.6 : h.size === NORMAL ? 9 : 11)));
+    const half = g.cut
+      ? 12
+      : Math.min(60, Math.max(0.75, s * (h.size === HUGE ? 4.6 : h.size === NORMAL ? 9 : 11)));
     const cam = this.sun.shadow.camera;
     const f = g.cut ? { x: g.cut.at[0], y: g.cut.at[1], z: g.cut.at[2] } : h;
     const fx = f.x - Math.sin(this.eye.yaw) * half * 0.42;
@@ -1222,7 +1628,8 @@ export class WorldView {
     }
     this.sun.shadow.bias = -0.00004 * Math.min(6, 1 + half * 0.12);
     this.sun.shadow.normalBias = half * 0.0024;
-    this.sun.intensity = place === "duck" ? 0 : this.mood.power * (place === "bakery" || place === "clock" ? 1.25 : 1);
+    this.sun.intensity =
+      place === "duck" ? 0 : this.mood.power * (place === "bakery" || place === "clock" ? 1.25 : 1);
     // One or two lamps, where they matter.
     const night = this.mood.glow;
     this.lamp.intensity = this.lampB.intensity = 0;
@@ -1238,13 +1645,25 @@ export class WorldView {
         this.shine(this.lampB, 58, 4.6, 24, 34 * night * 0.6, 20);
       } else {
         const list = g.town.build.props.filter((p) => p.m === "lamp");
-        list.sort((a, b) => (a.x - h.x) ** 2 + (a.z - h.z) ** 2 - (b.x - h.x) ** 2 - (b.z - h.z) ** 2);
-        if (list[0]) this.shine(this.lamp, list[0].x, list[0].y + 3.1, list[0].z, 24 * night * 0.6, 15);
-        if (list[1]) this.shine(this.lampB, list[1].x, list[1].y + 3.1, list[1].z, 24 * night * 0.6, 15);
+        list.sort(
+          (a, b) => (a.x - h.x) ** 2 + (a.z - h.z) ** 2 - (b.x - h.x) ** 2 - (b.z - h.z) ** 2,
+        );
+        if (list[0])
+          this.shine(this.lamp, list[0].x, list[0].y + 3.1, list[0].z, 24 * night * 0.6, 15);
+        if (list[1])
+          this.shine(this.lampB, list[1].x, list[1].y + 3.1, list[1].z, 24 * night * 0.6, 15);
       }
     }
   }
-  private shine(l: THREE.PointLight, x: number, y: number, z: number, power: number, far: number, colour = "#ffb765") {
+  private shine(
+    l: THREE.PointLight,
+    x: number,
+    y: number,
+    z: number,
+    power: number,
+    far: number,
+    colour = "#ffb765",
+  ) {
     l.position.set(x, y, z);
     l.intensity = power;
     l.distance = far;
@@ -1257,13 +1676,16 @@ export class WorldView {
     const reach = this.quality.reach * (g.hero.size === HUGE ? 1.5 : 1);
     const outdoors = place === "town" || place === "bakery" || place === "model";
     this.waters.sea.visible = outdoors;
-    this.waters.gutter.visible = outdoors && place !== "model" && Math.abs(cam.z - 10.2) < 30 && cam.x < 10;
+    this.waters.gutter.visible =
+      outdoors && place !== "model" && Math.abs(cam.z - 10.2) < 30 && cam.x < 10;
     this.sky.visible = place !== "duck";
     for (const c of this.chunks) {
       const d = c.box.distanceToPoint(cam);
       let show = outdoors;
       let lod = 0;
-      if (c.kind === "room") show = c.name === `room_${place}` || (place === "town" && c.name === "room_bakery" && d < 16);
+      if (c.kind === "room")
+        show =
+          c.name === `room_${place}` || (place === "town" && c.name === "room_bakery" && d < 16);
       else if (c.kind === "tiny") {
         show = outdoors && place !== "model" && d < 24;
         lod = d < 4 * reach ? 0 : d < 11 * reach ? 1 : 2;
@@ -1275,7 +1697,13 @@ export class WorldView {
         if (place === "model" && c.name === "house_signal") show = false;
         if (place === "attic" || place === "clock") show = false;
         // Pocketed, until the last fight.
-        if (c.name === "lighthouse" && g.chapter.id === "model" && place === "town" && g.beat < g.chapter.beats.findIndex((b) => b.id === "duel")) show = false;
+        if (
+          c.name === "lighthouse" &&
+          g.chapter.id === "model" &&
+          place === "town" &&
+          g.beat < g.chapter.beats.findIndex((b) => b.id === "duel")
+        )
+          show = false;
       }
       c.mesh.visible = show;
       if (!show) continue;
@@ -1344,13 +1772,21 @@ export class WorldView {
     const { render, memory } = this.renderer.info;
     let bytes = 0;
     for (const t of [this.shared.uColour.value, this.shared.uRelief.value])
-      for (const m of (t as THREE.CompressedTexture | null)?.mipmaps ?? []) bytes += (m as { data?: ArrayBufferView }).data?.byteLength ?? 0;
+      for (const m of (t as THREE.CompressedTexture | null)?.mipmaps ?? [])
+        bytes += (m as { data?: ArrayBufferView }).data?.byteLength ?? 0;
     bytes += this.quality.shadow ** 2 * 4;
     for (const s of this.skies.values()) {
       const i = s.dome.image as { width: number; height: number };
       bytes += i.width * i.height * 4 * 1.33 + 768 * 1024 * 8 * 0.5;
     }
-    return { calls: render.calls, triangles: render.triangles, textures: memory.textures, geometries: memory.geometries, bytes, level: this.level };
+    return {
+      calls: render.calls,
+      triangles: render.triangles,
+      textures: memory.textures,
+      geometries: memory.geometries,
+      bytes,
+      level: this.level,
+    };
   }
 
   dispose() {
@@ -1386,7 +1822,14 @@ const d2 = (p: THREE.Vector3, x: number, z: number) => (p.x - x) ** 2 + (p.z - z
 function groundUnder(g: Game, x: number, z: number) {
   let y = g.world.ground(x, z);
   for (const s of g.town.build.shapes)
-    if (Math.abs(s.x - x) <= s.hx && Math.abs(s.z - z) <= s.hz && s.y1 < 8.5 && s.y1 > y && s.y0 < 2) y = Math.max(y, topAt(s, x, z));
+    if (
+      Math.abs(s.x - x) <= s.hx &&
+      Math.abs(s.z - z) <= s.hz &&
+      s.y1 < 8.5 &&
+      s.y1 > y &&
+      s.y0 < 2
+    )
+      y = Math.max(y, topAt(s, x, z));
   return y;
 }
 
@@ -1411,11 +1854,15 @@ function makeHand(material: THREE.Material, mimms?: Piece): THREE.Group | null {
     if (mine(a) && mine(b) && mine(c)) keep.push(a, b, c);
   }
   const h = new THREE.BufferGeometry();
-  for (const k of ["position", "normal", "uv", "aTint", "aKind"]) h.setAttribute(k, g.attributes[k]);
+  for (const k of ["position", "normal", "uv", "aTint", "aKind"])
+    h.setAttribute(k, g.attributes[k]);
   h.setIndex(keep);
   const wrist = rig[rig.findIndex((b) => b[0] === "handR")];
   const tip = new THREE.Vector3(wrist[5], wrist[6], wrist[7]);
-  const down = tip.clone().sub(new THREE.Vector3(wrist[2], wrist[3], wrist[4])).normalize();
+  const down = tip
+    .clone()
+    .sub(new THREE.Vector3(wrist[2], wrist[3], wrist[4]))
+    .normalize();
   const m = new THREE.Mesh(h, material);
   m.castShadow = true;
   m.receiveShadow = true;

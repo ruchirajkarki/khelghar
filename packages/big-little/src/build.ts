@@ -108,7 +108,15 @@ export class Builder {
     this.shapes.push(s);
     return s;
   }
-  cyl(x: number, z: number, r: number, y0: number, y1: number, flags: number = F.CLIMB, tag?: string) {
+  cyl(
+    x: number,
+    z: number,
+    r: number,
+    y0: number,
+    y1: number,
+    flags: number = F.CLIMB,
+    tag?: string,
+  ) {
     const s = cyl(x, z, r, y0, y1, flags, tag);
     s.area = this.at;
     this.shapes.push(s);
@@ -175,12 +183,44 @@ export class Builder {
     const c = Math.cos(h.t);
     const s = Math.sin(h.t);
     // Front pitch falls towards +z of the house, back pitch towards -z.
-    this.slope(h.x + s * q, h.z + c * q, h.w, half, top - 0.12, top + h.ridge, top, h.t, F.CLIMB, tag);
-    this.slope(h.x - s * q, h.z - c * q, h.w, half, top - 0.12, top, top + h.ridge, h.t, F.CLIMB, tag);
+    this.slope(
+      h.x + s * q,
+      h.z + c * q,
+      h.w,
+      half,
+      top - 0.12,
+      top + h.ridge,
+      top,
+      h.t,
+      F.CLIMB,
+      tag,
+    );
+    this.slope(
+      h.x - s * q,
+      h.z - c * q,
+      h.w,
+      half,
+      top - 0.12,
+      top,
+      top + h.ridge,
+      h.t,
+      F.CLIMB,
+      tag,
+    );
     for (const u of h.chimneys) {
       const px = u * (h.w / 2 - 0.45);
       // Behind the ridge, so the ridge itself is a clear run.
-      this.block(h.x + c * px - s * 0.95, h.z - s * px - c * 0.95, 0.8, 0.62, top, top + h.ridge + 0.95, h.t, F.CLIMB, tag);
+      this.block(
+        h.x + c * px - s * 0.95,
+        h.z - s * px - c * 0.95,
+        0.8,
+        0.62,
+        top,
+        top + h.ridge + 0.95,
+        h.t,
+        F.CLIMB,
+        tag,
+      );
     }
   }
 
@@ -211,8 +251,27 @@ export class Builder {
       [-1.1, 0.48],
       [1.1, 0.48],
     ])
-      this.block(x + a * co + b * si, z - a * si + b * co, 0.07, 0.07, y, y + 2.1, t, F.CLIMB | F.MINOR | F.CLEAR);
-    this.block(x, z, 2.7, 1.7, y + 2.1, y + 2.2, t, F.CLIMB | F.MINOR | F.CLEAR | F.BOUNCE, "awning");
+      this.block(
+        x + a * co + b * si,
+        z - a * si + b * co,
+        0.07,
+        0.07,
+        y,
+        y + 2.1,
+        t,
+        F.CLIMB | F.MINOR | F.CLEAR,
+      );
+    this.block(
+      x,
+      z,
+      2.7,
+      1.7,
+      y + 2.1,
+      y + 2.2,
+      t,
+      F.CLIMB | F.MINOR | F.CLEAR | F.BOUNCE,
+      "awning",
+    );
     this.prop("stall", x, y, z, t, 1, c);
   }
   bollard(x: number, y: number, z: number) {

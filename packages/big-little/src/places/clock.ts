@@ -2,7 +2,12 @@
 import type { Builder } from "../build";
 import { box, cyl, F } from "../world";
 
-export const CLOCK = { floor: 20, ceiling: 24.2, door: { x: 0, z: -69.5 }, lever: { x: 1.35, y: 23.02, z: -73.6 } };
+export const CLOCK = {
+  floor: 20,
+  ceiling: 24.2,
+  door: { x: 0, z: -69.5 },
+  lever: { x: 1.35, y: 23.02, z: -73.6 },
+};
 
 export function clockRoom(b: Builder) {
   b.at = "clock";

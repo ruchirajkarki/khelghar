@@ -10,7 +10,10 @@ export const metadata: Metadata = {
 
 export default function BigLittlePage() {
   return (
-    <GamePage title="Big Little" blurb="One borrowed whistle, three sizes. Somebody is shrinking the town's treasures; go and get them back.">
+    <GamePage
+      title="Big Little"
+      blurb="One borrowed whistle, three sizes. Somebody is shrinking the town's treasures; go and get them back."
+    >
       <BigLittleLoader />
     </GamePage>
   );

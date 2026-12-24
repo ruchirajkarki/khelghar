@@ -2,12 +2,12 @@
  * One chapter being played: the town, Juno, whoever she is up against, and the
  * list of beats that make the story. No drawing, no clock but its own ticks.
  */
-import { Cat, Duel, Ride, Runner } from "./actors";
+import type { Cat, Duel, Ride, Runner } from "./actors";
 import type { Motion, Pose } from "./build";
 import { Hero, type HeroEvent, type Input } from "./hero";
 import type { Spot } from "./path";
 import { makeTown, type Town } from "./town";
-import { BODY, HUGE, NORMAL, STEP, type Size, TINY } from "./tuning";
+import { BODY, HUGE, NORMAL, type Size, STEP, TINY } from "./tuning";
 import { F, type Shape, type World } from "./world";
 
 /** A place on the way, for the simulated players and for the arrows on screen. */
@@ -186,7 +186,8 @@ export class Game {
       this.chapter.beats[i].end?.(this);
       if (this.chapter.beats[i].save) this.save = this.chapter.beats[i].save as Save;
     }
-    this.space = to > 0 && this.chapter.beats[to].space ? (this.chapter.beats[to].space as Space) : "town";
+    this.space =
+      to > 0 && this.chapter.beats[to].space ? (this.chapter.beats[to].space as Space) : "town";
     this.beat = to;
     this.cut = null;
     this.cutLeft = 0;
@@ -331,7 +332,9 @@ export class Game {
     }
     // The open sea is no place for a beetle: a wave brings her back.
     this.adrift =
-      h.size === TINY && h.water?.tag === "sea" ? this.adrift + STEP : Math.max(0, this.adrift - STEP * 0.4);
+      h.size === TINY && h.water?.tag === "sea"
+        ? this.adrift + STEP
+        : Math.max(0, this.adrift - STEP * 0.4);
     if (this.adrift > 2.2) {
       this.adrift = 0;
       this.fail("sea");
@@ -362,7 +365,8 @@ export class Game {
     if (g && !this.ride && h.mode !== "held") {
       const near = Math.hypot(h.x - g.x, h.z - g.z) < g.r + h.r;
       const tall = g.tall ?? Math.max(0.6, g.r);
-      if (near && Math.abs(h.y - g.y) < tall && (b.need === undefined || b.need === h.size)) this.next();
+      if (near && Math.abs(h.y - g.y) < tall && (b.need === undefined || b.need === h.size))
+        this.next();
     }
   }
 

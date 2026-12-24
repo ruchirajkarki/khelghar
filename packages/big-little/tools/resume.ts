@@ -6,6 +6,7 @@ for (const c of CHAPTERS)
     const g = new Game(c, makeTown());
     g.skipTo(i);
     const r = play(g, SKILLS.average, i, 300);
-    if (!r.done) console.log(c.number, c.beats[i].id, "->", r.beat, r.time.toFixed(0), `falls ${r.falls}`);
+    if (!r.done)
+      console.log(c.number, c.beats[i].id, "->", r.beat, r.time.toFixed(0), `falls ${r.falls}`);
   }
 console.log("ok");

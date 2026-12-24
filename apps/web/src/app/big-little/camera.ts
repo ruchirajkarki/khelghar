@@ -52,7 +52,11 @@ export class Eye {
       const drift = this.calm ? 0 : (k - 0.5) * 0.12;
       const dx = fx - ax;
       const dz = fz - az;
-      cam.position.set(ax + dx * Math.cos(drift) - dz * Math.sin(drift), fy, az + dx * Math.sin(drift) + dz * Math.cos(drift));
+      cam.position.set(
+        ax + dx * Math.cos(drift) - dz * Math.sin(drift),
+        fy,
+        az + dx * Math.sin(drift) + dz * Math.cos(drift),
+      );
       const scale = Math.hypot(dx, fy - ay, dz);
       this.near(Math.min(scale * 0.05, 0.3));
       this.lens(this.portrait ? 60 : 44);
@@ -63,7 +67,9 @@ export class Eye {
     // Follow her size on a log scale, a little behind what the body does.
     const want = Math.log(h.shown);
     const now = Math.log(this.tall);
-    this.tall = Math.exp(now + (want - now) * (this.first ? 1 : 1 - Math.exp(-dt * (this.calm ? 3.4 : 5.2))));
+    this.tall = Math.exp(
+      now + (want - now) * (this.first ? 1 : 1 - Math.exp(-dt * (this.calm ? 3.4 : 5.2))),
+    );
     const s = this.tall;
     this.idle += dt;
     // Swing round behind her when she's heading somewhere and nobody is steering the eye.
@@ -99,9 +105,20 @@ export class Eye {
     }
     // Tiny stands a little further off in her own heights: there's more to see.
     const lg = Math.log(s);
-    const heads = lg < Math.log(1.4) ? THREE.MathUtils.mapLinear(lg, Math.log(0.07), Math.log(1.4), 7.4, 4.5) : THREE.MathUtils.mapLinear(lg, Math.log(1.4), Math.log(11.2), 4.5, 3.0);
-    const rush = this.calm ? 0 : Math.min(1, Math.max(0, h.speed / (h.size === 0 ? 5 : h.size === 1 ? 14 : 22) - 0.35));
-    let back = heads * s * (this.portrait ? 1.22 : 1) * (g.duel ? 1.35 : 1) * (g.ride ? 1.25 : 1) * (1 + rush * 0.35);
+    const heads =
+      lg < Math.log(1.4)
+        ? THREE.MathUtils.mapLinear(lg, Math.log(0.07), Math.log(1.4), 7.4, 4.5)
+        : THREE.MathUtils.mapLinear(lg, Math.log(1.4), Math.log(11.2), 4.5, 3.0);
+    const rush = this.calm
+      ? 0
+      : Math.min(1, Math.max(0, h.speed / (h.size === 0 ? 5 : h.size === 1 ? 14 : 22) - 0.35));
+    let back =
+      heads *
+      s *
+      (this.portrait ? 1.22 : 1) *
+      (g.duel ? 1.35 : 1) *
+      (g.ride ? 1.25 : 1) *
+      (1 + rush * 0.35);
     if (g.ride && h.size === 0) back = Math.max(back, 0.55 * (g.ride.spec.speed > 3 ? 5.2 : 1));
     const up = s * (h.size === 2 ? 0.72 : 0.86);
     const tx = x;
@@ -124,9 +141,23 @@ export class Eye {
     const dy = Math.sin(this.pitch);
     const dz = Math.cos(this.yaw) * cp;
     const r = Math.max(0.006, s * 0.09);
-    const free = reach(g.world, this.look.x, this.look.y, this.look.z, dx, dy, dz, back, r, F.CLEAR | (h.size === 2 ? F.MINOR : 0));
+    const free = reach(
+      g.world,
+      this.look.x,
+      this.look.y,
+      this.look.z,
+      dx,
+      dy,
+      dz,
+      back,
+      r,
+      F.CLEAR | (h.size === 2 ? F.MINOR : 0),
+    );
     const share = Math.max(0.22, free / back);
-    this.far = this.first || share < this.far ? share : this.far + (share - this.far) * (1 - Math.exp(-dt * 2.4));
+    this.far =
+      this.first || share < this.far
+        ? share
+        : this.far + (share - this.far) * (1 - Math.exp(-dt * 2.4));
     back *= this.far;
     this.at.set(this.look.x + dx * back, this.look.y + dy * back, this.look.z + dz * back);
     if (this.shake > 0.001) {

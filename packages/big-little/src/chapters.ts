@@ -37,7 +37,13 @@ const duelOver = (g: Game) => {
   return true;
 };
 
-const say = (at: P3, from: P3, time: number, who: string, text: string) => ({ at, from, time, who, text });
+const say = (at: P3, from: P3, time: number, who: string, text: string) => ({
+  at,
+  from,
+  time,
+  who,
+  text,
+});
 
 // --- 1. The borrowed whistle ---------------------------------------------------
 
@@ -67,7 +73,9 @@ const leaf = () =>
     speed: 1.05,
     wide: 0.12,
     tall: 0,
-    rocks: LEAF_ROCKS.map(([x, z, r]) => [-24.15 - x, GUTTER.mid - z, 0, r] as [number, number, number, number]),
+    rocks: LEAF_ROCKS.map(
+      ([x, z, r]) => [-24.15 - x, GUTTER.mid - z, 0, r] as [number, number, number, number],
+    ),
     puffs: 4,
     seat: 0.012,
     radius: 0.045,
@@ -107,7 +115,16 @@ const one: Chapter = {
         g.hero.shown = BODY[NORMAL].h;
         g.hero.vx = -0.5;
         g.hero.face = -Math.PI / 2;
-        g.say("size", { from: NORMAL, to: TINY, dart: false, air: true, x: -15.3, y: 1.2, z: GUTTER.mid, first: true });
+        g.say("size", {
+          from: NORMAL,
+          to: TINY,
+          dart: false,
+          air: true,
+          x: -15.3,
+          y: 1.2,
+          z: GUTTER.mid,
+          first: true,
+        });
       },
     },
     {
@@ -180,7 +197,13 @@ const one: Chapter = {
       id: "thief",
       say: "Somebody else has a whistle. After him!",
       save: { x: -40.5, y: PAVE, z: 11.5, size: NORMAL, face: Math.PI / 2 },
-      cut: say([0, 3, 27.5], [-6, 3.4, 20], 4, "The man in the straw hat", "One harbour bell. It will look splendid on the shelf."),
+      cut: say(
+        [0, 3, 27.5],
+        [-6, 3.4, 20],
+        4,
+        "The man in the straw hat",
+        "One harbour bell. It will look splendid on the shelf.",
+      ),
       begin(g) {
         const b = g.things.get("bell");
         if (b) {
@@ -213,7 +236,10 @@ const one: Chapter = {
       tick(g) {
         // As he passes, a toy brick from his pocket fills the street.
         if (g.runner && g.runner.s > 42 && !g.things.has("brick1")) {
-          g.add("brick1", "toyarch", 0, streetY(-9.5), -9.5, { shape: brick(-9.5, 7, true), from: 0.05 });
+          g.add("brick1", "toyarch", 0, streetY(-9.5), -9.5, {
+            shape: brick(-9.5, 7, true),
+            from: 0.05,
+          });
           g.say("growthing", { x: 0, y: streetY(-9.5), z: -9.5 });
         }
         return g.hero.z < 0.5 && Math.abs(g.hero.x) < 5 && g.things.has("brick1");
@@ -226,9 +252,16 @@ const one: Chapter = {
       say: "Run at the gap and shrink. You keep your speed",
       save: { x: 0, y: ROAD, z: 4, size: NORMAL, face: Math.PI },
       goal: { x: 0, y: streetY(-12.5), z: -12.6, r: 1.6 },
-      route: [w(0, 1), w(0, -11, { size: TINY, at: 0.62, near: 0.3 }), w(0, -12.5, { size: NORMAL, near: 0.8 })],
+      route: [
+        w(0, 1),
+        w(0, -11, { size: TINY, at: 0.62, near: 0.3 }),
+        w(0, -12.5, { size: NORMAL, near: 0.8 }),
+      ],
       end(g) {
-        g.add("brick2", "toywall", 0, streetY(-27.5), -27.5, { shape: brick(-27.5, 5.2, false), from: 0.05 });
+        g.add("brick2", "toywall", 0, streetY(-27.5), -27.5, {
+          shape: brick(-27.5, 5.2, false),
+          from: 0.05,
+        });
         g.say("growthing", { x: 0, y: streetY(-27.5), z: -27.5 });
       },
     },
@@ -276,7 +309,13 @@ const one: Chapter = {
       id: "bell",
       say: "Hang the bell back on the quay",
       save: { x: 0, y: GREEN, z: -52, size: NORMAL, face: 0 },
-      cut: say([0, GREEN + 1, -56], [5, GREEN + 2, -50], 3.4, "The man in the straw hat", "Mimms. Osbert Mimms. You'll hear the name again, and it will be louder."),
+      cut: say(
+        [0, GREEN + 1, -56],
+        [5, GREEN + 2, -50],
+        3.4,
+        "The man in the straw hat",
+        "Mimms. Osbert Mimms. You'll hear the name again, and it will be louder.",
+      ),
       begin(g) {
         g.drop("brick1");
         g.drop("brick2");
@@ -375,7 +414,14 @@ const two: Chapter = {
         [-9.0, BAKERY.floor, -2.4],
         [-7.4, BAKERY.floor, -1.9],
       ],
-      { x0: BAKERY.x0, x1: BAKERY.x1, z0: BAKERY.z0, z1: BAKERY.z1, y0: BAKERY.floor - 0.1, y1: 1.6 },
+      {
+        x0: BAKERY.x0,
+        x1: BAKERY.x1,
+        z0: BAKERY.z0,
+        z1: BAKERY.z1,
+        y0: BAKERY.floor - 0.1,
+        y1: 1.6,
+      },
       [
         [-9.6, -4.0, 0.2],
         [-6.55, -1.35, 0.32],
@@ -400,7 +446,12 @@ const two: Chapter = {
       goal: { x: -8.1, y: 2, z: -4.9, r: 0.35, tall: 0.12 },
       need: TINY,
       tick: hush,
-      route: small([w(-7.2, -2.8), w(-7.9, -4.2), w(-8.1, -4.6, { near: 0.06 }), w(-8.1, -4.95, { y: 2 })]),
+      route: small([
+        w(-7.2, -2.8),
+        w(-7.9, -4.2),
+        w(-8.1, -4.6, { near: 0.06 }),
+        w(-8.1, -4.95, { y: 2 }),
+      ]),
     },
     {
       id: "table",
@@ -437,7 +488,13 @@ const two: Chapter = {
       id: "steam",
       say: "The door key is on the high shelf. Hold jump in the steam",
       save: { x: -10.66, y: 2.02, z: -5.5, size: TINY, face: -Math.PI / 2 },
-      cut: say([BAKERY.key[0], 2.75, BAKERY.key[2]], [-6.6, 3.1, -4.4], 2.6, "", "The key. Somebody put it where nobody could reach."),
+      cut: say(
+        [BAKERY.key[0], 2.75, BAKERY.key[2]],
+        [-6.6, 3.1, -4.4],
+        2.6,
+        "",
+        "The key. Somebody put it where nobody could reach.",
+      ),
       begin(g) {
         g.add("key", "key", ...BAKERY.key);
       },
@@ -483,12 +540,19 @@ const two: Chapter = {
       id: "chase",
       say: "A tin soldier has the cake. Out to the square!",
       save: { x: -8.6, y: BAKERY.floor + 0.02, z: -3.2, size: NORMAL, face: 0 },
-      cut: say([-6.5, 2.2, 1], [-7.2, 2.4, -4.2], 3, "Osbert Mimms", "Major! Forward march, and mind the icing."),
+      cut: say(
+        [-6.5, 2.2, 1],
+        [-7.2, 2.4, -4.2],
+        3,
+        "Osbert Mimms",
+        "Major! Forward march, and mind the icing.",
+      ),
       begin(g) {
         g.drop("cake");
         g.open("bakerydoor");
         g.say("door", { x: -6.5, y: 2, z: -0.7 });
-        for (const s of g.town.build.shapes) if (s.tag === "cake" || s.tag === "cakestand") s.off = true;
+        for (const s of g.town.build.shapes)
+          if (s.tag === "cake" || s.tag === "cakestand") s.off = true;
         g.add("cakepocket", "cake", -1.5, ROAD, 13, { s: 0.6 });
       },
       goal: { x: -6.2, y: ROAD, z: 4.5, r: 2.2 },
@@ -542,7 +606,17 @@ function hush(g: Game): boolean {
 }
 
 function major(g: Game) {
-  g.duel = new Duel({ m: "major", x: 0, y: ROAD, z: 13, r: 11, need: [1, 2, 1], reply: 1, pace: 0.9, stamps: true });
+  g.duel = new Duel({
+    m: "major",
+    x: 0,
+    y: ROAD,
+    z: 13,
+    r: 11,
+    need: [1, 2, 1],
+    reply: 1,
+    pace: 0.9,
+    stamps: true,
+  });
 }
 
 /** A pin is safely past, or safely before, the way across. */
@@ -631,11 +705,34 @@ const three: Chapter = {
   setup(g) {
     // A washing line across High Street, and the pegs along it.
     g.add("line", "washing", 0, 11.42, -36, {
-      shape: [slope(0, -36, 0.05, 8.9, 10.4, 10.56, 12.34, Math.PI / 2, F.CLIMB | F.CLEAR | F.MINOR, "line")],
+      shape: [
+        slope(
+          0,
+          -36,
+          0.05,
+          8.9,
+          10.4,
+          10.56,
+          12.34,
+          Math.PI / 2,
+          F.CLIMB | F.CLEAR | F.MINOR,
+          "line",
+        ),
+      ],
     });
     g.add("gull", "gullsit", -8.5, 14.9, -47.4);
     // Warm air off the chimneys.
-    g.world.winds.push({ x: -8.5, z: -41.8, r: 1.6, y0: 11, y1: 16.6, ux: 0, uy: 1.3, uz: -0.3, tag: "smoke" });
+    g.world.winds.push({
+      x: -8.5,
+      z: -41.8,
+      r: 1.6,
+      y0: 11,
+      y1: 16.6,
+      ux: 0,
+      uy: 1.3,
+      uz: -0.3,
+      tag: "smoke",
+    });
   },
   beats: [
     {
@@ -859,7 +956,13 @@ const four: Chapter = {
     {
       id: "cove",
       say: "The first is in the cove, where only a crab could go",
-      cut: say([10, 0, 48], [-12, 7, 24], 3.4, "Old Nan, mending nets", "Went to bed with a fleet. Woke up with a view."),
+      cut: say(
+        [10, 0, 48],
+        [-12, 7, 24],
+        3.4,
+        "Old Nan, mending nets",
+        "Went to bed with a fleet. Woke up with a view.",
+      ),
       goal: { x: COVE.x + 0.4, y: 0.42, z: COVE.z - 1.6, r: 0.25 },
       need: TINY,
       route: [
@@ -879,7 +982,8 @@ const four: Chapter = {
       save: { x: -62.5, y: 0.5, z: 9.2, size: NORMAL, face: Math.PI / 2 },
       tick(g) {
         const hit = g.hero.events.some((e) => e.type === "land" && (e.heavy || e.power > 0.8));
-        if (g.hero.size !== HUGE || !hit || Math.hypot(g.hero.x - 33, g.hero.z - 50) > 9) return false;
+        if (g.hero.size !== HUGE || !hit || Math.hypot(g.hero.x - 33, g.hero.z - 50) > 9)
+          return false;
         g.say("flip", { x: 33, y: 0, z: 50 });
         return true;
       },
@@ -932,7 +1036,13 @@ const four: Chapter = {
       id: "duck",
       say: "That is a very large duck",
       save: { x: -50, y: 0.6, z: 20, size: HUGE, face: -Math.PI / 2 },
-      cut: say([-56, 5, 25], [-40, 9, 16], 3.8, "Osbert Mimms", "Behold! From the bath of my childhood. She was always the best of us."),
+      cut: say(
+        [-56, 5, 25],
+        [-40, 9, 16],
+        3.8,
+        "Osbert Mimms",
+        "Behold! From the bath of my childhood. She was always the best of us.",
+      ),
       begin(g) {
         g.hero.place(-50, 1.2, 20, HUGE);
         duck(g);
@@ -1044,12 +1154,32 @@ function paper(g: Game) {
 }
 
 function duck(g: Game) {
-  g.duel = new Duel({ m: "duck", x: -56, y: 0, z: 20, r: 8, need: [1, 1, 2], reply: 0.95, pace: 1, stamps: true });
+  g.duel = new Duel({
+    m: "duck",
+    x: -56,
+    y: 0,
+    z: 20,
+    r: 8,
+    need: [1, 1, 2],
+    reply: 0.95,
+    pace: 1,
+    stamps: true,
+  });
 }
 
 // --- 5. The runaway fair -------------------------------------------------------------------
 
-const TRAIN = { y: ROAD, roof: ROAD + 2.05, z: 13.7, from: 28, to: -44, v: 3, wagons: 4, long: 5.2, gap: 1.2 };
+const TRAIN = {
+  y: ROAD,
+  roof: ROAD + 2.05,
+  z: 13.7,
+  from: 28,
+  to: -44,
+  v: 3,
+  wagons: 4,
+  long: 5.2,
+  gap: 1.2,
+};
 
 const gallop = () =>
   new Ride({
@@ -1111,7 +1241,13 @@ const five: Chapter = {
     {
       id: "horse",
       say: "The carousel's horses have bolted. Catch the first",
-      cut: say([74, 4, 24], [54, 7, 17], 3.4, "Constable Bray", "I see no horses. If I saw horses there'd be a form."),
+      cut: say(
+        [74, 4, 24],
+        [54, 7, 17],
+        3.4,
+        "Constable Bray",
+        "I see no horses. If I saw horses there'd be a form.",
+      ),
       begin: (g) => horse(g, NORMAL),
       again: (g) => horse(g, NORMAL),
       tick: caught,
@@ -1143,7 +1279,11 @@ const five: Chapter = {
       tick: caught,
       route: (g) =>
         g.hero.y > 1.4
-          ? [w(57.2, 24, { size: TINY, near: 0.3 }), w(56, 24, { near: 0.05 }), w(55.96, 24, { y: 1.1, near: 0.2 })]
+          ? [
+              w(57.2, 24, { size: TINY, near: 0.3 }),
+              w(56, 24, { near: 0.05 }),
+              w(55.96, 24, { y: 1.1, near: 0.2 }),
+            ]
           : g.runner && g.runner.z > 24.3 && g.hero.z < 24.12 && g.hero.x < 65.92
             ? [w(66, 24)]
             : after(g),
@@ -1159,7 +1299,10 @@ const five: Chapter = {
       },
       again: (g) => horse(g, HUGE),
       tick: caught,
-      route: (g) => (g.hero.y > 0.5 ? [w(68, 33.8, { near: 0.5 }), w(69, 39, { jump: true, near: 1, size: HUGE, at: 0.6 })] : after(g)),
+      route: (g) =>
+        g.hero.y > 0.5
+          ? [w(68, 33.8, { near: 0.5 }), w(69, 39, { jump: true, near: 1, size: HUGE, at: 0.6 })]
+          : after(g),
       end: (g) => home(g, 2),
     },
     {
@@ -1172,7 +1315,10 @@ const five: Chapter = {
         g.add("handle", "handle", 83, PIER.y + 7.5, 18);
       },
       goal: { x: 83, y: PIER.y + 7.5, z: 18, r: 0.6, tall: 0.6 },
-      route: [w(80.6, 18, { near: 0.25, skip: (g) => g.hero.y > 3 }), w(82.6, 18, { y: PIER.y + 7.5, near: 0.3 })],
+      route: [
+        w(80.6, 18, { near: 0.25, skip: (g) => g.hero.y > 3 }),
+        w(82.6, 18, { y: PIER.y + 7.5, near: 0.3 }),
+      ],
       end: (g) => g.drop("handle"),
     },
     {
@@ -1204,7 +1350,9 @@ const five: Chapter = {
       tick(g) {
         if (!runTrain(g)) return false;
         const e = engine(g);
-        return g.hero.x < e + 1.4 && g.hero.y > TRAIN.roof - 0.3 && Math.abs(g.hero.z - TRAIN.z) < 1.2;
+        return (
+          g.hero.x < e + 1.4 && g.hero.y > TRAIN.roof - 0.3 && Math.abs(g.hero.z - TRAIN.z) < 1.2
+        );
       },
       goal: (g) => ({ x: engine(g), y: TRAIN.roof, z: TRAIN.z, r: 0 }),
       route: trainRoute,
@@ -1221,7 +1369,12 @@ const five: Chapter = {
         const e = engine(g);
         const h = g.hero;
         const ahead = e - 1.9 - h.x;
-        const held = h.size === HUGE && ahead > -2.5 && ahead < 3.4 && Math.abs(h.z - TRAIN.z) < 4 && h.y < ROAD + 3;
+        const held =
+          h.size === HUGE &&
+          ahead > -2.5 &&
+          ahead < 3.4 &&
+          Math.abs(h.z - TRAIN.z) < 4 &&
+          h.y < ROAD + 3;
         if (held) {
           g.n.v = Math.max(0, g.n.v - 0.05);
           h.x = Math.min(h.x, e - 2.2);
@@ -1319,7 +1472,8 @@ function horse(g: Game, size: 0 | 1 | 2) {
 
 // The train is five movers in a line; g.n.train is how far it has come.
 export const engine = (g: Game) => TRAIN.from - 6 - (g.n.train ?? 0);
-const wagonX = (g: Game, i: number) => engine(g) + 3.4 + TRAIN.long / 2 + i * (TRAIN.long + TRAIN.gap);
+const wagonX = (g: Game, i: number) =>
+  engine(g) + 3.4 + TRAIN.long / 2 + i * (TRAIN.long + TRAIN.gap);
 export const TRAIN_LAYOUT = TRAIN;
 
 function train(g: Game, gone = 0) {
@@ -1328,7 +1482,16 @@ function train(g: Game, gone = 0) {
   const y = TRAIN.y;
   const e = engine(g);
   const engineShape = [
-    box(e - 1.8, e + 1.6, y, TRAIN.roof - 0.5, TRAIN.z - 0.85, TRAIN.z + 0.85, F.MINOR | F.CLIMB, "engine"),
+    box(
+      e - 1.8,
+      e + 1.6,
+      y,
+      TRAIN.roof - 0.5,
+      TRAIN.z - 0.85,
+      TRAIN.z + 0.85,
+      F.MINOR | F.CLIMB,
+      "engine",
+    ),
     box(e + 0.2, e + 2, y, TRAIN.roof, TRAIN.z - 0.9, TRAIN.z + 0.9, F.MINOR | F.CLIMB, "engine"),
   ];
   g.add("engine", "engine", e, y, TRAIN.z, { shape: engineShape, t: 0 });
@@ -1337,14 +1500,34 @@ function train(g: Game, gone = 0) {
     g.add(`wagon${i}`, "wagon", x, y, TRAIN.z, {
       c: i,
       shape: [
-        box(x - TRAIN.long / 2, x + TRAIN.long / 2, y, TRAIN.roof, TRAIN.z - 1, TRAIN.z + 1, F.MINOR | F.CLIMB, "wagon"),
+        box(
+          x - TRAIN.long / 2,
+          x + TRAIN.long / 2,
+          y,
+          TRAIN.roof,
+          TRAIN.z - 1,
+          TRAIN.z + 1,
+          F.MINOR | F.CLIMB,
+          "wagon",
+        ),
       ],
     });
   }
   for (const [i, x] of BANNERS.entries())
     g.add(`banner${i}`, "banner", x, TRAIN.roof, TRAIN.z, {
       c: i,
-      shape: [box(x - 0.08, x + 0.08, TRAIN.roof + 0.3, TRAIN.roof + 1.75, TRAIN.z - 3, TRAIN.z + 3, F.SHEER | F.MINOR | F.CLEAR, "banner")],
+      shape: [
+        box(
+          x - 0.08,
+          x + 0.08,
+          TRAIN.roof + 0.3,
+          TRAIN.roof + 1.75,
+          TRAIN.z - 3,
+          TRAIN.z + 3,
+          F.SHEER | F.MINOR | F.CLEAR,
+          "banner",
+        ),
+      ],
     });
   // A stack of trunks at the platform end: the way up onto the last wagon.
   g.add("trunks", "trunks", 49, ROAD, 13.7, {
@@ -1393,9 +1576,12 @@ function trainRoute(g: Game): Way[] {
   const last = wagonX(g, TRAIN.wagons - 1) + TRAIN.long / 2;
   if (h.y < TRAIN.roof - 0.4) {
     // Catch it up along the street, then up the back of the last wagon.
-    if (h.x > last + 0.6) return [w(last + 0.3, TRAIN.z, { near: 0.1, size: NORMAL, jump: h.x < last + 2.2 })];
+    if (h.x > last + 0.6)
+      return [w(last + 0.3, TRAIN.z, { near: 0.1, size: NORMAL, jump: h.x < last + 2.2 })];
     if (Math.abs(h.z - TRAIN.z) < 1.3) return [w(h.x - 3, TRAIN.z, { jump: true })];
-    return [w(h.x - 3, TRAIN.z + Math.sign(h.z - TRAIN.z || 1) * 1.2, { jump: true, size: NORMAL })];
+    return [
+      w(h.x - 3, TRAIN.z + Math.sign(h.z - TRAIN.z || 1) * 1.2, { jump: true, size: NORMAL }),
+    ];
   }
   const sign = BANNERS.find((x) => x < h.x + 0.5 && h.x - x < 5.5);
   if (sign !== undefined && h.x > sign - 0.4) {
@@ -1427,7 +1613,13 @@ const six: Chapter = {
     {
       id: "window",
       say: "Up the ivy, and in at the round window",
-      cut: say([30, 15, -56], [20, 9, -40], 3.4, "", "Signal House. A lamp is still burning in the attic."),
+      cut: say(
+        [30, 15, -56],
+        [20, 9, -40],
+        3.4,
+        "",
+        "Signal House. A lamp is still burning in the attic.",
+      ),
       goal: { x: 29.9, y: ATTIC.floor, z: -57.4, r: 1.1, tall: 1.2 },
       need: TINY,
       route: [
@@ -1448,7 +1640,13 @@ const six: Chapter = {
       begin(g) {
         g.add("mimmssit", "mimmsasleep", 35, ATTIC.floor, -59, { t: -1.2 });
       },
-      cut: say([30, 12.9, -62], [31.4, 15.4, -56.6], 3.6, "", "Tidewick, to the last chimney. Thirty years of evenings."),
+      cut: say(
+        [30, 12.9, -62],
+        [31.4, 15.4, -56.6],
+        3.6,
+        "",
+        "Tidewick, to the last chimney. Thirty years of evenings.",
+      ),
       goal: { x: 29.6, y: 12.84, z: -58.1, r: 0.35, tall: 0.25 },
       need: TINY,
       route: [
@@ -1538,7 +1736,13 @@ const six: Chapter = {
       id: "duel",
       say: "His whistle against yours",
       save: { x: 0, y: ROAD, z: 20, size: NORMAL, face: Math.PI },
-      cut: say([0, 7, 6], [4, 3, 24], 4, "Osbert Mimms", "I only wanted it to stay the way it was!"),
+      cut: say(
+        [0, 7, 6],
+        [4, 3, 24],
+        4,
+        "Osbert Mimms",
+        "I only wanted it to stay the way it was!",
+      ),
       begin(g) {
         g.hero.place(0, ROAD, 20, NORMAL);
         g.hero.face = Math.PI;
@@ -1558,12 +1762,23 @@ const six: Chapter = {
       },
       goal: { x: -18.0, y: GUTTER.bed + 0.02, z: 10.2, r: 0.17, tall: 0.14 },
       need: TINY,
-      route: [w(-14, 12.6, { size: NORMAL }), w(-17.7, 11), w(-17.85, 10.42, { size: TINY, near: 0.1 }), w(-18, 10.24, { near: 0.12 })],
+      route: [
+        w(-14, 12.6, { size: NORMAL }),
+        w(-17.7, 11),
+        w(-17.85, 10.42, { size: TINY, near: 0.1 }),
+        w(-18, 10.24, { near: 0.12 }),
+      ],
     },
     {
       id: "hand",
       say: "",
-      cut: say([-18.15, 1.08, 10.12], [-17.75, 1.13, 10.24], 5, "Osbert Mimms", "It looks better from in here, you know. All that sky."),
+      cut: say(
+        [-18.15, 1.08, 10.12],
+        [-17.75, 1.13, 10.24],
+        5,
+        "Osbert Mimms",
+        "It looks better from in here, you know. All that sky.",
+      ),
       tick: () => true,
       route: [],
     },
@@ -1571,7 +1786,17 @@ const six: Chapter = {
 };
 
 function mimms(g: Game) {
-  g.duel = new Duel({ m: "mimms", x: 0, y: ROAD, z: 13, r: 11, need: [2, 2, 2], reply: 0.8, pace: 1.08, stamps: true });
+  g.duel = new Duel({
+    m: "mimms",
+    x: 0,
+    y: ROAD,
+    z: 13,
+    r: 11,
+    need: [2, 2, 2],
+    reply: 0.8,
+    pace: 1.08,
+    stamps: true,
+  });
 }
 
 /** His hand: a shadow finds her, darkens, and down it comes. */
@@ -1604,8 +1829,14 @@ function handDown(g: Game, every: number): boolean {
 export const CHAPTERS: Chapter[] = [one, two, three, four, five, six];
 export type { Beat };
 
-
-const look = (id: string, at: P3, from: P3, time: number, text: string, begin?: (g: Game) => void): Beat => ({ id, say: "", cut: { at, from, time, text }, begin, tick: () => true });
+const look = (
+  id: string,
+  at: P3,
+  from: P3,
+  time: number,
+  text: string,
+  begin?: (g: Game) => void,
+): Beat => ({ id, say: "", cut: { at, from, time, text }, begin, tick: () => true });
 
 /** How it all turned out. Nothing to do but watch. */
 export const ENDING: Chapter = {
@@ -1632,12 +1863,44 @@ export const ENDING: Chapter = {
     g.add("mimmsguide", "mimmsstand", 1.6, ROAD, 25.6, { t: 0.3 });
   },
   beats: [
-    look("e1", [0, 3.4, 27.5], [-5, 4.4, 21], 5.5, "They held the regatta a week late, with all three boats, and rang the bell for it.", (g) => g.say("bellring", { x: 0, y: 3.4, z: 27.5 })),
+    look(
+      "e1",
+      [0, 3.4, 27.5],
+      [-5, 4.4, 21],
+      5.5,
+      "They held the regatta a week late, with all three boats, and rang the bell for it.",
+      (g) => g.say("bellring", { x: 0, y: 3.4, z: 27.5 }),
+    ),
     look("e2", [-6, 1.2, 40], [6, 4.5, 26], 5.5, "Old Nan won by a length. Nan says two."),
-    look("e3", [0, 22, -70], [11, 25, -52], 5.5, "The clock runs four minutes fast now. Nobody has the heart to mention it."),
-    look("e4", [74, 4, 24], [58, 7, 18], 5.5, "The horses are home. One of them still smells of the sea.", (g) => g.say("music", { x: 74, y: 3, z: 24 })),
-    look("e5", [1.4, 2.4, 25.6], [-1.2, 2.7, 29.4], 6, "Osbert Mimms opened his attic to visitors. Little Tidewick, tuppence, and he'll show you your own front door."),
-    look("e6", [-1.6, 2.2, 25.2], [-3.9, 2.5, 28.2], 6, "And the whistle went back where it was borrowed from. Most of the time."),
+    look(
+      "e3",
+      [0, 22, -70],
+      [11, 25, -52],
+      5.5,
+      "The clock runs four minutes fast now. Nobody has the heart to mention it.",
+    ),
+    look(
+      "e4",
+      [74, 4, 24],
+      [58, 7, 18],
+      5.5,
+      "The horses are home. One of them still smells of the sea.",
+      (g) => g.say("music", { x: 74, y: 3, z: 24 }),
+    ),
+    look(
+      "e5",
+      [1.4, 2.4, 25.6],
+      [-1.2, 2.7, 29.4],
+      6,
+      "Osbert Mimms opened his attic to visitors. Little Tidewick, tuppence, and he'll show you your own front door.",
+    ),
+    look(
+      "e6",
+      [-1.6, 2.2, 25.2],
+      [-3.9, 2.5, 28.2],
+      6,
+      "And the whistle went back where it was borrowed from. Most of the time.",
+    ),
     look("e7", [0, 6, -4], [0, 9, 44], 7, "The end."),
   ],
 };

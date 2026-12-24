@@ -1,5 +1,5 @@
 /** Many simulated players at once: tune.ts [chapter|all] [seeds] [limit]. Prints one line per chapter and skill. */
-import { CHAPTERS, Game, makeTown, play, type Skill, SKILLS } from "../src";
+import { CHAPTERS, Game, makeTown, play, SKILLS, type Skill } from "../src";
 
 const [which = "all", seeds = "4", limit = "500"] = process.argv.slice(2);
 for (const c of CHAPTERS) {

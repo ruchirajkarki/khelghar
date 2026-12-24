@@ -30,7 +30,10 @@ export class Sounds {
   private out: GainNode | null = null;
   private air: GainNode | null = null;
   private sheet: AudioBuffer | null = null;
-  private loops = new Map<Air, { gain: GainNode; src: AudioBufferSourceNode | null; asked: boolean }>();
+  private loops = new Map<
+    Air,
+    { gain: GainNode; src: AudioBufferSourceNode | null; asked: boolean }
+  >();
   private busy = new Map<Name, number>();
   private last = new Map<Name, number>();
   private on = true;
@@ -73,7 +76,8 @@ export class Sounds {
   }
   setOn(on: boolean) {
     this.on = on;
-    if (this.out && this.ctx) this.out.gain.setTargetAtTime(on ? 0.9 : 0, this.ctx.currentTime, 0.05);
+    if (this.out && this.ctx)
+      this.out.gain.setTargetAtTime(on ? 0.9 : 0, this.ctx.currentTime, 0.05);
   }
   setPaused(p: boolean) {
     this.paused = p;
@@ -102,7 +106,10 @@ export class Sounds {
     s.onended = () => this.busy.set(name, (this.busy.get(name) ?? 1) - 1);
     s.start(0, takes[i][0], takes[i][1]);
     // Big moments push the air down for a second.
-    if (this.air && (name === "stomp" || name === "slam" || name === "bell" || name === "bigquack")) {
+    if (
+      this.air &&
+      (name === "stomp" || name === "slam" || name === "bell" || name === "bigquack")
+    ) {
       this.air.gain.setTargetAtTime(0.45, ctx.currentTime, 0.03);
       this.air.gain.setTargetAtTime(1, ctx.currentTime + 0.5, 0.4);
     }
@@ -138,15 +145,48 @@ export class Sounds {
   /** The air of wherever she is. */
   surround(g: Game) {
     const h = g.hero;
-    const near = (x: number, z: number, r: number) => Math.max(0, 1 - Math.hypot(h.x - x, h.z - z) / r) ** 1.5;
-    const indoors = (h.x > -13.7 && h.x < -4.8 && h.z > -9.2 && h.z < -0.8 && h.y < 4.4) || g.space === "duck" || (h.y > 19.5 && h.y < 24.5 && Math.abs(h.x) < 2.3 && h.z < -69.3) || (h.y > 11.9 && h.x > 23.4 && h.z < -56 && h.z > -68);
+    const near = (x: number, z: number, r: number) =>
+      Math.max(0, 1 - Math.hypot(h.x - x, h.z - z) / r) ** 1.5;
+    const indoors =
+      (h.x > -13.7 && h.x < -4.8 && h.z > -9.2 && h.z < -0.8 && h.y < 4.4) ||
+      g.space === "duck" ||
+      (h.y > 19.5 && h.y < 24.5 && Math.abs(h.x) < 2.3 && h.z < -69.3) ||
+      (h.y > 11.9 && h.x > 23.4 && h.z < -56 && h.z > -68);
     const shore = Math.max(0.16, Math.min(1, (h.z + 40) / 80));
     this.loop("harbour", indoors ? 0.06 : g.space === "model" ? 0 : 0.75 * shore);
-    this.loop("gutter", h.z > 9 && h.z < 11.5 && h.x > -45 && h.x < -13 && g.space === "town" ? (h.size === 0 ? 0.9 : 0.22) : 0);
-    this.loop("wind", g.space === "model" ? 0.12 : g.chapter.light === "windy" ? 0.55 : h.y > 8 && !indoors ? 0.4 : g.ride?.spec.id === "gull" ? 0.8 : 0.05);
-    this.loop("hearth", near(-9.3, -5, 9) * (h.y < 4.4 ? 0.7 : 0) + (g.space === "model" ? 0.3 : 0));
+    this.loop(
+      "gutter",
+      h.z > 9 && h.z < 11.5 && h.x > -45 && h.x < -13 && g.space === "town"
+        ? h.size === 0
+          ? 0.9
+          : 0.22
+        : 0,
+    );
+    this.loop(
+      "wind",
+      g.space === "model"
+        ? 0.12
+        : g.chapter.light === "windy"
+          ? 0.55
+          : h.y > 8 && !indoors
+            ? 0.4
+            : g.ride?.spec.id === "gull"
+              ? 0.8
+              : 0.05,
+    );
+    this.loop(
+      "hearth",
+      near(-9.3, -5, 9) * (h.y < 4.4 ? 0.7 : 0) + (g.space === "model" ? 0.3 : 0),
+    );
     this.loop("works", near(0, -72, 6) * (h.y > 18 && h.y < 26 ? 0.9 : 0));
-    this.loop("organ", g.chapter.id === "fair" ? 0.62 * Math.max(0.06, near(74, 24, 60)) * (g.now.id === "train" || g.now.id === "stop" ? 0.4 : 1) : 0);
+    this.loop(
+      "organ",
+      g.chapter.id === "fair"
+        ? 0.62 *
+            Math.max(0.06, near(74, 24, 60)) *
+            (g.now.id === "train" || g.now.id === "stop" ? 0.4 : 1)
+        : 0,
+    );
     this.loop("engine", g.n.train !== undefined && g.n.v > 0.02 ? 0.7 : 0);
   }
 
@@ -158,7 +198,12 @@ export class Sounds {
     const h = g.hero;
     if (h.water) return "wade";
     const tag = h.on?.tag ?? "";
-    if (/deck|jetty|table|shelf|beam|wagon|engine|crate|barrel|trunk|carousel|roof|peg|plank|books|rail|workbench|modeltable|stall|bench/.test(tag)) return "wood";
+    if (
+      /deck|jetty|table|shelf|beam|wagon|engine|crate|barrel|trunk|carousel|roof|peg|plank|books|rail|workbench|modeltable|stall|bench/.test(
+        tag,
+      )
+    )
+      return "wood";
     if (tag) return "stone";
     if (h.x < -46 || (h.z > 30 && h.y < 0.5)) return "sand";
     if (h.z < -50) return "grass";
@@ -171,7 +216,10 @@ export class Sounds {
     const dx = (e.x ?? h.x) - h.x;
     const dz = (e.z ?? h.z) - h.z;
     const d = Math.hypot(dx, dz);
-    const pan = d < 0.01 ? 0 : ((dx * Math.cos(yaw) - dz * Math.sin(yaw)) / d) * Math.min(1, d / (h.h * 3)) * 0.8;
+    const pan =
+      d < 0.01
+        ? 0
+        : ((dx * Math.cos(yaw) - dz * Math.sin(yaw)) / d) * Math.min(1, d / (h.h * 3)) * 0.8;
     const far = 1 / (1 + d / (12 + h.h * 6));
     const mine = h.size === 0 ? 1.5 : h.size === 2 ? 0.72 : 1;
     const world = h.size === 0 ? 0.72 : h.size === 2 ? 1.15 : 1;
@@ -266,7 +314,11 @@ export class Sounds {
         p("grow", 0.45, 0.8);
         break;
       case "duelhit":
-        p(g.duel?.spec.m === "duck" ? "bigquack" : g.duel?.spec.m === "mimms" ? "tumble" : "clang", 1, 0.85);
+        p(
+          g.duel?.spec.m === "duck" ? "bigquack" : g.duel?.spec.m === "mimms" ? "tumble" : "clang",
+          1,
+          0.85,
+        );
         p("hoop", 0.9);
         break;
       case "glance":
@@ -295,7 +347,15 @@ export class Sounds {
         p("say_baker", 0.8, 0.8);
         break;
       case "fail":
-        p(e.why === "cat" ? "purr" : e.why === "sea" || e.why === "spill" ? "splash" : e.why === "hand" ? "slam" : "tumble");
+        p(
+          e.why === "cat"
+            ? "purr"
+            : e.why === "sea" || e.why === "spill"
+              ? "splash"
+              : e.why === "hand"
+                ? "slam"
+                : "tumble",
+        );
         p("oh", 1, mine);
         break;
       case "back":

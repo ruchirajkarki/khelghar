@@ -92,15 +92,26 @@ export function fair(b: Builder) {
   const W = F.CLIMB;
   const { x0, x1, z0, z1, y } = PIER;
   // The deck, with two knot-holes a beetle could use.
-  b.holed(x0, x1, y - 0.25, y, z0, z1, [
-    [56, 24, 0.16],
-    [66, 30, 0.16],
-  ], W, "deck");
+  b.holed(
+    x0,
+    x1,
+    y - 0.25,
+    y,
+    z0,
+    z1,
+    [
+      [56, 24, 0.16],
+      [66, 30, 0.16],
+    ],
+    W,
+    "deck",
+  );
   b.slope(48.6, 14.5, 7, 2.9, 0.6, 1.2, y, Math.PI / 2, W, "deck");
   // A stone landing beside it, for anyone who falls in.
   b.box(50, 52.6, -4, 0.25, 10.9, 12.9, W, "landing");
   b.prop("pier", (x0 + x1) / 2, y, (z0 + z1) / 2);
-  for (let x = 52; x <= 86; x += 5.6) for (const z of [15, 24, 33]) b.cyl(x, z, 0.2, -4, y - 0.25, W | F.MINOR, "pile");
+  for (let x = 52; x <= 86; x += 5.6)
+    for (const z of [15, 24, 33]) b.cyl(x, z, 0.2, -4, y - 0.25, W | F.MINOR, "pile");
   // Beams under the deck: the smugglers' road.
   b.box(55, 67, y - 0.72, y - 0.5, 23.8, 24.2, W, "beam");
   b.box(65.8, 66.2, y - 0.72, y - 0.5, 24.2, 30.6, W, "beam");

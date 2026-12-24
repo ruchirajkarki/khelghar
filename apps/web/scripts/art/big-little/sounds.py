@@ -130,10 +130,19 @@ def pea(f0, f1, dur, seed):
     return hall(env(x, 0.012, dur * 0.35), 0.35, 0.16)
 
 
+def body(x):
+    """A thud a phone can still make: the weight's overtones, folded up out of the bass."""
+    low = band(x, None, 240, 2)
+    up = band(np.tanh(7 * low / (np.abs(low).max() + 1e-9)), 300, 1500, 2)
+    return (x - 0.72 * low) + up * np.abs(low).max() * 0.85
+
+
 E = {}
 
 
 def put(name, takes, db=-16):
+    if name in ("land", "stomp", "slam", "bounce", "pop"):
+        takes = [body(x) for x in takes]
     E[name] = [level(band(x, 60), db) for x in takes]
 
 

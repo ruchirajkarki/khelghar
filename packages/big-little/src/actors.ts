@@ -1,7 +1,7 @@
 /** The others: things to ride, someone to chase, someone to duel, and the bakery cat. */
 import type { Hero, Input } from "./hero";
-import { Path, type P3 } from "./path";
-import { BODY, HUGE, NORMAL, STEP, type Size, TINY } from "./tuning";
+import { type P3, Path } from "./path";
+import { BODY, HUGE, NORMAL, type Size, STEP, TINY } from "./tuning";
 
 export type Say = (type: string, more?: Record<string, unknown>) => void;
 
@@ -102,7 +102,11 @@ export class Ride {
     this.put();
     for (const [i, [s, u, v, r]] of spec.rocks.entries()) {
       if (this.hits.has(i) || Math.abs(this.s - s) > r + spec.radius) continue;
-      const d = Math.hypot(this.s - s, this.u - u, spec.tall || spec.hop ? this.v + this.hopY - v : 0);
+      const d = Math.hypot(
+        this.s - s,
+        this.u - u,
+        spec.tall || spec.hop ? this.v + this.hopY - v : 0,
+      );
       if (d < r + spec.radius) {
         this.hits.add(i);
         this.hurt = 0.9;
@@ -188,7 +192,12 @@ export class Runner {
     const d = Math.hypot(h.x - this.x, h.z - this.z);
     // The longer it goes on, the more out of breath: nobody chases forever.
     const tired = Math.max(0.55, 1 - Math.max(0, this.time - 14) * 0.016);
-    const share = d < b.h * 7 ? this.leg.near : d > b.h * 18 ? this.leg.far : (this.leg.near + this.leg.far) / 2;
+    const share =
+      d < b.h * 7
+        ? this.leg.near
+        : d > b.h * 18
+          ? this.leg.far
+          : (this.leg.near + this.leg.far) / 2;
     const want = b.run * share * tired;
     this.v += (want - this.v) * Math.min(1, dt * 3);
     this.s += this.v * dt;
@@ -205,7 +214,11 @@ export class Runner {
     for (const q of this.litter) {
       q.t += dt;
       if (q.hit || q.t < 0.25 || h.size !== this.leg.size || h.mode === "tumble") continue;
-      if (Math.hypot(h.x - q.x, h.z - q.z) < q.r + h.r && h.y < q.y + q.r * 1.4 && h.y > q.y - b.h * 0.4) {
+      if (
+        Math.hypot(h.x - q.x, h.z - q.z) < q.r + h.r &&
+        h.y < q.y + q.r * 1.4 &&
+        h.y > q.y - b.h * 0.4
+      ) {
         q.hit = true;
         h.knock(h.vx * 0.5, b.jump * 0.42, h.vz * 0.5);
         say("trip", { x: q.x, y: q.y, z: q.z });
@@ -224,7 +237,8 @@ export class Runner {
 
 // --- Duelling -----------------------------------------------------------------
 
-export type DuelState = "enter" | "stalk" | "wind" | "lunge" | "stamp" | "stuck" | "reel" | "beaten";
+export type DuelState =
+  "enter" | "stalk" | "wind" | "lunge" | "stamp" | "stuck" | "reel" | "beaten";
 
 export interface DuelSpec {
   m: string;
@@ -303,7 +317,13 @@ export class Duel {
     this.kx = ((this.x - h.x) / d) * b.run * 1.5;
     this.kz = ((this.z - h.z) / d) * b.run * 1.5;
     this.ringOn = false;
-    say(counts ? "duelhit" : "glance", { x: this.x, y: this.y + this.tall * 0.6, z: this.z, how, size });
+    say(counts ? "duelhit" : "glance", {
+      x: this.x,
+      y: this.y + this.tall * 0.6,
+      z: this.z,
+      how,
+      size,
+    });
     if (this.spec.need.every((n, i) => this.hits[i] >= n)) {
       this.set("beaten");
       say("beaten", { x: this.x, y: this.y, z: this.z });
@@ -329,7 +349,12 @@ export class Duel {
     // Answering her size, a beat late.
     if (h.size !== this.size) {
       this.late += dt;
-      if (this.late > this.spec.reply && this.state !== "lunge" && this.state !== "reel" && this.state !== "stuck") {
+      if (
+        this.late > this.spec.reply &&
+        this.state !== "lunge" &&
+        this.state !== "reel" &&
+        this.state !== "stuck"
+      ) {
         this.size = h.size;
         this.late = 0;
         this.ringOn = false;
@@ -342,7 +367,13 @@ export class Duel {
     const touch = d < this.wide + h.r * 1.15;
     const below = h.y - this.y;
     for (const e of h.events) {
-      if (e.type === "size" && e.to > e.from && d < this.wide * 1.35 + h.r && this.size >= e.to && below < this.tall * 0.5) {
+      if (
+        e.type === "size" &&
+        e.to > e.from &&
+        d < this.wide * 1.35 + h.r &&
+        this.size >= e.to &&
+        below < this.tall * 0.5
+      ) {
         this.hit(h, e.to, "flip", say);
         return false;
       }
@@ -398,7 +429,12 @@ export class Duel {
           this.round++;
           const next: DuelState = this.spec.stamps && this.round % 3 === 0 ? "stamp" : "wind";
           this.set(next);
-          say(next === "stamp" ? "stampwind" : "wind", { x: this.x, y: this.y, z: this.z, size: this.size });
+          say(next === "stamp" ? "stampwind" : "wind", {
+            x: this.x,
+            y: this.y,
+            z: this.z,
+            size: this.size,
+          });
         }
         break;
       }
@@ -444,7 +480,13 @@ export class Duel {
         if (this.ringOn) {
           this.ring += b.h * 6.5 * dt;
           const low = below < b.h * 0.22;
-          if (!this.struck && h.size === this.size && hittable && low && Math.abs(d - this.ring) < b.h * 0.32) {
+          if (
+            !this.struck &&
+            h.size === this.size &&
+            hittable &&
+            low &&
+            Math.abs(d - this.ring) < b.h * 0.32
+          ) {
             this.struck = true;
             h.knock((dx / d) * b.run, b.jump * 0.6, (dz / d) * b.run);
             say("ouch", { x: h.x, y: h.y, z: h.z });
@@ -520,7 +562,8 @@ export class Cat {
     const dz = h.z - this.z;
     const d = Math.hypot(dx, dz) || 1e-6;
     const q = this.zone;
-    const inside = h.x > q.x0 && h.x < q.x1 && h.z > q.z0 && h.z < q.z1 && h.y >= q.y0 && h.y < q.y1;
+    const inside =
+      h.x > q.x0 && h.x < q.x1 && h.z > q.z0 && h.z < q.z1 && h.y >= q.y0 && h.y < q.y1;
     const turnTo = (a: number, rate: number) => {
       let da = a - this.face;
       da = Math.atan2(Math.sin(da), Math.cos(da));
@@ -545,7 +588,8 @@ export class Cat {
       return false;
     }
     if (h.size === NORMAL && inside) {
-      if (this.state === "pounce" || this.state === "watch") say("catstop", { x: this.x, y: this.y, z: this.z });
+      if (this.state === "pounce" || this.state === "watch")
+        say("catstop", { x: this.x, y: this.y, z: this.z });
       this.set("purr");
       this.v = 0;
       turnTo(Math.atan2(dx, dz), 3);
@@ -561,7 +605,12 @@ export class Cat {
       this.s += 0.42 * dt;
       const a = this.path.at(this.s);
       if (walk(a.x, a.z, 0.62) > 0.6) this.s -= 0.42 * dt;
-      const ahead = Math.abs(Math.atan2(Math.sin(Math.atan2(dx, dz) - this.face), Math.cos(Math.atan2(dx, dz) - this.face)));
+      const ahead = Math.abs(
+        Math.atan2(
+          Math.sin(Math.atan2(dx, dz) - this.face),
+          Math.cos(Math.atan2(dx, dz) - this.face),
+        ),
+      );
       if (sees && (d < 0.55 || (d < 2.1 && ahead < 1.15))) {
         this.set("watch");
         say("catsee", { x: this.x, y: this.y, z: this.z });

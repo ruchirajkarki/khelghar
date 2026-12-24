@@ -2,7 +2,7 @@
  * How Juno moves. One controller for all three sizes: only the numbers change.
  * Her speed, in metres a second, is hers to keep whenever she changes.
  */
-import { BODY, type Body, HUGE, NORMAL, STEP, type Size, TINY, TUNING } from "./tuning";
+import { BODY, type Body, HUGE, NORMAL, type Size, STEP, TINY, TUNING } from "./tuning";
 import { F, nearby, overlaps, pushOut, type Shape, topAt, type Water, type World } from "./world";
 
 export interface Input {
@@ -247,7 +247,9 @@ export class Hero {
     const rate = this.h > this.shown ? TUNING.growTime : TUNING.shrinkTime * 1.6;
     const gapLog = Math.log(this.h / this.shown);
     this.shown =
-      Math.abs(gapLog) < 0.004 ? this.h : this.shown * Math.exp(gapLog * Math.min(1, (dt / rate) * 3.2));
+      Math.abs(gapLog) < 0.004
+        ? this.h
+        : this.shown * Math.exp(gapLog * Math.min(1, (dt / rate) * 3.2));
 
     if (this.mode === "held" || this.mode === "ride") return;
     if (this.mode === "mantle") {
@@ -448,12 +450,14 @@ export class Hero {
     if (this.water) {
       const deep = Math.min(1, (this.water.y - this.y) / b.h / TUNING.float);
       if (ground) run *= 1 - 0.35 * deep;
-      const k = this.size === TINY ? Math.min(1, deep * 1.6) : this.size === NORMAL ? 0.2 * deep : 0;
+      const k =
+        this.size === TINY ? Math.min(1, deep * 1.6) : this.size === NORMAL ? 0.2 * deep : 0;
       fx = this.water.fx * k;
       fz = this.water.fz * k;
     }
     if (this.mode === "tumble") {
-      accel = brake = w.ground(this.x, this.z) >= this.y - 0.01 * b.h ? b.brake * 0.4 : b.brake * 0.05;
+      accel = brake =
+        w.ground(this.x, this.z) >= this.y - 0.01 * b.h ? b.brake * 0.4 : b.brake * 0.05;
     }
     // Speed over the ground she'd have if she just stood in the current.
     const ux = this.vx - fx;
@@ -480,7 +484,8 @@ export class Hero {
       let dx = tx - ux;
       let dz = tz - uz;
       const d = Math.hypot(dx, dz);
-      const rate = (push > 0.05 ? (into < -0.2 && ground ? accel + brake * 0.6 : accel) : brake) * dt;
+      const rate =
+        (push > 0.05 ? (into < -0.2 && ground ? accel + brake * 0.6 : accel) : brake) * dt;
       if (d > rate) {
         dx *= rate / d;
         dz *= rate / d;
@@ -516,7 +521,11 @@ export class Hero {
         for (const s of list) {
           if (!this.solid(s)) continue;
           const head = this.y + b.h;
-          if (head > s.y0 && head - this.vy * h <= s.y0 + b.h * 0.08 && overlaps(s, this.x, this.z, b.r * 0.8)) {
+          if (
+            head > s.y0 &&
+            head - this.vy * h <= s.y0 + b.h * 0.08 &&
+            overlaps(s, this.x, this.z, b.r * 0.8)
+          ) {
             this.y = s.y0 - b.h - 1e-5;
             this.vy = Math.min(0, this.vy);
           }
@@ -663,14 +672,20 @@ export class Hero {
   /** Take hold of a wall, or pull up onto a ledge. */
   private grab(s: Shape, nx: number, nz: number, mx: number, mz: number, w: World): boolean {
     const b = this.body;
-    if (this.noClimb > 0 || this.dart > 0 || this.mode === "tumble" || s.flags & F.SHEER) return false;
+    if (this.noClimb > 0 || this.dart > 0 || this.mode === "tumble" || s.flags & F.SHEER)
+      return false;
     const into = -(mx * nx + mz * nz);
     if (into < 0.35) return false;
     const top = topAt(s, this.x - nx * b.r, this.z - nz * b.r);
     const up = top - this.y;
     const air = this.mode === "air" || this.mode === "swim";
     // A ledge within reach of her arms. The smallest climbs instead.
-    if (air && this.vy < b.jump * 0.55 && up > b.step && up < b.h * (this.size === TINY ? 0.8 : 1.02)) {
+    if (
+      air &&
+      this.vy < b.jump * 0.55 &&
+      up > b.step &&
+      up < b.h * (this.size === TINY ? 0.8 : 1.02)
+    ) {
       if (this.pullUp(w, top, nx, nz)) return true;
     }
     const holds = this.size === TINY ? F.CLIMB | F.LADDER : this.size === NORMAL ? F.LADDER : 0;
@@ -694,7 +709,8 @@ export class Hero {
     // Is there space to stand up there?
     for (const s of nearby(w, x, z, b.r)) {
       if (!this.solid(s)) continue;
-      if (s.y0 < top + b.h && topAt(s, x, z) > top + b.step && overlaps(s, x, z, b.r * 0.8)) return false;
+      if (s.y0 < top + b.h && topAt(s, x, z) > top + b.step && overlaps(s, x, z, b.r * 0.8))
+        return false;
     }
     this.mode = "mantle";
     this.mantleT = 0;
@@ -774,7 +790,12 @@ export class Hero {
     for (const q of nearby(w, this.x, this.z, b.r * 1.5)) {
       if (q === s || !this.solid(q)) continue;
       const top = topAt(q, this.x, this.z);
-      if (this.vy > 0 && q.y0 > this.y + b.h * 0.6 && q.y0 < this.y + b.h && overlaps(q, this.x, this.z, b.r * 0.6)) {
+      if (
+        this.vy > 0 &&
+        q.y0 > this.y + b.h * 0.6 &&
+        q.y0 < this.y + b.h &&
+        overlaps(q, this.x, this.z, b.r * 0.6)
+      ) {
         this.y = q.y0 - b.h;
         continue;
       }

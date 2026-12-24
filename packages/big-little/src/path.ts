@@ -44,7 +44,11 @@ export class Path {
     for (let i = 1; i < this.px.length; i++)
       this.len.push(
         this.len[i - 1] +
-          Math.hypot(this.px[i] - this.px[i - 1], this.py[i] - this.py[i - 1], this.pz[i] - this.pz[i - 1]),
+          Math.hypot(
+            this.px[i] - this.px[i - 1],
+            this.py[i] - this.py[i - 1],
+            this.pz[i] - this.pz[i - 1],
+          ),
       );
     this.length = this.len[this.len.length - 1];
   }

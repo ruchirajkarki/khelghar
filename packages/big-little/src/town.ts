@@ -4,11 +4,11 @@
  * church green at 6.2 m, the beach is west, the pier east.
  */
 import { Builder } from "./build";
+import { attic } from "./places/attic";
 import { bakery } from "./places/bakery";
 import { clockRoom } from "./places/clock";
 import { duckInside } from "./places/duck";
 import { gutter } from "./places/gutter";
-import { attic } from "./places/attic";
 import { cove, fair, harbour } from "./places/shore";
 import { F, Grid, type World } from "./world";
 
@@ -77,7 +77,8 @@ function streets(b: Builder) {
   // Harbour wall.
   b.box(-46, 50, -4, 0.9, 29.6, 30, P, "quay");
   // Steps down to the water.
-  for (let i = 0; i < 5; i++) b.box(-6 - i * 0.02, -3, -3.4, 0.9 - i * 0.42, 30, 30.5 + i * 0.45, P, "steps");
+  for (let i = 0; i < 5; i++)
+    b.box(-6 - i * 0.02, -3, -3.4, 0.9 - i * 0.42, 30, 30.5 + i * 0.45, P, "steps");
 }
 
 const face = { south: 0, east: Math.PI / 2, north: Math.PI, west: -Math.PI / 2 };
@@ -148,7 +149,22 @@ function houses(b: Builder) {
     tint: number,
     shop?: string,
   ) =>
-    b.house({ id, x, z, w, d, y: ROAD, eaves, ridge, t, floors: eaves > 7 ? 3 : 2, style, tint, shop, chimneys: [0.6] });
+    b.house({
+      id,
+      x,
+      z,
+      w,
+      d,
+      y: ROAD,
+      eaves,
+      ridge,
+      t,
+      floors: eaves > 7 ? 3 : 2,
+      style,
+      tint,
+      shop,
+      chimneys: [0.6],
+    });
   // Fish Street, north side then south side.
   one("f1", -18, 4.4, 8, 8.8, face.south, 6.4, 2.4, "plaster", 4, "Nets");
   one("f2", -25.5, 4.4, 7, 8.8, face.south, 7.4, 2.3, "brick", 2);
@@ -267,7 +283,17 @@ function furniture(b: Builder) {
 }
 
 /** Parts of the world that are drawn, and loaded, separately. */
-export const TOWN_AREAS = ["town", "gutter", "bakery", "clock", "harbour", "cove", "fair", "attic", "duck"];
+export const TOWN_AREAS = [
+  "town",
+  "gutter",
+  "bakery",
+  "clock",
+  "harbour",
+  "cove",
+  "fair",
+  "attic",
+  "duck",
+];
 
 export interface Town {
   world: World;

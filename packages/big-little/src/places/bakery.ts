@@ -63,7 +63,8 @@ export function bakery(b: Builder) {
   // The big table.
   b.box(t.x0, t.x1, t.y - 0.06, t.y, t.z0, t.z1, W, "table");
   for (const x of [t.x0 + 0.16, t.x1 - 0.16])
-    for (const z of [t.z0 + 0.16, t.z1 - 0.16]) b.block(x, z, 0.1, 0.1, floor, t.y - 0.06, 0, W, "table");
+    for (const z of [t.z0 + 0.16, t.z1 - 0.16])
+      b.block(x, z, 0.1, 0.1, floor, t.y - 0.06, 0, W, "table");
   b.prop("bakerytable", (t.x0 + t.x1) / 2, floor, (t.z0 + t.z1) / 2);
   // A cloth hanging down at the near corner: the way up.
   b.box(-8.45, -7.75, 1.23, t.y + 0.004, t.z1, t.z1 + 0.035, W, "cloth");
@@ -78,7 +79,16 @@ export function bakery(b: Builder) {
       [-0.18, 0.18],
       [0.18, 0.18],
     ])
-      b.block(x + u * c + v * s, z - u * s + v * c, 0.04, 0.04, floor, floor + 0.44, turn, W | F.CLEAR);
+      b.block(
+        x + u * c + v * s,
+        z - u * s + v * c,
+        0.04,
+        0.04,
+        floor,
+        floor + 0.44,
+        turn,
+        W | F.CLEAR,
+      );
     b.block(x + 0.19 * s, z + 0.19 * c, 0.42, 0.04, floor + 0.48, floor + 0.98, turn, W | F.CLEAR);
     b.prop("chair", x, floor, z, turn);
   };
@@ -187,7 +197,17 @@ export function bakery(b: Builder) {
   // A pie by the back edge breathes steam up to the rail where the pans hang.
   b.cyl(-11.1, -5.95, 0.1, y, y + 0.05, W, "pie");
   b.prop("pie", -11.1, y, -5.95);
-  b.winds.push({ x: -11.1, z: -5.95, r: 0.24, y0: y, y1: y + 1.55, ux: 0, uy: 1.15, uz: 0, tag: "steam" });
+  b.winds.push({
+    x: -11.1,
+    z: -5.95,
+    r: 0.24,
+    y0: y,
+    y1: y + 1.55,
+    ux: 0,
+    uy: 1.15,
+    uz: 0,
+    tag: "steam",
+  });
   b.box(-11.45, -7.6, 3.2, 3.225, -6.02, -5.93, W | F.CLEAR, "rail");
   b.prop("panrail", -9.52, 3.2, -5.975);
   // Pans hang from it, handles up: hop over them.

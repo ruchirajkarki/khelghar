@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   CHAPTERS,
   type Chapter,
+  DOORS,
   dailyRound,
   dayKey,
   dayNumber,
-  DOORS,
   ENDING,
   Game,
   HUGE,
@@ -73,7 +73,9 @@ describe("parcel rounds", () => {
   it("are the same for everyone, different each day, and use every size", () => {
     const ids = (c: Chapter) => c.beats.map((b) => b.say).join("|");
     expect(ids(dailyRound(day(3)))).toBe(ids(dailyRound(day(3))));
-    expect(new Set(Array.from({ length: 30 }, (_, n) => ids(dailyRound(day(n))))).size).toBeGreaterThan(28);
+    expect(
+      new Set(Array.from({ length: 30 }, (_, n) => ids(dailyRound(day(n))))).size,
+    ).toBeGreaterThan(28);
     for (let n = 0; n < 120; n++) {
       const c = dailyRound(day(n));
       expect(c.beats).toHaveLength(PARCELS);
@@ -89,7 +91,9 @@ describe("parcel rounds", () => {
 });
 
 describe("growing is safe anywhere", () => {
-  it("never leaves her inside something, however wildly she changes size", { timeout: 120_000 }, () => {
+  it("never leaves her inside something, however wildly she changes size", {
+    timeout: 120_000,
+  }, () => {
     const c = CHAPTERS[1];
     const g = new Game(c, makeTown());
     const p = new Pilot(SKILLS.average, 5);

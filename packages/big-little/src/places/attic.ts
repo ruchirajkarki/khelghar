@@ -2,7 +2,13 @@
 import type { Builder } from "../build";
 import { F } from "../world";
 
-export const ATTIC = { x: 30, z: -62, floor: 12, table: 12.9, window: { x: 30, z: -55.75, y: 13.2 } };
+export const ATTIC = {
+  x: 30,
+  z: -62,
+  floor: 12,
+  table: 12.9,
+  window: { x: 30, z: -55.75, y: 13.2 },
+};
 /** The model is the town at one twentieth. */
 export const MODEL = { scale: 1 / 20, x: 29.3, y: 12.84, z: -61.45 };
 
@@ -48,11 +54,22 @@ export function attic(b: Builder) {
   b.prop("atticroom", 30, floor, -62);
   // The model's table.
   b.box(26.3, 33.7, 12.75, 12.84, -66.1, -57.9, W, "modeltable");
-  for (const x of [26.5, 33.5]) for (const z of [-65.9, -58.1]) b.block(x, z, 0.14, 0.14, floor, 12.75, 0, W, "modeltable");
+  for (const x of [26.5, 33.5])
+    for (const z of [-65.9, -58.1]) b.block(x, z, 0.14, 0.14, floor, 12.75, 0, W, "modeltable");
   b.prop("modeltable", 30, floor, -62);
   // A stair of books by the window for small visitors.
   for (const [i, w] of [0.5, 0.42, 0.34].entries())
-    b.block(29.2, -57.2 - i * 0.02, w, 0.36, floor + i * 0.26, floor + (i + 1) * 0.26, i * 0.15, W, "books");
+    b.block(
+      29.2,
+      -57.2 - i * 0.02,
+      w,
+      0.36,
+      floor + i * 0.26,
+      floor + (i + 1) * 0.26,
+      i * 0.15,
+      W,
+      "books",
+    );
   b.prop("books", 29.2, floor, -57.2);
   b.box(23.5, 24.4, floor, floor + 0.85, -66, -60, W, "workbench");
   b.prop("workbench", 23.95, floor, -63);

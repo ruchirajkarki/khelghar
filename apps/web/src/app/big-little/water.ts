@@ -162,16 +162,25 @@ export class Waters {
       this.mats.push(m);
       return m;
     };
-    const far = new THREE.PlaneGeometry(1500, 900, 1, 1).rotateX(-Math.PI / 2).translate(0, -0.06, 470);
-    const near = new THREE.PlaneGeometry(210, 132, 70, 44).rotateX(-Math.PI / 2).translate(5, 0, 36);
+    const far = new THREE.PlaneGeometry(1500, 900, 1, 1)
+      .rotateX(-Math.PI / 2)
+      .translate(0, -0.06, 470);
+    const near = new THREE.PlaneGeometry(210, 132, 70, 44)
+      .rotateX(-Math.PI / 2)
+      .translate(5, 0, 36);
     this.sea = new THREE.Mesh(near, make(0, 0.62, new THREE.Vector2(0.12, 0.05)));
     const rest = new THREE.Mesh(far, this.sea.material);
     rest.position.y = -0.02;
     this.sea.add(rest);
     // Two reaches of the gutter: before the dam, and beyond it.
     const strip = (x0: number, x1: number, y: number) =>
-      new THREE.PlaneGeometry(x1 - x0, 0.36, Math.ceil((x1 - x0) * 3), 2).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, y, 10.18);
-    this.gutter = new THREE.Mesh(strip(-39.62, -23.6, 1.036), make(1, 26, new THREE.Vector2(-0.5, 0)));
+      new THREE.PlaneGeometry(x1 - x0, 0.36, Math.ceil((x1 - x0) * 3), 2)
+        .rotateX(-Math.PI / 2)
+        .translate((x0 + x1) / 2, y, 10.18);
+    this.gutter = new THREE.Mesh(
+      strip(-39.62, -23.6, 1.036),
+      make(1, 26, new THREE.Vector2(-0.5, 0)),
+    );
     this.gutter.add(new THREE.Mesh(strip(-23.6, -19.4, 1.045), this.gutter.material));
     this.gutter.add(new THREE.Mesh(strip(-19.4, -14.3, 1.036), this.gutter.material));
     this.sea.renderOrder = 2;

@@ -8,6 +8,12 @@ for (let i = 0; i < +days; i++) {
   const c = dailyRound(key);
   const r = play(new Game(c, makeTown()), SKILLS[skill as keyof typeof SKILLS], i + 1, 600);
   if (!r.done) bad.set(c.beats[r.log.length].say, (bad.get(c.beats[r.log.length].say) ?? 0) + 1);
-  console.log(key, r.done ? "done" : `STUCK ${c.beats[r.log.length].say}`, r.time.toFixed(0), `gold ${c.gold} silver ${c.silver}`, `falls ${r.falls}`);
+  console.log(
+    key,
+    r.done ? "done" : `STUCK ${c.beats[r.log.length].say}`,
+    r.time.toFixed(0),
+    `gold ${c.gold} silver ${c.silver}`,
+    `falls ${r.falls}`,
+  );
 }
 console.log([...bad]);

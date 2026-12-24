@@ -2,7 +2,7 @@
  * Simulated players. They see the game a little late, aim a little wrong and
  * press the same buttons a person has: a stick, jump, grow and shrink.
  */
-import type { Game, Way } from "./game";
+import type { Game } from "./game";
 import { type Input, still } from "./hero";
 import { Random } from "./random";
 import { BODY, HUGE, NORMAL, type Size, TINY } from "./tuning";
@@ -26,9 +26,36 @@ export interface Skill {
 }
 
 export const SKILLS: Record<"beginner" | "average" | "expert", Skill> = {
-  beginner: { name: "beginner", late: 20, wobble: 0.3, mistime: 7, wary: 0.45, clever: 0.12, push: 0.86, think: 4.5 },
-  average: { name: "average", late: 12, wobble: 0.14, mistime: 4, wary: 0.75, clever: 0.4, push: 1, think: 2 },
-  expert: { name: "expert", late: 6, wobble: 0.04, mistime: 1, wary: 0.97, clever: 0.9, push: 1, think: 0.4 },
+  beginner: {
+    name: "beginner",
+    late: 20,
+    wobble: 0.3,
+    mistime: 7,
+    wary: 0.45,
+    clever: 0.12,
+    push: 0.86,
+    think: 4.5,
+  },
+  average: {
+    name: "average",
+    late: 12,
+    wobble: 0.14,
+    mistime: 4,
+    wary: 0.75,
+    clever: 0.4,
+    push: 1,
+    think: 2,
+  },
+  expert: {
+    name: "expert",
+    late: 6,
+    wobble: 0.04,
+    mistime: 1,
+    wary: 0.97,
+    clever: 0.9,
+    push: 1,
+    think: 0.4,
+  },
 };
 
 export class Pilot {
@@ -149,7 +176,13 @@ export class Pilot {
     this.i = Math.min(this.i, way.length - 1);
     // Something chasing her: the small and slow get big.
     const cat = g.cat;
-    if (cat && h.size === TINY && (cat.state === "watch" || cat.state === "pounce") && h.y < 1.6 && !cat.hidden(h)) {
+    if (
+      cat &&
+      h.size === TINY &&
+      (cat.state === "watch" || cat.state === "pounce") &&
+      h.y < 1.6 &&
+      !cat.hidden(h)
+    ) {
       if (this.seen !== cat.state) {
         this.seen = cat.state;
         this.plan = this.rnd.next();
@@ -189,7 +222,13 @@ export class Pilot {
       return this.follow(g, input);
     }
     // Fell off the way: go back to the last point near this height.
-    if (q.y !== undefined && h.mode === "ground" && h.y < q.y - Math.max(b.h * 1.4, 0.1) && this.i > 0 && this.legT > 50) {
+    if (
+      q.y !== undefined &&
+      h.mode === "ground" &&
+      h.y < q.y - Math.max(b.h * 1.4, 0.1) &&
+      this.i > 0 &&
+      this.legT > 50
+    ) {
       let k = this.i;
       while (k > 0) {
         k--;
@@ -212,7 +251,12 @@ export class Pilot {
       if (q.at === undefined || t >= q.at) this.want(g, input, q.size);
       else if (q.jump && h.mode === "ground" && this.jumped >= 0) this.want(g, input, q.size);
     }
-    if (q.when && this.jumped < 0 && h.mode === "ground" && (t < 0.35 || (h.on && (h.on.vx || h.on.vy)))) {
+    if (
+      q.when &&
+      this.jumped < 0 &&
+      h.mode === "ground" &&
+      (t < 0.35 || (h.on && (h.on.vx || h.on.vy)))
+    ) {
       if (!q.when(g)) {
         this.stuck = 0;
         // Hold position against the current or a turning floor.
@@ -224,7 +268,8 @@ export class Pilot {
           this.start = { x: h.x, z: h.z };
           return input;
         }
-        if (back > b.h * 0.25 && !(on && (on.spin || on.vx || on.vy || on.vz))) this.aim(input, this.start.x - h.x, this.start.z - h.z, 0.4);
+        if (back > b.h * 0.25 && !(on && (on.spin || on.vx || on.vy || on.vz)))
+          this.aim(input, this.start.x - h.x, this.start.z - h.z, 0.4);
         return input;
       }
       this.jumped = -2;
@@ -232,12 +277,16 @@ export class Pilot {
     let push = this.skill.push;
     // Ease up close to a small target.
     const above = q.y !== undefined && q.y > h.y + b.step;
-    if (h.mode === "ground" && d < b.run * 0.12 && tol < b.h * 0.5 && !q.jump && !above) push = Math.max(0.3, (d / (b.run * 0.12)) * push);
+    if (h.mode === "ground" && d < b.run * 0.12 && tol < b.h * 0.5 && !q.jump && !above)
+      push = Math.max(0.3, (d / (b.run * 0.12)) * push);
     if (h.mode === "air" && q.jump && q.y !== undefined) {
       // In the air, aim to come down on it.
       const g2 = b.fall;
       const drop = Math.max(0, h.y - q.y);
-      const left = h.vy > 0 ? h.vy / b.rise + Math.sqrt((2 * (drop + (h.vy * h.vy) / 2 / b.rise)) / g2) : (h.vy + Math.sqrt(h.vy * h.vy + 2 * g2 * drop)) / g2;
+      const left =
+        h.vy > 0
+          ? h.vy / b.rise + Math.sqrt((2 * (drop + (h.vy * h.vy) / 2 / b.rise)) / g2)
+          : (h.vy + Math.sqrt(h.vy * h.vy + 2 * g2 * drop)) / g2;
       const need = d / Math.max(0.05, left);
       push = Math.min(this.skill.push, need / b.run);
     }
@@ -254,7 +303,8 @@ export class Pilot {
       if (this.jumped < 0 && (h.mode === "ground" || h.mode === "climb")) {
         const ready = sized || q.at !== undefined;
         if (ready) {
-          if (this.jumpIn < 0) this.jumpIn = Math.max(0, Math.round(this.rnd.range(0, this.skill.mistime)));
+          if (this.jumpIn < 0)
+            this.jumpIn = Math.max(0, Math.round(this.rnd.range(0, this.skill.mistime)));
           if (this.jumpIn-- === 0) {
             this.jumped = 0;
             this.jumpIn = -1;
@@ -297,7 +347,11 @@ export class Pilot {
         const ez = g.n.hz - h.z;
         // Coming down in front: swing to one side of it.
         if (Math.hypot(ex, ez) < 3.4 && (ex * dx + ez * dz) / (d || 1) > 0.9)
-          this.aim(input, dx / (d || 1) - (dz / (d || 1)) * 1.4, dz / (d || 1) + (dx / (d || 1)) * 1.4);
+          this.aim(
+            input,
+            dx / (d || 1) - (dz / (d || 1)) * 1.4,
+            dz / (d || 1) + (dx / (d || 1)) * 1.4,
+          );
       }
     } else if (this.seen === "hand") this.seen = "";
     // Litter thrown in the way.
@@ -335,7 +389,15 @@ export class Pilot {
     // The trick: shrink as it lunges, let it go over, grow beneath it.
     const trick = this.plan < this.skill.clever;
     if (d.state === "wind" || d.state === "lunge") {
-      if (trick && goal !== TINY && d.size === goal && aware && h.size === goal && d.state === "lunge" && far < d.wide * 2.4) {
+      if (
+        trick &&
+        goal !== TINY &&
+        d.size === goal &&
+        aware &&
+        h.size === goal &&
+        d.state === "lunge" &&
+        far < d.wide * 2.4
+      ) {
         this.want(g, input, (goal - 1) as Size);
       }
       if (trick && h.size === goal - 1 && far < d.wide * 1.1) {
@@ -377,7 +439,8 @@ export class Pilot {
       return input;
     }
     // Between attacks: be the size that still needs a hit, and keep a little way off.
-    if (h.size !== goal && d.size !== goal) this.want(g, input, h.size < goal ? ((h.size + 1) as Size) : ((h.size - 1) as Size));
+    if (h.size !== goal && d.size !== goal)
+      this.want(g, input, h.size < goal ? ((h.size + 1) as Size) : ((h.size - 1) as Size));
     else if (h.size !== goal && d.size === goal) this.want(g, input, goal);
     const keep = b.h * 3.4;
     const ox = h.x - d.spec.x;
@@ -413,7 +476,11 @@ export function play(g: Game, skill: Skill, seed = 1, limit = 900): Run {
     ticks++;
     for (const e of g.events) counts[e.type] = (counts[e.type] ?? 0) + 1;
     if (g.beat !== beat || g.done) {
-      log.push({ id: g.chapter.beats[beat].id, time: +(g.clock - at).toFixed(1), falls: g.falls - falls });
+      log.push({
+        id: g.chapter.beats[beat].id,
+        time: +(g.clock - at).toFixed(1),
+        falls: g.falls - falls,
+      });
       beat = g.beat;
       at = g.clock;
       falls = g.falls;

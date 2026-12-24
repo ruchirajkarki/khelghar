@@ -3,7 +3,10 @@ import * as THREE from "three";
 
 export type SpeckKind = "dust" | "spray" | "flour" | "steam" | "spark" | "star" | "smoke" | "leaf";
 
-const LOOK: Record<SpeckKind, { colour: string; alpha: number; grow: number; pull: number; life: number; add?: boolean }> = {
+const LOOK: Record<
+  SpeckKind,
+  { colour: string; alpha: number; grow: number; pull: number; life: number; add?: boolean }
+> = {
   dust: { colour: "#b3a48c", alpha: 0.42, grow: 2.2, pull: -0.15, life: 0.7 },
   spray: { colour: "#e9f3f5", alpha: 0.75, grow: 0.7, pull: 1, life: 0.6 },
   flour: { colour: "#fbf6ea", alpha: 0.5, grow: 2.4, pull: 0.02, life: 1.1 },
@@ -46,9 +49,15 @@ export class Specks {
     this.alpha = new Float32Array(n);
     this.tone = new Float32Array(n * 3);
     const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute(
+      "position",
+      new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage),
+    );
     g.setAttribute("aCol", new THREE.BufferAttribute(this.col, 4).setUsage(THREE.DynamicDrawUsage));
-    g.setAttribute("aSize", new THREE.BufferAttribute(this.size, 1).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute(
+      "aSize",
+      new THREE.BufferAttribute(this.size, 1).setUsage(THREE.DynamicDrawUsage),
+    );
     this.mat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -74,7 +83,17 @@ void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float a = smoothstep(
     this.mat.uniforms.uTall.value = tall;
   }
 
-  add(kind: SpeckKind, x: number, y: number, z: number, size: number, vx = 0, vy = 0, vz = 0, colour?: string) {
+  add(
+    kind: SpeckKind,
+    x: number,
+    y: number,
+    z: number,
+    size: number,
+    vx = 0,
+    vy = 0,
+    vz = 0,
+    colour?: string,
+  ) {
     const k = LOOK[kind];
     const i = this.next++ % this.n;
     this.pos.set([x, y, z], i * 3);
@@ -90,11 +109,31 @@ void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float a = smoothstep(
   }
 
   /** A burst thrown out in a ring or a fountain. */
-  burst(kind: SpeckKind, x: number, y: number, z: number, n: number, size: number, out: number, up: number, colour?: string) {
+  burst(
+    kind: SpeckKind,
+    x: number,
+    y: number,
+    z: number,
+    n: number,
+    size: number,
+    out: number,
+    up: number,
+    colour?: string,
+  ) {
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
       const s = 0.4 + Math.random() * 0.8;
-      this.add(kind, x + Math.cos(a) * size, y + size * 0.3, z + Math.sin(a) * size, size * (0.6 + Math.random() * 0.8), Math.cos(a) * out * s, up * (0.3 + Math.random() * 0.9), Math.sin(a) * out * s, colour);
+      this.add(
+        kind,
+        x + Math.cos(a) * size,
+        y + size * 0.3,
+        z + Math.sin(a) * size,
+        size * (0.6 + Math.random() * 0.8),
+        Math.cos(a) * out * s,
+        up * (0.3 + Math.random() * 0.9),
+        Math.sin(a) * out * s,
+        colour,
+      );
     }
   }
 

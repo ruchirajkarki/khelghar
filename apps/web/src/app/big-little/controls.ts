@@ -81,7 +81,11 @@ export class Controls {
   };
 
   private key = (e: KeyboardEvent) => {
-    if ((e.target as HTMLElement | null)?.closest("input, textarea, select, [data-ui]") && e.code !== "Escape") return;
+    if (
+      (e.target as HTMLElement | null)?.closest("input, textarea, select, [data-ui]") &&
+      e.code !== "Escape"
+    )
+      return;
     if (e.code === "Escape" || e.code === "KeyP") {
       this.onPause();
       return;
@@ -127,15 +131,30 @@ export class Controls {
       return;
     }
     this.touch = true;
-    const f: Finger = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp, as: "?" };
+    const f: Finger = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      x0: e.clientX,
+      y0: e.clientY,
+      t: e.timeStamp,
+      as: "?",
+    };
     if (e.clientX - r.left < r.width * 0.5 && !this.left) {
       this.left = f;
-      Object.assign(this.stick, { on: true, x: e.clientX - r.left, y: e.clientY - r.top, dx: 0, dy: 0 });
+      Object.assign(this.stick, {
+        on: true,
+        x: e.clientX - r.left,
+        y: e.clientY - r.top,
+        dx: 0,
+        dy: 0,
+      });
     } else if (!this.right) this.right = f;
   };
   private move = (e: PointerEvent) => {
     if (this.drag?.id === e.pointerId) {
-      if (e.buttons) this.onLook((e.clientX - this.drag.x) * 0.0052, (e.clientY - this.drag.y) * 0.0042);
+      if (e.buttons)
+        this.onLook((e.clientX - this.drag.x) * 0.0052, (e.clientY - this.drag.y) * 0.0042);
       this.drag.x = e.clientX;
       this.drag.y = e.clientY;
       return;
@@ -215,7 +234,8 @@ export class Controls {
         x += pad.axes[0];
         y += pad.axes[1];
       }
-      if (Math.hypot(pad.axes[2] ?? 0, pad.axes[3] ?? 0) > 0.2) this.onLook(pad.axes[2] * 0.045, pad.axes[3] * 0.03);
+      if (Math.hypot(pad.axes[2] ?? 0, pad.axes[3] ?? 0) > 0.2)
+        this.onLook(pad.axes[2] * 0.045, pad.axes[3] * 0.03);
       const [up, dn] = [pad.buttons[5]?.pressed, pad.buttons[4]?.pressed];
       if (up && !this.padWas) this.size = 1;
       if (dn && !this.padWas) this.size = -1;

@@ -124,7 +124,10 @@ export function makePuppet(piece: Piece, material: THREE.Material, level = 0): P
     list.push(b);
     bones[name] = b;
   }
-  const mesh = new THREE.SkinnedMesh(piece.levels[Math.min(level, piece.levels.length - 1)], material);
+  const mesh = new THREE.SkinnedMesh(
+    piece.levels[Math.min(level, piece.levels.length - 1)],
+    material,
+  );
   root.updateMatrixWorld(true);
   mesh.frustumCulled = false;
   mesh.castShadow = true;

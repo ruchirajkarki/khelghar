@@ -18,7 +18,15 @@ export interface Quality {
 
 export const QUALITY: Record<Level, Quality> = {
   low: { ratio: 1, shadow: 768, big: false, fine: false, reach: 0.62, specks: 90, smooth: false },
-  medium: { ratio: 1.5, shadow: 1024, big: false, fine: true, reach: 0.85, specks: 180, smooth: true },
+  medium: {
+    ratio: 1.5,
+    shadow: 1024,
+    big: false,
+    fine: true,
+    reach: 0.85,
+    specks: 180,
+    smooth: true,
+  },
   high: { ratio: 2, shadow: 2048, big: true, fine: true, reach: 1.25, specks: 320, smooth: true },
 };
 

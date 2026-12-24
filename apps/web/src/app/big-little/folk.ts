@@ -94,14 +94,34 @@ export class Folk {
       const p = view.puppet(s.who, 0);
       if (!p) continue;
       stage.add(p.root);
-      this.people.push({ ...s, walker: new Walker(p), px: s.x, pz: s.z, vx: 0, vz: 0, hop: 0, hv: 0, saw: 0, way: 1, mood: null, moodFor: 0 });
+      this.people.push({
+        ...s,
+        walker: new Walker(p),
+        px: s.x,
+        pz: s.z,
+        vx: 0,
+        vz: 0,
+        hop: 0,
+        hv: 0,
+        saw: 0,
+        way: 1,
+        mood: null,
+        moodFor: 0,
+      });
     }
     if (chapter !== "fair")
       for (let i = 0; i < 4; i++) {
         const p = view.puppet("gull", 1);
         if (!p) break;
         stage.add(p.root);
-        this.gulls.push({ p, a: i * 1.9, r: 14 + i * 7, y: 17 + i * 3.1, v: 0.2 + 0.05 * i, f: i * 0.3 });
+        this.gulls.push({
+          p,
+          a: i * 1.9,
+          r: 14 + i * 7,
+          y: 17 + i * 3.1,
+          v: 0.2 + 0.05 * i,
+          f: i * 0.3,
+        });
       }
   }
 
@@ -184,14 +204,25 @@ export class Folk {
       root.rotation.y += da * Math.min(1, dt * 5);
       root.position.set(q.px, q.y + q.hop + (want === "sit" ? -0.22 : 0), q.pz);
       const phase = want === "run" ? (q.walker.phase + dt * 0.95) % 1 : undefined;
-      q.walker.update(q.hop > 0.05 ? "rise" : (q.mood ?? want), dt, t + q.x, speed || 0.35, phase, 1);
+      q.walker.update(
+        q.hop > 0.05 ? "rise" : (q.mood ?? want),
+        dt,
+        t + q.x,
+        speed || 0.35,
+        phase,
+        1,
+      );
     }
     for (const b of this.gulls) {
       b.p.root.visible = outdoors && g.space === "town";
       if (!b.p.root.visible) continue;
       b.a += b.v * dt;
       b.f = (b.f + dt * (Math.sin(b.a * 3) > 0.2 ? 1.5 : 0.25)) % 1;
-      b.p.root.position.set(4 + Math.cos(b.a) * b.r * 1.7, b.y + Math.sin(b.a * 2.3) * 1.6, 26 + Math.sin(b.a) * b.r);
+      b.p.root.position.set(
+        4 + Math.cos(b.a) * b.r * 1.7,
+        b.y + Math.sin(b.a * 2.3) * 1.6,
+        26 + Math.sin(b.a) * b.r,
+      );
       b.p.root.rotation.set(0, -b.a, -0.25, "YXZ");
       b.p.root.scale.setScalar(1.2);
       poseGull(b.p, b.f, 1, t);

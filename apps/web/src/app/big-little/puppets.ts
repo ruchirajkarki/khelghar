@@ -140,7 +140,11 @@ function person(d: Doing, phase: number, speed: number, t: number, big: number):
     case "pedal": {
       const a = phase * PI * 2;
       const pedal = d === "pedal" ? 1 : 0;
-      both("thigh", (s) => [-1.25 + 0.32 * pedal * sin(a + (s > 0 ? 0 : PI)), 0, s * (0.16 + 0.32 * (1 - pedal))]);
+      both("thigh", (s) => [
+        -1.25 + 0.32 * pedal * sin(a + (s > 0 ? 0 : PI)),
+        0,
+        s * (0.16 + 0.32 * (1 - pedal)),
+      ]);
       both("shin", (s) => [1.25 - 0.3 * pedal * sin(a + (s > 0 ? 0 : PI) + 0.7), 0, 0]);
       both("foot", () => [0.1, 0, 0]);
       both("arm", (s) => [-0.95, 0, s * -0.12]);
@@ -279,12 +283,19 @@ export class Walker {
     if (phase !== undefined) this.phase = phase;
     const pose = person(d, this.phase, speed, t, big);
     // Quick into a jump or a landing, softer back out.
-    const rate = d === "land" || d === "tumble" || d === "blow" ? 26 : d === "run" && this.was === "run" ? 30 : 15;
+    const rate =
+      d === "land" || d === "tumble" || d === "blow"
+        ? 26
+        : d === "run" && this.was === "run"
+          ? 30
+          : 15;
     const k = 1 - Math.exp(-dt * rate);
     this.was = d;
     for (const name in bones) {
       if (name === "eyes" || name === "lids" || name === "tail") continue;
-      const r = pose[name] ?? (name.startsWith("arm") ? [0, 0, name.endsWith("L") ? -0.36 : 0.36] : [0, 0, 0]);
+      const r =
+        pose[name] ??
+        (name.startsWith("arm") ? [0, 0, name.endsWith("L") ? -0.36 : 0.36] : [0, 0, 0]);
       const y = name === "head" ? r[1] + this.look : r[1];
       bones[name].quaternion.slerp(q0.setFromEuler(e0.set(r[0], y, r[2], "YXZ")), k);
     }
@@ -294,7 +305,8 @@ export class Walker {
     this.blink -= dt;
     if (this.blink < -0.13) this.blink = 1.4 + ((t * 7919) % 3.2);
     const shut = d === "tumble" || d === "dizzy" ? 0.8 : this.blink < 0 ? 1 : 0;
-    if (bones.lids) bones.lids.rotation.x += (shut * 1.05 - bones.lids.rotation.x) * min(1, dt * 34);
+    if (bones.lids)
+      bones.lids.rotation.x += (shut * 1.05 - bones.lids.rotation.x) * min(1, dt * 34);
     if (bones.eyes) {
       const dart = sin(Math.floor(t * 0.9) * 12.9898) * 0.14;
       bones.eyes.rotation.y += (dart + this.look * 0.5 - bones.eyes.rotation.y) * min(1, dt * 18);
@@ -328,7 +340,11 @@ export function poseCat(p: Puppet, d: CatDoing, phase: number, t: number, dt: nu
     bend(p, "chest", d === "leap" ? -0.3 * sin(a) : 0, -0.08 * sin(a), 0, k);
     bend(p, "head", 0.05, 0.1 * sin(t * 0.8), 0, k);
     bend(p, "tail1", d === "leap" ? 0.5 : 0.2, 0.2 * sw, 0, k);
-    p.bones.hips.position.y += (p.rest.hips.y + (d === "leap" ? 0.05 * abs(sin(a)) : 0.006 * sin(a * 2)) - p.bones.hips.position.y) * k;
+    p.bones.hips.position.y +=
+      (p.rest.hips.y +
+        (d === "leap" ? 0.05 * abs(sin(a)) : 0.006 * sin(a * 2)) -
+        p.bones.hips.position.y) *
+      k;
   } else if (d === "crouch") {
     for (const n of ["L", "R"]) {
       bend(p, `fore${n}`, -0.75, 0, 0, k);
@@ -389,7 +405,13 @@ export function poseGull(p: Puppet, flap: number, spread: number, t: number, ban
       bend(p, `leg${n}`, 0);
     }
   }
-  bend(p, "head", spread > 0.5 ? 0.12 : 0.08 * sin(t * 1.1), spread > 0.5 ? 0 : 0.5 * sin(t * 0.7), -bank * 0.4);
+  bend(
+    p,
+    "head",
+    spread > 0.5 ? 0.12 : 0.08 * sin(t * 1.1),
+    spread > 0.5 ? 0 : 0.5 * sin(t * 0.7),
+    -bank * 0.4,
+  );
   bend(p, "tail", 0.1 * w, 0, bank * 0.3);
 }
 

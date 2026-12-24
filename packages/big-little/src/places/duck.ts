@@ -15,7 +15,17 @@ export function duckInside(b: Builder) {
   b.cyl(x, z, r + 0.6, y - 0.4, y, W | F.BOUNCE, "rubber");
   for (let i = 0; i < 14; i++) {
     const a = (i / 14) * Math.PI * 2;
-    b.block(x + Math.sin(a) * (r + 0.25), z + Math.cos(a) * (r + 0.25), 1.1, 0.4, y - 0.4, y + 4, a, F.SHEER, "rubber");
+    b.block(
+      x + Math.sin(a) * (r + 0.25),
+      z + Math.cos(a) * (r + 0.25),
+      1.1,
+      0.4,
+      y - 0.4,
+      y + 4,
+      a,
+      F.SHEER,
+      "rubber",
+    );
   }
   b.cyl(x, z, r + 0.6, y + 4, y + 4.3, F.SHEER, "rubber");
   // Shelves of moulded rubber round the wall.

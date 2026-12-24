@@ -1,16 +1,29 @@
-import { type Chapter, CHAPTERS, dayKey, dayNumber } from "@khelghar/big-little";
+import { CHAPTERS, type Chapter, dayKey, dayNumber } from "@khelghar/big-little";
 import type { ReactNode } from "react";
 import { type Best, buttonCount, clock, type Medal, medal, type Progress } from "./progress";
 
-const main = "inline-flex min-h-11 items-center justify-center rounded-[5px] bg-[#ffd36b] px-6 py-2.5 text-lg font-semibold text-[#2a1b05] shadow-[inset_0_-2px_0_rgb(0_0_0/0.22)] transition-[filter] hover:brightness-110 disabled:opacity-60";
-const quiet = "inline-flex min-h-11 items-center justify-center rounded-[5px] bg-[#10181c]/55 px-4 py-2 font-semibold text-[#fff8ea] ring-1 ring-inset ring-[#fff8ea]/40 transition-colors hover:bg-[#10181c]/80";
-const sheet = "absolute inset-0 z-30 overflow-y-auto overscroll-contain bg-[#131c21]/88 touch-pan-y";
+const main =
+  "inline-flex min-h-11 items-center justify-center rounded-[5px] bg-[#ffd36b] px-6 py-2.5 text-lg font-semibold text-[#2a1b05] shadow-[inset_0_-2px_0_rgb(0_0_0/0.22)] transition-[filter] hover:brightness-110 disabled:opacity-60";
+const quiet =
+  "inline-flex min-h-11 items-center justify-center rounded-[5px] bg-[#10181c]/55 px-4 py-2 font-semibold text-[#fff8ea] ring-1 ring-inset ring-[#fff8ea]/40 transition-colors hover:bg-[#10181c]/80";
+const sheet =
+  "absolute inset-0 z-30 overflow-y-auto overscroll-contain bg-[#131c21]/88 touch-pan-y";
 
-const MEDAL: Record<Medal, [string, string]> = { gold: ["Gold", "#ffcf5a"], silver: ["Silver", "#d3dce2"], bronze: ["Bronze", "#d99a63"] };
+const MEDAL: Record<Medal, [string, string]> = {
+  gold: ["Gold", "#ffcf5a"],
+  silver: ["Silver", "#d3dce2"],
+  bronze: ["Bronze", "#d99a63"],
+};
 
 function Coin({ of }: { of: Medal }) {
   return (
-    <svg width="22" height="22" viewBox="-11 -11 22 22" role="img" aria-label={`${MEDAL[of][0]} time`}>
+    <svg
+      width="22"
+      height="22"
+      viewBox="-11 -11 22 22"
+      role="img"
+      aria-label={`${MEDAL[of][0]} time`}
+    >
       <circle r="9.5" fill={MEDAL[of][1]} stroke="#1a1208" strokeOpacity="0.5" />
       <circle r="6.6" fill="none" stroke="#1a1208" strokeOpacity="0.35" />
       <text textAnchor="middle" y="3.6" fontSize="10" fontWeight="700" fill="#2a1b05">
@@ -20,17 +33,38 @@ function Coin({ of }: { of: Medal }) {
   );
 }
 
-export function Title({ progress, onPlay, onMap, onDaily, busy }: { progress: Progress; onPlay: () => void; onMap: () => void; onDaily: () => void; busy: boolean }) {
+export function Title({
+  progress,
+  onPlay,
+  onMap,
+  onDaily,
+  busy,
+}: {
+  progress: Progress;
+  onPlay: () => void;
+  onMap: () => void;
+  onDaily: () => void;
+  busy: boolean;
+}) {
   const begun = progress.at || Object.keys(progress.best).length > 0;
   const today = progress.days[dayKey(new Date())];
   return (
-    <div data-ui className="absolute inset-0 z-20 flex flex-col justify-between bg-gradient-to-b from-[#0f1a20]/55 via-transparent to-[#0f1a20]/75 p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-10">
+    <div
+      data-ui
+      className="absolute inset-0 z-20 flex flex-col justify-between bg-gradient-to-b from-[#0f1a20]/55 via-transparent to-[#0f1a20]/75 p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-10"
+    >
       <div className="drop-shadow-[0_3px_8px_rgb(0_0_0/0.55)]">
         <h2 className="flex items-end leading-none">
-          <span className="font-heading text-[7.2rem] leading-[0.78] text-[#fff3d6] sm:text-[12rem]">Big</span>
-          <span className="mb-1 ml-2 font-heading text-[1.55rem] leading-none text-[#ffd36b] sm:mb-2 sm:ml-4 sm:text-[2.3rem]">Little</span>
+          <span className="font-heading text-[7.2rem] leading-[0.78] text-[#fff3d6] sm:text-[12rem]">
+            Big
+          </span>
+          <span className="mb-1 ml-2 font-heading text-[1.55rem] leading-none text-[#ffd36b] sm:mb-2 sm:ml-4 sm:text-[2.3rem]">
+            Little
+          </span>
         </h2>
-        <p className="mt-4 max-w-[30ch] text-lg leading-snug sm:mt-6 sm:max-w-[40ch] sm:text-xl">Be as small as a beetle or as big as a house. Keep your speed when you change.</p>
+        <p className="mt-4 max-w-[30ch] text-lg leading-snug sm:mt-6 sm:max-w-[40ch] sm:text-xl">
+          Be as small as a beetle or as big as a house. Keep your speed when you change.
+        </p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className={main} onClick={onPlay} disabled={busy}>
@@ -47,17 +81,40 @@ export function Title({ progress, onPlay, onMap, onDaily, busy }: { progress: Pr
   );
 }
 
-function Row({ c, best, open, now, busy, onPick }: { c: Chapter; best?: Best; open: boolean; now: boolean; busy: boolean; onPick: () => void }) {
+function Row({
+  c,
+  best,
+  open,
+  now,
+  busy,
+  onPick,
+}: {
+  c: Chapter;
+  best?: Best;
+  open: boolean;
+  now: boolean;
+  busy: boolean;
+  onPick: () => void;
+}) {
   return (
     <li className="border-t border-[#fff8ea]/20 last:border-b">
-      <button type="button" disabled={!open || busy} onClick={onPick} className="flex w-full items-center gap-4 py-3 text-left transition-colors enabled:hover:bg-[#fff8ea]/8 disabled:opacity-45">
-        <span className="w-9 shrink-0 text-center font-heading text-3xl text-[#ffd36b]">{c.number}</span>
+      <button
+        type="button"
+        disabled={!open || busy}
+        onClick={onPick}
+        className="flex w-full items-center gap-4 py-3 text-left transition-colors enabled:hover:bg-[#fff8ea]/8 disabled:opacity-45"
+      >
+        <span className="w-9 shrink-0 text-center font-heading text-3xl text-[#ffd36b]">
+          {c.number}
+        </span>
         <span className="min-w-0 flex-1">
           <span className="block text-lg font-semibold leading-tight">
             {c.title}
             {now && <span className="ml-2 text-sm font-medium text-[#ffd36b]">next</span>}
           </span>
-          <span className="block text-[15px] leading-snug text-[#fff8ea]/80">{open ? c.about : "Finish the one before it first."}</span>
+          <span className="block text-[15px] leading-snug text-[#fff8ea]/80">
+            {open ? c.about : "Finish the one before it first."}
+          </span>
         </span>
         {best && (
           <span className="flex shrink-0 items-center gap-2 tabular-nums">
@@ -111,7 +168,15 @@ export function ChapterMap({
         )}
         <ol className="mt-5">
           {CHAPTERS.map((c, i) => (
-            <Row key={c.id} c={c} best={p.best[c.id]} open={next < 0 || i <= next} now={i === next && !at} busy={busy} onPick={() => onPick(c)} />
+            <Row
+              key={c.id}
+              c={c}
+              best={p.best[c.id]}
+              open={next < 0 || i <= next}
+              now={i === next && !at}
+              busy={busy}
+              onPick={() => onPick(c)}
+            />
           ))}
         </ol>
         <h3 className="mt-8 font-heading text-2xl">Every day</h3>
@@ -131,9 +196,16 @@ export function ChapterMap({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#fff8ea]/20 py-3">
           <div className="min-w-0">
             <p className="text-lg font-semibold">Wander</p>
-            <p className="text-[15px] text-[#fff8ea]/80">The whole town, no hurry. Look for the Constable's buttons.</p>
+            <p className="text-[15px] text-[#fff8ea]/80">
+              The whole town, no hurry. Look for the Constable's buttons.
+            </p>
           </div>
-          <button type="button" className={quiet} onClick={onWander} disabled={busy || !p.best.whistle}>
+          <button
+            type="button"
+            className={quiet}
+            onClick={onWander}
+            disabled={busy || !p.best.whistle}
+          >
             {p.best.whistle ? "Go for a walk" : "After chapter 1"}
           </button>
         </div>
@@ -150,7 +222,21 @@ export function ChapterMap({
   );
 }
 
-export function Pause({ chapter, time, onBack, onAgain, onLeave, children }: { chapter: Chapter; time: string; onBack: () => void; onAgain: () => void; onLeave: () => void; children: ReactNode }) {
+export function Pause({
+  chapter,
+  time,
+  onBack,
+  onAgain,
+  onLeave,
+  children,
+}: {
+  chapter: Chapter;
+  time: string;
+  onBack: () => void;
+  onAgain: () => void;
+  onLeave: () => void;
+  children: ReactNode;
+}) {
   return (
     <div data-ui className={sheet}>
       <div className="mx-auto grid min-h-full max-w-md content-center gap-5 p-6">
@@ -174,9 +260,13 @@ export function Pause({ chapter, time, onBack, onAgain, onLeave, children }: { c
           <dt className="font-semibold">Move</dt>
           <dd className="text-[#fff8ea]/85">Left thumb, or WASD</dd>
           <dt className="font-semibold">Jump</dt>
-          <dd className="text-[#fff8ea]/85">Tap on the right, or Space. Hold it to float when tiny</dd>
+          <dd className="text-[#fff8ea]/85">
+            Tap on the right, or Space. Hold it to float when tiny
+          </dd>
           <dt className="font-semibold">Grow, shrink</dt>
-          <dd className="text-[#fff8ea]/85">Swipe up or down on the right, or E and Q, or the wheel</dd>
+          <dd className="text-[#fff8ea]/85">
+            Swipe up or down on the right, or E and Q, or the wheel
+          </dd>
           <dt className="font-semibold">Look</dt>
           <dd className="text-[#fff8ea]/85">Slide sideways on the right, or drag the mouse</dd>
         </dl>
@@ -185,7 +275,17 @@ export function Pause({ chapter, time, onBack, onAgain, onLeave, children }: { c
   );
 }
 
-export function Choice<T extends string>({ label, value, options, onPick }: { label: string; value: T; options: [T, string][]; onPick: (v: T) => void }) {
+export function Choice<T extends string>({
+  label,
+  value,
+  options,
+  onPick,
+}: {
+  label: string;
+  value: T;
+  options: [T, string][];
+  onPick: (v: T) => void;
+}) {
   return (
     <fieldset>
       <legend className="text-sm font-medium text-[#fff8ea]/80">{label}</legend>
@@ -207,7 +307,8 @@ export function Choice<T extends string>({ label, value, options, onPick }: { la
 }
 
 const AFTER: Record<string, string> = {
-  whistle: "The bell is back where the ships can hear it. The whistle, you'll return tomorrow. Probably.",
+  whistle:
+    "The bell is back where the ships can hear it. The whistle, you'll return tomorrow. Probably.",
   bakery: "Twelve stone of wedding cake, and one bite out of the back that nobody will admit to.",
   clock: "It's ten past four again, for the first time in two days.",
   harbour: "Three boats afloat, one duck deflated.",
@@ -243,9 +344,14 @@ export function EndCard({
 }) {
   const last = chapter.id === "model";
   return (
-    <div data-ui className="absolute inset-0 z-30 flex items-end overflow-y-auto bg-gradient-to-t from-[#0f1a20]/95 via-[#0f1a20]/60 to-transparent touch-pan-y sm:items-center sm:bg-gradient-to-r">
+    <div
+      data-ui
+      className="absolute inset-0 z-30 flex items-end overflow-y-auto bg-gradient-to-t from-[#0f1a20]/95 via-[#0f1a20]/60 to-transparent touch-pan-y sm:items-center sm:bg-gradient-to-r"
+    >
       <div className="w-full max-w-lg p-6 pb-[max(1.75rem,env(safe-area-inset-bottom))] sm:p-12">
-        <p className="text-[#ffd36b]">{chapter.id === "daily" ? "Round done" : `Chapter ${chapter.number} done`}</p>
+        <p className="text-[#ffd36b]">
+          {chapter.id === "daily" ? "Round done" : `Chapter ${chapter.number} done`}
+        </p>
         <h2 className="mt-1 font-heading text-4xl leading-tight sm:text-5xl">{chapter.title}</h2>
         <p className="mt-3 max-w-[42ch] text-lg leading-snug">{AFTER[chapter.id]}</p>
         <dl className="mt-5 flex flex-wrap gap-x-7 gap-y-2 text-lg">
@@ -268,7 +374,9 @@ export function EndCard({
         </dl>
         <p className="mt-2 text-[15px] text-[#fff8ea]/80">
           {record ? "Your best yet. " : ""}
-          {m === "gold" ? "" : `${m === "silver" ? "Gold" : "Silver"} is ${clock(m === "silver" ? chapter.gold : chapter.silver)}.`}
+          {m === "gold"
+            ? ""
+            : `${m === "silver" ? "Gold" : "Silver"} is ${clock(m === "silver" ? chapter.gold : chapter.silver)}.`}
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           {(next || last) && (
@@ -276,7 +384,12 @@ export function EndCard({
               {busy ? "One moment" : last ? "See how it ended" : `Next: ${next?.title}`}
             </button>
           )}
-          <button type="button" className={next || last ? quiet : main} onClick={onAgain} disabled={busy}>
+          <button
+            type="button"
+            className={next || last ? quiet : main}
+            onClick={onAgain}
+            disabled={busy}
+          >
             Again
           </button>
           <button type="button" className={quiet} onClick={onMap}>
@@ -291,7 +404,10 @@ export function EndCard({
 export function Finale({ progress: p, onSkip }: { progress: Progress; onSkip: () => void }) {
   const total = CHAPTERS.reduce((s, c) => s + (p.best[c.id]?.time ?? 0), 0);
   return (
-    <div data-ui className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-4 p-4 pt-[max(2.5rem,env(safe-area-inset-top))] sm:p-8 sm:pt-12">
+    <div
+      data-ui
+      className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-4 p-4 pt-[max(2.5rem,env(safe-area-inset-top))] sm:p-8 sm:pt-12"
+    >
       <div className="drop-shadow-[0_2px_5px_rgb(0_0_0/0.8)]">
         <p className="font-heading text-3xl sm:text-4xl">Big Little</p>
         <p className="mt-1 text-[15px] tabular-nums">

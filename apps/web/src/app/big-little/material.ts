@@ -126,7 +126,11 @@ const FRAG_NORMAL = /* glsl */ `
 }
 `;
 
-export function townMaterial(shared: Shared, fine: boolean, more: { own?: Record<string, { value: unknown }>; fade?: boolean } = {}) {
+export function townMaterial(
+  shared: Shared,
+  fine: boolean,
+  more: { own?: Record<string, { value: unknown }>; fade?: boolean } = {},
+) {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
   if (fine) m.defines = { ...m.defines, FINE: "" };
   m.onBeforeCompile = (s) => {
@@ -163,7 +167,10 @@ vUp = inverseTransformDirection(transformedNormal, viewMatrix);`,
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", `#include <common>\n${FRAG_HEAD}`)
       .replace("#include <map_fragment>", FRAG_MAP)
-      .replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp(bRough, 0.04, 1.0);")
+      .replace(
+        "#include <roughnessmap_fragment>",
+        "float roughnessFactor = clamp(bRough, 0.04, 1.0);",
+      )
       .replace("#include <metalnessmap_fragment>", "float metalnessFactor = bMetal;")
       .replace("#include <normal_fragment_maps>", FRAG_NORMAL)
       .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += bGlow;")

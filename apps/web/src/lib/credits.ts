@@ -197,7 +197,8 @@ export const CREDITS: CreditSection[] = [
         usedIn: "The toy train in Big Little",
         license: "CC0 1.0",
         licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
-        sourceUrl: "https://commons.wikimedia.org/wiki/File:South_Australian_Railways_Garratt_406_starts_off.ogg",
+        sourceUrl:
+          "https://commons.wikimedia.org/wiki/File:South_Australian_Railways_Garratt_406_starts_off.ogg",
         note: "Changed: cut, filtered, made mono and levelled, and looped.",
       },
       {

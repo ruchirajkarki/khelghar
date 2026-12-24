@@ -47,7 +47,8 @@ export function gutter(b: Builder) {
   b.prop("brickbit", -23.75, bed, 10.08);
   for (const [x, z, r] of LEAF_ROCKS) pebble(x, z, r, 0.1);
   b.box(-41, -39.6, bed - 0.05, bed + 0.05, z0, z1, F.CLIMB, "drainlip");
-  for (let i = 0; i < 6; i++) b.box(-39.62 - i * 0.16, -39.56 - i * 0.16, bed + 0.04, bed + 0.06, z0, z1, F.CLIMB, "grate");
+  for (let i = 0; i < 6; i++)
+    b.box(-39.62 - i * 0.16, -39.56 - i * 0.16, bed + 0.04, bed + 0.06, z0, z1, F.CLIMB, "grate");
   b.prop("drain", -40.05, bed + 0.05, mid);
   b.button(-19.2, 1.35, 9.93, 1);
   b.button(-29.4, 1.36, 9.75, 1);
