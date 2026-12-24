@@ -1,3 +1,6 @@
+import { CELL, COLS, LENGTH, ROWS, WIDTH } from "@khelghar/skyherd";
+import type * as THREE from "three";
+
 /** Shader pieces every material shares: the sky, the air between, and noise. */
 
 export const LIGHT = /* glsl */ `
@@ -59,18 +62,76 @@ vec3 flashLight(vec3 at, vec3 n) {
 }
 `;
 
-/** For three's own materials: swap its fog for the valley's air. */
+/** How many clouds can shade the ground at once. */
+export const SHADES = 14;
+
+/** Needs LIGHT before it. */
+export const GROUND = /* glsl */ `
+uniform sampler2D uTops, uGreen, uGrain;
+uniform vec4 uShade[${SHADES}];
+uniform vec4 uLand;
+
+/** Sunlight that gets here, past the mountains and the flock. */
+float sunAt(vec3 p) {
+  vec2 uv = (p.xz / ${CELL.toFixed(1)} + .5) / vec2(${COLS}., ${ROWS}.);
+  float top = texture2D(uTops, uv).r;
+  float s = smoothstep(-3., 5., p.y - top + 2.);
+  for (int i = 0; i < ${SHADES}; i++) {
+    vec4 c = uShade[i];
+    if (c.w <= 0.) continue;
+    float up = (c.y - p.y);
+    if (up < -c.w * .5) continue;
+    vec2 at = c.xz - uSun.xz / max(uSun.y, .2) * up;
+    float d = length(p.xz - at) / c.w;
+    s *= 1. - .78 * smoothstep(1.25, .35, d) * smoothstep(-.5 * c.w, .5 * c.w, up);
+  }
+  return s;
+}
+float greenAt(vec2 xz) { return texture2D(uGreen, xz / vec2(${WIDTH}., ${LENGTH}.)).r; }
+`;
+
+/** The sea of clouds as seen where it meets something, and to the horizon. Needs uGrain. */
+export const SEAGLSL = /* glsl */ `
+vec3 seaAt(vec3 p) {
+  vec2 q = p.xz + vec2(uTime * 2.2, uTime * .8);
+  float a = texture2D(uGrain, q / 1900.).r, b = texture2D(uGrain, q / 610. + .3).g, c = texture2D(uGrain, q / 170. + .7).b;
+  float h = a * .5 + b * .32 + c * .18;
+  // Lit from the sun's side: compare with the height a little nearer to it.
+  vec2 s = normalize(uSun.xz + .0001) * 55.;
+  float h2 = texture2D(uGrain, (q + s) / 1900.).r * .5 + texture2D(uGrain, (q + s) / 610. + .3).g * .32 + texture2D(uGrain, (q + s * .5) / 170. + .7).b * .18;
+  float lit = clamp(.55 + (h - h2) * 5.5, 0., 1.);
+  vec3 shade = mix(uHaze * vec3(.62, .66, .78), uSea * .8, .25 + .4 * h);
+  vec3 col = mix(shade, uSea * (vec3(.7) + uSunColour * .075), lit * smoothstep(.2, .7, h));
+  return throughAir(col, p);
+}
+`;
+
+type Program = { uniforms: object; fragmentShader: string; vertexShader: string };
+
+/** Cotangent frame from the screen, so meshes needn't carry tangents. */
+export const BUMP = /* glsl */ `
+vec3 bumped(vec2 uv, vec2 xy) {
+  vec3 p = -vViewPosition;
+  vec3 q0 = dFdx(p), q1 = dFdy(p);
+  vec2 s0 = dFdx(uv), s1 = dFdy(uv);
+  vec3 N = normal;
+  vec3 a = cross(q1, N), b = cross(N, q0);
+  vec3 T = a * s0.x + b * s1.x, B = a * s0.y + b * s1.y;
+  float k = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-12));
+  float z = sqrt(max(1. - dot(xy, xy), .04));
+  return normalize(T * (xy.x * k) - B * (xy.y * k) + N * z);
+}
+`;
+
+/**
+ * Gives one of three's own materials the valley's air, mountain and cloud
+ * shadows, and lightning.
+ */
 export function withAir(
-  m: {
-    onBeforeCompile: (
-      s: { uniforms: object; fragmentShader: string; vertexShader: string },
-      r: never,
-    ) => void;
-    customProgramCacheKey: () => string;
-  },
+  m: THREE.Material,
   uniforms: object,
   key: string,
-  extra?: (s: { uniforms: object; fragmentShader: string; vertexShader: string }) => void,
+  extra?: (s: Program) => void,
 ) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
@@ -85,11 +146,18 @@ export function withAir(
   vAt = (modelMatrix * airAt).xyz;`,
       );
     s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying vec3 vAt;\n${LIGHT}`)
+      .replace("#include <common>", `#include <common>\nvarying vec3 vAt;\n${LIGHT}\n${GROUND}`)
+      .replace(
+        "#include <lights_fragment_end>",
+        `#include <lights_fragment_end>
+float sunny = sunAt(vAt);
+reflectedLight.directDiffuse *= sunny;
+reflectedLight.directSpecular *= sunny;`,
+      )
       .replace(
         "#include <opaque_fragment>",
         `outgoingLight += diffuseColor.rgb * flashLight(vAt, inverseTransformDirection(normal, viewMatrix));
-  outgoingLight = throughAir(outgoingLight, vAt);
+outgoingLight = throughAir(outgoingLight, vAt);
 #include <opaque_fragment>`,
       );
     extra?.(s);

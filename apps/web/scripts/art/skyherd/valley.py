@@ -3,8 +3,8 @@
 
   python valley.py <public/models/skyherd folder> [preview.png]
 
-Writes valley.bin (heights, deflated; the rules and the picture both read it)
-and ground.png (forest, fields, open sky, river; the picture only).
+Writes valley.bin (heights, deflated; the rules and the picture both read it),
+ground.webp (forest, fields, open sky, river) and river.json for the picture.
 x runs east 0..2048 m, z south 0..4096 m, one sample every 4 m.
 """
 
@@ -338,8 +338,27 @@ open(f"{OUT}/valley.bin", "wb").write(data)
 print("valley.bin", len(data) // 1024, "KB")
 
 course = np.clip(1 - dist / 90, 0, 1)
-g = np.stack([wood, np.clip(fields, 0, 1), sky, np.where(inlake, 1, course)], -1)
-Image.fromarray((np.clip(g, 0, 1) * 255 + 0.5).astype(np.uint8)[:1024, :512]).save(f"{OUT}/ground.png")
+# Two pictures side by side, with nothing in the alpha a browser could spoil.
+g = np.stack([wood, np.clip(fields, 0, 1), sky, np.where(inlake, 1, course), np.zeros_like(h), np.zeros_like(h)], -1)
+g = (np.clip(g, 0, 1) * 255 + 0.5).astype(np.uint8)[:1024, :512]
+Image.fromarray(np.concatenate([g[..., :3], g[..., 3:]], 1)).save(f"{OUT}/ground.webp", quality=88)
+
+# The river's surface, for drawing: x, z, height, half its width.
+run_z = np.concatenate([np.arange(130, 4036, 9.0), np.arange(4036, 4110, 6.0)])
+river = []
+for z in run_z:
+    x = float(bed_x(z))
+    j, i = int(min(z, 4096) / 4), int(x / 4)
+    y = float(bed_y(z)) - (3.2 + 1.8 * float(smooth(1000, 3000, z))) + 1.7
+    for cx, cz, rx, rz, level, _ in LAKES.values():
+        if np.hypot((x - cx) / rx, (z - cz) / rz) < 1.08:
+            y = level
+    if z > 4030:
+        y = river[-1][2] - (z - 4028) * 0.42 if z < 4045 else river[-1][2] - 26
+    river.append([round(x, 1), round(float(z), 1), round(y, 2), round(float(half[min(j, D - 1), i]) * 1.25, 1)])
+for a, b in zip(river, river[1:]):
+    b[2] = min(a[2], b[2])
+json.dump(river, open(f"{OUT}/river.json", "w"), separators=(",", ":"))
 json.dump({k: [round(float(h[int(z / 4), int(x / 4)]), 1) for x, z in [v[:2]]] for k, v in SITES.items()}, sys.stdout)
 
 if len(sys.argv) > 2:
