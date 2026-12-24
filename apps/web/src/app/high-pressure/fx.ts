@@ -451,8 +451,9 @@ class Bits {
   readonly mesh: THREE.Mesh;
   private a: Float32Array;
   private b: Float32Array;
+  private c: Float32Array;
   private geo = new THREE.InstancedBufferGeometry();
-  list: { x: number; y: number; z: number; vx: number; vy: number; vz: number; age: number; life: number; size: number; fire: number }[];
+  list: { x: number; y: number; z: number; vx: number; vy: number; vz: number; age: number; life: number; size: number; fire: number; r: number; g: number; b: number }[];
   private next = 0;
   readonly material: THREE.ShaderMaterial;
 
@@ -462,23 +463,27 @@ class Bits {
   ) {
     this.a = new Float32Array(most * 4);
     this.b = new Float32Array(most * 4);
+    this.c = new Float32Array(most * 4);
     this.geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
     this.geo.setIndex([0, 1, 2, 0, 2, 3]);
     for (const [n, d] of [
       ["iA", this.a],
       ["iB", this.b],
+      ["iC", this.c],
     ] as const) {
       const at = new THREE.InstancedBufferAttribute(d, 4);
       at.setUsage(THREE.DynamicDrawUsage);
       this.geo.setAttribute(n, at);
     }
-    this.list = Array.from({ length: most }, () => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, age: 9, life: 1, size: 0.02, fire: 0 }));
+    this.list = Array.from({ length: most }, () => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, age: 9, life: 1, size: 0.02, fire: 0, r: 0, g: 0, b: 0 }));
     this.material = new THREE.ShaderMaterial(
       over({
         uniforms: { ...shared },
         vertexShader: /* glsl */ `
 attribute vec4 iA;
 attribute vec4 iB;
+attribute vec4 iC;
+varying vec4 vC;
 varying vec2 vQ;
 varying float vFire;
 varying vec3 vPos;
@@ -492,12 +497,14 @@ void main() {
   vec3 p = iA.xyz + s * position.x * w + dir * position.y * (w + l);
   vQ = position.xy;
   vFire = iB.w;
+  vC = iC;
   vPos = p;
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
 }`,
         fragmentShader: /* glsl */ `
 ${AIR}
 varying vec2 vQ;
+varying vec4 vC;
 varying float vFire;
 varying vec3 vPos;
 void main() {
@@ -508,6 +515,7 @@ void main() {
   float a;
   if (vFire > 0.0) {
     c = mix(vec3(1.4, 0.18, 0.01), vec3(3.6, 1.7, 0.45), vFire * k);
+    if (vC.a > 0.5) c = vC.rgb * (1.2 + 2.0 * vFire * k) + vec3(0.6 * k * vFire);
     a = k * vFire;
     gl_FragColor = vec4(tone(c) * a, a * 0.3);
   } else {
@@ -523,7 +531,7 @@ void main() {
     this.mesh.renderOrder = 7;
   }
 
-  throw(x: number, y: number, z: number, vx: number, vy: number, vz: number, life: number, size: number, fire = 0) {
+  throw(x: number, y: number, z: number, vx: number, vy: number, vz: number, life: number, size: number, fire = 0, colour?: readonly number[]) {
     const q = this.list[this.next];
     this.next = (this.next + 1) % this.most;
     q.x = x;
@@ -536,6 +544,9 @@ void main() {
     q.life = life;
     q.size = size;
     q.fire = fire;
+    q.r = colour ? colour[0] : -1;
+    q.g = colour ? colour[1] : 0;
+    q.b = colour ? colour[2] : 0;
   }
 
   update(dt: number) {
@@ -563,10 +574,14 @@ void main() {
       this.b[i + 1] = q.vy;
       this.b[i + 2] = q.vz;
       this.b[i + 3] = q.fire > 0 ? Math.min(1, left * 1.6) : 0;
+      this.c[i] = q.r;
+      this.c[i + 1] = q.g;
+      this.c[i + 2] = q.b;
+      this.c[i + 3] = q.r >= 0 ? 1 : 0;
     }
     this.geo.instanceCount = n;
     this.mesh.visible = n > 0;
-    for (const k of ["iA", "iB"]) (this.geo.attributes[k] as THREE.InstancedBufferAttribute).needsUpdate = true;
+    for (const k of ["iA", "iB", "iC"]) (this.geo.attributes[k] as THREE.InstancedBufferAttribute).needsUpdate = true;
   }
 
   dispose() {
@@ -683,6 +698,20 @@ export class Fx {
     // Off a wall it bursts outwards; off the floor it stands up.
     q.turn = n.y > 0.5 ? (Math.random() - 0.5) * 0.3 : Math.random() * 6.28;
     q.fade = foam ? 1 : 0.8;
+  }
+
+  /** A shell goes up: a ball of coloured streaks. */
+  burst(p: Vec, colour: readonly number[], power: number) {
+    const n = Math.min(70, Math.floor(this.size.bits * 0.35));
+    for (let i = 0; i < n; i++) {
+      const u = Math.random() * 2 - 1;
+      const a = Math.random() * 6.28;
+      const r = Math.sqrt(1 - u * u);
+      const s = 5 + power * 3.5 * (0.7 + Math.random() * 0.4);
+      this.bits.throw(p.x, p.y + 0.4, p.z, r * Math.cos(a) * s, u * s + 2.5, r * Math.sin(a) * s, 0.9 + Math.random() * 0.8, 0.045, 1, colour);
+    }
+    for (let i = 0; i < 7; i++)
+      this.smoke({ x: p.x, y: p.y + 0.5, z: p.z }, { size: 1.6, up: 1.6, life: 2.6, fade: 0.6, grey: 0.7, push: { x: (Math.random() - 0.5) * 5, y: Math.random() * 2, z: (Math.random() - 0.5) * 5 } });
   }
 
   sparks(p: Vec, n: number, speed: number) {
