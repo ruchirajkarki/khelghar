@@ -306,7 +306,7 @@ def sink():
 
 def pool():
     p = PLACES["pool"]
-    a = plain("vinyl_blue", "#3a8fc0", 0.22, 0.05, 2, 0.12, "#123a56", 0.35)
+    a = plain("vinyl_blue", "#3a8fc0", 0.22, 0.05, 2, 0.12, "#123a56", 0.1)
     b = plain("vinyl_red", "#d9483a", 0.22, 0.05, 2, 0.12, "#561611", 0.35)
     y_ = plain("vinyl_yellow", "#efc13e", 0.22, 0.05, 2, 0.12, "#6b4e10", 0.35)
     s = Nodes("floor")
@@ -321,7 +321,7 @@ def pool():
     shell("shell", floor_, p, prof, 88)
     for k, (h, m) in enumerate(((-1.75, a), (-0.2, y_), (1.35, b))):
         r = 0.82
-        pr = [(-r + r * math.cos(t) * 0.98, h + r * math.sin(t)) for t in np.linspace(0, TAU, 15)]
+        pr = [(-r + 0.12 + r * math.cos(t) * 0.98, h + r * math.sin(t)) for t in np.linspace(0, TAU, 15)]
         o = shell("rings", m, p, pr, 88, cap=False)
         # Puckers along the seams.
         from mathutils import noise as mn

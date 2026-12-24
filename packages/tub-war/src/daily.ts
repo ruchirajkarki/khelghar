@@ -112,8 +112,8 @@ export function shelfBattle(slot: number): Daily {
     forces.rain = 18;
     if (twist < 0.6)
       things.push(
-        { kind: "bomb", x: -2.4, z: 0.4, side: "none" },
-        { kind: "bomb", x: 2.4, z: 0.4, side: "none" },
+        { kind: "bomb", x: -2.4, z: -0.8, side: "none" },
+        { kind: "bomb", x: 2.4, z: -0.8, side: "none" },
       );
   } else if (place === "fountain") {
     forces.swirl = twist < 0.5 ? 1.4 : -1.4;
@@ -141,7 +141,8 @@ export function shelfBattle(slot: number): Daily {
       par: 80 + waves.length * 8,
       trick: "double",
       seed: slot * 31 + 7,
-      luck: 1.7,
+      // Waves come straight back in the small round barrel, and dishes crowd the sink.
+      luck: place === "barrel" ? 2.6 : place === "sink" ? 2.2 : 1.7,
       foes: 1.2,
     },
   };

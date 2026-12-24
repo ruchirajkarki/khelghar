@@ -274,8 +274,6 @@ export class Battle {
   private ids = 0;
   private readonly r: Rng;
   private lastSunkAt = -99;
-  private drinkIn = 0;
-  private seaT = 2;
   seaPhase = -1;
   private seaLeft = 0;
   private seaRest = 3;
