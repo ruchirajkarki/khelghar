@@ -344,17 +344,40 @@ export class Stage {
         if (!this.gone) console.warn("Slipaway: a room didn't load", a, e);
       }
     }
-    if (this.q.fine && !this.gone) {
-      const [a, b] = await Promise.all([
-        this.assets.texture("surfaces-1024-colour"),
-        this.assets.texture("surfaces-1024-relief"),
-      ]);
-      if (this.gone) return;
-      this.shared.u.uSurfA.value = a;
-      this.shared.u.uSurfB.value = b;
-      this.assets.drop("surfaces-512-colour");
-      this.assets.drop("surfaces-512-relief");
+    await this.finer();
+  }
+
+  /** Sharper surfaces, on machines that can carry them. */
+  private async finer() {
+    if (!this.q.fine || this.fine || this.gone) return;
+    this.fine = true;
+    const [a, b] = await Promise.all([
+      this.assets.texture("surfaces-1024-colour"),
+      this.assets.texture("surfaces-1024-relief"),
+    ]);
+    if (this.gone) return;
+    this.shared.u.uSurfA.value = a;
+    this.shared.u.uSurfB.value = b;
+    this.assets.drop("surfaces-512-colour");
+    this.assets.drop("surfaces-512-relief");
+  }
+  private fine = false;
+
+  /** Draw more or less from now on, without stopping. */
+  adjust(level: Level) {
+    if (level === this.level) return;
+    this.level = level;
+    this.q = QUALITY[level];
+    for (const l of [this.key, this.spot]) {
+      l.shadow.mapSize.setScalar(this.q.shadow);
+      l.shadow.map?.dispose();
+      l.shadow.map = null;
     }
+    this.spot.castShadow = this.q.torch;
+    this.slow = 0;
+    this.frames = 0;
+    this.fit();
+    void this.finer().catch(() => {});
   }
 
   private async people() {
@@ -774,7 +797,9 @@ export class Stage {
     if (this.slow > 0.62 && this.level !== "low") {
       this.slow = 0;
       this.frames = 0;
-      this.hooks.onSlow(this.level === "high" ? "medium" : "low");
+      const to = this.level === "high" ? "medium" : "low";
+      this.adjust(to);
+      this.hooks.onSlow(to);
     }
   }
 
