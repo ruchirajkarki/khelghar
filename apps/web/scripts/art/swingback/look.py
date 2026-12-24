@@ -87,7 +87,7 @@ def gather(path, only="", pose=""):
             else:
                 v = v + world[i][:3, 3]
             uv = acc(a["TEXCOORD_0"]) if "TEXCOORD_0" in a else np.zeros((len(v), 2), F)
-            shade = acc(a["COLOR_0"])[:, 0] if "COLOR_0" in a else np.ones(len(v), F)
+            shade = acc(a["COLOR_0"])[:, :2] if "COLOR_0" in a else np.ones((len(v), 2), F)
             out.append((v.astype(F), nn.astype(F), uv, shade, acc(p["indices"]).reshape(-1, 3).astype(np.int64), j["materials"][p["material"]]["name"]))
     return out
 
@@ -151,7 +151,7 @@ def tone(x):
 
 
 MAPS = {"gibbon-fur": "gibbon"}
-TILED = {"bark", "moss", "bone", "hide", "vine"}
+LAYERS = ["hide", "moss", "litter", "mud", "rock", "bark", "vine", "bone"]
 
 
 def view(parts, maps, az, el, zoom, at=None, W=700, H=700):
@@ -191,7 +191,8 @@ def view(parts, maps, az, el, zoom, at=None, W=700, H=700):
         nn = (n[T] * B).sum(1)
         nn /= np.maximum(np.linalg.norm(nn, axis=1, keepdims=True), 1e-9)
         q = (uv[T] * B).sum(1)
-        ss = (sh[T] * B[..., 0]).sum(1)
+        ss = (sh[T][..., 0] * B[..., 0]).sum(1)
+        mm = (sh[T][..., 1] * B[..., 0]).sum(1)
         look = eye - p
         look /= np.linalg.norm(look, axis=1, keepdims=True)
         rgb, rough, ao, thin = np.full((len(p), 3), 0.4), np.full(len(p), 0.8), 1.0, 0.0
@@ -202,6 +203,11 @@ def view(parts, maps, az, el, zoom, at=None, W=700, H=700):
             rgb, s = A[iy, ix, :3].copy(), Bm[iy % Bm.shape[0], ix % Bm.shape[1]]
             if mat.startswith("gibbon"):
                 rgb *= 1 - A[iy, ix, 3:4] * (1 - tint)
+            if "." in mat:
+                A2, B2, _ = maps["+" + mat]
+                k = np.clip((mm * 1.6 - 0.3 + (A2[iy, ix, 3] - A[iy, ix, 3]) * 0.6) * 2, 0, 1)[:, None]
+                rgb = rgb * (1 - k) + A2[iy, ix, :3] * k
+                s = s * (1 - k) + B2[iy, ix] * k
             thin = 0.5 if leaf else 0.0
             rough, ao = s[:, 2], s[:, 3]
             if "fur" not in mat:
@@ -246,14 +252,19 @@ def view(parts, maps, az, el, zoom, at=None, W=700, H=700):
 
 def maps_of(folder, parts):
     maps = {}
-    for *_, mat in parts:
+    names = {p[-1] for p in parts}
+    names |= {"+" + n for n in names if "." in n}
+    for mat in sorted(names):
         f = MAPS.get(mat, mat)
+        q = mat.strip("+").split(".")
+        if q[0] in LAYERS:
+            f = f"layer_{LAYERS.index(q[1] if mat[0] == '+' else q[0])}"
         if mat in maps or not os.path.exists(f"{folder}/{f}_a.png"):
             continue
         A = np.asarray(Image.open(f"{folder}/{f}_a.png").convert("RGBA"), F) / 255
         B = np.asarray(Image.open(f"{folder}/{f}_b.png").convert("RGBA"), F) / 255
         A = np.concatenate([srgb_in(A[..., :3]), A[..., 3:]], -1).astype(F)
-        maps[mat] = (A, B, mat.startswith("leaf"))
+        maps[mat] = (A, B, mat.startswith("lea"))
     return maps
 
 

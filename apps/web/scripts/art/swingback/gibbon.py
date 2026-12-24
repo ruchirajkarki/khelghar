@@ -68,6 +68,8 @@ def body():
     # Eyes: set a little forward in their sockets.
     b.cut(ellipsoid(EYE + (0.022, 0.002, 0), (0.038, 0.038, 0.05)), 0.035, True)
     b.add(ellipsoid(EYE - (0.006, 0, 0), (0.05, 0.05, 0.051)), "head", 0.006, True)
+    b.add(limb([EYE + (-0.012, 0.047, -0.05), EYE + (0.022, 0.044, 0.0), EYE + (-0.02, 0.038, 0.05)], [0.017, 0.019, 0.015]), "head", 0.012, True)
+    b.add(limb([EYE + (-0.008, -0.045, -0.045), EYE + (0.018, -0.044, 0.0), EYE + (-0.02, -0.036, 0.048)], [0.014, 0.014, 0.012]), "head", 0.012, True)
     # Arms: long, sinewy under long fur.
     b.add(limb([(0.0, 1.0, 0.27), (-0.015, 1.0, 0.7), (-0.02, 1.0, 1.2)], [0.135, 0.108, 0.08]), "arm", 0.09, True)
     b.add(limb([(-0.02, 1.0, 1.2), (-0.01, 1.0, 1.5), (0.0, 1.0, 2.2)], [0.086, 0.098, 0.048]), "fore", 0.06, True)
@@ -93,10 +95,10 @@ def body():
         bare = bareness(p)
         q = np.stack([p[:, 0] * 24, p[:, 1] * 24, p[:, 2] * 24], 1)
         tuft = ridged(q * (1, 0.35, 1), 1.0, 2, 5) * 0.006 + fbm(p, 9, 2, 3) * 0.012
-        crease = ridged(p, 34, 2, 9) * 0.0018 + fbm(p, 80, 2, 4) * 0.0007
+        crease = ridged(p, 34, 2, 9) * 0.0007 + fbm(p, 60, 2, 4) * 0.0009
         z = np.abs(p[:, 2])
         eye = np.linalg.norm(p * (1, 1, 0) + np.stack([0 * z, 0 * z, z], 1) - EYE, axis=1)
-        return (tuft * (1 - bare) + crease * bare) * smooth(0.05, 0.075, eye)
+        return (tuft * (1 - bare) + crease * bare) * smooth(0.05, 0.08, eye)
 
     b.detail = detail
     return b
@@ -156,13 +158,13 @@ def paint(p, n):
     q = np.stack([p[:, 0], p[:, 1], z], 1) - EYE
     eye = np.linalg.norm(q, axis=1)
     look = np.sqrt(q[:, 1] ** 2 + (q[:, 2] - 0.0) ** 2)
-    ball = smooth(0.058, 0.052, eye) * smooth(0.3, 0.305, p[:, 0])
-    iris = mix(lin("#5a3417"), lin("#26130a"), smooth(0.014, 0.036, look))
+    ball = smooth(0.056, 0.0515, eye) * smooth(0.046, 0.04, look) * smooth(0.3, 0.305, p[:, 0])
+    iris = mix(lin("#472711"), lin("#1c0e07"), smooth(0.014, 0.036, look))
     iris = mix(iris, lin("#120a06"), smooth(0.036, 0.044, look))
-    iris = mix(np.zeros(3) + 0.004, iris, smooth(0.0185, 0.0215, look))
+    iris = mix(np.zeros(3) + 0.004, iris, smooth(0.021, 0.025, look))
     rgb = mix(rgb, iris, ball)
     rim = smooth(0.075, 0.056, eye) * (1 - ball) * face(p)
-    rgb = mix(rgb, lin("#17110f"), rim * 0.8)
+    rgb = mix(rgb, lin("#17110f"), rim * 0.45)
     rough = 0.95 - bare * 0.4
     rough = np.where(ball > 0.5, 0.08, rough)
     # How much of the family's colour goes here.
@@ -193,16 +195,21 @@ def length(p):
     l = np.full(len(p), 0.15, F)
     l = np.where((a > 0.35) & (a < 2.1), 0.145 - 0.03 * smooth(1.2, 2.1, a), l)
     head = smooth(1.22, 1.32, p[:, 1]) * (a < 0.4)
-    l = l * (1 - head * 0.35)
+    l = l * (1 - head * 0.5)
     l = np.where((a > 2.1), 0.07, l)
     l = np.where(p[:, 1] < -1.0, 0.07, l)
     return l * (1 - 0.65 * face(p))
 
 
 def main():
+    import time
+
+    t0 = time.time()
+    say = lambda w: print(w, round(time.time() - t0), "s", flush=True)
     b = body()
     faces = 5000 if DRAFT else 8600
     v, t = mesh_field(b.field, (-0.5, -1.45, -2.98), (0.6, 1.85, 2.98), 0.022 if DRAFT else 0.016, 60000)
+    say('meshed')
     # Keep more triangles in the face and hands than in what fur hides.
     import fast_simplification
 
@@ -222,8 +229,10 @@ def main():
     fn = np.cross(m.v[m.t[:, 1]] - m.v[m.t[:, 0]], m.v[m.t[:, 2]] - m.v[m.t[:, 0]])
     if (np.einsum("ij,ij->i", fn, gradient(b.base, c)) > 0).mean() < 0.5:
         m.t = m.t[:, ::-1]
+    say('unwrapped')
     look = paint
     a, s, _ = bake(m, SIZE, b.field, look, reach=0.16)
+    say("baked")
     save_maps(OUT, "gibbon", a, s)
 
     g = Gltf()

@@ -111,7 +111,7 @@ def surfaces():
     c = c * (1 - 0.18 * (stain > 0.62))[..., None] if False else c
     low = gaussian_filter(h, 7, mode="wrap") - h
     save(0, c, h, relief(h, 5.0), np.clip(0.78 - 0.2 * h + 0.06 * fine, 0, 1), np.clip(1 - np.maximum(low, 0) * 3.2, 0.2, 1))
-    photo(1, "Moss002", keep=0.95, level=0.085, tint=(0.98, 1.12, 0.6))
+    photo(1, "Moss002", keep=0.62, level=0.075, tint=(1.08, 1.05, 0.62))
     photo(2, "forrest_ground_01", keep=1.0, level=0.12, tint=(1.0, 1.0, 0.85))
     photo(3, "brown_mud_03", keep=1.1, level=0.1, tint=(1.12, 1.0, 0.86))
     photo(4, "mossy_rock", keep=0.9, level=0.17)

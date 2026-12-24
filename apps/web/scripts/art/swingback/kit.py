@@ -15,6 +15,7 @@ import struct
 import fast_simplification
 import numpy as np
 import xatlas
+from numba import njit
 from PIL import Image
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 from scipy.spatial import cKDTree
@@ -26,27 +27,37 @@ F = np.float32
 # --- Noise --------------------------------------------------------------------
 
 
-def _hash(i, j, k, seed):
+@njit(cache=True)
+def _h(i, j, k, seed):
     n = (i * 374761393 + j * 668265263 + k * 2147483647 + seed * 1274126177) & 0xFFFFFFFF
     n = ((n ^ (n >> 13)) * 1103515245) & 0xFFFFFFFF
     n = ((n ^ (n >> 15)) * 2246822519) & 0xFFFFFFFF
-    return ((n ^ (n >> 16)) / 2147483648.0 - 1.0).astype(F)
+    return (n ^ (n >> 16)) / 2147483648.0 - 1.0
+
+
+@njit(cache=True)
+def _noise(p, sx, sy, sz, seed):
+    out = np.empty(len(p), np.float32)
+    for m in range(len(p)):
+        x, y, z = p[m, 0] * sx, p[m, 1] * sy, p[m, 2] * sz
+        i, j, k = int(np.floor(x)), int(np.floor(y)), int(np.floor(z))
+        u, v, w = x - i, y - j, z - k
+        u = u * u * u * (u * (u * 6 - 15) + 10)
+        v = v * v * v * (v * (v * 6 - 15) + 10)
+        w = w * w * w * (w * (w * 6 - 15) + 10)
+        t = 0.0
+        for a in range(2):
+            for b in range(2):
+                for c in range(2):
+                    t += (u if a else 1 - u) * (v if b else 1 - v) * (w if c else 1 - w) * _h(i + a, j + b, k + c, seed)
+        out[m] = t
+    return out
 
 
 def noise(p, scale=1.0, seed=0):
     """Smooth noise, about -1 to 1. scale may be one number or three."""
-    q = p * np.asarray(scale, F)
-    f = np.floor(q)
-    i = f.astype(np.int64)
-    t = (q - f).astype(F)
-    t = t * t * t * (t * (t * 6 - 15) + 10)
-    out = 0
-    for dx in (0, 1):
-        for dy in (0, 1):
-            for dz in (0, 1):
-                w = (t[:, 0] if dx else 1 - t[:, 0]) * (t[:, 1] if dy else 1 - t[:, 1]) * (t[:, 2] if dz else 1 - t[:, 2])
-                out = out + w * _hash(i[:, 0] + dx, i[:, 1] + dy, i[:, 2] + dz, seed)
-    return out
+    s = np.broadcast_to(np.asarray(scale, np.float64), (3,))
+    return _noise(np.ascontiguousarray(p, np.float64), s[0], s[1], s[2], int(seed))
 
 
 def fbm(p, scale=1.0, octaves=4, seed=0, gain=0.5):
@@ -67,21 +78,34 @@ def ridged(p, scale=1.0, octaves=4, seed=0, gain=0.5):
     return out
 
 
+@njit(cache=True)
+def _cells(p, sx, sy, sz, seed):
+    A = np.empty(len(p), np.float32)
+    B = np.empty(len(p), np.float32)
+    for m in range(len(p)):
+        x, y, z = p[m, 0] * sx, p[m, 1] * sy, p[m, 2] * sz
+        i, j, k = int(np.floor(x)), int(np.floor(y)), int(np.floor(z))
+        a = b = 81.0
+        for dx in range(-1, 2):
+            for dy in range(-1, 2):
+                for dz in range(-1, 2):
+                    I, J, K = i + dx, j + dy, k + dz
+                    X = I + _h(I, J, K, seed + 1) * 0.5 + 0.5 - x
+                    Y = J + _h(I, J, K, seed + 2) * 0.5 + 0.5 - y
+                    Z = K + _h(I, J, K, seed + 3) * 0.5 + 0.5 - z
+                    d = X * X + Y * Y + Z * Z
+                    if d < a:
+                        a, b = d, a
+                    elif d < b:
+                        b = d
+        A[m], B[m] = np.sqrt(a), np.sqrt(b)
+    return A, B
+
+
 def cells(p, scale=1.0, seed=0):
     """Distance to the nearest two of a scatter of points: (nearest, second)."""
-    q = p * np.asarray(scale, F)
-    f = np.floor(q).astype(np.int64)
-    a = np.full(len(p), 9, F)
-    b = np.full(len(p), 9, F)
-    for dx in (-1, 0, 1):
-        for dy in (-1, 0, 1):
-            for dz in (-1, 0, 1):
-                c = f + (dx, dy, dz)
-                o = np.stack([_hash(c[:, 0], c[:, 1], c[:, 2], seed + s) * 0.5 + 0.5 for s in (1, 2, 3)], 1)
-                d = np.linalg.norm(c + o - q, axis=1).astype(F)
-                b = np.where(d < a, a, np.minimum(b, d))
-                a = np.minimum(a, d)
-    return a, b
+    s = np.broadcast_to(np.asarray(scale, np.float64), (3,))
+    return _cells(np.ascontiguousarray(p, np.float64), s[0], s[1], s[2], int(seed))
 
 
 def smooth(a, b, x):
@@ -97,39 +121,72 @@ def mix(a, b, t):
 # --- Shapes -------------------------------------------------------------------
 
 
+@njit(cache=True)
+def _shape(px, py, pz, kind, q):
+    if kind == 0:
+        x, y, z = px - q[0], py - q[1], pz - q[2]
+        x, y = x * q[6] + y * q[7], -x * q[7] + y * q[6]
+        a = np.sqrt((x / q[3]) ** 2 + (y / q[4]) ** 2 + (z / q[5]) ** 2)
+        b = np.sqrt((x / q[3] ** 2) ** 2 + (y / q[4] ** 2) ** 2 + (z / q[5] ** 2) ** 2)
+        return a * (a - 1) / max(b, 1e-6)
+    best = 1e3
+    n = int(q[0])
+    flat = q[1]
+    for i in range(n - 1):
+        o = 2 + i * 4
+        ax, ay, az, ra = q[o], q[o + 1], q[o + 2], q[o + 3]
+        bx, by, bz, rb = q[o + 4] - ax, q[o + 5] - ay, q[o + 6] - az, q[o + 7]
+        x, y, z = px - ax, py - ay, pz - az
+        t = (x * bx + y * by + z * bz) / (bx * bx + by * by + bz * bz)
+        t = 0.0 if t < 0 else 1.0 if t > 1 else t
+        x, y, z = x - t * bx, (y - t * by) / flat, z - t * bz
+        d = np.sqrt(x * x + y * y + z * z) - (ra + (rb - ra) * t)
+        best = min(best, d)
+    return best
+
+
+@njit(cache=True)
+def _one(p, kind, q, both):
+    out = np.empty(len(p), np.float32)
+    for m in range(len(p)):
+        out[m] = _shape(p[m, 0], p[m, 1], abs(p[m, 2]) if both else p[m, 2], kind, q)
+    return out
+
+
+@njit(cache=True)
+def _meld(p, d, kinds, starts, Q, melt, both, cut):
+    for m in range(len(p)):
+        x, y, z = p[m, 0], p[m, 1], p[m, 2]
+        a = d[m]
+        for s in range(len(kinds)):
+            e = _shape(x, y, abs(z) if both[s] else z, kinds[s], Q[starts[s] : starts[s + 1]])
+            k = melt[s]
+            if cut:
+                e = -e
+                h = max(k - abs(a - e), 0) / k
+                a = max(a, e) + h * h * k * 0.25
+            else:
+                h = max(k - abs(a - e), 0) / k
+                a = min(a, e) - h * h * k * 0.25
+        d[m] = a
+
+
+def _known(kind, q):
+    q = np.asarray(q, np.float64)
+    f = lambda p: _one(np.ascontiguousarray(p, np.float64), kind, q, False)
+    f.spec = (kind, q)
+    return f
+
+
 def ellipsoid(c, r, tilt=0.0):
     """An egg, tilted nose-up by `tilt` radians."""
-    c, r = np.asarray(c, F), np.asarray(r, F)
-    co, si = np.cos(tilt), np.sin(tilt)
-
-    def f(p):
-        q = p - c
-        if tilt:
-            q = np.stack([q[:, 0] * co + q[:, 1] * si, -q[:, 0] * si + q[:, 1] * co, q[:, 2]], 1)
-        k0 = np.linalg.norm(q / r, axis=1)
-        k1 = np.linalg.norm(q / (r * r), axis=1)
-        return k0 * (k0 - 1) / np.maximum(k1, 1e-6)
-
-    return f
+    return _known(0, [*c, *r, np.cos(tilt), np.sin(tilt)])
 
 
 def limb(points, radii, flat=1.0):
     """A tapering tube through points. flat < 1 squashes it top to bottom."""
-    P = np.asarray(points, F)
-    R = np.asarray(radii if np.ndim(radii) else [radii] * len(P), F)
-
-    def f(p):
-        best = np.full(len(p), 1e3, F)
-        for a, b, ra, rb in zip(P, P[1:], R, R[1:]):
-            ab = b - a
-            t = np.clip((p - a) @ ab / (ab @ ab), 0, 1)
-            q = p - (a + t[:, None] * ab)
-            if flat != 1.0:
-                q = q * np.array([1, 1 / flat, 1], F)
-            best = np.minimum(best, np.linalg.norm(q, axis=1) - (ra + (rb - ra) * t))
-        return best
-
-    return f
+    R = radii if np.ndim(radii) else [radii] * len(points)
+    return _known(1, [len(points), flat, *[x for a, r in zip(points, R) for x in (*a, r)]])
 
 
 class Body:
@@ -156,19 +213,25 @@ class Body:
         return lambda p: shape(np.stack([p[:, 0], p[:, 1], np.abs(p[:, 2])], 1))
 
     def base(self, p):
-        d = None
-        for shape, _, k, both in self.parts:
-            e = self._mirror(shape, both)(p)
-            if d is None:
-                d = e
-                continue
-            h = np.maximum(k - np.abs(d - e), 0) / k
-            d = np.minimum(d, e) - h * h * k * 0.25
-        for shape, k, both in self.cuts:
-            e = -self._mirror(shape, both)(p)
-            h = np.maximum(k - np.abs(d - e), 0) / k
-            d = np.maximum(d, e) + h * h * k * 0.25
-        return d
+        p = np.ascontiguousarray(p, np.float64)
+        d = np.full(len(p), 1e3)
+        for cut, items in ((False, [(s, k, b) for s, _, k, b in self.parts]), (True, self.cuts)):
+            i = 0
+            while i < len(items):
+                run = []
+                while i < len(items) and hasattr(items[i][0], "spec"):
+                    run.append(items[i])
+                    i += 1
+                if run:
+                    Q = [r[0].spec[1] for r in run]
+                    _meld(p, d, np.array([r[0].spec[0] for r in run]), np.cumsum([0] + [len(q) for q in Q]), np.concatenate(Q), np.array([r[1] for r in run], float), np.array([r[2] for r in run]), cut)
+                else:
+                    shape, k, both = items[i]
+                    i += 1
+                    e = self._mirror(shape, both)(p)
+                    h = np.maximum(k - np.abs(d - e), 0) / k
+                    d = np.minimum(d, e) - h * h * k * 0.25
+        return d.astype(F)
 
     def field(self, p):
         d = self.base(p)
@@ -193,15 +256,24 @@ def gradient(f, p, e=0.002):
     return g / np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9)
 
 
-def chunks(f, p, n=400_000):
+def chunks(f, p, n=40_000):
     return np.concatenate([f(p[i : i + n]) for i in range(0, len(p), n)])
 
 
 def mesh_field(f, lo, hi, step, faces, whole=True):
     lo, hi = np.asarray(lo, F), np.asarray(hi, F)
     n = np.ceil((hi - lo) / step).astype(int) + 1
-    g = np.stack(np.meshgrid(*[lo[i] + np.arange(n[i], dtype=F) * step for i in range(3)], indexing="ij"), -1).reshape(-1, 3)
-    d = chunks(f, g).reshape(n)
+    # A rough pass first: only what's near the surface is worked out finely.
+    k = 4
+    from scipy.ndimage import zoom
+
+    m = (n - 1) // k + 2
+    g = np.stack(np.meshgrid(*[lo[i] + np.arange(m[i], dtype=F) * step * k for i in range(3)], indexing="ij"), -1).reshape(-1, 3)
+    rough = chunks(f, g).reshape(m)
+    d = zoom(rough, (m * k - k + 1) / m, order=1, grid_mode=False)[: n[0], : n[1], : n[2]]
+    near = np.nonzero(np.abs(d) < step * k * 1.4)
+    p = np.stack(near, 1).astype(F) * step + lo
+    d[near] = chunks(f, p)
     v, t, _, _ = marching_cubes(d, 0.0, spacing=(step,) * 3)
     v = (v + lo).astype(F)
     t = t[:, ::-1].copy()
@@ -246,6 +318,9 @@ class Mesh:
         self.n = normals(self.v, self.t) if n is None else np.asarray(n, F)
         self.w = w
         self.thin = thin
+        # Tiled things only: how much of the second surface shows, and how far the wind moves it.
+        self.blend = np.zeros(len(self.v), F)
+        self.sway = np.zeros(len(self.v), F)
         self.shade = np.ones(len(self.v), F) if shade is None else np.asarray(shade, F)
 
     def moved(self, m=None, at=(0, 0, 0), flip=False):
@@ -254,7 +329,9 @@ class Mesh:
         ni = np.linalg.inv(m).T
         n = self.n @ ni.T
         n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
-        return Mesh(self.v @ np.asarray(m).T + np.asarray(at), t, self.uv, n, self.w, self.shade)
+        out = Mesh(self.v @ np.asarray(m).T + np.asarray(at), t, self.uv, n, self.w, self.shade)
+        out.blend, out.sway = self.blend, self.sway
+        return out
 
 
 def join(*ms):
@@ -263,7 +340,9 @@ def join(*ms):
         T.append(m.t + base)
         base += len(m.v)
     cat = lambda k: np.concatenate([getattr(m, k) for m in ms])
-    return Mesh(cat("v"), np.concatenate(T), cat("uv"), cat("n"), None if ms[0].w is None else cat("w"), cat("shade"))
+    out = Mesh(cat("v"), np.concatenate(T), cat("uv"), cat("n"), None if ms[0].w is None else cat("w"), cat("shade"))
+    out.blend, out.sway = cat("blend"), cat("sway")
+    return out
 
 
 def normals(v, t):
@@ -405,7 +484,11 @@ def bake(m, size, field=None, paint=None, ao=True, reach=0.12, bend=None):
         shade = np.clip(1 - occ, 0.12, 1)
     else:
         shade = np.ones(len(p), F)
-    look = paint(p, n)
+    bits = [paint(p[i : i + 40_000], n[i : i + 40_000]) for i in range(0, len(p), 40_000)]
+    look = {}
+    for k in bits[0]:
+        rows = [min(40_000, len(p) - i * 40_000) for i in range(len(bits))]
+        look[k] = np.concatenate([np.broadcast_to(np.asarray(x[k], F), (r, 3) if k == "rgb" else (r,)) for x, r in zip(bits, rows)])
     rgb = np.broadcast_to(look["rgb"], (len(p), 3))
     get = lambda k, d: np.broadcast_to(np.asarray(look.get(k, d), F), (len(p),))
     a = np.zeros((size, size, 4), F)
@@ -534,7 +617,7 @@ class Gltf:
                 "POSITION": self.acc(m.v.astype(F), "VEC3", 34962, True),
                 "NORMAL": self.acc(m.n.astype(F), "VEC3", 34962),
                 "TEXCOORD_0": self.acc(m.uv.astype(F) * (1, -1) + np.array((0, 1), F), "VEC2", 34962) if False else self.acc(np.stack([m.uv[:, 0], 1 - m.uv[:, 1]], 1).astype(F), "VEC2", 34962),
-                "COLOR_0": self.acc((np.clip(np.stack([m.shade] * 3 + [np.full_like(m.shade, m.thin)], 1), 0, 1) * 255).astype(np.uint8), "VEC4", 34962, normalized=True),
+                "COLOR_0": self.acc((np.clip(np.stack([m.shade, m.blend, m.sway, np.full_like(m.shade, m.thin)], 1), 0, 1) * 255).astype(np.uint8), "VEC4", 34962, normalized=True),
             }
             if bones is not None:
                 k, w = top4(m.w)
