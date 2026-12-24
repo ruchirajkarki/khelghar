@@ -261,7 +261,7 @@ function steerHome(r: Ride) {
   b.guide(r.land, 0);
 }
 
-export const HAUL = { clench: 0.95, warn: 0.32, soft: 1.75, drain: 0.95, slip: 0.2 };
+export const HAUL = { clench: 0.95, warn: 0.32, soft: 1.75, drain: 1.4, slip: 0.2 };
 
 export function heave(r: Ride, hands: Hands, dt: number) {
   const b = r.beasts[r.on];

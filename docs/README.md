@@ -39,6 +39,7 @@ before changing the game, and update the doc in the same change.
 | Echolight (blind bat, 3D)             | [echolight.md](echolight.md)               | Playable                |
 | Yatra (3D village adventure)          | [yatra.md](yatra.md)                       | Playable (first region) |
 | Dandi Biyo                            | [dandi-biyo.md](dandi-biyo.md)             | Playable                |
+| Sandhook                              | [sandhook.md](sandhook.md)                 | Playable                |
 | Drop the Pin: Nepal                   | [map-pin.md](map-pin.md)                   | Playable                |
 | Chariot Pull                          | [chariot-pull.md](chariot-pull.md)         | Playable                |
 | Khukuri Kingdoms (hill-fort strategy) | [khukuri-kingdoms.md](khukuri-kingdoms.md) | First playable slice    |

@@ -251,6 +251,16 @@ export const GAMES: GameInfo[] = [
     tags: ["arcade", "solo", "friends"],
   },
   {
+    slug: "sandhook",
+    name: "Sandhook",
+    tagline:
+      "Hook a beast the size of a ship, ride the dunes behind it on a board, climb aboard and pull the old iron out.",
+    status: "playable",
+    players: "Solo, a new beast to ride every day",
+    emoji: "🪝",
+    tags: ["solo", "arcade"],
+  },
+  {
     slug: "holi",
     name: "Holi Colour Battle",
     tagline: "Two teams, one Kathmandu square, three minutes. Splash colour and cover the ground.",
@@ -427,6 +437,7 @@ export const COUNTED_AT_START: ReadonlySet<string> = new Set([
   "legion-claim",
   "party-line",
   "pottery",
+  "sandhook",
   "teahouse-trail",
   "tihar-lights",
   "wobblekin",
