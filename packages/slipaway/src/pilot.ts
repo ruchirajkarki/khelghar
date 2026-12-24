@@ -5,7 +5,7 @@
  * how straight they steer, and how careful they are.
  */
 import { Camera } from "./camera";
-import { type Night, REACH } from "./night";
+import type { Night } from "./night";
 import { BODY, type Input, idle, Octo, STEP } from "./octo";
 import type { Person } from "./people";
 import type { AreaId } from "./plan";
@@ -63,8 +63,21 @@ export type Task =
   /** Leap off, and hang on whatever is above. */
   | { when: (n: Night) => boolean; tasks: Task[] };
 
+function turnNight(
+  night: Night,
+  camera: Camera,
+  inp: Input,
+  pick: string | null,
+  look: { dx: number; dy: number },
+  dt: number,
+) {
+  night.step(inp, pick, dt);
+  const cutaway = night.area === "vents" || night.body.pool?.id === "intake";
+  camera.update(night.body, { dx: look.dx, dy: look.dy, cutaway, calm: false }, dt);
+}
+
 export class Pilot {
-  readonly camera: Camera;
+  camera: Camera;
   private ways: Ways;
   private way: Way | null = null;
   private wi = 0;
@@ -140,9 +153,19 @@ export class Pilot {
     return false;
   }
 
-  /** One step: work out the thumbs, turn the camera, run the night. */
-  step(dt = STEP) {
-    const { night } = this;
+  private was = { caught: 0, area: "" };
+
+  /** What the thumbs do this step: `look` is the camera drag, `pick` a tap on a thing. */
+  wish(dt = STEP): { inp: Input; pick: string | null } {
+    const { night, was } = this;
+    if (night.caught !== was.caught) {
+      this.alarm = 0;
+      this.hiding = 0;
+      this.think = this.skill.think;
+    }
+    if (night.caught !== was.caught || night.area !== was.area) this.way = null;
+    was.caught = night.caught;
+    was.area = night.area;
     this.look.dx = 0;
     this.look.dy = 0;
     const inp = idle();
@@ -153,26 +176,13 @@ export class Pilot {
       if (p.area === night.area) this.closest = Math.max(this.closest, p.doubt);
     if (night.bucket <= 0 && !night.over) pick = this.decide(inp, dt);
     inp.looking = Math.abs(this.look.dx) + Math.abs(this.look.dy) > 1e-4;
-    const was = night.caught;
-    const area = night.area;
-    night.step(inp, pick, dt);
-    if (night.caught !== was) {
-      this.way = null;
-      this.alarm = 0;
-      this.hiding = 0;
-      this.think = this.skill.think;
-    }
-    if (area !== night.area) this.way = null;
-    this.camera.update(
-      night.body,
-      {
-        dx: this.look.dx,
-        dy: this.look.dy,
-        cutaway: night.area === "vents" || night.body.pool?.id === "intake",
-        calm: false,
-      },
-      dt,
-    );
+    return { inp, pick };
+  }
+
+  /** One step: work out the thumbs, run the night, turn the camera. */
+  step(dt = STEP) {
+    const { inp, pick } = this.wish(dt);
+    turnNight(this.night, this.camera, inp, pick, this.look, dt);
     return inp;
   }
 
@@ -661,28 +671,6 @@ export function errandTasks(night: Night): Task[] {
   return out;
 }
 
-export function playErrand(
-  night: Night,
-  skill: Skill,
-  seed = 1,
-  most = 900,
-): { trouble: string | null; pilot: Pilot } {
-  night.arms.plain = true;
-  let caught = night.caught;
-  let pilot = new Pilot(night, skill, errandTasks(night), seed);
-  while (!night.over && night.time < most) {
-    pilot.step();
-    if (night.caught !== caught || (pilot.done && night.bucket <= 0 && !night.over)) {
-      caught = night.caught;
-      const camera = pilot.camera;
-      pilot = new Pilot(night, skill, errandTasks(night), seed + Math.round(night.time));
-      Object.assign(pilot.camera, camera);
-    }
-    if (pilot.trouble) break;
-  }
-  return { trouble: pilot.trouble ?? (night.over ? null : "out of time"), pilot };
-}
-
 /** What a player who wants everybody out, and every coin, does in each room first. */
 const EVERYONE: Record<AreaId, Task[]> = {
   ...IN,
@@ -717,42 +705,85 @@ function everything(night: Night, area: AreaId, route: Route): Task[] {
   return [...EVERYONE[area], ...coins, ...rooms(route)[area]];
 }
 
-/** Plays one night from wherever it stands. */
+/** A simulated player for a whole night: a fresh plan for every room, and after every bucket. */
+export class Player {
+  pilot: Pilot;
+  hides = 0;
+  closest = 0;
+  private area: AreaId;
+  private caught: number;
+
+  constructor(
+    readonly night: Night,
+    readonly skill: Skill,
+    readonly route: Route,
+    readonly seed = 1,
+    /** Free everyone and pick up every coin on the way. */
+    readonly all = false,
+  ) {
+    night.arms.plain = true;
+    this.area = night.area;
+    this.caught = night.caught;
+    this.pilot = new Pilot(night, skill, this.plan(), seed);
+  }
+
+  private plan(): Task[] {
+    const { night, route } = this;
+    if (night.errand) return errandTasks(night);
+    return this.all ? everything(night, night.area, route) : rooms(route)[night.area];
+  }
+
+  wish(dt = STEP) {
+    const { night, pilot } = this;
+    const again = pilot.done && night.bucket <= 0 && !night.over;
+    const moved = night.area !== this.area && !night.errand;
+    if (moved || again || night.caught !== this.caught) {
+      this.area = night.area;
+      this.caught = night.caught;
+      this.hides += pilot.hides;
+      this.closest = Math.max(this.closest, pilot.closest);
+      this.pilot = new Pilot(night, this.skill, this.plan(), this.seed + Math.round(night.time));
+      this.pilot.camera = pilot.camera;
+    }
+    return this.pilot.wish(dt);
+  }
+
+  step(dt = STEP) {
+    const { inp, pick } = this.wish(dt);
+    turnNight(this.night, this.pilot.camera, inp, pick, this.pilot.look, dt);
+  }
+
+  get trouble() {
+    return this.pilot.trouble && !this.pilot.excused ? this.pilot.trouble : null;
+  }
+}
+
+export interface Played {
+  player: Player;
+  minutes: number;
+  hides: number;
+  closest: number;
+  /** Why it didn't get to the end, if it didn't. */
+  trouble: string | null;
+}
+
+/** Plays from wherever the night stands until it's over. */
 export function play(
   night: Night,
   skill: Skill,
-  route: Route,
+  route: Route = "vents-penguins",
   seed = 1,
   most = 3600,
   all = false,
-): { pilot: Pilot; minutes: number; trouble: string | null } {
-  const plan = (a: AreaId) => (all ? everything(night, a, route) : rooms(route)[a]);
-  let area: AreaId = night.area;
-  let pilot = new Pilot(night, skill, plan(area), seed);
-  const totals = { hides: 0, closest: 0 };
+): Played {
+  const player = new Player(night, skill, route, seed, all);
   const from = night.time;
-  let caught = night.caught;
-  night.arms.plain = true;
-  while (!night.over && night.time - from < most) {
-    pilot.step();
-    if (night.area !== area || (pilot.done && night.bucket <= 0) || night.caught !== caught) {
-      caught = night.caught;
-      area = night.area;
-      const camera = pilot.camera;
-      totals.hides += pilot.hides;
-      totals.closest = Math.max(totals.closest, pilot.closest);
-      pilot = new Pilot(night, skill, plan(area), seed + Math.round(night.time));
-      Object.assign(pilot.camera, camera);
-    }
-    if (pilot.trouble && !pilot.excused) break;
-  }
-  pilot.hides += totals.hides;
-  pilot.closest = Math.max(pilot.closest, totals.closest);
+  while (!night.over && night.time - from < most && !player.trouble) player.step();
   return {
-    pilot,
+    player,
     minutes: (night.time - from) / 60,
-    trouble: pilot.trouble ?? (night.over ? null : `ran out of time in ${night.area}`),
+    hides: player.hides + player.pilot.hides,
+    closest: Math.max(player.closest, player.pilot.closest),
+    trouble: player.trouble ?? (night.over ? null : `ran out of time in ${night.area}`),
   };
 }
-
-export { add, REACH };

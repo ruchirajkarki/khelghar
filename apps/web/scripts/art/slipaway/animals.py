@@ -244,7 +244,7 @@ def whaleshark():
         c = mix(c, lin("#080a0c"), eye)
         return dict(rgb=c, rough=mix(0.46, 0.08, eye))
 
-    save("whaleshark", b, ((-3.2, -0.75, -1.55), (2.3, 1.2, 1.55)), 0.03, 6500, bones, paint, 1024, 0.35, 0.16, 0.07)
+    save("whaleshark", b, ((-3.2, -0.75, -1.55), (2.3, 1.2, 1.55)), 0.03, 6500, bones, paint, 1024, 0.35, 0.16, 0.025)
 
 
 # --- A herring gull, off duty -------------------------------------------------------------
@@ -277,7 +277,7 @@ def gull():
         c = mix(mix(c, lin("#d8c25a"), eye), lin("#050505"), ball(q, (0.185, 0.346, 0.037), 0.003, 0.004))
         return dict(rgb=c, rough=0.6)
 
-    save("gull", b, ((-0.3, -0.01, -0.66), (0.3, 0.4, 0.66)), 0.0055, 1800, bones, paint, 256, 0.04, 0.02)
+    save("gull", b, ((-0.3, -0.01, -0.66), (0.3, 0.4, 0.66)), 0.0055, 1800, bones, paint, 256, 0.04, 0.02, 0.004)
 
 
 # --- Small things that live in tanks, packed on one texture -------------------------------
@@ -297,7 +297,7 @@ def small():
         # How far it is along the body, so the game can make it swim.
         lo, hi = m.v[:, 0].min(), m.v[:, 0].max()
         m.c[:, 0] = (m.v[:, 0] - lo) / (hi - lo)
-        at.add(m, rect, field=body.field, paint=paint, reach=reach)
+        at.add(m, rect, field=body.field, paint=paint, reach=reach, slide=0.0025)
         g.mesh(name, [(m, "small")])
 
     # A yellow tang and a banded wrasse.
@@ -310,13 +310,13 @@ def small():
     b.add(limb([(-0.07, 0, 0), (-0.115, -0.034, 0)], [0.009, 0.008], (1, 1, 0.3)), "root", 0.006)
     b.add(egg((0.055, 0.012, 0.0085), (0.0065, 0.0065, 0.004)), "root", 0.001, True)
     eye_ = lambda p, c, x, y, z, r: mix(mix(c, lin("#f0ead8"), ball(mirror(p), (x, y, z), r, r * 1.2)), lin("#050505"), ball(mirror(p), (x, y, z + r * 0.5), r * 0.62, r * 0.75))
-    put("tang", b, ((-0.13, -0.08, -0.025), (0.1, 0.08, 0.025)), 0.0022, 420, (0, 0, 0.3, 0.3), lambda p, n: dict(rgb=eye_(p, mix(lin("#e8b81c"), lin("#c98a10"), smooth(-0.2, 0.5, fbm(p, 40, 2, 2))), 0.055, 0.012, 0.0125, 0.0055), rough=0.4))
+    put("tang", b, ((-0.13, -0.08, -0.025), (0.1, 0.08, 0.025)), 0.002, 760, (0, 0, 0.3, 0.3), lambda p, n: dict(rgb=eye_(p, mix(lin("#e8b81c"), lin("#c98a10"), smooth(-0.2, 0.5, fbm(p, 40, 2, 2))), 0.055, 0.012, 0.0125, 0.0055), rough=0.4))
     b = Body(lambda p: 0.0005 * noise(p, 140, 2))
     b.add(limb([(0.08, 0, 0), (0.02, 0.002, 0), (-0.08, 0, 0)], [0.012, 0.022, 0.011], (1, 1, 0.62)), "root", 0.01)
     b.add(limb([(0.03, 0.022, 0), (-0.06, 0.02, 0)], [0.009, 0.008], (1, 1.4, 0.2)), "root", 0.006)
     b.add(limb([(-0.08, 0, 0), (-0.115, 0, 0)], [0.012, 0.019], (0.8, 1, 0.16)), "root", 0.006)
     b.add(egg((0.066, 0.007, 0.0075), (0.0045, 0.0045, 0.003)), "root", 0.001, True)
-    put("wrasse", b, ((-0.14, -0.04, -0.02), (0.1, 0.04, 0.02)), 0.0018, 380, (0.3, 0, 0.55, 0.25), lambda p, n: dict(rgb=eye_(p, mix(mix(lin("#2a8f9c"), lin("#e88038"), smooth(-0.1, 0.1, np.sin(p[:, 0] * 130 + 1.5 * noise(p, 40, 2)))), lin("#e8e0d0"), smooth(0.0, -0.9, n[:, 1]) * 0.6), 0.066, 0.007, 0.0095, 0.004), rough=0.35))
+    put("wrasse", b, ((-0.14, -0.04, -0.02), (0.1, 0.04, 0.02)), 0.0016, 640, (0.3, 0, 0.55, 0.25), lambda p, n: dict(rgb=eye_(p, mix(mix(lin("#2a8f9c"), lin("#e88038"), smooth(-0.1, 0.1, np.sin(p[:, 0] * 130 + 1.5 * noise(p, 40, 2)))), lin("#e8e0d0"), smooth(0.0, -0.9, n[:, 1]) * 0.6), 0.066, 0.007, 0.0095, 0.004), rough=0.35))
 
     # Seahorses.
     ang = np.linspace(0, 1, 26)
@@ -336,7 +336,7 @@ def small():
     b.add(limb([(0.004, 0.098, 0), (0.0, 0.112, 0)], [0.005, 0.0025]), "root", 0.004)
     b.add(limb([(-0.012, 0.045, 0), (-0.028, 0.03, 0)], [0.011, 0.008], (1, 1.3, 0.16)), "root", 0.004)
     b.add(egg((0.02, 0.091, 0.0085), (0.0042, 0.0042, 0.003)), "root", 0.001, True)
-    put("seahorse", b, ((-0.05, -0.1, -0.02), (0.06, 0.12, 0.02)), 0.0016, 900, (0.55, 0, 0.8, 0.25), lambda p, n: dict(rgb=eye_(p, mix(lin("#d88a2c"), lin("#8a3a18"), smooth(0.1, 0.8, np.abs(np.sin(p[:, 1] * 330))) * 0.6), 0.02, 0.091, 0.0112, 0.0036), rough=0.55))
+    put("seahorse", b, ((-0.05, -0.1, -0.02), (0.06, 0.12, 0.02)), 0.0014, 1500, (0.55, 0, 0.8, 0.25), lambda p, n: dict(rgb=eye_(p, mix(lin("#d88a2c"), lin("#8a3a18"), smooth(0.1, 0.8, np.abs(np.sin(p[:, 1] * 330))) * 0.6), 0.02, 0.091, 0.0112, 0.0036), rough=0.55))
 
     # Puffer, half inflated and unimpressed.
     def spikes(p):

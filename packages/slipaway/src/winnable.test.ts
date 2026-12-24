@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { errandFor, makeErrand } from "./errand";
 import { Night } from "./night";
-import { play, playErrand, type Route, SKILLS } from "./pilot";
+import { play, type Route, SKILLS } from "./pilot";
 import type { AreaId } from "./plan";
 
 /** Whole nights, start to sea, through the stick and the buttons. */
@@ -28,7 +28,7 @@ describe("every night's errand", () => {
     { timeout: 300_000 },
     (seed) => {
       const n = new Night({ errand: makeErrand(seed + 1000) });
-      const r = playErrand(n, SKILLS.average, seed);
+      const r = play(n, SKILLS.average, "vents-penguins", seed, 900);
       expect(r.trouble).toBeNull();
       expect(n.found.size).toBe(5);
     },
