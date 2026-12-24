@@ -18,10 +18,10 @@ export class GiantEye {
 
   constructor(course: Course, hide: THREE.Material, parent: THREE.Object3D, tint = "#c98b2f") {
     const at = course.moments.find((m) => m.what === "eye");
-    this.s = (at?.s ?? 0) + 27;
+    this.s = (at?.s ?? 0) + 38;
     const p = vec();
     // Low in the brow, opposite the first wall.
-    course.path.place(p, this.s, -11.5, 0);
+    course.path.place(p, this.s, -11, 0);
     this.group.position.set(p.x, course.path.lineAt(this.s) - 1, p.z);
     course.path.right(p, this.s);
     const a = course.path.yawAt(this.s);

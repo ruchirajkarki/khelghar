@@ -51,6 +51,10 @@ vec3 throughAir(vec3 c, vec3 at) {
   vec3 haze = mix(uHaze, uSunHaze, pow(sun, 6.0) * 0.5 + sun * 0.06);
   return mix(c, haze, t);
 }
+void clearLens() {
+  float open = 1.0 - smoothstep(1.5, 5.0, distance(vAt, cameraPosition));
+  if (open > fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))) discard;
+}
 // Clear a way between the eye and the gibbon, and off the lens.
 void clearView() {
   vec3 d = vAt - cameraPosition;
@@ -143,7 +147,7 @@ export function solid(
   stack: Stack,
   air: Air,
   relief: boolean,
-  o: { tint?: THREE.ColorRepresentation; clear?: boolean; double?: boolean; lift?: number } = {},
+  o: { tint?: THREE.ColorRepresentation; clear?: boolean | "lens"; double?: boolean; lift?: number } = {},
 ): THREE.MeshStandardMaterial {
   const [a, b] = surface.split(".").map((x) => LAYERS.indexOf(x));
   const second = b === undefined ? a : b;
@@ -172,7 +176,7 @@ ${RELIEF}`,
       )
       .replace(
         "#include <map_fragment>",
-        `${o.clear === false ? "" : "clearView();"}
+        `${o.clear === false ? "" : o.clear === "lens" ? "clearLens();" : "clearView();"}
 vec4 ca = texture(uColour, vec3(vUvs, ${a}.0));
 vec4 cb = texture(uColour, vec3(vUvs * 1.37, ${second}.0));
 mixed = clamp((vLook.y * 1.7 - 0.35 + (cb.a - ca.a) * 0.7) * 2.2, 0.0, 1.0);

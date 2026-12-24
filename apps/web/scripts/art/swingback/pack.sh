@@ -47,7 +47,7 @@ creatures() {
     ktx create --format R8G8B8A8_UNORM --assign-tf linear $LZ --qlevel 200 "$tmp/b.png" "$t/$name-relief.ktx2"
     ktx create --format R8G8B8A8_UNORM --assign-tf linear $LZ --qlevel 160 "$tmp/w.png" "$t/$name-wet.ktx2"
   done <<<"gibbon 1024
-bird 512
+bird 1024
 giant 1024"
 }
 skies() {

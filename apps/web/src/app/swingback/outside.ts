@@ -40,11 +40,14 @@ export class Outside {
           uSunDir: air.uSunDir,
           uMove,
           uFlash: flash,
+          uLevel: {
+            value: new THREE.Color(scenery.skyTint).multiplyScalar(scenery.skyLevel),
+          },
           uHills: { value: scenery.outside === "sea" ? 0 : 1 },
         },
         vertexShader: `varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = gl_Position.w * 0.99999; }`,
         fragmentShader: `
-varying vec3 vDir; uniform sampler2D uPhoto; uniform float uTurn; uniform vec3 uHaze; uniform vec3 uSunHaze; uniform vec3 uSunDir; uniform float uMove; uniform float uFlash; uniform float uHills;
+varying vec3 vDir; uniform sampler2D uPhoto; uniform float uTurn; uniform vec3 uHaze; uniform vec3 uSunHaze; uniform vec3 uSunDir; uniform float uMove; uniform float uFlash; uniform float uHills; uniform vec3 uLevel;
 ${NOISE}
 void main() {
   vec3 d = normalize(vDir);
@@ -52,7 +55,7 @@ void main() {
   float el = degrees(asin(clamp(d.y, -1.0, 1.0)));
   float row = (90.0 - max(el, 0.4)) / 180.0 * 1024.0 / 520.0;
   vec3 c = texture2D(uPhoto, vec2(az + uTurn, 1.0 - row)).rgb;
-  c = c / max(vec3(1.0) - c * 0.32, 0.1) * 0.62;
+  c = c / max(vec3(1.0) - c * 0.32, 0.1) * uLevel;
   float sun = max(dot(d, uSunDir), 0.0);
   vec3 haze = mix(uHaze, uSunHaze, pow(sun, 6.0) * 0.5 + sun * 0.06);
   c = mix(haze, c, smoothstep(-1.0, 11.0, el) * 0.96);

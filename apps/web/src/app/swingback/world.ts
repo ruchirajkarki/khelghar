@@ -156,7 +156,7 @@ export class World {
     return m;
   }
 
-  private solid(surface: string, tint = "#ffffff", clear = true) {
+  private solid(surface: string, tint = "#ffffff", clear: boolean | "lens" = true) {
     return this.shared(`${surface} ${tint} ${clear}`, () =>
       solid(surface, this.stack, this.air, this.quality.relief, {
         tint,
@@ -452,7 +452,7 @@ export class World {
         let y = line + this.groundAt(s, u);
         let tip: THREE.Vector3 | null = null;
         if (g.on === "high") {
-          if (g.prop === "fur") y = line + 17;
+          if (g.prop === "fur") y = line + this.roofAt(s, u) + 1;
           else {
             y = Math.max(y + lerp(18, 30, r()), line + lerp(3, 17, r()));
             if (Math.abs(u) < 17 && y < line + 9) y = line + lerp(9, 17, r());
@@ -552,6 +552,21 @@ export class World {
 
   // --- Holds -------------------------------------------------------------------------------
 
+  private extra: Spot[] = [];
+
+  /** How high the roof is over a spot, in a cave. */
+  private roofAt(s: number, u: number): number {
+    this.groundAt(s, u);
+    const o = this.heights.get(Math.round(s / 3) * 3) ?? [];
+    let best = 14;
+    for (let i = 0; i < o.length - 1; i++) {
+      const [a, b] = [o[i], o[i + 1]];
+      if ((a.u - u) * (b.u - u) > 0 || a.u === b.u) continue;
+      best = Math.max(best, lerp(a.h, b.h, (u - a.u) / (b.u - a.u)));
+    }
+    return best;
+  }
+
   private setHolds() {
     const { holds, path } = this.course;
     const trunks: Spot[] = [];
@@ -592,16 +607,33 @@ export class World {
       if (h.way !== "main") side = Math.sign(h.u) || side;
       const wide = Math.max(4.4, a.distanceTo(b));
       if (h.kind === "liana" || h.kind === "fur") {
-        const long = h.kind === "liana" ? h.a.y - h.b.y : 13;
-        const top = h.kind === "liana" ? a : mid.clone().add(new THREE.Vector3(0, 11.2, 0));
-        const k = h.kind === "liana" ? long / 10 : 1;
+        const cave = this.scenery.outside === "none";
+        const roof = path.lineAt(h.s) + this.roofAt(h.s, h.u) + 1;
+        const long =
+          h.kind === "liana" ? h.a.y - h.b.y : cave ? Math.max(8, roof - mid.y + 1.8) : 13;
+        const top =
+          h.kind === "liana" ? a : mid.clone().add(new THREE.Vector3(0, long - 1.8, 0));
+        const k = h.kind === "liana" ? long / 10 : long / 13;
         const m = new THREE.Matrix4().compose(
           top,
           new THREE.Quaternion().setFromAxisAngle(UP, h.seed * 1.7),
           new THREE.Vector3(1, k, 1),
         );
         add(h.kind, { hold: h, prop: h.kind, rest: m, base: top, span: long });
-        if (h.kind === "liana" && this.scenery.outside !== "none") {
+        if (cave && h.kind === "liana" && roof > top.y) {
+          // It comes on down from the roof.
+          const up = new THREE.Matrix4().makeScale(1, (roof - top.y) / 10, 1);
+          up.setPosition(top.x, roof, top.z);
+          this.extra.push({
+            s: h.s,
+            x: top.x,
+            y: roof - 3,
+            z: top.z,
+            r: 6,
+            m: Float32Array.from(up.elements),
+          });
+        }
+        if (!cave) {
           // Something for it to be tied to.
           const y = top.y + 0.15;
           const from = top
@@ -675,8 +707,14 @@ export class World {
     // Each with a head of leaves.
     const heads = this.crowd("crown_b", undefined, 30, 0, this.quality.far, false);
     const r = rng(hash(`${this.course.id} heads`));
+    if (this.extra.length)
+      this.crowd("liana", undefined, 20, 0, this.quality.far).spots.push(...this.extra);
     if (this.scenery.outside !== "none")
       for (const t of trunks) {
+        // Right over the cut top, then a couple more about it.
+        const cap = new THREE.Matrix4().makeRotationY(t.s).scale(sz.setScalar(0.85));
+        cap.setPosition(t.m[12], t.m[13] + 32 * t.m[5], t.m[14]);
+        heads.spots.push({ ...t, y: t.m[13] + 32 * t.m[5], r: 6, m: Float32Array.from(cap.elements) });
         path.place(p0, t.s, 0, 0);
         const u = path.across({ x: t.m[12], y: 0, z: t.m[14] }, t.s);
         for (let i = 0; i < 2; i++) {
@@ -730,7 +768,7 @@ export class World {
     for (const sl of this.course.slides) {
       const n = Math.ceil(sl.at[sl.at.length - 1] / 1.4);
       const sides = 14;
-      const thick = sl.kind === "tusk" ? 1.5 : 0.95;
+      const thick = sl.kind === "tusk" ? 1.35 : 0.8;
       const at: number[] = [];
       const uv: number[] = [];
       const look: number[] = [];
@@ -795,6 +833,8 @@ export class World {
         g,
         this.solid(
           sl.kind === "tusk" ? "bone.moss" : sl.kind === "root" ? "vine.moss" : "bark.moss",
+          sl.kind === "tusk" ? "#b8ab94" : "#ffffff",
+          "lens",
         ),
       );
       m.castShadow = m.receiveShadow = true;

@@ -18,6 +18,9 @@ export interface Scenery {
   /** Turns the sky so its sun sits where the lamp is. Degrees in the picture. */
   sunAt: number;
   sun: { azimuth: number; height: number; colour: string; power: number };
+  /** The sky picture's own brightness and colour, evened out between places. */
+  skyTint: string;
+  skyLevel: number;
   ambient: number;
   exposure: number;
   haze: string;
@@ -60,7 +63,9 @@ export const SCENERY: Record<string, Scenery> = {
     sky: "dawn",
     sunAt: 218.5,
     sun: { azimuth: -38, height: 24, colour: "#ffd39a", power: 4.2 },
-    ambient: 0.85,
+    skyTint: "#fff0e0",
+    skyLevel: 0.42,
+    ambient: 0.6,
     exposure: 0.88,
     haze: "#8fb0b8",
     sunHaze: "#ffd7a0",
@@ -90,6 +95,8 @@ export const SCENERY: Record<string, Scenery> = {
     sky: "noon",
     sunAt: 214.3,
     sun: { azimuth: 28, height: 52, colour: "#fff0d2", power: 4.4 },
+    skyTint: "#ffffff",
+    skyLevel: 0.8,
     ambient: 0.8,
     exposure: 0.92,
     haze: "#d6c3a0",
@@ -136,7 +143,9 @@ export const SCENERY: Record<string, Scenery> = {
     sky: "sea",
     sunAt: 229.6,
     sun: { azimuth: 62, height: 34, colour: "#ffe9c8", power: 4.3 },
-    ambient: 1.15,
+    skyTint: "#ffffff",
+    skyLevel: 1.0,
+    ambient: 1.1,
     exposure: 1.05,
     haze: "#9dbccb",
     sunHaze: "#f6e3c2",
@@ -200,7 +209,9 @@ export const SCENERY: Record<string, Scenery> = {
     sky: "storm",
     sunAt: 212.7,
     sun: { azimuth: -55, height: 48, colour: "#b9c8dc", power: 1.7 },
-    ambient: 0.62,
+    skyTint: "#e6eefc",
+    skyLevel: 0.34,
+    ambient: 0.55,
     exposure: 0.95,
     haze: "#66727f",
     sunHaze: "#94a2b0",
@@ -238,6 +249,8 @@ export const SCENERY: Record<string, Scenery> = {
     sky: "dusk",
     sunAt: 217.6,
     sun: { azimuth: 170, height: 40, colour: "#9fc8d8", power: 0.85 },
+    skyTint: "#ffffff",
+    skyLevel: 0.5,
     ambient: 0.5,
     exposure: 1.1,
     haze: "#2b2a3a",
@@ -273,7 +286,9 @@ export const SCENERY: Record<string, Scenery> = {
     sky: "gold",
     sunAt: 215.9,
     sun: { azimuth: 18, height: 17, colour: "#ffc078", power: 5.2 },
-    ambient: 0.75,
+    skyTint: "#ffd9a6",
+    skyLevel: 0.3,
+    ambient: 0.5,
     exposure: 0.95,
     haze: "#a5917f",
     sunHaze: "#ffb765",
