@@ -309,7 +309,8 @@ export class Sand {
           snake = smoothstep(0.62, 0.95, snake) * smoothstep(3.0, 14.0, far) * (1.0 - smoothstep(120.0, 420.0, far));
           outgoingLight = mix(outgoingLight, mix(uHaze, uGlow, 0.25) * (0.55 + 0.45 * sunShade), snake * uWind * (1.0 - glassy));
           // Night sand glows where it has been stirred.
-          outgoingLight += vec3(0.10, 0.62, 0.72) * uShine * stirred * (0.4 + 1.3 * ns(vAt.xz * 9.0) * ns(vAt.zx * 3.0 + uTime * 0.7));
+          float lit = stirred * stirred * (0.25 + 0.75 * smoothstep(-0.35, 0.45, rip.x + rip.y * 0.4)) * (0.45 + 0.9 * ns(vAt.xz * 1.7 + uTime * 0.12));
+          outgoingLight += mix(vec3(0.02, 0.24, 0.32), vec3(0.16, 0.72, 0.70), lit) * uShine * lit * 0.85;
           #include <opaque_fragment>
           gl_FragColor.rgb = throughAir(gl_FragColor.rgb, vAt, cameraPosition);`,
         );

@@ -31,6 +31,8 @@ export const air = {
   uTime: { value: 0 },
   /** Extra murk close by: in the storm, or under the sand. */
   uMurk: { value: 0 },
+  /** Light thrown up by glowing sand. */
+  uUnder: { value: 0 },
 } satisfies Record<string, IUniform>;
 
 export function setAir(look: Look) {
@@ -45,6 +47,7 @@ export function setAir(look: Look) {
   air.uClouds.value = look.clouds;
   air.uStars.value = look.stars;
   air.uMoon.value = look.moon ? 1 : 0;
+  air.uUnder.value = look.shine;
 }
 
 export const AIR_HEAD = /* glsl */ `

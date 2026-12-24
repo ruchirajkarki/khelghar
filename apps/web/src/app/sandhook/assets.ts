@@ -61,7 +61,7 @@ export function skinMaterial(
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "#include <common>",
-        "#include <common>\nuniform sampler2D uRelief; uniform sampler2D uClose; uniform float uTiles; uniform float uFine; uniform sampler2D uLandMap;\n#ifdef FUR\nvarying vec3 vRest; varying vec3 vRestN; uniform float uSheen; float hairs;\n#endif",
+        "#include <common>\nuniform float uUnder; uniform sampler2D uRelief; uniform sampler2D uClose; uniform float uTiles; uniform float uFine; uniform sampler2D uLandMap;\n#ifdef FUR\nvarying vec3 vRest; varying vec3 vRestN; uniform float uSheen; float hairs;\n#endif",
       )
       .replace(
         "#include <roughnessmap_fragment>",
@@ -115,6 +115,11 @@ export function skinMaterial(
           float edge = pow(1.0 - max(dot(normalize(vViewPosition), normal), 0.0), 2.6);
           outgoingLight += diffuseColor.rgb * edge * uSheen * (uGlow * 0.9 * landShade + uHaze * 0.5);
         #endif
+        // Glowing sand lights whatever swims in it from below.
+        if (uUnder > 0.0) {
+          float below = 0.5 - 0.5 * inverseTransformDirection(normal, viewMatrix).y;
+          outgoingLight += diffuseColor.rgb * vec3(0.12, 0.62, 0.7) * uUnder * below * below * 0.8;
+        }
         #include <opaque_fragment>`,
       )
       .replace(

@@ -30,7 +30,7 @@ import {
 
 /** Metres across. */
 export const SPAN = 160;
-const MOST = 220;
+const MOST = 420;
 
 export class Trails {
   readonly target: WebGLRenderTarget;

@@ -66,6 +66,14 @@ const q = new Quaternion();
 const Y = new Vector3(0, 1, 0);
 const one = new Vector3(1, 1, 1);
 
+/** How far back along the body, and how wide its furrow is there. */
+const WEDGE = [
+  [0.04, 0.4],
+  [0.1, 0.65],
+  [0.17, 0.86],
+  [0.25, 1],
+] as const;
+
 interface Shown {
   creature: Creature;
   beast: Beast;
@@ -797,9 +805,19 @@ export class View {
     const wide = Math.max(...shape.girth);
     if (!jumped && far < 74 && dt > 0) {
       const on = !beast.flying;
-      if (on && beast.depth > 0.3)
-        this.trails.stamp(s.nose.x, s.nose.z, a.x, a.z, wide * 1.5, 1.7 * beast.depth, 0.15, 0.75);
-      else if (on) this.trails.stamp(s.nose.x, s.nose.z, a.x, a.z, wide * 1.45, -0.5, 0.85, 0.9);
+      if (on) {
+        // A wedge, opening from the nose to the shoulders, so nothing starts with a square edge.
+        const mx = beast.vel.x * dt * 1.15;
+        const mz = beast.vel.z * dt * 1.15;
+        for (const [at, open] of WEDGE) {
+          beast.spine(this.f.at, shape.length * at);
+          const { x, z } = this.f.at;
+          const w = wide * open * 1.45;
+          if (beast.depth > 0.3)
+            this.trails.stamp(x - mx, z - mz, x, z, w, 1.7 * beast.depth * open, 0.15, 0.75 * open);
+          else this.trails.stamp(x - mx, z - mz, x, z, w, -0.5 * open, 0.85 * open, 0.9 * open);
+        }
+      }
       const floor = ride.land.height(b.x, b.z);
       if (b.y < floor + 2.5 && s.tail.distanceToSquared(b) < 60)
         this.trails.stamp(
