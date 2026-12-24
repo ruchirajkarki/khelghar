@@ -343,7 +343,8 @@ def rigged(name, build, out, size, quick, who, shift=None, soft=None):
     objs = gather()
     print("##", name, sum(len(p.vertices) - 2 for o in objs for p in o.data.polygons), flush=True)
     unwrap(objs)
-    bake(objs, out, name, size if not quick else 512, 24 if not quick else 6)
+    if not SHAPE:
+        bake(objs, out, name, size if not quick else 512, 24 if not quick else 6)
     m = bpy.data.materials.new(name)
     keep = []
     teams = {fig: [o for o in objs if o.name.startswith(fig + "@")] for fig in who}
@@ -520,7 +521,7 @@ if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1 :]
     out = args[0]
     quick = "quick" in args
-    want = [a for a in args[1:] if a != "quick"] or ["things", "whale", "crew", "dog"]
+    want = [a for a in args[1:] if a not in ("quick", "shape")] or ["things", "whale", "crew", "dog"]
     os.makedirs(out, exist_ok=True)
     if "things" in want:
         make("things", things, out, 1024, quick)

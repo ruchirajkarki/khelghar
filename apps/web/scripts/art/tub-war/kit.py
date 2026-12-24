@@ -568,6 +568,10 @@ def export(groups, path):
     bpy.ops.export_scene.gltf(filepath=path, use_selection=True, export_apply=True, export_materials="EXPORT", export_image_format="NONE", export_skins=True, export_animations=False, export_yup=True)
 
 
+# Set by the word `shape` on the command line: only the models, for textures already baked.
+SHAPE = "shape" in sys.argv
+
+
 def make(name, build, out, size=1024, quick=False, big=()):
     """Build one toy, bake it, write it. Parts named in `big` get a set of textures of their own."""
     reset()
@@ -581,5 +585,7 @@ def make(name, build, out, size=1024, quick=False, big=()):
     groups = [(n, g) for n, g in ((f"{name}shell", a), (name, b)) if g]
     for n, g in groups:
         unwrap(g)
+        if SHAPE:
+            continue
         bake(g, out, n, size if not quick else 512, 24 if not quick else 6)
     export(groups, f"{out}/{name}.glb")
