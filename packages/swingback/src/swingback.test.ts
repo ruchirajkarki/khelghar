@@ -95,7 +95,7 @@ describe("falling", () => {
     go(g, 1, { hold: true });
     let t = 0;
     while (g.mode !== "down") g.step({ hold: false, x: 0, y: 0 });
-    while (g.mode !== "hang") {
+    while ((g.mode as string) !== "hang") {
       g.step({ hold: false, x: 0, y: 0 });
       t += DT;
     }

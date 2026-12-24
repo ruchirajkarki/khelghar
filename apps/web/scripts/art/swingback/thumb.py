@@ -41,6 +41,6 @@ page.alpha_composite(bough, (0, 0))
 hand = 330 - a[0] % 1
 ape = ape.resize((round(ape.width * 0.86), round(ape.height * 0.86)), Image.LANCZOS)
 page.alpha_composite(ape.crop((0, 0, ape.width, 1065 - 215)), (560, 215))
-page.resize((320, 240), Image.LANCZOS).save(f"{OUT}/thumb.webp", quality=88)
+page.crop((330, 130, 1330, 880)).resize((320, 240), Image.LANCZOS).save(f"{OUT}/thumb.webp", quality=88)
 page.save(f"{tmp}/page.png")
 print(f"{tmp}/page.png")
