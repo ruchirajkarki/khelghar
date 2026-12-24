@@ -94,6 +94,9 @@ export class Pilot {
   private fell = 0;
   private trying = { id: -1, t: 0, flame: 0 };
   private rest = false;
+  /** Shaking loose: seconds left, and which way. */
+  private jig = 0;
+  private jigA = 0;
   private blind = 0;
   private floors = 0;
   private chase = { id: -1, since: 0 };
@@ -400,7 +403,8 @@ export class Pilot {
         this.think = 0;
         this.path = [];
         this.stuck = 0;
-        this.fell = 0.5;
+        this.jig = 0.7;
+        this.jigA = this.rng.next() * Math.PI * 2;
         if (this.job.do === "fetch") this.skipFor.set(this.job.folk.id, g.time + 4);
         if (this.job.do === "douse") this.skipFor.set(1000 + this.job.spot.id, g.time + 4);
       }
@@ -542,6 +546,13 @@ export class Pilot {
           }
         }
       }
+    }
+    if (this.jig > 0) {
+      this.jig -= DT;
+      x = Math.cos(this.jigA);
+      z = Math.sin(this.jigA);
+      fly = this.jig > 0.3 && g.pressure > 0.2;
+      spray = false;
     }
     if (this.daft > 0) {
       // Wrong button, or the wrong way.

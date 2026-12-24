@@ -390,16 +390,16 @@ def rack():
 
 def loaf_mesh(kind=0):
     if kind == 0:
-        b = pillow("leather #c07a35", 0.34, 0.17, 0.17, 0, 0, 0, 11, 0.7)
+        b = pillow("leather #c07a35", 0.34, 0.17, 0.17, 0, 0, 0, 7, 0.7)
     elif kind == 1:
-        b = pillow("leather #a55f28", 0.26, 0.15, 0.26, 0, 0, 0, 11, 0.95)
+        b = pillow("leather #a55f28", 0.26, 0.15, 0.26, 0, 0, 0, 7, 0.95)
     else:
-        b = pillow("leather #cf9148", 0.44, 0.12, 0.13, 0, 0, 0, 11, 0.8)
+        b = pillow("leather #cf9148", 0.44, 0.12, 0.13, 0, 0, 0, 7, 0.8)
     rough(b, 0.012, 9, kind)
     top = b.v[:, 1] / b.v[:, 1].max()
     b.col = b.col * np.clip(1.5 - 0.75 * top, 0.5, 1.5)[:, None]
     # Slashes where the crust opened.
-    s = [pillow("canvas #ecd09a", 0.02, 0.02, 0.11, x, b.v[:, 1].max() - 0.016, 0, 5, 0.9).turn("y", 0.5) for x in (-0.08, 0, 0.08)]
+    s = [pillow("canvas #ecd09a", 0.02, 0.02, 0.11, x, b.v[:, 1].max() - 0.016, 0, 4, 0.9).turn("y", 0.5) for x in (-0.08, 0, 0.08)]
     return join(b, *s)
 
 
@@ -424,9 +424,9 @@ def chair():
 def sacks():
     m = []
     for i, (x, y, z, a) in enumerate([(-0.38, 0, 0.12, 0.2), (0.38, 0, 0.08, -0.3), (0.0, 0, -0.3, 0.1), (0.02, 0.38, 0.0, 1.4)]):
-        s = pillow("canvas #d8c6a0", 0.72, 0.44, 0.5, 0, 0, 0, 14, 0.55)
+        s = pillow("canvas #d8c6a0", 0.72, 0.44, 0.5, 0, 0, 0, 9, 0.55)
         rough(s, 0.035, 5, i)
-        ears = [pillow("canvas #d8c6a0", 0.1, 0.09, 0.08, sx * 0.31, 0.27, sz * 0.18, 6, 0.8) for sx in (-1, 1) for sz in (-1, 1)]
+        ears = [pillow("canvas #d8c6a0", 0.1, 0.09, 0.08, sx * 0.31, 0.27, sz * 0.18, 4, 0.8) for sx in (-1, 1) for sz in (-1, 1)]
         seam = tube("canvas #a98c5c", [(-0.33, 0.3, 0.19), (0, 0.34, 0.22), (0.33, 0.3, 0.19)], 0.008, 4)
         m.append(join(s, *ears, seam).turn("y", a).at(x, y, z))
     return m
@@ -628,17 +628,17 @@ def seats():
     m = []
     for i in range(4):
         x = -1.1 + i * 0.73
-        m += [pillow(c, 0.6, 0.14, 0.5, x, 0.36, 0.04, 10, 0.4), pillow(c, 0.6, 0.6, 0.14, x, 0.42, -0.24, 10, 0.4), pillow("planks #6d4a30", 0.62, 0.66, 0.06, x, 0.4, -0.31, 8, 0.3)]
+        m += [pillow(c, 0.6, 0.14, 0.5, x, 0.36, 0.04, 6, 0.4), pillow(c, 0.6, 0.6, 0.14, x, 0.42, -0.24, 6, 0.4), pillow("planks #6d4a30", 0.62, 0.66, 0.06, x, 0.4, -0.31, 4, 0.3)]
     for i in range(5):
         x = -1.465 + i * 0.7325
-        m += [box(IRON, 0.05, 0.6, 0.42, x, 0, -0.06, 0.015), pillow("planks #8a6040", 0.09, 0.06, 0.46, x, 0.6, -0.04, 8, 0.4), ball(BRASS, 0.03, x, 0.42, 0.16, 6)]
+        m += [box(IRON, 0.05, 0.6, 0.42, x, 0, -0.06, 0.015), pillow("planks #8a6040", 0.09, 0.06, 0.46, x, 0.6, -0.04, 5, 0.4), ball(BRASS, 0.03, x, 0.42, 0.16, 4)]
     return m
 
 
 @model
 def curtain():
-    m = [folds(3.0, 6.5, 0.17, 7, "velvet #8f2430 paint", 3, 0.94, 0.03, 70, 10)]
-    hem = folds(3.02, 0.34, 0.18, 7, "velvet #d0a24a", 3, 1.0, 0.05, 70, 2)
+    m = [folds(3.0, 6.5, 0.17, 7, "velvet #8f2430 paint", 3, 0.94, 0.03, 44, 7)]
+    hem = folds(3.02, 0.34, 0.18, 7, "velvet #d0a24a", 3, 1.0, 0.05, 44, 1)
     m += [hem, rod(BRASS, (-1.5, 6.62, 0), (1.5, 6.62, 0), 0.05, 9)] + [ring(BRASS, 0.075, 0.012, x, 6.58, 0, 12, 5, "x") for x in np.linspace(-1.4, 1.4, 11)]
     return m
 
@@ -1314,12 +1314,13 @@ def pane_grid(w, h, nx, ny, look, z, bar=0.035):
 
 @model
 def front_window():
+    """On every house across the road, so kept light: eased edges only where the light catches."""
     f = "painted #e6e0d0"
-    m = [box("tiles #ffcf8a glow", 0.98, 1.56, 0.02, 0, 0.02, 0.02, 0.002), box(f, 0.1, 1.7, 0.12, -0.54, 0, 0.05, 0.015, "v"), box(f, 0.1, 1.7, 0.12, 0.54, 0, 0.05, 0.015, "v"), box(f, 1.3, 0.12, 0.16, 0, 1.6, 0.06, 0.02, "l"), box("stone #b9ad9a", 1.36, 0.1, 0.26, 0, -0.08, 0.1, 0.02)]
-    m += [x.at(0, 0.02, 0) for x in pane_grid(0.98, 1.58, 2, 3, f, 0.05)]
+    m = [box("tiles #ffcf8a glow", 0.98, 1.56, 0.02, 0, 0.02, 0.02, 0), box(f, 0.1, 1.7, 0.12, -0.54, 0, 0.05, 0, "v"), box(f, 0.1, 1.7, 0.12, 0.54, 0, 0.05, 0, "v"), box(f, 1.3, 0.12, 0.16, 0, 1.6, 0.06, 0.02, "l"), box("stone #b9ad9a", 1.36, 0.1, 0.26, 0, -0.08, 0.1, 0.02)]
+    m += [box(f, 0.05, 1.6, 0.05, 0, 0.02, 0.05, 0, "v")] + [box(f, 0.98, 0.045, 0.05, 0, y, 0.05, 0) for y in (0.54, 1.07)]
     for s in (-1, 1):
-        sh = [box("painted #4f6f62", 0.5, 1.66, 0.04, 0, 0, 0, 0.01, "v")] + [box("painted #466357", 0.4, 0.035, 0.02, 0, 0.12 + i * 0.1, 0.026, 0.004).turn("x", 0) for i in range(15)]
-        m.append(join(*sh).at(s * 0.86, 0.0, 0.04))
+        q = [box("painted #4f6f62", 0.5, 1.66, 0.04, 0, 0, 0, 0.01, "v")] + [box("painted #3d574c", 0.4, 0.05, 0.012, 0, 0.14 + i * 0.2, 0.024, 0) for i in range(8)]
+        m.append(join(*q).at(s * 0.86, 0.0, 0.04))
     return m
 
 

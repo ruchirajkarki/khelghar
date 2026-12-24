@@ -51,6 +51,9 @@ function unpack(mesh: THREE.Mesh, still: boolean): Part {
   };
 }
 
+/** The compressor hangs each mesh, nameless, under the node that has its name. */
+const named = (o: THREE.Object3D) => o.parent?.name || o.name;
+
 export class Assets {
   private ktx: KTX2Loader;
   private gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -153,16 +156,16 @@ export class Assets {
       const s = o as THREE.SkinnedMesh;
       if (s.isSkinnedMesh) {
         const bones = s.skeleton.bones;
-        // Bones sit where they are in the resting pose, so heads come from there.
-        const at = s.skeleton.boneInverses.map((m) =>
-          new THREE.Vector3().setFromMatrixPosition(m.clone().invert()),
-        );
+        const at = bones.map((b) => b.getWorldPosition(new THREE.Vector3()));
         const part = unpack(s, false);
+        // The compressor hides its scaling in the skeleton; at rest every bone undoes it alike.
+        const m = bones[0].matrixWorld.clone().multiply(s.skeleton.boneInverses[0]);
+        const nm = new THREE.Matrix3().getNormalMatrix(m);
         const v = new THREE.Vector3();
-        for (let i = 0; i < part.position.length; i += 3)
-          v.fromArray(part.position, i).applyMatrix4(s.bindMatrix).toArray(part.position, i);
-        for (let i = 0; i < part.normal.length; i += 3)
-          v.fromArray(part.normal, i).normalize().toArray(part.normal, i);
+        for (let i = 0; i < part.position.length; i += 3) {
+          v.fromArray(part.position, i).applyMatrix4(m).toArray(part.position, i);
+          v.fromArray(part.normal, i).applyMatrix3(nm).normalize().toArray(part.normal, i);
+        }
         const si = s.geometry.attributes.skinIndex;
         const sw = read(s.geometry, "skinWeight", 4);
         const index = new Uint8Array(si.count * 4);
@@ -172,7 +175,7 @@ export class Assets {
           for (let k = 0; k < 4; k++) sw[i * 4 + k] /= t;
         }
         part.skin = { index, weight: sw };
-        this.people.set(s.name || s.parent!.name, {
+        this.people.set(named(s), {
           part,
           bones: bones.map((b, i) => ({
             name: b.name,
@@ -181,7 +184,7 @@ export class Assets {
           })),
         });
       } else if ((o as THREE.Mesh).isMesh)
-        this.kit.set(o.name || o.parent!.name, unpack(o as THREE.Mesh, true));
+        this.kit.set(named(o), unpack(o as THREE.Mesh, true));
     });
   }
 

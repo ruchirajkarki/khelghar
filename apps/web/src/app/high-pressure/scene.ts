@@ -679,7 +679,7 @@ export function surroundings(
               layer: L("tiles"),
               code: on ? GLOW : 0,
               c: on ? [0.55, 0.32, 0.12] : [0.03, 0.04, 0.05],
-              bevel: 0.01,
+              bevel: 0,
               world: false,
             });
             putBox(
@@ -691,7 +691,7 @@ export function surroundings(
                 layer: L("stone"),
                 code: 0,
                 c: [0.6, 0.56, 0.5],
-                bevel: 0.01,
+                bevel: 0,
                 world: false,
               },
             );
@@ -703,7 +703,7 @@ export function surroundings(
     const spots: { x: number; z: number; a: number; s: number; t: number[] }[][] = [[], [], []];
     const paint = ["#e9d9b8", "#d8b79a", "#c4cfc6", "#e2c7b4", "#b9c4cc", "#efe6cf"].map(linear);
     let i = 0;
-    for (let ring = 0; ring < 4; ring++) {
+    for (let ring = 0; ring < 3; ring++) {
       const r = reach + 15 + ring * 15;
       const n = Math.floor((r * 6.28) / 13);
       for (let k = 0; k < n; k++) {

@@ -11,7 +11,7 @@ export function tower() {
     yaw: -0.9,
     par: 240,
     keep: 0.55,
-    pace: 0.5,
+    pace: 0.35,
   });
   street(b, -18, 38, 0, 12);
   b.box("gravel", [-18, -0.6, -32], [38, 0, -1]);
@@ -38,7 +38,7 @@ export function tower() {
       b.box("steel", [x - 0.14, y - 0.5, -20], [x + 0.14, y - 0.12, -4], { tint: steel });
   }
   // Which quarters have a floor, level by level: west-back, east-back, west-front, east-front.
-  const slabs = ["1111", "1101", "0111", "1011", "1110", "0101", "1011", "0111", "1100"];
+  const slabs = ["1101", "1110", "1011", "0111", "1101", "1110", "1011", "0111", "1100"];
   slabs.forEach((s, i) => {
     const y = (i + 1) * H;
     const q = [
@@ -78,13 +78,13 @@ export function tower() {
     .put("timber", 4.3, 4.78, -16.1, 0, { turn: 0.1 })
     .put("reel", 12, 4.08, -8, 1)
     .put("bricks", 13, 4.08, -17);
-  b.put("timber", 11, 8.08, -16, 1).put("mixer", 13.6, 8.08, -7.6).put("crate", 5.5, 8.08, -18.4);
-  b.put("reel", 11.4, 12.08, -14.8, 0)
+  b.put("timber", 11, 8.08, -16, 1).put("mixer", 5, 8.08, -10).put("crate", 5.5, 8.08, -18.4);
+  b.put("reel", 4, 12.08, -15.4, 0)
     .put("timber", 4, 12.08, -7.4, 0)
     .put("bricks", 13.6, 12.08, -7);
-  b.put("timber", 12, 16.08, -8.4, 1).put("crate", 3.2, 16.08, -8).put("privy", 5.8, 16.08, -18, 0);
-  b.put("timber", 4.6, 20.08, -16, 0).put("reel", 12.6, 20.08, -17.4, 1).put("crate", 4, 20.08, -7);
-  b.put("bricks", 13, 24.08, -16.6).put("timber", 11.6, 24.08, -7, 0);
+  b.put("timber", 12, 16.08, -8.4, 1).put("crate", 3.2, 16.08, -8).put("privy", 14, 16.08, -18.6, 0);
+  b.put("timber", 4.6, 20.08, -16, 0).put("reel", 12.6, 20.08, -17.4, 1).put("crate", 5.6, 20.08, -19);
+  b.put("bricks", 13, 24.08, -16.6).put("timber", 4, 24.08, -7, 0);
   b.put("timber", 3.6, 28.08, -16.4, 1)
     .put("crate", 12.4, 28.08, -8)
     .put("crate", 12.6, 29.18, -8.1, 0, { turn: 0.3 });
@@ -254,7 +254,7 @@ export function tower() {
   b.wave(2, 100, "Sheeting's caught. It'll run up that like a ladder.", [
     [4, 21.6, -3.8, 1.8],
     [12, 6, -3.8, 1.8],
-    [12, 24.6, -7, 1.5],
+    [4, 24.6, -7, 1.5],
   ]);
   b.wave(
     4,
