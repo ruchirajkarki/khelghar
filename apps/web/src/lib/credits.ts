@@ -96,7 +96,7 @@ export const CREDITS: CreditSection[] = [
   {
     title: "Art, music and fonts",
     intro:
-      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. One voice in First Contact and the sounds of Echolight, Foldlands, Party Line, Five of Me and Wobblekin start from recordings; all are listed below. The site bundles the fonts below, so Nepali and English text look the same on every device.",
+      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. One voice in First Contact and the sounds of Echolight, Foldlands, Party Line, Five of Me, Wobblekin and Tin Tide start from recordings; all are listed below. The site bundles the fonts below, so Nepali and English text look the same on every device.",
     items: [
       {
         id: "first-contact-voice",
@@ -139,6 +139,26 @@ export const CREDITS: CreditSection[] = [
         licenseUrl: "https://openfontlicense.org/",
         sourceUrl: "https://fontsource.org/fonts/kalam",
         note: "Self-hosted from apps/web/public/fonts, with the licence text. Unchanged.",
+      },
+      {
+        id: "tub-war-sounds",
+        name: "Water, cork, tin, clockwork, weather, dog and bell recordings on Freesound",
+        by: "TRP, bbrocer, kyles, qubodup, NIkhill Kumar, N-RAZM, brunoboselli, florianreichelt, bolkmar, el_boss, brittmosel, PixaPexelAudio, cartoonrob, alienistcog, craigsmith, Qvantor, milcahrawr, HenKonen, Joedozer, gettinsomegamesounds, SownSown, ValentinPetiteau, cb9382, alegemaate, monotraum, wjb_88, Sojan, 16G_Panska_Sand_Nikolas, atrempe1, onehugeeye, ffdm, titi2, sokworks, hungryrj, toastbird, 15F_Panska_Kosova_Barbora, AyaDrevis, hannahbelle144, RebekahDay, 13GPanska_Gorbusinova_Anna, CAT-FOX_ALEX, LamaMakesMusic and timgormly",
+        usedIn: "Every sound in Tin Tide",
+        license: "CC0 1.0 (each recording)",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://freesound.org/people/kyles/sounds/637974/",
+        note: "Freesound numbers 717838, 382639, 382649, 637961, 637974, 637956, 442773, 827323, 320330, 390391, 249707, 683102, 451126, 853279, 529300, 674985, 588468, 124288, 483320, 882264, 622150, 757257, 396422, 860898, 827016, 624489, 881064, 667280, 376195, 828866, 353232, 353233, 499001, 559961, 511319, 824853, 509936, 860745, 502907, 732958, 460540, 878048, 625616, 171945, 377995, 877023, 403507 and 162817. Changed: cut, filtered, layered, levelled and looped.",
+      },
+      {
+        id: "tub-war-rooms",
+        name: "Bathroom, Kiara Interior, Suburban Garden, Residential Garden, Ladybrand Heritage House and Umhlanga Sunrise (Poly Haven)",
+        by: "Greg Zaal, Dimitrios Savva, Jarod Guest, Rico Cilliers and Dario Barresi",
+        usedIn: "The rooms, gardens and sky round the water in Tin Tide, and their light",
+        license: "CC0 1.0",
+        licenseUrl: "https://polyhaven.com/license",
+        sourceUrl: "https://polyhaven.com/a/bathroom",
+        note: "Changed: turned, made small, softened, and their brightness evened out. Every toy, basin and animal in the game was modelled for Khelghar.",
       },
       {
         id: "wobblekin-tide",
