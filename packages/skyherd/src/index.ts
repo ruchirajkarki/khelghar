@@ -9,3 +9,4 @@ export * from "./pilot";
 export * from "./places";
 export * from "./save";
 export * from "./valley";
+export * from "./world";
