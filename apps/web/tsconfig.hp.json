@@ -1,1 +1,0 @@
-{ "extends": "./tsconfig.json", "include": ["next-env.d.ts", "src/app/high-pressure/**/*.ts", "src/app/high-pressure/**/*.tsx", "src/**/*.d.ts"], "exclude": ["node_modules"], "compilerOptions": { "incremental": false } }
