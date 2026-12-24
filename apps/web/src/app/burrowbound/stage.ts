@@ -205,7 +205,7 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
       count(this.assets.model("grown")),
       count(this.assets.model("works")),
       this.assets.sheet("works"),
-      count(this.rig.load(this.assets)),
+      count(this.rig.load(this.assets, this.quality.fine)),
     ]);
     this.look.colour.value = colour;
     this.look.relief.value = relief;
@@ -332,11 +332,21 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
       l.push({ kind, id });
       by.set(model, l);
     };
-    g.decor.forEach((d, i) => add(d.model, "decor", i));
-    [...g.solids.values()].forEach((s, i) => add(s.model, "solid", i));
-    g.items.forEach((s, i) => add(s.model, "item", i));
-    g.embers.forEach((_, i) => add("ember", "ember", i));
-    g.finds.forEach((f, i) => add(`find_${findModel(f.id)}`, "find", i));
+    g.decor.forEach((d, i) => {
+      add(d.model, "decor", i);
+    });
+    [...g.solids.values()].forEach((s, i) => {
+      add(s.model, "solid", i);
+    });
+    g.items.forEach((s, i) => {
+      add(s.model, "item", i);
+    });
+    g.embers.forEach((_, i) => {
+      add("ember", "ember", i);
+    });
+    g.finds.forEach((f, i) => {
+      add(`find_${findModel(f.id)}`, "find", i);
+    });
     for (const [model, list] of by) {
       const set = this.put(model, model, list.length);
       const e = this.placed.get(model);
@@ -394,7 +404,12 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
                   : g.finds[m.id].at;
         const d = Math.hypot(at[0] - eye.x, at[1] - eye.y, at[2] - eye.z);
         const far = this.quality.far + 22;
-        const seen = d < far && (d < 9 || frustum.intersectsSphere(ball.set(v.set(at[0], at[1], at[2]), 14 + (m.kind === "decor" ? 16 : 0))));
+        const seen =
+          d < far &&
+          (d < 9 ||
+            frustum.intersectsSphere(
+              ball.set(v.set(at[0], at[1], at[2]), 14 + (m.kind === "decor" ? 16 : 0)),
+            ));
         if (seen) any = true;
         const lively =
           m.kind === "ember" || m.kind === "find" || m.kind === "item" || m.kind === "solid";

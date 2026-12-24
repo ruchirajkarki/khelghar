@@ -352,7 +352,9 @@ export class Game {
     this.flow.clear();
     Object.assign(this.rig, copy(k.rig));
     this.rig.v = [0, 0, 0];
-    [...this.solids.values()].forEach((s, i) => Object.assign(s, k.solids[i]));
+    [...this.solids.values()].forEach((s, i) => {
+      Object.assign(s, k.solids[i]);
+    });
     this.roofs = copy(k.roofs);
     this.gas = copy(k.gas);
     this.diggers = copy(k.diggers);
@@ -482,7 +484,7 @@ export class Game {
       this.emit({ kind: "got", what: "ember", at: e.at });
     }
     for (const e of this.items) {
-      if (e.got || dist(e.at, rig.p) > 4) continue;
+      if (e.got || dist(e.at, rig.p) > 5) continue;
       // Only what this chapter is after, so nothing goes missing early.
       if (this.goal?.wants && !this.goal.wants.includes(e.id)) continue;
       if (!this.goal?.wants) continue;
@@ -721,7 +723,8 @@ export class Game {
     this.surge = {
       s: Math.max(0, this.trail.length - back),
       p: this.trail[Math.max(0, this.trail.length - back)] ?? this.rig.p,
-      pace,
+      // It lets up a little each time it has caught you.
+      pace: pace * 0.93 ** Math.min(5, this.tows),
       held: 0,
       on: true,
     };

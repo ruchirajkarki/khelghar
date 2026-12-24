@@ -109,7 +109,7 @@ export const CHAPTERS: Chapter[] = [
     no: 2,
     name: "The drowned hall",
     from: { at: S.odo, look: norm(sub(S.lake, S.odo)) },
-    par: [90, 170, 300],
+    par: [130, 210, 360],
     steps: [
       fetchAll("hose", "Bryn's hose is in that sand. Dig it out.", ["hose"], {
         start: (g) =>
@@ -337,7 +337,7 @@ export const CHAPTERS: Chapter[] = [
     no: 6,
     name: "The middle",
     from: { at: mul(norm(S.gateIn), CORE + 2), look: mul(norm(S.gateIn), -1) },
-    par: [80, 150, 280],
+    par: [75, 140, 260],
     steps: [
       {
         id: "bolts",
@@ -380,7 +380,7 @@ export const CHAPTERS: Chapter[] = [
     no: 7,
     name: "The other sky",
     from: { at: mul(norm(S.gateOut), CORE + 11), look: norm(S.gateOut) },
-    par: [100, 170, 300],
+    par: [110, 180, 320],
     steps: [
       goTo("crystals", "Up is the other way now. Climb.", S.crystals, 18, {
         start: (g) => g.say("maro", "Drive her hard. I've fixed the drill so she runs cool."),
@@ -400,7 +400,10 @@ export const CHAPTERS: Chapter[] = [
         mark: () => mul(S.south, 1.02),
         done: (g) => len(g.rig.p) > RADIUS - 0.5 && g.ground.ray(g.rig.p, norm(g.rig.p), 12) < 0,
       },
-      goTo("beacon", "Light the beacon on the hill.", mul(norm(S.beacon), RADIUS + 4.5), 8.5, {
+      goTo("beacon", "Light the beacon on the hill.", mul(norm(S.beacon), RADIUS + 4.5), 9, {
+        done: (g) =>
+          len(g.rig.p) > RADIUS - 1 &&
+          dist(mul(norm(g.rig.p), RADIUS), mul(norm(S.beacon), RADIUS)) < 9,
         start: (g) => {
           g.vars.sky = 1;
           g.say("bryn", "Upside down, and there's still a sky.");

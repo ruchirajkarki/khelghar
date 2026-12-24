@@ -168,12 +168,9 @@ export class Pilot {
           // Still some left: cut a lower way out, right beside the bell.
           const bed = at(S.lake, facingFrame(S.lake, S.city), 4, -11.5, 0);
           if (dist(rig.p, bed) < 3.5) this.stage = 4;
-          return {
-            to:
-              dist(rig.p, S.gallery) > 14 && len(rig.p) > len(S.gallery) + 12 && !this.low
-                ? S.gallery
-                : ((this.low = true), bed),
-          };
+          // Down beside the dry cave first, then up.
+          if (dist(rig.p, S.gallery) < 14 || len(rig.p) < len(S.gallery) + 12) this.low = true;
+          return { to: this.low ? bed : S.gallery };
         }
         if (this.stage === 4) this.stage = 2;
         // It's running. Out of the way, up beside the hall, and wait there.
@@ -258,7 +255,7 @@ export class Pilot {
         const up = norm(rig.p);
         const d = sub(mark, rig.p);
         const flat = norm(mad(d, up, -dot(d, up)));
-        return { to: mad(mad(rig.p, flat, 12), up, 1.5 + rig.p.length * 0) };
+        return { to: mad(mad(rig.p, flat, 12), up, rig.held > 0.45 ? 9 : 1.5) };
       }
       default:
         return { to: mark };

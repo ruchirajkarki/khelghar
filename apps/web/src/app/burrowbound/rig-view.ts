@@ -57,8 +57,11 @@ export class RigView {
       });
   }
 
-  async load(assets: Assets) {
-    const [file, sheet] = await Promise.all([assets.model("machine"), assets.sheet("machine")]);
+  async load(assets: Assets, fine: boolean) {
+    const [file, sheet] = await Promise.all([
+      assets.model("machine"),
+      assets.sheet("machine", fine),
+    ]);
     const root = dress(file.scene, sheet);
     const get = (n: string) => {
       const o = root.getObjectByName(n);

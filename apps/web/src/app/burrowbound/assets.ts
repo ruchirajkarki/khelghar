@@ -63,13 +63,14 @@ export class Assets {
   }
 
   /** The worn-metal sheet a model was baked with. */
-  sheet(name: Sheet): Promise<THREE.MeshStandardMaterial> {
+  sheet(name: Sheet, fine = false): Promise<THREE.MeshStandardMaterial> {
+    const file = fine ? `${name}-fine` : name;
     let s = this.sheets.get(name);
     if (!s) {
       s = Promise.all([
-        this.texture(`${name}-colour`),
-        this.texture(`${name}-normal`),
-        this.texture(`${name}-orm`),
+        this.texture(`${file}-colour`),
+        this.texture(`${file}-normal`),
+        this.texture(`${file}-orm`),
       ]).then(([map, normalMap, orm]) => {
         const m = new THREE.MeshStandardMaterial({
           map,
