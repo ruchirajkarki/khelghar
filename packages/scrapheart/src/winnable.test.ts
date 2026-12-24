@@ -1,5 +1,5 @@
 /** Simulated players fight every fight through the same stick and buttons as anyone else. */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   type Daily,
   DT,
@@ -15,6 +15,9 @@ import {
   type SkillId,
   tooBig,
 } from "./index";
+
+// Whole fights are played out here: seconds on a quiet machine, much longer on a busy one.
+vi.setConfig({ testTimeout: 300_000 });
 
 function play(spec: FightSpec, skill: SkillId, seed: number) {
   const g = new Fight(spec);

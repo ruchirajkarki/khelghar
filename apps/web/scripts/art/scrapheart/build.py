@@ -1,6 +1,9 @@
 """Build, look at and bake Scrapheart's junk.
     blender -b -P build.py -- look <out folder> [names]      pictures of the models, no baking
-    blender -b -P build.py -- bake <out folder> [size]       atlas pictures and one .glb of everything
+    blender -b -P build.py -- bake <out folder> 1024 a0      a quarter of an atlas (a junk, b special, c scenery; 0 to 3)
+    blender -b -P build.py -- join <out folder> a0 a1 a2 a3  the quarters' models in one file
+    blender -b -P build.py -- heaps <out folder>             the two heaps
+    blender -b -P build.py -- sheet <out folder> a [names]   pictures of the finished models
 Needs SCRAP_TEX (a folder of Poly Haven scans: <name>_c.jpg colour, _a.jpg AO/rough/metal) and
 SCRAP_SIZES (sizes.json, written from packages/scrapheart/src/pieces.ts)."""
 import json
@@ -217,7 +220,7 @@ def bake(obs, name, size):
     bpy.ops.object.transform_apply(location=True)
     for ob in obs:
         ob.hide_render = True
-    sc.render.bake.margin = 6
+    sc.render.bake.margin = 5
     sc.render.bake.use_clear = True
     for kind, how, n in (("colour", "EMIT", 2), ("orm", "EMIT", 3), ("tint", "EMIT", 1), ("normal", "NORMAL", 3)):
         file = os.path.join(out, f"{name}-{kind}.png")
@@ -284,33 +287,61 @@ def export(obs, path):
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_materials="NONE", export_yup=True, export_apply=True)
 
 
+def names_in(atlas):
+    """The names in one atlas, and the quarter of its picture each goes in: like sizes together, evenly shared."""
+    special = set(json.load(open(os.environ["SCRAP_SIZES"].replace("sizes", "special")))) | {"car", "bus"}
+    names = {"a": [n for n in junk.ALL if n not in special], "b": [n for n in junk.ALL if n in special], "c": list(scenery.ALL)}[atlas]
+    return [names[k::4] for k in range(4)]
+
+
 if mode == "bake":
-    size = int(args[2]) if len(args) > 2 else 2048
-    which = args[3] if len(args) > 3 else "ab"
-    big = {n for n in junk.ALL if n not in ("sinew", "joint", "heart") and (n in ("car", "bus") or n in json.load(open(os.environ["SCRAP_SIZES"].replace("sizes", "special"))))}
-    sets = {"a": [n for n in junk.ALL if n not in big], "b": [n for n in junk.ALL if n in big], "c": list(scenery.ALL)}
+    # One quarter of one atlas: bake.py ... bake <out> 1024 a0. Small enough to run beside other things.
+    size, part = int(args[2]), args[3]
+    atlas, k = part[0], int(part[1])
+    obs = make(names_in(atlas)[k])
+    for n, ob in obs.items():
+        dens = (2.0 / max(SIZES[n])) ** 0.45 if n in scenery.ALL else {"heart": 2.6, "sinew": 0.35, "joint": 0.5}.get(n, (1.1 / max(SIZES[n])) ** 0.5)
+        unwrap(ob, dens)
+    pack(list(obs.values()), 0.0032)
+    print("PACKED", part, flush=True)
+    bake(list(obs.values()), part, size)
+    # Into its quarter of the whole picture.
+    for ob in obs.values():
+        for u in ob.data.uv_layers.active.data:
+            u.uv = (u.uv[0] / 2 + (k % 2) / 2, u.uv[1] / 2 + (k // 2) / 2)
+    export(list(obs.values()), os.path.join(out, f"{part}.glb"))
+
+
+if mode == "join":
+    # The four quarters' models in one file.
+    for part in args[2:]:
+        bpy.ops.import_scene.gltf(filepath=os.path.join(out, f"{part}.glb"))
+    export([o for o in sc.objects if o.type == "MESH"], os.path.join(out, f"{args[2][0]}.glb"))
+
+
+if mode == "sheet":
+    # Every piece of an atlas, dressed in its baked pictures, front and back.
+    atlas = args[2]
+    for kind in ("colour", "orm", "normal"):
+        im = bpy.data.images.load(os.path.join(out, f"{atlas}-{kind}.png"))
+        im.name = f"{atlas}-{kind}"
+        im.colorspace_settings.name = "sRGB" if kind == "colour" else "Non-Color"
+    bpy.ops.import_scene.gltf(filepath=os.path.join(out, f"{atlas}.glb"))
     light(os.path.join(os.environ["SCRAP_TEX"], "../hdr/kloofendal_48d_partly_cloudy_puresky.hdr"), 0.9, 2.2)
-    for name in which:
-        obs = make(sets[name])
-        for n, ob in obs.items():
-            dens = (2.0 / max(SIZES[n])) ** 0.45 if n in scenery.ALL else {"heart": 2.6, "sinew": 0.35, "joint": 0.5}.get(n, (1.1 / max(SIZES[n])) ** 0.5)
-            unwrap(ob, dens)
-        pack(list(obs.values()), 0.0016)
-        print("PACKED", name, flush=True)
-        export_first = os.path.join(out, f"{name}.glb")
-        bake(list(obs.values()), name, size)
-        export(list(obs.values()), export_first)
-        m = dressed(name)
-        for ob in obs.values():
-            ob.data.materials.clear()
-            ob.data.materials.append(m)
-        keys = list(obs)
-        for k in range(0, len(keys), 32):
-            for n in keys:
-                obs[n].hide_render = n not in keys[k:k + 32]
-            sheet({n: obs[n] for n in keys[k:k + 32]}, f"{name}-baked{k // 32}.jpg", turn=28)
-        for ob in obs.values():
-            ob.hide_render = True
+    m = dressed(atlas)
+    obs = {o.name: o for o in sc.objects if o.type == "MESH"}
+    for n, ob in obs.items():
+        ob.parent = None
+        ob.data.materials.clear()
+        ob.data.materials.append(m)
+        ob.rotation_mode = "XYZ"
+        SIZES[n] = [ob.dimensions[k] for k in (0, 2, 1)]
+    want = args[3].split(",") if len(args) > 3 else list(obs)
+    for t in (28, -150):
+        for k in range(0, len(want), 32):
+            for n in obs:
+                obs[n].hide_render = n not in want[k:k + 32]
+            sheet({n: obs[n] for n in want[k:k + 32]}, f"{atlas}-{'front' if t > 0 else 'back'}{k // 32}.jpg", cols=min(8, len(want)), turn=t, samples=12)
 
 
 def heap(name, long, deep, tall, count, seed):

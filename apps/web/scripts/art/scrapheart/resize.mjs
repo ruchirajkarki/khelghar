@@ -1,5 +1,6 @@
 // Cuts one picture for the packer. resize.mjs <what> <in> <out> <size>
 //   colour: baked colour, with paint-that-takes-a-tint and lamps in alpha.  normal, orm: as baked.
+//   quarters: resize.mjs quarters <folder> <out name> <atlas>.
 //   stack: the mound above the ridge, in one square.  plain: a scan, resized.
 //   sky: an .hdr panorama, tone mapped for the dome and shrunk to light the scene.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -31,6 +32,20 @@ if (what === "colour") {
   await sharp(`${from}-${what}.png`).removeAlpha().resize(size, size).png().toFile(to);
 } else if (what === "plain") {
   await sharp(from).removeAlpha().resize(size, size).png().toFile(to);
+} else if (what === "quarters") {
+  // Four baked quarters in one picture; the first is bottom left.
+  const atlas = last;
+  for (const k of ["colour", "normal", "orm", "tint"]) {
+    const input = await Promise.all(
+      [0, 1, 2, 3].map((i) =>
+        sharp(`${from}/${atlas}${i}-${k}.png`).removeAlpha().png().toBuffer(),
+      ),
+    );
+    await sharp({ create: { width: 2048, height: 2048, channels: 3, background: "#000" } })
+      .composite(input.map((b, i) => ({ input: b, left: (i % 2) * 1024, top: i < 2 ? 1024 : 0 })))
+      .png()
+      .toFile(`${to}-${k}.png`);
+  }
 } else if (what === "stack") {
   for (const k of ["colour", "normal", "orm", "tint"]) {
     const [a, b] = await Promise.all(

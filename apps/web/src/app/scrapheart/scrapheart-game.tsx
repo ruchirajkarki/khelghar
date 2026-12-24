@@ -62,6 +62,8 @@ export function ScrapheartGame() {
   const controls = useRef<Controls | null>(null);
   const sounds = useRef<Sounds | null>(null);
   const match = useRef<Match | null>(null);
+  /** The fight on screen, once its place has loaded: an old one may still be drawn until then. */
+  const live = useRef<Fight | null>(null);
   const losses = useRef(new Map<string, number>());
   const kept = useRef<PieceId | null>(null);
   const dayScore = useRef(0);
@@ -156,7 +158,7 @@ export function ScrapheartGame() {
         if (text) warn.current.textContent = text;
       }
       sounds.current?.frame(g);
-      if (s === "fight") {
+      if (s === "fight" && g === live.current) {
         teach(g);
         if (g.over && g.after > (g.over === "won" ? 1.9 : 1.0)) finish(g);
       }
@@ -174,6 +176,7 @@ export function ScrapheartGame() {
       sounds.current?.wake();
       sounds.current?.place(place);
       match.current = m;
+      live.current = null;
       setMatch(m);
       setChosen(null);
       setHint(null);
@@ -205,7 +208,8 @@ export function ScrapheartGame() {
       })();
       controls.current?.release();
       if (controls.current) controls.current.enabled = true;
-      st.setFight(new Fight(spec), first);
+      live.current = new Fight(spec);
+      st.setFight(live.current, first);
       countVisit("scrapheart");
     },
     [setScreen],
@@ -239,7 +243,7 @@ export function ScrapheartGame() {
         const s = won(saveRef.current, m.foe, n, g.time);
         setSave(s);
         if (m.foe === "king") {
-          st.ending = 1;
+          void st.morning();
           setScreen("ending");
           return;
         }
@@ -325,6 +329,7 @@ export function ScrapheartGame() {
   const home = useCallback(() => {
     setPaused(false);
     match.current = null;
+    live.current = null;
     setMatch(null);
     setHint(null);
     setScreen("title");

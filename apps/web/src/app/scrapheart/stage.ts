@@ -101,6 +101,8 @@ export class Stage {
   private gone = false;
   private paused = false;
   private fine = false;
+  /** The full-size pictures are in. */
+  sharp = false;
   fight: Fight | null = null;
   input: () => Input = () => ({ x: 0, z: 0, swing: false, magnet: false, dash: false });
   /** After a win: the part picked to keep. */
@@ -250,6 +252,7 @@ export class Stage {
         return;
       }
     }
+    this.sharp = true;
   }
 
   /** Move to a place. */
@@ -286,7 +289,35 @@ export class Stage {
     this.fx.dirt = [f.r * 0.75 + 0.03, f.g * 0.7 + 0.025, f.b * 0.66 + 0.02];
   }
 
+  /** The King is down: the sun comes up over the court, and everyone gathers. */
+  async morning() {
+    this.ending = 0.001;
+    const m = MOODS.heap;
+    try {
+      const sky = await this.assets.sky(m.sky);
+      if (this.gone || !this.ending) {
+        sky.light.dispose();
+        sky.dome.dispose();
+        return;
+      }
+      this.sky?.light.dispose();
+      this.sky?.dome.dispose();
+      this.sky = sky;
+      sky.dome.mapping = THREE.EquirectangularReflectionMapping;
+      this.scene.background = sky.dome;
+      this.scene.environment = sky.light;
+      this.scene.fog = new THREE.Fog(m.fog, 34, 125);
+      this.sun.color.set(m.sunColour);
+      this.sun.intensity = m.sunLevel;
+      // Coming back here to fight again brings the storm back.
+      this.placeId = null;
+    } catch {
+      // The storm stays. The rest of the ending doesn't need it.
+    }
+  }
+
   setFight(g: Fight, intro: boolean) {
+    this.ending = 0;
     this.fight = g;
     this.left = 0;
     this.snap = true;
@@ -686,6 +717,7 @@ export class Stage {
           0.3,
         );
 
+    if (this.ending) this.gather(g, dt);
     for (const b of Object.values(batches)) b.end();
     fx.update(dt);
     this.film(g, k, dt);
@@ -694,6 +726,32 @@ export class Stage {
     this.numbers.calls = this.renderer.info.render.calls;
     this.numbers.triangles = this.renderer.info.render.triangles;
     this.numbers.textures = this.assets.bytes;
+  }
+
+  /** Everyone you beat on the way comes to sit round the two of you. */
+  private gather(g: Fight, dt: number) {
+    this.ending += dt;
+    const you = g.you;
+    const foes = (Object.keys(FOE_LIGHT) as FoeId[]).filter((f) => f !== "king");
+    foes.forEach((f, i) => {
+      const t = clamp((this.ending - 1.5 - i * 1.1) / 2.2, 0, 1);
+      if (t <= 0) return;
+      const e = 1 - (1 - t) ** 3;
+      const a = (i / foes.length) * Math.PI * 2 + 0.4;
+      const r = you.d.radius + 1.7 + (1 - e) * 11;
+      P.set(
+        you.p.x + Math.sin(a) * r,
+        0.3 + Math.abs(Math.sin(t * 9)) * (1 - t) * 0.8,
+        you.p.z + Math.cos(a) * r,
+      );
+      Q.setFromAxisAngle(UP, a + Math.PI);
+      look.glow = 0.5 + 0.2 * Math.sin(this.time * 3 + i);
+      look.heat = look.worn = 0;
+      this.batches.junk.put("heart", P, Q, look, 0, 0.95, 0.95, 0.95);
+      const c = FOE_LIGHT[f];
+      this.fx.flash({ x: P.x, y: P.y, z: P.z }, 0.6, [c[0] * 0.5, c[1] * 0.5, c[2] * 0.5], 0.034);
+      if (t < 1 && Math.random() < 0.4) this.fx.ember(P, c);
+    });
   }
 
   private heart(g: Fight, f: Fighter, i: number, k: number, dt: number) {
@@ -731,6 +789,9 @@ export class Stage {
     const out = f.heart <= 0 ? (i === 1 ? 0.5 : 0.08) : 0.45 + share * 0.55;
     u.uGlow.value = out * (0.75 + thump * 0.7);
     u.uLight.value.setRGB(c[0], c[1], c[2]);
+    // The King's heart takes a little of your light.
+    if (i === 1 && this.ending)
+      u.uLight.value.lerp(WARM.setRGB(...this.options.light), clamp((this.ending - 3) / 5, 0, 1));
     if (f.heart > 0 || i === 1) {
       const m = 0.55 * s * out * (0.8 + thump * 0.5);
       this.fx.flash(A, m, [c[0] * 0.35, c[1] * 0.35, c[2] * 0.35], 0.034);
@@ -888,3 +949,4 @@ export class Stage {
 const C = new THREE.Vector3();
 const D = new THREE.Vector3();
 const EULER = new THREE.Euler();
+const WARM = new THREE.Color();

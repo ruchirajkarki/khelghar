@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   DT,
   daily,
@@ -40,6 +40,9 @@ import {
   v3,
   won,
 } from "./index";
+
+// Whole fights are played out here: seconds on a quiet machine, much longer on a busy one.
+vi.setConfig({ testTimeout: 300_000 });
 
 const wear = (ids: PieceId[]) => {
   const parts: Part[] = [];

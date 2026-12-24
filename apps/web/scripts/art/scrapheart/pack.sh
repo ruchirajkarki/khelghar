@@ -24,9 +24,18 @@ atlas() { # baked name, public name, sizes...
     ktx create --format R8G8B8_UNORM --assign-tf linear $LZ --qlevel 90 "$tmp/o.png" "$t/$2-orm$e.ktx2"
   done
 }
-want a && atlas a junk 2048 1024
-want b && atlas b special 2048 1024
-want c && atlas c scenery 2048 1024
+if want a; then
+  node "$here/resize.mjs" quarters "$raw" "$raw/a" a
+  atlas a junk 2048 1024
+fi
+if want b; then
+  node "$here/resize.mjs" quarters "$raw" "$raw/b" b
+  atlas b special 2048 1024
+fi
+if want c; then
+  node "$here/resize.mjs" quarters "$raw" "$raw/c" c
+  atlas c scenery 2048 1024
+fi
 if want heaps; then
   node "$here/resize.mjs" stack "$raw" "$raw/heaps"
   atlas heaps heaps 1024
