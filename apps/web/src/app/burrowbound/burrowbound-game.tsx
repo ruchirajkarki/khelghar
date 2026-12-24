@@ -312,7 +312,7 @@ export function BurrowboundGame() {
           n++;
           for (const e of g.events) {
             st.on(e);
-            snd.on(e, g);
+            snd.event(e, g);
             heard(e);
           }
           g.events.length = 0;
