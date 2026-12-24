@@ -296,10 +296,10 @@ def moller():
     def detail(p, k, fine):
         fur, pad = k.get("fur", 0), k.get("pad", 0)
         # Velvet lies in tufts along the body. The big folds shape the mesh, the rest the picture.
-        d = fur * fbm(p, (0.5, 1.7, 1.7), 2, 3) * 0.11 + pad * hide(p, 0.55, 4, fine)
+        d = fur * fbm(p, (0.5, 1.2, 1.2), 2, 3) * 0.06 + pad * hide(p, 0.55, 4, fine)
         d += (fur * 0.7 + pad) * (folds(p, -6.4, 1.3, 0.3, 4.2, 2, 0.35) + folds(p, -16.2, 1.6, 0.14, 3.4, 5, -0.3))
         if fine:
-            d += fur * (ridged(p, (0.9, 5.5, 5.5), 3, 21) * 0.018 + ridged(p, (2.6, 17, 17), 2, 31) * 0.008)
+            d += fur * (ridged(p, (0.9, 5.5, 5.5), 3, 21) * 0.008 + ridged(p, (2.6, 17, 17), 2, 31) * 0.004)
             d += pad * np.exp(-(((p[:, 0] + 2.1) / 0.9) ** 2)) * 0.07 * np.abs(np.sin(p[:, 0] * 9 + p[:, 1] * 2))
             d += k.get("claw", 0) * (0.02 * np.sin(p[:, 2] * 40) + 0.012 * fbm(p, (2, 14, 14), 3, 8))
             q = p[:, 0] * 0.8 + p[:, 1] * 0.7 + 0.3 * fbm(p, 0.7, 2, 41)
@@ -313,8 +313,8 @@ def moller():
         s = fbm(p, (0.5, 1.6, 1.6), 4, 51)
         up = smooth(-2.6, 1.4, p[:, 1] + 0.7 * s)
         fur = mix(c["belly"], c["fur"], up)
-        fur = mix(fur, c["dark"], smooth(-0.1, 1.1, ridged(p, (0.5, 2.6, 2.6), 2, 61) * 0.5 + s * 0.5) * 0.4)
-        fur = mix(fur, c["belly"], 0.16 * smooth(0.45, 1.0, ridged(p, (2.6, 17, 17), 2, 31)))
+        fur = mix(fur, c["dark"], smooth(-0.1, 1.1, 0.35 + s * 0.6) * 0.38)
+        fur = mix(fur, c["belly"], 0.06 * smooth(0.45, 1.0, ridged(p, (2.6, 17, 17), 2, 31)))
         # Grey about the face: this one is old.
         fur = mix(fur, lin("#a39684"), 0.38 * smooth(-7, -2.5, p[:, 0]) * (0.6 + 0.4 * s))
         pad = mix(c["pad"], c["pink"], smooth(-2.2, -0.2, p[:, 0]) * 0.8)

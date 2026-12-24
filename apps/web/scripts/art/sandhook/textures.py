@@ -4,6 +4,7 @@
 
 ripple: wind ripples, from Poly Haven's photo-scan aerial_beach_01 (CC0).
 grain:  uneven tone of real sand, from dense_sand and aerial_beach_02 (CC0).
+fur:    short hair combed along x, light on the tips, ours.
 hide:   the finest wrinkles of old skin, ours.
 """
 
@@ -65,3 +66,17 @@ z = tiled(pebbles)
 gx, gy = np.roll(z, -1, 1) - np.roll(z, 1, 1), np.roll(z, -1, 0) - np.roll(z, 1, 0)
 k = 0.42 / np.percentile(np.hypot(gx, gy), 95)
 put(np.stack([-gx * k * 0.5 + 0.5] * 3 + [-gy * k * 0.5 + 0.5], -1), "hide")
+
+
+def strands(p):
+    # Hairs lie along x and clump into locks.
+    q = p.copy()
+    q[:, 1] += 0.10 * fbm(p, (1.3, 2.2, 1), 3, 21)
+    lock = fbm(q, (0.7, 4.5, 1), 3, 22)
+    hair = ridged(q, (2.2, 26, 1), 3, 23)
+    return 0.55 * hair + 0.6 * lock
+
+
+z = tiled(strands)
+z = (z - z.mean()) / z.std()
+put(np.stack([z * 0.17 + 0.5] * 3, -1), "fur")

@@ -330,7 +330,7 @@ export class Hud {
       this.place(view, me, w, h)
     ) {
       const x = Math.min(w - 60, Math.max(60, this.at.x));
-      const y = Math.min(h - 150, Math.max(130, this.at.y - 86));
+      const y = Math.min(h - 150, Math.max(130, this.at.y - 132));
       if (mode === "back") {
         const t = ride.trick;
         if (t.phase !== "rest") {

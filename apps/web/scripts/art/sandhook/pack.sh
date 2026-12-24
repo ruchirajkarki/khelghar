@@ -10,7 +10,7 @@ m=$out/models/sandhook t=$out/textures/sandhook
 mkdir -p "$m" "$t"
 tmp=$(mktemp -d)
 trap 'rm -r "$tmp"' EXIT
-all="moller kesh tarrow grindle wen sleeper rider raider gear stone camp ripple grain hide"
+all="moller kesh tarrow grindle wen sleeper rider raider gear stone camp ripple grain hide fur"
 squeeze="-kn -km -ke -kv -cc -vp 14 -vtf -vn 10 -vc 8"
 
 pic() { # kind, in, out, size
@@ -23,7 +23,7 @@ relief() { ktx create --format R8G8B8A8_UNORM --assign-tf linear $LZ --qlevel "$
 for n in ${*:-$all}; do
   case $n in
   ripple | hide) relief "$raw/$n.png" "$t/$n.ktx2" 220 ;;
-  grain) ktx create --format R8G8B8_UNORM --assign-tf linear $LZ --qlevel 128 "$raw/$n.png" "$t/$n.ktx2" ;;
+  grain | fur) ktx create --format R8G8B8_UNORM --assign-tf linear $LZ --qlevel 128 "$raw/$n.png" "$t/$n.ktx2" ;;
   *)
     npx --yes gltfpack@1 -i "$raw/$n.glb" -o "$m/$n.glb" $squeeze >/dev/null
     size=2048

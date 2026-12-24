@@ -17,7 +17,13 @@ const WORLD = 2048;
 export function skinMaterial(
   colour: THREE.Texture,
   relief: THREE.Texture,
-  options: { double?: boolean; close?: THREE.Texture; tiles?: number; fine?: number } = {},
+  options: {
+    double?: boolean;
+    close?: THREE.Texture;
+    tiles?: number;
+    fine?: number;
+    fur?: number;
+  } = {},
 ) {
   const m = new THREE.MeshStandardMaterial({
     map: colour,
@@ -31,17 +37,31 @@ export function skinMaterial(
     uClose: { value: options.close ?? null },
     uTiles: { value: options.tiles ?? 1 },
     uFine: { value: options.fine ?? 0.55 },
+    /** Turns the model's own numbers into metres, so hair is the same size on every animal. */
+    uUnit: { value: 1 },
+    uSheen: { value: options.fur ?? 0 },
   };
   // The finest wrinkles, too small for the baked picture, tile over it close by.
-  if (options.close) m.defines = { ...m.defines, CLOSE: "" };
+  if (options.close) m.defines = { ...m.defines, [options.fur ? "FUR" : "CLOSE"]: "" };
   m.userData.own = own;
   m.onBeforeCompile = (shader) => {
     breathe(shader);
     Object.assign(shader.uniforms, ground, own);
+    if (options.fur) {
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          "#include <common>",
+          "#include <common>\nvarying vec3 vRest; varying vec3 vRestN; uniform float uUnit;",
+        )
+        .replace(
+          "#include <begin_vertex>",
+          "#include <begin_vertex>\nvRest = position * uUnit; vRestN = normal;",
+        );
+    }
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "#include <common>",
-        "#include <common>\nuniform sampler2D uRelief; uniform sampler2D uClose; uniform float uTiles; uniform float uFine; uniform sampler2D uLandMap;",
+        "#include <common>\nuniform sampler2D uRelief; uniform sampler2D uClose; uniform float uTiles; uniform float uFine; uniform sampler2D uLandMap;\n#ifdef FUR\nvarying vec3 vRest; varying vec3 vRestN; uniform float uSheen; float hairs;\n#endif",
       )
       .replace(
         "#include <roughnessmap_fragment>",
@@ -52,6 +72,9 @@ export function skinMaterial(
         /* glsl */ `
         vec4 rl = texture2D(uRelief, vMapUv);
         vec2 rn = vec2(rl.g, rl.a) * 2.0 - 1.0;
+        #ifdef FUR
+          rn *= 0.6;
+        #endif
         #ifdef CLOSE
           vec4 cl = texture2D(uClose, vMapUv * uTiles);
           rn += (vec2(cl.g, cl.a) * 2.0 - 1.0) * uFine * (1.0 - smoothstep(9.0, 34.0, length(vViewPosition)));
@@ -67,6 +90,32 @@ export function skinMaterial(
           float k = det == 0.0 ? 0.0 : inversesqrt(det);
           normal = normalize(T * rn.x * k - B * rn.y * k + normal * sqrt(max(0.05, 1.0 - dot(rn, rn))));
         }`,
+      )
+      .replace(
+        "#include <color_fragment>",
+        /* glsl */ `#include <color_fragment>
+        #ifdef FUR
+          {
+            // Hair combed along the body, laid on from above and from the side.
+            vec3 fn = abs(normalize(vRestN));
+            float up = smoothstep(0.35, 0.75, fn.y / max(0.001, fn.y + fn.z));
+            float near = 1.0 - smoothstep(16.0, 60.0, length(vViewPosition));
+            hairs = mix(texture2D(uClose, vRest.xy * 0.42).r, texture2D(uClose, vRest.xz * 0.42).r, up);
+            float locks = mix(texture2D(uClose, vRest.xy * 0.09).r, texture2D(uClose, vRest.xz * 0.09).r, up);
+            hairs = mix(0.5, hairs, near) * 0.7 + locks * 0.3;
+            diffuseColor.rgb *= 0.55 + 0.9 * hairs;
+          }
+        #endif`,
+      )
+      .replace(
+        "#include <opaque_fragment>",
+        /* glsl */ `
+        #ifdef FUR
+          // Velvet: the tips catch the light round the edges.
+          float edge = pow(1.0 - max(dot(normalize(vViewPosition), normal), 0.0), 2.6);
+          outgoingLight += diffuseColor.rgb * edge * uSheen * (uGlow * 0.9 * landShade + uHaze * 0.5);
+        #endif
+        #include <opaque_fragment>`,
       )
       .replace(
         "#include <lights_fragment_begin>",
@@ -156,11 +205,18 @@ export class Assets {
   }
 
   /** tiles: how often the fine wrinkles repeat across this picture; none if left out. */
-  async skin(name: string, options: { double?: boolean; tiles?: number; fine?: number } = {}) {
+  async skin(
+    name: string,
+    options: { double?: boolean; tiles?: number; fine?: number; fur?: number } = {},
+  ) {
     const [a, b, close] = await Promise.all([
       this.texture(`${name}-colour-low`),
       this.texture(`${name}-relief`),
-      options.tiles && !this.small ? this.texture("hide") : undefined,
+      options.fur
+        ? this.texture("fur")
+        : options.tiles && !this.small
+          ? this.texture("hide")
+          : undefined,
     ]);
     const m = skinMaterial(a, b, { ...options, close });
     // Good enough to start on; the full picture takes its place when it arrives.

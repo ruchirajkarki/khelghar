@@ -329,7 +329,7 @@ export function SandhookGame() {
         <>
           {title && (
             <div
-              className={`pointer-events-none absolute inset-x-0 top-[13%] px-4 text-center ${shade}`}
+              className={`pointer-events-none absolute inset-x-0 top-[27%] px-4 text-center ${shade}`}
             >
               <h2 className="font-heading text-6xl sm:text-7xl">Sandhook</h2>
             </div>

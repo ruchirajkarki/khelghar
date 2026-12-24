@@ -2,7 +2,7 @@
  * Moves a beast's skeleton from what the rules say. The spine is laid along the
  * very path its head took; the head, jaw, eyelids and limbs are acted on top.
  */
-import { type Beast, type BeastId, frame, type V3 } from "@khelghar/sandhook";
+import { BEASTS, type Beast, type BeastId, frame, type V3 } from "@khelghar/sandhook";
 import {
   type Bone,
   type BufferGeometry,
@@ -120,13 +120,19 @@ export class Creature {
   static async load(assets: Assets, id: BeastId, far = false) {
     const [file, material] = await Promise.all([
       assets.file(far ? `${id}-far` : id),
-      assets.skin(id, { tiles: 26, fine: id === "moller" || id === "tarrow" ? 0.16 : 0.5 }),
+      assets.skin(
+        id,
+        id === "moller" || id === "tarrow" ? { fur: 0.55 } : { tiles: 26, fine: 0.5 },
+      ),
     ]);
     let source: SkinnedMesh | undefined;
     file.scene.traverse((o) => {
       if ((o as SkinnedMesh).isSkinnedMesh) source = o as SkinnedMesh;
     });
     if (!source) throw new Error(`No beast called ${id}`);
+    source.geometry.computeBoundingBox();
+    const box = source.geometry.boundingBox;
+    if (box) material.userData.own.uUnit.value = BEASTS[id].length / (box.max.x - box.min.x);
     return { source, material };
   }
 
