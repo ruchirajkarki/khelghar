@@ -10,9 +10,9 @@ export function bakery() {
     wind: [1.2, 0],
     start: [-9, 0.3, 6.5],
     yaw: -Math.PI / 2,
-    par: 130,
-    keep: 0.6,
-    pace: 0.75,
+    par: 240,
+    keep: 0.5,
+    pace: 0.6,
   });
   street(b, -24, 30, 0, 12);
   b.box("cobble", [-24, -0.6, -22], [30, 0, -1], { tint: "#8f8a80" });
@@ -223,7 +223,7 @@ export function bakery() {
       text: "Forty years old, that sourdough. It's never risen this fast.",
     },
   );
-  b.wave(2, 75, "It's got into the roof! Up you go.", [
+  b.wave(2, 95, "It's got into the roof! Up you go.", [
     [4, 9.4, -4, 1.7],
     [9.6, 10, -5, 1.6],
   ]);

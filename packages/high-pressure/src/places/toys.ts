@@ -11,7 +11,7 @@ export function toys() {
     start: [-9, 0.3, 5],
     yaw: -Math.PI / 2,
     par: 170,
-    keep: 0.6,
+    keep: 0.5,
     pace: 0.7,
   });
   street(b, -24, 44, 0, 12);

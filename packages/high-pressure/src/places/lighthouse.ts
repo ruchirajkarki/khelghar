@@ -9,7 +9,7 @@ export function lighthouse() {
     start: [-15, 1.7, 14],
     yaw: -0.8,
     sea: -0.4,
-    par: 95,
+    par: 130,
     keep: 0,
   });
   // Rocks out to the point.

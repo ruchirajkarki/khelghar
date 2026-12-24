@@ -63,7 +63,7 @@ export const TUNING = {
   waterLife: 1.25,
   burnHeat: 0.62,
   burnCool: 0.42,
-  grab: 1.25,
+  grab: 1.45,
   throwOut: 10,
   throwUp: 5.5,
   blanket: 1.75,
@@ -663,6 +663,8 @@ export class Game {
     const wx = sx * cos - sy * sin;
     const wz = -sx * sin - sy * cos;
     const push = Math.min(1, sl);
+    this.push.x = wx;
+    this.push.z = wz;
 
     let mode: Game["mode"] = "off";
     if (this.thrash > 0) {
@@ -1047,6 +1049,22 @@ export class Game {
       const s = on as Solid;
       p.y += (s.v?.y ?? 0) * DT;
     }
+    // Running at something no higher than you are: over it, without thinking.
+    if (ground && this.walled > 0.05 && this.push.x * this.wall.x + this.push.z * this.wall.z < -0.45) {
+      const x = p.x - this.wall.x * 0.55;
+      const z = p.z - this.wall.z * 0.55;
+      let up = 0;
+      for (const h of [0.45, 0.75, 1.05])
+        if (!this.solids.blocked(vec(x, p.y + h + BODY.low, z), 0.27) && !this.solids.blocked(vec(x, p.y + h + BODY.high, z), 0.27)) {
+          up = h;
+          break;
+        }
+      if (up > 0) {
+        v.y = Math.sqrt(2 * TUNING.gravity * (up + 0.12));
+        this.grounded = false;
+        this.emit({ do: "kick", p: { ...p }, hard: 0.25 });
+      }
+    }
     // The blanket works for you too.
     if (
       !ground &&
@@ -1061,6 +1079,9 @@ export class Game {
       this.emit({ do: "bounce", p: { ...p } });
     }
   }
+
+  /** Which way the stick pushes, out in the world. */
+  private push = vec();
 
   private hot() {
     const T = TUNING;

@@ -11,7 +11,7 @@ export function ship() {
     start: [-14, 0.3, 10],
     yaw: -0.6,
     sea: -1.5,
-    par: 230,
+    par: 200,
     keep: 0.55,
     pace: 0.85,
   });

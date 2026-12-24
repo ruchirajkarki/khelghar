@@ -9,9 +9,9 @@ export function railway() {
     wind: [-3, 0],
     start: [-24, 1.6, 6],
     yaw: -Math.PI / 2,
-    par: 170,
-    keep: 0.55,
-    pace: 1.0,
+    par: 230,
+    keep: 0.35,
+    pace: 0.9,
     sea: 0.35,
   });
   // Nothing to stand on down there: the ground is going by.
@@ -145,7 +145,7 @@ export function railway() {
       secret: true,
     },
   );
-  p.folk[3].at = { x: 3.6, y: 2.9, z: 0 };
+  p.folk[3].at = { x: 2.1, y: 2.82, z: 0 };
   p.loose.push(
     { model: "case", at: { x: -25.4, y: 1.8, z: 0.6 }, r: 0.26, heavy: 0.7 },
     { model: "case", at: { x: -14, y: 1.8, z: 0.4 }, r: 0.26, heavy: 0.7 },

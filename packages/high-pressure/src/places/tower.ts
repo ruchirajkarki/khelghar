@@ -9,9 +9,9 @@ export function tower() {
     hi: [32, 46, 15],
     start: [-6, 0.3, 5],
     yaw: -0.9,
-    par: 240,
-    keep: 0.55,
-    pace: 0.35,
+    par: 330,
+    keep: 0.3,
+    pace: 0.28,
   });
   street(b, -18, 38, 0, 12);
   b.box("gravel", [-18, -0.6, -32], [38, 0, -1]);
@@ -92,6 +92,10 @@ export function tower() {
   b.put("timber", 4, 36.08, -15, 0).put("bricks", 12.6, 36.08, -16);
   // Ladders for boots, a lift for luck.
   b.stairs("steel", [6.6, 0.08, -11], [1.4, 4.08, -11], 1.2, { tint: "#59635f" });
+  // Higher up, somebody has already put stairs in.
+  b.stairs("steel", [10, 20.08, -4.8], [10, 24.08, -12], 1.3, { tint: "#59635f" });
+  b.stairs("steel", [1.2, 28.08, -13.2], [8, 32.08, -13.2], 1.3, { tint: "#59635f" });
+  b.stairs("steel", [6.4, 32.08, -4.8], [6.4, 36.08, -12], 1.3, { tint: "#59635f" });
   b.place.movers.push({
     name: "lift",
     solids: [
@@ -195,7 +199,7 @@ export function tower() {
       name: "Margit",
       calls: ["Lovely view, mind.", "Up here! Further up!"],
     },
-    { kind: "cat", at: { x: 8, y: 24.0, z: -12 }, name: "Girder", calls: ["Mew."] },
+    { kind: "cat", at: { x: 5.4, y: 24.08, z: -14 }, name: "Girder", calls: ["Mew."] },
     {
       kind: "tortoise",
       at: { x: -1.2, y: 40.5, z: -14.8 },

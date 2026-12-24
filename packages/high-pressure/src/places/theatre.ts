@@ -9,7 +9,7 @@ export function theatre() {
     hi: [36, 24, 16],
     start: [3, 0.3, 6],
     yaw: -0.5,
-    par: 185,
+    par: 210,
     keep: 0.6,
     pace: 0.95,
   });

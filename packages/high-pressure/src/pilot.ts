@@ -320,7 +320,7 @@ export class Pilot {
         const d = dist(p, at);
         if (d > far || d < 1.9) return false;
         if (this.g.fire.warmth(p, 1.6) > 0.15) return false;
-        if (this.g.solids.slope(p) > 0.25) return false;
+        if (this.g.solids.slope(p) > 0.6) return false;
         from.x = p.x;
         // From where your boots will really be.
         from.y = Math.max(p.y - 0.85, this.g.solids.floor(vec(p.x, p.y + 0.4, p.z), 1.4)) + 0.62;
@@ -448,6 +448,8 @@ export class Pilot {
         const vy = clamp((up + 0.25) * 3, -5, 6.2);
         fly = g.v.y < vy;
       } else if (airborne && g.v.y < -7) fly = true;
+      // Against a ledge that is only just too high.
+      if (g.walled > 0 && up > -0.3 && k > 0.2) fly = g.v.y < 3;
       // Out of puff: get your boots on something first.
       if (g.grounded) {
         // Fill up before a climb.
@@ -481,6 +483,12 @@ export class Pilot {
           z *= 0.3;
         }
       }
+    }
+    if (job.do === "fetch" && this.path.length === 0 && this.sameLevel(job.folk.p)) {
+      // The last step.
+      const d = flat(job.folk.p, g.p) || 1;
+      x = ((job.folk.p.x - g.p.x) / d) * 0.6;
+      z = ((job.folk.p.z - g.p.z) / d) * 0.6;
     }
     if (job.do === "douse" && this.path.length === 0) {
       const s = job.spot;
@@ -561,6 +569,10 @@ export class Pilot {
       x = -x * 0.5;
     }
     return this.thumbs(x, z, fly, spray);
+  }
+
+  private sameLevel(p: Vec) {
+    return flat(p, this.g.p) < 3 && Math.abs(p.y - this.g.p.y) < 1.2;
   }
 
   private tickEvery(n: number) {

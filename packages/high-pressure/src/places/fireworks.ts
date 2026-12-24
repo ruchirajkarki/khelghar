@@ -10,8 +10,8 @@ export function fireworks() {
     wind: [0.8, 0],
     start: [-7, 0.3, 6.5],
     yaw: -Math.PI / 2,
-    par: 175,
-    keep: 0.55,
+    par: 190,
+    keep: 0.5,
     pace: 1.05,
   });
   street(b, -20, 48, 0, 12);
