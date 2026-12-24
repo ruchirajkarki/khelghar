@@ -961,6 +961,11 @@ export function HighPressureGame() {
             <button type="button" className={ghost} onClick={leave}>
               Leave the call
             </button>
+            {stage.full && (
+              <button type="button" className={ghost} onClick={stage.exit}>
+                Exit full screen
+              </button>
+            )}
           </div>
           <Hands touch={touch} />
           <Options progress={progress} change={change} />
@@ -1144,7 +1149,7 @@ function Sheet({
   }, []);
   return (
     <div
-      className="absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#0b0f14]/60 p-4"
+      className="absolute inset-0 z-20 flex overflow-y-auto overscroll-contain bg-[#0b0f14]/60 p-4"
       onKeyDown={(e) => {
         if (e.key === "Escape") onClose?.();
       }}
@@ -1155,7 +1160,7 @@ function Sheet({
         tabIndex={-1}
         role="dialog"
         aria-label={label}
-        className="w-full max-w-[460px] rounded-md bg-[#171c23] p-5 shadow-[0_12px_40px_rgb(0_0_0/0.6)] outline-none sm:p-6"
+        className="m-auto w-full max-w-[460px] rounded-md bg-[#171c23] p-5 shadow-[0_12px_40px_rgb(0_0_0/0.6)] outline-none sm:p-6"
       >
         {children}
       </div>
