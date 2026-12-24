@@ -16,7 +16,7 @@ squeeze="-kn -km -ke -kv -cc -vp 14 -vtf -vn 10 -vc 8"
 pic() { # kind, in, out, size
   "$here/run.sh" "$here/cut.py" "$@"
 }
-LZ="--generate-mipmap --encode basis-lz --clevel 3"
+LZ="--generate-mipmap --encode basis-lz --clevel 2"
 colour() { ktx create --format R8G8B8A8_SRGB --assign-tf srgb $LZ --qlevel "$3" "$1" "$2"; }
 relief() { ktx create --format R8G8B8A8_UNORM --assign-tf linear $LZ --qlevel "$3" "$1" "$2"; }
 
