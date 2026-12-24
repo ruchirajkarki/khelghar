@@ -124,12 +124,14 @@ export function fly(
   const here = floor(b.x, b.z);
   const sin = Math.sin(b.yaw);
   const cos = -Math.cos(b.yaw);
+  // Water is soft: there she lets herself be flown right down to it.
+  const water = here > valley.ground(b.x, b.z) + 0.3;
   let up = 0;
   for (const t of [0.35, 0.8, 1.4]) {
     const run = b.speed * t * Math.cos(b.pitch);
     const g = floor(b.x + sin * run, b.z + cos * run);
     const room = b.y + b.vy * t * 0.85 - g;
-    up = Math.max(up, smooth(9, 1.5, room) * (t < 0.5 ? 1 : 0.8));
+    up = Math.max(up, smooth(water ? 3 : 9, water ? -2 : 1.5, room) * (t < 0.5 ? 1 : 0.8));
   }
   if (b.y > WINGS.ceiling) y = Math.min(y, -0.2);
 

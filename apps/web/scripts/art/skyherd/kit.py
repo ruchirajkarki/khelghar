@@ -405,6 +405,8 @@ class Glb:
 
     def add(self, name, m, bones=None):
         """bones: [(name, parent, head point)], in the order of m.w's columns."""
+        assert np.isfinite(m.v).all() and np.isfinite(m.uv).all(), name
+        m.n = np.nan_to_num(m.n)
         at = {
             "POSITION": self.acc(m.v, "VEC3", 34962, True),
             "NORMAL": self.acc(m.n, "VEC3", 34962),

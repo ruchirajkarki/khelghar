@@ -8,7 +8,7 @@ import { BEDS, TAKES } from "./sprite";
 type Take = keyof typeof TAKES;
 type Bed = keyof typeof BEDS;
 
-const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 /** Beds that only some flights need wait until they are wanted. */
 const EARLY: Bed[] = ["wind", "rush", "rain", "bells"];
 

@@ -284,7 +284,7 @@ for k in range(4):
         q.append(rolled(tube([(-0.25, y, 0.02), (1.45, y, 0.10)], 0.03, 3).moved(R), PLANK, "#8d6c49"))
     # Canvas, bellied by the wind.
     g = [(x, y) for y in np.linspace(1.1, 6.4, 7) for x in np.linspace(0.02, 1.45, 4)]
-    v = np.array([(x, y, 0.08 + 0.20 * np.sin(np.pi * x / 1.45) * np.sin(np.pi * (y - 1.1) / 5.3) ** 0.5) for x, y in g], F)
+    v = np.array([(x, y, 0.08 + 0.20 * np.sin(np.pi * x / 1.45) * np.clip(np.sin(np.pi * (y - 1.1) / 5.3), 0, 1) ** 0.5) for x, y in g], F)
     f = [(j * 4 + i, j * 4 + i + 1, (j + 1) * 4 + i + 1) for j in range(6) for i in range(3)] + [(j * 4 + i, (j + 1) * 4 + i + 1, (j + 1) * 4 + i) for j in range(6) for i in range(3)]
     q.append(skinned_in(Mesh(v, f).moved(R), CANVAS, "#fff3dc"))
     q.append(skinned_in(Mesh(v - V(0, 0, 0.012), np.array(f)[:, ::-1]).moved(R), CANVAS, "#cfc2a8"))

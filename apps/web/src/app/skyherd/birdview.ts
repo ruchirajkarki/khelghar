@@ -4,7 +4,7 @@ import * as THREE from "three";
 import type { First } from "./assets";
 import { BUMP, withAir } from "./glsl";
 
-const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const ease = (dt: number, tau: number) => 1 - Math.exp(-dt / tau);
 
 export class BirdView {

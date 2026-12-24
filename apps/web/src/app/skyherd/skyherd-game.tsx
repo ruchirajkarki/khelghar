@@ -397,7 +397,7 @@ export function SkyherdGame() {
         }
       } else {
         g.waves.length = 0;
-        s.valley && g.river < 4096 && (g.river = 4096);
+        g.river = 4096;
       }
       s.draw(spare / STEP, dt);
       const hum =

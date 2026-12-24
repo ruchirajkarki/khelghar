@@ -27,7 +27,7 @@ import { Water } from "./water";
 
 export type Shot = "follow" | "title" | "won" | "ending";
 
-const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const ease = (dt: number, tau: number) => 1 - Math.exp(-dt / tau);
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const FAR = 9000;
