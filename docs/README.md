@@ -34,6 +34,7 @@ before changing the game, and update the doc in the same change.
 | Mato (pottery wheel)                  | [pottery.md](pottery.md)                   | In progress             |
 | Trishuli Rafting                      | [rafting.md](rafting.md)                   | Not started in code     |
 | Holi Colour Battle                    | [holi.md](holi.md)                         | Playable                |
+| Tin Tide (bathtub sea battle)         | [tub-war.md](tub-war.md)                   | Playable                |
 | Antakshari                            | [antakshari.md](antakshari.md)             | Playable                |
 | Pokhara Paragliding                   | [paragliding.md](paragliding.md)           | Playable                |
 | Echolight (blind bat, 3D)             | [echolight.md](echolight.md)               | Playable                |
