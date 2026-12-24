@@ -37,7 +37,11 @@ varying float vAge;
 varying float vKind;
 varying float vSeed;
 float lump(vec2 p) {
-  return sin(p.x * 3.1 + vSeed * 20.0) * sin(p.y * 3.7 + vSeed * 31.0) * 0.5 + sin(p.x * 7.3 - vSeed * 9.0) * sin(p.y * 6.1 + vSeed * 17.0) * 0.25;
+  // Turned by its own seed and sheared, so no two puffs look alike and none shows a grid.
+  float a = vSeed * 40.0;
+  p = mat2(cos(a), sin(a), -sin(a), cos(a)) * p;
+  p.x += 0.35 * sin(p.y * 2.3 + a);
+  return 0.32 * sin(p.x * 2.6 + a) + 0.2 * sin(p.y * 3.9 - a * 1.7 + p.x) + 0.12 * sin(p.x * 6.7 + p.y * 4.3 + a * 3.1);
 }
 void main() {
   float r = length(vUv);
@@ -50,11 +54,11 @@ void main() {
     c = uLight * (0.45 + 0.55 * rim) + uSunColor * glint * 1.6;
     a = (0.34 + 0.4 * rim + glint) * smoothstep(1.0, 0.85, r) * (1.0 - vAge * vAge);
   } else if (vKind < 1.5) {
-    float s = smoothstep(1.0, 0.0, r + lump(vUv * 1.3) * 0.5);
+    float s = smoothstep(1.0, 0.0, r + lump(vUv) * 0.45 * (1.0 - r * 0.5) + 0.08) * smoothstep(1.0, 0.7, r);
     c = uLight * 1.05 + uSunColor * 0.22;
     a = s * 0.55 * (1.0 - vAge) * smoothstep(0.0, 0.12, vAge);
   } else if (vKind < 2.5) {
-    float s = smoothstep(1.0, 0.15, r + lump(vUv * 1.2) * 0.55);
+    float s = smoothstep(1.0, 0.1, r + lump(vUv) * 0.5 * (1.0 - r * 0.5) + 0.08) * smoothstep(1.0, 0.7, r);
     c = (uLight * 0.62 + uSunColor * 0.18) * (0.75 + 0.35 * vUv.y);
     a = s * 0.6 * (1.0 - vAge) * smoothstep(0.0, 0.08, vAge);
   } else if (vKind < 3.5) {

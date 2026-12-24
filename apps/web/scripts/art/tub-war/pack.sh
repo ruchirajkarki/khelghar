@@ -12,7 +12,7 @@ mkdir -p "$m" "$t"
 [ $# -gt 0 ] || set -- $(cd "$raw" && ls *.glb | sed 's/\.glb$//')
 for n in "$@"; do
   # Names stay: the game finds parts and bones by them.
-  npx --yes gltfpack@1 -i "$raw/$n.glb" -o "$m/$n.glb" -kn -km -ke -cc -vp 14 -vtf -vn 10 >/dev/null
+  npx --yes gltfpack@1 -i "$raw/$n.glb" -o "$m/$n.glb" -kn -km -ke -kv -cc -vp 14 -vtf -vn 10 >/dev/null
   for f in "$raw/$n"_color.png "$raw/${n}shell_color.png"; do
     [ -f "$f" ] || continue
     b=$(basename "$f" _color.png)

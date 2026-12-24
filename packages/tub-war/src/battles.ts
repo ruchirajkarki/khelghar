@@ -95,7 +95,7 @@ export const CAMPAIGN: Chapter[] = [
         { x: -2.6, z: 11 },
         { x: 2.6, z: 10 },
       ],
-      things: [{ kind: "duck", x: 1, z: 1.5, face: 0.3, side: "none" }],
+      things: [{ kind: "duck", x: 3.6, z: -1.5, face: 0.3, side: "none" }],
       waves: [
         { at: 0, ships: [{ kind: "galleon", x: -3.4, z: -4, face: 0.25 }] },
         {

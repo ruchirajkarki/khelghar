@@ -146,7 +146,7 @@ void main() {
   float lace = texture2D(uFoam, vPos.xz * 0.21 + n.xz * 0.05).r;
   float fine = texture2D(uFoam, vPos.xz * 0.67 - vec2(uTime * 0.004)).r;
   float amount = vSea.g * 1.15 + (1.0 - smoothstep(0.0, 0.16, thick)) * 0.32 * smoothstep(0.02, 0.2, deep);
-  float foam = smoothstep(1.0 - amount, 1.32 - amount * 0.75, lace * 0.72 + fine * 0.42);
+  float foam = smoothstep(1.2 - amount * 1.05, 1.5 - amount * 0.8, lace * 0.72 + fine * 0.42) * smoothstep(0.02, 0.2, amount);
   vec3 white = vec3(0.93, 0.96, 0.97) * (uAmbient * 1.15 + uSunColor * 0.34 * (0.4 + 0.6 * max(dot(n, uSun), 0.0))) * (0.8 + 0.25 * fine);
   c = mix(c, white, clamp(foam, 0.0, 0.94));
   float edge = uOpen > 0.5 ? smoothstep(0.015, 0.09, deep) : 1.0;

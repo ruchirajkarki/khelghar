@@ -124,7 +124,7 @@ describe("water", () => {
     const before = b.water.volume();
     run(b, 40);
     expect(b.water.volume()).toBeLessThan(before * 0.6);
-    expect(b.water.volume() + b.water.drained).toBeCloseTo(before, 0);
+    expect((b.water.volume() + b.water.drained) / before).toBeCloseTo(1, 2);
   });
 });
 
