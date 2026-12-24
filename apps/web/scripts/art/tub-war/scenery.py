@@ -25,39 +25,37 @@ PLACES = dict(
 
 def outline(p, d, n=96, y=0.0):
     """The rim moved in by d, as points in Blender's axes."""
-    hx, hz = p["hx"] - d, p["hz"] - d
-    r = max(min(p["corner"] - d, hx, hz), 0.02)
+    hx, hz = p["hx"], p["hz"]
+    r = min(p["corner"], hx, hz)
+    # The same share of points on each side and corner whatever the inset, so rings line up.
+    straight, turn = [2 * (hz - r), 2 * (hx - r)], math.pi / 2 * r
+    total = 2 * sum(straight) + 4 * turn
     out = []
-    # Even steps along the edge, so walls don't bunch up.
-    sx, sz = hx - r, hz - r
-    legs = [("l", 2 * sz), ("a", math.pi / 2 * r), ("l", 2 * sx), ("a", math.pi / 2 * r)] * 2
-    total = sum(l for _, l in legs)
-    corners = [(sx, sz), (-sx, sz), (-sx, -sz), (sx, -sz)]
-    for i in range(n):
-        s = total * i / n
-        k = 0
-        while s > legs[k][1] and k < 7:
-            s -= legs[k][1]
-            k += 1
-        q = k // 2
-        cx, cz = corners[q]
-        if k % 2 == 0:
-            # straight run into this corner
-            dirs = [(0, 1), (-1, 0), (0, -1), (1, 0)][q]
-            nx = [(1, 0), (0, 1), (-1, 0), (0, -1)][q]
-            run = legs[k][1]
-            px, pz = cx + nx[0] * r + dirs[0] * (s - run), cz + nx[1] * r + dirs[1] * (s - run)
-        else:
-            a = q * math.pi / 2 + (s / max(r, 1e-6))
-            px, pz = cx + r * math.cos(a), cz + r * math.sin(a)
-        out.append(V((px, -pz, y)))
-    return out
+    corners = [(1, 1), (-1, 1), (-1, -1), (1, -1)]
+    r2 = max(r - d, 0.02)
+    sx, sz = max(hx - d - r2, 0), max(hz - d - r2, 0)
+    for q, (cx, cz) in enumerate(corners):
+        # The straight run that leads into this corner, then the corner.
+        run = straight[q % 2]
+        m = max(1, round(n * run / total)) if run > 0.05 else 0
+        a0 = q * math.pi / 2
+        px, pz = corners[q - 1]
+        x0, z0 = px * sx + r2 * math.cos(a0), pz * sz + r2 * math.sin(a0)
+        x1, z1 = cx * sx + r2 * math.cos(a0), cz * sz + r2 * math.sin(a0)
+        for i in range(m):
+            t = i / m
+            out.append((x0 + (x1 - x0) * t, z0 + (z1 - z0) * t))
+        k = max(3, round(n * turn / total))
+        for i in range(k):
+            a = a0 + math.pi / 2 * i / k
+            out.append((cx * sx + r2 * math.cos(a), cz * sz + r2 * math.sin(a)))
+    return [V((x, -z, y)) for x, z in out]
 
 
 def inner(p, wall_top, steps=9):
     """Rings from the middle of the floor up to the top of the wall: (inset, height)."""
     b, deep = p["bend"], p["deep"]
-    out = [(min(p["hx"], p["hz"]) - 0.4, -deep), (min(p["hx"], p["hz"]) * 0.5, -deep)] if not p.get("post") else []
+    out = [(min(p["hx"], p["hz"]) * 0.62, -deep)] if not p.get("post") else []
     for i in range(steps + 1):
         d = b * (1 - i / steps)
         t = d / b
@@ -81,20 +79,35 @@ def noise3(p, seed=0):
     return mn.fractal(V(p) + V((seed * 7.3, seed * 3.1, seed)), 0.8, 2.1, 5)
 
 
-def lump(node, mat, at, r, squash, seed, sub=4, rough=0.35, **k):
+def lump(node, mat, at, r, squash, seed, sub=4, rough=0.35, thin=1.0, **k):
     bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=1)
     from mathutils import noise as mn
 
+    rng = np.random.default_rng(int(seed) + 3)
+    # Broken faces: flat cuts at random, then weather over them.
+    cuts = [(V(rng.normal(size=3)).normalized(), rng.uniform(0.68, 0.98)) for _ in range(16)]
     for v in bm.verts:
         d = v.co.normalized()
-        f = 1 + rough * mn.fractal(d * 1.3 + V((seed, seed * 2, 0)), 0.9, 2.0, 5)
-        # Flat broken faces.
-        c = mn.cell(d * 2.2 + V((seed, 0, seed)))
-        f += 0.12 * (c - 0.5)
+        f = 1 + rough * 0.6 * mn.fractal(d * 1.1 + V((seed, seed * 2, 0)), 0.9, 2.0, 3)
+        for n, h in cuts:
+            q = d.dot(n)
+            if q > 0.05:
+                f = min(f, h / q)
+        f *= 1 + 0.07 * mn.fractal(d * 4.5 + V((seed, 0, seed)), 0.9, 2.0, 4)
         v.co = V((d.x * squash[0], d.y * squash[1], d.z * squash[2])) * r * f + V(at)
-    for _ in range(1):
-        bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=0.45, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    if thin < 1:
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+        me = bpy.data.meshes.new("t")
+        bm.to_mesh(me)
+        o = bpy.data.objects.new("t", me)
+        bpy.context.scene.collection.objects.link(o)
+        m = o.modifiers.new("d", "DECIMATE")
+        m.ratio = thin
+        bm.free()
+        bm = bmesh.new()
+        bm.from_mesh(o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data)
+        bpy.data.objects.remove(o)
     return add(node, bm, mat, **k)
 
 
@@ -145,7 +158,7 @@ def tap(node, m, at, turn=0, reach=1.6, high=2.2, hot=None):
     x, y, z = at
     before = len(parts.get(node, []))
     lathe(node, m, [(0.62, 0), (0.62, 0.12), (0.42, 0.2), (0.36, 0.9), (0.44, 1.0), (0.44, 1.35), (0.3, 1.5), (0.24, 1.9), (0.3, 1.95), (0.3, 2.1), (0.12, 2.16)], 20)
-    tube(node, m, [(0, 0, 1.15), (0, -reach * 0.5, 1.3), (0, -reach * 0.85, 1.2), (0, -reach, 0.85), (0, -reach, 0.6)], [0.3, 0.27, 0.27, 0.27, 0.29], 14)
+    tube(node, m, [(0, 0, 1.15), (0, -reach * 0.5, 1.3), (0, -reach * 0.85, 1.2), (0, -reach, 0.85), (0, -reach, 0.6)], [0.3, 0.27, 0.27, 0.27, 0.29], 14, soft=4)
     for i in range(4):
         a = i * math.pi / 2 + 0.4
         tube(node, m, [(0, 0, 2.02), (0.5 * math.cos(a), 0.5 * math.sin(a), 2.02), (0.62 * math.cos(a), 0.62 * math.sin(a), 2.02)], [0.1, 0.09, 0.13], 9)
@@ -268,10 +281,10 @@ def sink():
     jar = plain("jar", "#4a6f82", 0.2, 0.04, 3, 0.2, "#1b2a33", 0.4)
     lathe("props", jar, [(1.0, 0), (1.2, 0.2), (1.25, 1.9), (1.1, 2.1), (1.2, 2.2), (1.05, 2.2), (1.0, 1.4)], 24, at=G(8.4, 1.42, -17.6), cap=(True, True))
     stick = wood("handle", "#c79a5e", "#8d6238", 0.6, 2)
-    tube("props", stick, [G(8.4, 2.2, -17.6), G(8.9, 5.0, -17.9), G(9.3, 7.0, -18.1)], [0.2, 0.24, 0.17], 9)
+    tube("props", stick, [G(8.4, 2.2, -17.6), G(8.9, 5.0, -17.9), G(9.3, 7.0, -18.1)], [0.2, 0.24, 0.17], 9, soft=4)
     br = plain("bristle", "#d9c794", 0.9, 0.6, 20, 0.5, "#6b572f", 0.8)
     ball("props", br, G(9.45, 7.6, -18.2), 0.85, 14, (1, 0.6, 0.8))
-    tube("props", steel, [G(7.8, 2.2, -17.4), G(7.4, 4.6, -17.4), G(7.3, 5.4, -17.4)], [0.12, 0.13, 0.1], 7)
+    tube("props", steel, [G(7.8, 2.2, -17.4), G(7.4, 4.6, -17.4), G(7.3, 5.4, -17.4)], [0.12, 0.13, 0.1], 7, soft=4)
     ball("props", steel, G(7.25, 6.0, -17.4), 0.7, 14, (1, 0.25, 1.3))
     # Aground: a stack of plates, bowls, a mug. Tops at 0, feet at -1.
     white = plain("plate", "#ece8dc", 0.12, 0.03, 4, 0.08, "#9c917a", 0.45)
@@ -286,7 +299,7 @@ def sink():
         lathe("bowl", (blue, white)[k], [(0.42, y), (0.45, y + 0.08), (0.75, y + 0.25), (0.94, y + 0.52), (0.98, y + 0.68), (1.0, y + 0.7), (0.95, y + 0.7), (0.86, y + 0.45), (0.5, y + 0.16), (0, y + 0.12)], 36, at=(0.02 * k, 0, 0))
     lathe("cup", white, [(0.78, -1), (0.86, -0.98), (0.88, -0.9), (0.9, -0.05), (0.92, -0.01), (0.9, 0), (0.86, -0.01), (0.82, -0.08), (0.8, -0.85), (0, -0.88)], 32)
     lathe("cup", blue, [(0.905, -0.35), (0.91, -0.3), (0.91, -0.22), (0.905, -0.18)], 32, cap=(False, False))
-    tube("cup", white, [(0.86, 0, -0.2), (1.2, 0, -0.18), (1.42, 0, -0.36), (1.38, 0, -0.62), (1.1, 0, -0.76), (0.84, 0, -0.78)], [0.11, 0.1, 0.1, 0.1, 0.1, 0.11], 9)
+    tube("cup", white, [(0.86, 0, -0.2), (1.2, 0, -0.18), (1.42, 0, -0.36), (1.38, 0, -0.62), (1.1, 0, -0.76), (0.84, 0, -0.78)], [0.11, 0.1, 0.1, 0.1, 0.1, 0.11], 9, soft=4)
     # A film of suds that drifts: a heap of bubbles.
     # (drawn by the game as spray and foam)
 
@@ -321,12 +334,12 @@ def pool():
     can = tin("can", "#5b8a6a", wear=1.4, dents=1.0)
     x, z = -9.5, -14.6
     lathe("props", can, [(1.9, 0), (1.95, 0.15), (1.8, 3.4), (1.85, 3.5), (1.6, 3.55), (1.5, 3.0)], 24, at=G(x, -2.6, z))
-    tube("props", can, [G(x + 1.6, -1.9, z), G(x + 3.0, -0.4, z), G(x + 4.0, 1.4, z)], [0.36, 0.26, 0.2], 10)
+    tube("props", can, [G(x + 1.6, -1.9, z), G(x + 3.0, -0.4, z), G(x + 4.0, 1.4, z)], [0.36, 0.26, 0.2], 10, soft=4)
     lathe("props", metal("rose", "#c9983f"), [(0.24, 0), (0.7, 0.5), (0.68, 0.56), (0, 0.66)], 18, at=G(x + 4.0, 1.35, z), tilt=(0, 40))
-    tube("props", can, [G(x - 1.7, -1.6, z), G(x - 2.9, -0.2, z), G(x - 2.2, 1.2, z), G(x - 0.2, 1.6, z), G(x + 1.4, 1.0, z)], 0.17, 8)
+    tube("props", can, [G(x - 1.7, -1.6, z), G(x - 2.9, -0.2, z), G(x - 2.2, 1.2, z), G(x - 0.2, 1.6, z), G(x + 1.4, 1.0, z)], 0.17, 8, soft=4)
     hose = plain("hose", "#3f7a3c", 0.45, 0.06, 6, 0.2, "#12270f", 0.4)
     pts = [G(9.5 + 1.2 * math.sin(i * 0.5), -2.4 + 0.02 * i, -14 + i * 0.5) for i in range(8)] + [G(9.2, -0.6, -9.6), G(8.6, 1.6, -9.0), G(7.6, 2.45, -8.6), G(6.6, 1.9, -8.2), G(6.2, 0.9, -8.0)]
-    tube("props", hose, pts, 0.24, 9)
+    tube("props", hose, pts, 0.24, 9, soft=4)
     lathe("props", metal("nozzle", "#c9983f"), [(0.27, -0.2), (0.3, 0.3), (0.22, 0.8), (0.16, 1.2), (0.1, 1.2)], 14, at=G(6.2, 1.0, -8.0), tilt=(160, 14))
 
 
@@ -358,7 +371,7 @@ def barrel():
         shell("hoop", iron, p, [(-0.8, h - 0.35), (-0.92, h - 0.35), (-0.92, h + 0.35), (-0.78, h + 0.35)], 72, cap=False)
     # A gutter pipe that feeds it, leaves on the rim, a tin mug on a nail.
     pipe = tin("pipe", "#7f8d84", wear=1.6, dents=1.0)
-    tube("props", pipe, [G(-3.5, 14, -13.2), G(-3.5, 6.8, -13.2), G(-3.2, 5.0, -12.6), G(-2.6, 3.6, -11.0), G(-2.4, 3.0, -9.7)], [0.95, 0.95, 0.95, 0.95, 1.0], 18, cap=(True, False))
+    tube("props", pipe, [G(-3.5, 14, -13.2), G(-3.5, 6.8, -13.2), G(-3.2, 5.0, -12.6), G(-2.6, 3.6, -11.0), G(-2.4, 3.0, -9.7)], [0.95, 0.95, 0.95, 0.95, 1.0], 18, soft=4, cap=(True, False))
     for y in (7.2, 10.5):
         lathe("props", iron, [(1.0, -0.2), (1.08, -0.2), (1.08, 0.2), (1.0, 0.2)], 18, at=G(-3.5, y, -13.2))
     brick = tiles("brick", "#8f4a34", "#b3a58c", 1.6, gloss=0.75)
@@ -427,12 +440,12 @@ def fountain():
         cx = -0.35 + 0.34 * h * 0.6
         rings.append([(r_ * 0.8 * math.cos(a), -(cx + r_ * 0.9 * math.sin(a)) * 1.0, 5.5 + h) for a in np.linspace(0, TAU, 17)[:-1]])
     loft("statue", bronze, rings)
-    tube("statue", bronze, [(0, 0.0, 7.3), (0, -0.42, 7.9), (0, -0.3, 8.6), (0, 0.0, 9.1), (0, -0.05, 9.7), (0, -0.25, 10.05)], [0.24, 0.17, 0.14, 0.13, 0.15, 0.17], 12)
+    tube("statue", bronze, [(0, 0.0, 7.3), (0, -0.42, 7.9), (0, -0.3, 8.6), (0, 0.0, 9.1), (0, -0.05, 9.7), (0, -0.25, 10.05)], [0.24, 0.17, 0.14, 0.13, 0.15, 0.17], 12, soft=4)
     ball("statue", bronze, (0, -0.32, 10.12), 0.24, 14, (0.8, 1.3, 0.8))
     tube("statue", bronze, [(0, -0.5, 10.2), (0, -0.95, 10.9), (0, -1.2, 11.35)], [0.12, 0.06, 0.02], 8)
     tube("statue", bronze, [(0, 0.05, 10.2), (0, 0.4, 10.05), (0, 0.75, 9.75)], [0.05, 0.035, 0.012], 6)
     for sx_, ky in ((-0.16, 0), (0.16, 0.3)):
-        tube("statue", bronze, [(sx_, 0.05, 6.0), (sx_, 0.12 + ky, 5.0), (sx_, 0.0, 4.05)], [0.13, 0.075, 0.07], 8)
+        tube("statue", bronze, [(sx_, 0.05, 6.0), (sx_, 0.12 + ky, 5.0), (sx_, 0.0, 4.05)], [0.13, 0.075, 0.07], 8, soft=4)
         for k in (-0.5, 0, 0.5):
             tube("statue", bronze, [(sx_, 0, 4.08), (sx_ + 0.3 * math.sin(k), -0.34 * math.cos(k), 4.04)], [0.06, 0.025], 5)
     for s_ in (-1, 1):
@@ -447,7 +460,7 @@ def fountain():
     rng = np.random.default_rng(9)
     for i in range(46):
         a, r_ = rng.uniform(0, TAU), rng.uniform(3.6, 10.2)
-        lathe("props", coin, [(0.19, 0), (0.2, 0.015), (0.2, 0.035), (0.16, 0.035), (0.15, 0.028)], 12, at=(r_ * math.cos(a), r_ * math.sin(a), -1.99), tilt=(rng.uniform(-9, 9), rng.uniform(-9, 9)))
+        lathe("props", coin, [(0.2, 0), (0.2, 0.035)], 9, at=(r_ * math.cos(a), r_ * math.sin(a), -1.99), tilt=(rng.uniform(-9, 9), rng.uniform(-9, 9)))
     iron = metal("iron", "#3b3d3c", 0.5, "#1c1a16", 0.8, 0.5)
     lamp = plain("lampglass", "#ffd58a", 0.2, 0.02)
     for x, z in ((-9.2, -9.2), (9.2, -9.2)):
@@ -499,10 +512,10 @@ def sea():
             z = -17 + i * 4.1 + rng.uniform(-0.8, 0.8)
             r = rng.uniform(1.9, 3.1) * (1.25 if i < 3 else 1)
             x = s_ * (11.4 + r * 0.72 + rng.uniform(0, 0.5))
-            lump("cliffs", rock, G(x, sea_floor(x, z) * 0.35 + 0.2, z), r, (0.9, 1.1, 1.0 + 0.25 * (i % 3)), i + 20 * (s_ + 2), 4, 0.42, angle=60)
+            lump("cliffs", rock, G(x, sea_floor(x, z) * 0.35 + 0.2, z), r, (0.9, 1.1, 1.0 + 0.25 * (i % 3)), i + 20 * (s_ + 2), 4, 0.42, 0.42, angle=60)
         for i in range(5):
             z = -19 + i * 8
-            lump("cliffs", rock, G(s_ * (17.5 + rng.uniform(0, 2)), 0.5, z), rng.uniform(4, 5.5), (0.9, 1.2, 0.9 + 0.3 * (i % 2)), i + 70 * (s_ + 2), 4, 0.42, angle=60)
+            lump("cliffs", rock, G(s_ * (17.5 + rng.uniform(0, 2)), 0.5, z), rng.uniform(4, 5.5), (0.9, 1.2, 0.9 + 0.3 * (i % 2)), i + 70 * (s_ + 2), 4, 0.42, 0.3, angle=60)
     # Aground: one rock, one unit across, top at 0.
     lump("rock", rock, (0, 0, -0.62), 0.74, (1.2, 1.2, 0.86), 5, 4, 0.35, angle=60)
     # A bucket and spade up the beach, shells, weed.

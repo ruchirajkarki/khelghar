@@ -260,6 +260,16 @@ export const GAMES: GameInfo[] = [
     tags: ["party", "friends", "solo"],
   },
   {
+    slug: "tub-war",
+    name: "Tin Tide",
+    tagline:
+      "A sea battle in a bathtub. Push real waves with your hand and swamp the clockwork pirates.",
+    status: "playable",
+    players: "Solo, with a new battle every day",
+    emoji: "🛁",
+    tags: ["solo", "strategy", "daily"],
+  },
+  {
     slug: "teahouse-trail",
     name: "Teahouse Trail",
     tagline:
@@ -429,6 +439,7 @@ export const COUNTED_AT_START: ReadonlySet<string> = new Set([
   "pottery",
   "teahouse-trail",
   "tihar-lights",
+  "tub-war",
   "wobblekin",
   "yatra",
 ]);

@@ -85,9 +85,24 @@ def lathe(node, mat, prof, seg=20, at=(0, 0, 0), axis="z", tilt=None, squash=(1,
     return loft(node, mat, rings, **k)
 
 
-def tube(node, mat, pts, r, seg=8, closed=False, **k):
-    """A bent wire. r may be a list."""
+def bend(pts, rs, k):
+    """A smooth curve through a few points, with the thickness carried along."""
+    out, r2 = [], []
+    n = len(pts)
+    for i in range(n - 1):
+        a, b, c, d = pts[max(i - 1, 0)], pts[i], pts[i + 1], pts[min(i + 2, n - 1)]
+        for j in range(k):
+            t = j / k
+            out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t**3))
+            r2.append(rs[i] + (rs[i + 1] - rs[i]) * t)
+    return [*out, pts[-1]], [*r2, rs[-1]]
+
+
+def tube(node, mat, pts, r, seg=8, closed=False, soft=0, **k):
+    """A bent wire. r may be a list. soft: how many steps to curve each stretch with."""
     pts = [Vector(p) for p in pts]
+    if soft:
+        pts, r = bend(pts, r if isinstance(r, (list, tuple)) else [r] * len(pts), soft)
     n = len(pts)
     rs = r if isinstance(r, (list, tuple)) else [r] * n
     rings = []
@@ -452,7 +467,7 @@ def gather():
     return out
 
 
-def unwrap(objs, angle=62, margin=0.006, tiles=None):
+def unwrap(objs, angle=62, margin=0.009, tiles=None):
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs:
         o.select_set(True)
