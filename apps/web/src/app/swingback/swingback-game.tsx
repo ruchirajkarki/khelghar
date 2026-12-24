@@ -109,6 +109,7 @@ export function SwingbackGame() {
   const trail = useRef<Vec[]>([]);
   const latest = useRef(progress);
   const taught = useRef(0);
+  const intro = useRef<{ hint: boolean; line: string } | null>(null);
   const today = useMemo<Daily>(() => daily(), []);
   const [life, setLife] = useState(0);
   useImmersiveStage(screen === "play" && stage.full);
@@ -302,10 +303,7 @@ export function SwingbackGame() {
       countPlay("swingback");
       const fresh = !Object.keys(latest.current.places).length && !rest;
       taught.current = fresh ? 0 : 3;
-      requestAnimationFrame(() => {
-        hud.current?.hint(fresh ? "hold" : null);
-        hud.current?.say(r.line, 3.4);
-      });
+      intro.current = { hint: fresh, line: r.line };
     },
     [sounds],
   );
@@ -458,6 +456,15 @@ export function SwingbackGame() {
     document.addEventListener("visibilitychange", hide);
     return () => document.removeEventListener("visibilitychange", hide);
   }, [pause, sounds]);
+
+  // Said once the overlay for a new run is there to say it.
+  useEffect(() => {
+    if (screen !== "play" || opening || !intro.current) return;
+    const { hint, line } = intro.current;
+    intro.current = null;
+    hud.current?.hint(hint ? "hold" : null);
+    hud.current?.say(line, 3.4);
+  }, [screen, opening]);
 
   const carryOn = () => {
     const v = view.current;
@@ -652,19 +659,17 @@ export function SwingbackGame() {
               </span>
             </button>
             <ol className="mt-4 border-t border-line text-sm">
-              {PLACES.map((p, i) => {
+              {PLACES.filter((p) => open.includes(p.id)).map((p, i) => {
                 const best = progress.places[p.id];
-                const is = open.includes(p.id);
                 return (
                   <li key={p.id} className="border-b border-line">
                     <button
                       type="button"
-                      disabled={!is}
-                      className="flex min-h-11 w-full items-center gap-3 px-1 text-left hover:bg-surface-2 disabled:text-muted disabled:hover:bg-transparent"
+                      className="flex min-h-11 w-full items-center gap-3 px-1 text-left hover:bg-surface-2"
                       onClick={tap(() => void start(placeRun(p.id)))}
                     >
                       <span className="w-4 text-right text-muted tabular-nums">{i + 1}</span>
-                      <span className="flex-1">{is ? p.name : "Not reached yet"}</span>
+                      <span className="flex-1">{p.name}</span>
                       {best && (
                         <>
                           <SunFigs got={best.suns} />
@@ -675,6 +680,13 @@ export function SwingbackGame() {
                   </li>
                 );
               })}
+              {open.length < PLACES.length && (
+                <li className="border-b border-line px-1 py-2.5 text-muted">
+                  {PLACES.length - open.length === 1
+                    ? "One more place ahead"
+                    : `${PLACES.length - open.length} more places ahead`}
+                </li>
+              )}
             </ol>
             <div className="mt-3 flex items-center justify-between gap-2">
               <span className="text-sm text-muted">{`${sunsFound} of 18 sun figs`}</span>
