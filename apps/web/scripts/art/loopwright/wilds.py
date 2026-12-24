@@ -793,6 +793,7 @@ SETS = {
     "storm": {"freighter": (freighter(), {"floor": False, "longest": 5}), "rig": (rig(), {"floor": False, "longest": 6}), "stack": stack(), "wreck": (wreck(), {"floor": False}), "buoy": (buoy(), {"floor": False}), "lifeboat": (lifeboat(), {"floor": False}), "rocklight": __import__("town").lighthouse(True)},
     "clouds": {"balloon-a": (balloon(["#b5463c", "#efe7d6"]), {"floor": False}), "balloon-b": (balloon(["#2f6b74", "#e0b33c", "#2f6b74", "#efe7d6"]), {"floor": False}), "balloon-c": (balloon(["#e0b33c", "#b5463c", "#efe7d6", "#2f6b74"]), {"floor": False}), "airship": (airship(), {"floor": False}), "airship-prop": (prop(), {"floor": False}), "peak": peak(), "observatory": observatory(), "pylon": pylon(), "kite": (kite(), {"floor": False}), "goose": (bird("#b8b2a6"), {"floor": False})},
     "launchpad": {"rocket": (rocket(), {"floor": False}), "gantry": (gantry(), {"longest": 7}), "hangar": (hangar(), {"longest": 7, "reach": 9}), "mast": (mast(), {"longest": 6}), "sphere": sphere(), "rack": (rack(), {"longest": 7}), "dish": dish(), "bunker": bunker(), "truck": truck(), "cones": cones()},
+    "cab": __import__("train").CAB,
     "common": {**__import__("town").SHARED, **__import__("train").PARTS, **{k: (v, {"floor": False, "reach": 0.12, "longest": 9}) for k, v in __import__("people").hats().items()}, "gate": (gate(), {"floor": False}), "hoop": (hoop(), {"floor": False}), "leap": (leap(), {"floor": False}), "gull": (bird("#e8e8e4"), {"floor": False})},
 }
 if __name__ == "__main__":

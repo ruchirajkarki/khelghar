@@ -204,7 +204,7 @@ export class Sea {
         fragmentShader: /* glsl */ `
           uniform sampler2D uRip; uniform float uTime, uRough, uCloud; uniform vec3 uDeep, uShoal, uSun, uSunTo; uniform float uFlash;
           varying vec3 vPos; varying float vHigh; varying vec3 vN;
-          ${SKY.replace("uniform vec3 uHaze;", "")} ${FOG}
+          ${FOG} ${SKY.replace("uniform vec3 uHaze;", "")}
           void main() {
             vec3 v = vPos - cameraPosition; float d = length(v); v /= d;
             vec4 a = texture2D(uRip, vPos.xz * 0.043 + uTime * vec2(0.013, 0.009));

@@ -170,6 +170,22 @@ function paint(id: PlaceId, s: number, l: number, h: number, slope: number): Pai
       id === "seaside"
         ? smooth(430, 500, s) * (1 - smooth(1290, 1350, s))
         : smooth(330, 400, s) * (1 - smooth(1330, 1400, s));
+    // The fair stands on worn grass; only the streets are cobbled.
+    const fair =
+      id === "seaside"
+        ? smooth(870, 890, s) * (1 - smooth(1250, 1300, s))
+        : smooth(790, 810, s) * (1 - smooth(1060, 1080, s));
+    if (fair > 0.02 && a <= 56) {
+      const worn = Math.min(1, smooth(0.35, 0.75, n) * 0.8 + smooth(10, 4, Math.abs(a - 7)) * 0.35);
+      return [
+        LAYER.grass,
+        LAYER.gravel,
+        Math.max(worn, 1 - fair),
+        0.44 + 0.12 * worn,
+        0.47 + 0.03 * worn,
+        0.28 + 0.14 * worn,
+      ];
+    }
     if (a > 56)
       return [
         LAYER.sand,

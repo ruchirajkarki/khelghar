@@ -99,14 +99,14 @@ export class Rails {
     const bendNear = surfaceMaterial(u, "bend", relief, noSkip);
     this.materials.push(bend, bendAll, shadow, bendNear);
     for (const [p, m, cast] of [
-      [this.near, bendNear, true],
+      [this.near, bendNear, false],
       [this.wood, bendNear, true],
-      [this.far, bendAll, false],
+      [this.far, bendAll, true],
     ] as const) {
       const o = new THREE.Mesh(p.geometry, m);
       o.frustumCulled = false;
       o.castShadow = cast;
-      o.receiveShadow = cast;
+      o.receiveShadow = true;
       o.customDepthMaterial = shadow;
       this.group.add(o);
     }

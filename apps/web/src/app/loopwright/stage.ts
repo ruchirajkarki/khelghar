@@ -88,6 +88,8 @@ export class Stage {
   private rails: Rails | null = null;
   private train: Train | null = null;
   private scenery: Scenery | null = null;
+  /** The car's own lamp, for dark places. */
+  private lamp = new THREE.PointLight("#ffd49a", 0, 46, 1.6);
   private glass: THREE.WebGLRenderTarget;
   private beads: THREE.InstancedMesh | null = null;
   private look: Look = LOOKS.seaside;
@@ -148,7 +150,7 @@ export class Stage {
     const r = this.renderer;
     r.toneMapping = THREE.ACESFilmicToneMapping;
     r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.type = THREE.PCFShadowMap;
     r.info.autoReset = false;
     const el = r.domElement;
     el.style.cssText =
@@ -170,6 +172,9 @@ export class Stage {
     );
     this.scene.fog = new THREE.FogExp2("#fff", 0.002);
     this.sun.layers.enable(LAYER_TRAIN);
+    this.lamp.layers.enable(LAYER_TRAIN);
+    this.scene.add(this.lamp);
+    this.air.dome.layers.enable(LAYER_TRAIN);
     const cam = this.sun.shadow.camera;
     cam.left = cam.bottom = -46;
     cam.right = cam.top = 46;
@@ -252,8 +257,9 @@ export class Stage {
   private async basics() {
     if (this.common) return;
     const relief = this.opts.level !== "low";
-    const [common, surf, clouds] = await Promise.all([
+    const [common, cab, surf, clouds] = await Promise.all([
       this.assets.models("common", this.opts.level === "high" ? "" : "-mid"),
+      this.assets.models("cab"),
       this.assets.surfaces(256),
       this.assets.image("clouds"),
     ]);
@@ -262,6 +268,7 @@ export class Stage {
     this.u.uRelief.value = surf.relief;
     this.skin = surfaceMaterial(this.u, "plain", relief);
     this.land = surfaceMaterial(this.u, "ground", relief);
+    for (const [name, g] of cab) common.set(name, g);
     this.common = common;
     this.rails = new Rails(common, this.u, this.skin, relief);
     this.train = new Train(common, this.skin, this.assets, { shadow: true });
@@ -270,7 +277,7 @@ export class Stage {
     this.scene.add(this.rails.group, this.train.group, this.train.mirror);
     this.puffs = new Puffs(this.air, clouds, this.q.clouds);
     this.scene.add(this.puffs.mesh);
-    const bead = new THREE.SphereGeometry(0.16, 8, 6);
+    const bead = new THREE.SphereGeometry(0.21, 8, 6);
     this.beads = new THREE.InstancedMesh(
       bead,
       new THREE.MeshBasicMaterial({
@@ -322,7 +329,7 @@ export class Stage {
       this.scenery?.dispose();
       if (this.place && this.place !== id) {
         this.assets.dropModels(
-          (k) => k.startsWith("common") || look.sets.some((s) => k.startsWith(s)),
+          (k) => k.startsWith("common") || k === "cab" || look.sets.some((s) => k.startsWith(s)),
         );
         this.assets.dropPicture(`sky-${this.place}`);
       }
@@ -346,6 +353,7 @@ export class Stage {
     this.sun.color.set(look.sun);
     this.sun.intensity = look.sunPower;
     this.u.uLamps.value = look.lamps;
+    this.lamp.intensity = look.lamps > 0.8 ? 26 * look.lamps : 0;
     const { water } = course.place;
     this.sea.mesh.visible = water !== null;
     if (water !== null)
@@ -1043,6 +1051,10 @@ export class Stage {
       train.place(track, it.d);
       if (this.ride?.phase === "failing" && this.ride.why !== "rollback") this.tumble(this.ride);
       train.steer(this.input.x, this.input.y);
+      this.lamp.position
+        .set(0, 2.6, -3.4)
+        .applyQuaternion(train.cars[0].quaternion)
+        .add(train.cars[0].position);
       if (this.ride) this.guide(this.ride);
       else if (this.beads) this.beads.count = 0;
       // Water thrown up by the wheels.
@@ -1139,26 +1151,23 @@ export class Stage {
     const { train, eyes, renderer: r } = this;
     if (!train) return;
     const car = train.cars[0];
-    eyes.position.set(0, 2.12, -0.7).applyQuaternion(car.quaternion).add(car.position);
-    const mid = V();
-    let n = 0;
-    for (const p of train.people) {
-      mid.add(p.seat.getWorldPosition(V()));
-      n++;
-    }
-    if (n) mid.divideScalar(n);
-    else mid.copy(train.cars[1].position);
-    mid.add(V(0, n ? 0.86 : 1.4, 0).applyQuaternion(car.quaternion));
+    eyes.position.set(0, 2.25, -0.7).applyQuaternion(car.quaternion).add(car.position);
+    // Aim between the nearest face and the furthest, so every row fits.
+    const { people } = train;
+    const look = V();
+    const face = (seat: THREE.Object3D) =>
+      seat
+        .localToWorld(V(-seat.position.x, 0.72, 0))
+        .sub(eyes.position)
+        .normalize();
+    if (people.length) look.add(face(people[0].seat)).add(face(people[people.length - 1].seat));
+    else look.copy(train.cars[1].position).sub(eyes.position);
     eyes.up.set(0, 1, 0).applyQuaternion(car.quaternion);
-    eyes.lookAt(mid);
-    // One rider close, or three rows of them.
-    const rows = Math.ceil(train.people.length / 2);
-    eyes.fov = damp(eyes.fov, rows <= 1 ? 13.5 : rows === 2 ? 13.5 : 12.5, 3, 0.1);
+    eyes.lookAt(look.normalize().add(eyes.position));
+    eyes.fov = people.length <= 2 ? 13.5 : people.length <= 4 ? 15 : 16;
     eyes.updateProjectionMatrix();
     const { fog } = this.scene;
-    const back = this.scene.background;
     this.scene.fog = null;
-    this.scene.background = this.air.uniforms.uHaze.value;
     const auto = r.shadowMap.autoUpdate;
     r.shadowMap.autoUpdate = false;
     r.setRenderTarget(this.glass);
@@ -1166,7 +1175,6 @@ export class Stage {
     r.setRenderTarget(null);
     r.shadowMap.autoUpdate = auto;
     this.scene.fog = fog;
-    this.scene.background = back;
   }
 
   // --- The camera --------------------------------------------------------------------------
@@ -1210,7 +1218,7 @@ export class Stage {
       const o = n >= 0 ? train.cars[Math.min(3, 1 + Math.floor(n / 2))] : car;
       const side = n >= 0 ? train.people[n].seat.position.x : 0;
       want
-        .set(side, 1.5, n >= 0 ? 0.12 : 0.2)
+        .set(side, n >= 0 ? 1.5 : 1.78, n >= 0 ? 0.12 : -0.2)
         .applyQuaternion(o.quaternion)
         .add(o.position);
       const f2 = n >= 0 ? V(0, 0, -1).applyQuaternion(o.quaternion) : F;
@@ -1311,7 +1319,7 @@ export class Stage {
         Math.min(2.3, 0.53 / (Math.min(wide, 0.62) * (tall ? 0.8 : 0.52))),
       );
       const sway = V(this.feel.side * -0.012, (1 - this.feel.up) * 0.008, 0);
-      const y = half * far - 0.36 - (tall ? 0.2 * far * half : 0.04);
+      const y = half * far - 0.42 - (tall ? 0.2 * far * half : 0.04);
       train.mirror.position
         .set(sway.x, y + sway.y, -far)
         .applyQuaternion(camera.quaternion)

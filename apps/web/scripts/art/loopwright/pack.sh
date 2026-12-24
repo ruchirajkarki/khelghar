@@ -20,6 +20,7 @@ if [[ " ${PARTS:-models people textures} " == *" models "* ]]; then
     pack -i "$raw/$f.glb" -o "$m/$f-mid.glb" -si 0.4 -se 0.02
     [ $f = common ] || pack -i "$raw/$f.glb" -o "$m/$f-far.glb" -si 0.1 -sa -se 0.1
   done
+  pack -i "$raw/cab.glb" -o "$m/cab.glb" -si 0.8 -se 0.01
 fi
 LZ="--generate-mipmap --encode basis-lz --clevel 3"
 if [[ " ${PARTS:-models people textures} " == *" people "* ]]; then

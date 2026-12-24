@@ -168,7 +168,7 @@ export class Person {
         );
     };
     mesh.material = this.material;
-    mesh.frustumCulled = false;
+    mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.5, -0.1), 1.3);
     mesh.castShadow = shadow;
     mesh.receiveShadow = false;
     mesh.layers.enable(LAYER_TRAIN);

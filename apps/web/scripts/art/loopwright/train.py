@@ -173,8 +173,8 @@ def mirror():
         r = 0.055 * (1 - t * 0.8)
         out.append(pipe(np.stack([s * (0.2 + r * np.cos(q)), h + 0.065 + r * np.sin(q), 0 * t], 1), 0.01, "brass", 5))
         # Posts down to the car's sides.
-        out.append(pipe([(s * 0.5, 0, -0.03), (s * 0.6, -0.12, -0.02), (s * 0.66, -0.5, 0.0), (s * 0.68, -1.25, 0.02)], [0.018, 0.02, 0.022, 0.026], "brass", 8))
-        out += [ball(0.035, "brass", s * 0.5, 0, -0.02, 6), ball(0.04, "brass", s * 0.68, -1.25, 0.02, 6)]
+        out.append(pipe([(s * 0.5, 0, -0.03), (s * 0.6, -0.12, -0.02), (s * 0.66, -0.5, 0.0), (s * 0.7, -1.6, 0.02), (s * 0.74, -3.4, 0.05)], [0.018, 0.02, 0.022, 0.026, 0.03], "brass", 8))
+        out.append(ball(0.035, "brass", s * 0.5, 0, -0.02, 6))
     return join(out)
 
 
@@ -228,7 +228,8 @@ def joint():
 
 N = {"floor": False, "longest": 9}
 PARTS = {
-    "car": (car(), {"floor": False, "reach": 1.2, "longest": 1}), "car-front": (join(car(True), nose()), {"floor": False, "reach": 1.2, "longest": 1}),
-    "lever": (lever(), N), "mirror": (mirror(), N), "lapbar": (bar_(), N), "rails": (rails(), {"floor": False, "reach": 0.8, "longest": 9}), "rails-far": (rails_far(), N), "rails-wood": (wooden(), N),
+    "car": (car(), {"floor": False, "reach": 1.2, "longest": 1}), "lapbar": (bar_(), N), "rails": (rails(), {"floor": False, "reach": 0.8, "longest": 9}), "rails-far": (rails_far(), N), "rails-wood": (wooden(), N),
     "leg": (leg(), N), "foot": (foot(), N), "joint": (joint(), N),
 }
+# What sits right in front of your eyes, packed on its own so it can stay fine on every device.
+CAB = {"car-front": (join(car(True), nose()), {"floor": False, "reach": 1.2, "longest": 1}), "lever": (lever(), N), "mirror": (mirror(), N)}

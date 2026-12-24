@@ -31,9 +31,24 @@ export class Train {
       o.layers.enable(LAYER_TRAIN);
       return o;
     };
+    // A pane with rounded corners, to sit inside the frame.
+    const pane = new THREE.Shape(
+      Array.from({ length: 40 }, (_, i) => {
+        const a = (i / 40) * Math.PI * 2;
+        const round = (x: number) => Math.sign(x) * Math.abs(x) ** 0.4;
+        return new THREE.Vector2(round(Math.cos(a)) * 0.5, round(Math.sin(a)) * 0.262);
+      }),
+    );
+    const glass = new THREE.ShapeGeometry(pane);
+    const at = glass.attributes.position;
+    for (let i = 0; i < at.count; i++)
+      glass.attributes.uv.setXY(i, at.getX(i) / 1.0 + 0.5, at.getY(i) / 0.524 + 0.5);
     for (let i = 0; i < 4; i++) {
       const c = new THREE.Group();
-      c.add(mesh(i ? "car" : "car-front"));
+      const body = mesh(i ? "car" : "car-front");
+      // Your own car is behind the mirror.
+      if (!i) body.layers.disable(LAYER_TRAIN);
+      c.add(body);
       const bar = mesh("lapbar");
       bar.position.set(0, 0.62, -0.32);
       c.add(bar);
@@ -46,10 +61,7 @@ export class Train {
     this.cars[0].add(this.lever);
     const frame = mesh("mirror");
     frame.layers.disable(LAYER_TRAIN);
-    this.glass = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.98, 0.5),
-      new THREE.MeshBasicMaterial({ toneMapped: false }),
-    );
+    this.glass = new THREE.Mesh(glass, new THREE.MeshBasicMaterial({ toneMapped: false }));
     this.glass.position.z = 0.012;
     this.mirror.add(frame, this.glass);
     this.mirror.position.set(0, 2.24, -1.2);
