@@ -27,8 +27,8 @@ if [[ $what == *models* ]]; then
 fi
 if [[ $what == *ground* ]]; then
   for size in 512 1024; do
-    ktx create --format R8G8B8A8_SRGB --assign-tf srgb --layers 18 $LZ --qlevel 150 "$ground/${size}"_*_a.png "$t/ground-$size-colour.ktx2"
-    ktx create --format R8G8B8A8_UNORM --assign-tf linear --layers 18 $LZ --qlevel 170 "$ground/${size}"_*_b.png "$t/ground-$size-relief.ktx2"
+    [[ -s "$t/ground-$size-colour.ktx2" ]] || ktx create --format R8G8B8A8_SRGB --assign-tf srgb --layers 18 $LZ --qlevel 150 "$ground/${size}"_*_a.png "$t/ground-$size-colour.ktx2"
+    [[ -s "$t/ground-$size-relief.ktx2" ]] || ktx create --format R8G8B8A8_UNORM --assign-tf linear --layers 18 $LZ --qlevel 170 "$ground/${size}"_*_b.png "$t/ground-$size-relief.ktx2"
   done
 fi
 if [[ $what == *sheets* ]]; then

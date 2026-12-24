@@ -506,6 +506,7 @@ def write(objs, path, sheet, keep_glow=(), extra=()):
 
 def studio(objs, path, views=((35, 15), (145, 20), (0, 5), (215, 35)), size=(1100, 800), spp=48, zoom=1.0, dark=False):
     sc = bpy.context.scene
+    bpy.context.view_layer.update()
     lo = V((1e9,) * 3)
     hi = V((-1e9,) * 3)
     for o in objs:

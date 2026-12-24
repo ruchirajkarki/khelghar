@@ -437,10 +437,10 @@ def tree(name, seed, high, leaf, snow=False):
             R = high * 0.33 * (1 - 0.05 * i)
             tip = V((math.cos(a) * R, math.sin(a) * R, z + high * 0.2))
             q.append(root([(0, 0, z * 0.82), (tip.x * 0.45, tip.y * 0.45, z), tuple(tip)], 0.085, i + 60))
-            for j in range(62):
+            for j in range(84):
                 p = V((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 0.75)))
                 p = p.normalized() * (0.35 + 0.65 * rnd.random() ** 0.4) * high * 0.165
-                leafy(tip + p, p + V((0, 0, 0.12 * high)), high * 0.062)
+                leafy(tip + p, p + V((0, 0, 0.12 * high)), high * 0.088)
     q.append(from_bm(bm, "leaves", leaf, None))
     done(name, q)
 
