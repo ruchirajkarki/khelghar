@@ -488,7 +488,8 @@ def write(path, models, skins=None):
 
     out_skins = []
     for name, (m, ao) in models.items():
-        col = np.concatenate([m.col, ao[:, None]], 1).astype(F)
+        # Half the square root: keeps dark paints smooth in 8 bits and leaves room for up to 4.
+        col = np.concatenate([np.sqrt(np.clip(m.col, 0, 4)) / 2, ao[:, None]], 1).astype(F)
         at = dict(
             POSITION=put(m.v.astype(F), "VEC3", 5126, 34962, True),
             NORMAL=put(m.n.astype(F), "VEC3", 5126, 34962),

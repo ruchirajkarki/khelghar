@@ -31,7 +31,9 @@ def load(path):
         if "mesh" not in q:
             continue
         p = j["meshes"][q["mesh"]]["primitives"][0]
-        out[q["name"]] = {k: get(i) for k, i in p["attributes"].items()} | dict(t=get(p["indices"]).reshape(-1, 3))
+        m = {k: get(i) for k, i in p["attributes"].items()} | dict(t=get(p["indices"]).reshape(-1, 3))
+        m["COLOR_0"] = np.concatenate([(m["COLOR_0"][:, :3] * 2) ** 2, m["COLOR_0"][:, 3:]], 1)
+        out[q["name"]] = m
     return out
 
 

@@ -228,16 +228,16 @@ def tree():
         tips.append(t)
     tips.append((0, 4.5, 0))
     for i, t in enumerate(tips):
-        m.append(rough(pillow("forest #6f8f4a", 1.25, 0.95, 1.25, t[0], t[1] - 0.45, t[2], 8, 1.0), 0.16, 1.9, i))
-        m += leaves("velvet #6d8f3c", t, 0.72, 46, 0.26, 40 + i)
+        m.append(rough(pillow("forest #40582c", 1.5, 1.15, 1.5, t[0] * 0.86, t[1] - 0.55, t[2] * 0.86, 8, 1.0), 0.18, 1.9, i))
+        m += leaves("velvet #5c7f30", (t[0] * 0.86, t[1] + 0.02, t[2] * 0.86), 0.9, 125, 0.3, 40 + i)
     return m
 
 
 @model
 def tub():
     m = [lathe("concrete #b8b0a2", [(0.3, 0), (0.32, 0.04), (0.42, 0.42), (0.45, 0.44), (0.45, 0.52), (0.39, 0.52), (0.38, 0.46), (0, 0.46)], 20)]
-    m.append(ball("forest #5f7f3f", 0.36, 0, 0.42, 0, 9, 0.9))
-    m += leaves("velvet #5f8a3a", (0, 0.76, 0), 0.4, 90, 0.17, 8)
+    m.append(ball("forest #3f5a2c", 0.36, 0, 0.42, 0, 9, 0.9))
+    m += leaves("velvet #52782f", (0, 0.76, 0), 0.44, 260, 0.17, 8)
     r = np.random.default_rng(2)
     for i in range(16):
         d = r.normal(size=3)
@@ -287,7 +287,7 @@ def dormer():
 def skylight():
     m = [box("steel #4e5a57", 2.0, 0.16, 1.6, 0, 0, 0, 0.02)]
     for s in (-1, 1):
-        p = box("tiles #8fb0c0", 1.8, 0.03, 0.82, 0, 0, 0, 0.004, foot=False).turn("x", s * 0.5).at(0, 0.36, s * 0.38)
+        p = box("steel #7d97a3 metal", 1.8, 0.03, 0.82, 0, 0, 0, 0.004, foot=False).turn("x", s * 0.5).at(0, 0.36, s * 0.38)
         m.append(p)
         m += [box("steel #4e5a57", 0.045, 0.05, 0.84, x, 0, 0, 0.006, foot=False).turn("x", s * 0.5).at(0, 0.375, s * 0.38) for x in (-0.9, -0.45, 0, 0.45, 0.9)]
     m.append(box("steel #4e5a57", 1.9, 0.06, 0.07, 0, 0.54, 0, 0.01))
@@ -313,7 +313,7 @@ def engine():
     m += [box(red, 2.0, 0.62, 0.12, 0, 0.8, 1.42, 0.04), box(red, 2.0, 0.7, 0.12, 0, 0.8, -0.24, 0.04)]
     m += [box(red, 0.08, 0.36, 1.6, s * 0.98, 0.8, 0.6, 0.03) for s in (-1, 1)]
     m += [pillow("leather #4a2c1d", 1.7, 0.24, 0.6, 0, 1.12, 0.12, 10, 0.45), pillow("leather #4a2c1d", 1.7, 0.6, 0.18, 0, 1.3, -0.12, 10, 0.45)]
-    m += [box("tiles #a9c0c6", 1.7, 0.62, 0.025, 0, 1.5, 1.36, 0.005), *[rod(BRASS, (s * 0.88, 1.4, 1.38), (s * 0.88, 2.16, 1.34), 0.022, 6) for s in (-1, 1)], rod(BRASS, (-0.88, 2.14, 1.34), (0.88, 2.14, 1.34), 0.022, 6)]
+    m += [box("steel #9db4ba metal", 1.7, 0.62, 0.025, 0, 1.5, 1.36, 0.005), *[rod(BRASS, (s * 0.88, 1.4, 1.38), (s * 0.88, 2.16, 1.34), 0.022, 6) for s in (-1, 1)], rod(BRASS, (-0.88, 2.14, 1.34), (0.88, 2.14, 1.34), 0.022, 6)]
     m += [ring(dark, 0.24, 0.02, 0, 0, 0, 18, 6).turn("x", 0.9).at(-0.45, 1.56, 0.92), rod(IRON, (-0.45, 1.55, 0.93), (-0.45, 1.2, 1.35), 0.018, 6)]
     # Wheels.
     for z in (2.1, -2.0):
@@ -379,10 +379,11 @@ def rack():
         m += planks(WOOD, 1.7, 0.6, y, 4, 0.025, seed=int(y * 10))
         x = -0.72
         while x < 0.7:
-            w = rng.uniform(0.17, 0.26)
-            l = loaf_mesh(rng.integers(3)).size(w / 0.34).turn("y", rng.uniform(1.2, 1.9)).at(x + w / 2, y + 0.028, rng.uniform(-0.06, 0.08))
+            k = rng.integers(3)
+            w = (0.2, 0.3, 0.16)[k] * rng.uniform(0.95, 1.1)
+            l = loaf_mesh(k).size(1.15).turn("y", rng.uniform(1.35, 1.8)).at(x + w / 2, y + 0.028, rng.uniform(0.0, 0.08))
             m.append(l)
-            x += w + 0.03
+            x += w + 0.02
     m.append(box(WOOD, 1.8, 0.12, 0.05, 0, 2.08, -0.28, 0.012, "l"))
     return m
 
@@ -969,7 +970,7 @@ def lift():
 @model
 def helicopter():
     r, d = "steel #c22a22", "steel #23272a"
-    m = [pillow(r, 1.7, 1.6, 3.2, 0, 0.5, 0.6, 18, 0.85), pillow("tiles #7ba0ae", 1.5, 1.1, 1.5, 0, 0.72, 1.55, 14, 0.9)]
+    m = [pillow(r, 1.7, 1.6, 3.2, 0, 0.5, 0.6, 18, 0.85), pillow("steel #6f8f9c metal", 1.5, 1.1, 1.5, 0, 0.72, 1.55, 14, 0.9)]
     m += [tube(r, [(0, 1.5, -0.6), (0, 1.6, -2.4), (0, 1.75, -4.6)], [0.42, 0.24, 0.13], 14), cut(r, [(-0.4, 0), (0.25, 0), (0.0, 1.0), (-0.3, 1.0)], 0.07).turn("y", pi / 2).at(0, 1.6, -4.7), box(r, 1.5, 0.05, 0.36, 0, 1.68, -4.0, 0.02)]
     m += [cyl(d, 0.12, 0.5, 12, 0, 2.05, 0.4), box(r, 0.7, 0.3, 1.2, 0, 1.95, 0.3, 0.1)]
     for s in (-1, 1):
