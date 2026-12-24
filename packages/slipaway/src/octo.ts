@@ -170,7 +170,9 @@ export class Octo {
     copy(this.pos, p);
     set(this.vel, 0, 0, 0);
     set(this.n, 0, 1, 0);
-    this.mode = this.poolAt(p) ? "swim" : "air";
+    this.pool = this.poolAt(p);
+    this.depth = this.pool ? this.pool.hi.y - p.y : -1;
+    this.mode = this.pool ? "swim" : "air";
     this.airTime = 1;
     this.match = 0;
     this.shape = null;

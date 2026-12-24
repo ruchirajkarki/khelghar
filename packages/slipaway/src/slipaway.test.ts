@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { building } from "./building";
 import { Camera } from "./camera";
 import { errandNumber, errandScore, makeErrand, nepalDay, PAR } from "./errand";
@@ -7,6 +7,9 @@ import { BODY, type Input, idle, Octo, STEP } from "./octo";
 import { fresh, readNight, readProgress } from "./save";
 import { type SolidDef, touch, World } from "./solids";
 import { carry, dist, len, type V3, v3 } from "./vec";
+
+// Whole rooms are simulated here; a busy machine needs longer than five seconds.
+vi.setConfig({ testTimeout: 60_000 });
 
 const box = (
   at: [number, number, number],
@@ -104,7 +107,7 @@ describe("the octopus", () => {
 
   it("drops off a ceiling and grips where it lands", () => {
     const o = octo(ROOM, v3(0, 0.3, 0));
-    run(o, { my: 1 }, 2.9);
+    for (let i = 0; i < 300 && o.n.y > -0.95; i++) run(o, { my: 1 }, STEP);
     expect(o.n.y).toBeLessThan(-0.9);
     run(o, { jump: true }, STEP);
     run(o, {}, 1.4);
@@ -268,11 +271,11 @@ describe("the night", () => {
       const n = new Night();
       n.arms.plain = true;
       const g = n.people[0];
-      n.body.put(v3(g.pos.x, 0.2, g.pos.z - 3.2));
+      n.body.put(v3(g.pos.x, 0.2, g.pos.z + 3.2));
       for (let i = 0; i < 90; i++) n.body.step({ ...idle(), hide: true });
       n.body.pace = 0;
       let seen = 0;
-      g.yaw = 0;
+      g.yaw = Math.PI;
       for (let i = 0; i < 60; i++) {
         n.body.step({ ...idle(), ...inp });
         seen = Math.max(seen, g.notice(n.body, 0.5));

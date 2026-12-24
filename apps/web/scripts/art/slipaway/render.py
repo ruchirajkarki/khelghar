@@ -4,6 +4,7 @@
 
 views: "turn,lift,zoom[,x,y,z]" joined by ";". maps "surfaces" paints made things with the
 building's materials. pose: "curl" bends an octopus's arms into something alive.
+"thumb" at the end: 640 x 480 with nothing behind it, for the home page.
 """
 
 import math
@@ -11,7 +12,7 @@ import random
 import sys
 
 import bpy
-from mathutils import Matrix, Quaternion, Vector
+from mathutils import Quaternion, Vector
 
 args = sys.argv[sys.argv.index("--") + 1 :]
 RAW, src, out, maps = args[:4]
@@ -115,6 +116,10 @@ sc.cycles.use_denoising = True
 sc.cycles.max_bounces = 3
 sc.render.resolution_x, sc.render.resolution_y = 800, 640
 sc.view_settings.view_transform = "AgX"
+if "thumb" in args:
+    # For the home page: nothing behind it.
+    sc.render.film_transparent = True
+    sc.render.resolution_x, sc.render.resolution_y = 640, 480
 
 
 def aim(o, at, frm):
@@ -135,4 +140,3 @@ for i, view in enumerate(views):
     aim(lights[2], at, at + (d + side) * size)
     sc.render.filepath = out.replace(".png", f"-{i}.png")
     bpy.ops.render.render(write_still=True)
-_ = Matrix

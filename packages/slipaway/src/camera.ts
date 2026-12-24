@@ -5,7 +5,7 @@
  * stand outside and look in.
  */
 import type { Octo } from "./octo";
-import type { World } from "./solids";
+import { touch, type World } from "./solids";
 import { add, clamp, copy, ease, len, set, smooth, turn, type V3, v3 } from "./vec";
 
 export interface CameraWish {
@@ -129,7 +129,7 @@ export class Camera {
         this.goal = go;
       }
       this.lift += (this.goal - this.lift) * Math.min(1, dt * 2.5);
-      want = Math.min(want, Math.max(0.45, free));
+      want = Math.min(want, Math.max(0.3, free));
     }
     if (!this.started) this.far = want;
     this.far += (want - this.far) * Math.min(1, dt * (want < this.far ? 16 : 2.4));
@@ -137,6 +137,13 @@ export class Camera {
     this.away(this.b, this.yaw, clamp(this.pitch + this.lift, -1.3, 1.4));
     copy(this.pos, this.focus);
     add(this.pos, this.b, this.far);
+    // Never quite touching anything it can't see through.
+    if (!w.cutaway)
+      for (let i = 0; i < 2; i++) {
+        const t = this.world.probe(this.pos, this.near, false);
+        if (t.d < 0.1) add(this.pos, t.n, 0.1 - t.d);
+      }
   }
   private goal = 0;
+  private near = touch();
 }
