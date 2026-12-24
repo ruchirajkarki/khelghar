@@ -64,7 +64,7 @@ export const BODY = {
   low: 0.07,
   /** Clearance under which it counts as pouring through a gap. */
   tight: 0.14,
-  crawl: 2.7,
+  crawl: 2.4,
   creep: 0.42,
   quick: 13,
   stop: 15,
@@ -72,7 +72,7 @@ export const BODY = {
   leap: 4.1,
   drop: 1.1,
   airSteer: 5,
-  swim: 3.1,
+  swim: 2.9,
   jet: 6.2,
   jetEvery: 0.55,
   drag: 2.6,

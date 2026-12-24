@@ -51,7 +51,7 @@ export const SKILLS: Record<"beginner" | "average" | "expert", Skill> = {
 
 export type Task =
   /** Go there; `keep` means through it, into the next room. */
-  | { go: [number, number, number]; close?: number; keep?: boolean }
+  | { go: [number, number, number]; close?: number; keep?: boolean; most?: number }
   /** Have the arms do these, all at once if they can be reached together. */
   | { work: string[]; from?: [number, number, number] }
   /** Take hold and don't let go; then carry on with the next task. */
@@ -108,6 +108,12 @@ export class Pilot {
     copy(this.lastPos, night.body.pos);
   }
 
+  /** Stuck on something it could do without. */
+  get excused() {
+    const t = this.tasks[0];
+    return !!t && "most" in t && !!t.most;
+  }
+
   get done() {
     return this.tasks.length === 0;
   }
@@ -124,6 +130,7 @@ export class Pilot {
     const c = this.night.crab;
     if (
       !c.friend &&
+      !this.night.carry &&
       p.y - c.pos.y < 0.85 &&
       p.y > 5 &&
       Math.hypot(p.x - 26.7, p.z - 8.7) < 1.6 &&
@@ -285,6 +292,11 @@ export class Pilot {
     }
     if ("go" in task) {
       const g = set(this.a, ...task.go);
+      if (task.most && (this.taskTime > task.most || this.trouble)) {
+        this.trouble = null;
+        this.next();
+        return null;
+      }
       if (this.toward(g, task.close ?? 0.45, inp, dt)) {
         if (!task.keep) this.next();
         // On the threshold: let go, and drop into the next room.
@@ -399,14 +411,14 @@ export class Pilot {
     if (!this.way || dist(goal, this.wayGoal) > 0.6) {
       // What it knows of the building stays true until something opens or stops.
       const { night } = this;
-      const state = `${night.open.size}${night.crab.friend}${night.fans.map((f) => f.speed > 0.35)}${Math.round(night.flood)}`;
+      const state = `${night.open.size}${night.crab.friend}${!night.carry}${night.fans.map((f) => f.speed > 0.35)}${Math.round(night.flood)}`;
       if (state !== this.known) this.ways.forget();
       this.known = state;
       this.way = this.ways.find(body.pos, goal, Math.max(0.3, close * 0.8), 60_000);
       copy(this.wayGoal, goal);
       this.wi = 0;
       if (!this.way) {
-        if (this.calls++ > (this.thirst ? 1 : 12))
+        if (this.calls++ > (this.thirst ? 1 : 4))
           this.trouble = `no way in ${this.night.area} from ${fmt(body.pos)} to ${fmt(goal)}`;
         this.think = 0.5;
         return false;
@@ -580,15 +592,19 @@ export function rooms(route: Route): Record<AreaId, Task[]> {
     vents:
       route === "vents-shop"
         ? [{ work: ["grille-shop"] }, { go: [22, 3.35, 11.6], close: 0.3, keep: true }]
-        : [{ go: [27.9, 5.7, 5] }, { go: [33.6, 5.6, 4.1] }, { go: [33.4, 4.7, 4.4] }],
+        : [
+            { go: [27.9, 5.7, 5] },
+            { go: [33.6, 5.6, 4.1] },
+            { go: [33.1, 4.8, 4.7], close: 0.3, keep: true },
+          ],
     penguins: [
       { go: [35, -1, 7.2] },
       { work: ["drain-l", "drain-r"] },
-      { go: [35, -1.1, 8.8], keep: true },
+      { go: [35, -1.8, 8.45], keep: true },
     ],
     shop: [
       { take: "keys" },
-      { go: [28.9, 0.6, 16.4] },
+      { go: [29.1, 0.2, 16.5] },
       { work: ["lock"] },
       { go: [30.8, 0.2, 16.6], keep: true },
     ],
@@ -625,6 +641,82 @@ export function rooms(route: Route): Record<AreaId, Task[]> {
   };
 }
 
+/** Fetch everything, nearest first, and go home. */
+export function errandTasks(night: Night): Task[] {
+  const e = night.errand;
+  if (!e) return [];
+  const left = e.finds.filter((_, i) => !night.found.has(i));
+  const out: Task[] = [];
+  let at = clone(night.body.pos);
+  while (left.length) {
+    left.sort((a, b) => dist(a.at, at) - dist(b.at, at));
+    const f = left.shift() as (typeof left)[number];
+    out.push({ go: [f.at.x, f.at.y, f.at.z], close: 0.5 });
+    at = f.at;
+  }
+  const p = night.body.pools.find((q) => q.id === e.start) as { lo: V3; hi: V3 };
+  const home = v3((p.lo.x + p.hi.x) / 2, p.hi.y - 0.15, (p.lo.z + p.hi.z) / 2);
+  if (e.start === "fountain") home.x = p.lo.x + 0.4;
+  out.push({ go: [home.x, home.y, home.z], close: 0.5 });
+  return out;
+}
+
+export function playErrand(
+  night: Night,
+  skill: Skill,
+  seed = 1,
+  most = 900,
+): { trouble: string | null; pilot: Pilot } {
+  night.arms.plain = true;
+  let caught = night.caught;
+  let pilot = new Pilot(night, skill, errandTasks(night), seed);
+  while (!night.over && night.time < most) {
+    pilot.step();
+    if (night.caught !== caught || (pilot.done && night.bucket <= 0 && !night.over)) {
+      caught = night.caught;
+      const camera = pilot.camera;
+      pilot = new Pilot(night, skill, errandTasks(night), seed + Math.round(night.time));
+      Object.assign(pilot.camera, camera);
+    }
+    if (pilot.trouble) break;
+  }
+  return { trouble: pilot.trouble ?? (night.over ? null : "out of time"), pilot };
+}
+
+/** What a player who wants everybody out, and every coin, does in each room first. */
+const EVERYONE: Record<AreaId, Task[]> = {
+  ...IN,
+  hall: [{ work: ["seahorses"], from: [7, 2.88, 0.75] }],
+  kitchen: [{ work: ["strap-a", "strap-b"], from: [22.7, 1.44, 4.1] }, { take: "spoon" }],
+  vents: [
+    { when: (n) => !!n.carry && !n.crab.friend, tasks: [{ give: "crab" }] },
+    { until: (n) => !n.carry || n.crab.friend, most: 2 },
+  ],
+  penguins: [
+    {
+      when: (n) => !n.friends.has("gerald"),
+      tasks: [
+        { take: "penguin-fish-0" },
+        { throw: [29.5, 0.2, 4], from: [28.2, 0.2, 5.6] },
+        { until: () => false, most: 6 },
+        { take: "penguin-fish-1" },
+        { throw: [29.5, 0.2, 4], from: [28.2, 0.2, 5.6] },
+        { until: () => false, most: 6 },
+      ],
+    },
+  ],
+  shop: [{ work: ["puffer"] }],
+  plant: [{ work: ["latch-a", "latch-b"], from: [40.9, -3.05, 11.2] }],
+};
+
+function everything(night: Night, area: AreaId, route: Route): Task[] {
+  const coins = night.plan.coins
+    .map((c, i) => ({ c, i }))
+    .filter((q) => q.c.area === area && !night.coins.has(q.i))
+    .map((q): Task => ({ go: [q.c.at.x, q.c.at.y, q.c.at.z], close: 0.45, most: 45 }));
+  return [...EVERYONE[area], ...coins, ...rooms(route)[area]];
+}
+
 /** Plays one night from wherever it stands. */
 export function play(
   night: Night,
@@ -632,10 +724,11 @@ export function play(
   route: Route,
   seed = 1,
   most = 3600,
+  all = false,
 ): { pilot: Pilot; minutes: number; trouble: string | null } {
-  const plan = rooms(route);
+  const plan = (a: AreaId) => (all ? everything(night, a, route) : rooms(route)[a]);
   let area: AreaId = night.area;
-  let pilot = new Pilot(night, skill, plan[area], seed);
+  let pilot = new Pilot(night, skill, plan(area), seed);
   const totals = { hides: 0, closest: 0 };
   const from = night.time;
   let caught = night.caught;
@@ -648,10 +741,10 @@ export function play(
       const camera = pilot.camera;
       totals.hides += pilot.hides;
       totals.closest = Math.max(totals.closest, pilot.closest);
-      pilot = new Pilot(night, skill, plan[area], seed + Math.round(night.time));
+      pilot = new Pilot(night, skill, plan(area), seed + Math.round(night.time));
       Object.assign(pilot.camera, camera);
     }
-    if (pilot.trouble) break;
+    if (pilot.trouble && !pilot.excused) break;
   }
   pilot.hides += totals.hides;
   pilot.closest = Math.max(pilot.closest, totals.closest);

@@ -525,7 +525,9 @@ export class Night {
       // The current does the work.
       const run = body.pos.x > 17 ? 5.2 : 2.4;
       this.flow += (run - this.flow) * Math.min(1, dt * 1.4);
-      body.pos.x -= this.flow * dt;
+      // West, to the Great Tank; on an errand, whichever way she swims.
+      const way = this.errand ? Math.sign(body.vel.x || -1) : -1;
+      body.pos.x += way * this.flow * dt;
       body.pos.y += (-2.85 - body.pos.y) * Math.min(1, dt * 1.5);
       body.pos.z += (13.45 - body.pos.z) * Math.min(1, dt * 1.5);
       if (body.mode === "grip") body.mode = "swim";
@@ -643,7 +645,10 @@ export class Night {
         0.35 * (dx * look.x + dz * look.z) +
         0.25 * (dx * body.heading.x + dz * body.heading.z) +
         bonus;
-      if (s > best && this.canReach(t.at)) {
+      if (
+        s > best &&
+        this.canReach(t.at, t.kind === "fixture" ? (this.fixtures.get(t.id)?.def.n ?? null) : null)
+      ) {
         best = s;
         this.target = t;
       }
@@ -667,13 +672,21 @@ export class Night {
     return k === "spoon" || k === "keys" || k === "jar" || k === "duck";
   }
 
-  private canReach(at: V3) {
-    copy(this.b, at);
-    const { body } = this;
+  /** An arm bends: it can go straight there, or round one corner. */
+  private canReach(at: V3, n: V3 | null = null) {
+    const { body, world } = this;
     set(this.a, body.pos.x - at.x, body.pos.y - at.y, body.pos.z - at.z);
     norm(this.a);
+    copy(this.b, at);
     add(this.b, this.a, 0.16);
-    return this.world.sees(body.pos, this.b, 0.2) || this.world.sees(body.eye(), this.b, 0.2);
+    if (world.sees(body.pos, this.b, 0.2) || world.sees(body.eye(), this.b, 0.2)) return true;
+    if (!n) return false;
+    const via = clone(at);
+    add(via, n, 0.22);
+    add(via, body.n, 0.5);
+    copy(this.b, at);
+    add(this.b, n, 0.1);
+    return world.sees(body.eye(), via, 0.1) && world.sees(via, this.b, 0.1);
   }
 
   private act(inp: Input, pick: string | null) {
@@ -686,7 +699,7 @@ export class Night {
         this.release(f);
         return;
       }
-      if (f && !f.done && dist(f.def.at, body.pos) < REACH.hold && this.canReach(f.def.at))
+      if (f && !f.done && dist(f.def.at, body.pos) < REACH.hold && this.canReach(f.def.at, f.def.n))
         t = { kind: "fixture", id: pick, at: f.def.at, label: "" };
       else if (i && dist(i.pos, body.pos) < REACH.hold && this.canReach(i.pos))
         t = { kind: "item", id: pick, at: i.pos, label: "" };
@@ -870,8 +883,11 @@ export class Night {
   private machines(dt: number) {
     const { body } = this;
     for (const f of this.fans) {
+      // On errand nights somebody has left the fans switched off.
       const held =
-        (this.fixtures.get(f.stop)?.arm ?? -1) >= 0 && (this.fixtures.get(f.stop)?.turn ?? 0) > 0.6;
+        !!this.errand ||
+        ((this.fixtures.get(f.stop)?.arm ?? -1) >= 0 &&
+          (this.fixtures.get(f.stop)?.turn ?? 0) > 0.6);
       f.speed = clamp(f.speed + (held ? -dt / 0.45 : dt / 0.9), 0, 1);
       f.turn += f.speed * dt * 17;
       if (f.speed < 0.35 || this.area === "roof") continue;

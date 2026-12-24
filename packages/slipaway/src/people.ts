@@ -11,10 +11,10 @@ export const EYES = {
   /** Half angle of the torch, and of what they notice at all. */
   torch: 0.3,
   side: 0.95,
-  far: 9.5,
+  far: 10.5,
   stroll: 0.78,
   hurry: 1.35,
-  chase: 2.25,
+  chase: 2.15,
   /** How high up a wall a hand can get. */
   reach: 2.3,
   grab: 0.72,

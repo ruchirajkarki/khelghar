@@ -230,8 +230,9 @@ ball = ball.moved(rot("x", np.pi / 2))
 ball.uv = np.stack([ball.v[:, 0] / 0.0335 * 0.5 + 0.5, ball.v[:, 1] / 0.0335 * 0.5 + 0.5], 1)
 lidp = [(np.sin(a) * 0.0365, np.cos(a) * 0.0365) for a in np.linspace(0, np.pi * 0.5, 6)] + [(0.0335, -0.0008)]
 lid = lathe(lidp, 14)
-patch = atlas.flat((0.87, 0.02, 0.99, 0.14), lin("#7a2c1c"), 0.45, 1.0)
-lid.uv = np.tile(np.array(patch, F), (len(lid.v), 1)) + (lid.uv - 0.5) * 0.08
+# The lids borrow a stretch of skin from the back of an arm.
+back = tubem.uv[(tubem.n[:, 1] > 0.9) & (tubem.v[:, 0] > 0.32) & (tubem.v[:, 0] < 0.5)]
+lid.uv = back.mean(0) + np.stack([lid.v[:, 0], lid.v[:, 2]], 1) / 0.0365 * 0.022
 
 arms = []
 for i, a in enumerate(angles):
