@@ -46,10 +46,7 @@ export function SlipawayGame() {
   const [daily, setDaily] = useState(false);
   const [endCard, setEndCard] = useState(false);
   const [tally, setTally] = useState({ coins: 0, friends: 0, found: 0 });
-  const [level, setLevel] = useState<Level>(() =>
-    progress.settings.level === "auto" ? guessLevel() : progress.settings.level,
-  );
-  const [_round, setRound] = useState(0);
+  const [round, setRound] = useState(0);
 
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
@@ -290,6 +287,7 @@ export function SlipawayGame() {
 
   const make = useCallback((p: Progress) => new Night(p.night ? { saved: p.night } : {}), []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `round` is what asks for a rebuild
   useEffect(() => {
     if (!host.current) return;
     const el = host.current;
@@ -308,13 +306,11 @@ export function SlipawayGame() {
     let s: Stage;
     const night = make(latest.current);
     try {
-      s = new Stage(el, night, c, level, {
+      const picked = latest.current.settings.level;
+      s = new Stage(el, night, c, picked === "auto" ? guessLevel() : picked, {
         onEvent: happen,
         onFrame: frame,
-        onSlow: (to) => {
-          keepNight();
-          setLevel(to);
-        },
+        onSlow: () => {},
         onLost: () => {
           keepNight();
           // The browser took the graphics card back: build it all again.
@@ -371,8 +367,7 @@ export function SlipawayGame() {
       sounds.current = null;
       controls.current = null;
     };
-    // `round` builds the stage again after a lost graphics card.
-  }, [level, happen, keepNight, show, make, frame]);
+  }, [round, happen, keepNight, show, make, frame]);
 
   useEffect(() => {
     sounds.current?.setOn(soundOn);
@@ -440,15 +435,7 @@ export function SlipawayGame() {
       stage.current.calm =
         p.settings.calm || matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (controls.current) controls.current.speed = p.settings.look;
-    if (patch.level) {
-      const next = patch.level === "auto" ? guessLevel() : patch.level;
-      if (next !== level) {
-        keepNight();
-        setScreen("loading");
-        screenNow.current = "loading";
-        setLevel(next);
-      }
-    }
+    if (patch.level) stage.current?.adjust(patch.level === "auto" ? guessLevel() : patch.level);
   };
 
   const press = (k: "jump" | "hide", on: boolean) => {
