@@ -27,6 +27,23 @@ export class Placed {
       p.instanceMatrix.needsUpdate = true;
     }
   }
+  private n = 0;
+  /** Lay out only the copies that can be seen: begin, add each, end. */
+  begin() {
+    this.n = 0;
+  }
+  add(m: THREE.Matrix4) {
+    if (this.n >= this.count) return;
+    for (const p of this.parts) p.setMatrixAt(this.n, m);
+    this.n++;
+  }
+  end() {
+    for (const p of this.parts) {
+      p.count = this.n;
+      p.instanceMatrix.needsUpdate = true;
+    }
+    this.group.visible = this.n > 0;
+  }
   hide(i: number) {
     this.set(i, HIDE);
   }

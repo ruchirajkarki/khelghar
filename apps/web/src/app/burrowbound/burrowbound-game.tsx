@@ -263,6 +263,7 @@ export function BurrowboundGame() {
   );
 
   // Everything with a life of its own.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: one life per visit; the callbacks never change.
   useEffect(() => {
     const c = canvas.current;
     const p = pad.current;
@@ -422,7 +423,6 @@ export function BurrowboundGame() {
       controls.current = null;
       game.current = null;
     };
-    // biome-ignore lint/correctness/useExhaustiveDependencies: one life per visit; the callbacks never change.
   }, []);
 
   const hud = (g: Game, st: Stage, ctl: Controls, dt: number) => {

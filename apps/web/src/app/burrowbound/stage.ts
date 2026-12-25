@@ -357,7 +357,7 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     if (g.arms.length) this.armSet = this.put("*arms", "arm", g.arms.length);
     this.lampSet = this.put("*lamps", "lamp", 24, false);
     this.solidList = [...g.solids.values()];
-    this.refresh(g, true);
+    this.refresh(g);
   }
   private solidList: ReturnType<Game["nearSolids"]> = [];
   private placeBeasts(g: Game) {
@@ -381,92 +381,72 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     }
   }
 
-  /** Put every copy where it belongs. */
-  private refresh(g: Game, all: boolean) {
+  /** Lay out every copy that can be seen just now. */
+  private refresh(g: Game) {
     const eye = this.camera.position;
     const t = this.time;
+    const far = this.quality.far + 22;
     frustum.setFromProjectionMatrix(
       m4.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse),
     );
     for (const [name, { set, members }] of this.placed) {
       if (name.startsWith("*")) continue;
-      let any = false;
+      set.begin();
       for (const m of members) {
-        const at =
-          m.kind === "decor"
-            ? g.decor[m.id].at
-            : m.kind === "solid"
-              ? this.solidList[m.id].at
-              : m.kind === "item"
-                ? g.items[m.id].at
-                : m.kind === "ember"
-                  ? g.embers[m.id].at
-                  : g.finds[m.id].at;
+        const decor = m.kind === "decor";
+        const solid = m.kind === "solid" ? this.solidList[m.id] : null;
+        if (solid ? solid.gone : decor && this.broken.has(m.id)) continue;
+        const o = solid
+          ? solid
+          : decor
+            ? g.decor[m.id]
+            : m.kind === "item"
+              ? g.items[m.id]
+              : m.kind === "ember"
+                ? g.embers[m.id]
+                : g.finds[m.id];
+        const at = o.at;
         const d = Math.hypot(at[0] - eye.x, at[1] - eye.y, at[2] - eye.z);
-        const far = this.quality.far + 22;
-        const seen =
-          d < far &&
-          (d < 9 ||
-            frustum.intersectsSphere(
-              ball.set(v.set(at[0], at[1], at[2]), 14 + (m.kind === "decor" ? 16 : 0)),
-            ));
-        if (seen) any = true;
-        const lively =
-          m.kind === "ember" || m.kind === "find" || m.kind === "item" || m.kind === "solid";
-        if (!all && (d > far || (!lively && !this.stale))) continue;
-        if (!seen && !all && m.kind === "solid") {
-          set.hide(m.i);
+        if (d > far) continue;
+        ball.center.set(at[0], at[1], at[2]);
+        ball.radius = decor ? 30 : solid ? 14 : 4;
+        if (d > ball.radius && !frustum.intersectsSphere(ball)) continue;
+        if (decor) {
+          const q = g.decor[m.id];
+          set.add(stand(m4, q.at, q.up, q.ahead, q.size));
           continue;
         }
-        if (m.kind === "decor") {
-          const o = g.decor[m.id];
-          if (this.broken.has(m.id)) set.hide(m.i);
-          else set.set(m.i, stand(m4, o.at, o.up, o.ahead, o.size));
-        } else if (m.kind === "solid") {
-          const s = this.solidList[m.id];
-          if (s.gone) set.hide(m.i);
-          else {
-            const up: V3 = len(s.at) < 1 ? [0, 1, 0] : norm(s.at);
-            const f = "f" in s.s ? s.s.f.z : frameAt(s.at).z;
-            stand(m4, s.at, up, f, s.size);
-            if (s.shake > 0.05) {
-              const k = s.shake * 0.05;
-              m4.elements[12] += Math.sin(t * 90) * k;
-              m4.elements[13] += Math.sin(t * 77 + 1) * k;
-              m4.elements[14] += Math.sin(t * 83 + 2) * k;
-            }
-            set.set(m.i, m4);
+        if (solid) {
+          const up: V3 = len(at) < 1 ? [0, 1, 0] : norm(at);
+          stand(m4, at, up, "f" in solid.s ? solid.s.f.z : frameAt(at).z, solid.size);
+          if (solid.shake > 0.05) {
+            const k = solid.shake * 0.05;
+            m4.elements[12] += Math.sin(t * 90) * k;
+            m4.elements[13] += Math.sin(t * 77 + 1) * k;
+            m4.elements[14] += Math.sin(t * 83 + 2) * k;
           }
-        } else {
-          const o =
-            m.kind === "item" ? g.items[m.id] : m.kind === "ember" ? g.embers[m.id] : g.finds[m.id];
-          const wanted =
-            m.kind !== "item" || !g.goal?.wants || g.goal.wants.includes(g.items[m.id].id);
-          if (o.got || (m.kind === "item" && !wanted && g.items[m.id].model !== "pod")) {
-            set.hide(m.i);
-            continue;
-          }
-          const up = norm(o.at);
-          if (m.kind === "find") {
-            // Turns slowly, a little off the ground, so it is easy to tell from rubbish.
-            const f = frameAt(o.at, t * 0.7);
-            const h = 0.25 + Math.sin(t * 1.6 + m.id) * 0.12;
-            stand(
-              m4,
-              [o.at[0] + up[0] * h, o.at[1] + up[1] * h, o.at[2] + up[2] * h],
-              up,
-              f.z,
-              1.5,
-            );
-          } else stand(m4, o.at, up, frameAt(o.at, m.id).z, m.kind === "ember" ? 1.35 : 1);
-          set.set(m.i, m4);
+          set.add(m4);
+          continue;
         }
+        const thing = o as { got: boolean };
+        if (thing.got) continue;
+        if (m.kind === "item") {
+          const it = g.items[m.id];
+          const wanted = !g.goal?.wants || g.goal.wants.includes(it.id);
+          if (!wanted && it.model !== "pod") continue;
+        }
+        const up = norm(at);
+        if (m.kind === "find") {
+          // Turns slowly, a little off the ground, so it is easy to tell from rubbish.
+          const f = frameAt(at, t * 0.7);
+          const h = 0.25 + Math.sin(t * 1.6 + m.id) * 0.12;
+          stand(m4, [at[0] + up[0] * h, at[1] + up[1] * h, at[2] + up[2] * h], up, f.z, 1.5);
+        } else stand(m4, at, up, frameAt(at, m.id).z, m.kind === "ember" ? 1.35 : 1);
+        set.add(m4);
       }
-      set.group.visible = any;
+      set.end();
     }
-    this.stale = false;
   }
-  private stale = true;
 
   resize() {
     const box = this.canvas.parentElement;
@@ -494,7 +474,6 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     const g = this.game;
     if (!g) return;
     this.effects.on(ev, g);
-    if (ev.kind === "break" || ev.kind === "fall") this.stale = true;
     if (ev.kind === "boom") this.blaze(ev.at, 90, 0xff9a40);
     if (ev.kind === "wake") this.blaze([0, 0, 0], 120, 0xffb860);
     if (ev.kind === "glob" || ev.kind === "freeze") this.blaze(ev.at, 14, 0xbfeaff);
@@ -561,6 +540,7 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     this.look.rig.value.copy(this.p);
 
     this.aimCamera(g, dt, paused);
+    this.camera.updateMatrixWorld();
     const eye = this.camera.position;
     const er = eye.length();
     up.copy(eye).multiplyScalar(1 / Math.max(1, er));
@@ -584,7 +564,7 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     this.rig.group.visible = this.mode !== "map";
     if (this.mode !== "map") this.crew.update(g, move, this.shakeNow > 0.2 || rig.cutting !== null);
     if (this.mode === "party") for (const p of this.crew.people.values()) p.pose("cheer");
-    this.refresh(g, false);
+    this.refresh(g);
     this.creatures(g, move);
     if (!paused) {
       const nose = ahead(rig);
@@ -608,7 +588,6 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
       const k = d.model === "arch" ? 0 : 2.4;
       if (k && Math.hypot(d.at[0] - rig.p[0], d.at[1] - rig.p[1], d.at[2] - rig.p[2]) < k) {
         this.broken.add(i);
-        this.stale = true;
         this.effects.stones(d.at, 7, 6, 0.25);
       }
     });
@@ -625,11 +604,7 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
       const f = frameAt(rig.p, 0);
       const t = this.modeTime;
       // From the side that has the ship standing behind.
-      const off: V3 = [
-        rig.p[0] - SITE.pad[0],
-        rig.p[1] - SITE.pad[1],
-        rig.p[2] - SITE.pad[2],
-      ];
+      const off: V3 = [rig.p[0] - SITE.pad[0], rig.p[1] - SITE.pad[1], rig.p[2] - SITE.pad[2]];
       const side = Math.atan2(
         off[0] * f.z[0] + off[1] * f.z[1] + off[2] * f.z[2],
         off[0] * f.x[0] + off[1] * f.x[1] + off[2] * f.x[2],
@@ -873,7 +848,9 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     }
     if (this.armSet) {
       this.armSet.group.visible = len(g.rig.p) < 75;
-      g.arms.forEach((a, i) => this.armSet?.set(i, stand(m4, [0, 0, 0], a.axis, armDir(a), 1)));
+      g.arms.forEach((a, i) => {
+        this.armSet?.set(i, stand(m4, [0, 0, 0], a.axis, armDir(a), 1));
+      });
     }
     if (this.lampSet) this.lampSet.group.visible = this.lamps.length > 0;
   }
