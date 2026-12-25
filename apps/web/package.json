@@ -49,6 +49,7 @@
     "@khelghar/safari": "workspace:*",
     "@khelghar/lobby": "workspace:*",
     "@khelghar/lakhe-chase": "workspace:*",
+    "@khelghar/swingback": "workspace:*",
     "@khelghar/chariot-pull": "workspace:*",
     "livekit-client": "^2.26.3",
     "@khelghar/rafting": "workspace:*",

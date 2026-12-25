@@ -96,7 +96,7 @@ export const CREDITS: CreditSection[] = [
   {
     title: "Art, music and fonts",
     intro:
-      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. One voice in First Contact and the sounds of Echolight, Foldlands, Party Line, Five of Me and Wobblekin start from recordings; all are listed below. The site bundles the fonts below, so Nepali and English text look the same on every device.",
+      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. One voice in First Contact and the sounds of Echolight, Foldlands, Party Line, Five of Me, Wobblekin and Swingback start from recordings; all are listed below. The site bundles the fonts below, so Nepali and English text look the same on every device.",
     items: [
       {
         id: "first-contact-voice",
@@ -199,6 +199,36 @@ export const CREDITS: CreditSection[] = [
         licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Dull_thud.ogg",
         note: "Changed: cut, filtered, made mono and levelled.",
+      },
+      {
+        id: "swingback-gibbons",
+        name: "Gibbons Hooting and Gibbon squeals",
+        by: "craigsmith (Freesound)",
+        usedIn: "The calls of the gibbon and its family in Swingback",
+        license: "CC0 1.0",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://freesound.org/s/437955/",
+        note: "Changed: single hoots cut out, bent a little in pitch and arranged into calls and duets. Sounds 437955 and 675432.",
+      },
+      {
+        id: "swingback-sounds",
+        name: "Sounds of forests, water, storms, wood, hands and one very large animal",
+        by: "6polnic, alegemaate, anebulafont, Beach Coast Cave Scape Atmosphere szegvari, Blazewasbored, Breviceps, Comradar, craigsmith, DasWaff, DDT197, devilqube, Elements-Library, Evil_Ear_Recordings, felix.blume, JoMungus, Julien_Matthey, Krongoji758, LamaMakesMusic, Maraboop, mediatheksuche, muse88, neilraouf, NichelleMedia, nottooloud_1, paulprit, Qvantor, RobHorror240, sinewave1kHz, The_Mind_of_Sound_Official, TheHiraHira, tiddles451, UnplugTheFridge, Vrymaa, worthahep88, xkeril, zatar (Freesound)",
+        usedIn: "Everything else heard in Swingback",
+        license: "CC0 1.0",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://freesound.org/",
+        note: "Changed: cut, filtered, layered and levelled. Freesound numbers: 207357, 231438, 319204, 370368, 403653, 437955, 438743, 445788, 457190, 460246, 463265, 490340, 507091, 524918, 529224, 547446, 569495, 580149, 614850, 622737, 623709, 651753, 654009, 667283, 675432, 676675, 683793, 701104, 705861, 718593, 721601, 770112, 770586, 787456, 794234, 797993, 797994, 811403, 844390, 878238.",
+      },
+      {
+        id: "swingback-textures",
+        name: "Bark, moss, mud, rock, leaves and skies",
+        by: "Poly Haven and ambientCG",
+        usedIn: "Surfaces, leaves and skies in Swingback",
+        license: "CC0 1.0",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://polyhaven.com/",
+        note: "Poly Haven: bark_brown_02, bark_willow, forrest_ground_01, brown_mud_03, mossy_rock, palm_tree_bark and six skies. ambientCG: Moss002, LeafSet015, LeafSet022 to LeafSet025, Leaf001, Leaf003, Foliage001. Changed: tinted, evened out, pressed together into sprigs and ferns, compressed. The gibbons, the giant, the bird and everything to swing on were modelled for Khelghar.",
       },
       {
         id: "font-mukta",
