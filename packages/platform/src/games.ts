@@ -469,6 +469,16 @@ export const GAMES: GameInfo[] = [
     tags: ["solo", "arcade", "strategy"],
   },
   {
+    slug: "scrapheart",
+    name: "Scrapheart",
+    tagline:
+      "You're a magnetic heart in a scrapyard. Pull in junk and it becomes your body: a car door for a shield, a crane hook for a fist. Then fight the others for theirs.",
+    status: "playable",
+    players: "1 player, with a new challenge every day",
+    emoji: "🧲",
+    tags: ["solo", "arcade"],
+  },
+  {
     slug: "first-contact",
     name: "First Contact",
     tagline:
@@ -514,6 +524,7 @@ export const COUNTED_AT_START: ReadonlySet<string> = new Set([
   "swingback",
   "slipaway",
   "sandhook",
+  "scrapheart",
   "teahouse-trail",
   "tihar-lights",
   "tub-war",

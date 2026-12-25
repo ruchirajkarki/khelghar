@@ -1,0 +1,20 @@
+{
+  "name": "@khelghar/scrapheart",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Scrapheart rules: junk, bodies, posture, fights, foes, simulated players, the run and the save. Pure TypeScript, fixed time step.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "mutate": "stryker run ../../stryker.config.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}

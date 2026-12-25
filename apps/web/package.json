@@ -69,6 +69,7 @@
     "@khelghar/map-pin": "workspace:*",
     "@khelghar/khukuri-kingdoms": "workspace:*",
     "@khelghar/legion-claim": "workspace:*",
+    "@khelghar/scrapheart": "workspace:*",
     "@khelghar/first-contact": "workspace:*",
     "@khelghar/yatra": "workspace:*",
     "three": "^0.187.0"
