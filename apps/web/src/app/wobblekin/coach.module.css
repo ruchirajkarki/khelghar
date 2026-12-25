@@ -1,0 +1,28 @@
+/* A hand that shows the one move to learn: from a creature to the nest. */
+.coach {
+  transform: translate(var(--x1, 50%), var(--y1, 70%)) translate(-20%, 0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .coach {
+    animation: carry 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+@keyframes carry {
+  0% {
+    transform: translate(var(--x0), var(--y0)) translate(-20%, 0);
+    opacity: 0;
+  }
+  14% {
+    transform: translate(var(--x0), var(--y0)) translate(-20%, 0);
+    opacity: 1;
+  }
+  68%,
+  84% {
+    transform: translate(var(--x1), var(--y1)) translate(-20%, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x1), var(--y1)) translate(-20%, 0);
+    opacity: 0;
+  }
+}

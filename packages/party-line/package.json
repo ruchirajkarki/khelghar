@@ -1,0 +1,20 @@
+{
+  "name": "@khelghar/party-line",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Party Line: the switchboard, the town, seven nights of calls and the endings they lead to. Pure TypeScript.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "mutate": "stryker run ../../stryker.config.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}
