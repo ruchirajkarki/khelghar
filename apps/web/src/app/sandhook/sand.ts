@@ -39,10 +39,13 @@ const MAP = 1024;
 /** Where the sun reaches, shared with everything that stands on the sand. */
 export const ground = { uLandMap: { value: null as Texture | null } };
 
-function nested(): BufferGeometry {
+/** The square round your feet, always drawn, and the wide ones round it, cut like a cake. */
+const SLICES = 24;
+const REACH = [24, 34, 48, 70, 110, 200, 450, 1000];
+function nested(near: boolean): { shape: BufferGeometry; starts: number[] } {
   const at: number[] = [];
-  const index: number[] = [];
-  for (let ring = 0; ring < RINGS; ring++) {
+  const slices: number[][] = Array.from({ length: SLICES }, () => []);
+  for (let ring = near ? 0 : 1; ring < (near ? 1 : RINGS); ring++) {
     const size = 2 ** ring;
     const base = at.length / 3;
     const side = HALF * 2 + 1;
@@ -53,6 +56,8 @@ function nested(): BufferGeometry {
     for (let j = -HALF; j < HALF; j++) {
       for (let i = -HALF; i < HALF; i++) {
         if (i >= -hole && i < hole && j >= -hole && j < hole) continue;
+        const turn = Math.atan2(j + 0.5, i + 0.5) / (Math.PI * 2) + 1;
+        const index = slices[Math.floor(turn * SLICES) % SLICES];
         const a = base + (j + HALF) * side + i + HALF;
         const flip = (i + j) & 1;
         if (flip) index.push(a, a + side, a + 1, a + 1, a + side, a + side + 1);
@@ -60,6 +65,14 @@ function nested(): BufferGeometry {
       }
     }
   }
+  // The slices go round twice, so any run of them lies in one piece.
+  const index: number[] = [];
+  const starts: number[] = [];
+  for (let i = 0; i < (near ? 1 : 2) * SLICES; i++) {
+    starts.push(index.length);
+    for (const v of slices[i % SLICES]) index.push(v);
+  }
+  starts.push(index.length);
   const g = new BufferGeometry();
   g.setAttribute("position", new BufferAttribute(new Float32Array(at), 3));
   g.setAttribute(
@@ -70,7 +83,7 @@ function nested(): BufferGeometry {
     ),
   );
   g.setIndex(index);
-  return g;
+  return { shape: g, starts };
 }
 
 const HEIGHT = /* glsl */ `
@@ -95,6 +108,8 @@ float landHeight(vec2 p) {
 
 export class Sand {
   readonly mesh: Mesh<BufferGeometry, MeshStandardMaterial>;
+  private wide: Mesh<BufferGeometry, MeshStandardMaterial>;
+  private starts: number[];
   readonly uniforms;
   private grid: DataTexture;
   private map: DataTexture;
@@ -313,9 +328,15 @@ export class Sand {
           gl_FragColor.rgb = throughAir(gl_FragColor.rgb, vAt, cameraPosition);`,
         );
     };
-    this.mesh = new Mesh(nested(), material);
-    this.mesh.frustumCulled = false;
-    this.mesh.receiveShadow = true;
+    const wide = nested(false);
+    this.starts = wide.starts;
+    this.wide = new Mesh(wide.shape, material);
+    this.mesh = new Mesh(nested(true).shape, material);
+    this.mesh.add(this.wide);
+    for (const o of [this.mesh, this.wide]) {
+      o.frustumCulled = false;
+      o.receiveShadow = true;
+    }
   }
 
   /** Slopes and long shadows, worked out a band at a time so the page stays alive. */
@@ -381,14 +402,51 @@ export class Sand {
     this.map.needsUpdate = true;
   }
 
-  update(eye: Vector3, focusX: number, focusZ: number) {
+  /** `look` and `half`: which way the camera faces and how far to each side it sees. */
+  update(eye: Vector3, focusX: number, focusZ: number, look: Vector3, half: number) {
+    this.slice(eye.x - focusX, eye.z - focusZ, look, half);
     const s = this.land.swell;
     this.uniforms.uEye.value.set(focusX, eye.y, focusZ);
     if (s) this.uniforms.uSwell.value.set(s.height, s.nx, s.nz, 0);
     this.uniforms.uPhase.value = this.land.phase % 1;
   }
 
+  /** Draw only the slices of far ground that the camera can see. */
+  private slice(ex: number, ez: number, look: Vector3, half: number) {
+    const g = this.wide.geometry;
+    const flat = Math.hypot(look.x, look.z);
+    // Looking down at your feet you see all round.
+    if (flat < 0.72 || Math.hypot(ex, ez) > 90) {
+      g.setDrawRange(0, this.starts[SLICES]);
+      return;
+    }
+    const edge = Math.cos(Math.min(3, half + 0.3));
+    const sees = (i: number) => {
+      for (let k = 0; k <= 2; k++) {
+        const t = ((i + k / 2) / SLICES) * Math.PI * 2;
+        for (const far of REACH) {
+          const x = Math.cos(t) * far - ex;
+          const z = Math.sin(t) * far - ez;
+          const d = Math.hypot(x, z);
+          if (d < 16 || x * look.x + z * look.z > d * flat * edge) return true;
+        }
+      }
+      return false;
+    };
+    const mid = Math.floor((Math.atan2(look.z, look.x) / (Math.PI * 2) + 1) * SLICES) % SLICES;
+    let left = 0;
+    let right = 0;
+    for (let i = 1; i <= SLICES / 2; i++) {
+      if (sees((mid - i + SLICES) % SLICES)) left = i;
+      if (sees((mid + i) % SLICES)) right = i;
+    }
+    const from = (mid - left + SLICES) % SLICES;
+    const many = Math.min(SLICES, left + right + 1);
+    g.setDrawRange(this.starts[from], this.starts[from + many] - this.starts[from]);
+  }
+
   dispose() {
+    this.wide.geometry.dispose();
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();
     this.grid.dispose();

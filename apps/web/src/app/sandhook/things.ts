@@ -112,7 +112,15 @@ export class Posts {
   }
 
   /** `look` is the way the camera faces: far things behind it aren't drawn at all. */
-  update(land: Land, x: number, z: number, look: { x: number; z: number }, force = false) {
+  update(
+    land: Land,
+    x: number,
+    z: number,
+    look: { x: number; z: number },
+    half: number,
+    force = false,
+  ) {
+    const edge = Math.cos(Math.min(1.5, half + 0.42));
     const flat = Math.hypot(look.x, look.z) || 1;
     const fx = look.x / flat;
     const fz = look.z / flat;
@@ -132,7 +140,7 @@ export class Posts {
         const far = Math.hypot(dx, dz);
         const reach = post.kind === "rib" || post.kind === "tower" ? this.far : this.far * 0.7;
         if (post.gone || far > reach) continue;
-        if (far > 66 && dx * fx + dz * fz < far * 0.24) continue;
+        if (far > 66 && dx * fx + dz * fz < far * edge) continue;
         if (far < 62) k.close = n + 1;
         const o = Math.abs(odd);
         const bar = post.lean === 2;

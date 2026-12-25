@@ -360,7 +360,7 @@ export class CampView {
     const cam = view.camera;
     const look = cam.getWorldDirection(a);
     const flat = Math.hypot(look.x, look.z);
-    const half = Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect) + 0.12;
+    const half = view.half + 0.12;
     let n = 0;
     for (let i = 0; i * 16 < palms.trunk.length; i++) {
       const x = palms.trunk[i * 16 + 12] - cam.position.x;
@@ -374,6 +374,13 @@ export class CampView {
         n * 16 * FRONDS,
       );
       n++;
+    }
+    for (const { beast, creature } of this.beasts) {
+      const x = beast.at.x - cam.position.x;
+      const z = beast.at.z - cam.position.z;
+      const far = Math.hypot(x, z);
+      const off = Math.acos(Math.min(1, (x * look.x + z * look.z) / (far * flat)));
+      creature.mesh.visible = off < half + Math.atan(24 / Math.max(8, far));
     }
     palms.trunks.count = n;
     palms.fronds.count = n * FRONDS;
