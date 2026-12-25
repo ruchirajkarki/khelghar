@@ -250,6 +250,8 @@ export class Stage {
     this.env = env;
     this.scene.environment = env.texture;
     this.scene.environmentIntensity = sc.ambient;
+    // Where nothing is drawn, as at a cave's far end, there is only its air.
+    this.scene.background = new THREE.Color(sc.haze);
     this.renderer.toneMappingExposure = sc.exposure;
     air.uHaze.value.set(sc.haze);
     air.uSunHaze.value.set(sc.sunHaze);

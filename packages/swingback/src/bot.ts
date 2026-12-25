@@ -124,22 +124,34 @@ export class Bot {
   }
 
   /** Try letting go now: how far along would the next hold be? */
-  private imagine(x: number): { got: Hold | null; clean: boolean; slide: boolean } {
+  private imagine(x: number): { got: Hold | null; clean: boolean; slide: boolean; sun: boolean } {
     const f = this.game.fork();
     f.step({ hold: false, x, y: 0 });
     const from = this.game.hold;
     const wait = Math.round(this.skill.late / DT);
     for (let i = 0; i < 330; i++) {
       f.step({ hold: i > wait, x: i > wait ? x * 0.5 : 0, y: 0 });
-      if (f.mode === "down") return { got: null, clean: false, slide: false };
+      const sun = f.suns.length > this.game.suns.length;
+      if (f.mode === "down") return { got: null, clean: false, slide: false, sun };
       if (f.mode === "slide" || f.mode === "wall" || f.mode === "done")
-        return { got: from, clean: true, slide: true };
+        return { got: from, clean: true, slide: true, sun };
       if (f.mode === "hang") {
         const e = f.events.find((q) => q.type === "grab");
-        return { got: f.hold, clean: e?.type === "grab" && e.clean, slide: false };
+        return { got: f.hold, clean: e?.type === "grab" && e.clean, slide: false, sun };
       }
     }
-    return { got: null, clean: false, slide: false };
+    return { got: null, clean: false, slide: false, sun: false };
+  }
+
+  private sunNear(): boolean {
+    const g = this.game;
+    return (
+      this.way !== "main" &&
+      g.hold?.way === this.way &&
+      g.course.fruit.some(
+        (f) => f.kind === "sun" && !g.eaten[f.id] && f.s > g.s - 2 && f.s < g.s + 12,
+      )
+    );
   }
 
   step(): Input {
@@ -204,13 +216,14 @@ export class Bot {
           this.nextThink = now + 0.045;
           if (big && g.gait.every && !light && here < 9) return this.out;
           const a = this.imagine(x);
-          const good =
-            a.slide ||
-            (a.got &&
-              next &&
-              a.got.s >= next.s - 0.5 &&
-              (a.clean || light || here > skill.patience));
-          if (good) this.letGoAt = now + slip;
+          const settled = a.clean || light || here > skill.patience;
+          const on = !!a.got && !!next && a.got.s >= next.s - 0.5;
+          // Tired of waiting for the next one: anything farther on will do.
+          const any = !!a.got && here > skill.patience && a.got.s > g.hold!.s + 3;
+          const good = a.slide || (on && settled) || any;
+          // Off the main way for the sun fig: worth a few swings to line up.
+          const worth = a.sun || here > 9 || !this.sunNear();
+          if (good && worth) this.letGoAt = now + slip;
         } else if (here > 14 && rising) this.letGoAt = now;
       } else {
         const at = Math.atan2(g.v.y, flat);

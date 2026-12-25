@@ -21,7 +21,7 @@ describe("every place can be crossed", () => {
       expect(ways.length).toBe(3);
       const got = new Set<number>();
       for (const way of ways)
-        for (let seed = 1; seed < 9; seed++) {
+        for (let seed = 1; seed < 13; seed++) {
           const g = new Game(c);
           play(g, SKILLS.expert, seed, 400, way);
           const before = got.size;

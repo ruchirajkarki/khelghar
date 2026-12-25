@@ -958,7 +958,7 @@ void main() {
       if (x.hold.s > game.s + this.quality.far || n >= 26) break;
       if (game.gone(x.hold)) continue;
       m4.copy(x.rest);
-      if (x.hold.kind === "liana" || x.hold.kind === "fur") {
+      if (x.prop === "liana" || x.prop === "fur") {
         if (game.hold === x.hold && x.hold.kind === "liana") game.handOnVine(p0);
         else if (x.hold.kind === "liana") game.vineEnd(p0, x.hold);
         else {
@@ -975,7 +975,8 @@ void main() {
         q.setFromUnitVectors(UP, dir);
         turnAbout(x.base);
       } else {
-        const b = game.bends.get(x.hold.id);
+        const b =
+          x.hold.kind === "liana" || x.hold.kind === "fur" ? undefined : game.bends.get(x.hold.id);
         if (b && x.span < 900) {
           // Turned about its root by as much as the hold has moved.
           at.setFromMatrixPosition(x.rest);

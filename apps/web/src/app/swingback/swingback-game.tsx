@@ -155,6 +155,7 @@ export function SwingbackGame() {
       if (!v) return;
       sounds.event(e, g);
       const { p, v: vel } = g;
+      const hand = g.hold?.kind === "liana" ? g.handOnVine({ x: 0, y: 0, z: 0 }) : g.grip;
       switch (e.type) {
         case "grab": {
           const kind = e.hold.kind;
@@ -169,7 +170,7 @@ export function SwingbackGame() {
                   : kind === "fur"
                     ? "fluff"
                     : "leaves",
-              g.grip,
+              hand,
               vel,
               e.clean ? 1.2 : 0.6,
             );
@@ -180,7 +181,7 @@ export function SwingbackGame() {
         case "release":
           if (e.thrown) hud.current?.pop("Thrown");
           else if (e.sweet) hud.current?.pop("Well let go");
-          v.burst("leaves", g.grip, vel, 0.5);
+          v.burst("leaves", e.from?.kind === "liana" ? p : g.grip, vel, 0.5);
           if (taught.current < 3) hud.current?.hint("hold");
           break;
         case "answer":
@@ -220,7 +221,7 @@ export function SwingbackGame() {
           v.burst("spray", p, vel);
           break;
         case "snap":
-          v.burst("bark", g.grip, vel, 2);
+          v.burst("bark", hand, vel, 2);
           break;
         case "leaf":
           hud.current?.pop("Leaf");

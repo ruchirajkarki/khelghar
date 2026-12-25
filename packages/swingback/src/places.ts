@@ -50,7 +50,7 @@ function tail(): Course {
   b.moment("tail-sway").lean(0.2, 150, 0.14).turn(-0.6, 70).climb(8, 140);
   run(b, 4, 10.5, 2);
   b.branch(16.5, { wide: 9 }).branch(10.5, { u: 1 }).rest();
-  b.side("low").liana(8, { u: -4.5, h: -3, long: 7 }).fruit("sun", 5.5, -1.5, -2);
+  b.side("low").liana(8, { u: -4.5, h: -3, long: 7 }).fruit("sun", 5.5, 0, -0.8);
   b.springy(11, { u: 0.5, h: 0 }).back();
   b.branch(10, { u: 1.5 }).dead(10, { u: 1, h: 0.4 }).branch(10.5, { u: -2 });
   b.branch(17, { wide: 9 }).branch(17, { wide: 9 });
@@ -277,7 +277,7 @@ function spine(): Course {
       [8, 1, 3],
       [16, 0, 6],
     ]);
-  b.fruit("sun", 1, 0, -2.2).back();
+  b.fruit("sun", -8, 1, -5.4).back();
   b.bone(11.5, { h: 1 }).bone(18, { h: 0.5 }).bone(18).bone(11);
   return b.done();
 }
