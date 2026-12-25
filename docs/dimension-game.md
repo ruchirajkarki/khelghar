@@ -1,109 +1,418 @@
-# The dimension game (working name)
+# The dimension game (working title): game design document
 
-> Status: Design only, nothing built yet · Route, rules package and final name: not chosen · Server room: none planned
+> Status: Design, with a rough prototype outside the repo · Route, rules package and final name: not chosen · Server room: none planned
 
-Written from the owner's design talk on 25 December 2026. Each part says where it stands:
+From design talks with the owner on 25 and 26 December 2026.
 
-- **Decided:** the owner said it or agreed to it.
-- **Proposed:** a suggestion the owner hasn't confirmed. Ask before building on it.
+**How to read this.** Every section is marked:
 
-## Overview
+- **[Decided]** The owner said it or agreed to it.
+- **[Proposed]** A design suggestion the owner hasn't confirmed. Ask before building on it.
 
-**Decided.** A puzzle game where you change the dimension you are in. Every level is one world that you
-can enter in 1D, 2D, 3D or 4D, and each puzzle gives way only in the right one. Going down can be the
-answer as often as going up. Levels climb from one dimension to higher ones.
+A line with its own mark goes by that mark.
 
-- It must be scientifically sound: what you see and what you can do follow from real geometry.
-- Most levels use 1D to 4D. 5D to 8D are rare, as bonus levels.
-- Switches are limited in each level (about three), so you think before you jump.
-- Levels count your moves. There is no timer.
-- The look is sci-fi: clean lines, glowing shapes, the feel of deep space. No Nepali theme.
+## 1. High concept
 
-## The world
+**[Decided]** the idea; the wording, and slipping out by being thinner (see 3.2), are **[Proposed]**.
 
-**Decided.** There is one world with up to eight axes. Everything in it has a position with one number per
-axis. The dimension you are in decides which slice of that world you see and move in. Switching changes
-the slice; it never loads another level.
+> One room. Four ways to exist in it. You are locked in as a cube, but a line could slip out.
 
-**Proposed** details:
+A sci-fi puzzle game about changing what you are. Every level is one open room adrift in deep space, and
+that room is real in 1D, 2D, 3D and 4D at once. Fold yourself down to a line or unfold into the fourth
+dimension, and the same room becomes a different place with a different way out. You get only a few folds,
+so the puzzle is knowing which one, where and when. (A **fold** in this document is one switch of dimension, up or
+down.)
+
+| At a glance |                                                               |
+| ----------- | ------------------------------------------------------------- |
+| Genre       | Spatial puzzle, one room at a time                            |
+| Players     | Solo first; other modes are open                              |
+| Setting     | Deep space, abstract sci-fi. No Nepali theme                  |
+| Size        | About 50 handmade levels at first, maybe more than 1000 later |
+| Pressure    | None from the clock. Moves and folds are counted, time is not |
+| Platform    | Browser, on phone and desktop                                 |
+
+### Design pillars
+
+1. **The maths is the magic. [Decided]** Everything you see and do follows from real geometry. If a trick
+   can't happen in a real slice of space, it isn't in the game.
+2. **Think, then fold. [Decided]** Folds are few. The best moment is the pause before you spend one.
+3. **Down is as strong as up. [Decided]** Losing a dimension is a power, not a punishment.
+4. **Teach with rooms, not words. [Decided]** The player finds each rule by using it.
+5. **Quiet awe. [Proposed]** The game is calm and never scolds. The wonder comes from watching space open.
+
+## 2. Core loop
+
+**[Proposed]**
+
+1. **Look.** The whole room is in view in the dimension you are in. Find the goal and what blocks it.
+2. **Peek.** Preview another dimension as a ghost, for free, and see what would change.
+3. **Plan.** Pick the spot and the order. Folding in the wrong place wastes the fold.
+4. **Fold.** Spend a switch. The room folds or opens around you.
+5. **Move.** Slip through, step around, reach the goal.
+6. **Chase it.** The next room opens. Come back for the stars: fewer moves, fewer folds.
+
+The feeling to aim for, in order: "that's impossible", "wait, what if I were flat", "of course".
+
+## 3. Mechanics
+
+### 3.1 The world is one, the view is a slice
+
+**[Decided]** There is one world with up to eight axes. Everything in it has a position with one number per
+axis. The dimension you are in decides which slice of it you see and move in. A switch changes the slice; it
+never loads another level.
+
+**[Proposed]** details:
 
 - Positions are whole numbers on a grid and you move one step at a time, so the solver can try everything.
 - In dimension `d` you can move along axes 1 to `d`. On every other axis you stay where you are.
-- You see and touch only what crosses your slice. Things outside it are still there, and still in the
-  same place when you come back.
+- You see and touch only what crosses your slice. The rest is still there, and in the same place when you
+  come back.
 - There is no gravity and no falling. "Up" is only the name of a direction.
 
-### Why going down helps
+### 3.2 Your body is the key
 
-**Proposed, and it needs the owner's yes, because the puzzles depend on it.** A slice alone isn't enough.
-The 2D slice is part of the 3D one, so any path you can walk in 2D you could also walk in 3D, and going
-down would never solve anything.
+**[Proposed, and it needs the owner's yes, because the puzzles depend on it.]** The prototype uses this rule.
 
-The fix is your own body. You have width only along the axes you are in, and none along the rest: a line
-in 1D, a flat square in 2D, a cube in 3D, a hypercube in 4D. That is what a body of that dimension really
-is, and it gives both directions a use:
+You have width only along the axes you are in, and none along the rest. You are a line in 1D, a flat square
+in 2D, a cube in 3D and a hypercube in 4D. That is what a body of that dimension really is, and it turns
+every fold into a trade:
 
-| Switch | What you gain                                    | What you lose                |
-| ------ | ------------------------------------------------ | ---------------------------- |
-| Down   | You are thinner, so you fit through narrow gaps  | A direction to move in       |
-| Up     | A new direction, so you can go around things     | You are wider, and need room |
+| Fold | What you gain                                   | What you give up             |
+| ---- | ----------------------------------------------- | ---------------------------- |
+| Down | You are thinner, so you fit through narrow gaps | A direction to move in       |
+| Up   | A new direction, so you can go around things    | You are wider, and need room |
 
-- On the grid, your body reaches one cell to each side of you along an axis you are in, and only your own
-  cell along any other.
-- Going down always works. Going up works only if there is room for the wider body; if not, nothing
-  happens and no switch is spent.
+Without it, going down would never solve anything: the 2D slice is part of the 3D one, so any path you can
+walk in 2D you could also walk in 3D.
 
-## Rooms
+- On the grid, you reach one cell to each side along an axis you are in, and only your own cell along the rest.
+- Going down always works. Going up works only where the wider body fits. If it doesn't, nothing happens and no
+  switch is spent.
 
-**Decided.** There are no mazes. Each level is one open room: platforms floating in space, with gaps, walls
-and locked doors. A room is a single puzzle, and you see all of it at once. You get from the start to the
-goal.
+### 3.3 Folds, moves and stars
 
-"All of it" means all of the room in the dimension you are in. What lies outside your slice stays hidden
-until you switch or preview.
+**[Decided]**
 
-**Proposed:** some things belong to one dimension, so that you hop between dimensions more than once in a
-room. The first idea was a key you see only in 2D and a door that opens only in 3D. Whatever is in the 2D
-slice is in the 3D one too, so to stay sound:
-
-- **The key** sits in a slit. In 3D you can see it but are too wide to reach it; in 2D you can pick it up.
-- **The door** has its handle off to the side, outside the 2D slice. Only in 3D can you reach it.
-- **A gap** is space you can't enter. Nobody falls: you just can't step off the edge. You cross by finding a
-  bridge in another direction.
-
-How many hops a room asks for depends on its world: see [Level design](#level-design).
-
-## Puzzle ideas
-
-Talked through with the owner. The body rule above makes each of them work.
-
-- **Slit (3D to 2D).** A wall blocks your cube, but it has a slit too thin for you. Go flat and slide through.
-- **Pinhole (2D to 1D).** The same, one dimension down: a line passes through a hole that a square can't.
-  In 1D only what is on your line can be in your way.
-- **Locked box (3D to 4D).** You are in a closed box. In 4D you step along the fourth axis until the box
-  is no longer in your slice, walk past where it was, and step back.
-
-## Rules
-
-**Decided:**
-
-- Each level gives you a limited number of switches.
+- Each level gives you a limited number of switches, about three.
 - Moves are counted. There is no timer.
 - Fewer moves and fewer switches earn more stars.
 
-**Proposed:**
+**[Proposed]**
 
 - You win when you reach the goal. A level can ask you to arrive in a given dimension.
 - Moves and switches are counted apart. A switch isn't a move.
-- Stars are measured against the solver's best.
+- Three stars: one for solving the room, one for few moves, one for few switches, set by the solver's best.
 - Undo and restart are always there. Undo gives the switch back.
-- Before you switch, you can preview a dimension as a ghost of its slice. Looking is free; only
-  switching costs.
+- Peeking is free. Only switching costs.
 
-## Levels
+### 3.4 The puzzle vocabulary
 
-**Decided.** Each level is a data file: one room, with its objects and where they sit, the start, the goal
-and the number of switches. An example of how it could look:
+**[Proposed]** Rooms are built from a small set of pieces, and the depth comes from combining them. The slit,
+the pinhole and the locked box were talked through with the owner.
+
+| Piece          | What it does                                                   | What it asks of you                                          |
+| -------------- | -------------------------------------------------------------- | ------------------------------------------------------------ |
+| Wall           | Blocks your line or your plane                                 | Unfold and go around                                         |
+| Slit           | A gap too thin for a cube                                      | Line up with it, fold to 2D, slide through                   |
+| Pinhole        | A gap too thin for a square                                    | Line up twice, fold to 1D, thread it                         |
+| Narrow beam    | A bridge one cell wide                                         | Become a line to cross it                                    |
+| Gap            | Space you can't enter. Nobody falls: you just can't step off   | Find a bridge in another direction                           |
+| Key in a slit  | You can see it in 3D but are too wide to reach it              | Go flat to pick it up                                        |
+| Door           | Its lock hangs outside the 2D slice                            | Be in 3D to reach it                                         |
+| Crossing shape | Enters your slice and leaves again, one step for each of yours | Time your move by counting                                   |
+| Locked box     | Closed on every side in 3D                                     | Step along the fourth axis until it is gone, walk, step back |
+| Ball           | Grows and shrinks as you move along the fourth axis            | Read it like a gauge of where you are                        |
+
+The first idea was a key seen only in 2D and a door that opens only in 3D. Whatever is in the 2D slice is in
+the 3D one too, so the key hides by being out of reach, not out of sight.
+
+## 4. Controls
+
+**[Proposed]** You only ever get the directions your dimension has. The other buttons rest, dimmed, and wake
+as you unfold.
+
+| Action               | Keyboard               | Phone                |
+| -------------------- | ---------------------- | -------------------- |
+| Move on axes 1 and 2 | Arrow keys             | Swipe, or a joystick |
+| Move on axis 3       | W and S                | Open                 |
+| Move on axis 4       | Q and E                | Open                 |
+| Switch dimension     | 1 to 4 (to 8 in bonus) | A dial you spin      |
+| Peek                 | Hold a key             | Hold a button        |
+| Undo, restart, hint  | Always on screen       | Always on screen     |
+
+- The first suggestion was arrows or WASD for all movement. That leaves no keys for the third direction, so
+  this table splits them.
+- Swiping suits a step-by-step grid better than a joystick does.
+
+## 5. Onboarding
+
+**[Decided]** The game teaches the dimensions, by playing and not by reading.
+
+- **You wake as a line.** No menu lesson, no text. There is left and there is right, and you find both.
+- **Then something you can't pass.** The 2D switch lights up for the first time.
+- **Every dimension opens the same way:** a small room of its own and a hint of one line, such as "a square
+  can't see up".
+- **Between worlds, a short story** in the spirit of Flatland, Edwin Abbott's 1884 book about a square who
+  meets a sphere. A few lines, with our own words and characters.
+
+4D is where people get lost, so it is taught in three beats:
+
+1. **Watch.** A shape passes through your 3D room, growing and shrinking. You do nothing.
+2. **Touch.** You push a slider along the hidden direction and see the same shape change under your thumb.
+3. **Move.** Only now do you step into it yourself.
+
+A small shadow of the whole 4D object stays on screen, so you always know where it is.
+
+**[Proposed]** A teaching room holds a single idea, and the solver shows it can't be solved without that idea.
+
+## 6. Progression and level design
+
+### 6.1 Room philosophy
+
+**[Decided]** No mazes. Each level is one open room: platforms floating in space, with gaps, walls and locked
+doors. One room, one puzzle, all of it visible at once. The player should never be lost, only stumped.
+
+"All of it" means all of the room in the dimension you are in. What lies outside your slice stays hidden until
+you switch or peek.
+
+### 6.2 The journey
+
+**[Decided]** About 50 levels to start with. Every dimension ends with a boss of its own.
+
+**[Proposed]** The split into four worlds, and what each one is about:
+
+| World | Levels   | The world in one line         | What its rooms teach                                    | Boss room                                                              |
+| ----- | -------- | ----------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 1D    | 1 to 10  | "There is only ahead"         | Left and right, keys and doors, timing what crosses you | **10:** carry a key down a line that shapes keep crossing              |
+| 2D    | 11 to 20 | "Step aside"                  | Going around walls, then thinning to a line             | **20:** walls to go around and pinholes to thread, in the right order  |
+| 3D    | 21 to 30 | "Look up"                     | Over and under, slits, keys out of reach, locks up high | **30:** a vault whose key lies in a slit and whose lock hangs overhead |
+| 4D    | 31 to 50 | "The walls were never closed" | Watch, touch, move; locked boxes; then all four mixed   | **50:** a sealed vault that takes every dimension to open              |
+
+- This replaces the first idea of five worlds with four rooms each. The mixed world is now the second half of 4D.
+- Bonus rooms in 5D and up are rare treats that unlock after each world. That they are rare is **[Decided]**.
+
+One thing to get right in the 1D world: on a line, nothing can ever get past anything else, however well you
+time it. So the things to time must cross your line and leave it again, like a shape from 2D passing through.
+Ten rooms is also a lot for a line, so that world needs enough ideas or fewer rooms.
+
+### 6.3 Difficulty curve
+
+**[Decided]** "Chill for the lower level and then tricky later on", in the owner's words. Easier rooms come
+before anything like the prototype's rooms 6 and 7.
+
+**What the prototype showed.** The [prototype](https://claude.ai/artifact/1f7eu65oxD8B3iSmFnn8JV) is a private
+page with eight rooms, from 1D to a 4D boss. The owner played to about room 6 or 7 and tried the boss: "the game
+is quite good, but I think it is really hard right now". The hard part was "the puzzle itself", not the
+controls.
+
+| Prototype room      | Fewest switches (limit) | Fewest moves | Why it spikes                                                              |
+| ------------------- | ----------------------- | ------------ | -------------------------------------------------------------------------- |
+| 6 Thread the needle | 2 (3)                   | 24           | The first pinhole, and you must line up for it before you ever see it work |
+| 7 The sealed box    | 1 (3)                   | 17           | The first 4D room, with no gentle ones before it                           |
+| 8 Boss              | 3 (3)                   | 37           | Every idea at once, and no spare switch                                    |
+
+Rooms 6 and 7 had switches to spare and were still too hard. The answer isn't more switches. It is meeting each
+idea alone first.
+
+**[Proposed]** The curve is a staircase, not a ramp. It climbs through a world, peaks at the boss, then drops
+so the player can breathe.
+
+| Stretch         | Switches needed | Spare switches | Feeling                       |
+| --------------- | --------------- | -------------- | ----------------------------- |
+| 1D world        | 0               | None needed    | Curious, safe                 |
+| 2D world        | 1 to 2          | 2              | "Oh, that's clever"           |
+| 3D world        | 1 to 3          | 2, later 1     | Planning before touching      |
+| 4D, first half  | 1 to 2          | 2              | Wonder first, then confidence |
+| 4D, second half | 3 to 4          | 1              | Everything I know, at once    |
+
+**[Proposed]** Rules for whoever builds rooms:
+
+- **One new thing at a time.** A new idea arrives alone, gets two or three easy rooms, and only then meets
+  another idea.
+- **One dial at a time.** From one room to the next, raise one of these: a new idea, more switches, or less to
+  spare.
+- **No dead ends early.** In the 1D and 2D worlds, no place you can get to cuts you off from the goal. Only running
+  out of switches can, and undo gives those back.
+- **Bosses are exams, not surprises.** A boss combines what its world taught, brings nothing new, and leaves at
+  least one spare switch.
+- **Reward the climb.** The first room after a boss is easy again.
+
+### 6.4 Hints
+
+**[Decided]** When you have been stuck for a while, the hint button lights up. Nothing opens by itself: asking
+is the player's choice.
+
+**[Proposed]**
+
+- **When it lights up:** after a minute of play without getting closer to the goal, by the solver's count, or
+  after two restarts of the same room. Time away from the tab doesn't count, and this clock is never shown.
+- **How it helps:** first a nudge about the idea ("You are too wide for this gap"), then the next step. The
+  prototype only had the next step.
+- **When the room can't be finished** from where you are, the hint says so and offers undo.
+- A room solved with a hint still counts, and the next one opens.
+
+### 6.5 The road to a thousand
+
+**[Proposed, for later]** The first 50 rooms are made by hand. After that, rooms are generated from rules, as
+Foldlands does for its daily maps ([foldlands.md](foldlands.md)):
+
+- A generator builds a room around chosen ideas, such as a slit and a locked box.
+- The solver throws away rooms that can't be solved, or that can be won without those ideas.
+- It sorts the rest by difficulty: fewest switches, fewest moves, how many ideas, how many wrong turns.
+- How people do on the first 50 shows whether that sorting matches what feels hard.
+
+## 7. Art direction
+
+### 7.1 Vision
+
+**[Decided]** Sci-fi, with clean lines, glowing shapes and the feel of deep space. The real game gets polished,
+high-quality graphics: "we will have the really nice graphics", in the owner's words. The prototype's rough look
+belongs to the prototype only. Don't carry it over.
+
+**[Proposed]** The picture to hold in mind: **a glass model of a thought, floating in the dark, lit from
+inside by you.** Few objects, perfectly made. Large areas of quiet, and one thing worth looking at.
+
+### 7.2 Style and materials
+
+**[Proposed]**
+
+- **Shapes** are pure geometry with fine bevels, so every edge catches a thin line of light. No panels, bolts
+  or pipes: this is space as an idea, not a spaceship.
+- **Walls** are thick smoked glass. You sense what is behind them and still read them as solid.
+- **Platforms** are pale, matt stone-like slabs with a faint engraved grid, so steps can be counted by eye.
+- **You** are the one living thing: a soft, bright core inside a clear shell. The shell is a line, a square, a
+  cube or a cube within a cube, and it leans a little into each step.
+- **The goal** is a doorway of light that turns slowly.
+
+### 7.3 Palette
+
+**[Proposed]** Dark, with one warm voice. Colour always means something:
+
+| Role             | Colour                       | Also told by                      |
+| ---------------- | ---------------------------- | --------------------------------- |
+| Space            | Warm black, dusty green haze | Slow drift of fine dust           |
+| Platforms, walls | Bone white, smoked grey      | Matt slab, clear glass            |
+| You              | Ember orange                 | The only thing with a living glow |
+| Goal             | Pale mint                    | A slowly turning ring             |
+| Keys and locks   | Amber                        | Matching cut-out shapes           |
+| Hidden direction | Chalk white                  | Dashed outlines, never solid      |
+
+- No purple-to-blue gradients and no neon on navy: [design.md](design.md) rules them out as generic.
+- The glow is the owner's choice for this game and stays inside the play area. The page around it follows the
+  site theme.
+- Colour and brightness are never the only clue.
+
+### 7.4 Lighting
+
+**[Proposed]** **You are the lamp.** Your light reaches only along the directions you have, so the light itself
+teaches the dimension:
+
+- **1D:** it runs down the line and fades, which is why near things are bright and far things dim.
+- **2D:** it spreads as a pool across the plane, and walls throw long flat shadows.
+- **3D:** it fills the room, and slits cut bright blades through the glass.
+- **4D:** it touches what is about to enter your slice, so shapes begin to glimmer before they arrive.
+
+A soft, cool light from far away keeps every platform readable. The puzzle must never be lost in the dark.
+
+### 7.5 How each dimension looks
+
+**[Decided]**
+
+| Dimension | View                                                            |
+| --------- | --------------------------------------------------------------- |
+| 1D        | One glowing line. Things on it are brighter the closer they are |
+| 2D        | A flat view from above, like a map                              |
+| 3D        | A full 3D scene, in the same engine as Yatra                    |
+| 4D        | A 3D slice. Things grow and shrink as they pass through it      |
+| 5D and up | The same 3D slice, with faint shadows of what lies outside it   |
+
+**[Proposed]** The camera follows the idea: level with the line in 1D, straight above in 2D, a slow
+three-quarter view in 3D and 4D. The whole room always fits the screen.
+
+What keeps it honest **[Proposed]**:
+
+- In 1D you see only the nearest thing on each side. It hides whatever is behind it.
+- A ball of radius `R` whose centre is `w` away along the fourth axis shows as a ball of radius `sqrt(R² - w²)`,
+  and is gone once `w` is more than `R`. A straight-sided block doesn't change size: it is there, then gone. So
+  rooms that teach 4D use balls.
+
+### 7.6 The fold: signature effect
+
+**[Decided]** Every switch plays a short animation of the world folding or unfolding.
+
+**[Proposed]** This is the shot people will remember, so it gets the most care. It lasts about half a second,
+and a tap skips it.
+
+- **Folding down.** The room takes a breath in. The direction you are losing closes like a fan, its light draws
+  back into you, and your shell flattens with a click of glass.
+- **Unfolding up.** A thin seam of light opens along the new direction. The room swings out of it, edges first,
+  then surfaces, then light, and dust drifts into the new space.
+- **Into 4D.** The camera holds still while everything else moves: shapes swell, slip through each other's
+  places and settle. Outlines of the near slices linger as chalk dashes.
+- **No room to unfold.** The shell presses against what blocks it, that surface flares, and nothing is spent.
+
+When you go down, whatever lies outside the new slice fades away. It must not be squashed onto the slice, which
+would show things that aren't there.
+
+Smaller moments **[Proposed]**: a ripple in the grid under each step, a key that dissolves into your core, a lock
+that opens like an iris, and a solved room that unfolds once more by itself, just to be looked at.
+
+### 7.7 Interface
+
+**[Proposed]** Quiet and thin, at the edges. The room is the interface.
+
+- **Always in view:** switches left, moves, undo, restart, hint.
+- **Switches left** are small folded shapes, one for each. Using one unfolds it and it fades.
+- **The dimension dial** is the one bold control: a line, a square, a cube and a cube within a cube. The ones
+  this room doesn't use are dimmed.
+- **The fourth-direction strip** shows the room as a row of slices with yours marked. It appears only in 4D.
+- **The hint button** lights with a slow pulse when you are stuck. It never bounces or nags.
+- **The level map** is four constellations, one for each world, drawn as a line, a flat shape, a solid and
+  something stranger.
+- Text is plain and in sentence case. Buttons and the page frame use the site's shared controls.
+
+### 7.8 Quality bar
+
+**[Proposed]**
+
+- A still from any room should look good enough to hang on a wall, and a new player should be able to point at the
+  way out of it.
+- It runs smoothly on a cheap phone. When it can't, dust goes first, then reflections, then glow. Shapes, edges
+  and light on the path never go.
+- With reduced motion, the fold is a plain fade and nothing drifts.
+- Before all the rooms are built, one room is finished to this level and shown to the owner.
+
+## 8. Audio direction
+
+**[Proposed]** Sound tells you which dimension you are in with your eyes closed.
+
+- **Music grows with space.** 1D is a single held note. 2D adds a second voice. 3D opens into a full, slow chord
+  with depth around it. 4D bends that chord, as if heard from inside.
+- **The fold** is the signature sound: glass, breath and one low note. It falls going down and rises going up.
+- **Steps** are soft ticks, tuned to the music, with a pitch for each direction.
+- **Refusals** are a dull tap, never a buzzer.
+- **Solving** lets the whole chord ring once, then leaves silence.
+
+The site's rules hold: original music only, or a licence that is confirmed and credited. The game plays just as
+well on mute.
+
+## 9. Technical notes
+
+- **[Decided]** The rules are pure TypeScript in their own `packages/<game>`, with tests. The screen only draws
+  what they say. 3D uses Three.js, like Yatra.
+- **[Proposed]** All dimensions share one Three.js scene, seen by different cameras, so the fold is one
+  continuous movement. The 4D slicing is our own maths.
+- **[Proposed]** Draw it through React Three Fiber. The site's other 3D games use plain Three.js, so this would be
+  a new dependency. Plain Three.js would also do.
+- Progress saves with the shared solo save (`apps/web/src/lib/game-save.ts`).
+- Anything made elsewhere (models, sounds, fonts, pictures) goes in `apps/web/src/lib/credits.ts` in the same
+  change, so it shows on `/credits`.
+
+### 9.1 Level data
+
+**[Decided]** Each level is a data file: one room, with its objects and where they sit, the start, the goal and
+the number of switches. An example of how it could look **[Proposed]**:
 
 ```ts
 // Slit: the wall fills x = 4, except for a gap one cell thin at z = 2.
@@ -120,139 +429,36 @@ and the number of switches. An example of how it could look:
 }
 ```
 
-The answer: line up with the slit, go to 2D, slide through, go back to 3D and step across to the goal.
-A throwaway solver run while writing this gives 2 switches and 8 moves as the best, and finds no answer
-in 2D alone, in 3D alone, or if your body doesn't get thinner.
+The answer: line up with the slit, go to 2D, slide through, go back to 3D and step across to the goal. A
+throwaway solver gives 2 switches and 8 moves as the best, and finds no answer in 2D alone, in 3D alone, or if
+your body doesn't get thinner.
 
-## Teaching the dimensions
+### 9.2 Solver
 
-**Decided.** The game teaches the dimensions, by playing and not by reading.
+**[Decided]** A solver tries every move and every switch. It proves that each level can be solved and finds the
+fewest switches.
 
-- The first level is 1D: only a line, where you find out left and right for yourself.
-- Then comes a wall you can't pass, and the 2D switch lights up.
-- Each new dimension opens with a small level of its own and a hint of one line, such as "a square can't
-  see up".
-- Between worlds there is a short story in the spirit of Flatland (Edwin Abbott's 1884 book about a square
-  who meets a sphere). No long text, and our own words and characters.
-
-4D is where people get lost, so it gets a few gentle levels:
-
-1. You only watch: a shape passes through your 3D world, growing and shrinking.
-2. You push a slider along the hidden direction and see the shape change, before you ever move in it.
-3. You move in it yourself.
-
-A small shadow of the whole 4D object stays on screen, so you always know where it is.
-
-**Proposed:** a teaching level has a single idea in it, and the solver shows it can't be solved without that
-idea.
-
-## Level design
-
-**Decided:**
-
-- Difficulty is "chill for the lower level and then tricky later on", in the owner's words.
-- Each world ends with a harder boss room.
-
-**Proposed:** five worlds of four rooms each, the fourth being the boss room.
-
-| World | What its rooms are about                                                 | Switch limit                  |
-| ----- | ------------------------------------------------------------------------ | ----------------------------- |
-| 1D    | Left and right, then timing your moves past things you can't step around | Plenty to spare               |
-| 2D    | A wall blocks your line, so you switch up and walk around it             | Plenty to spare               |
-| 3D    | Keys in slits that you reach only in 2D, and doors that open only in 3D  | Tight: plan the order         |
-| 4D    | The gentle levels above, then stepping around a locked box               | Tight after the gentle levels |
-| Mixed | Three or four switches in the right order                                | Tight, the trickiest          |
-
-- "Tight" means close to the fewest switches the solver finds. "Plenty to spare" means well above it.
-- In the 1D and 2D worlds you can't get stuck: from anywhere you can reach, the goal can still be reached.
-  The solver can check this too.
-- A boss room combines what its world taught. It brings in nothing new.
-- Bonus rooms in 5D and up unlock after each world.
-
-One thing to get right in the 1D world: on a line, nothing can ever get past anything else, however well you
-time it. So the things to time must cross your line and leave it again, like a shape from 2D passing
-through. They move one step each time you do, which keeps the game free of a timer and lets the solver
-follow them.
-
-## Solver
-
-**Decided.** A solver tries every move and every switch. It proves that each level can be solved and finds
-the fewest switches.
-
-**Proposed** checks for every level, run as tests:
+**[Proposed]** Checks for every level, run as tests:
 
 - It can be solved within its switch limit.
 - The fewest switches, then the fewest moves for that many, are what the level file says.
 - It needs its dimensions: take away one the puzzle is about and it can't be solved.
+- In the 1D and 2D worlds, the goal can be reached from every place, given a switch or two.
 
-The tests should hold up under mutation testing like the other packages ([mutation-testing.md](mutation-testing.md)).
-Worlds with five or more axes grow fast, so bonus levels should be small.
+Crossing shapes move one step each time you do, so the solver can follow them. The tests should hold up under
+mutation testing like the other packages ([mutation-testing.md](mutation-testing.md)). Worlds with five or more
+axes grow fast, so bonus rooms should be small.
 
-## What you see
+## 10. Open questions
 
-**Decided:**
-
-| Dimension | View                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------ |
-| 1D        | One glowing line. Things on it are brighter the closer they are                                  |
-| 2D        | A flat view from above, like a map                                                               |
-| 3D        | A 3D scene, in the same engine as Yatra                                                          |
-| 4D        | A 3D slice. Things grow and shrink as they pass through it                                       |
-| 5D and up | The same 3D slice, with faint shadows of what lies outside it                                    |
-
-Each switch plays a short animation of the world folding or unfolding.
-
-**Proposed**, to keep it honest and readable:
-
-- In 1D you see only the nearest thing on each side. It hides whatever is behind it.
-- A ball of radius `R` whose centre is `w` away along the fourth axis shows as a ball of radius
-  `sqrt(R² - w²)`, and disappears once `w` is more than `R`. A straight-sided block doesn't change size: it
-  is there, then gone. So levels that teach 4D should use balls.
-- When you go down, things outside the new slice fade away. They must not be squashed onto it, which
-  would show things that aren't in it.
-- Brightness and colour are never the only clue: add a shape or a mark.
-- With reduced motion, the fold is a plain fade.
-- [design.md](design.md) rules out neon, glows and purple gradients as generic. The glow here is the
-  owner's choice and stays inside the play area, in a palette of its own. The page around it follows the
-  site theme.
-
-## Controls
-
-**Proposed.** You only get the directions that your dimension has.
-
-| Action                 | Keyboard                  | Phone                            |
-| ---------------------- | ------------------------- | -------------------------------- |
-| Move on axes 1 and 2   | Arrow keys                | Swipe, or a joystick             |
-| Move on axis 3         | W and S                   | Open                             |
-| Move on axis 4         | Q and E                   | Open                             |
-| Switch dimension       | 1 to 4 (to 8 in bonus)    | A dial you spin                  |
-| Undo, restart          | Always on screen          | Always on screen                 |
-
-- The first suggestion was arrows or WASD for all movement. That leaves no keys for the third direction,
-  so this table splits them.
-- The number of switches left is always on screen.
-- Swiping fits a step-by-step grid better than a joystick does.
-
-## Code
-
-- **Decided:** the rules are pure TypeScript in their own `packages/<game>`, with tests. The screen only
-  draws what they say. 3D uses Three.js, like Yatra.
-- **Proposed:** 1D, 2D and 3D share one Three.js scene, seen by different cameras, and the 4D slicing is our
-  own maths.
-- **Proposed:** draw it through React Three Fiber. The site's other 3D games use plain Three.js, so this
-  would be a new dependency. Plain Three.js would also do.
-- Progress saves with the shared solo save (`apps/web/src/lib/game-save.ts`).
-- Anything made elsewhere (models, sounds, fonts, pictures) goes in `apps/web/src/lib/credits.ts` in the
-  same change, so it shows on `/credits`.
-
-## Open questions
-
-- The name. Then the route and the package name.
-- Is the body rule in "Why going down helps" right?
-- Are keys and doors that belong to one dimension wanted?
-- Modes. The site's rule is that every game can be played without friends, and this one is solo first. Is a
-  private room or quick play wanted later, for example a race on the same level?
-- Phone controls for the third and fourth directions, and swipe or joystick.
-- Moving along axes 5 to 8 in bonus levels.
-- React Three Fiber or plain Three.js.
-- Is five worlds of four rooms the right size, and is there a daily room?
+1. The name. Then the route and the package name.
+2. Is the body rule in 3.2 right? The prototype uses it, but the owner hasn't been asked about the rule itself.
+3. Is 10 levels each for 1D, 2D and 3D and 20 for 4D the right split, and is there a daily room?
+4. Does the art direction in section 7 match the picture in the owner's head?
+5. Are the key in a slit and the 3D-only lock wanted?
+6. Do hints cost a star?
+7. Modes. The site's rule is that every game can be played without friends, and this one is solo first. Is a
+   private room or quick play wanted later, for example a race on the same room?
+8. Phone controls for the third and fourth directions, and swipe or joystick.
+9. Moving along axes 5 to 8 in bonus rooms.
+10. React Three Fiber or plain Three.js.
