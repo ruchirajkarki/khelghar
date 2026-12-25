@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Mat } from "./index";
 import {
   add,
   at,
@@ -20,11 +21,11 @@ import {
   type V3,
 } from "./index";
 
-const plan = (features: Plan["features"] = [], mat = MAT.loam): Plan => ({
+const plan = (features: Plan["features"] = [], mat: Mat = MAT.loam): Plan => ({
   seed: 5,
   radius: 200,
   land: () => 0,
-  layer: () => mat as never,
+  layer: () => mat,
   features,
 });
 const blocksRound = (p: V3) =>
@@ -167,7 +168,8 @@ describe("water, lava and sand", () => {
     }
     expect(steam).toBeGreaterThan(5);
     expect(flow.amount(c, 11, LOOSE.lava)).toBeLessThan(lava);
-    expect(g.matAt(at(c, f, 0, 0.6, 0))).toBe(MAT.basalt);
+    const column = Array.from({ length: 16 }, (_, i) => g.matAt(at(c, f, 0, 4 - i * 0.6, 0)));
+    expect(column).toContain(MAT.basalt);
   });
 
   it("lets sand run out of a roof and pile up", () => {

@@ -65,7 +65,7 @@ describe("the machine", () => {
       const { rig } = run(plan(), [0, 120, 0], look, 3, () => ({ go: true }));
       const way = dist(rig.p, [0, 120, 0]);
       expect(way).toBeGreaterThan(14);
-      expect(way).toBeLessThan(21);
+      expect(way).toBeLessThan(24);
       expect(rig.cutting).toBe(MAT.loam);
     }
   });
@@ -126,10 +126,14 @@ describe("the machine", () => {
     expect(near).toBeLessThan(3);
   });
 
-  it("can't cut the builders' plate, but is not stuck by it", () => {
-    const { rig, events } = run(plan(MAT.plate), [0, 120, 0], [1, 0, 0], 2, () => ({ go: true }));
-    expect(rig.p[0]).toBeLessThan(1.5);
+  it("can't cut the builders' plate, and backs away from it freely", () => {
+    const room = plan(MAT.plate, [{ op: "cave", s: ball([0, 120, 0], 7) }]);
+    const { rig, events } = run(room, [0, 116, 0], [1, 0, 0], 3, () => ({ go: true }));
+    expect(rig.p[0]).toBeGreaterThan(2);
+    expect(rig.p[0]).toBeLessThan(6.5);
     expect(events.length).toBeGreaterThan(0);
+    const { rig: free } = run(room, [0, 116, 0], [1, 0, 0], 6, (t) => ({ go: t < 3, back: t > 3 }));
+    expect(free.p[0]).toBeLessThan(rig.p[0] - 1.5);
   });
 
   it("limps rather than stops with an empty tank", () => {

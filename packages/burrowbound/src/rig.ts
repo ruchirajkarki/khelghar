@@ -266,8 +266,10 @@ export function stepRig(
       ];
       const d = ground.solid(at);
       if (d <= -0.25) continue;
-      met += i < 0 ? 2 : 1;
       const m = ground.matAt(mad(at, f, 0.5));
+      // Brushing along the plate is only a scrape; it stops the drill head on.
+      if (m === MAT.plate && i >= 0) continue;
+      met += i < 0 ? 2 : 1;
       const sp = hard ? GROUND[m].hard : GROUND[m].speed;
       if (sp < slowest) {
         slowest = sp;

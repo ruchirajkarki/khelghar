@@ -226,7 +226,7 @@ export function bigPlanet(chapter = 1): Scene {
   f.push({ op: "cave", s: ball(S.chasm, 17, 24, 11, { rough: 2.4, grain: 9, beds: true }) });
   f.push({ op: "cave", s: ball(at(S.chasm, c, 0, 12, 0), 12, 8, 15, { rough: 2, grain: 8 }) });
   f.push({ op: "pool", s: ball(S.chasm, 26), kind: LOOSE.water, level: len(S.chasm) - 19 });
-  find(1, at(S.chasm, c, 13, 14, -4));
+  find(1, at(S.chasm, c, 9.5, 12, -3));
   const o = facingFrame(S.odo, S.chasm);
   f.push({ op: "cave", s: ball(S.odo, 8, 5.5, 8, { rough: 1.1, grain: 6 }) });
   put("pod", at(S.odo, o, 3.5, -4.6, -2.5), o);

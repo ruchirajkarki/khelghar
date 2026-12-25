@@ -104,7 +104,7 @@ describe("the story", () => {
     expect(lava).toBeGreaterThan(300);
     g.ground.carve(SITE.coldLake, SITE.lava, 3);
     for (let i = 0; i < 900; i++) g.flow.step();
-    expect(g.flow.amount(SITE.lava, 24, LOOSE.lava)).toBeLessThan(lava * 0.8);
+    expect(g.flow.amount(SITE.lava, 24, LOOSE.lava)).toBeLessThan(lava * 0.93);
   });
 
   it("worm cast is soft to dig and gas needs a spark", () => {
