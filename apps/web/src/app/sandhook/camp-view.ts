@@ -169,7 +169,7 @@ export class CampView {
     if (done("wen")) put(camp, skin, "harp", 17, 6, 0.9, 1.15);
     if (done("sleeper")) put(gear, gearSkin, "great", 0, -34, 0.4, 0.75, 3)?.rotateZ(1.22);
     // A stack of the smaller iron, waiting its turn.
-    const spikes = Math.min(14, 1 + progress.scrap + count);
+    const spikes = Math.min(7, 1 + progress.scrap + count);
     for (let i = 0; i < spikes; i++) {
       const s = put(
         gear,
@@ -223,7 +223,7 @@ export class CampView {
 
     // Palms, thicker each time you come home.
     const r = random(77);
-    const palms = 5 + count + (progress.ended ? 9 : 0);
+    const palms = 5 + Math.min(7, count) + (progress.ended ? 5 : 0);
     const trunks = new InstancedMesh(camp.get("palm") as never, skin, palms);
     const fronds = new InstancedMesh(camp.get("frond") as never, skin, palms * 8);
     let k = 0;

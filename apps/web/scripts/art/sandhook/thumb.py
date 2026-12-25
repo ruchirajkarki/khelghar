@@ -25,7 +25,7 @@ def arc(p, r=24.0, mid=-13.0):
 
 def bent(p, n):
     e = 0.01
-    return arc(p), (lambda k: k / np.linalg.norm(k, axis=1, keepdims=True))(arc(p + n * e) - arc(p))
+    return arc(p), (lambda k: k / np.maximum(np.linalg.norm(k, axis=1, keepdims=True), 1e-9))(arc(p + n * e) - arc(p))
 
 
 v, n = bent(d["v"], d["n"])
@@ -50,7 +50,7 @@ fish.uv = fish.uv * 0.5
 for i in irons:
     i.uv = i.uv * 0.5 + A(0.5, 0)
 whole = join(fish, *irons)
-shoot(whole, *sheets, f"{RAW}/thumb.png", [(62, 12, 1.62, -0.5, -2.2, 0)], size=(1280, 960), clear=True, sun=(0.5, 0.7, 0.5))
+shoot(whole, *sheets, f"{RAW}/thumb.png", [(62, 12, 1.42, 0.7, -2.2, 0)], size=(1280, 960), clear=True, sun=(0.5, 0.7, 0.5))
 im = Image.open(f"{RAW}/thumb.png").resize((320, 240), Image.LANCZOS)
 im.save(OUT, quality=88, method=6)
 print(OUT, im.size)

@@ -1062,6 +1062,9 @@ export class View {
       turnQuick = 2.4;
     } else if (mode === "heave") {
       // Come round to the side and look up at it.
+      const spike = beast?.shape.spikes[beast.next];
+      // Stand on the side the iron is on, so nothing on its back comes between.
+      if (spike && ride.clock < 0.2 && Math.abs(spike.a) > 0.2) this.side = spike.a > 0 ? -1 : 1;
       way = ride.facing + this.side * (1.0 + Math.min(1, ride.clock * 0.12) * 0.5);
       back = 5.6 + tall * 1.3;
       up = 1.5;
@@ -1091,6 +1094,9 @@ export class View {
         lookOn = 11;
         const under = beast ? beast.depth : 0;
         up += under * 3;
+        // Over the rock while you're under it.
+        if (ride.quest.hazards?.some((h) => h.kind === "bar" && h.x > me.x - 24 && h.x < me.x + 12))
+          up += 8.5;
         fov += this.reduced ? 0 : ride.mount.charge * 7;
       }
     } else if (mode === "vault") {
@@ -1156,6 +1162,28 @@ export class View {
     this.eye.lerp(b, k);
     this.aim.lerp(c, 1 - Math.exp(-dt * quick * 1.8));
     this.eye.y = Math.max(this.eye.y, ride.land.height(this.eye.x, this.eye.z) + 0.9);
+    // Never inside an animal, whatever else is wanted.
+    for (const o of ride.beasts) {
+      if (
+        o.shown < 0.4 ||
+        Math.hypot(o.pos.x - this.eye.x, o.pos.z - this.eye.z) > o.shape.length + 8
+      )
+        continue;
+      for (let k = 0; k < 10; k++) {
+        const at = o.spine(this.f.at, o.shape.length * k * 0.1);
+        const neck = o.shape.id === "tarrow" && k < 3;
+        const room = (neck ? 2.4 : o.shape.girth[Math.min(12, Math.round(k * 1.2))]) + 1.1;
+        const y = at.y + (neck ? 2.6 : 0);
+        const dx = this.eye.x - at.x;
+        const dy = this.eye.y - y;
+        const dz = this.eye.z - at.z;
+        const d = Math.hypot(dx, dy, dz);
+        if (d >= room) continue;
+        this.eye.y += room - d;
+        this.eye.x += (dx / Math.max(d, 0.1)) * (room - d) * 0.7;
+        this.eye.z += (dz / Math.max(d, 0.1)) * (room - d) * 0.7;
+      }
+    }
     this.jolt = Math.max(0, this.jolt - dt * 1.7);
     const j = this.jolt * this.jolt;
     const t = ride.time * 31;

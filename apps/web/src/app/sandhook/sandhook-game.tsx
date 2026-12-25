@@ -187,6 +187,7 @@ export function SandhookGame() {
       return;
     }
     engine.current = e;
+    e.view.assets.hurry = Object.keys(book.current.best).length === 0;
     e.sounds.mute(soundOn);
     if (Object.keys(book.current.best).length === 0) {
       setTitle(true);

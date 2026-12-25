@@ -566,12 +566,12 @@ def camp():
         b.add(limb([(x, 0.95, 3.4), (x * 1.32, -0.1, 5.0)], 0.02), "x", 0.01, True, "rope")
         b.add(limb([(x * 1.32, 0.25, 5.0), (x * 1.32, -0.3, 5.0)], 0.05), "x", 0.01, True, "wood")
     b.detail = rough_metal(1.0)
-    s.put("tent", b, (-4.3, -0.5, -5.3), (4.3, 3.8, 5.3), 0.06, 2600, 0.25, tint=dict(cloth="#a8452c"))
+    s.put("tent", b, (-4.3, -0.5, -5.3), (4.3, 3.8, 5.3), 0.06, 1500, 0.25, tint=dict(cloth="#a8452c"))
     b = Body(1.0)
     b.add(cloth, "x", 0.02, skin="cloth")
     b.add(limb([(2.8, -0.4, 0), (2.8, 3.5, 0)], [0.08, 0.06]), "x", 0.02, skin="wood")
     b.detail = rough_metal(1.0)
-    s.put("tent_b", b, (-4.3, -0.5, -4.2), (4.3, 3.8, 4.2), 0.07, 1300, 0.25, tint=dict(cloth="#cdb07c"))
+    s.put("tent_b", b, (-4.3, -0.5, -4.2), (4.3, 3.8, 4.2), 0.07, 900, 0.25, tint=dict(cloth="#cdb07c"))
     # The well: a ring of stone, an iron frame made of Moller's spikes, a bucket.
     b = Body(0.8)
     b.add(limb([(0, -0.6, 0), (0, 0.95, 0)], [1.35, 1.2]), "x", 0.06, skin="stone")
@@ -607,7 +607,7 @@ def camp():
         c, n = np.cos(a * 1.257), np.sin(a * 1.257)
         b.add(limb([(0.55, 2.7, 0), (0.55 + 0.15 * c, 2.52, 0.15 * n), (0.55, 2.3, 0)], 0.012), "x", 0.004, skin="iron")
     b.detail = rough_metal(0.4)
-    s.put("lantern", b, (-0.2, -0.55, -0.25), (0.8, 3.15, 0.25), 0.022, 800, 0.125, sandy=0.4)
+    s.put("lantern", b, (-0.2, -0.55, -0.25), (0.8, 3.15, 0.25), 0.022, 420, 0.125, sandy=0.4)
     # The wind harp: ribs of old iron strung with wire, taller than the tents.
     b = Body(1.0)
     b.add(limb([(-1.6, -0.6, 0), (-1.35, 3.2, 0), (-0.2, 5.6, 0), (1.5, 6.1, 0)], [0.2, 0.17, 0.13, 0.05]), "x", 0.05, skin="iron")
@@ -626,7 +626,7 @@ def camp():
         a = i * 0.9
         b.add(egg((1.38 + 0.24 * np.cos(a), 6.35, 0.1 + 0.24 * np.sin(a)), (0.13, 0.26, 0.13)), "x", 0.03, skin="clay")
     b.detail = lambda p, k, fine: np.asarray(k.get("wood", 0) * (0.05 * np.abs(np.sin(p[:, 1] * 10 + 1.5 * np.sin(np.arctan2(p[:, 2], p[:, 0] - 0.4) * 3))) + (fbm(p, 6, 3, 5) * 0.03 if fine else 0)), F)
-    s.put("palm", b, (-0.5, -0.7, -0.6), (2.0, 7.1, 0.8), 0.05, 1100, 0.125, tint=dict(wood="#8a6b4a", clay="#8a4a1e"))
+    s.put("palm", b, (-0.5, -0.7, -0.6), (2.0, 7.1, 0.8), 0.05, 420, 0.125, tint=dict(wood="#8a6b4a", clay="#8a4a1e"))
     spine = np.array([(0, 0, 0), (0.9, 0.42, 0), (1.9, 0.45, 0), (2.8, 0.05, 0), (3.4, -0.7, 0)], F)
     at = lambda t: np.array([np.interp(t * 4, range(5), spine[:, k]) for k in range(3)], F)
     V, U, T = [], [], []

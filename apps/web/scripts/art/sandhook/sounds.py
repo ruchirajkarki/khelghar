@@ -301,7 +301,7 @@ folder = PUBLIC / "audio" / "sandhook"
 folder.mkdir(parents=True, exist_ok=True)
 
 
-def save(name, x, rate=R, quality=0.62):
+def save(name, x, rate=R, quality=0.74):
     with sf.SoundFile(folder / f"{name}.mp3", "w", rate, 1, format="MP3", subtype="MPEG_LAYER_III", compression_level=quality) as f:
         f.write(x.astype(np.float32))
 

@@ -172,6 +172,8 @@ export class Assets {
   /** Bytes of texture on the graphics card, and bytes fetched. */
   bytes = 0;
 
+  /** Start on small pictures and swap in the full ones: worth it only for someone's first minute here. */
+  hurry = false;
   /** Half-size pictures, for small phones. */
   small = false;
 
@@ -215,7 +217,7 @@ export class Assets {
     options: { double?: boolean; tiles?: number; fine?: number; fur?: number } = {},
   ) {
     const [a, b, close] = await Promise.all([
-      this.texture(`${name}-colour-low`),
+      this.texture(`${name}-colour${this.small || this.hurry ? "-low" : ""}`),
       this.texture(`${name}-relief`),
       options.fur
         ? this.texture("fur")
@@ -225,7 +227,7 @@ export class Assets {
     ]);
     const m = skinMaterial(a, b, { ...options, close });
     // Good enough to start on; the full picture takes its place when it arrives.
-    if (!this.small) {
+    if (this.hurry && !this.small) {
       this.texture(`${name}-colour`).then(
         (full) => {
           m.map = full;
