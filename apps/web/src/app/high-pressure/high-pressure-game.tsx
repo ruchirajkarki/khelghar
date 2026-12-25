@@ -394,11 +394,8 @@ export function HighPressureGame() {
           const p = id && TOWN[id];
           if (!p) continue;
           V2.set(p.x, p.y + 4.5, p.z).project(v.camera);
-          const show =
-            V2.z < 1 &&
-            Math.abs(V2.x) < 0.98 &&
-            V2.y > -0.75 &&
-            (0.5 - V2.y * 0.5) * box.height > 100;
+          const py = (0.5 - V2.y * 0.5) * box.height;
+          const show = V2.z < 1 && Math.abs(V2.x) < 0.98 && py > 100 && py < box.height - 200;
           (el as HTMLElement).style.transform =
             `translate(-50%,-100%) translate(${(V2.x * 0.5 + 0.5) * box.width}px,${(0.5 - V2.y * 0.5) * box.height}px)`;
           (el as HTMLElement).style.visibility = show ? "visible" : "hidden";
