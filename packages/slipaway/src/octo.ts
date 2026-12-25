@@ -695,7 +695,11 @@ export class Octo {
         }
       }
     }
+    // Sitting on the edge with a few arms in will do, only slower.
+    copy(this.c, this.pos);
+    this.c.y -= 0.2;
     if (this.depth > 0) this.wet = Math.min(1, this.wet + dt / BODY.soak);
+    else if (this.poolAt(this.c)) this.wet = Math.min(1, this.wet + dt / (BODY.soak * 2));
     else if (this.rain) this.wet = Math.min(1, this.wet + dt / 25);
     else this.wet = Math.max(0, this.wet - dt / BODY.dry);
     this.parched = this.wet <= 0 ? this.parched + dt : 0;

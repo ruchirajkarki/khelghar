@@ -200,9 +200,9 @@ def sign(size, tint):
     w, h, d = size
     out = []
     for s in (-1, 1):
-        m = bev((w, h, 0.014), (0, 0, 0), 0.006).moved(rot("x", s * 0.2), (0, 0.0, s * 0.1))
+        m = bev((w, h, 0.014), (0, 0, 0), 0.006).moved(rot("x", -s * 0.17), (0, 0.0, s * 0.105))
         out.append((m, "plastic", 0xF2C21C))
-        face = quad(w * 0.8, h * 0.62, (0, h * 0.5, 0.0085)).moved(rot("y", 0 if s > 0 else np.pi)).moved(rot("x", s * 0.2), (0, 0, s * 0.1))
+        face = quad(w * 0.8, h * 0.62, (0, h * 0.5, 0.0085)).moved(rot("y", 0 if s > 0 else np.pi)).moved(rot("x", -s * 0.17), (0, 0, s * 0.105))
         out.append((face_uv(face, "wet"), SIGN, 0xFFFFFF))
     out.append((bev((w * 0.5, 0.03, 0.05), (0, h * 0.955, 0), 0.008), "plastic", 0xD8A80C))
     return out
@@ -478,18 +478,18 @@ def postcards(size, tint):
 
 
 def fountain(size, tint):
-    """Two stone dolphins, back to back."""
-    out = [(turned([(0.2, 0), (0.2, 0.42), (0.27, 0.46), (0.29, 0.5), (0.24, 0.52), (0.12, 0.56), (1e-3, 0.56)], (0, 0, 0), 18), "concrete", 0xE0D8CC)]
+    """Two basins, and a stone octopus holding up nothing at all."""
+    out = [(turned([(0.2, 0), (0.16, 0.12), (0.13, 0.4), (0.2, 0.5), (0.46, 0.6), (0.5, 0.67), (0.46, 0.68), (0.2, 0.62), (0.1, 0.64), (0.09, 0.8), (1e-3, 0.8)], (0, 0, 0), 24), "concrete", 0xE0D8CC)]
     b = Body()
-    for s in (0, 1):
-        t = lambda p, s=s: p * (1 - 2 * s)
-        pts = [t(np.array(q)) * (1, 1 if s == 0 else -1, 1) for q in ((0.1, 0.62, 0.03), (0.14, 0.8, 0.03), (0.08, 0.98, 0.03), (0.0, 1.1, 0.03), (0.09, 1.2, 0.03))]
-        b.add(limb(pts, [0.075, 0.08, 0.06, 0.03, 0.012]), "x", 0.03)
-        b.add(egg(t(np.array((0.17, 0.6, 0.03))) * (1, 1 if s == 0 else -1, 1), (0.055, 0.03, 0.03)), "x", 0.03)
-        b.add(limb([pts[4] - (0, 0, 0.08), pts[4] + (0, 0.02, 0), pts[4] + (0, 0, 0.08)], [0.01, 0.022, 0.01]), "x", 0.02)
-        b.add(limb([pts[1], pts[1] + np.array((0.09 * (1 - 2 * s), 0.05, 0))], [0.03, 0.008]), "x", 0.02)
-    v, t_ = polygonise(b.field, (-0.32, 0.5, -0.2), (0.32, 1.3, 0.2), 0.016, 1500)
-    return out + [(Mesh(v, t_, None, gradient(b.field, v)), "concrete", 0xE0D8CC)]
+    b.add(egg((0, 1.12, 0), (0.12, 0.17, 0.12)), "x")
+    b.add(egg((0, 0.94, 0), (0.11, 0.08, 0.1)), "x", 0.06)
+    b.add(egg((0.07, 1.0, 0.055), (0.03, 0.03, 0.028)), "x", 0.02, True)
+    for k in range(8):
+        a = (k + 0.5) / 8 * 6.283
+        d = lambda r, y, t=0.0, a=a: (np.cos(a + t) * r, y, np.sin(a + t) * r)
+        b.add(limb([d(0.05, 0.92), d(0.17, 0.86), d(0.27, 0.78 + 0.03 * (k % 2), 0.12), d(0.33, 0.7 + 0.1 * (k % 2), 0.32), d(0.29, 0.7 + 0.18 * (k % 2), 0.55)], [0.05, 0.042, 0.032, 0.022, 0.01]), "x", 0.03)
+    v, t = polygonise(b.field, (-0.42, 0.62, -0.42), (0.42, 1.34, 0.42), 0.014, 2600)
+    return out + [(Mesh(v, t, None, gradient(b.field, v)), "concrete", 0xE0D8CC)]
 
 
 def boiler(size, tint):
@@ -650,6 +650,10 @@ def winch(size, tint):
 
 def quay_lamp(size, tint):
     return [(turned([(0.16, 0), (0.17, 0.05), (0.12, 0.1), (0.1, 0.5), (0.065, 0.62), (0.055, 4.3), (0.075, 4.36), (1e-3, 4.45)], (0, 0, 0), 12), "paint", 0x2F3A3C), (bent([(0, 4.2, 0), (-0.25, 4.38, 0), (-0.8, 4.36, 0), (-1.3, 4.32, 0)], 0.032, 7), "paint", 0x2F3A3C), (turned([(0.05, 0.16), (0.09, 0.1), (0.22, 0.0), (0.2, 0.0), (1e-3, 0.06)], (-1.3, 4.18, 0), 14), "paint", 0x2F3A3C), (turned([(1e-3, -0.07), (0.075, -0.03), (0.08, 0.02), (1e-3, 0.05)], (-1.3, 4.18, 0), 10), GLOW, 0xFFC878)]
+
+
+def roof_lamp(size, tint):
+    return [(turned([(0.12, 0), (0.12, 0.03), (0.05, 0.06), (0.04, 2.5), (1e-3, 2.55)], (0, 0, 0), 10), "paint", 0x2F3A3C), (bent([(0, 2.45, 0), (-0.15, 2.58, 0), (-0.42, 2.56, 0)], 0.022, 6), "paint", 0x2F3A3C), (turned([(0.03, 0.14), (0.06, 0.1), (0.17, 0.0), (0.155, 0.0), (1e-3, 0.06)], (-0.42, 2.44, 0), 14), "paint", 0x2F3A3C), (turned([(1e-3, -0.05), (0.055, -0.02), (0.06, 0.02), (1e-3, 0.05)], (-0.42, 2.45, 0), 10), GLOW, 0xFFD090)]
 
 
 def crane(size, tint):
@@ -892,5 +896,5 @@ def blades(size, tint):
     return out
 
 
-PROPS = {"sign": sign, "coral-stand": coral_stand, "bones": bones, "tap": tap, "stove": stove, "pan": pan, "fridge": fridge, "bucket": bucket, "mop": mop, "hoard": hoard, "igloo": igloo, "till": till, "fishbowl": fishbowl, "lamp": lamp, "stock": stock, "plush-bin": plush_bin, "postcards": postcards, "fountain": fountain, "boiler": boiler, "pump": pump, "standpipe": standpipe, "reef": reef, "wreck": wreck, "fish-crate": fish_crate, "tower": tower, "cooler": cooler, "fish-sign": fish_sign, "winch": winch, "quay-lamp": quay_lamp, "crane": crane, "crate": crate, "van": van, "boat": boat}
+PROPS = {"sign": sign, "coral-stand": coral_stand, "bones": bones, "tap": tap, "stove": stove, "pan": pan, "fridge": fridge, "bucket": bucket, "mop": mop, "hoard": hoard, "igloo": igloo, "till": till, "fishbowl": fishbowl, "lamp": lamp, "stock": stock, "plush-bin": plush_bin, "postcards": postcards, "fountain": fountain, "boiler": boiler, "pump": pump, "standpipe": standpipe, "reef": reef, "wreck": wreck, "fish-crate": fish_crate, "tower": tower, "cooler": cooler, "fish-sign": fish_sign, "winch": winch, "quay-lamp": quay_lamp, "roof-lamp": roof_lamp, "crane": crane, "crate": crate, "van": van, "boat": boat}
 MOVING = {"hatch": hatch, "lever": lever, "lever-plate": lever_plate, "strap": strap, "chain": chain, "wheel": wheel, "alarm": alarm, "lock": lock, "crank": crank, "ring": pin_ring, "keys": keys, "fish": fish, "shoe": shoe, "spoon": spoon, "duck": duck, "jar": jar, "bowl": bowl, "coin": coin, "torch": torch, "umbrella": umbrella, "blades": blades, "mop": mop}

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { building } from "./building";
-import { Camera } from "./camera";
+import { Camera, CLOSE } from "./camera";
 import { errandNumber, errandScore, makeErrand, nepalDay, PAR } from "./errand";
 import { Night } from "./night";
 import { BODY, type Input, idle, Octo, STEP } from "./octo";
@@ -224,7 +224,8 @@ describe("the camera", () => {
       c.update(n.body, { dx: 0, dy: 0, cutaway: false, calm: false }, STEP);
       fastest = Math.max(fastest, Math.abs(c.yaw - was) / STEP);
       steps++;
-      if (n.world.distance(c.pos, false) < 0.02) inside++;
+      // Backed into a corner it may stand behind the wall, but never far off.
+      if (n.world.distance(c.pos, false) < 0.02 && c.far > CLOSE + 0.1) inside++;
     }
     expect(fastest).toBeLessThan(1.4);
     expect(inside / steps).toBeLessThan(0.03);

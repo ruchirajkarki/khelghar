@@ -293,3 +293,42 @@ export class Rain {
     this.m.dispose();
   }
 }
+
+/** Cloud over the harbour, a moon behind it, and in the end the morning. */
+export class Sky {
+  readonly mesh: THREE.Mesh;
+  readonly m: THREE.ShaderMaterial;
+  constructor(shared: Shared) {
+    this.m = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: { uTime: shared.u.uTime, uDawn: { value: 0 } },
+      vertexShader:
+        "varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * viewMatrix * vec4(position + cameraPosition, 1.); }",
+      fragmentShader: `uniform float uTime, uDawn; varying vec3 vD;
+        float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + 1.), f.x), f.y); }
+        float cloud(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * n(p); p = p * 2.03 + 3.1; a *= .5; } return s; }
+        void main() { vec3 d = normalize(vD); float up = max(d.y, 0.);
+          vec3 night = mix(vec3(.05, .085, .14), vec3(.008, .016, .04), pow(up, .5));
+          vec3 day = mix(vec3(.95, .42, .2), vec3(.16, .2, .36), smoothstep(0., .5, up)); day = mix(day, vec3(.5, .24, .26), .3);
+          float west = smoothstep(-.2, 1., -d.x); day *= .55 + .6 * west;
+          vec3 moonAt = normalize(vec3(-.8, .42, -.42)); float m = dot(d, moonAt);
+          float c = cloud(d.xz / (up + .18) * 1.3 + uTime * vec2(.012, .006)); float thin = smoothstep(.62, .32, c);
+          night += vec3(.75, .8, .85) * smoothstep(.9988, .9992, m) * (.25 + .75 * thin) + vec3(.2, .28, .4) * pow(max(m, 0.), 60.) * (.35 + .9 * c) + vec3(.05, .07, .1) * pow(max(m, 0.), 8.);
+          night += vec3(.03, .04, .055) * c * (.4 + up);
+          day += vec3(.5, .24, .12) * c * (1. - up) * .7;
+          gl_FragColor = vec4(mix(night, day, uDawn), 1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    });
+    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(120, 24, 16), this.m);
+    this.mesh.frustumCulled = false;
+    this.mesh.renderOrder = -5;
+  }
+  dispose() {
+    this.mesh.geometry.dispose();
+    this.m.dispose();
+  }
+}

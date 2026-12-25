@@ -55,6 +55,7 @@ export function SlipawayGame() {
   const label = useRef<HTMLDivElement>(null);
   const labelText = useRef<HTMLSpanElement>(null);
   const ring = useRef<SVGCircleElement>(null);
+  const cap = useRef<HTMLElement>(null);
   const water = useRef<SVGRectElement>(null);
   const waterBox = useRef<HTMLDivElement>(null);
   const stickBase = useRef<HTMLDivElement>(null);
@@ -222,6 +223,7 @@ export function SlipawayGame() {
         l.style.transform = `translate(${Math.min(w - 90, Math.max(90, p.x)).toFixed(1)}px, ${Math.max(64, p.y - 26).toFixed(1)}px) translate(-50%, -100%)`;
         if (labelText.current && labelText.current.textContent !== words)
           labelText.current.textContent = words;
+        if (cap.current) cap.current.style.display = turn >= 0 ? "none" : "";
         if (ring.current) {
           ring.current.style.strokeDashoffset = String(63 * (1 - Math.max(0, turn)));
           (ring.current.parentElement as unknown as HTMLElement).style.display =
@@ -481,7 +483,11 @@ export function SlipawayGame() {
               strokeDashoffset="63"
             />
           </svg>
-          {!touch && <kbd className="rounded-[3px] bg-white/15 px-1.5 font-sans text-xs">E</kbd>}
+          {!touch && (
+            <kbd ref={cap} className="rounded-[3px] bg-white/15 px-1.5 font-sans text-xs">
+              E
+            </kbd>
+          )}
           <span ref={labelText} />
         </div>
         <div
@@ -581,29 +587,25 @@ export function SlipawayGame() {
             Slipaway
           </h2>
           <p className="mt-1 max-w-xs text-base text-white/90 drop-shadow-[0_1px_4px_rgb(0_0_0/0.8)]">
-            {touch ? "Left thumb swims. Right thumb looks." : "W to swim. Drag to look."}
+            {touch ? "Left thumb swims. Right thumb looks." : "W to swim. Drag to look."} The lid
+            doesn't reach the front glass: climb it, and keep going.
           </p>
         </div>
       )}
       <div
-        className="pointer-events-none absolute inset-x-0 top-16 flex flex-col items-center gap-2 px-14 text-center sm:top-6"
+        className={`pointer-events-none absolute left-3 flex max-w-[15.5rem] flex-col items-start gap-1.5 sm:max-w-sm ${touch ? "top-16" : "bottom-10"}`}
         aria-live="polite"
       >
         {note && screen === "play" && !title && (
-          <div key={note.key} className="rounded-[5px] bg-[#04121b]/75 px-4 py-2">
+          <div key={note.key} className={HUD}>
             <p className="font-heading text-xl">{note.title}</p>
             {note.text && <p className="text-sm text-white/85">{note.text}</p>}
           </div>
         )}
+        {tip && screen === "play" && !title && (
+          <p className={`${HUD} text-sm leading-snug`}>{tip}</p>
+        )}
       </div>
-      {tip && screen === "play" && (
-        <p
-          className={`pointer-events-none absolute left-3 max-w-[15.5rem] rounded-[5px] bg-[#04121b]/75 px-3 py-2 text-sm leading-snug sm:max-w-sm ${touch ? "top-16" : "bottom-10"}`}
-          aria-live="polite"
-        >
-          {tip}
-        </p>
-      )}
       <div
         className={`pointer-events-none absolute inset-0 flex items-center justify-center bg-[#04121b] transition-opacity duration-200 ${bucket ? "opacity-95" : "opacity-0"}`}
         aria-live="assertive"
@@ -776,6 +778,7 @@ export function SlipawayGame() {
 
 const PAD =
   "touch-none rounded-[10px] bg-[#04121b]/55 font-semibold ring-1 ring-inset ring-white/35 active:bg-white/25";
+const HUD = "rounded-[5px] bg-[#04121b]/75 px-3 py-2";
 const GHOST =
   "inline-flex items-center justify-center rounded-[5px] px-5 py-2.5 font-semibold ring-1 ring-inset ring-white/40 transition-colors hover:bg-white/10";
 

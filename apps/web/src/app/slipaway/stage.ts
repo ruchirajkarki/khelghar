@@ -26,7 +26,7 @@ import {
   SharkBody,
 } from "./beasts";
 import type { Controls } from "./controls";
-import { Beam, Bits, Prints, Rain } from "./effects";
+import { Beam, Bits, Prints, Rain, Sky } from "./effects";
 import { Nori } from "./nori";
 import { type Level, QUALITY, type Quality } from "./quality";
 import {
@@ -62,7 +62,7 @@ const GAIN: Record<AreaId, number> = {
   shop: 5.2,
   plant: 6,
   tank: 3.6,
-  roof: 5.2,
+  roof: 6.2,
 };
 
 /** The same for whoever moves about in them. */
@@ -95,11 +95,11 @@ const DOORS: { a: AreaId; b: AreaId; at: [number, number, number]; far: number; 
   { a: "hall", b: "tank", at: [6, 2.5, 12], far: 11 },
   { a: "hall", b: "kitchen", at: [16.1, 0.5, 2.6], far: 2.2 },
   { a: "hall", b: "shop", at: [16.1, 1, 9.7], far: 8, tag: "door-shop" },
-  { a: "hall", b: "vents", at: [14, 5.1, 4], far: 4, tag: "grille-hall" },
-  { a: "kitchen", b: "vents", at: [22, 3.4, 1], far: 2.4 },
+  { a: "hall", b: "vents", at: [14, 5.1, 4], far: 1.6, tag: "grille-hall" },
+  { a: "kitchen", b: "vents", at: [22, 3.2, 1], far: 1.5 },
   { a: "kitchen", b: "penguins", at: [26.1, 1.3, 5.5], far: 6, tag: "hatch" },
-  { a: "vents", b: "penguins", at: [33.6, 5.2, 4], far: 3.2 },
-  { a: "vents", b: "shop", at: [22, 4.4, 11], far: 2.8, tag: "grille-shop" },
+  { a: "vents", b: "penguins", at: [33.6, 5, 4], far: 1.3 },
+  { a: "vents", b: "shop", at: [22, 4, 11], far: 1.5, tag: "grille-shop" },
   { a: "penguins", b: "plant", at: [35, -1.1, 8.1], far: 4, tag: "drain" },
   { a: "shop", b: "plant", at: [29.9, 1, 16.6], far: 7, tag: "door-plant" },
   { a: "plant", b: "tank", at: [30, -2.8, 13.4], far: 3, tag: "sluice" },
@@ -179,6 +179,7 @@ export class Stage {
   private key = new THREE.DirectionalLight(0xffffff, 1);
   private spot = new THREE.SpotLight(0xffe4b0, 0, 16, 0.32, 0.55, 1.6);
   private beacon: Beam;
+  private sky: Sky;
   private keyDir = new THREE.Vector3(0.2, 1, 0.1);
   private keyColor = new THREE.Color(1, 1, 1);
   private raf = 0;
@@ -230,8 +231,15 @@ export class Stage {
     this.bits = new Bits(this.q.life);
     this.prints = new Prints(this.shared);
     this.rain = new Rain(this.shared, Math.round(900 * this.q.life));
+    this.sky = new Sky(this.shared);
     this.beacon = new Beam(this.shared, 0xfff0c8);
-    this.scene.add(this.bits.points, this.prints.mesh, this.rain.mesh, this.beacon.mesh);
+    this.scene.add(
+      this.bits.points,
+      this.prints.mesh,
+      this.rain.mesh,
+      this.beacon.mesh,
+      this.sky.mesh,
+    );
     this.key.castShadow = true;
     this.key.shadow.mapSize.setScalar(this.q.shadow);
     const c = this.key.shadow.camera;
@@ -414,12 +422,12 @@ export class Stage {
         mat = bakedMaterial(shared, { kind: "walls", light });
         materials.push(mat);
         (mat.userData.own.uBakeGain as { value: number }).value = GAIN[area];
-        (mat.userData.own.uLeast as { value: number }).value = area === "vents" ? 0.09 : 0.012;
+        (mat.userData.own.uLeast as { value: number }).value = area === "vents" ? 0.2 : 0.012;
       } else if (name === "detail") {
         mat = bakedMaterial(shared, { kind: "detail" });
         materials.push(mat);
         (mat.userData.own.uBakeGain as { value: number }).value = GAIN[area];
-        (mat.userData.own.uLeast as { value: number }).value = area === "vents" ? 0.09 : 0.012;
+        (mat.userData.own.uLeast as { value: number }).value = area === "vents" ? 0.2 : 0.012;
       } else mat = name === "glow" ? this.glow : name === "signs" ? this.signs : this.glass;
       m.material = mat;
       m.matrixAutoUpdate = false;
@@ -1128,7 +1136,14 @@ export class Stage {
         w.hi.y - w.lo.y > 0.8,
     );
     this.shadedUnder = !!under;
-    const m = under ? DEEP : MURK[night.area];
+    const dawn = this.sky.m.uniforms.uDawn.value as number;
+    this.renderer.toneMappingExposure = 1.5 * (1 + 0.7 * dawn);
+    const m =
+      this.outro > 0
+        ? [0.012 + 0.2 * dawn, 0.02 + 0.1 * dawn, 0.038 + 0.08 * dawn, 0.013]
+        : under
+          ? DEEP
+          : MURK[night.area];
     const k = 0.18;
     const v = this.shared.u.uMurk.value;
     v.set(
@@ -1486,6 +1501,8 @@ export class Stage {
         });
       }
     this.beacon.mesh.visible = seen.has("roof");
+    this.sky.mesh.visible = seen.has("roof") || (night.area === "shop" && !this.shadedUnder);
+    this.sky.m.uniforms.uDawn.value = Math.min(1, Math.max(0, this.outro - 3) / 14);
     if (this.beacon.mesh.visible) {
       const a = t * 0.42;
       this.a.set(Math.cos(a), -0.02, Math.sin(a)).normalize();
@@ -1581,7 +1598,9 @@ export class Stage {
     const l = 3.1 + 2.6 * w;
     this.a.set(b.pos.x - Math.cos(a) * l, 0.35 + 1.15 * w, b.pos.z + Math.sin(a) * l);
     camera.position.lerp(this.a, t < 0.1 ? 1 : Math.min(1, dt * 1.6));
-    this.b.set(b.pos.x + 1.2 * w, b.pos.y + 0.25 + 0.6 * w, b.pos.z);
+    // Keep them in the upper half: the words come in below.
+    const low = this.camera.aspect < 0.8 ? 0.34 : 0.2;
+    this.b.set(b.pos.x + 0.6 * w, b.pos.y + 0.25 - l * low * w, b.pos.z);
     camera.lookAt(this.b);
     this.view.focus.x = b.pos.x;
   }
@@ -1635,6 +1654,7 @@ export class Stage {
     this.prints.dispose();
     this.rain.dispose();
     this.beacon.dispose();
+    this.sky.dispose();
     this.shared.dispose();
     this.assets.dispose();
     this.pm.dispose();

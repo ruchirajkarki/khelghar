@@ -70,7 +70,7 @@ function hall(p: Plan) {
   }
   p.fix("seahorses", "twist", "hatch", [7, 2.72, 0.5], [0, 1, 0], 2.6, "Unscrew the lid");
   // The pool children put their hands in.
-  p.tub(MAT.rock, [11, 0, 8.2], [14.6, 0.72, 11], 0.28, 0.12, { round: 0.08, tint: 0xb8b0a4 });
+  p.tub(MAT.rock, [11, 0, 8.2], [14.6, 0.72, 11], 0.28, 0.12, { round: 0.012, tint: 0xb8b0a4 });
   p.ball(MAT.rock, [12.6, 0.2, 9.5], [0.55, 0.42, 0.45]);
   p.water("touch-pool", [11.28, 0.1, 8.48], [14.32, 0.62, 10.72], true);
   // Things to hide beside, sit on and swing from.
@@ -459,7 +459,7 @@ function shop(p: Plan) {
   p.prop("postcards", [23.4, 0, 12.6], [0.5, 1.6, 0.5]);
   // The wishing fountain.
   p.tub(MAT.concrete, [17.1, 0, 17.2], [19.5, 0.46, 19.4], 0.2, 0.08, {
-    round: 0.06,
+    round: 0.012,
     tint: 0xd8d0c4,
   });
   p.post(MAT.concrete, [18.3, 0, 18.3], 0.16, 0.95, { tint: 0xd8d0c4 });
@@ -778,6 +778,15 @@ function roof(p: Plan) {
     p.box(MAT.steel, [-0.06, 9.2, z - 0.05], [0.06, 12.4, z + 0.05], { tint: 0x707880 });
   p.box(MAT.paint, [-0.05, 10, 14.8], [0.09, 12.1, 21.2], { tint: 0x2f8fa8, round: 0.05 });
   p.prop("fish-sign", [0, 9.2, 18], [0.4, 3.3, 7]);
+  // Two working lamps, so there's something to see by up here.
+  for (const [x, z] of [
+    [3.4, 30.2],
+    [9.6, 19],
+  ]) {
+    p.post(MAT.paint, [x, 8.75, z], 0.05, 2.6, { tint: 0x2f3a3c });
+    p.prop("roof-lamp", [x, 8.75, z], [0.7, 2.8, 0.4]);
+    p.lamp([x - 0.42, 11.2, z], 0xffc88a, 70, [0.3, 0.3]);
+  }
   // The winch over the sea gate.
   p.box(MAT.paint, [1, 8.75, 26.4], [2.2, 9.7, 28.4], { tint: 0xa8562c, round: 0.05 });
   p.prop("winch", [1.6, 8.75, 27.4], [1.2, 1, 2]);
