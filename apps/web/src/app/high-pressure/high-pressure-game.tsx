@@ -282,8 +282,10 @@ export function HighPressureGame() {
       window.setTimeout(() => {
         const e = engine.current;
         const now = live.current.screen;
-        if (!e || now.at !== "play" || now.id !== id) return;
+        // Paused in the meantime? It is over all the same.
+        if (!e || (now.at !== "play" && now.at !== "pause") || now.id !== id) return;
         e.playing = false;
+        sounds.current?.pause(false);
         sounds.current?.quietLoops();
         if (id === "lighthouse" && result.brass > 0 && !p.ended) {
           save({ ...live.current.progress, ended: true });
@@ -599,9 +601,8 @@ export function HighPressureGame() {
       }
       controls.current?.press(what, e.pointerId, e.clientX, e.clientY);
     },
-    onPointerUp: (e: ReactPointer<HTMLButtonElement>) => controls.current?.letGo(what, e.pointerId),
-    onPointerCancel: (e: ReactPointer<HTMLButtonElement>) =>
-      controls.current?.letGo(what, e.pointerId),
+    onPointerUp: (e: ReactPointer<HTMLButtonElement>) => controls.current?.letGo(e.pointerId),
+    onPointerCancel: (e: ReactPointer<HTMLButtonElement>) => controls.current?.letGo(e.pointerId),
     onContextMenu: (e: { preventDefault(): void }) => e.preventDefault(),
   });
 

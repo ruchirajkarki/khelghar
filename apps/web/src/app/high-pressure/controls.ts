@@ -23,7 +23,7 @@ export class Controls {
   private down: Record<Hold, number> = { fly: 0, spray: 0, whirl: 0, toss: 0 };
   private fingers = new Map<
     number,
-    { is: "stick" | "look"; x: number; y: number; x0: number; y0: number }
+    { is: "stick" | "look"; x: number; y: number; x0: number; y0: number; what?: Hold }
   >();
   private looked = 0;
   private off: (() => void)[] = [];
@@ -129,6 +129,7 @@ export class Controls {
       }
       const f = this.fingers.get(e.pointerId);
       if (f?.is === "stick") this.stick = null;
+      if (f?.what) this.down[f.what] = 0;
       this.fingers.delete(e.pointerId);
     };
     on(window, "pointerup", up);
@@ -164,11 +165,13 @@ export class Controls {
   press(what: Hold, id: number, x: number, y: number) {
     this.touch = true;
     this.down[what] = 1;
-    this.fingers.set(id, { is: "look", x, y, x0: x, y0: y });
+    this.fingers.set(id, { is: "look", x, y, x0: x, y0: y, what });
   }
 
-  letGo(what: Hold, id: number) {
-    this.down[what] = 0;
+  /** By finger, not by name: the button under it may have changed from Whirl to Throw. */
+  letGo(id: number) {
+    const what = this.fingers.get(id)?.what;
+    if (what) this.down[what] = 0;
     this.fingers.delete(id);
   }
 
