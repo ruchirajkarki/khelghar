@@ -368,6 +368,8 @@ export function HighPressureGame() {
     const s = live.current.screen;
     const box = host.current.getBoundingClientRect();
     if (g.place.scene) {
+      // Gulls, the sea, and you overhead.
+      sounds.current?.update(g, dt, true);
       // The camera goes to look at what is chosen.
       const to = s.at === "map" ? TOWN[s.id] : null;
       const k = 1 - Math.exp(-2.4 * Math.min(dt, 0.1));
