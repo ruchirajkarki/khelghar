@@ -333,6 +333,9 @@ importers:
       '@khelghar/slipaway':
         specifier: workspace:*
         version: link:../../packages/slipaway
+      '@khelghar/sandhook':
+        specifier: workspace:*
+        version: link:../../packages/sandhook
       '@khelghar/teahouse-trail':
         specifier: workspace:*
         version: link:../../packages/teahouse-trail
@@ -916,6 +919,18 @@ importers:
         version: 4.1.12(@types/node@22.20.8)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
 
   packages/slipaway:
+    devDependencies:
+      '@types/node':
+        specifier: ^22
+        version: 22.20.8
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+      vitest:
+        specifier: ^4
+        version: 4.1.12(@types/node@22.20.8)(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+
+  packages/sandhook:
     devDependencies:
       '@types/node':
         specifier: ^22

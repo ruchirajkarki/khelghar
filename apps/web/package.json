@@ -56,6 +56,7 @@
     "@khelghar/rafting": "workspace:*",
     "@khelghar/loopwright": "workspace:*",
     "@khelghar/dandi-biyo": "workspace:*",
+    "@khelghar/sandhook": "workspace:*",
     "@khelghar/holi": "workspace:*",
     "@khelghar/tub-war": "workspace:*",
     "@khelghar/carrom": "workspace:*",

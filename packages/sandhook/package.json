@@ -1,0 +1,20 @@
+{
+  "name": "@khelghar/sandhook",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sandhook rules: dunes, the board, the rope, the beasts and what they do, rides, simulated riders and the save format. Pure TypeScript.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "mutate": "stryker run ../../stryker.config.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}
