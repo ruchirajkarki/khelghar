@@ -74,7 +74,7 @@ export class Dog {
     // Watches the nearest ship when he has nothing better to do.
     let look = 0;
     if (d.what === "rest" || pat) {
-      let to = pat ? d : null;
+      let to: { x: number; z: number } | null = pat ? d : null;
       let near = 1e9;
       if (!to)
         for (const s of battle.ships) {
