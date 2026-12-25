@@ -81,16 +81,48 @@ Each cave has three marks, kept once earned: **Well fed** (every moth), **Never 
   - `game.ts`: one flight, in fixed steps of 1/60 s. `voice()`, `step()`, events out.
   - `pilot.ts`, `night.ts`: the proof, and the nightly caves.
 - `apps/web/src/app/echolight`
-  - `echo-shader.ts`: the look. Each sound's map of distances goes into one layer of a texture; every surface looks itself up in up to 12 of them. `LAYERS` and `SIZE` must fit the longest reach.
-  - `cave-mesh.ts`: gives the flat map depth and grows dripstone, boulders, moss and crystal, all merged into one mesh.
-  - `creatures.ts`: poses everything alive, one instanced mesh per body part. Stalker legs are worked out from the rock around them.
-  - `cave-view.ts`: scene, camera, the moon and the ending. Draws fewer pixels when frames are slow.
-  - `sounds.ts`: places recordings around the bat, adds the cave's reverb, and sends your own voice back from what it hits (crisp from stone, wet from water, nothing from moss).
+  - `echo-shader.ts`: the look. Each sound's map of distances goes into one layer of a texture; every surface looks itself up in up to 12 of them, then answers as real rock, skin, water or glass. `LAYERS` and `SIZE` must fit the longest reach. Dark spots stop early, before any texture is read.
+  - `rock.ts`: carves the flat map into a solid block (ledges, overhangs, scallops, flowstone, cracks), meshes it in pieces with surface nets, and grows dripstone, straws, curtains, columns, rubble, moss, crystal and bones on it. On the plane the bat flies in the carving fades to almost nothing, so what you see is what you bump into: keep it that way (`carve`, `free`).
+  - `creatures.ts`: moves the skeletons from what the rules say. Wings beat, brake and fold; stalkers place six feet and feel with two whips; snags and eels lay their spine along where the head went.
+  - `cave-view.ts`: scene, camera, the moon and the ending, and what to leave out (off screen, or in the dark). `assets.ts` loads and frees everything. `quality.ts` holds the three picture levels.
+  - `sounds.ts`: plays the effects round the bat: panned to the corner they came round, dulled by it, echoing as big as the cave is. Important ones hush the ambience; 18 voices at most. `sprite.ts` is generated.
   - `controls.ts`, `echolight-game.tsx`, `progress.ts` (localStorage `khelghar-echolight`).
-- Models: `apps/web/scripts/art/echolight-models.sh` (Blender, then gltfpack) makes `public/models/echolight.glb`.
-- Sounds: `apps/web/scripts/art/echolight-sounds.py` cuts CC0 recordings into `public/audio/echolight`; sources are in the script and on `/credits`.
 
-A flight's `Game` is announced in the page with an `echolight` event when it starts, so a browser check can steer it through the real controls. Nothing on the site listens.
+## Art and sound
+
+Everything is built by the scripts in `apps/web/scripts/art/echolight` (needs `uv`, `npx` and Khronos `ktx`):
+
+```
+run="uv run --with numpy --with scipy --with scikit-image --with xatlas --with fast-simplification --with pillow --with matplotlib --with soundfile --with trimesh python"
+$run bat.py raw; $run serpents.py raw; $run stalker.py raw; $run moth.py raw
+$run props.py raw scans; $run textures.py raw downloads; $run moon.py map.jpg public/textures/echolight/moon.webp
+./pack.sh raw ../../../public
+$run sounds.py recordings ../../../public ../../../src/app/echolight/sprite.ts previews
+```
+
+- `sculpt.py` is the kit: animals are modelled as distance fields (muscle, bone and folds melted together), meshed, unwrapped, and their relief, shade, colour and thinness baked from the field itself. Bone weights come from the same field. `render.py` (Blender) renders any of them large to judge it.
+- The bat is after _Corynorhinus_ and _Myotis_, the stalker after whip spiders (_Phrynus_), the snag and eel after morays, the viperfish and the olm, the moth after _Bombyx mori_.
+- Rock, gravel, moss and boulders start from CC0 photographs and scans (Poly Haven, ambientCG), the moon from NASA's map. Sounds are CC0 recordings from freesound.org. All on `/credits`.
+- `sounds.py` prints each effect's loudness, peak, spectrum and what is left of it on a phone speaker. The ambience (`cave.mp3`) and the colony (`colony.mp3`) are cut by `ambience.py` and are left alone: the owner likes them.
+
+## Picture levels
+
+Low, medium and high (`quality.ts`), picked from the device and changeable in Settings. The view steps down by itself when frames stay slow.
+
+About 3 MB loads before you can fly; the rest follows in the background.
+
+Heaviest view found in any cave (three loud calls from spots all over it, phone-shaped screen, December 2026):
+
+|                               | Low     | Medium  | High           | Budget  |
+| ----------------------------- | ------- | ------- | -------------- | ------- |
+| Draw calls                    | 40      | 40      | 40 (ending 45) | 100     |
+| Triangles                     | 116,841 | 198,497 | 197,367        | 200,000 |
+| Textures on the graphics card | 9 MB    | 22 MB   | 22 MB          | 100 MB  |
+| Download, all of it           | 4.3 MB  | 8.7 MB  | 8.7 MB         | 10 MB   |
+
+High adds finer rock, a second scale of relief and more pixels; it carries fewer props than you would guess, to stay inside the budget. Cave 8 is the heaviest, for its moss. After changing `cell`, `growth` or a prop, look at `view.cost` there first.
+
+A flight's `Game` is announced in the page with an `echolight` event when it starts, and the view with an `echolight-view` event, so a browser check can steer through the real controls and read what a frame costs (`view.cost`). Nothing on the site listens.
 
 ## Accessibility
 
@@ -104,7 +136,7 @@ A flight's `Game` is announced in the page with an `echolight` event when it sta
 
 - After touching a map, `TUNING`, or the rounding in `cave.ts`, run `pnpm --filter @khelghar/echolight test`.
 - Water needs rock at both ends of its row (a test checks).
-- A new sound needs a reach in `TUNING`, a voice in `VOICES` (`echo-shader.ts`), a recording in `sounds.ts` and, if it matters, a word in `SOUND_WORDS`.
+- A new sound needs a reach in `TUNING`, a voice in `VOICES` (`echo-shader.ts`), a take in `sounds.py`, a line in `sounds.ts` and, if it matters, a word in `SOUND_WORDS`.
 
 ## Not built
 
