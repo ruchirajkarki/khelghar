@@ -27,6 +27,7 @@ before changing the game, and update the doc in the same change.
 | Momo Shop Rush                        | [momo-shop.md](momo-shop.md)               | Playable                |
 | High Pressure (small firefighter)     | [high-pressure.md](high-pressure.md)       | Playable                |
 | Mokshapat (snakes and ladders)        | [mokshapat.md](mokshapat.md)               | Playable                |
+| Big Little (change size, 3D)          | [big-little.md](big-little.md)             | Playable                |
 | Lakhe chase (festival tag)            | [lakhe-chase.md](lakhe-chase.md)           | Playable                |
 | Swingback (swing across a giant)      | [swingback.md](swingback.md)               | Playable                |
 | Carrom                                | [carrom.md](carrom.md)                     | Playable                |

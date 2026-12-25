@@ -37,6 +37,7 @@
     "@khelghar/mask-dance": "workspace:*",
     "@colyseus/sdk": "^0.18.10",
     "@khelghar/themes": "workspace:*",
+    "@khelghar/big-little": "workspace:*",
     "@khelghar/teahouse-trail": "workspace:*",
     "@khelghar/wobblekin": "workspace:*",
     "@khelghar/quiz": "workspace:*",
