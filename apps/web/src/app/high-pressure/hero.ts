@@ -224,8 +224,8 @@ export class HoseView {
         uv[k * 2 + 1] = i * 0.9;
         // Canvas red.
         col[k * 4] = 66;
-        col[k * 4 + 1] = 22;
-        col[k * 4 + 2] = 18;
+        col[k * 4 + 1] = 13;
+        col[k * 4 + 2] = 10;
         col[k * 4 + 3] = 235;
         surf[k * 4] = 17;
       }

@@ -936,7 +936,7 @@ void main() {
       this.shared.uCut.value = 0;
       return;
     }
-    this.shared.uCut.value = 1.6;
+    this.shared.uCut.value = this.camera.aspect < 0.8 ? 2.2 : 1.9;
     // Follow closely across, a touch late up and down.
     const p = this.camAt;
     p.x = this.at.x;
