@@ -71,7 +71,7 @@ slice is in the 3D one too, so to stay sound:
 - **A gap** is space you can't enter. Nobody falls: you just can't step off the edge. You cross by finding a
   bridge in another direction.
 
-A room's switches still have to fit its limit, so two or three hops is the most a normal room asks for.
+How many hops a room asks for depends on its world: see [Level design](#level-design).
 
 ## Puzzle ideas
 
@@ -145,6 +145,34 @@ A small shadow of the whole 4D object stays on screen, so you always know where 
 
 **Proposed:** a teaching level has a single idea in it, and the solver shows it can't be solved without that
 idea.
+
+## Level design
+
+**Decided:**
+
+- Difficulty is "chill for the lower level and then tricky later on", in the owner's words.
+- Each world ends with a harder boss room.
+
+**Proposed:** five worlds of four rooms each, the fourth being the boss room.
+
+| World | What its rooms are about                                                 | Switch limit                  |
+| ----- | ------------------------------------------------------------------------ | ----------------------------- |
+| 1D    | Left and right, then timing your moves past things you can't step around | Plenty to spare               |
+| 2D    | A wall blocks your line, so you switch up and walk around it             | Plenty to spare               |
+| 3D    | Keys in slits that you reach only in 2D, and doors that open only in 3D  | Tight: plan the order         |
+| 4D    | The gentle levels above, then stepping around a locked box               | Tight after the gentle levels |
+| Mixed | Three or four switches in the right order                                | Tight, the trickiest          |
+
+- "Tight" means close to the fewest switches the solver finds. "Plenty to spare" means well above it.
+- In the 1D and 2D worlds you can't get stuck: from anywhere you can reach, the goal can still be reached.
+  The solver can check this too.
+- A boss room combines what its world taught. It brings in nothing new.
+- Bonus rooms in 5D and up unlock after each world.
+
+One thing to get right in the 1D world: on a line, nothing can ever get past anything else, however well you
+time it. So the things to time must cross your line and leave it again, like a shape from 2D passing
+through. They move one step each time you do, which keeps the game free of a timer and lets the solver
+follow them.
 
 ## Solver
 
@@ -227,4 +255,4 @@ Each switch plays a short animation of the world folding or unfolding.
 - Phone controls for the third and fourth directions, and swipe or joystick.
 - Moving along axes 5 to 8 in bonus levels.
 - React Three Fiber or plain Three.js.
-- How many levels to start with, and whether there is a daily one.
+- Is five worlds of four rooms the right size, and is there a daily room?
