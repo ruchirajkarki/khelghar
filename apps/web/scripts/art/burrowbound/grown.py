@@ -485,15 +485,16 @@ if MODE != "look":
         a = np.empty(n * 4, np.float32)
         ca.data.foreach_get("color", a)
         a = a.reshape(-1, 4)
-        leaf = np.zeros(n, bool)
         for p in me.polygons:
             k = kinds[p.material_index]
             s = slice(p.loop_start, p.loop_start + p.loop_total)
             a[s, 0] = 0.15 + 0.85 * a[s, 0]
             a[s, 1] = (KIND[k[0]] + 0.5) / 32
             a[s, 2] = float(k[1])
+        if o.name in ("tree", "tree_b", "pine"):
+            # Leaves let light through: they never shade each other as much as a bake thinks.
+            a[:, 0] = np.maximum(a[:, 0], 0.62)
         a[:, 3] = 1
-        del leaf
         ca.data.foreach_set("color", a.reshape(-1))
         me.color_attributes.active_color = ca
         me.color_attributes.render_color_index = 0

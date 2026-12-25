@@ -106,6 +106,8 @@ export function groundMaterial(
   wear: Wear,
   detail: boolean,
   kinds?: [number, number, number, number],
+  /** Light it gives back whatever the lamps do. */
+  lift = 0,
 ) {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
   const things = wear === "things";
@@ -116,7 +118,7 @@ export function groundMaterial(
   m.userData.kinds = uniforms.uKinds.value;
   m.userData.fade = uniforms.uFade;
   if (things) m.side = THREE.DoubleSide;
-  m.customProgramCacheKey = () => `burrow-${wear}-${detail}`;
+  m.customProgramCacheKey = () => `burrow-${wear}-${detail}-${lift}`;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms, {
       uColour: look.colour,
@@ -245,7 +247,7 @@ reflectedLight.directSpecular *= gShade;`,
       )
       .replace(
         "#include <emissivemap_fragment>",
-        `totalEmissiveRadiance += gGlow;
+        `totalEmissiveRadiance += gGlow${lift ? ` + gG.colour * ${lift.toFixed(2)}` : ""};
 if (uPing.w > 0.0) {
   float ring = distance(vPlace, uPing.xyz) - uPing.w;
   float line = exp(-ring * ring * 0.6) + 0.35 * smoothstep(-14.0, 0.0, ring) * step(ring, 0.0);

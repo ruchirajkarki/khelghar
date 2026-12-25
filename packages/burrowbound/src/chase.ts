@@ -57,7 +57,7 @@ export function stepChase(c: Chase, g: Game, dt: number, view: View) {
   let path = along(g.trail, rig.p, view.back * 0.86);
   // Backing out, or just arrived: straight behind is as good.
   if (dot(sub(path, rig.p), f) > -2) path = mad(rig.p, f, -view.back * 0.7);
-  path = mad(path, u, 0.95);
+  path = mad(path, u, 1.3);
   const free = mad(
     mad(rig.p, f, -view.back),
     norm(add(mul(u, 0.6), mul(norm(rig.p), len(rig.p) < 40 ? 0 : 0.5))),
@@ -84,7 +84,7 @@ export function stepChase(c: Chase, g: Game, dt: number, view: View) {
   c.near = clear < c.near ? clear : Math.min(clear, c.near + dt * 7);
   if (l > c.near) c.eye = mad(from, dir, c.near);
 
-  const ahead6 = add(mad(rig.p, f, 5 - 1.5 * c.tight), mul(u, 0.9));
+  const ahead6 = add(mad(rig.p, f, 5 - 1.5 * c.tight), mul(u, 1.5));
   c.look = lerp3(c.look, ahead6, 1 - Math.exp(-dt * (view.calm ? 6 : 11)));
   c.up = norm(lerp3(c.up, u, 1 - Math.exp(-dt * (view.calm ? 2.2 : 4))));
   c.up = len(c.up) < 0.01 ? u : c.up;

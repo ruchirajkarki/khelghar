@@ -260,15 +260,19 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
       })
       .catch(() => {});
   }
+  /** Flying stone, lit a little from all round so it isn't black against the lamps. */
+  private chip() {
+    const b = this.models.get("boulder")?.[0];
+    if (!b) return null;
+    this.chipStone ??= groundMaterial(this.look, "things", false, undefined, 0.35);
+    return { geometry: b.geometry, material: this.chipStone };
+  }
+  private chipStone: THREE.MeshStandardMaterial | null = null;
   private remakeEffects() {
     this.scene.remove(this.effects.points);
     if (this.effects.chips) this.scene.remove(this.effects.chips);
     this.effects.dispose();
-    this.effects = new Effects(
-      this.quality.motes,
-      this.quality.chips,
-      this.models.get("boulder")?.[0] ?? null,
-    );
+    this.effects = new Effects(this.quality.motes, this.quality.chips, this.chip());
     this.scene.add(this.effects.points);
     if (this.effects.chips) this.scene.add(this.effects.chips);
     this.resize();
@@ -701,7 +705,7 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     fog.color.copy(fogA).lerp(fogB, out);
     fog.density = THREE.MathUtils.lerp(rig.under > 0.5 ? 0.07 : 0.021, 0.0042, out) * (1 - space);
     this.renderer.setClearColor(fog.color);
-    this.renderer.toneMappingExposure = THREE.MathUtils.lerp(1.5, n > 0.5 ? 1.35 : 0.95, out);
+    this.renderer.toneMappingExposure = THREE.MathUtils.lerp(1.3, n > 0.5 ? 1.3 : 0.95, out);
     this.hemi.position.copy(up);
     this.hemi.color.set(0x8f7a62).lerp(fogB.set(n > 0.5 ? 0x4a6a78 : 0xa8c4cf), out);
     this.hemi.groundColor.set(0x3c2a1c).lerp(fogB.set(n > 0.5 ? 0x141a18 : 0x6a5638), out);
@@ -729,9 +733,9 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     const low =
       rig.fuel <= 0 ? 0.45 + 0.3 * Math.sin(this.time * 13) * Math.sin(this.time * 7.3) : 1;
     const dark = Math.max(this.deep, n * 0.8);
-    this.beam.intensity = (12 + 170 * dark) * low * (this.mode === "map" ? 0 : 1);
-    this.aura.position.copy(this.p).addScaledVector(up, 1.2).addScaledVector(v2, -2.6);
-    this.aura.intensity = 34 * dark * low;
+    this.beam.intensity = (12 + 120 * dark) * low * (this.mode === "map" ? 0 : 1);
+    this.aura.position.copy(this.p).addScaledVector(up, 1.7).addScaledVector(v2, -4.6);
+    this.aura.intensity = 17 * dark * low;
     this.cone.position.copy(v).addScaledVector(v2, 1.3);
     this.cone.quaternion.copy(this.q);
     const cm = (this.cone.material as THREE.ShaderMaterial).uniforms;
@@ -981,6 +985,7 @@ gl_FragColor = vec4(land * (0.25 + 1.1 * pow(r, 1.6)), 0.1 + 0.85 * pow(r, 2.4))
     this.effects.dispose();
     this.sky.dispose();
     this.things.dispose();
+    this.chipStone?.dispose();
     for (const t of this.rooms) t.dispose();
     this.sun.shadow.map?.dispose();
     this.beam.shadow.map?.dispose();
