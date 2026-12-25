@@ -156,6 +156,25 @@ describe("laying rails", () => {
   });
 });
 
+it("someone who keeps falling at the same ring is set straight through it", () => {
+  // A wall right after a ring, entered badly every time by a thumb held hard over.
+  const course = field({
+    gates: [{ s: 200, l: 0, y: 28, speed: 25 }],
+    props: [{ kind: "rockgate", s: 300, l: 0 }],
+    holes: [{ s: 300, l: 0, y: 12 }],
+  });
+  const r = new Ride(course);
+  for (let i = 0; i < 60 * 150 && r.phase !== "done"; i++)
+    r.step({ x: r.fails < 9 ? 1 : 0, y: 0, twist: false });
+  expect(r.fails).toBeGreaterThan(4);
+  const t = r.track;
+  for (let i = 1; i < t.n; i++)
+    expect(Math.hypot(t.x[i] - t.x[i - 1], t.y[i] - t.y[i - 1], t.z[i] - t.z[i - 1])).toBeLessThan(
+      0.8,
+    );
+  expect(r.phase).toBe("done");
+});
+
 describe("riding", () => {
   it("height buys speed and climbing costs it", () => {
     const r = new Ride(field({ start: { y: 45, l: 0, speed: 15 } }));

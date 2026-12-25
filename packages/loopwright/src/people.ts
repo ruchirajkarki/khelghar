@@ -33,4 +33,4 @@ export interface Rider {
 }
 
 /** 1 polite clapping, 2 cheering, 3 on their feet. */
-export const applause = (joy: number) => (joy >= 70 ? 3 : joy >= 35 ? 2 : 1);
+export const applause = (joy: number) => (joy >= 80 ? 3 : joy >= 40 ? 2 : 1);

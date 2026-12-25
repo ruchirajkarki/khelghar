@@ -641,6 +641,7 @@ export class Ride {
     else {
       // Twice wrong from here: the first rails out of the gate lay themselves, straight and true.
       const g = this.course.place.gates[m.gate];
+      if (this.stuck >= 4) this.straighten(m);
       this.tear(this.at + 2);
       const h = this.head;
       while (this.lead < T.leadMin) {
@@ -675,6 +676,45 @@ export class Ride {
     this.pause = 0;
     this.toGo = 0;
     this.events.push({ k: "restart" });
+  }
+
+  /** Four times wrong: the way into the gate may be the trouble, so lay that again through its middle. */
+  private straighten(m: Memory) {
+    const { track, course, head: h } = this;
+    let from = Math.max(60, this.at - 110);
+    // Not from the middle of a jump.
+    for (let i = this.at; i > from; i--) if (track.flag[i] & FLAG.AIR) from = i + 2;
+    const g = course.place.gates[m.gate];
+    if (from > this.at - 40) return;
+    this.tear(from);
+    const push = (flag: number, mark: number, v: number) => {
+      const c = room(course, h);
+      track.push(h, course.base(h.s, h.l), c, course.nearest, flag, mark, v);
+    };
+    for (let k = 0; k < 400; k++) {
+      const togo = g.s - h.s;
+      // Aim for the middle, along the way the corridor runs.
+      const to = course.world(togo > 24 ? g.s - 8 : h.s + 18, g.l);
+      const [x, y] = towards(h, to.x, g.y, to.z, 14, 10);
+      const y0 = h.y;
+      lay(h, x, y, 14, course, DS, 1);
+      const v = speedAt(track.v[track.n - 1], y0, h.y, DS);
+      if (h.s < g.s) {
+        push(0, 0, v);
+        continue;
+      }
+      push(FLAG.GATE, (m.gate + 1) * 2 + 1, Math.max(v, g.speed));
+      break;
+    }
+    this.gateNext = m.gate + 1;
+    this.at = track.n - 1;
+    this.d = this.at * DS;
+    this.v = Math.max(this.v, 16);
+    push(0, 0, g.speed);
+    push(0, 0, g.speed);
+    m.d = this.d;
+    m.v = this.v;
+    m.n = track.n;
   }
 
   private finish() {
