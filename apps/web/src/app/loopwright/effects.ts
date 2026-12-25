@@ -142,7 +142,7 @@ export class Sea {
   private uniforms;
 
   constructor(air: Air) {
-    const n = 92;
+    const n = 68;
     const pos = new Float32Array((n + 1) * (n + 1) * 3);
     const curve = (t: number) => Math.sign(t) * (Math.abs(t) * 90 + Math.abs(t) ** 5 * 1500);
     for (let j = 0; j <= n; j++)

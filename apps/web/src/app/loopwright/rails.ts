@@ -8,7 +8,7 @@ import { type SurfaceShared, shadowMaterial, surfaceMaterial } from "./surface";
 const NEAR = 1;
 const FAR = 3;
 const NEAR_BACK = 26;
-const NEAR_AHEAD = 84;
+const NEAR_AHEAD = 63;
 const FIELDS = 20;
 const LEG = 8;
 

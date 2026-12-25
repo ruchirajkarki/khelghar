@@ -224,6 +224,7 @@ export class Stage {
     }
     this.glass.setSize(q.mirror, q.mirror / 2);
     this.scenery?.setQuality(q);
+    for (const p of this.train?.people ?? []) p.person.setShadow(q.shade);
     if (this.puffs) this.puffs.room = q.clouds;
     this.resize();
   }
@@ -271,7 +272,7 @@ export class Stage {
     for (const [name, g] of cab) common.set(name, g);
     this.common = common;
     this.rails = new Rails(common, this.u, this.skin, relief);
-    this.train = new Train(common, this.skin, this.assets, { shadow: true });
+    this.train = new Train(common, this.skin, this.assets, { shadow: this.q.shade });
     this.train.glass.material.map = this.glass.texture;
     this.train.glass.material.needsUpdate = true;
     this.scene.add(this.rails.group, this.train.group, this.train.mirror);
