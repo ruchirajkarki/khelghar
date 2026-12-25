@@ -251,39 +251,59 @@ just met depth, so he bends the view. In the Open he has just met the layers, so
 - **Time moves in beats.** Every step Nova takes is one beat, and gates and blocks move on the beat. Waiting is a move
   too. So there are timing puzzles without a clock.
 - **Pause** holds everything but Nova for three beats. Freeze a gate open, or a block where it makes a step.
-- **Flip** swaps up and down for Nova alone, and he falls to the other side. It needs an up and a down, so it works from
-  2D on.
+- **Flip** swaps up and down for Nova alone, and he falls to the other side.
 - **Turn** rotates the room by a quarter, and this is where it joins the folding. After a turn, a different direction
   is "depth", so a different slice is waiting when you go flat. Platforms that looked scattered now lie in one plane,
   and the 2D path across them is whole. It looks like a trick of the eye and is real geometry.
 - **Phase** lets Nova draw himself thin along the hidden direction. In 4D he normally fills three layers, so he can't
   stand where the next layer is solid. Thin, he fits in a single layer and slips between two walls.
+- **Each power belongs to its dimension.** The one power button does what the dimension you are in can do **[Decided]**,
+  so to use Pause you have to be on the line. What a power has done lasts when you shift: time stays held for its
+  beats, gravity stays turned over, the room stays turned.
+- **So combining powers is a matter of order.** Pause on the line, then unfold into the Flat while the gates are still
+  frozen. Turn in the Deep, then go flat along the path that has just appeared. This is what makes the last boss need
+  all four dimensions, not just four buttons.
 - **Powers are limited per room,** like switches, and are counted apart from them. Undo gives them back.
 - **A power arrives alone.** The first room with it needs nothing else, and early rooms in a world don't have it yet.
 
 ## 5. Controls
 
-**[Proposed]** You only ever get the directions your dimension has. The other buttons rest, dimmed, and wake
-as you unfold.
+**[Decided]**
 
-| Action              | Keyboard               | Phone                |
-| ------------------- | ---------------------- | -------------------- |
-| Left and right      | Arrow keys             | Swipe, or a joystick |
-| Climb up, drop down | Arrow keys             | Swipe, or a joystick |
-| Near and far        | W and S                | Open                 |
-| Through the layers  | Q and E                | The slider           |
-| Use a power         | Space                  | One large button     |
-| Choose a power      | Tab                    | Hold that button     |
-| Turn the camera     | Drag                   | Two-finger drag      |
-| Switch dimension    | 1 to 4 (to 8 in bonus) | A dial you spin      |
-| Peek                | Hold a key             | Hold a button        |
-| Undo, restart, hint | Always on screen       | Always on screen     |
+| Action                     | Phone                                        | Computer   |
+| -------------------------- | -------------------------------------------- | ---------- |
+| Move                       | Joystick on the left                         | Arrow keys |
+| Use the power              | One big button on the right                  | Space      |
+| Switch dimension           | Swipe up or down                             | 1, 2, 3, 4 |
+| Move through layers, in 4D | Slider along the right edge, under the thumb | Open       |
 
-- The first suggestion was arrows or WASD for all movement. That leaves no keys for the third direction, so
-  this table splits them.
-- Swiping suits a step-by-step grid better than a joystick does.
-- Platforming here is about where to stand, not about reflexes: Nova climbs one step by himself, and there is no jump
-  to time.
+The power button always does what the current dimension can do: pause in 1D, flip in 2D, turn in 3D, phase in 4D.
+
+The idea is two thumbs and nothing to learn twice. The left thumb is where Nova goes, the right thumb is what he is.
+
+**[Proposed]** Making it feel good:
+
+- **Swipe up to gain a dimension, down to lose one.** Unfolding feels like lifting something open, folding like
+  pressing it flat.
+- **The swipe is also the peek.** Drag slowly and the next dimension appears as a ghost under your finger. Let go to
+  commit, or slide back to change your mind. On a computer, hold the number to peek and tap it to switch.
+- **Skipping a dimension is one switch.** A longer drag goes from 1D past 2D to 3D, and only where you let go counts. So
+  a phone player pays the same as someone pressing 3.
+- **The joystick moves in clean steps,** one cell at a time in four directions, and repeats while held. A small nudge is
+  always exactly one step, because a wrong step costs a move.
+- **What the stick means:** along the line in 1D; left, right and climbing in 2D; left, right, near and far in 3D and
+  4D. Height in 3D comes from steps, ledges and flipping, so no extra button is needed for it.
+- **The swipe area** is the open middle of the screen, clear of the stick, the button, the slider and the phone's own edge
+  gestures.
+- **The camera** in 3D turns with two fingers, or by dragging with the mouse. "Near" and "far" follow the camera, so
+  the stick always points where you expect.
+- **The slider** has a soft stop at every layer and shows where walls are before you get there. On a computer, Q and E do
+  the same.
+- **Left-handed players** can mirror the whole layout.
+- Undo, restart and hint stay on screen, small, along the top.
+- Platforming here is about where to stand, not about reflexes. Nova climbs one step by himself, and there is no jump to
+  time.
+- Bonus rooms use 5 to 8 on a computer and the same swipe on a phone.
 
 ## 6. Onboarding
 
@@ -619,11 +639,13 @@ that opens like an iris, and a solved room that unfolds once more by itself, jus
 
 **[Proposed]** Quiet and thin, at the edges. The room is the interface.
 
-- **Always in view:** switches left, the power in hand and its uses left, moves, undo, restart, hint.
+- **Always in view:** switches left, moves, undo, restart, hint.
 - **Switches left** are small folded shapes, one for each. Using one unfolds it and it fades.
-- **The dimension dial** is the one bold control: a line, a square, a cube and a cube within a cube. The ones
-  this room doesn't use are dimmed.
-- **The fourth-direction strip** shows the room as a row of slices with yours marked. It appears only in 4D.
+- **The dimension mark** shows where you are: a line, a square, a cube or a cube within a cube, stacked from low to high.
+  The ones this room doesn't use are dimmed. It fills in as you swipe.
+- **The power button** is the one bold control. Its symbol changes with the dimension, and dots around it show the uses
+  left.
+- **The slice slider** shows the room as a stack of small slices with yours marked. It appears only in 4D.
 - **The hint button** lights with a slow pulse when you are stuck. It never bounces or nags.
 - **The level map** has its own design in 7.4 and shares the game's light, glass and dust.
 - Text is plain and in sentence case. Buttons and the page frame use the site's shared controls.
@@ -808,6 +830,11 @@ rough room for each power and see whether it is fun.
 6. Do hints cost a star? How many are free, and what does an extra one cost?
 7. When does free play open, and with which dimensions? See 7.8.
 8. In co-op, does a beat pass when both players have moved, or whenever either does?
-9. Phone controls for the third and fourth directions, and swipe or joystick.
-10. Moving along axes 5 to 8 in bonus rooms.
-11. React Three Fiber or plain Three.js.
+9. How should the boss rooms play? For now they are puzzles that guard a door (2.4 and 7.2), with no fighting. To be
+    designed later.
+10. Generating the 1000 levels from rules (7.7). To be designed later, once the first 50 are played.
+11. Which keys move through the layers in 4D on a computer? Q and E are proposed.
+12. Is it right that a power works only in its own dimension? The single button suggests it, and it makes combining powers
+    cost switches, so late rooms may need more than three.
+13. Moving along axes 5 to 8 in bonus rooms.
+14. React Three Fiber or plain Three.js.
