@@ -39,14 +39,14 @@ the theme.
 
 ## The six places
 
-| Place         | What it is                          | What happens there                                             |
-| ------------- | ----------------------------------- | -------------------------------------------------------------- |
-| The tail      | mossy forest at sunrise             | the first steps; the tail sways; a first bird                  |
-| Rib canyon    | hide and bone at noon               | wall runs; its claw comes scratching; the great ribs           |
-| The wet flank | waterfalls, then the open sea       | it wades in; steps part the falls; it shakes itself dry        |
-| The spine     | bare plates in a storm              | gusts, lightning, a long lean each way, a wind from behind     |
-| The ear caves | dark, with glowing mushrooms        | it lies down and sleeps; leaves ride its breath; it wakes      |
-| The crown     | forest and tines at sunset          | a flock of birds, its eye, the tusk, and the family            |
+| Place         | What it is                    | What happens there                                         |
+| ------------- | ----------------------------- | ---------------------------------------------------------- |
+| The tail      | mossy forest at sunrise       | the first steps; the tail sways; a first bird              |
+| Rib canyon    | hide and bone at noon         | wall runs; its claw comes scratching; the great ribs       |
+| The wet flank | waterfalls, then the open sea | it wades in; steps part the falls; it shakes itself dry    |
+| The spine     | bare plates in a storm        | gusts, lightning, a long lean each way, a wind from behind |
+| The ear caves | dark, with glowing mushrooms  | it lies down and sleeps; leaves ride its breath; it wakes  |
+| The crown     | forest and tines at sunset    | a flock of birds, its eye, the tusk, and the family        |
 
 ## How the simulation works (`packages/swingback`)
 
@@ -66,10 +66,10 @@ daily one. Gaps: 8 to 10 is easy, 12 wants a good swing, 16 and more a footfall.
 `bot.ts` has three simulated players who only have the finger and what can be seen: clumsy (lets go
 at rough moments, presses late, steers badly), average and expert.
 
-| Six places in a row   | clumsy  | average | expert  |
-| --------------------- | ------- | ------- | ------- |
-| Time                  | 32 min  | 14 min  | 13 min  |
-| Falls a place         | 8 to 21 | 0 to 2  | 0 to 1  |
+| Six places in a row | clumsy  | average | expert |
+| ------------------- | ------- | ------- | ------ |
+| Time                | 32 min  | 14 min  | 13 min |
+| Falls a place       | 8 to 21 | 0 to 2  | 0 to 1 |
 
 **Tests** play every place with the expert (never thrown past a gap) and the clumsy player, reach
 every sun fig, and cross six months of dailies. Re-run them after touching a place, `daily.ts`,

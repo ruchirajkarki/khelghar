@@ -469,14 +469,15 @@ export class Stage {
       this.home = 0;
       this.ape.update(game, dt, this.input.hold);
     }
-    if (this.view === "play") this.eye.update(game, dt, time, heave);
+    if (this.view === "play")
+      this.eye.update(game, dt, time, heave, (s, u) => set.world.groundAt(s, u));
     else this.around(game, dt);
     const cam = this.eye.camera;
     com.set(game.p.x, game.p.y, game.p.z);
     air.uApe.value.set(com.x, com.y, com.z, 2.5);
 
     const flow = set.world.waters.length ? flowing(game.sinceStep, gait.every) : 1;
-    set.world.update(game, cam, time, flow);
+    set.world.update(game, cam, time, flow, this.view === "play");
     set.birds.update(game, dt);
     set.claws.update(game);
     set.eye?.update(com, game.s, dt);

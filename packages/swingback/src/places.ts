@@ -285,7 +285,7 @@ function spine(): Course {
 function ears(): Course {
   const b = new Builder("ears");
   // It lies down: a last few slow steps, a long lean, and then only breath.
-  b.into("fluff").gait(4.2, 0.9).bone(0).call().moment("lie-down").lean(0.3, 60);
+  b.roof(12).into("fluff").gait(4.2, 0.9).bone(0).call().moment("lie-down").lean(0.3, 60);
   b.fur(9.5, { u: 1 }).fur(9.5, { u: -1, h: 0.4 }).bone(17, { h: 0 }).fur(9.5, { u: 1.5 });
   b.gait(0, 0).moment("asleep").turn(-1, 110).fur(9.5, { u: -1.5 }).bone(10.5, { h: -0.5 });
   b.liana(11, { long: 12, u: 1.5 }).liana(13, { long: 12, u: -1.5 }).bone(12, { h: 0 }).rest();

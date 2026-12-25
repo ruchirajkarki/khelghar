@@ -737,11 +737,27 @@ export class Game {
     }
     if (this.v.y < -19) this.v.y = -19;
     addTo(this.p, this.v, DT);
+    if (this.course.roof) this.under(this.course.roof);
     if (this.touchSlide()) return;
     if (input.hold && this.touchWall()) return;
     if (this.p.y < this.course.path.lowAt(this.s)) this.fall();
   }
   private wet = 0;
+
+  /** The cave's roof and sides turn you back softly. */
+  private under(roof: number) {
+    const over = this.p.y - this.course.path.lineAt(this.s) - roof;
+    if (over > 0) {
+      this.p.y -= over;
+      this.v.y = Math.min(this.v.y, 0);
+    }
+    const u = this.course.path.across(this.p, this.s);
+    if (Math.abs(u) < 10) return;
+    const side = Math.sign(u);
+    addTo(this.p, this.right, side * 10 - u);
+    const out = dot(this.v, this.right) * side;
+    if (out > 0) addTo(this.v, this.right, -out * side);
+  }
 
   /** The hold a reaching hand goes for: near where the flight passes, and to the side you lean. */
   private choose(input: Input): Hold | null {

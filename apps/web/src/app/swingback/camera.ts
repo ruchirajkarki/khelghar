@@ -26,7 +26,13 @@ export class Eye {
     this.jolt = Math.min(1, this.jolt + k * (this.calm ? 0.25 : 1));
   }
 
-  update(game: Game, dt: number, time: number, heave: number) {
+  update(
+    game: Game,
+    dt: number,
+    time: number,
+    heave: number,
+    ground: (s: number, u: number) => number,
+  ) {
     const { path } = game.course;
     const { camera } = this;
     const tall = camera.aspect < 0.9;
@@ -65,7 +71,11 @@ export class Eye {
       (game.course.path.slopeAt(game.s) < 0 ? 1 : 0);
     // Down a slide the way behind is higher up: stay over it, not under it.
     const over = sliding ? path.lineAt(Math.max(0, s)) + 2.2 : -1e9;
-    goal.set(a.x, Math.max(y, over), a.z);
+    // Never down in the moss, even after a fall.
+    const back = Math.max(0, s);
+    const floor = path.lineAt(back) + ground(back, this.side * 0.92) + 2.6;
+    const roof = game.course.roof ? path.lineAt(back) + game.course.roof + 4 : 1e9;
+    goal.set(a.x, Math.min(roof, Math.max(y, over, floor)), a.z);
     if (this.fresh) this.at.copy(goal);
     this.at.x += (goal.x - this.at.x) * ease(9);
     this.at.z += (goal.z - this.at.z) * ease(9);

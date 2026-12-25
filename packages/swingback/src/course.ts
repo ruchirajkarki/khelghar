@@ -133,6 +133,8 @@ export interface Course {
   landings: { from: number; into: Landing }[];
   end: number;
   suns: number;
+  /** In a cave: how far above the way a head can go. */
+  roof?: number;
 }
 
 const STEP = 2;
@@ -593,6 +595,11 @@ export class Builder {
   }
   into(into: Landing) {
     this.c.landings.push({ from: this.s, into });
+    return this;
+  }
+
+  roof(above: number) {
+    this.c.roof = above;
     return this;
   }
 

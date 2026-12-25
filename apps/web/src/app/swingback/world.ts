@@ -204,18 +204,33 @@ export class World {
           // A face to run along: up from the floor just outside where the feet go.
           const f = Math.abs(wall.u) + 0.35;
           const top = wall.high + 7;
-          const rows: [number, number][] = [
-            [Math.min(f - 0.5, 0), -15],
-            [f + 0.9, -13],
-            [f + 0.35, -8],
-            [f + 0.05, -4],
-            [f, 0],
-            [f + 0.1, 4],
-            [f + 0.9, top - 7],
-            [f + 3.4, top - 3],
-            [f + 9, top - 0.8],
-            [f + 24, top - 6],
-          ];
+          const rows: [number, number][] =
+            this.scenery.outside === "none"
+              ? [
+                  // In a cave it goes on up into the roof.
+                  [0, -15],
+                  [f + 0.9, -13],
+                  [f + 0.35, -7],
+                  [f + 0.05, -1],
+                  [f + 0.1, 5],
+                  [f + 0.5, 11],
+                  [f + 0.2, 15.5],
+                  [f * 0.75, 18.5],
+                  [f * 0.35, 19.8],
+                  [0, 20],
+                ]
+              : [
+                  [Math.min(f - 0.5, 0), -15],
+                  [f + 0.9, -13],
+                  [f + 0.35, -8],
+                  [f + 0.05, -4],
+                  [f, 0],
+                  [f + 0.1, 4],
+                  [f + 0.9, top - 7],
+                  [f + 3.4, top - 3],
+                  [f + 9, top - 0.8],
+                  [f + 24, top - 6],
+                ];
           const [wu, wh] = rows[Math.min(i, 9)];
           u = lerp(u, wu, bias);
           h = lerp(h, wh, bias);
@@ -915,7 +930,7 @@ void main() {
 
   // --- Each frame ---------------------------------------------------------------------------------
 
-  update(game: Game, eye: THREE.PerspectiveCamera, time: number, flow: number) {
+  update(game: Game, eye: THREE.PerspectiveCamera, time: number, flow: number, fruit: boolean) {
     m4.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
     frustum.setFromProjectionMatrix(m4);
     eye.getWorldDirection(look);
@@ -926,7 +941,7 @@ void main() {
       for (const c of this.crowds) c.fill(eye.position, game.s, 24, frustum);
     }
     for (const g of this.holds.values()) this.showHolds(g.crowd, g.list, game);
-    this.showFruit(game, time);
+    this.showFruit(game, fruit ? time : -1);
     if (this.waterMaterial) {
       this.waterMaterial.uniforms.uTime.value = time;
       this.waterMaterial.uniforms.uFlow.value = flow;
@@ -1001,7 +1016,7 @@ void main() {
       const most = g.meshes[0].instanceMatrix.count;
       for (const id of g.ids) {
         const f = fruit[id];
-        if (f.s < game.s - 3 || game.eaten[id]) continue;
+        if (time < 0 || f.s < game.s - 3 || game.eaten[id]) continue;
         if (f.s > game.s + 75 || n >= most) break;
         const bob = Math.sin(time * 1.6 + id) * 0.12;
         q.setFromAxisAngle(UP, g.kind === "fig" ? id : time * 0.9 + id);
