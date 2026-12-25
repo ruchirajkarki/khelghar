@@ -106,8 +106,8 @@ export class Dog {
     const near = left(d.x, d.z) > 0 ? bones.pawL : bones.pawR;
     for (const p of [bones.pawL, bones.pawR])
       if (p) p.rotation.x = p === near ? -now.paw * 1.15 : 0;
-    const out = 3.4 - now.down * 1.3;
-    root.position.set(at.x - fx * out, 0.2, at.z - fz * out);
+    const out = 2.9 - now.down * 1.3;
+    root.position.set(at.x - fx * out, 1.25 - now.down * 0.75, at.z - fz * out);
     if (pat && d.t > 0.2 && d.t < 1.25) {
       // Its shadow, so you know where the paw will land.
       if (Math.random() < dt * 30)
