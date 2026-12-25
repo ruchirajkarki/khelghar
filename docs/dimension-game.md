@@ -13,11 +13,12 @@ A line with its own mark goes by that mark.
 
 ## 1. High concept
 
-**[Decided]** the idea; the wording, and slipping out by being thinner (see 3.2), are **[Proposed]**.
+**[Decided]** the idea; the wording, and slipping out by being thinner (see 4.2), are **[Proposed]**.
 
 > One room. Four ways to exist in it. You are locked in as a cube, but a line could slip out.
 
-A sci-fi puzzle game about changing what you are. Every level is one open room adrift in deep space, and
+A sci-fi puzzle game about a spark of light that keeps finding one more direction nobody believed in, and about
+changing what you are to follow it. Every level is one open room adrift in deep space, and
 that room is real in 1D, 2D, 3D and 4D at once. Fold yourself down to a line or unfold into the fourth
 dimension, and the same room becomes a different place with a different way out. You get only a few folds,
 so the puzzle is knowing which one, where and when. (A **fold** in this document is one switch of dimension, up or
@@ -41,7 +42,63 @@ down.)
 4. **Teach with rooms, not words. [Decided]** The player finds each rule by using it.
 5. **Quiet awe. [Proposed]** The game is calm and never scolds. The wonder comes from watching space open.
 
-## 2. Core loop
+## 2. Story
+
+### 2.1 Premise
+
+**[Decided]** You are a tiny spark of light, and you live on a single line. Everything you know is ahead of you or
+behind you. You have never heard of "up".
+
+Then a crack appears. Through it, for a moment, you see a world that is flat and wide. You push, and level by
+level you get through.
+
+Every world you reach believes it is the whole universe. Every world has a Keeper at its edge who wants things to
+stay as they are. And every time, you find one more direction.
+
+**What it is about [Proposed]:** curiosity, and how small a world feels only after you have left it. The Keepers
+aren't villains. They are afraid.
+
+### 2.2 The four acts
+
+**[Decided]** The shape of the story, the Keeper of the Line, the flat creatures and the ending. **[Proposed]** The
+world names, and everything in italics.
+
+| Act | World        | What happens                                                                                                | Who guards the edge                                                     |
+| --- | ------------ | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 1   | 1D, the Line | A crack shows the spark something that is neither ahead nor behind                                          | The Keeper of the Line, who wants everyone to stay put                  |
+| 2   | 2D, the Flat | Flat creatures think 2D is everything, and laugh at the idea of more                                        | *The Keeper of the Flat, who has drawn a border and calls it the end*   |
+| 3   | 3D, the Deep | *Creatures proud of their depth, sure that nothing can be hidden from them*                                 | *The Keeper of the Deep, who locks things in boxes and trusts the lids* |
+| 4   | 4D, the Open | *The spark sees its old worlds from outside, each one thin as a page.* It finds the one who built the walls | The Builder                                                             |
+
+### 2.3 The ending
+
+**[Decided]** The walls were never prisons. They were cradles. The Builder made them to keep each world safe until
+its creatures were ready, and they open only for someone curious enough to push.
+
+Then the last choice is yours: **tear every wall down, or leave a crack for the next spark.**
+
+**[Proposed]** Neither answer is the right one, and the game doesn't judge. Each has its own short last scene, and
+each leaves its mark on the level map: the borders between worlds dissolve into light, or one thin bright crack
+stays in every wall. You can come back and choose again.
+
+### 2.4 How it is told
+
+**[Decided]** Short, between worlds, with no long text.
+
+**[Proposed]**
+
+- **Pictures first.** Each border crossing is a wordless scene of a few seconds that you can skip.
+- **One line at a time.** Creatures speak in single lines beside a room, never over the puzzle.
+- **The rules are the story.** The flat creatures laugh because they really can't see up. What a creature says about
+  its world is always true of that dimension.
+- **You never fight.** A Keeper's boss room is the Keeper's argument that nothing lies beyond. Solving it is your
+  answer.
+- **An echo.** The first room of a new world shows the Keeper you just passed, looking through the crack.
+
+The idea of worlds with fewer dimensions goes back to Flatland, Edwin Abbott's 1884 book. The characters, places
+and words here are our own.
+
+## 3. Core loop
 
 **[Proposed]**
 
@@ -54,9 +111,9 @@ down.)
 
 The feeling to aim for, in order: "that's impossible", "wait, what if I were flat", "of course".
 
-## 3. Mechanics
+## 4. Mechanics
 
-### 3.1 The world is one, the view is a slice
+### 4.1 The world is one, the view is a slice
 
 **[Decided]** There is one world with up to eight axes. Everything in it has a position with one number per
 axis. The dimension you are in decides which slice of it you see and move in. A switch changes the slice; it
@@ -70,7 +127,7 @@ never loads another level.
   come back.
 - There is no gravity and no falling. "Up" is only the name of a direction.
 
-### 3.2 Your body is the key
+### 4.2 Your body is the key
 
 **[Proposed, and it needs the owner's yes, because the puzzles depend on it.]** The prototype uses this rule.
 
@@ -90,7 +147,7 @@ walk in 2D you could also walk in 3D.
 - Going down always works. Going up works only where the wider body fits. If it doesn't, nothing happens and no
   switch is spent.
 
-### 3.3 Folds, moves and stars
+### 4.3 Folds, moves and stars
 
 **[Decided]**
 
@@ -106,7 +163,7 @@ walk in 2D you could also walk in 3D.
 - Undo and restart are always there. Undo gives the switch back.
 - Peeking is free. Only switching costs.
 
-### 3.4 The puzzle vocabulary
+### 4.4 The puzzle vocabulary
 
 **[Proposed]** Rooms are built from a small set of pieces, and the depth comes from combining them. The slit,
 the pinhole and the locked box were talked through with the owner.
@@ -127,7 +184,7 @@ the pinhole and the locked box were talked through with the owner.
 The first idea was a key seen only in 2D and a door that opens only in 3D. Whatever is in the 2D slice is in
 the 3D one too, so the key hides by being out of reach, not out of sight.
 
-## 4. Controls
+## 5. Controls
 
 **[Proposed]** You only ever get the directions your dimension has. The other buttons rest, dimmed, and wake
 as you unfold.
@@ -145,16 +202,15 @@ as you unfold.
   this table splits them.
 - Swiping suits a step-by-step grid better than a joystick does.
 
-## 5. Onboarding
+## 6. Onboarding
 
 **[Decided]** The game teaches the dimensions, by playing and not by reading.
 
-- **You wake as a line.** No menu lesson, no text. There is left and there is right, and you find both.
+- **You wake as a spark on a line.** No menu lesson, no text. There is left and there is right, and you find both.
 - **Then something you can't pass.** The 2D switch lights up for the first time.
 - **Every dimension opens the same way:** a small room of its own and a hint of one line, such as "a square
   can't see up".
-- **Between worlds, a short story** in the spirit of Flatland, Edwin Abbott's 1884 book about a square who
-  meets a sphere. A few lines, with our own words and characters.
+- **Between worlds, the spark's story moves on** (see 2.4). A few seconds, never a wall of text.
 
 4D is where people get lost, so it is taught in three beats:
 
@@ -166,9 +222,9 @@ A small shadow of the whole 4D object stays on screen, so you always know where 
 
 **[Proposed]** A teaching room holds a single idea, and the solver shows it can't be solved without that idea.
 
-## 6. Progression and level design
+## 7. Progression and level design
 
-### 6.1 Room philosophy
+### 7.1 Room philosophy
 
 **[Decided]** No mazes. Each level is one open room: platforms floating in space, with gaps, walls and locked
 doors. One room, one puzzle, all of it visible at once. The player should never be lost, only stumped.
@@ -176,18 +232,18 @@ doors. One room, one puzzle, all of it visible at once. The player should never 
 "All of it" means all of the room in the dimension you are in. What lies outside your slice stays hidden until
 you switch or peek.
 
-### 6.2 The journey
+### 7.2 The journey
 
 **[Decided]** About 50 levels to start with. Every dimension ends with a boss of its own.
 
 **[Proposed]** The split into four worlds, and what each one is about:
 
-| World | Levels   | The world in one line         | What its rooms teach                                    | Boss room                                                              |
-| ----- | -------- | ----------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------- |
-| 1D    | 1 to 10  | "There is only ahead"         | Left and right, keys and doors, timing what crosses you | **10:** carry a key down a line that shapes keep crossing              |
-| 2D    | 11 to 20 | "Step aside"                  | Going around walls, then thinning to a line             | **20:** walls to go around and pinholes to thread, in the right order  |
-| 3D    | 21 to 30 | "Look up"                     | Over and under, slits, keys out of reach, locks up high | **30:** a vault whose key lies in a slit and whose lock hangs overhead |
-| 4D    | 31 to 50 | "The walls were never closed" | Watch, touch, move; locked boxes; then all four mixed   | **50:** a sealed vault that takes every dimension to open              |
+| World | Levels   | The world in one line         | What its rooms teach                                    | Boss room                                                                                      |
+| ----- | -------- | ----------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 1D    | 1 to 10  | "There is only ahead"         | Left and right, keys and doors, timing what crosses you | **10, the Keeper of the Line:** carry a key down a line that shapes keep crossing              |
+| 2D    | 11 to 20 | "Step aside"                  | Going around walls, then thinning to a line             | **20, the Keeper of the Flat:** walls to go around and pinholes to thread, in the right order  |
+| 3D    | 21 to 30 | "Look up"                     | Over and under, slits, keys out of reach, locks up high | **30, the Keeper of the Deep:** a vault whose key lies in a slit and whose lock hangs overhead |
+| 4D    | 31 to 50 | "The walls were never closed" | Watch, touch, move; locked boxes; then all four mixed   | **50, the Builder:** a sealed vault that takes every dimension to open                         |
 
 - This replaces the first idea of five worlds with four rooms each. The mixed world is now the second half of 4D.
 - Bonus rooms in 5D and up are rare treats that unlock after each world. That they are rare is **[Decided]**.
@@ -196,7 +252,36 @@ One thing to get right in the 1D world: on a line, nothing can ever get past any
 time it. So the things to time must cross your line and leave it again, like a shape from 2D passing through.
 Ten rooms is also a lot for a line, so that world needs enough ideas or fewer rooms.
 
-### 6.3 Difficulty curve
+### 7.3 The level map
+
+**[Decided]** The levels sit on one long path that you scroll up and down, with a stretch for each dimension. You
+always see where you have been, where you are and that there is more ahead. The look is our own: the scrolling path
+is a common pattern, but no art, names or layout come from another game.
+
+**[Proposed]** The map is the spark's journey, drawn. You start at the bottom and climb, and the path itself obeys
+the world it runs through:
+
+| Stretch      | What the path does                                                                                          |
+| ------------ | ----------------------------------------------------------------------------------------------------------- |
+| **The Line** | A single straight thread of light. Nothing beside it, because there is no beside                            |
+| **The Flat** | The thread starts to wander left and right across a plane seen from above, past the homes of flat creatures |
+| **The Deep** | The path lifts off the plane, climbs around great solids and passes behind them                             |
+| **The Open** | Pieces of the path fade out and return a little further on. Shapes along it swell and shrink as you scroll  |
+
+- **Rooms** are points of light on the path. Solved rooms glow and carry their stars, the next one pulses slowly, and
+  the ones ahead are faint.
+- **The spark** rests on your newest room and travels to the next when you solve it.
+- **Borders** are walls right across the map, each with its Keeper and a crack. Beating the boss widens the crack, and
+  the view pushes through into the next world. That first crossing is a big moment, so give it space.
+- **What lies past the border** shows only as a glimmer. The player should wonder.
+- **Bonus rooms** in 5D and up hang off the path on side threads.
+- **Opening the game** puts you at your newest room. When you scroll away, one small button brings you back.
+- **No gates but the puzzles:** no lives, no waiting, nothing to buy.
+- It works by finger, wheel and keyboard, and each room is a real button with its number and stars read out.
+- The path is built from data and drawn one stretch at a time, so it can grow from 50 rooms to 1000 without slowing
+  down.
+
+### 7.4 Difficulty curve
 
 **[Decided]** "Chill for the lower level and then tricky later on", in the owner's words. Easier rooms come
 before anything like the prototype's rooms 6 and 7.
@@ -238,7 +323,7 @@ so the player can breathe.
   least one spare switch.
 - **Reward the climb.** The first room after a boss is easy again.
 
-### 6.4 Hints
+### 7.5 Hints
 
 **[Decided]** When you have been stuck for a while, the hint button lights up. Nothing opens by itself: asking
 is the player's choice.
@@ -252,7 +337,7 @@ is the player's choice.
 - **When the room can't be finished** from where you are, the hint says so and offers undo.
 - A room solved with a hint still counts, and the next one opens.
 
-### 6.5 The road to a thousand
+### 7.6 The road to a thousand
 
 **[Proposed, for later]** The first 50 rooms are made by hand. After that, rooms are generated from rules, as
 Foldlands does for its daily maps ([foldlands.md](foldlands.md)):
@@ -262,9 +347,9 @@ Foldlands does for its daily maps ([foldlands.md](foldlands.md)):
 - It sorts the rest by difficulty: fewest switches, fewest moves, how many ideas, how many wrong turns.
 - How people do on the first 50 shows whether that sorting matches what feels hard.
 
-## 7. Art direction
+## 8. Art direction
 
-### 7.1 Vision
+### 8.1 Vision
 
 **[Decided]** Sci-fi, with clean lines, glowing shapes and the feel of deep space. The real game gets polished,
 high-quality graphics: "we will have the really nice graphics", in the owner's words. The prototype's rough look
@@ -273,7 +358,7 @@ belongs to the prototype only. Don't carry it over.
 **[Proposed]** The picture to hold in mind: **a glass model of a thought, floating in the dark, lit from
 inside by you.** Few objects, perfectly made. Large areas of quiet, and one thing worth looking at.
 
-### 7.2 Style and materials
+### 8.2 Style and materials
 
 **[Proposed]**
 
@@ -281,11 +366,11 @@ inside by you.** Few objects, perfectly made. Large areas of quiet, and one thin
   or pipes: this is space as an idea, not a spaceship.
 - **Walls** are thick smoked glass. You sense what is behind them and still read them as solid.
 - **Platforms** are pale, matt stone-like slabs with a faint engraved grid, so steps can be counted by eye.
-- **You** are the one living thing: a soft, bright core inside a clear shell. The shell is a line, a square, a
+- **You** are the spark, the one warm living thing: a soft, bright core inside a clear shell. The shell is a line, a square, a
   cube or a cube within a cube, and it leans a little into each step.
 - **The goal** is a doorway of light that turns slowly.
 
-### 7.3 Palette
+### 8.3 Palette
 
 **[Proposed]** Dark, with one warm voice. Colour always means something:
 
@@ -303,7 +388,7 @@ inside by you.** Few objects, perfectly made. Large areas of quiet, and one thin
   site theme.
 - Colour and brightness are never the only clue.
 
-### 7.4 Lighting
+### 8.4 Lighting
 
 **[Proposed]** **You are the lamp.** Your light reaches only along the directions you have, so the light itself
 teaches the dimension:
@@ -315,7 +400,7 @@ teaches the dimension:
 
 A soft, cool light from far away keeps every platform readable. The puzzle must never be lost in the dark.
 
-### 7.5 How each dimension looks
+### 8.5 How each dimension looks
 
 **[Decided]**
 
@@ -337,7 +422,7 @@ What keeps it honest **[Proposed]**:
   and is gone once `w` is more than `R`. A straight-sided block doesn't change size: it is there, then gone. So
   rooms that teach 4D use balls.
 
-### 7.6 The fold: signature effect
+### 8.6 The fold: signature effect
 
 **[Decided]** Every switch plays a short animation of the world folding or unfolding.
 
@@ -358,7 +443,7 @@ would show things that aren't there.
 Smaller moments **[Proposed]**: a ripple in the grid under each step, a key that dissolves into your core, a lock
 that opens like an iris, and a solved room that unfolds once more by itself, just to be looked at.
 
-### 7.7 Interface
+### 8.7 Interface
 
 **[Proposed]** Quiet and thin, at the edges. The room is the interface.
 
@@ -368,11 +453,10 @@ that opens like an iris, and a solved room that unfolds once more by itself, jus
   this room doesn't use are dimmed.
 - **The fourth-direction strip** shows the room as a row of slices with yours marked. It appears only in 4D.
 - **The hint button** lights with a slow pulse when you are stuck. It never bounces or nags.
-- **The level map** is four constellations, one for each world, drawn as a line, a flat shape, a solid and
-  something stranger.
+- **The level map** has its own design in 7.3 and shares the game's light, glass and dust.
 - Text is plain and in sentence case. Buttons and the page frame use the site's shared controls.
 
-### 7.8 Quality bar
+### 8.8 Quality bar
 
 **[Proposed]**
 
@@ -383,7 +467,7 @@ that opens like an iris, and a solved room that unfolds once more by itself, jus
 - With reduced motion, the fold is a plain fade and nothing drifts.
 - Before all the rooms are built, one room is finished to this level and shown to the owner.
 
-## 8. Audio direction
+## 9. Audio direction
 
 **[Proposed]** Sound tells you which dimension you are in with your eyes closed.
 
@@ -392,12 +476,13 @@ that opens like an iris, and a solved room that unfolds once more by itself, jus
 - **The fold** is the signature sound: glass, breath and one low note. It falls going down and rises going up.
 - **Steps** are soft ticks, tuned to the music, with a pitch for each direction.
 - **Refusals** are a dull tap, never a buzzer.
+- **The map** hums with the music of the world you are looking at, and one blends into the next as you scroll.
 - **Solving** lets the whole chord ring once, then leaves silence.
 
 The site's rules hold: original music only, or a licence that is confirmed and credited. The game plays just as
 well on mute.
 
-## 9. Technical notes
+## 10. Technical notes
 
 - **[Decided]** The rules are pure TypeScript in their own `packages/<game>`, with tests. The screen only draws
   what they say. 3D uses Three.js, like Yatra.
@@ -409,7 +494,7 @@ well on mute.
 - Anything made elsewhere (models, sounds, fonts, pictures) goes in `apps/web/src/lib/credits.ts` in the same
   change, so it shows on `/credits`.
 
-### 9.1 Level data
+### 10.1 Level data
 
 **[Decided]** Each level is a data file: one room, with its objects and where they sit, the start, the goal and
 the number of switches. An example of how it could look **[Proposed]**:
@@ -433,7 +518,7 @@ The answer: line up with the slit, go to 2D, slide through, go back to 3D and st
 throwaway solver gives 2 switches and 8 moves as the best, and finds no answer in 2D alone, in 3D alone, or if
 your body doesn't get thinner.
 
-### 9.2 Solver
+### 10.2 Solver
 
 **[Decided]** A solver tries every move and every switch. It proves that each level can be solved and finds the
 fewest switches.
@@ -449,16 +534,17 @@ Crossing shapes move one step each time you do, so the solver can follow them. T
 mutation testing like the other packages ([mutation-testing.md](mutation-testing.md)). Worlds with five or more
 axes grow fast, so bonus rooms should be small.
 
-## 10. Open questions
+## 11. Open questions
 
-1. The name. Then the route and the package name.
-2. Is the body rule in 3.2 right? The prototype uses it, but the owner hasn't been asked about the rule itself.
-3. Is 10 levels each for 1D, 2D and 3D and 20 for 4D the right split, and is there a daily room?
-4. Does the art direction in section 7 match the picture in the owner's head?
-5. Are the key in a slit and the 3D-only lock wanted?
-6. Do hints cost a star?
-7. Modes. The site's rule is that every game can be played without friends, and this one is solo first. Is a
+1. The game's name. Then the route and the package name.
+2. The spark's name. Not Bindu: the owner ruled that out.
+3. Is the body rule in 4.2 right? The prototype uses it, but the owner hasn't been asked about the rule itself.
+4. Is 10 levels each for 1D, 2D and 3D and 20 for 4D the right split, and is there a daily room?
+5. Do the art direction in section 8 and the map in 7.3 match the picture in the owner's head?
+6. Are the key in a slit and the 3D-only lock wanted?
+7. Do hints cost a star?
+8. Modes. The site's rule is that every game can be played without friends, and this one is solo first. Is a
    private room or quick play wanted later, for example a race on the same room?
-8. Phone controls for the third and fourth directions, and swipe or joystick.
-9. Moving along axes 5 to 8 in bonus rooms.
-10. React Three Fiber or plain Three.js.
+9. Phone controls for the third and fourth directions, and swipe or joystick.
+10. Moving along axes 5 to 8 in bonus rooms.
+11. React Three Fiber or plain Three.js.
