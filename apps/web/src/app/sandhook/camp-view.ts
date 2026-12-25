@@ -385,8 +385,9 @@ export class CampView {
       n++;
     }
     for (const { beast, creature } of this.beasts) {
-      const x = beast.at.x - cam.position.x;
-      const z = beast.at.z - cam.position.z;
+      const middle = beast.spine(b, beast.shape.length / 2);
+      const x = middle.x - cam.position.x;
+      const z = middle.z - cam.position.z;
       const far = Math.hypot(x, z);
       const off = Math.acos(Math.min(1, (x * look.x + z * look.z) / (far * flat)));
       creature.mesh.visible = off < half + Math.atan(24 / Math.max(8, far));
