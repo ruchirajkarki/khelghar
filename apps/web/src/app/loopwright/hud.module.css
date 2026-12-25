@@ -1,0 +1,64 @@
+.pop {
+  animation: pop 1.5s ease-out forwards;
+}
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+  12% {
+    opacity: 1;
+    transform: none;
+  }
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+.hint {
+  animation: drag 2.4s ease-in-out infinite;
+}
+@keyframes drag {
+  0%,
+  12% {
+    transform: translate(0, 0);
+  }
+  45%,
+  58% {
+    transform: translate(0, -46px);
+  }
+  78% {
+    transform: translate(40px, -18px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+.ink {
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.65),
+    0 0 14px rgb(0 0 0 / 0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pop,
+  .hint {
+    animation-duration: 1.5s;
+    animation-name: fade;
+  }
+  .hint {
+    animation: none;
+  }
+  @keyframes fade {
+    0%,
+    80% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+}

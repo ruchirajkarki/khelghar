@@ -53,6 +53,7 @@
     "@khelghar/chariot-pull": "workspace:*",
     "livekit-client": "^2.26.3",
     "@khelghar/rafting": "workspace:*",
+    "@khelghar/loopwright": "workspace:*",
     "@khelghar/dandi-biyo": "workspace:*",
     "@khelghar/holi": "workspace:*",
     "@khelghar/carrom": "workspace:*",
