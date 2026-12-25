@@ -71,14 +71,7 @@ export function Marks({ best, trick }: { best: Best | undefined; trick?: string 
 export function Portrait({ kind, className = "" }: { kind: FriendKind; className?: string }) {
   return (
     // biome-ignore lint/performance/noImgElement: a small local picture, shown at its own size
-    <img
-      src={`/art/tub-war/${kind}.webp`}
-      alt=""
-      width={160}
-      height={120}
-      className={className}
-      loading="lazy"
-    />
+    <img src={`/art/tub-war/${kind}.webp`} alt="" width={160} height={120} className={className} />
   );
 }
 

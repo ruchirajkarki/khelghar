@@ -147,7 +147,7 @@ export const CAMPAIGN: Chapter[] = [
       par: 60,
       trick: "surf-ram",
       seed: 14,
-      luck: 2.6,
+      luck: 3.4,
     },
   },
   {

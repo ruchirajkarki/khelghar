@@ -612,7 +612,8 @@ export class Battle {
     if (f.drain && (f.drain.from < 0 ? this.pulled : time > f.drain.from)) {
       const d = f.drain;
       if (this.drainOn === 0) this.tell("plug", d.x, 0, d.z);
-      this.drainOn = Math.min(1, this.drainOn + dt * (d.from < 0 ? 0.07 : 0.3));
+      // With the plug just pulled it only draws half as hard: there's a tug on a chain beside it.
+      this.drainOn = Math.min(d.from < 0 ? 0.6 : 1, this.drainOn + dt * (d.from < 0 ? 0.06 : 0.3));
       const out = -water.pour(d.x, d.z, 1.1, -d.rate * dt * this.drainOn);
       water.drained += out;
       this.pushRound(d.x, d.z, 9, 2.7 * this.drainOn, 0.018);

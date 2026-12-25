@@ -709,7 +709,7 @@ function progress(b: Battle): string {
       ? "Bring the plug home"
       : b.plugHeld > 0
         ? "Pulling"
-        : "Button to the chain";
+        : "Get Button to the chain";
   if (goal.type === "whale")
     return `The Leviathan: ${b.whale?.bombs ?? 0} ${b.whale?.bombs === 1 ? "bomb" : "bombs"} down`;
   return `${foes} ${foes === 1 ? "pirate" : "pirates"} left`;
