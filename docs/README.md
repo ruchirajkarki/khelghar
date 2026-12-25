@@ -53,6 +53,7 @@ before changing the game, and update the doc in the same change.
 | Slipaway (an octopus gets out)        | [slipaway.md](slipaway.md)                 | Playable                |
 | Ludo                                  | [ludo.md](ludo.md)                         | Playable                |
 | Legion Claim (crowd assimilation)     | [legion-claim.md](legion-claim.md)         | Playable                |
+| Scrapheart (junkyard brawler)         | [scrapheart.md](scrapheart.md)             | Playable                |
 | First Contact (decode a language)     | [first-contact.md](first-contact.md)       | Prototype               |
 
 New game? Copy the section layout from any doc above into `docs/<game>.md`
