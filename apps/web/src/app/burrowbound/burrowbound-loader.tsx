@@ -7,6 +7,8 @@ export const BurrowboundLoader = dynamic(
   () => import("./burrowbound-game").then((m) => m.BurrowboundGame),
   {
     ssr: false,
-    loading: () => <div className="h-[64svh] min-h-[440px] sm:h-[70svh] w-full rounded-md bg-surface" />,
+    loading: () => (
+      <div className="h-[64svh] min-h-[440px] sm:h-[70svh] w-full rounded-md bg-surface" />
+    ),
   },
 );
