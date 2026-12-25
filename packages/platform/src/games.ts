@@ -183,6 +183,16 @@ export const GAMES: GameInfo[] = [
     tags: ["coop", "friends", "solo"],
   },
   {
+    slug: "high-pressure",
+    name: "High Pressure",
+    tagline:
+      "A very small firefighter, a very powerful hose. It puts out fires, and it makes you fly.",
+    status: "playable",
+    players: "Solo, a new alarm every night",
+    emoji: "🚒",
+    tags: ["solo", "arcade"],
+  },
+  {
     slug: "chungi",
     name: "Chungi",
     tagline:
@@ -473,6 +483,7 @@ export const COUNTED_AT_START: ReadonlySet<string> = new Set([
   "first-contact",
   "foldlands",
   "five-of-me",
+  "high-pressure",
   "khukuri-kingdoms",
   "legion-claim",
   "loopwright",
