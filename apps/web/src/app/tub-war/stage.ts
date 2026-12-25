@@ -312,7 +312,9 @@ export class Stage {
         if (m.kind !== kind) continue;
         const deep = PLACES[place].deep;
         const g = new THREE.Group();
-        g.add(from.clone(true));
+        const c = from.clone(true);
+        c.position.set(0, 0, 0);
+        g.add(c);
         const sy = m.kind === "rock" ? m.top + deep * 0.6 : m.top + deep;
         g.scale.set(m.rx, sy, m.rz);
         g.position.set(m.x, m.top, m.z);

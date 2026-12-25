@@ -73,6 +73,15 @@ def G(x, y, z):
     return (x, -z, y)
 
 
+def apart(*names):
+    """Stand these well clear while baking, so nothing darkens anything else. The game puts them where they go."""
+    for i, n in enumerate(names):
+        at = (90 + i * 12, 0, 0)
+        for o in parts[n]:
+            o.data.transform(Matrix.Translation(at))
+        origins[n] = at
+
+
 def noise3(p, seed=0):
     from mathutils import noise as mn
 
@@ -300,8 +309,7 @@ def sink():
     lathe("cup", white, [(0.78, -1), (0.86, -0.98), (0.88, -0.9), (0.9, -0.05), (0.92, -0.01), (0.9, 0), (0.86, -0.01), (0.82, -0.08), (0.8, -0.85), (0, -0.88)], 32)
     lathe("cup", blue, [(0.905, -0.35), (0.91, -0.3), (0.91, -0.22), (0.905, -0.18)], 32, cap=(False, False))
     tube("cup", white, [(0.86, 0, -0.2), (1.2, 0, -0.18), (1.42, 0, -0.36), (1.38, 0, -0.62), (1.1, 0, -0.76), (0.84, 0, -0.78)], [0.11, 0.1, 0.1, 0.1, 0.1, 0.11], 9, soft=4)
-    # A film of suds that drifts: a heap of bubbles.
-    # (drawn by the game as spray and foam)
+    apart("plate", "bowl", "cup")
 
 
 def pool():
@@ -518,6 +526,7 @@ def sea():
             lump("cliffs", rock, G(s_ * (17.5 + rng.uniform(0, 2)), 0.5, z), rng.uniform(4, 5.5), (0.9, 1.2, 0.9 + 0.3 * (i % 2)), i + 70 * (s_ + 2), 4, 0.42, 0.3, angle=60)
     # Aground: one rock, one unit across, top at 0.
     lump("rock", rock, (0, 0, -0.62), 0.74, (1.2, 1.2, 0.86), 5, 4, 0.35, angle=60)
+    apart("rock")
     # A bucket and spade up the beach, shells, weed.
     red = plain("bucket", "#cf4030", 0.3, 0.04, 3, 0.15, "#4c120c", 0.4)
     yel = plain("spade", "#e9b93a", 0.3, 0.04, 3, 0.15, "#5c430e", 0.4)
