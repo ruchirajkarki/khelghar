@@ -130,7 +130,8 @@ export function surfaceMaterial(
           vec4 ga = texture(uSurf, vec3(vTile, floor(vLayer.x + 0.5)));
           vec4 gb = texture(uSurf, vec3(vTile * 0.83 + 0.31, floor(vLayer.y + 0.5)));
           float ha = dot(ga.rgb, vec3(0.6)), hb = dot(gb.rgb, vec3(0.6));
-          float k = clamp((vMat.z / 255.0 - 0.5) * 2.6 + 0.5 + (hb - ha) * 1.6, 0.0, 1.0);
+          float m2 = vMat.z / 255.0;
+          float k = clamp((m2 - 0.5) * 2.6 + 0.5 + (hb - ha) * 1.6 * (1.0 - abs(2.0 * m2 - 1.0)), 0.0, 1.0);
           vec4 skin = mix(ga, gb, k);
           // Break up the repeat with a much larger look at the same picture.
           vec4 wide = texture(uSurf, vec3(vTile * 0.071, floor(vLayer.x + 0.5)));
