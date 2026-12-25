@@ -215,7 +215,7 @@ def wooden():
 
 def leg():
     """A support leg one metre tall, stretched by the game; and its joint and foot."""
-    return pipe([(0, 0, 0), (0, 0.5, 0), (0, 1, 0)], 0.16, "steel", 10, "#c9ccd0", caps=False)
+    return pipe([(0, 0, 0), (0, 1, 0)], 0.16, "steel", 7, "#c9ccd0", caps=False)
 
 
 def foot():
@@ -228,8 +228,8 @@ def joint():
 
 N = {"floor": False, "longest": 9}
 PARTS = {
-    "car": (car(), {"floor": False, "reach": 1.2, "longest": 1}), "lapbar": (bar_(), N), "rails": (rails(), {"floor": False, "reach": 0.8, "longest": 9}), "rails-far": (rails_far(), N), "rails-wood": (wooden(), N),
+    "car": (car(), {"floor": False, "reach": 1.2, "longest": 1}), "lapbar": (bar_(), N), "rails-far": (rails_far(), N), "rails-wood": (wooden(), N),
     "leg": (leg(), N), "foot": (foot(), N), "joint": (joint(), N),
 }
 # What sits right in front of your eyes, packed on its own so it can stay fine on every device.
-CAB = {"car-front": (join(car(True), nose()), {"floor": False, "reach": 1.2, "longest": 1}), "lever": (lever(), N), "mirror": (mirror(), N)}
+CAB = {"car-front": (join(car(True), nose()), {"floor": False, "reach": 1.2, "longest": 1}), "lever": (lever(), N), "mirror": (mirror(), N), "rails": (rails(), {"floor": False, "reach": 0.8, "longest": 9})}

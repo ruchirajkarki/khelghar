@@ -226,8 +226,8 @@ export class Sea {
               float up = clamp(vHigh * 0.5 + 0.5, 0.0, 1.0);
               vec3 body = mix(uDeep, uShoal, 0.25 + 0.5 * up * (0.4 + uRough)) * (0.35 + 0.65 * uSunTo.y);
               c = mix(body, sky, fr);
-              float spec = pow(max(dot(r, uSunTo), 0.0), 380.0);
-              c += uSun * spec * 0.9;
+              float spec = pow(max(dot(r, uSunTo), 0.0), mix(380.0, 70.0, uRough));
+              c += uSun * spec * mix(0.9, 0.16, uRough);
               // Foam on the backs of big waves, torn by the ripples.
               float foam = smoothstep(0.62, 1.15, vHigh * uRough * 0.62 + (a.z + e.z) * 0.42);
               c = mix(c, vec3(0.72, 0.78, 0.8) * (0.35 + 0.65 * uSunTo.y), foam * 0.8 * uRough);

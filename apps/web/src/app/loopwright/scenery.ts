@@ -226,7 +226,7 @@ function paint(id: PlaceId, s: number, l: number, h: number, slope: number): Pai
   if (id === "launchpad") {
     const k = smooth(27, 34, a);
     return k < 0.999 || a < 40
-      ? [LAYER.asphalt, LAYER.grass, k, 0.42, 0.43, 0.4]
+      ? [LAYER.asphalt, LAYER.grass, k, 0.36 + 0.06 * k, 0.37 + 0.08 * k, 0.4 - 0.1 * k]
       : [LAYER.gravel, LAYER.grass, 1, 0.4, 0.42, 0.28];
   }
   if (id === "clouds")

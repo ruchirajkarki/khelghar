@@ -65,9 +65,9 @@ const UP: Pose = {
 };
 const GRIP: Pose = {
   ...arms([-0.25, 0.25, -0.2], [0.7, 0.5, 0]),
-  chest: [-0.28, 0, 0],
-  neck: [-0.2, 0, 0],
-  head: [0.15, 0, 0],
+  chest: [-0.14, 0, 0],
+  neck: [-0.04, 0, 0],
+  head: [0.16, 0, 0],
 };
 const BORED: Pose = {
   ...HOLD,

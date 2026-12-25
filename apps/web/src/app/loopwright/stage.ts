@@ -300,7 +300,7 @@ export class Stage {
     if (this.q.surfaces === 256) return;
     try {
       const fine = await this.assets.surfaces(512);
-      if (this.gone || this.q.surfaces === 256) return;
+      if (this.gone) return;
       this.u.uSurf.value = fine.colour;
       this.u.uRelief.value = fine.relief;
       this.assets.dropPicture("surfaces-256-colour");
@@ -353,7 +353,7 @@ export class Stage {
     this.sun.color.set(look.sun);
     this.sun.intensity = look.sunPower;
     this.u.uLamps.value = look.lamps;
-    this.lamp.intensity = look.lamps > 0.8 ? 26 * look.lamps : 0;
+    this.lamp.intensity = look.lamps > 0.8 ? 9 * look.lamps : 0;
     const { water } = course.place;
     this.sea.mesh.visible = water !== null;
     if (water !== null)
@@ -1052,7 +1052,7 @@ export class Stage {
       if (this.ride?.phase === "failing" && this.ride.why !== "rollback") this.tumble(this.ride);
       train.steer(this.input.x, this.input.y);
       this.lamp.position
-        .set(0, 2.6, -3.4)
+        .set(0, 3.2, -6.5)
         .applyQuaternion(train.cars[0].quaternion)
         .add(train.cars[0].position);
       if (this.ride) this.guide(this.ride);
