@@ -366,10 +366,14 @@ export class Fleet {
     const side = b.r[3] * cos - b.r[5] * sin;
     const fore = b.r[3] * sin + b.r[5] * cos;
     const stiff = this.calm ? 60 : 34;
-    m.swing.x += ((side * 0.95 - m.lean.x) * stiff - m.swing.x * 5) * dt;
-    m.swing.y += ((fore * 0.95 - m.lean.y) * stiff - m.swing.y * 5) * dt;
-    m.lean.x += m.swing.x * dt;
-    m.lean.y += m.swing.y * dt;
+    // Short steps, so a slow frame can't throw anybody flat on their back.
+    for (let left = Math.min(dt, 0.2); left > 0; left -= 1 / 60) {
+      const t = Math.min(left, 1 / 60);
+      m.swing.x += ((side * 0.95 - m.lean.x) * stiff - m.swing.x * 5) * t;
+      m.swing.y += ((fore * 0.95 - m.lean.y) * stiff - m.swing.y * 5) * t;
+      m.lean.x = Math.max(-0.75, Math.min(0.75, m.lean.x + m.swing.x * t));
+      m.lean.y = Math.max(-0.75, Math.min(0.75, m.lean.y + m.swing.y * t));
+    }
     const { bones } = m;
     const busy = ship.fuse.some((f) => f >= 0) || ship.windup > 0;
     const cheer = this.battle.state === "won" && ship.side === "tin";

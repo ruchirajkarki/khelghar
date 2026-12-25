@@ -106,7 +106,7 @@ export function shelfBattle(slot: number): Daily {
     for (let i = 0; i < 2 + (slot % 3); i++)
       things.push({ kind: "ice", x: -4.5 + i * 3, z: 1 + r() * 2, side: "none" });
   } else if (place === "pool") {
-    if (twist < 0.55) forces.dog = { x: 9.6, z: -1.5 + r() * 3, every: 6, from: 8 };
+    if (twist < 0.55) forces.dog = { x: r() * 3 - 1.5, z: -13, every: 6, from: 8 };
     else forces.gale = { x: 8, z: 0, dx: -1, dz: 0.2, on: 5, off: 9, from: 9 };
   } else if (place === "barrel") {
     forces.rain = 18;

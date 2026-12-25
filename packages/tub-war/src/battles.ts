@@ -349,7 +349,7 @@ export const CAMPAIGN: Chapter[] = [
           ],
         },
       ],
-      forces: { dog: { x: 9.6, z: -1.5, every: 5.5, from: 7 } },
+      forces: { dog: { x: 0.8, z: -13, every: 5.5, from: 6 } },
       par: 100,
       trick: "double",
       seed: 32,

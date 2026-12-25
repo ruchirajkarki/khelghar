@@ -616,7 +616,9 @@ export class Battle {
       this.drainOn = Math.min(d.from < 0 ? 0.6 : 1, this.drainOn + dt * (d.from < 0 ? 0.06 : 0.3));
       const out = -water.pour(d.x, d.z, 1.1, -d.rate * dt * this.drainOn);
       water.drained += out;
-      this.pushRound(d.x, d.z, 9, 2.7 * this.drainOn, 0.018);
+      // Weak enough there for the tug to crawl clear on her own engine.
+      const pull = d.from < 0 ? 0.4 : 1;
+      this.pushRound(d.x, d.z, 9, 2.7 * this.drainOn * pull, 0.018);
       for (const s of this.ships) {
         if (s.gone || s.body.sunk) continue;
         const dx = s.body.x - d.x;
@@ -624,9 +626,9 @@ export class Battle {
         const r = Math.hypot(dx, dz) + 0.01;
         if (r < 7)
           s.body.kick(
-            (-dx / r) * dt * (1 - r / 7) * 1.7 * this.drainOn,
+            (-dx / r) * dt * (1 - r / 7) * 1.7 * pull * this.drainOn,
             0,
-            (-dz / r) * dt * (1 - r / 7) * 1.7 * this.drainOn,
+            (-dz / r) * dt * (1 - r / 7) * 1.7 * pull * this.drainOn,
             0,
             -0.3,
             0,
@@ -706,9 +708,13 @@ export class Battle {
         const roll = this.r();
         a.what = roll < 0.4 ? "lap" : roll < 0.8 ? "pat" : "shake";
         a.t = 0;
-        const reach = 1.6 + this.r() * 2.2;
-        a.x = d.x - Math.sign(d.x || 1) * reach;
-        a.z = d.z + (this.r() - 0.5) * 5;
+        const { x, z } = this.before(
+          d,
+          2 + this.r() * (a.what === "lap" ? 2 : 6),
+          (this.r() - 0.5) * 7,
+        );
+        a.x = x;
+        a.z = z;
         this.tell("dog", a.x, 0, a.z, 1, a.what);
       }
       return;
@@ -735,8 +741,7 @@ export class Battle {
       if (a.t > 2.2) this.dogRest();
     } else {
       if (a.t > 0.8 && a.t < 2.6 && this.r() < 0.5) {
-        const x = d.x - Math.sign(d.x || 1) * (1 + this.r() * 9);
-        const z = d.z + (this.r() - 0.5) * 12;
+        const { x, z } = this.before(d, 1 + this.r() * 11, (this.r() - 0.5) * 12);
         if (this.water.roomAt(x, z) > 0.4) {
           this.water.press(x, z, 1, 1.6);
           this.tell("plop", x, 0, z, 0.5);
@@ -744,6 +749,13 @@ export class Battle {
       }
       if (a.t > 3.2) this.dogRest();
     }
+  }
+  /** A spot so far out in front of the dog, and so far to one side. He faces the middle. */
+  private before(d: { x: number; z: number }, out: number, across: number) {
+    const l = Math.hypot(d.x, d.z) || 1;
+    const fx = -d.x / l;
+    const fz = -d.z / l;
+    return { x: d.x + fx * out + fz * across, z: d.z + fz * out - fx * across };
   }
   private dogRest() {
     this.dogDo.what = "rest";

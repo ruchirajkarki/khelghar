@@ -55,9 +55,13 @@ export class Dog {
     const at = def.forces?.dog;
     if (!at) return;
     const { now, bones, root } = this;
-    const side = Math.sign(at.x || 1);
-    root.position.set(at.x + side * 3.4, 0.2, at.z);
-    root.rotation.y = -side * Math.PI * 0.5;
+    // He leans over the rim and faces the middle of the pool.
+    const l = Math.hypot(at.x, at.z) || 1;
+    const fx = -at.x / l;
+    const fz = -at.z / l;
+    /** How far to his left a spot is. */
+    const left = (x: number, z: number) => (x - at.x) * fz - (z - at.z) * fx;
+    root.rotation.y = Math.atan2(fx, fz);
     const go = (k: keyof typeof now, to: number, fast: number) => {
       now[k] += (to - now[k]) * (1 - Math.exp(-dt * fast));
     };
@@ -70,19 +74,17 @@ export class Dog {
     // Watches the nearest ship when he has nothing better to do.
     let look = 0;
     if (d.what === "rest" || pat) {
-      const z = pat
-        ? d.z
-        : battle.ships.reduce(
-            (m, s) =>
-              s.gone || s.body.sunk
-                ? m
-                : Math.abs(s.body.x - at.x) < Math.abs(m.x - at.x)
-                  ? s.body
-                  : m,
-            { x: 99, z: at.z } as { x: number; z: number },
-          ).z;
-      look = Math.max(-0.6, Math.min(0.6, (z - at.z) * 0.12 * side));
-    } else if (lap) look = (d.z - at.z) * 0.08 * side;
+      let to = pat ? d : null;
+      let near = 1e9;
+      if (!to)
+        for (const s of battle.ships) {
+          const far = Math.hypot(s.body.x - at.x, s.body.z - at.z);
+          if (s.gone || s.body.sunk || far > near) continue;
+          near = far;
+          to = s.body;
+        }
+      if (to) look = Math.max(-0.6, Math.min(0.6, left(to.x, to.z) * 0.1));
+    } else if (lap) look = left(d.x, d.z) * 0.08;
     go("turn", look, 2.4);
     const pant = 0.16 + 0.07 * Math.sin(time * 13);
     go("jaw", lap ? 0.32 + 0.16 * Math.sin(d.t * 14) : shake ? 0.1 : pant, 16);
@@ -101,10 +103,11 @@ export class Dog {
     if (bones.earL) bones.earL.rotation.z = Math.max(-0.2, flop + Math.abs(whirl) * 0.8);
     if (bones.earR) bones.earR.rotation.z = Math.min(0.2, flop - Math.abs(whirl) * 0.8);
     // The paw nearer the target does the patting.
-    const near = (d.z - at.z) * side > 0 ? bones.pawL : bones.pawR;
+    const near = left(d.x, d.z) > 0 ? bones.pawL : bones.pawR;
     for (const p of [bones.pawL, bones.pawR])
       if (p) p.rotation.x = p === near ? -now.paw * 1.15 : 0;
-    root.position.x -= side * now.down * 1.3;
+    const out = 3.4 - now.down * 1.3;
+    root.position.set(at.x - fx * out, 0.2, at.z - fz * out);
     if (pat && d.t > 0.2 && d.t < 1.25) {
       // Its shadow, so you know where the paw will land.
       if (Math.random() < dt * 30)
@@ -124,14 +127,17 @@ export class Dog {
     if (lap && Math.random() < dt * 14) spray.splash(d.x, 0.1, d.z, 0.16);
     if (shake && Math.random() < dt * 40) {
       const a = Math.random() * 6.28;
+      const v = 2 + Math.random() * 7;
+      const w = (Math.random() - 0.5) * 9;
+      const c = Math.cos(a) * 1.4;
       spray.add(
         "drop",
-        root.position.x - side * 2,
+        root.position.x + fx * 2 + fz * c,
         4.4 + Math.sin(a),
-        at.z + Math.cos(a) * 1.4,
-        -side * (2 + Math.random() * 7),
+        root.position.z + fz * 2 - fx * c,
+        fx * v + fz * w,
         2 + Math.random() * 4,
-        (Math.random() - 0.5) * 9,
+        fz * v - fx * w,
         0.07,
         1.4,
       );
