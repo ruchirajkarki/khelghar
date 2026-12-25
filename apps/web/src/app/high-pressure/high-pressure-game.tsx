@@ -394,7 +394,11 @@ export function HighPressureGame() {
           const p = id && TOWN[id];
           if (!p) continue;
           V2.set(p.x, p.y + 4.5, p.z).project(v.camera);
-          const show = V2.z < 1 && Math.abs(V2.x) < 0.98 && V2.y > -0.75 && V2.y < 0.96;
+          const show =
+            V2.z < 1 &&
+            Math.abs(V2.x) < 0.98 &&
+            V2.y > -0.75 &&
+            (0.5 - V2.y * 0.5) * box.height > 100;
           (el as HTMLElement).style.transform =
             `translate(-50%,-100%) translate(${(V2.x * 0.5 + 0.5) * box.width}px,${(0.5 - V2.y * 0.5) * box.height}px)`;
           (el as HTMLElement).style.visibility = show ? "visible" : "hidden";
@@ -1016,7 +1020,7 @@ export function HighPressureGame() {
       )}
 
       {at === "ending" && (
-        <div className="absolute inset-x-0 bottom-0 max-h-full overflow-y-auto bg-gradient-to-t from-[#0b0f14]/95 via-[#0b0f14]/75 to-transparent px-5 pb-8 pt-24 sm:px-10">
+        <div className="absolute inset-x-0 bottom-0 max-h-full overflow-y-auto bg-gradient-to-t from-[#0b0f14] from-30% via-[#0b0f14]/90 via-75% to-transparent px-5 pb-8 pt-24 sm:px-10">
           <h2 className="font-heading text-4xl sm:text-5xl">The light is lit</h2>
           <div className="mt-3 max-w-[58ch] space-y-2 text-[16px] leading-relaxed text-white/90">
             <p>
