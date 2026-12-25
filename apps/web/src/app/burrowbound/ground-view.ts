@@ -45,6 +45,7 @@ export class GroundView {
   private growAt = new THREE.Vector3(1e9, 0, 0);
   private growStale = true;
   private rev = 1;
+  private openedAt = 0;
   /** Told each time the first ring of ground is all there. */
   ready = false;
   onShell: ((m: THREE.Mesh) => void) | null = null;
@@ -76,6 +77,7 @@ export class GroundView {
     this.worker = this.start();
     this.ground = ground;
     this.ready = false;
+    this.openedAt = performance.now();
     this.ask({ kind: "world", ...what, shell: this.quality.far < 70 ? 56 : 80 });
   }
 
@@ -230,6 +232,8 @@ export class GroundView {
     let sent = 0;
     let missing = 0;
     for (const o of this.order) {
+      // The outermost blocks are only there for their neighbours' sake.
+      if (edge(o.x) || edge(o.y) || edge(o.z)) continue;
       let s = this.shown.get(o.key);
       const dirty = g.dirty.has(o.key);
       if (s && !dirty) {
@@ -274,7 +278,9 @@ export class GroundView {
         w.w.buffer,
       ]);
     }
-    if (missing === 0 && this.order.length > 0) this.ready = true;
+    // Better to start with a hole in the distance than to wait for ever.
+    if ((missing === 0 && this.order.length > 0) || performance.now() - this.openedAt > 14000)
+      this.ready = true;
 
     // Forget what is far behind.
     if (this.shown.size > this.order.length * 1.5 + 60) {
@@ -307,7 +313,7 @@ export class GroundView {
     for (let z = cz - reach; z <= cz + reach; z++)
       for (let y = cy - reach; y <= cy + reach; y++)
         for (let x = cx - reach; x <= cx + reach; x++) {
-          if (x < 1 || y < 1 || z < 1 || x >= SIDE - 1 || y >= SIDE - 1 || z >= SIDE - 1) continue;
+          if (x < 0 || y < 0 || z < 0 || x >= SIDE || y >= SIDE || z >= SIDE) continue;
           const mx = ((x + 0.5) * BLOCK - HALF) * CELL;
           const my = ((y + 0.5) * BLOCK - HALF) * CELL;
           const mz = ((z + 0.5) * BLOCK - HALF) * CELL;
@@ -378,6 +384,7 @@ export class GroundView {
   get settled() {
     if (this.waiting.size > 0 || !this.order.length) return false;
     for (const o of this.order) {
+      if (edge(o.x) || edge(o.y) || edge(o.z)) continue;
       const s = this.shown.get(o.key);
       if (!s || s.busy) return false;
     }
@@ -418,6 +425,7 @@ export class GroundView {
     for (const m of this.pools.values()) m.dispose();
   }
 }
+const edge = (i: number) => i < 1 || i >= SIDE - 1;
 const tmp = new THREE.Vector3();
 const tmp2 = new THREE.Vector3();
 const up = new THREE.Vector3();
