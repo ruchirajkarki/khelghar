@@ -592,7 +592,7 @@ export function surroundings(
       layer: L("crate"),
       code: KEEP,
       c: [0.35, 0.28, 0.22],
-      bevel: 0.01,
+      bevel: 0,
       world: false,
     });
     const step = 0.9;
