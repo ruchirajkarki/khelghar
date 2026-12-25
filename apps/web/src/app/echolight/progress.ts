@@ -1,5 +1,6 @@
 /** What this device remembers (localStorage). A broken or old save is ignored, never trusted. */
 import { CAVES, type Result } from "@khelghar/echolight";
+import { LEVELS, type Level } from "./quality";
 
 const KEY = "khelghar-echolight";
 
@@ -17,6 +18,8 @@ export interface Settings {
   light: 0 | 1 | 2;
   linger: 0 | 1 | 2;
   captions: boolean;
+  /** How much is drawn. "auto" picks for the device. */
+  picture: "auto" | Level;
 }
 
 export interface Progress {
@@ -59,7 +62,12 @@ export function loadProgress(): Progress {
   return {
     caves: bests(o.caves, (id) => CAVES.some((c) => c.id === id)),
     nights: bests(o.nights, (d) => /^\d{4}-\d\d-\d\d$/.test(d)),
-    settings: { light: level(s.light), linger: level(s.linger), captions: s.captions !== false },
+    settings: {
+      light: level(s.light),
+      linger: level(s.linger),
+      captions: s.captions !== false,
+      picture: LEVELS.find((l) => l === s.picture) ?? "auto",
+    },
   };
 }
 
