@@ -96,7 +96,7 @@ export const CREDITS: CreditSection[] = [
   {
     title: "Art, music and fonts",
     intro:
-      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. One voice in First Contact and the sounds of Echolight, Foldlands, Party Line, Five of Me, Wobblekin, Swingback, Half a Coaster, Slipaway and Tin Tide start from recordings; all are listed below. The site bundles the fonts below, so Nepali and English text look the same on every device.",
+      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. One voice in First Contact and the sounds of Echolight, Foldlands, Party Line, Five of Me, Wobblekin, Swingback, Half a Coaster, Slipaway, Tin Tide and Sandhook start from recordings; all are listed below. The site bundles the fonts below, so Nepali and English text look the same on every device.",
     items: [
       {
         id: "first-contact-voice",
@@ -201,6 +201,27 @@ export const CREDITS: CreditSection[] = [
         licenseUrl: "https://polyhaven.com/license",
         sourceUrl: "https://polyhaven.com/a/bathroom",
         note: "Changed: turned, made small, softened, and their brightness evened out. Every toy, basin and animal in the game was modelled for Khelghar.",
+      },
+      {
+        id: "sandhook-sounds",
+        name: "Field and studio recordings from freesound.org",
+        by: "nicoproson (627070), cribbler (592379), XfiXy8 (467301), Wagna (326304), NeoSpica (426174), Daphne_in_Wonderland (383490), craigsmith (483236), Breviceps (457528), CHallSmith (870820), craigsmith (675736), prozaciswack (82722), KasDonatov (402710), Nox_Sound (559079), phonoflora (500143), NearTheAtmoshphere (676988), SciFiSounds (529925), zapsplat.com (719638), IENBA (875462), 16bitstudios (541975), qubodup (743261), Vendarro (399539), magnuswaker (641048), ninjaotter (423288), Roxis_Boy (401622), Pól (385912), schots (693564), TheKingOfGeeks360 (852641), D.jones (527844), craigsmith (437960), Hitrison (184831), invertedturtle (546481), muri_kuri (684188), Karma-Ron (547826), black_trillium (397236), Reitanna (217657), betostado99 (719551), trezz77 (546677), Yoyodaman234 (267551), TheLittleCrow (589866), gristi (562189), Fission9 (488660), leonelmail (330638), khenshom (527737), getwecked (764657), 03Thib (488509), macdaddyno1 (352611), Anthousai (398496), craigsmith (479998), Duophonic (248303), skoul (546844), Qvantor (878238)",
+        usedIn:
+          "Sandhook (every sound: sand, rope, iron, wind, thunder, and camels, cows, alligators and a seal slowed down for the beasts' voices)",
+        license: "CC0 1.0 (each one, checked on its own page)",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://freesound.org/",
+        note: "Changed: cut short, filtered, slowed and layered. Any of them opens at freesound.org/s/ and its number. The script that cuts them, apps/web/scripts/art/sandhook/sounds.py, says what each became.",
+      },
+      {
+        id: "sandhook-surfaces",
+        name: "Photographed sand, stone, wood, plaster and rust",
+        by: "Poly Haven: Aerial Beach 01 and 02, Sandstone Cracks, Rusty Metal 02 and Brown Planks 09 (Rob Tuytel), Dense Sand (Dimitrios Savva), Clay Plaster (Amal Kumar), Rock Face 03 (Dario Barresi, Rico Cilliers)",
+        usedIn: "Sandhook (ripples in the sand, and the grain of ruins, rocks, boards and iron)",
+        license: "CC0 1.0",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://polyhaven.com/textures",
+        note: "Changed: recoloured, evened out and baked onto our own models.",
       },
       {
         id: "wobblekin-tide",
