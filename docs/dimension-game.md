@@ -1,6 +1,6 @@
 # The dimension game (working title): game design document
 
-> Status: Design, with a rough prototype outside the repo · Route, rules package and final name: not chosen · Server room: none planned
+> Status: Design, with a rough prototype outside the repo · Route, rules package and final name: not chosen · Server room: none at launch, one later for co-op
 
 From design talks with the owner on 25 and 26 December 2026.
 
@@ -24,14 +24,14 @@ dimension, and the same room becomes a different place with a different way out.
 so the puzzle is knowing which one, where and when. (A **fold** in this document is one switch of dimension, up or
 down.)
 
-| At a glance |                                                                                       |
-| ----------- | ------------------------------------------------------------------------------------- |
-| Genre       | Spatial puzzle with light platforming, one room at a time                             |
-| Modes       | Story levels, and free play in an open world. Solo first; playing with others is open |
-| Setting     | Deep space, abstract sci-fi. No Nepali theme                                          |
-| Size        | About 50 handmade levels at first, maybe more than 1000 later                         |
-| Pressure    | None from the clock. Moves and folds are counted, time is not                         |
-| Platform    | Browser, on phone and desktop                                                         |
+| At a glance |                                                                                                         |
+| ----------- | ------------------------------------------------------------------------------------------------------- |
+| Genre       | Spatial puzzle with light platforming, one room at a time                                               |
+| Modes       | Single player at launch: story levels, and free play in an open world. Co-op for two comes after launch |
+| Setting     | Deep space, abstract sci-fi. No Nepali theme                                                            |
+| Size        | About 50 handmade levels at first, maybe more than 1000 later                                           |
+| Pressure    | None from the clock. Moves and folds are counted, time is not                                           |
+| Platform    | Browser, on phone and desktop                                                                           |
 
 ### Design pillars
 
@@ -471,6 +471,37 @@ dimension. You start from a big world map.
 One thing to settle: if free play opens after the first boss and allows every dimension, players meet 4D long before
 its gentle lessons. Either it opens with only the dimensions Nova has reached, or it opens later.
 
+### 7.9 Co-op, after launch
+
+**[Decided]** The game launches as single player. A co-op mode for two players is planned after launch.
+
+**[Proposed]** Everything below.
+
+**The fantasy: "I can see it, you can reach it."** Two players share one room, each stuck in a different dimension.
+The one in 2D is facing a wall. The one in 3D can see the way around it, but is too wide for the slit where the key
+lies. Neither can finish alone, so the real puzzle is explaining what you see to someone who can't see it.
+
+- **What each one gets.** The player in the higher dimension has the overview and more ways to move. The player in the
+  lower one fits where the other can't, and sees things close up. Both must matter in every room.
+- **You look strange to each other, and it's true geometry.** To the player in 2D, a partner in 3D is a slice of light
+  that appears from nowhere, changes shape and is gone. That is also how you find each other.
+- **Swapping.** You start fixed in your dimensions. Later rooms give the pair a few shared switches, so who goes where
+  becomes part of the plan.
+- **Who the second player is:** another spark, the one who came through the crack Nova may have left at the end.
+- **Talking.** The site's voice chat carries it: mics on in private rooms, muted with strangers until each turns theirs
+  on. Because strangers may play muted, every room must also work with pointing: a tap places a marker that the other
+  sees wherever it crosses their slice.
+- **Ways to play,** as on the rest of the site: a private room by code, quick play with a stranger, or a bot as partner,
+  so nobody needs a friend online. The bot uses the solver, does its own part, points at things and lets the player
+  find the idea.
+- **House rules.** The host picks the room and how many switches the pair gets. Quick play uses the defaults.
+- **Its own rooms.** Solo rooms don't become co-op rooms by adding a player. Co-op gets a small set made for two, and
+  the solver checks that neither player could do it alone.
+
+What it needs to be built on: the server runs the room and sends each player only what is in their own slice, since what
+the other one sees is the secret. The rules are already pure and move in beats, which suits this. How a beat passes with
+two players is still open: when both have moved, or whenever either does.
+
 ## 8. Art direction
 
 ### 8.1 Vision
@@ -705,8 +736,7 @@ rough room for each power and see whether it is fun.
 5. Are the key in a slit and the 3D-only lock wanted?
 6. Do hints cost a star? How many are free, and what does an extra one cost?
 7. When does free play open, and with which dimensions? See 7.8.
-8. Modes. The site's rule is that every game can be played without friends, and this one is solo first. Is a
-   private room or quick play wanted later, for example a race on the same room?
+8. In co-op, does a beat pass when both players have moved, or whenever either does?
 9. Phone controls for the third and fourth directions, and swipe or joystick.
 10. Moving along axes 5 to 8 in bonus rooms.
 11. React Three Fiber or plain Three.js.
