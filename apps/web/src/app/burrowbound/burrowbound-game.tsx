@@ -66,7 +66,8 @@ interface Line {
 
 export function BurrowboundGame() {
   const { soundOn } = useTheme();
-  const { full, exit } = useGameStage();
+  const { full, enter, exit } = useGameStage();
+  const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const pad = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
@@ -258,8 +259,11 @@ export function BurrowboundGame() {
       paused.current = false;
       go("play");
       sounds.current?.wake();
+      // A phone needs every pixel; a desktop only needs the game in view.
+      if (!full && matchMedia("(pointer: coarse)").matches) enter();
+      else root.current?.scrollIntoView({ block: "center" });
     },
-    [go],
+    [go, full, enter],
   );
 
   // Everything with a life of its own.
@@ -594,6 +598,7 @@ export function BurrowboundGame() {
 
   return (
     <div
+      ref={root}
       className={`relative w-full select-none overflow-hidden bg-[#0d0906] text-[#f3e6cf] ${full ? "h-full" : "h-[78svh] min-h-[480px] rounded-md"}`}
       data-screen={screen}
     >
@@ -719,7 +724,7 @@ export function BurrowboundGame() {
           {card && (
             <div
               key={card.id}
-              className="absolute inset-x-0 top-[24%] flex justify-center px-4 motion-safe:animate-[fade_4.6s_ease-out_forwards]"
+              className="absolute inset-x-0 top-[30%] flex justify-center px-4 sm:top-[24%] motion-safe:animate-[fade_4.6s_ease-out_forwards]"
             >
               <div className="text-center [text-shadow:0_2px_10px_#000,0_0_2px_#000]">
                 <p className="font-heading text-3xl">{card.title}</p>
@@ -729,7 +734,7 @@ export function BurrowboundGame() {
           )}
 
           {line && !towed && (
-            <div className="absolute inset-x-2 bottom-[13.5rem] flex justify-center sm:bottom-6 sm:px-52">
+            <div className="absolute inset-x-2 top-[6.75rem] flex justify-center sm:top-auto sm:bottom-6 sm:px-52">
               <div
                 key={line.id}
                 className="flex max-w-md items-center gap-2.5 rounded-md bg-[#17110b]/85 p-2 pr-3.5"

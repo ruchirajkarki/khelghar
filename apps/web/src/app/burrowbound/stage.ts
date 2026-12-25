@@ -71,8 +71,8 @@ export class Stage {
   private broken = new Set<number>();
   private readonly hemi = new THREE.HemisphereLight(0xffffff, 0x403020, 1);
   private readonly sun = new THREE.DirectionalLight(0xffe2b5, 3);
-  private readonly beam = new THREE.SpotLight(0xffe3b8, 0, 75, 0.62, 0.75, 1.15);
-  private readonly aura = new THREE.PointLight(0xffc890, 0, 17, 1.5);
+  private readonly beam = new THREE.SpotLight(0xffecd0, 0, 75, 0.62, 0.75, 1.15);
+  private readonly aura = new THREE.PointLight(0xffd6a8, 0, 17, 1.5);
   private readonly spares: THREE.PointLight[] = [];
   private readonly cone: THREE.Mesh;
   private flash = { at: new THREE.Vector3(), power: 0, colour: new THREE.Color(0xff9a40) };
@@ -565,7 +565,9 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     this.ground.update([eye.x, eye.y, eye.z], this.mode === "map" ? [eye.x, eye.y, eye.z] : rig.p);
     if (this.ground.shell) this.ground.shell.visible = this.mode === "map" || er > R - 14;
     this.rig.update(g, this.p, this.q, move, this.comfort.calm);
-    this.rig.group.visible = this.mode !== "map";
+    // Pressed right up against it, better to see the wall than the inside of the engine.
+    this.rig.group.visible =
+      this.mode !== "map" && !(this.mode === "play" && (this.chase?.near ?? 9) < 2.3);
     if (this.mode !== "map") this.crew.update(g, move, this.shakeNow > 0.2 || rig.cutting !== null);
     if (this.mode === "party") for (const p of this.crew.people.values()) p.pose("cheer");
     this.refresh(g);
@@ -711,7 +713,7 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     this.hemi.position.copy(up);
     this.hemi.color.set(0x8f7a62).lerp(fogB.set(n > 0.5 ? 0x4a6a78 : 0xa8c4cf), out);
     this.hemi.groundColor.set(0x3c2a1c).lerp(fogB.set(n > 0.5 ? 0x141a18 : 0x6a5638), out);
-    this.hemi.intensity = THREE.MathUtils.lerp(0.95, n > 0.5 ? 0.75 : 1.15, out);
+    this.hemi.intensity = THREE.MathUtils.lerp(1.25, n > 0.5 ? 0.75 : 1.15, out);
     const env = out > 0.5 ? (n > 0.5 ? 1 : 0) : 2;
     this.scene.environment = this.rooms[env];
     this.scene.environmentIntensity = env === 2 ? 0.55 : env === 1 ? 0.6 : 0.75;
