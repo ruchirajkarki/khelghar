@@ -98,6 +98,7 @@ export class Pilot {
   private thirst = false;
   private calls = 0;
   private parch = 0;
+  private sip = 1;
   private known = "";
   private a = v3();
   private b = v3();
@@ -245,7 +246,8 @@ export class Pilot {
       } else {
         const p = this.nearestWater();
         if (p) {
-          if (body.depth < 0) this.toward(p, 0.3, inp, dt);
+          if (body.depth < 0) this.toward(p, body.wet > this.sip ? 0.4 : 0.12, inp, dt);
+          this.sip = body.wet;
           if (this.trouble) {
             // No water this side: press on.
             this.trouble = null;

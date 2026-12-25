@@ -335,6 +335,10 @@ def lathe(profile, sides=16, uv=(0, 0, 1, 1)):
     L = L / max(L[-1], 1e-9)
     V = np.stack([P[:, :1] * np.cos(a), np.repeat(P[:, 1:2], sides + 1, 1), P[:, :1] * np.sin(a)], -1)
     n = np.stack([d[:, 1], -d[:, 0]], 1)
+    # Whichever way the line was drawn, outside is outside.
+    ring = np.vstack([[0, P[0, 1]], P, [0, P[-1, 1]]])
+    if (ring[:-1, 0] * ring[1:, 1] - ring[1:, 0] * ring[:-1, 1]).sum() < 0:
+        n = -n
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
     N = np.stack([n[:, :1] * np.cos(a), np.repeat(n[:, 1:2], sides + 1, 1), n[:, :1] * np.sin(a)], -1)
     U = np.stack(np.broadcast_arrays(uv[0] + (uv[2] - uv[0]) * np.linspace(0, 1, sides + 1)[None], uv[1] + (uv[3] - uv[1]) * L[:, None]), -1)

@@ -135,6 +135,8 @@ export class Octo {
   anchor = v3();
   rope = 0;
   pool: Pool | null = null;
+  /** Water it is in, or at least has its arms in. */
+  soaking: Pool | null = null;
   /** Under water, how deep; negative is above. */
   depth = -1;
   events: OctoEvent[] = [];
@@ -697,9 +699,10 @@ export class Octo {
     }
     // Sitting on the edge with a few arms in will do, only slower.
     copy(this.c, this.pos);
-    this.c.y -= 0.2;
+    this.c.y -= 0.32;
+    this.soaking = this.depth > 0 ? this.pool : this.poolAt(this.c);
     if (this.depth > 0) this.wet = Math.min(1, this.wet + dt / BODY.soak);
-    else if (this.poolAt(this.c)) this.wet = Math.min(1, this.wet + dt / (BODY.soak * 2));
+    else if (this.soaking) this.wet = Math.min(1, this.wet + dt / (BODY.soak * 2));
     else if (this.rain) this.wet = Math.min(1, this.wet + dt / 25);
     else this.wet = Math.max(0, this.wet - dt / BODY.dry);
     this.parched = this.wet <= 0 ? this.parched + dt : 0;

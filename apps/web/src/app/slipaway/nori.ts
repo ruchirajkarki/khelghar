@@ -216,7 +216,8 @@ export class Nori {
     this.pale = Math.max(0, this.pale - dt * 0.7);
     u.uMatch.value = o.match;
     u.uLayer.value = shape ? shape.layer : o.mat;
-    this.tint.setHex(shape ? shape.tint : o.tint);
+    // Kept as plain numbers, the way the rooms' own tints are.
+    this.tint.setHex(shape ? shape.tint : o.tint, THREE.LinearSRGBColorSpace);
     u.uTintTo.value.lerp(this.tint, Math.min(1, dt * 12));
     const wet = Math.min(1, o.wet * 1.25);
     u.uWet.value += (wet - u.uWet.value) * Math.min(1, dt * 5);

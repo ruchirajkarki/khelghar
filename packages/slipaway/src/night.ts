@@ -545,7 +545,7 @@ export class Night {
       if (e.kind === "faint") this.carried("dry");
     }
     if (body.pos.y < -14 || body.pos.x > 70 || body.pos.z < -30) this.carried("dry");
-    if (body.pool?.home && body.depth > 0 && body.pool.id !== "sea") this.home = body.pool.id;
+    if (body.soaking?.home && body.soaking.id !== "sea") this.home = body.soaking.id;
     this.shapes(inp);
     const area = this.areaAt(body.pos);
     if (area !== this.area) this.enter(area);
@@ -564,12 +564,8 @@ export class Night {
     arms.update(dt);
     for (const at of arms.pops) this.events.push({ kind: "pop", at });
     if (this.errand) {
-      if (
-        this.found.size === this.errand.finds.length &&
-        body.pool?.id === this.errand.start &&
-        body.depth > 0
-      )
-        this.finish();
+      const all = this.found.size === this.errand.finds.length;
+      if (all && body.soaking?.id === this.errand.start) this.finish();
     } else if (body.pool?.id === "sea" && body.depth > 0.1) this.finish();
   }
 
