@@ -631,7 +631,8 @@ export class Battle {
             -0.3,
             0,
           );
-        if (r < 1.5 && s.spec.hull.sinks) {
+        // On the plug's chain the tug can't go down the hole, only be dragged about by it.
+        if (r < 1.5 && s.spec.hull.sinks && !(d.from < 0 && s.kind === "tug")) {
           s.body.flood = Math.min(1, s.body.flood + dt * 0.34 * this.drainOn ** 2);
           s.lastHurt = { by: "drain", at: time };
           if (s.body.flood >= 1) s.body.sunk = true;
