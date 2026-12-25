@@ -24,14 +24,14 @@ dimension, and the same room becomes a different place with a different way out.
 so the puzzle is knowing which one, where and when. (A **fold** in this document is one switch of dimension, up or
 down.)
 
-| At a glance |                                                               |
-| ----------- | ------------------------------------------------------------- |
-| Genre       | Spatial puzzle, one room at a time                            |
-| Players     | Solo first; other modes are open                              |
-| Setting     | Deep space, abstract sci-fi. No Nepali theme                  |
-| Size        | About 50 handmade levels at first, maybe more than 1000 later |
-| Pressure    | None from the clock. Moves and folds are counted, time is not |
-| Platform    | Browser, on phone and desktop                                 |
+| At a glance |                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------- |
+| Genre       | Spatial puzzle, one room at a time                                                    |
+| Modes       | Story levels, and free play in an open world. Solo first; playing with others is open |
+| Setting     | Deep space, abstract sci-fi. No Nepali theme                                          |
+| Size        | About 50 handmade levels at first, maybe more than 1000 later                         |
+| Pressure    | None from the clock. Moves and folds are counted, time is not                         |
+| Platform    | Browser, on phone and desktop                                                         |
 
 ### Design pillars
 
@@ -47,7 +47,7 @@ down.)
 ### 2.1 Premise
 
 **[Decided]** You are Nova, a tiny spark of light, and you live on a single line. Everything you know is
-ahead of you or behind you. You have never heard of "up".
+ahead of you or behind you. You have never heard of "up". (In the doc and the game, Nova is "he".)
 
 Then a crack appears. Through it, for a moment, you see a world that is flat and wide. You push, and level by
 level you get through.
@@ -83,20 +83,55 @@ stays in every wall. You can come back and choose again.
 
 ### 2.4 How it is told
 
-**[Decided]** Short, between worlds, with no long text.
+**[Decided]**
+
+- **A comic for every new world.** When Nova breaks into a dimension, a short comic-style scene plays.
+- **One or two lines before every level.** Each room has its own small reason: something he saw, something he found,
+  someone in the way, and an end point to get to.
+- Never long text.
 
 **[Proposed]**
 
-- **Pictures first.** Each border crossing is a wordless scene of a few seconds that you can skip.
-- **One line at a time.** Creatures speak in single lines beside a room, never over the puzzle.
+- **The panels obey the world.** The comic for the Line is one thin strip. In the Flat it becomes a full page, in the
+  Deep the panels gain depth, and in the Open a figure in one panel reaches into another.
+- **You set the pace.** Tap for the next panel, or skip. Seen scenes can be replayed from the map.
+- **The line before a level is a small hook,** such as "Something is humming behind that wall". It hints at the
+  mood, never at the answer, and the room starts without waiting for a tap.
 - **The rules are the story.** The flat creatures laugh because they really can't see up. What a creature says about
   its world is always true of that dimension.
 - **You never fight.** A Keeper's boss room is the Keeper's argument that nothing lies beyond. Solving it is your
   answer.
 - **An echo.** The first room of a new world shows the Keeper you just passed, looking through the crack.
+- Generated levels (see 7.7) can't each have a line written by hand. They share short chapters instead.
 
 The idea of worlds with fewer dimensions goes back to Flatland, Edwin Abbott's 1884 book. The characters, places
 and words here are our own.
+
+### 2.5 Nova
+
+**[Decided]** Nova is a small glowing creature. He is not fully human, and he is never just a box. Each world gives
+him a new form:
+
+| World | What he is                                      |
+| ----- | ----------------------------------------------- |
+| 1D    | A dot of light                                  |
+| 2D    | A flat shape, as if cut from paper              |
+| 3D    | A solid little figure                           |
+| 4D    | A shimmer who seems to be in two places at once |
+
+**[Proposed]** How to make him one character in four bodies:
+
+- **The same three marks everywhere:** the ember glow in his chest, two bright eyes and a small trailing wisp of light.
+  In 1D there is only the glow, and it still blinks.
+- **He acts out what the player feels.** He leans towards the goal, peers into slits, looks up the first time there is
+  an up, and sits down when you stop to think. He never taps his foot at you.
+- **He grows up.** The dot is shy, the paper shape is cheeky, the figure is brave, the shimmer is calm.
+- **His size tells the truth.** The rules in 4.2 give him a width of three cells along every axis he is in, so his glow
+  or body fills that width. A soft outline on the grid shows it whenever a gap is near, so the player can judge what
+  he fits through.
+- **Seen from above in the Flat,** he lies on the plane like a cut-out on a page, with his face towards you.
+- **"Two places at once" is real.** In 4D his body reaches one step each way along the hidden direction, so faint
+  copies of him stand in the slices next to yours.
 
 ## 3. Core loop
 
@@ -107,7 +142,8 @@ and words here are our own.
 3. **Plan.** Pick the spot and the order. Folding in the wrong place wastes the fold.
 4. **Fold.** Spend a switch. The room folds or opens around you.
 5. **Move.** Slip through, step around, reach the goal.
-6. **Chase it.** The next room opens. Come back for the stars: fewer moves, fewer folds.
+6. **Collect.** Nova finds a piece of the map and the way ahead lights up. Come back for the stars: fewer moves,
+   fewer folds.
 
 The feeling to aim for, in order: "that's impossible", "wait, what if I were flat", "of course".
 
@@ -131,9 +167,9 @@ never loads another level.
 
 **[Proposed, and it needs the owner's yes, because the puzzles depend on it.]** The prototype uses this rule.
 
-You have width only along the axes you are in, and none along the rest. You are a line in 1D, a flat square
-in 2D, a cube in 3D and a hypercube in 4D. That is what a body of that dimension really is, and it turns
-every fold into a trade:
+You have width only along the axes you are in, and none along the rest. To the rules you are a line in 1D, a
+flat square in 2D, a cube in 3D and a hypercube in 4D. On screen you are Nova, who fills that space (see 2.5).
+That is what a body of that dimension really is, and it turns every fold into a trade:
 
 | Fold | What you gain                                   | What you give up             |
 | ---- | ----------------------------------------------- | ---------------------------- |
@@ -252,7 +288,20 @@ One thing to get right in the 1D world: on a line, nothing can ever get past any
 time it. So the things to time must cross your line and leave it again, like a shape from 2D passing through.
 Ten rooms is also a lot for a line, so that world needs enough ideas or fewer rooms.
 
-### 7.3 The level map
+### 7.3 Rewards
+
+**[Decided]** Finishing a level always unlocks something. In each level Nova finds a **map piece**, and it lights up
+on the map. When he has all the pieces of a world, its boss door opens.
+
+**[Proposed]**
+
+- The piece is found in the room, at the goal. Taking it is the moment the level is won.
+- Each piece shows a bit of the world's own picture, so a finished world is also a finished image.
+- Stars never lock anything. They are for pride.
+- Since a boss needs every piece of its world, no room may be a dead stop: hints can take anyone through, and a room
+  solved with hints gives its piece all the same.
+
+### 7.4 The level map
 
 **[Decided]** The levels sit on one long path that you scroll up and down, with a stretch for each dimension. You
 always see where you have been, where you are and that there is more ahead. The look is our own: the scrolling path
@@ -268,20 +317,21 @@ the world it runs through:
 | **The Deep** | The path lifts off the plane, climbs around great solids and passes behind them                             |
 | **The Open** | Pieces of the path fade out and return a little further on. Shapes along it swell and shrink as you scroll  |
 
-- **Rooms** are points of light on the path. Solved rooms glow and carry their stars, the next one pulses slowly, and
+- **Rooms** are points of light on the path. Solved rooms show their map piece, lit, and carry their stars, the next one pulses slowly, and
   the ones ahead are faint.
 - **Nova** rests on your newest room and travels to the next when you solve it.
-- **Borders** are walls right across the map, each with its Keeper and a crack. Beating the boss widens the crack, and
+- **Borders** are walls right across the map, each with its Keeper, a crack and the boss door, which fills in as pieces
+  are found. Beating the boss widens the crack, and
   the view pushes through into the next world. That first crossing is a big moment, so give it space.
 - **What lies past the border** shows only as a glimmer. The player should wonder.
 - **Bonus rooms** in 5D and up hang off the path on side threads.
 - **Opening the game** puts you at your newest room. When you scroll away, one small button brings you back.
-- **No gates but the puzzles:** no lives, no waiting, nothing to buy.
+- **Nothing but puzzles stands in the way:** no lives, no waiting, nothing to buy.
 - It works by finger, wheel and keyboard, and each room is a real button with its number and stars read out.
 - The path is built from data and drawn one stretch at a time, so it can grow from 50 rooms to 1000 without slowing
   down.
 
-### 7.4 Difficulty curve
+### 7.5 Difficulty curve
 
 **[Decided]** "Chill for the lower level and then tricky later on", in the owner's words. Easier rooms come
 before anything like the prototype's rooms 6 and 7.
@@ -323,7 +373,7 @@ so the player can breathe.
   least one spare switch.
 - **Reward the climb.** The first room after a boss is easy again.
 
-### 7.5 Hints
+### 7.6 Hints
 
 **[Decided]** When you have been stuck for a while, the hint button lights up. Nothing opens by itself: asking
 is the player's choice.
@@ -337,7 +387,7 @@ is the player's choice.
 - **When the room can't be finished** from where you are, the hint says so and offers undo.
 - A room solved with a hint still counts, and the next one opens.
 
-### 7.6 The road to a thousand
+### 7.7 The road to a thousand
 
 **[Proposed, for later]** The first 50 rooms are made by hand. After that, rooms are generated from rules, as
 Foldlands does for its daily maps ([foldlands.md](foldlands.md)):
@@ -347,27 +397,55 @@ Foldlands does for its daily maps ([foldlands.md](foldlands.md)):
 - It sorts the rest by difficulty: fewest switches, fewest moves, how many ideas, how many wrong turns.
 - How people do on the first 50 shows whether that sorting matches what feels hard.
 
+### 7.8 Free play
+
+**[Decided]** A separate mode beside the levels: one big open world where you can go anywhere and switch to any
+dimension. You start from a big world map.
+
+**[Proposed]**
+
+- **The fantasy:** the levels ask "can you?". Free play asks "what's over there?".
+- **One continuous place.** The Line, the Flat, the Deep and the Open are the same world seen in different ways, now
+  joined up. A thread on the ground in the Deep turns out to be the Line, with its people still on it.
+- **No limits.** Switches and moves aren't counted, and nothing can be lost.
+- **Reasons to wander:** small scenes with creatures from the story, hidden lights, shortcuts that exist in only one
+  dimension, and views worth stopping for.
+- **The world map** is this place seen from far away, with the parts you have visited lit. Tap a lit landmark to go
+  there.
+- **It unlocks after the first boss.** By then the player knows how to switch.
+- **Build it last.** It needs far more world, art and testing than any level, so the 50 levels come first and free play
+  reuses their pieces.
+
+One thing to settle: if free play opens after the first boss and allows every dimension, players meet 4D long before
+its gentle lessons. Either it opens with only the dimensions Nova has reached, or it opens later.
+
 ## 8. Art direction
 
 ### 8.1 Vision
 
-**[Decided]** Sci-fi, with clean lines, glowing shapes and the feel of deep space. The real game gets polished,
-high-quality graphics: "we will have the really nice graphics", in the owner's words. The prototype's rough look
-belongs to the prototype only. Don't carry it over.
+**[Decided]** Sci-fi, with clean lines, glowing shapes and the feel of deep space. The owner asked for graphics that
+feel "really realistic" and "really nice". Full realism is too heavy for a browser game, so the target is **polished,
+stylized art with high-fidelity light**: rich lighting, soft shadows and smooth animation. The look is our own. The
+prototype's rough look belongs to the prototype only. Don't carry it over.
 
-**[Proposed]** The picture to hold in mind: **a glass model of a thought, floating in the dark, lit from
-inside by you.** Few objects, perfectly made. Large areas of quiet, and one thing worth looking at.
+**[Proposed]** The picture to hold in mind: **a small living light in a vast, quiet, beautifully made place.** The
+realism is in how light behaves, not in how much detail there is: glass bends it, stone soaks it up, dust catches it.
+Few objects, perfectly made, and one thing worth looking at.
 
 ### 8.2 Style and materials
 
 **[Proposed]**
 
+- **Light and surface carry the realism.** Every material reacts to Nova's glow in its own way, and every object sits
+  on its shadow.
 - **Shapes** are pure geometry with fine bevels, so every edge catches a thin line of light. No panels, bolts
   or pipes: this is space as an idea, not a spaceship.
 - **Walls** are thick smoked glass. You sense what is behind them and still read them as solid.
 - **Platforms** are pale, matt stone-like slabs with a faint engraved grid, so steps can be counted by eye.
-- **Nova** is the one warm living thing: a soft, bright core inside a clear shell. The shell is a line, a square, a
-  cube or a cube within a cube, and it leans a little into each step.
+- **Nova** is the one warm living thing. Everything else is hard and still; he is soft and always moving a little. His
+  four forms are in 2.5.
+- **Creatures and Keepers** belong to their world: strokes on the Line, cut paper in the Flat, solid stone and glass in
+  the Deep.
 - **The goal** is a doorway of light that turns slowly.
 
 ### 8.3 Palette
@@ -378,7 +456,7 @@ inside by you.** Few objects, perfectly made. Large areas of quiet, and one thin
 | ---------------- | ---------------------------- | --------------------------------- |
 | Space            | Warm black, dusty green haze | Slow drift of fine dust           |
 | Platforms, walls | Bone white, smoked grey      | Matt slab, clear glass            |
-| You              | Ember orange                 | The only thing with a living glow |
+| Nova             | Ember orange                 | The only thing with a living glow |
 | Goal             | Pale mint                    | A slowly turning ring             |
 | Keys and locks   | Amber                        | Matching cut-out shapes           |
 | Hidden direction | Chalk white                  | Dashed outlines, never solid      |
@@ -390,7 +468,7 @@ inside by you.** Few objects, perfectly made. Large areas of quiet, and one thin
 
 ### 8.4 Lighting
 
-**[Proposed]** **You are the lamp.** Your light reaches only along the directions you have, so the light itself
+**[Proposed]** **Nova is the lamp.** His light reaches only along the directions he has, so the light itself
 teaches the dimension:
 
 - **1D:** it runs down the line and fades, which is why near things are bright and far things dim.
@@ -398,7 +476,8 @@ teaches the dimension:
 - **3D:** it fills the room, and slits cut bright blades through the glass.
 - **4D:** it touches what is about to enter your slice, so shapes begin to glimmer before they arrive.
 
-A soft, cool light from far away keeps every platform readable. The puzzle must never be lost in the dark.
+Shadows are soft and move with him, so his light also shows how far away things are. A soft, cool light from far away
+keeps every platform readable. The puzzle must never be lost in the dark.
 
 ### 8.5 How each dimension looks
 
@@ -430,17 +509,17 @@ What keeps it honest **[Proposed]**:
 and a tap skips it.
 
 - **Folding down.** The room takes a breath in. The direction you are losing closes like a fan, its light draws
-  back into you, and your shell flattens with a click of glass.
-- **Unfolding up.** A thin seam of light opens along the new direction. The room swings out of it, edges first,
+  back into Nova, and he flattens with it: figure to paper, paper to dot.
+- **Unfolding up.** Nova stretches first, as if waking. A thin seam of light opens along the new direction. The room swings out of it, edges first,
   then surfaces, then light, and dust drifts into the new space.
 - **Into 4D.** The camera holds still while everything else moves: shapes swell, slip through each other's
   places and settle. Outlines of the near slices linger as chalk dashes.
-- **No room to unfold.** The shell presses against what blocks it, that surface flares, and nothing is spent.
+- **No room to unfold.** Nova pushes against what blocks him, that surface flares, and nothing is spent.
 
 When you go down, whatever lies outside the new slice fades away. It must not be squashed onto the slice, which
 would show things that aren't there.
 
-Smaller moments **[Proposed]**: a ripple in the grid under each step, a key that dissolves into your core, a lock
+Smaller moments **[Proposed]**: a ripple in the grid under each step, a key that dissolves into Nova's glow, a lock
 that opens like an iris, and a solved room that unfolds once more by itself, just to be looked at.
 
 ### 8.7 Interface
@@ -453,7 +532,7 @@ that opens like an iris, and a solved room that unfolds once more by itself, jus
   this room doesn't use are dimmed.
 - **The fourth-direction strip** shows the room as a row of slices with yours marked. It appears only in 4D.
 - **The hint button** lights with a slow pulse when you are stuck. It never bounces or nags.
-- **The level map** has its own design in 7.3 and shares the game's light, glass and dust.
+- **The level map** has its own design in 7.4 and shares the game's light, glass and dust.
 - Text is plain and in sentence case. Buttons and the page frame use the site's shared controls.
 
 ### 8.8 Quality bar
@@ -462,10 +541,11 @@ that opens like an iris, and a solved room that unfolds once more by itself, jus
 
 - A still from any room should look good enough to hang on a wall, and a new player should be able to point at the
   way out of it.
-- It runs smoothly on a cheap phone. When it can't, dust goes first, then reflections, then glow. Shapes, edges
+- It runs smoothly on a cheap phone, with light baked into the rooms where it doesn't need to move. When it still can't
+  keep up, dust goes first, then reflections, then soft shadows. Shapes, edges
   and light on the path never go.
 - With reduced motion, the fold is a plain fade and nothing drifts.
-- Before all the rooms are built, one room is finished to this level and shown to the owner.
+- Before all the rooms are built, one room and Nova's four forms are finished to this level and shown to the owner.
 
 ## 9. Audio direction
 
@@ -473,6 +553,7 @@ that opens like an iris, and a solved room that unfolds once more by itself, jus
 
 - **Music grows with space.** 1D is a single held note. 2D adds a second voice. 3D opens into a full, slow chord
   with depth around it. 4D bends that chord, as if heard from inside.
+- **Nova** has a voice without words: small warm tones that grow richer in each world.
 - **The fold** is the signature sound: glass, breath and one low note. It falls going down and rises going up.
 - **Steps** are soft ticks, tuned to the music, with a pitch for each direction.
 - **Refusals** are a dull tap, never a buzzer.
@@ -539,11 +620,12 @@ axes grow fast, so bonus rooms should be small.
 1. The game's name. Then the route and the package name.
 2. Is the body rule in 4.2 right? The prototype uses it, but the owner hasn't been asked about the rule itself.
 3. Is 10 levels each for 1D, 2D and 3D and 20 for 4D the right split, and is there a daily room?
-4. Do the art direction in section 8 and the map in 7.3 match the picture in the owner's head?
+4. Do the art direction in section 8 and the map in 7.4 match the picture in the owner's head?
 5. Are the key in a slit and the 3D-only lock wanted?
 6. Do hints cost a star?
-7. Modes. The site's rule is that every game can be played without friends, and this one is solo first. Is a
+7. When does free play open, and with which dimensions? See 7.8.
+8. Modes. The site's rule is that every game can be played without friends, and this one is solo first. Is a
    private room or quick play wanted later, for example a race on the same room?
-8. Phone controls for the third and fourth directions, and swipe or joystick.
-9. Moving along axes 5 to 8 in bonus rooms.
-10. React Three Fiber or plain Three.js.
+9. Phone controls for the third and fourth directions, and swipe or joystick.
+10. Moving along axes 5 to 8 in bonus rooms.
+11. React Three Fiber or plain Three.js.
