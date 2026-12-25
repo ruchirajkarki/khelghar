@@ -682,6 +682,8 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     }
   }
 
+  private readonly lightList: Light[] = [];
+  private lightTurn = 0;
   private light(g: Game, dt: number, er: number, R: number) {
     const { rig } = g;
     const out = this.out;
@@ -749,7 +751,9 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     );
 
     // Loose lights go to whatever glows nearest.
-    const list: Light[] = [];
+    const list = this.lightList;
+    const again = this.lightTurn++ % 8 === 0;
+    if (again) list.length = 0;
     const eye = this.camera.position;
     const add = (at: readonly number[], colour: number, power: number, far: number) => {
       const d = Math.hypot(at[0] - this.p.x, at[1] - this.p.y, at[2] - this.p.z);
@@ -766,7 +770,7 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
       const l = len(p) || 1;
       return [p[0] * (1 + h / l), p[1] * (1 + h / l), p[2] * (1 + h / l)];
     };
-    if (dark > 0.3) {
+    if (again && dark > 0.3) {
       for (const p of this.lamps) add(lift(p, 1.9), 0xffb060, 26, 16);
       for (const e of g.embers) if (!e.got) add(lift(e.at, 0.8), 0xff6a20, 12, 10);
       for (const e of g.items)
@@ -787,7 +791,7 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
         add(lift(l, 1), 0xff5a18, 120, 34);
       }
     }
-    list.sort((a, b) => a.far - b.far);
+    if (again) list.sort((a, b) => a.far - b.far);
     const flash = this.flash.power > 0.5;
     this.spares.forEach((l, i) => {
       if (!l.visible) return;

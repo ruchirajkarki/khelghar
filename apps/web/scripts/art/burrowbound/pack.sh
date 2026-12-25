@@ -23,7 +23,7 @@ if [[ $what == *models* ]]; then
   squeeze digger 0.7
   squeeze worm 0.45
   squeeze works 0.7
-  squeeze grown 0.75 -slb
+  squeeze grown 0.58 -slb
 fi
 if [[ $what == *ground* ]]; then
   # Big colour only: at arm's length the small relief under it is enough.

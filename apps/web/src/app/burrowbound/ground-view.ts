@@ -81,6 +81,7 @@ export class GroundView {
 
   setQuality(q: Quality) {
     this.quality = q;
+    this.order.length = 0;
     this.growStale = true;
     for (const m of this.plain.values()) m.dispose();
     this.plain.clear();
@@ -208,25 +209,16 @@ export class GroundView {
     const g = this.ground;
     if (!g) return;
     const far = this.quality.far;
-    const cx = Math.floor((eye[0] / CELL + HALF) / BLOCK);
-    const cy = Math.floor((eye[1] / CELL + HALF) / BLOCK);
-    const cz = Math.floor((eye[2] / CELL + HALF) / BLOCK);
-    const reach = Math.ceil(far / BLOCK_M);
-    this.order.length = 0;
-    for (let z = cz - reach; z <= cz + reach; z++)
-      for (let y = cy - reach; y <= cy + reach; y++)
-        for (let x = cx - reach; x <= cx + reach; x++) {
-          if (x < 1 || y < 1 || z < 1 || x >= SIDE - 1 || y >= SIDE - 1 || z >= SIDE - 1) continue;
-          const mx = ((x + 0.5) * BLOCK - HALF) * CELL;
-          const my = ((y + 0.5) * BLOCK - HALF) * CELL;
-          const mz = ((z + 0.5) * BLOCK - HALF) * CELL;
-          const d = Math.hypot(mx - eye[0], my - eye[1], mz - eye[2]);
-          if (d > far + BLOCK_M * 0.6) continue;
-          const e = Math.hypot(mx - at[0], my - at[1], mz - at[2]);
-          this.order.push({ key: blockKey(x, y, z), x, y, z, d: Math.min(d, e) });
-        }
-    this.order.sort((a, b) => a.d - b.d);
-
+    // The list of blocks is only made again after moving a little way.
+    if (
+      this.order.length === 0 ||
+      Math.hypot(eye[0] - this.listAt[0], eye[1] - this.listAt[1], eye[2] - this.listAt[2]) > 3 ||
+      Math.hypot(at[0] - this.listFor[0], at[1] - this.listFor[1], at[2] - this.listFor[2]) > 3
+    ) {
+      this.listAt = [eye[0], eye[1], eye[2]];
+      this.listFor = [at[0], at[1], at[2]];
+      this.list(eye, at, far);
+    }
     // Ask for land that isn't there yet, nearest first.
     for (const o of this.order) {
       if (this.waiting.size >= 14) break;
@@ -302,6 +294,29 @@ export class GroundView {
       if (s.lava) s.lava.visible = on;
     }
     this.grow(eye);
+  }
+
+  private listAt: V3 = [1e9, 0, 0];
+  private listFor: V3 = [1e9, 0, 0];
+  private list(eye: V3, at: V3, far: number) {
+    const cx = Math.floor((eye[0] / CELL + HALF) / BLOCK);
+    const cy = Math.floor((eye[1] / CELL + HALF) / BLOCK);
+    const cz = Math.floor((eye[2] / CELL + HALF) / BLOCK);
+    const reach = Math.ceil(far / BLOCK_M);
+    this.order.length = 0;
+    for (let z = cz - reach; z <= cz + reach; z++)
+      for (let y = cy - reach; y <= cy + reach; y++)
+        for (let x = cx - reach; x <= cx + reach; x++) {
+          if (x < 1 || y < 1 || z < 1 || x >= SIDE - 1 || y >= SIDE - 1 || z >= SIDE - 1) continue;
+          const mx = ((x + 0.5) * BLOCK - HALF) * CELL;
+          const my = ((y + 0.5) * BLOCK - HALF) * CELL;
+          const mz = ((z + 0.5) * BLOCK - HALF) * CELL;
+          const d = Math.hypot(mx - eye[0], my - eye[1], mz - eye[2]);
+          if (d > far + BLOCK_M * 0.6) continue;
+          const e = Math.hypot(mx - at[0], my - at[1], mz - at[2]);
+          this.order.push({ key: blockKey(x, y, z), x, y, z, d: Math.min(d, e) });
+        }
+    this.order.sort((a, b) => a.d - b.d);
   }
 
   private around(g: Ground, x: number, y: number, z: number) {
@@ -384,6 +399,7 @@ export class GroundView {
     }
     this.shown.clear();
     this.waiting.clear();
+    this.order.length = 0;
     this.growStale = true;
     for (const m of this.pools.values()) m.count = 0;
     if (this.shell) {
