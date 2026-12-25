@@ -96,7 +96,7 @@ export const CREDITS: CreditSection[] = [
   {
     title: "Art, music and fonts",
     intro:
-      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. One voice in First Contact and the sounds of Echolight, Foldlands, Party Line, Five of Me, Wobblekin, Swingback, Half a Coaster, Slipaway, Tin Tide, Sandhook and High Pressure start from recordings; all are listed below. The site bundles the fonts below, so Nepali and English text look the same on every device.",
+      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. One voice in First Contact and the sounds of Echolight, Foldlands, Party Line, Five of Me, Wobblekin, Swingback, Half a Coaster, Slipaway, Tin Tide, Sandhook, High Pressure and Knockdeep start from recordings; all are listed below. The site bundles the fonts below, so Nepali and English text look the same on every device.",
     items: [
       {
         id: "first-contact-voice",
@@ -312,6 +312,36 @@ export const CREDITS: CreditSection[] = [
         licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
         sourceUrl: "https://polyhaven.com/",
         note: "Poly Haven: bark_brown_02, bark_willow, forrest_ground_01, brown_mud_03, mossy_rock, palm_tree_bark and six skies. ambientCG: Moss002, LeafSet015, LeafSet022 to LeafSet025, Leaf001, Leaf003, Foliage001. Changed: tinted, evened out, pressed together into sprigs and ferns, compressed. The gibbons, the giant, the bird and everything to swing on were modelled for Khelghar.",
+      },
+      {
+        id: "burrowbound-ground",
+        name: "Excavated Soil Wall, Cliff Side, Sand 01, Dark Rock, Dark Rock 02, Rock Face 03, Rocks Ground 08, Sandstone Cracks, Cobblestone Floor 01, Leafy Grass, Snow 02, Rusty Metal 02, Bark Brown 02 and Brown Planks 09",
+        by: "Poly Haven",
+        usedIn: "Soil, stone, snow, brick, bone and wood in Knockdeep",
+        license: "CC0 1.0",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://polyhaven.com/textures",
+        note: "Changed: evened out, recoloured, made smaller and packed.",
+      },
+      {
+        id: "burrowbound-ice",
+        name: "Ice 003, Rock 058 and Lava 004",
+        by: "Lennart Demes, ambientCG",
+        usedIn: "Ice, crystal and lava in Knockdeep",
+        license: "CC0 1.0",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://ambientcg.com/",
+        note: "Changed: evened out, recoloured, made smaller and packed.",
+      },
+      {
+        id: "burrowbound-sounds",
+        name: "Big diesel engine, Drill, Pneumatic jackhammer, Grinding Metal Gate, Cracking ice, Hiss of steam train, Big broth in a pot, Small dam, Zombie, Manual chain hoist, Heavy chain, Anvil, Falling sheet steel bar, Explosion, Fall of Stone, Tombstone: Opening, Wheelbarrow of limestone, Footsteps on gravels, Splash, Whistling of the Wind, Cave, Water bubbles, Heartbeat, Train Whistle and Whoosh",
+        by: "Joseph Sardin, BigSoundBank",
+        usedIn: "Every sound in Knockdeep",
+        license: "CC0 1.0",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://bigsoundbank.com/",
+        note: "Changed: cut, slowed or sped up, layered, filtered and levelled. The full list is in apps/web/scripts/art/burrowbound/sounds.py.",
       },
       {
         id: "font-mukta",

@@ -252,6 +252,16 @@ export const GAMES: GameInfo[] = [
     tags: ["solo", "daily", "puzzle"],
   },
   {
+    slug: "burrowbound",
+    name: "Knockdeep",
+    tagline:
+      "Drive a drilling machine through a small planet, any way you like. Dig out your crew, and mind what you let in behind you.",
+    status: "playable",
+    players: "1 player, with a new planet every day",
+    emoji: "⛏️",
+    tags: ["solo", "arcade", "daily"],
+  },
+  {
     slug: "chiya",
     name: "Chiya Pasal",
     tagline: "Grow a roadside tea stall into a café. Your stoves keep brewing while you're away.",
@@ -477,6 +487,7 @@ export const isPlayable = (slug: string) => PLAYABLE.has(slug);
  */
 export const COUNTED_AT_START: ReadonlySet<string> = new Set([
   "akshar",
+  "burrowbound",
   "chiya",
   "chungi",
   "echolight",

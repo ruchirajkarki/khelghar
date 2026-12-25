@@ -47,6 +47,7 @@
     "@khelghar/word-puzzle": "workspace:*",
     "@khelghar/ping": "workspace:*",
     "@khelghar/pottery": "workspace:*",
+    "@khelghar/burrowbound": "workspace:*",
     "@khelghar/safari": "workspace:*",
     "@khelghar/slipaway": "workspace:*",
     "@khelghar/lobby": "workspace:*",
