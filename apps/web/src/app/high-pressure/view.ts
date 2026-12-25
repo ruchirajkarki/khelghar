@@ -1341,7 +1341,11 @@ void main() {
       Math.round(V.z / step) * step,
     );
     this.nearShade.look(V, this.sun, span, 40);
-    shoot(this.nearShade);
+    if (place.scene) {
+      // From across the bay nobody can see the shadow of someone so small.
+      r.setRenderTarget(this.nearShade.target);
+      r.clear();
+    } else shoot(this.nearShade);
     r.setRenderTarget(target);
     r.render(this.scene, this.camera);
     this.frustum.setFromProjectionMatrix(
