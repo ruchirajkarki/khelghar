@@ -96,7 +96,7 @@ export const CREDITS: CreditSection[] = [
   {
     title: "Art, music and fonts",
     intro:
-      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. One voice in First Contact and the sounds of Echolight, Foldlands, Party Line, Five of Me, Wobblekin, Swingback, Half a Coaster, Slipaway, Tin Tide and Sandhook start from recordings; all are listed below. The site bundles the fonts below, so Nepali and English text look the same on every device.",
+      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. One voice in First Contact and the sounds of Echolight, Foldlands, Party Line, Five of Me, Wobblekin, Swingback, Half a Coaster, Slipaway, Tin Tide, Sandhook and High Pressure start from recordings; all are listed below. The site bundles the fonts below, so Nepali and English text look the same on every device.",
     items: [
       {
         id: "first-contact-voice",
@@ -408,6 +408,26 @@ export const CREDITS: CreditSection[] = [
         licenseUrl: "https://www.nasa.gov/nasa-brand-center/images-and-media/",
         sourceUrl: "https://svs.gsfc.nasa.gov/4720/",
         note: "Changed: the near side cut from the colour map and brightened.",
+      },
+      {
+        id: "high-pressure-sounds",
+        name: "Recordings of water, fire, glass, wood, fireworks, a steam train, rain, cats and a waltz from freesound.org",
+        by: "ahriik (508110), florianreichelt (563764), NickTimesAudio (494827), Seth_Makes_Sounds (852533), Iamgiorgio (371715), Nox_Sound (698306), roachpowder (170235), bassimat (862443), tcrocker68 (235597), Za-Games (540451), mrspivey (805170), 5plus5equalspatata (648134), Zeinel-2-and-Hope-sounds-3 (788380), sukondi (553886), discofield (711656), craigsmith (487128), steeltowngaming (537737), davidnagel (695848), Lupsi (448018), Ineedfreesoundeffectspls (877612), HenKonen (757186), Techienanna (396551), soundjoao (329962), AudioPapkin (816649), LukaCafuka (750683), magnuswaker (543540), Kinoton (455547), j1987 (140723), craigsmith (675769), zepurple (540276), ssierra1202 (391945), craigsmith (479511), geoffvt (803178), Bidone (71778), DangerLaef (692542), henner1964 (699979), Monkey Pants (409403), FlatHill (237732), MieliTietty (826247), Fission9 (521590), Lottjonn (564873), measly_whelp (710650), el_boss (751702), qubodup (861827), Rvgerxini (505061), coalcon (636075), Nox_Sound (752709), miuziqa (858309), CarloVan19 (367329), SEF7 (701327), SEF7 (701326), gis_sweden (425140), KalanaJ (763619), msalvado (509524), qubodup (802593), qubodup (802595), nathanaellentz (636576), jhumbucker (250541)",
+        usedIn: "High Pressure (every sound)",
+        license: "CC0 1.0 (each one, checked on its own page)",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://freesound.org/",
+        note: "Changed: cut, filtered, slowed or sped up, layered and looped. Any of them opens at freesound.org/s/ and its number. The script that cuts them is apps/web/scripts/art/high-pressure/sounds.py.",
+      },
+      {
+        id: "high-pressure-surfaces",
+        name: "24 scanned surfaces and five skies",
+        by: "Poly Haven",
+        usedIn: "High Pressure (brick, stone, wood, metal, cloth and other surfaces, and the sky)",
+        license: "CC0 1.0",
+        licenseUrl: "https://polyhaven.com/license",
+        sourceUrl: "https://polyhaven.com/",
+        note: "Changed: made smaller, evened out and mostly drained of colour so they can be painted. The names are in surfaces.py and skies.py in apps/web/scripts/art/high-pressure. All models, flames and smoke are our own.",
       },
       {
         id: "foldlands-sounds",

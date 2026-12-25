@@ -1,0 +1,20 @@
+{
+  "name": "@khelghar/high-pressure",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "High Pressure rules: the jet, flying, fire, people, places, daily alarms and the pilots that prove every place can be won. Pure TypeScript, deterministic.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "mutate": "stryker run ../../stryker.config.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^4"
+  }
+}

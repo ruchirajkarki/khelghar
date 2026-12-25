@@ -25,6 +25,7 @@ before changing the game, and update the doc in the same change.
 | Foldlands                             | [foldlands.md](foldlands.md)               | Playable                |
 | Chungi                                | [chungi.md](chungi.md)                     | Playable                |
 | Momo Shop Rush                        | [momo-shop.md](momo-shop.md)               | Playable                |
+| High Pressure (small firefighter)     | [high-pressure.md](high-pressure.md)       | Playable                |
 | Mokshapat (snakes and ladders)        | [mokshapat.md](mokshapat.md)               | Playable                |
 | Lakhe chase (festival tag)            | [lakhe-chase.md](lakhe-chase.md)           | Playable                |
 | Swingback (swing across a giant)      | [swingback.md](swingback.md)               | Playable                |
