@@ -116,7 +116,10 @@ export class CampView {
       mesh.position.set(MID + x, at(x, z) - sink, MID + z);
       mesh.rotation.y = -yaw;
       mesh.scale.setScalar(size);
-      mesh.castShadow = mesh.receiveShadow = true;
+      // Small things on the ground needn't be drawn twice.
+      mesh.castShadow =
+        !/^(spike|bowl|comb|lens|bell|flute|spur|tooth|tile|chime|eyelash|jar|cairn)$/.test(name);
+      mesh.receiveShadow = true;
       this.group.add(mesh);
       return mesh;
     };
@@ -223,9 +226,9 @@ export class CampView {
 
     // Palms, thicker each time you come home.
     const r = random(77);
-    const palms = 5 + Math.min(7, count) + (progress.ended ? 5 : 0);
+    const palms = 5 + Math.min(5, count) + (progress.ended ? 4 : 0);
     const trunks = new InstancedMesh(camp.get("palm") as never, skin, palms);
-    const fronds = new InstancedMesh(camp.get("frond") as never, skin, palms * 8);
+    const fronds = new InstancedMesh(camp.get("frond") as never, skin, palms * 7);
     let k = 0;
     for (let i = 0; i < palms; i++) {
       const t = i * 2.399 + 3.4;
@@ -242,8 +245,8 @@ export class CampView {
       m.compose(a, q, b.setScalar(size));
       trunks.setMatrixAt(i, m);
       const crown = new Vector3(1.35, 6.6, 0.1).applyMatrix4(m);
-      for (let j = 0; j < 8; j++) {
-        q.setFromAxisAngle(Y, (j / 8) * Math.PI * 2 + yaw + (j % 2) * 0.2);
+      for (let j = 0; j < 7; j++) {
+        q.setFromAxisAngle(Y, (j / 7) * Math.PI * 2 + yaw + (j % 2) * 0.2);
         const droop = new Quaternion().setFromAxisAngle(b.set(0, 0, 1), 0.25 - (j % 3) * 0.3);
         m.compose(crown, q.multiply(droop), b.setScalar(size * (0.95 + r() * 0.25)));
         fronds.setMatrixAt(k++, m);
@@ -265,7 +268,7 @@ export class CampView {
       beast.mood = "free";
       const creature = new Creature(got.source, got.material, id);
       // Too far off for the shadow map, which stays close round the camp.
-      creature.mesh.castShadow = out < 38;
+      creature.mesh.castShadow = out < 35;
       this.beasts.push({ beast, creature });
       this.group.add(creature.mesh);
     }

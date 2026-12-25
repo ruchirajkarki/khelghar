@@ -244,7 +244,9 @@ export class Sand {
           sand = mix(sand, uDeep * 0.92, stirred * 0.3);
           // Darker, heavier grains gather in the troughs.
           sand *= 1.0 - 0.16 * smoothstep(0.1, -0.5, rip.x) * calm;
-          sand = mix(sand, uSand * 1.08, loose * 0.6);
+          // Soft sand has flowed: long lazy folds, darker where it dips, and no ripples to speak of.
+          float flow = ns(vec2(vAt.x * 0.05 + ns(vAt.xz * 0.03) * 4.0, vAt.z * 0.11));
+          sand = mix(sand, mix(uDeep, uSand, 0.35 + 0.75 * smoothstep(0.15, 0.8, flow)), loose * 0.85);
           if (uCliff > 0.5) {
             float wall = smoothstep(0.22, 0.42, steep);
             float bed = ns(vec2(vAt.y * 1.7 + ns(vAt.xz * 0.12) * 3.0, 1.0)) * 0.6 + ns(vec2(vAt.y * 6.0, vAt.x * 0.05)) * 0.4;
@@ -290,7 +292,7 @@ export class Sand {
               float gl = hs(gc);
               vec3 facet = normalize(bump + (vec3(hs(gc + 1.3), hs(gc + 2.9), hs(gc + 4.1)) - 0.5) * 1.1);
               float hit = pow(max(dot(facet, normalize(look + uSun)), 0.0), 180.0);
-              outgoingLight += uGlow * hit * step(0.8, gl) * 2.2 * sunShade * (1.0 - smoothstep(14.0, 40.0, far));
+              outgoingLight += uGlow * hit * step(0.93, gl) * 2.2 * sunShade * (1.0 - smoothstep(14.0, 40.0, far));
             }
           #endif
           // Light creeps through a crest towards you when the sun is behind it.
