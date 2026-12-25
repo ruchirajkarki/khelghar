@@ -96,7 +96,7 @@ const DOORS: { a: AreaId; b: AreaId; at: [number, number, number]; far: number; 
   { a: "hall", b: "kitchen", at: [16.1, 0.5, 2.6], far: 2.2 },
   { a: "hall", b: "shop", at: [16.1, 1, 9.7], far: 8, tag: "door-shop" },
   { a: "hall", b: "vents", at: [14, 5.1, 4], far: 1.6, tag: "grille-hall" },
-  { a: "kitchen", b: "vents", at: [22, 3.2, 1], far: 1.5 },
+  { a: "kitchen", b: "vents", at: [22, 2.6, 1], far: 1 },
   { a: "kitchen", b: "penguins", at: [26.1, 1.3, 5.5], far: 6, tag: "hatch" },
   { a: "vents", b: "penguins", at: [33.6, 5, 4], far: 1.3 },
   { a: "vents", b: "shop", at: [22, 4, 11], far: 1.5, tag: "grille-shop" },
@@ -422,12 +422,14 @@ export class Stage {
         mat = bakedMaterial(shared, { kind: "walls", light });
         materials.push(mat);
         (mat.userData.own.uBakeGain as { value: number }).value = GAIN[area];
-        (mat.userData.own.uLeast as { value: number }).value = area === "vents" ? 0.2 : 0.012;
+        (mat.userData.own.uLeast as { value: number }).value =
+          area === "vents" ? 0.2 : area === "tank" ? 0.03 : 0.015;
       } else if (name === "detail") {
         mat = bakedMaterial(shared, { kind: "detail" });
         materials.push(mat);
         (mat.userData.own.uBakeGain as { value: number }).value = GAIN[area];
-        (mat.userData.own.uLeast as { value: number }).value = area === "vents" ? 0.2 : 0.012;
+        (mat.userData.own.uLeast as { value: number }).value =
+          area === "vents" ? 0.2 : area === "tank" ? 0.03 : 0.015;
       } else mat = name === "glow" ? this.glow : name === "signs" ? this.signs : this.glass;
       m.material = mat;
       m.matrixAutoUpdate = false;

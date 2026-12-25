@@ -83,7 +83,7 @@ export function makeErrand(seed: number): Errand {
 export const errandFor = (day: string) => makeErrand(errandNumber(day) + 1000);
 
 /** Seconds: under the first is gold, under the second silver. */
-export const PAR = { gold: 75, silver: 130 };
+export const PAR = { gold: 90, silver: 160 };
 
 export interface ErrandScore {
   seconds: number;

@@ -272,7 +272,7 @@ export function SlipawayGame() {
       v.style.opacity = q ? "1" : "0";
       if (q) {
         const w = host.current?.clientWidth ?? 400;
-        v.style.transform = `translate(${Math.min(w - 110, Math.max(110, q.x)).toFixed(1)}px, ${Math.max(76, q.y).toFixed(1)}px) translate(-50%, -100%)`;
+        v.style.transform = `translate(${Math.min(w - 110, Math.max(110, q.x)).toFixed(1)}px, ${Math.max(matchMedia("(pointer: coarse)").matches ? 168 : 76, q.y).toFixed(1)}px) translate(-50%, -100%)`;
       }
     }
     if (playing && !counted.current && (c.mx || c.my || c.held.jump)) {
