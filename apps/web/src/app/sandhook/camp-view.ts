@@ -37,6 +37,8 @@ import { clothMaterial, type Shapes, shapesOf } from "./things";
 import { skinned, type View } from "./view";
 
 const MID = WORLD / 2;
+/** Leaves to a palm. */
+const FRONDS = 7;
 const m = new Matrix4();
 const q = new Quaternion();
 const a = new Vector3();
@@ -67,6 +69,12 @@ export class CampView {
   private group = new Group();
   private beasts: { beast: Beast; creature: Creature }[] = [];
   private person: Person | null = null;
+  private palms: {
+    trunks: InstancedMesh;
+    fronds: InstancedMesh;
+    trunk: Float32Array;
+    frond: Float32Array;
+  } | null = null;
   private fire: PointLight | null = null;
   private water: Mesh<CircleGeometry, ShaderMaterial> | null = null;
   private time = 0;
@@ -228,7 +236,7 @@ export class CampView {
     const r = random(77);
     const palms = 5 + Math.min(5, count) + (progress.ended ? 4 : 0);
     const trunks = new InstancedMesh(camp.get("palm") as never, skin, palms);
-    const fronds = new InstancedMesh(camp.get("frond") as never, skin, palms * 7);
+    const fronds = new InstancedMesh(camp.get("frond") as never, skin, palms * FRONDS);
     let k = 0;
     for (let i = 0; i < palms; i++) {
       const t = i * 2.399 + 3.4;
@@ -245,8 +253,8 @@ export class CampView {
       m.compose(a, q, b.setScalar(size));
       trunks.setMatrixAt(i, m);
       const crown = new Vector3(1.35, 6.6, 0.1).applyMatrix4(m);
-      for (let j = 0; j < 7; j++) {
-        q.setFromAxisAngle(Y, (j / 7) * Math.PI * 2 + yaw + (j % 2) * 0.2);
+      for (let j = 0; j < FRONDS; j++) {
+        q.setFromAxisAngle(Y, (j / FRONDS) * Math.PI * 2 + yaw + (j % 2) * 0.2);
         const droop = new Quaternion().setFromAxisAngle(b.set(0, 0, 1), 0.25 - (j % 3) * 0.3);
         m.compose(crown, q.multiply(droop), b.setScalar(size * (0.95 + r() * 0.25)));
         fronds.setMatrixAt(k++, m);
@@ -255,6 +263,12 @@ export class CampView {
     trunks.castShadow = fronds.castShadow = true;
     trunks.frustumCulled = fronds.frustumCulled = false;
     this.group.add(trunks, fronds);
+    this.palms = {
+      trunks,
+      fronds,
+      trunk: trunks.instanceMatrix.array.slice() as Float32Array,
+      frond: fronds.instanceMatrix.array.slice() as Float32Array,
+    };
 
     // Your friends.
     for (const id of freed) {
@@ -333,8 +347,37 @@ export class CampView {
       cam.fov = fov;
       cam.updateProjectionMatrix();
     }
+    cam.updateMatrixWorld();
+    this.thin();
     view.renderer.toneMappingExposure = LOOKS.camp.exposure;
     view.draw(land, MID + 2, land.height(MID, MID), MID + 8, dt);
+  }
+
+  /** Only the palms in the picture, or close to its edge, are drawn. */
+  private thin() {
+    const { palms, view } = this;
+    if (!palms) return;
+    const cam = view.camera;
+    const look = cam.getWorldDirection(a);
+    const flat = Math.hypot(look.x, look.z);
+    const half = Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect) + 0.12;
+    let n = 0;
+    for (let i = 0; i * 16 < palms.trunk.length; i++) {
+      const x = palms.trunk[i * 16 + 12] - cam.position.x;
+      const z = palms.trunk[i * 16 + 14] - cam.position.z;
+      const far = Math.hypot(x, z);
+      const off = Math.acos(Math.min(1, (x * look.x + z * look.z) / (far * flat)));
+      if (off > half + 5 / Math.max(8, far)) continue;
+      palms.trunks.instanceMatrix.array.set(palms.trunk.subarray(i * 16, i * 16 + 16), n * 16);
+      palms.fronds.instanceMatrix.array.set(
+        palms.frond.subarray(i * 16 * FRONDS, (i + 1) * 16 * FRONDS),
+        n * 16 * FRONDS,
+      );
+      n++;
+    }
+    palms.trunks.count = n;
+    palms.fronds.count = n * FRONDS;
+    palms.trunks.instanceMatrix.needsUpdate = palms.fronds.instanceMatrix.needsUpdate = true;
   }
 
   dispose() {

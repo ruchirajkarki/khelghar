@@ -76,6 +76,8 @@ export class Posts {
   private kinds: Kind[] = [];
   private cx = Number.NaN;
   private cz = Number.NaN;
+  private fx = 0;
+  private fz = 0;
   private far: number;
   /** Ruins come up out of the sand when the wind turns: 0 buried, 1 out. */
   risen = 1;
@@ -109,8 +111,15 @@ export class Posts {
     }
   }
 
-  update(land: Land, x: number, z: number, force = false) {
-    if (!force && Math.hypot(x - this.cx, z - this.cz) < 12) return;
+  /** `look` is the way the camera faces: far things behind it aren't drawn at all. */
+  update(land: Land, x: number, z: number, look: { x: number; z: number }, force = false) {
+    const flat = Math.hypot(look.x, look.z) || 1;
+    const fx = look.x / flat;
+    const fz = look.z / flat;
+    const turned = fx * this.fx + fz * this.fz < 0.97;
+    if (!force && !turned && Math.hypot(x - this.cx, z - this.cz) < 12) return;
+    this.fx = fx;
+    this.fz = fz;
     this.cx = x;
     this.cz = z;
     for (const k of this.kinds) {
@@ -123,6 +132,7 @@ export class Posts {
         const far = Math.hypot(dx, dz);
         const reach = post.kind === "rib" || post.kind === "tower" ? this.far : this.far * 0.7;
         if (post.gone || far > reach) continue;
+        if (far > 66 && dx * fx + dz * fz < far * 0.24) continue;
         if (far < 62) k.close = n + 1;
         const o = Math.abs(odd);
         const bar = post.lean === 2;

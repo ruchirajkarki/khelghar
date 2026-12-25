@@ -185,7 +185,7 @@ export class Sand {
           float hs(vec2 p){ p = mod(p, 283.0); p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
           float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
             return mix(mix(hs(i), hs(i+vec2(1,0)), f.x), mix(hs(i+vec2(0,1)), hs(i+vec2(1,1)), f.x), f.y); }
-          float sunShade; float glassy; float stirred; float steep;`,
+          float sunShade; float glassy; float stirred; float steep; float deepDown = 0.0;`,
         )
         .replace(
           "#include <color_fragment>",
@@ -250,7 +250,10 @@ export class Sand {
           if (uCliff > 0.5) {
             float wall = smoothstep(0.22, 0.42, steep);
             float bed = ns(vec2(vAt.y * 1.7 + ns(vAt.xz * 0.12) * 3.0, 1.0)) * 0.6 + ns(vec2(vAt.y * 6.0, vAt.x * 0.05)) * 0.4;
-            sand = mix(sand, mix(vec3(0.30, 0.13, 0.07), vec3(0.62, 0.36, 0.2), bed), wall);
+            // The way down goes dark, or it isn't a drop.
+            float drop = smoothstep(6.0, -34.0, vAt.y);
+            sand = mix(sand, mix(vec3(0.24, 0.09, 0.05), vec3(0.72, 0.40, 0.22), smoothstep(0.2, 0.8, bed)), wall) * (1.0 - 0.86 * drop);
+            deepDown = max(wall, drop);
             bump = normalize(bump + vec3(ns(vAt.yz * 1.3) - 0.5, bed - 0.5, ns(vAt.yx * 1.3) - 0.5) * wall * 0.9);
           }
           if (glassy > 0.0) {
@@ -302,7 +305,7 @@ export class Sand {
           vec2 w = vec2(dot(vAt.xz, vec2(0.94, 0.34)), dot(vAt.xz, vec2(-0.34, 0.94)));
           float snake = ns(vec2(w.x * 0.045 - uTime * 0.62, w.y * 0.32 + ns(vec2(w.x * 0.03 - uTime * 0.3, w.y * 0.05)) * 3.0));
           snake = smoothstep(0.62, 0.95, snake) * smoothstep(3.0, 14.0, far) * (1.0 - smoothstep(120.0, 420.0, far));
-          outgoingLight = mix(outgoingLight, mix(uHaze, uGlow, 0.25) * (0.55 + 0.45 * sunShade), snake * uWind * (1.0 - glassy));
+          outgoingLight = mix(outgoingLight, mix(uHaze, uGlow, 0.25) * (0.55 + 0.45 * sunShade), snake * uWind * (1.0 - glassy) * (1.0 - deepDown));
           // Night sand glows where it has been stirred.
           float lit = stirred * stirred * (0.25 + 0.75 * smoothstep(-0.35, 0.45, rip.x + rip.y * 0.4)) * (0.45 + 0.9 * ns(vAt.xz * 1.7 + uTime * 0.12));
           outgoingLight += mix(vec3(0.02, 0.24, 0.32), vec3(0.16, 0.72, 0.70), lit) * uShine * lit * 0.85;

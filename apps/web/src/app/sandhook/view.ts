@@ -60,6 +60,7 @@ import { Trails } from "./trails";
 const a = new Vector3();
 const b = new Vector3();
 const c = new Vector3();
+const toward = new Vector3();
 const m = new Matrix4();
 const n = new Matrix4();
 const q = new Quaternion();
@@ -687,14 +688,14 @@ export class View {
       case "hit":
         this.shake(0.8);
         grains.puff(14, me, 0, 2, 0, 9, 3);
-        this.posts?.update(land, me.x, me.z, true);
+        this.posts?.update(land, me.x, me.z, this.facing(), true);
         break;
       case "past":
         if (e.kind === "gate") {
           this.shake(0.7);
           grains.puff(16, me, 8, 3, 0, 9, 3);
           grains.throw(40, me, 14, 6, 0, 12, 0.34, 1.4);
-          this.posts?.update(land, me.x, me.z, true);
+          this.posts?.update(land, me.x, me.z, this.facing(), true);
         }
         break;
       case "wake":
@@ -1311,13 +1312,13 @@ export class View {
       if (this.posts.risen < 1) {
         // The wind turns, and there are roofs.
         this.posts.risen = Math.min(1, ride.time / 11);
-        this.posts.update(ride.land, me.x, me.z, true);
+        this.posts.update(ride.land, me.x, me.z, this.facing(), true);
         if (Math.random() < 0.5) {
           a.set(me.x + 40 + Math.random() * 90, 0, me.z + (Math.random() - 0.5) * 150);
           a.y = ride.land.height(a.x, a.z);
           this.grains.puff(1, a, -5, 1.5, 2, 6, 6, 0.4, 3);
         }
-      } else this.posts.update(ride.land, me.x, me.z);
+      } else this.posts.update(ride.land, me.x, me.z, this.facing());
     }
     if (ride.land.spec.style === "storm" && dt > 0) {
       for (let i = 0; i < 2; i++) {
@@ -1336,6 +1337,11 @@ export class View {
     }
     if (paint) this.draw(ride.land, me.x, me.y, me.z, dt);
     else this.grains.step(dt, 3, 1.4);
+  }
+
+  /** The way the camera looks. */
+  facing(): Vector3 {
+    return this.camera.getWorldDirection(toward);
   }
 
   /** The last part of any frame: trails, light, and the draw itself. */

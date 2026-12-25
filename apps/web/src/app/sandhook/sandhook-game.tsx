@@ -201,6 +201,12 @@ export function SandhookGame() {
 
   useEffect(() => engine.current?.sounds.mute(soundOn), [soundOn]);
 
+  // The whole picture in view once there is one: under the page's heading, its buttons and the place for a thumb are cut off.
+  const shown = screen !== "loading";
+  useEffect(() => {
+    if (shown) host.current?.parentElement?.scrollIntoView({ block: "nearest" });
+  }, [shown]);
+
   // The opening line, and the title the first time, clear themselves.
   useEffect(() => {
     if (!line) return;
