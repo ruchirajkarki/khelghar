@@ -371,7 +371,7 @@ export class Stage {
     const { battle } = this;
     if (!battle) return;
     this.steer(gap);
-    this.left = Math.min(this.left + gap * this.pace, 0.1);
+    this.left = Math.min(this.left + gap * this.pace, 0.2);
     let n = 0;
     const from = performance.now();
     while (this.left >= STEP) {
@@ -649,18 +649,18 @@ export class Stage {
     this.look.z += (tz - this.look.z) * k;
     this.turn += (this.wantTurn - this.turn) * (now ? 1 : 1 - Math.exp(-dt * 7));
     // Step back when the fleet spreads out, so nobody is cut off at the side.
-    let spread = 0;
-    for (const s of battle.ships)
-      if (
-        (s.side === "tin" || (s.side === "pirate" && s.body.z > z - 9)) &&
-        !s.body.sunk &&
-        !s.gone
-      )
-        spread = Math.max(spread, Math.abs(s.body.x - this.look.x) + s.spec.hull.long * 0.35);
-    const reach = Math.tan((camera.fov * Math.PI) / 360) * camera.aspect * 15;
-    const room = Math.min(1.5, Math.max(1, spread / reach));
+    const slope = Math.tan((camera.fov * Math.PI) / 360) * camera.aspect;
+    const base = wide ? 11.2 : 14;
+    let need = base;
+    for (const s of battle.ships) {
+      if (s.side === "none" || s.body.sunk || s.gone || s.home) continue;
+      if (s.side === "pirate" && Math.abs(s.body.z - z) > 9) continue;
+      const off = Math.abs(s.body.x - this.look.x) + s.spec.hull.long * 0.3;
+      need = Math.max(need, (off / slope) * 0.94 + s.body.z - this.look.z);
+    }
+    const room = Math.min(1.55, need / base);
     this.far += (room - this.far) * (now ? 1 : 1 - Math.exp(-dt * 0.9));
-    const back = (wide ? 11.2 : 14) * this.zoom * this.far;
+    const back = base * this.zoom * this.far;
     const high = (wide ? 5.4 : 7.9) * this.zoom * (0.35 + 0.65 * this.far);
     const a = this.turn;
     this.eye.set(this.look.x + Math.sin(a) * back, high, this.look.z + Math.cos(a) * back);

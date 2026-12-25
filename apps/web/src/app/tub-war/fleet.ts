@@ -239,7 +239,7 @@ export class Fleet {
     if (b.sunk || ship.home) return;
     const y = b.y + (ship.kind === "whale" ? 2.6 : ship.spec.top + 0.75);
     if (ship.kind === "whale") {
-      if (battleWhaleUp(this.battle)) dials.put(b.x, y, b.z, 1.5, b.flood, 0, false);
+      if (battleWhaleUp(this.battle)) dials.put(b.x, y, b.z, 1.05, b.flood, 0, false);
       return;
     }
     if (ship.kind === "bomb") {

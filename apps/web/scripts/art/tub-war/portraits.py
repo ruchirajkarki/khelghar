@@ -111,10 +111,10 @@ def sea(x, y):
     r = math.hypot(x, y)
     crest = 1.05 * math.exp(-(((y - 0.25 + 0.1 * x * x * 0.2) / 0.95) ** 2))
     z = crest * math.exp(-((x / 3.2) ** 4)) - 0.1 * math.sin(x * 1.7 + y) + 0.05 * mn.noise(Vector((x * 2.2, y * 2.2, 0)))
-    return z - 0.12 * max(0, r - 2.4) ** 2
+    return z - 0.3 * max(0, r - 1.7) ** 2
 
 
-N, R = 150, 3.35
+N, R = 150, 2.35
 verts, faces, foam = [], [], []
 for j in range(N + 1):
     for i in range(N + 1):
@@ -130,7 +130,7 @@ edge = [i for i in range(N + 1)] + [j * (N + 1) + N for j in range(1, N + 1)] + 
 base = len(verts)
 for k in edge:
     x, y, z = verts[k]
-    verts.append((x * 0.9, y * 0.9, z - 0.75))
+    verts.append((x * 0.86, y * 0.86, z * 0.35 - 0.95))
 for k in range(len(edge)):
     b = (k + 1) % len(edge)
     faces.append((edge[k], base + k, base + b, edge[b]))
@@ -178,8 +178,8 @@ t.links.new(n.outputs[0], b.inputs["Height"])
 t.links.new(b.outputs[0], p.inputs["Normal"])
 me.materials.append(m)
 tug, _ = toy("tug")
-tug.scale = (1.12,) * 3
+tug.scale = (1.3,) * 3
 tug.location = (0.1, 0.05, 1.12)
 tug.rotation_euler = (math.radians(13), math.radians(-6), math.radians(8))
 lights((0, 0, 0.8), 5)
-shoot(sc, f"{out}/thumb.png", (0, 0, 0.72), (0.85, -1, 0.5), 60, 11.4)
+shoot(sc, f"{out}/thumb.png", (0, 0, 0.98), (0.85, -1, 0.42), 60, 10.6)

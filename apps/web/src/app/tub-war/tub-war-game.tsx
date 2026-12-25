@@ -477,7 +477,7 @@ export function TubWarGame() {
             </button>
           </div>
           {banner && (
-            <div className="pointer-events-none absolute inset-x-4 top-16 text-center text-[#fff7e6] [text-shadow:0_1px_3px_rgb(0_0_0/0.75),0_0_14px_rgb(0_0_0/0.5)]">
+            <div className="pointer-events-none absolute inset-x-0 top-16 mx-auto w-fit max-w-[92%] rounded-[5px] bg-[#0f1c24]/75 px-4 py-2 text-center text-[#fff7e6]">
               <p className="font-heading text-2xl sm:text-3xl">{banner.title}</p>
               <p className="mx-auto mt-0.5 max-w-[34ch] font-medium">{banner.text}</p>
             </div>
@@ -485,7 +485,7 @@ export function TubWarGame() {
           {!banner && say && (
             <p
               aria-live="polite"
-              className="pointer-events-none absolute inset-x-4 top-16 text-center text-lg font-semibold text-[#fff7e6] [text-shadow:0_1px_3px_rgb(0_0_0/0.8),0_0_12px_rgb(0_0_0/0.5)]"
+              className="pointer-events-none absolute inset-x-0 top-16 mx-auto w-fit max-w-[92%] rounded-[5px] bg-[#0f1c24]/75 px-3 py-1.5 text-center font-semibold text-[#fff7e6]"
             >
               {say}
             </p>
