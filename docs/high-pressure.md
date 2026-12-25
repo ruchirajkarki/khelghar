@@ -47,18 +47,18 @@ Numbers are in `TUNING` (`game.ts`) and `FIRE` / `FUELS` (`fire.ts`). Fixed step
 
 `Pilot` (`pilot.ts`) plays with the same stick, look and buttons, with hands as slow and shaky as `HANDS` says: clumsy, fair and sharp. The tests need a pilot to finish every call and a sample of nights. The seeds used for nights (`daily-seeds.ts`) were each finished by a fair and a clumsy pilot (`scripts/check-nights.ts`). The same pilots set the pace, par and `keep` of each call.
 
-Three goes each, with the numbers as they are now: calls won, time to win, how much still stood, brass out of 3.
+Three goes each, with the numbers as they are now: calls won, then time and how much still stood in the ones that were won, and brass out of 3 over all of them.
 
-| Call       | Clumsy                  | Fair                     | Sharp                    |
-| ---------- | ----------------------- | ------------------------ | ------------------------ |
-| bakery     | 3 of 3, 252 s, 70%, 2.3 | 3 of 3, 211 s, 68%, 2.3  | 3 of 3, 229 s, 59%, 2.0  |
-| toys       | 3 of 3, 158 s, 58%, 3.0 | 3 of 3, 128 s, 54%, 2.3  | 3 of 3, 142 s, 43%, 1.7  |
-| theatre    | 2 of 3, 186 s, 75%, 1.3 | 3 of 3, 193 s, 71%, 2.7  | 3 of 3, 148 s, 85%, 3.0  |
-| ship       | 3 of 3, 243 s, 50%, 1.3 | 3 of 3, 185 s, 53%, 1.0  | 3 of 3, 143 s, 77%, 2.3  |
-| fireworks  | 3 of 3, 233 s, 55%, 1.7 | 3 of 3, 159 s, 54%, 1.7  | 3 of 3, 122 s, 83%, 3.0  |
-| tower      | 2 of 3, 376 s, 35%, 1.3 | 2 of 3, 356 s, 26%, 0.7  | 3 of 3, 343 s, 23%, 1.0  |
-| railway    | 2 of 3, 304 s, 14%, 0.7 | 3 of 3, 236 s, 25%, 1.3  | 3 of 3, 230 s, 75%, 2.7  |
-| lighthouse | 0 of 3, 0 s, 100%, 0.0  | 1 of 3, 166 s, 100%, 0.7 | 3 of 3, 260 s, 100%, 2.0 |
+| Call       | Clumsy                  | Fair                     | Sharp                   |
+| ---------- | ----------------------- | ------------------------ | ----------------------- |
+| bakery     | 3 of 3, 252 s, 70%, 2.3 | 3 of 3, 211 s, 68%, 2.3  | 3 of 3, 229 s, 59%, 2.0 |
+| toys       | 3 of 3, 158 s, 58%, 3.0 | 3 of 3, 128 s, 54%, 2.3  | 3 of 3, 142 s, 43%, 1.7 |
+| theatre    | 2 of 3, 186 s, 84%, 1.3 | 3 of 3, 193 s, 71%, 2.7  | 3 of 3, 148 s, 85%, 3.0 |
+| ship       | 3 of 3, 243 s, 50%, 1.3 | 3 of 3, 185 s, 53%, 1.0  | 3 of 3, 143 s, 77%, 2.3 |
+| fireworks  | 3 of 3, 233 s, 55%, 1.7 | 3 of 3, 159 s, 54%, 1.7  | 3 of 3, 122 s, 83%, 3.0 |
+| tower      | 3 of 3, 431 s, 28%, 1.3 | 3 of 3, 317 s, 27%, 1.7  | 3 of 3, 360 s, 26%, 1.7 |
+| railway    | 2 of 3, 304 s, 18%, 0.7 | 3 of 3, 236 s, 25%, 1.3  | 3 of 3, 230 s, 75%, 2.7 |
+| lighthouse | 3 of 3, 64 s, 100%, 2.7 | 3 of 3, 103 s, 100%, 2.3 | 3 of 3, 45 s, 100%, 3.0 |
 
 ## Code map
 
@@ -86,7 +86,17 @@ All in `apps/web/scripts/art/high-pressure`, in Python (needs `uv`, and `npx` an
 
 Low, medium and high (`quality.ts`), picked from the device, changeable in Settings, and stepped down by itself when frames stay slow.
 
-BUDGET
+Measured in a browser at 390 x 760. The first frame of a call also draws the shadows of everything that stands still, once; the other numbers are for the frames after it.
+
+|                                  | Low                | Medium                                       |
+| -------------------------------- | ------------------ | -------------------------------------------- |
+| Download for a first call        | 3.9 MB             | about 7 MB, 1.8 of it after play has started |
+| Draw calls                       | 27 to 60           | 22 to 48                                     |
+| Triangles                        | 113,000 to 204,000 | 50,000 to 203,000                            |
+| Triangles, first frame of a call | not measured       | up to 325,000                                |
+| Pictures in memory               | 22 MB              | 37 MB                                        |
+
+One step of the rules takes 0.1 to 0.6 ms on the build server.
 
 A call announces itself in the page with a `high-pressure` event carrying the `Engine`, so a browser check can play through the real controls and read what a frame costs (`engine.report()`). Nothing on the site listens.
 
