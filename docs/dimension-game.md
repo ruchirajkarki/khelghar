@@ -31,7 +31,7 @@ the slice; it never loads another level.
 - In dimension `d` you can move along axes 1 to `d`. On every other axis you stay where you are.
 - You see and touch only what crosses your slice. Things outside it are still there, and still in the
   same place when you come back.
-- There is no gravity. "Up" is only the name of a direction.
+- There is no gravity and no falling. "Up" is only the name of a direction.
 
 ### Why going down helps
 
@@ -52,6 +52,26 @@ is, and it gives both directions a use:
   cell along any other.
 - Going down always works. Going up works only if there is room for the wider body; if not, nothing
   happens and no switch is spent.
+
+## Rooms
+
+**Decided.** There are no mazes. Each level is one open room: platforms floating in space, with gaps, walls
+and locked doors. A room is a single puzzle, and you see all of it at once. You get from the start to the
+goal.
+
+"All of it" means all of the room in the dimension you are in. What lies outside your slice stays hidden
+until you switch or preview.
+
+**Proposed:** some things belong to one dimension, so that you hop between dimensions more than once in a
+room. The first idea was a key you see only in 2D and a door that opens only in 3D. Whatever is in the 2D
+slice is in the 3D one too, so to stay sound:
+
+- **The key** sits in a slit. In 3D you can see it but are too wide to reach it; in 2D you can pick it up.
+- **The door** has its handle off to the side, outside the 2D slice. Only in 3D can you reach it.
+- **A gap** is space you can't enter. Nobody falls: you just can't step off the edge. You cross by finding a
+  bridge in another direction.
+
+A room's switches still have to fit its limit, so two or three hops is the most a normal room asks for.
 
 ## Puzzle ideas
 
@@ -82,8 +102,8 @@ Talked through with the owner. The body rule above makes each of them work.
 
 ## Levels
 
-**Decided.** Each level is a data file: the objects and where they sit, the start, the goal and the number
-of switches. An example of how it could look:
+**Decided.** Each level is a data file: one room, with its objects and where they sit, the start, the goal
+and the number of switches. An example of how it could look:
 
 ```ts
 // Slit: the wall fills x = 4, except for a gap one cell thin at z = 2.
@@ -201,6 +221,7 @@ Each switch plays a short animation of the world folding or unfolding.
 
 - The name. Then the route and the package name.
 - Is the body rule in "Why going down helps" right?
+- Are keys and doors that belong to one dimension wanted?
 - Modes. The site's rule is that every game can be played without friends, and this one is solo first. Is a
   private room or quick play wanted later, for example a race on the same level?
 - Phone controls for the third and fourth directions, and swipe or joystick.
