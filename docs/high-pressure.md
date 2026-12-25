@@ -15,15 +15,15 @@ Nobody is ever hurt. People who have had enough leave by themselves, sooty and c
 
 ## Controls
 
-|                        | Touch                       | Mouse and keyboard            |
-| ---------------------- | --------------------------- | ----------------------------- |
-| Run, lean in the air   | Left thumb, anywhere left   | W A S D                       |
-| Look                   | Drag on the right           | Mouse, or arrow keys          |
-| Fly (nozzle down)      | Hold Fly; drag it to look   | Space, or right button        |
-| Spray (at the ring)    | Hold Spray; drag it to look | Left button, J or Enter       |
-| Whirl (let go of it)   | Hold Whirl                  | Shift or K                    |
-| Throw who you carry    | Throw (in Whirl's place)    | F, E, L or middle button      |
-| Pause                  | Button, top left            | Esc or P                      |
+|                      | Touch                       | Mouse and keyboard       |
+| -------------------- | --------------------------- | ------------------------ |
+| Run, lean in the air | Left thumb, anywhere left   | W A S D                  |
+| Look                 | Drag on the right           | Mouse, or arrow keys     |
+| Fly (nozzle down)    | Hold Fly; drag it to look   | Space, or right button   |
+| Spray (at the ring)  | Hold Spray; drag it to look | Left button, J or Enter  |
+| Whirl (let go of it) | Hold Whirl                  | Shift or K               |
+| Throw who you carry  | Throw (in Whirl's place)    | F, E, L or middle button |
+| Pause                | Button, top left            | Esc or P                 |
 
 On a phone the view comes round with you when the right thumb is busy or resting.
 
