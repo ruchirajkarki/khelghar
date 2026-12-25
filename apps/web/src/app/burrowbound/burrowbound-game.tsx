@@ -599,7 +599,7 @@ export function BurrowboundGame() {
   return (
     <div
       ref={root}
-      className={`relative w-full select-none overflow-hidden bg-[#0d0906] text-[#f3e6cf] ${full ? "h-full" : "h-[78svh] min-h-[480px] rounded-md sm:h-[70svh]"}`}
+      className={`relative w-full select-none overflow-hidden bg-[#0d0906] text-[#f3e6cf] ${full ? "h-full" : "h-[64svh] min-h-[440px] rounded-md sm:h-[70svh]"}`}
       data-screen={screen}
     >
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
