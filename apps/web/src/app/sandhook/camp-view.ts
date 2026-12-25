@@ -15,12 +15,16 @@ import {
   WORLD,
 } from "@khelghar/sandhook";
 import {
+  type Box3,
+  type BufferGeometry,
   CircleGeometry,
   Color,
+  DoubleSide,
   Group,
   InstancedMesh,
   Matrix4,
   Mesh,
+  MeshBasicMaterial,
   type MeshStandardMaterial,
   PlaneGeometry,
   PointLight,
@@ -72,6 +76,7 @@ export class CampView {
   private palms: {
     trunks: InstancedMesh;
     fronds: InstancedMesh;
+    blades: InstancedMesh;
     trunk: Float32Array;
     frond: Float32Array;
   } | null = null;
@@ -260,12 +265,16 @@ export class CampView {
         fronds.setMatrixAt(k++, m);
       }
     }
-    trunks.castShadow = fronds.castShadow = true;
-    trunks.frustumCulled = fronds.frustumCulled = false;
-    this.group.add(trunks, fronds);
+    // Leaves throw the shadow of a plain blade; nobody can count leaflets in it.
+    const blades = new InstancedMesh(blade(fronds.geometry), unseen, palms * FRONDS);
+    blades.instanceMatrix = fronds.instanceMatrix;
+    trunks.castShadow = blades.castShadow = true;
+    for (const o of [trunks, fronds, blades]) o.frustumCulled = false;
+    this.group.add(trunks, fronds, blades);
     this.palms = {
       trunks,
       fronds,
+      blades,
       trunk: trunks.instanceMatrix.array.slice() as Float32Array,
       frond: fronds.instanceMatrix.array.slice() as Float32Array,
     };
@@ -383,7 +392,7 @@ export class CampView {
       creature.mesh.visible = off < half + Math.atan(24 / Math.max(8, far));
     }
     palms.trunks.count = n;
-    palms.fronds.count = n * FRONDS;
+    palms.fronds.count = palms.blades.count = n * FRONDS;
     palms.trunks.instanceMatrix.needsUpdate = palms.fronds.instanceMatrix.needsUpdate = true;
   }
 
@@ -391,6 +400,7 @@ export class CampView {
     this.view.scene.remove(this.group);
     for (const c of this.beasts) c.creature.dispose();
     this.person?.dispose();
+    this.palms?.blades.geometry.dispose();
     this.water?.geometry.dispose();
     this.water?.material.dispose();
     this.group.traverse(
@@ -403,6 +413,33 @@ export class CampView {
     }
     this.view.scarf.mesh.visible = true;
   }
+}
+
+/** Seen only by the sun. */
+const unseen = new MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: DoubleSide });
+
+/** The outline of a leaf as a strip of a few flat pieces along its length. */
+function blade(leaf: BufferGeometry): BufferGeometry {
+  const at = leaf.getAttribute("position");
+  leaf.computeBoundingBox();
+  const { min, max } = leaf.boundingBox as Box3;
+  const g = new PlaneGeometry(1, 2, 6, 1);
+  const p = g.getAttribute("position");
+  for (let i = 0; i < p.count; i++) {
+    const x = min.x + (p.getX(i) + 0.5) * (max.x - min.x);
+    const reach = (max.x - min.x) / 11;
+    let y = 0;
+    let n = 0;
+    let wide = 0;
+    for (let k = 0; k < at.count; k++) {
+      if (Math.abs(at.getX(k) - x) > reach) continue;
+      y += at.getY(k);
+      wide = Math.max(wide, Math.abs(at.getZ(k)));
+      n++;
+    }
+    p.setXYZ(i, x, n ? y / n : 0, Math.sign(p.getY(i)) * wide * 0.72);
+  }
+  return g;
 }
 
 /** Still water: the sky in it, a warm streak under the sun, clear at the edge. */

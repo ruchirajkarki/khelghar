@@ -290,7 +290,7 @@ export function SandhookGame() {
   return (
     <div
       className={`relative overflow-hidden bg-[#241509] text-[#fff6e4] select-none [-webkit-touch-callout:none] ${
-        full ? "min-h-0 flex-1" : "h-[82svh] max-h-[900px] min-h-[520px] rounded-md"
+        full ? "min-h-0 flex-1" : "h-[82svh] max-h-[900px] min-h-[min(520px,96svh)] rounded-md"
       }`}
     >
       <div ref={host} className="absolute inset-0 touch-none" {...campHands} />
