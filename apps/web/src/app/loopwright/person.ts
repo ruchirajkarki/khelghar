@@ -57,7 +57,11 @@ const arms = (
 });
 
 const REST: Pose = {};
-const HOLD: Pose = { ...arms([0.1, 0, -0.1], [0.12, 0.1, 0]), chest: [-0.06, 0, 0] };
+const HOLD: Pose = {
+  ...arms([0.1, 0, -0.1], [0.12, 0.1, 0]),
+  chest: [-0.03, 0, 0],
+  head: [0.1, 0, 0],
+};
 const UP: Pose = {
   ...arms([2.5, 0, 0.35], [-0.5, 0, 0], [0.2, 0, 0]),
   chest: [0.08, 0, 0],
@@ -283,11 +287,11 @@ export class Person {
     set("hips", s.z * 0.3, 0, s.x * 0.35);
     set(
       "chest",
-      mix("chest", 0) + s.z + s.y * 0.35 + Math.sin(t * 1.7) * 0.015,
+      mix("chest", 0) + s.z + s.y * 0.2 + Math.sin(t * 1.7) * 0.015,
       mix("chest", 1),
       mix("chest", 2) + s.x,
     );
-    set("neck", mix("neck", 0) + s.z * 0.6 + s.y * 0.5, 0, s.x * 0.8);
+    set("neck", mix("neck", 0) + s.z * 0.6 + s.y * 0.25, 0, s.x * 0.8);
     // Heads stay level a little and look about.
     const L = this.look;
     L.next -= dt;
@@ -300,7 +304,7 @@ export class Person {
     L.y = damp(L.y, w.up + w.grip > 0.5 ? 0 : L.ty, 5, dt);
     set(
       "head",
-      mix("head", 0) + s.y * 0.9 + s.z * 0.5 + L.y * 0.4 + Math.sin(t * 31) * shake,
+      mix("head", 0) + s.y * 0.35 + s.z * 0.5 + L.y * 0.4 + Math.sin(t * 31) * shake,
       mix("head", 1) + L.x * 0.6,
       mix("head", 2) + s.x * 0.9 + sway,
     );
@@ -369,7 +373,7 @@ export class Person {
       ? -1.05
       : Math.max(-1.15, Math.min(0.32, this.wide > 0 ? this.wide * 0.32 : this.wide * 1.05));
     for (const j of ["lidR", "lidL"] as const) set(j, lid, 0, 0);
-    for (const j of ["eyeR", "eyeL"] as const) set(j, L.y * 0.8, L.x * 0.7, 0);
+    for (const j of ["eyeR", "eyeL"] as const) set(j, L.y * 0.8 + 0.08, L.x * 0.7, 0);
     if (this.propeller) this.propeller.rotation.y -= dt * (1 + f.speed * 1.4);
     this.bones
       .get("hat")
