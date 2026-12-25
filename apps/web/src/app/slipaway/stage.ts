@@ -983,6 +983,12 @@ export class Stage {
     const { night, camera, view, nori } = this;
     if (!nori || !this.shaped) return;
     const b = night.body;
+    // Backed into something solid? Cut it away, so she's never behind it.
+    const from = this.outro > 0 ? 0.06 : Math.max(0.06, view.cut);
+    if (Math.abs(from - camera.near) > 1e-3) {
+      camera.near = from;
+      camera.updateProjectionMatrix();
+    }
     if (this.outro > 0) this.ending(dt);
     else {
       this.shake = Math.max(0, this.shake - dt * 0.25);

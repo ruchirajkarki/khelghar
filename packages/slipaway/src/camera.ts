@@ -32,6 +32,8 @@ export class Camera {
   far = 2.6;
   focus = v3();
   pos = v3();
+  /** Nothing nearer than this is drawn: what stands between the camera and her. */
+  cut = 0;
   /** Seconds since the player last turned it. */
   idle = 9;
   private lift = 0;
@@ -95,17 +97,24 @@ export class Camera {
     copy(this.a, o.pos);
     add(this.a, o.n, 0.12);
     this.a.y += 0.12;
+    // Tucked under a shelf there's no room above her to look at.
+    const above = this.world.distance(this.a, false);
+    if (above < 0.15) this.a.y -= 0.12 * (1 - Math.max(0, above) / 0.15);
     if (!this.started) copy(this.focus, this.a);
     const lag = len(
       set(this.b, this.a.x - this.focus.x, this.a.y - this.focus.y, this.a.z - this.focus.z),
     );
     if (lag > 4) copy(this.focus, this.a);
     ease(this.focus, this.a, Math.min(1, dt * (9 + lag * 12)));
+    // Lagging behind her round a corner must not leave it inside the wall.
+    const d = this.world.distance(this.focus, false);
+    if (d < 0.15) ease(this.focus, this.a, clamp((0.15 - d) * 5, 0, 1));
 
     let want =
       (w.cutaway ? 2.35 : wet ? 3 : o.mode === "swing" ? 3.3 : o.mode === "air" ? 2.9 : 2.55) *
       (w.back ?? 1);
     if (o.squeeze > 0.5 && !w.cutaway) want *= 0.8;
+    let clear = Infinity;
     if (w.cutaway) this.lift += (0 - this.lift) * Math.min(1, dt * 4);
     else {
       const free = this.world.ray(
@@ -115,6 +124,7 @@ export class Camera {
         false,
         0.16,
       );
+      clear = free;
       this.wait -= dt;
       if (this.wait <= 0) {
         // Boxed in? See if looking from a little higher or lower is clearer.
@@ -141,6 +151,12 @@ export class Camera {
     this.far += (want - this.far) * Math.min(1, dt * (want < this.far ? 16 : 2.4));
     this.started = true;
     this.away(this.b, this.yaw, clamp(this.pitch + this.lift, -1.3, 1.4));
+    // Only what really stands in the way is cut: a thinner look than the one above.
+    this.cut = 0;
+    if (clear < this.far) {
+      const bare = this.world.ray(this.focus, this.b, this.far, false, 0.05);
+      if (bare < this.far) this.cut = this.far - Math.max(0.3, bare);
+    }
     copy(this.pos, this.focus);
     add(this.pos, this.b, this.far);
   }

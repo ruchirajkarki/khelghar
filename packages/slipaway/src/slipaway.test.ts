@@ -210,6 +210,7 @@ describe("the camera", () => {
     n.area = "hall";
     let fastest = 0;
     let inside = 0;
+    let hidden = 0;
     let steps = 0;
     for (let i = 0; i < 60 * 40; i++) {
       const was = c.yaw;
@@ -226,9 +227,22 @@ describe("the camera", () => {
       steps++;
       // Backed into a corner it may stand behind the wall, but never far off.
       if (n.world.distance(c.pos, false) < 0.02 && c.far > CLOSE + 0.1) inside++;
+      // Whatever it backed through is cut away, and she never is.
+      expect(c.far - c.cut).toBeGreaterThan(0.29);
+      const back = v3(c.pos.x - c.focus.x, c.pos.y - c.focus.y, c.pos.z - c.focus.z);
+      const l = Math.hypot(back.x, back.y, back.z);
+      const seen = n.world.ray(
+        c.focus,
+        v3(back.x / l, back.y / l, back.z / l),
+        c.far - c.cut,
+        false,
+        0.03,
+      );
+      if (seen < c.far - c.cut - 0.2) hidden++;
     }
     expect(fastest).toBeLessThan(1.4);
     expect(inside / steps).toBeLessThan(0.03);
+    expect(hidden / steps).toBeLessThan(0.03);
   });
 });
 

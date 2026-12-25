@@ -71,7 +71,8 @@ a game number.
 - **Picture** (`apps/web/src/app/slipaway`): `stage.ts` draws rooms by what can be seen, `nori.ts` bends one skin
   round the arms, `surface.ts` holds the materials. Rooms and skin read the same 16 photographed surfaces laid
   flat on the world, so a tiled floor's lines run straight across her. In the ducts the near walls are not
-  drawn, so the camera looks in from outside; it never rolls.
+  drawn, so the camera looks in from outside; it never rolls. Backed into
+  something solid, it cuts away what stands between (`cut`, the near plane), so she's never hidden.
 - **Low, medium and high** are picked by device, can be changed in the pause sheet, and drop by themselves.
 - **Saves**: localStorage `khelghar:slipaway`; anything broken is read as far as it makes sense (`save.ts`).
 
