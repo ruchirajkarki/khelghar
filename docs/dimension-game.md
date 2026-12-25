@@ -17,7 +17,7 @@ A line with its own mark goes by that mark.
 
 > One room. Four ways to exist in it. You are locked in as a cube, but a line could slip out.
 
-A sci-fi puzzle game about a spark of light that keeps finding one more direction nobody believed in, and about
+A sci-fi puzzle game about Nova, a spark of light that keeps finding one more direction nobody believed in, and about
 changing what you are to follow it. Every level is one open room adrift in deep space, and
 that room is real in 1D, 2D, 3D and 4D at once. Fold yourself down to a line or unfold into the fourth
 dimension, and the same room becomes a different place with a different way out. You get only a few folds,
@@ -46,8 +46,8 @@ down.)
 
 ### 2.1 Premise
 
-**[Decided]** You are a tiny spark of light, and you live on a single line. Everything you know is ahead of you or
-behind you. You have never heard of "up".
+**[Decided]** You are Nova, a tiny spark of light, and you live on a single line. Everything you know is
+ahead of you or behind you. You have never heard of "up".
 
 Then a crack appears. Through it, for a moment, you see a world that is flat and wide. You push, and level by
 level you get through.
@@ -63,12 +63,12 @@ aren't villains. They are afraid.
 **[Decided]** The shape of the story, the Keeper of the Line, the flat creatures and the ending. **[Proposed]** The
 world names, and everything in italics.
 
-| Act | World        | What happens                                                                                                | Who guards the edge                                                     |
-| --- | ------------ | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| 1   | 1D, the Line | A crack shows the spark something that is neither ahead nor behind                                          | The Keeper of the Line, who wants everyone to stay put                  |
-| 2   | 2D, the Flat | Flat creatures think 2D is everything, and laugh at the idea of more                                        | *The Keeper of the Flat, who has drawn a border and calls it the end*   |
-| 3   | 3D, the Deep | *Creatures proud of their depth, sure that nothing can be hidden from them*                                 | *The Keeper of the Deep, who locks things in boxes and trusts the lids* |
-| 4   | 4D, the Open | *The spark sees its old worlds from outside, each one thin as a page.* It finds the one who built the walls | The Builder                                                             |
+| Act | World        | What happens                                                                                             | Who guards the edge                                                     |
+| --- | ------------ | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 1   | 1D, the Line | A crack shows Nova something that is neither ahead nor behind                                            | The Keeper of the Line, who wants everyone to stay put                  |
+| 2   | 2D, the Flat | Flat creatures think 2D is everything, and laugh at the idea of more                                     | *The Keeper of the Flat, who has drawn a border and calls it the end*   |
+| 3   | 3D, the Deep | *Creatures proud of their depth, sure that nothing can be hidden from them*                              | *The Keeper of the Deep, who locks things in boxes and trusts the lids* |
+| 4   | 4D, the Open | *Nova sees the old worlds from outside, each one thin as a page.* Nova finds the one who built the walls | The Builder                                                             |
 
 ### 2.3 The ending
 
@@ -206,11 +206,11 @@ as you unfold.
 
 **[Decided]** The game teaches the dimensions, by playing and not by reading.
 
-- **You wake as a spark on a line.** No menu lesson, no text. There is left and there is right, and you find both.
+- **You wake as Nova, a spark on a line.** No menu lesson, no text. There is left and there is right, and you find both.
 - **Then something you can't pass.** The 2D switch lights up for the first time.
 - **Every dimension opens the same way:** a small room of its own and a hint of one line, such as "a square
   can't see up".
-- **Between worlds, the spark's story moves on** (see 2.4). A few seconds, never a wall of text.
+- **Between worlds, Nova's story moves on** (see 2.4). A few seconds, never a wall of text.
 
 4D is where people get lost, so it is taught in three beats:
 
@@ -258,7 +258,7 @@ Ten rooms is also a lot for a line, so that world needs enough ideas or fewer ro
 always see where you have been, where you are and that there is more ahead. The look is our own: the scrolling path
 is a common pattern, but no art, names or layout come from another game.
 
-**[Proposed]** The map is the spark's journey, drawn. You start at the bottom and climb, and the path itself obeys
+**[Proposed]** The map is Nova's journey, drawn. You start at the bottom and climb, and the path itself obeys
 the world it runs through:
 
 | Stretch      | What the path does                                                                                          |
@@ -270,7 +270,7 @@ the world it runs through:
 
 - **Rooms** are points of light on the path. Solved rooms glow and carry their stars, the next one pulses slowly, and
   the ones ahead are faint.
-- **The spark** rests on your newest room and travels to the next when you solve it.
+- **Nova** rests on your newest room and travels to the next when you solve it.
 - **Borders** are walls right across the map, each with its Keeper and a crack. Beating the boss widens the crack, and
   the view pushes through into the next world. That first crossing is a big moment, so give it space.
 - **What lies past the border** shows only as a glimmer. The player should wonder.
@@ -366,7 +366,7 @@ inside by you.** Few objects, perfectly made. Large areas of quiet, and one thin
   or pipes: this is space as an idea, not a spaceship.
 - **Walls** are thick smoked glass. You sense what is behind them and still read them as solid.
 - **Platforms** are pale, matt stone-like slabs with a faint engraved grid, so steps can be counted by eye.
-- **You** are the spark, the one warm living thing: a soft, bright core inside a clear shell. The shell is a line, a square, a
+- **Nova** is the one warm living thing: a soft, bright core inside a clear shell. The shell is a line, a square, a
   cube or a cube within a cube, and it leans a little into each step.
 - **The goal** is a doorway of light that turns slowly.
 
@@ -537,14 +537,13 @@ axes grow fast, so bonus rooms should be small.
 ## 11. Open questions
 
 1. The game's name. Then the route and the package name.
-2. The spark's name. Not Bindu: the owner ruled that out.
-3. Is the body rule in 4.2 right? The prototype uses it, but the owner hasn't been asked about the rule itself.
-4. Is 10 levels each for 1D, 2D and 3D and 20 for 4D the right split, and is there a daily room?
-5. Do the art direction in section 8 and the map in 7.3 match the picture in the owner's head?
-6. Are the key in a slit and the 3D-only lock wanted?
-7. Do hints cost a star?
-8. Modes. The site's rule is that every game can be played without friends, and this one is solo first. Is a
+2. Is the body rule in 4.2 right? The prototype uses it, but the owner hasn't been asked about the rule itself.
+3. Is 10 levels each for 1D, 2D and 3D and 20 for 4D the right split, and is there a daily room?
+4. Do the art direction in section 8 and the map in 7.3 match the picture in the owner's head?
+5. Are the key in a slit and the 3D-only lock wanted?
+6. Do hints cost a star?
+7. Modes. The site's rule is that every game can be played without friends, and this one is solo first. Is a
    private room or quick play wanted later, for example a race on the same room?
-9. Phone controls for the third and fourth directions, and swipe or joystick.
-10. Moving along axes 5 to 8 in bonus rooms.
-11. React Three Fiber or plain Three.js.
+8. Phone controls for the third and fourth directions, and swipe or joystick.
+9. Moving along axes 5 to 8 in bonus rooms.
+10. React Three Fiber or plain Three.js.
