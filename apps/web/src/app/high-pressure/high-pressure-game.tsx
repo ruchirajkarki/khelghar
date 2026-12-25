@@ -376,8 +376,8 @@ export function HighPressureGame() {
         W.set(to.x + n * 0.35, to.y + n * 0.62, to.z + n * 1.15);
         V.set(to.x, to.y - (tall ? n * 0.22 : 0.1), to.z);
       } else {
-        W.set(2 + swing, tall ? 34 : 27, tall ? 88 : 62);
-        V.set(0, tall ? 6 : 8, -6);
+        W.set(2 + swing, tall ? 30 : 25, tall ? 84 : 62);
+        V.set(0, tall ? -5 : 5, -6);
       }
       const c = cam.current;
       c.eye.lerp(W, k);
@@ -758,7 +758,7 @@ export function HighPressureGame() {
           </div>
 
           {/* The radio, and people calling. */}
-          <div className="pointer-events-none absolute inset-x-0 top-[92px] flex flex-col items-center gap-2 px-4 sm:top-4">
+          <div className="pointer-events-none absolute inset-x-0 top-[124px] flex flex-col items-center gap-2 px-4 sm:top-4">
             {line && (
               <p
                 className="max-w-[min(430px,86vw)] rounded-[5px] bg-black/60 px-3.5 py-2 text-[15px] leading-snug"
@@ -772,24 +772,23 @@ export function HighPressureGame() {
                 {note}
               </p>
             )}
+            {lesson && at === "play" && (
+              <p className="w-fit max-w-[min(430px,86vw)] rounded-[5px] bg-[#f4efe4]/95 px-3.5 py-2 text-center text-[15px] font-semibold text-[#1d1a16]">
+                {lesson === "spray" &&
+                  (touch
+                    ? "Hold Spray and drag to aim. Left thumb runs."
+                    : "Hold the left mouse button to spray. W A S D to run.")}
+                {lesson === "fly" &&
+                  (touch
+                    ? "Hold Fly to go up. Lean with your left thumb."
+                    : "Hold Space to fly. Lean with W A S D.")}
+                {lesson === "carry" &&
+                  (touch
+                    ? "Take them down to the blanket, or tap Throw."
+                    : "Take them down to the blanket, or press F to throw.")}
+              </p>
+            )}
           </div>
-
-          {lesson && at === "play" && (
-            <p className="pointer-events-none absolute inset-x-0 bottom-[34%] mx-auto w-fit max-w-[80vw] rounded-[5px] bg-[#f4efe4]/95 px-3.5 py-2 text-center text-[15px] font-semibold text-[#1d1a16]">
-              {lesson === "spray" &&
-                (touch
-                  ? "Hold Spray and drag to aim. Left thumb runs."
-                  : "Hold the left mouse button to spray. W A S D to run.")}
-              {lesson === "fly" &&
-                (touch
-                  ? "Hold Fly to go up. Lean with your left thumb."
-                  : "Hold Space to fly. Lean with W A S D.")}
-              {lesson === "carry" &&
-                (touch
-                  ? "Take them down to the blanket, or tap Throw."
-                  : "Take them down to the blanket, or press F to throw.")}
-            </p>
-          )}
 
           {touch && at === "play" && (
             <>

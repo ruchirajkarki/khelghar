@@ -18,7 +18,7 @@ export class Controls {
   readonly input: Input = idle();
   /** For drawing the stick: where it is, or null. */
   stick: { x: number; y: number; dx: number; dy: number } | null = null;
-  touch = false;
+  touch = matchMedia("(pointer: coarse)").matches;
   private keys = new Set<string>();
   private down: Record<Hold, number> = { fly: 0, spray: 0, whirl: 0, toss: 0 };
   private fingers = new Map<
