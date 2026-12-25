@@ -342,7 +342,7 @@ on the map. When he has all the pieces of a world, its boss door opens.
 - The piece is found in the room, at the goal. Taking it is the moment the level is won.
 - Each piece shows a bit of the world's own picture, so a finished world is also a finished image.
 - Stars never lock anything. They are for pride.
-- Since a boss needs every piece of its world, no room may be a dead stop: hints can take anyone through, and a room
+- Since a boss needs every piece of its world, no room may be a dead stop: hints help anyone through, and a room
   solved with hints gives its piece all the same.
 
 ### 7.4 The level map
@@ -370,7 +370,7 @@ the world it runs through:
 - **What lies past the border** shows only as a glimmer. The player should wonder.
 - **Bonus rooms** in 5D and up hang off the path on side threads.
 - **Opening the game** puts you at your newest room. When you scroll away, one small button brings you back.
-- **Nothing but puzzles stands in the way:** no lives, no waiting, nothing to buy.
+- **Nothing but puzzles stands in the way:** no lives, no waiting, nothing to buy with real money.
 - It works by finger, wheel and keyboard, and each room is a real button with its number and stars read out.
 - The path is built from data and drawn one stretch at a time, so it can grow from 50 rooms to 1000 without slowing
   down.
@@ -422,8 +422,16 @@ so the player can breathe.
 **[Decided]** When you have been stuck for a while, the hint button lights up. Nothing opens by itself: asking
 is the player's choice.
 
+**[Decided]** While the game is being tested, hints are unlimited. Later, extra hints cost Khelghar's own coins. Coins
+are play money: they are earned, never bought or cashed out for real money.
+
 **[Proposed]**
 
+- **The first hint in a room is always free,** so nobody is shut out of a boss door for lack of coins. Only the ones
+  after it cost.
+- The price is shown on the button before you press, and a hint you have paid for stays open in that room.
+- Coins belong to the whole site and are planned but not built yet (`AGENTS.md`, "Progression"). Until they are, hints
+  stay free. Coins need a check on the server, unlike the rest of this solo game's save.
 - **When it lights up:** after a minute of play without getting closer to the goal, by the solver's count, or
   after two restarts of the same room. Time away from the tab doesn't count, and this clock is never shown.
 - **How it helps:** first a nudge about the idea ("You are too wide for this gap"), then the next step. The
@@ -695,7 +703,7 @@ rough room for each power and see whether it is fun.
 3. Is 10 levels each for 1D, 2D and 3D and 20 for 4D the right split, and is there a daily room?
 4. Do the art direction in section 8 and the map in 7.4 match the picture in the owner's head?
 5. Are the key in a slit and the 3D-only lock wanted?
-6. Do hints cost a star?
+6. Do hints cost a star? How many are free, and what does an extra one cost?
 7. When does free play open, and with which dimensions? See 7.8.
 8. Modes. The site's rule is that every game can be played without friends, and this one is solo first. Is a
    private room or quick play wanted later, for example a race on the same room?
