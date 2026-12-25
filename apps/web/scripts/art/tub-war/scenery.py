@@ -464,7 +464,7 @@ def fountain():
             rows.append([(s_ * (0.46 + 0.04), 0.25 + u * 0.95 - 0.35, 7.1 - u * 1.55 + w * 0.5), (s_ * (0.56 + 0.03 * math.sin(u * 3)), 0.25 + u * 0.95 - 0.35, 7.1 - u * 1.55), (s_ * 0.46, 0.25 + u * 0.95 - 0.35, 7.1 - u * 1.55 - w * 0.6)])
         loft("statue", bronze, rows, cap=(False, False), closed=False, angle=0)
     # Coins on the floor, somebody's wishes. A lamp on the wall.
-    coin = metal("coin", "#c78c4a", 0.3, "#4c3518", 0.8)
+    coin = plain("coin", "#e0a860", 0.3, 0.1, 9, 0.35, "#8a5a28", 0.1)
     rng = np.random.default_rng(9)
     for i in range(46):
         a, r_ = rng.uniform(0, TAU), rng.uniform(3.6, 10.2)

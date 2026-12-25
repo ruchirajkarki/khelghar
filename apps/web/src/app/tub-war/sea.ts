@@ -38,6 +38,7 @@ vec4 seaAt(vec2 p) {
 
 const VERTEX = /* glsl */ `
 ${COMMON}
+uniform float uOpen;
 varying vec3 vPos;
 varying vec3 vN;
 varying vec4 vSea;
@@ -48,6 +49,12 @@ void main() {
   float hx = seaAt(p.xz + vec2(e, 0.0)).r - seaAt(p.xz - vec2(e, 0.0)).r;
   float hz = seaAt(p.xz + vec2(0.0, e)).r - seaAt(p.xz - vec2(0.0, e)).r;
   vN = normalize(vec3(-hx, 2.0 * e, -hz));
+  if (uOpen > 0.5) {
+    // Lie flat where the worked-out water gives way to the far sea, so no seam shows.
+    float near = smoothstep(uMap.y + 0.8, uMap.y + 5.0, p.z);
+    s.rg *= near;
+    vN = normalize(mix(vec3(0.0, 1.0, 0.0), vN, near));
+  }
   p.y = s.r;
   // Crests lean the way they fall.
   p.xz += vN.xz * -0.12 * smoothstep(0.1, 1.0, s.r);
@@ -373,7 +380,8 @@ function sheet(water: Water, place: PlaceId, dense: number): THREE.BufferGeometr
     for (let i = 0; i < nx; i++) {
       const x = (xs[i] + xs[i + 1]) / 2;
       const z = (zs[k] + zs[k + 1]) / 2;
-      if (place === "sea" ? floor(p, x, z) > 1.6 : inside(p, x, z) < -step * 1.2) continue;
+      if (place === "sea" ? z > p.hz - 1.6 || floor(p, x, z) > 0.8 : inside(p, x, z) < -step * 1.2)
+        continue;
       const a = vertex(i, k);
       const b = vertex(i + 1, k);
       const c = vertex(i, k + 1);

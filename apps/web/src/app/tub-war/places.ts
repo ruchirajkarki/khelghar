@@ -71,7 +71,7 @@ export const LOOKS: Record<PlaceId, Look> = {
     sunPower: 2.3,
     round: 1.5,
     ambient: [0.26, 0.31, 0.42],
-    room: 0.62,
+    room: 0.42,
     tint: { absorb: [0.24, 0.1, 0.062], glow: 0x1f5a7c, murk: 0.75 },
     shine: 0.9,
     exposure: 1.15,

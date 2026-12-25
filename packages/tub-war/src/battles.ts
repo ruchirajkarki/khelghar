@@ -177,7 +177,7 @@ export const CAMPAIGN: Chapter[] = [
         },
       ],
       forces: { drain: { x: 0, z: -9, from: 5, rate: 10.5 } },
-      par: 75,
+      par: 80,
       trick: "drain-sink",
       seed: 15,
       luck: 3,
