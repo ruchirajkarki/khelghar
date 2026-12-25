@@ -112,6 +112,7 @@ export class Stage {
   private eye = V();
   private fresh = true;
   private jolt = 0;
+  private lift = 0;
   private fov = 70;
   private feel: Feelings = {
     up: 1,
@@ -1218,8 +1219,13 @@ export class Stage {
       const n = typeof seat === "number" ? seat : -1;
       const o = n >= 0 ? train.cars[Math.min(3, 1 + Math.floor(n / 2))] : car;
       const side = n >= 0 ? train.people[n].seat.position.x : 0;
+      // Over a crest the bow would hide the rails going down: rise in the seat and lean out to see them.
+      const spot = ahead.clone().sub(car.position).applyQuaternion(car.quaternion.clone().invert());
+      const under =
+        n >= 0 ? 0 : Math.min(1, Math.max(0, (-spot.y / Math.max(5, -spot.z) - 0.12) * 1.7));
+      this.lift = this.fresh ? under : damp(this.lift, under, 6, dt);
       want
-        .set(side, n >= 0 ? 1.5 : 1.78, n >= 0 ? 0.12 : -0.2)
+        .set(side, (n >= 0 ? 1.5 : 1.78) + this.lift * 1.5, n >= 0 ? 0.12 : -0.2 - this.lift * 1.1)
         .applyQuaternion(o.quaternion)
         .add(o.position);
       const f2 = n >= 0 ? V(0, 0, -1).applyQuaternion(o.quaternion) : F;
