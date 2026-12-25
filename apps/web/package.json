@@ -57,6 +57,7 @@
     "@khelghar/loopwright": "workspace:*",
     "@khelghar/dandi-biyo": "workspace:*",
     "@khelghar/holi": "workspace:*",
+    "@khelghar/tub-war": "workspace:*",
     "@khelghar/carrom": "workspace:*",
     "@khelghar/antakshari": "workspace:*",
     "@khelghar/paragliding": "workspace:*",

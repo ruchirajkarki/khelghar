@@ -20,6 +20,7 @@ const nextConfig: NextConfig = {
     "@khelghar/dandi-biyo",
     "@khelghar/baghchal",
     "@khelghar/holi",
+    "@khelghar/tub-war",
     "@khelghar/chiya",
     "@khelghar/chungi",
     "@khelghar/everest",
