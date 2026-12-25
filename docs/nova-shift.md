@@ -1,6 +1,6 @@
-# The dimension game (working title): game design document
+# Nova Shift: game design document
 
-> Status: Design, with a rough prototype outside the repo · Route, rules package and final name: not chosen · Server room: none at launch, one later for co-op
+> Status: Design, with a rough prototype outside the repo · Route: `/nova-shift` and rules package: `packages/nova-shift` (proposed) · Server room: none at launch, one later for co-op
 
 From design talks with the owner on 25 and 26 December 2026.
 
@@ -12,6 +12,9 @@ From design talks with the owner on 25 and 26 December 2026.
 A line with its own mark goes by that mark.
 
 ## 1. High concept
+
+**[Decided]** The title is **Nova Shift**: Nova, and what he does. It was called "the dimension game" while it was being
+designed.
 
 **[Decided]** the idea; the wording, and slipping out by being thinner (see 4.2), are **[Proposed]**.
 
@@ -729,7 +732,8 @@ rough room for each power and see whether it is fun.
 
 ### 11.2 Everything else
 
-1. The game's name. Then the route and the package name.
+1. Is the title far enough from Nova Drift, a space shooter on Steam? The two could be mixed up in a search. No game
+   called exactly Nova Shift turned up in a web search on 26 December 2026, but that isn't a trademark check.
 2. Is the body rule in 4.2 right? The prototype uses it, but the owner hasn't been asked about the rule itself.
 3. Is 10 levels each for 1D, 2D and 3D and 20 for 4D the right split, and is there a daily room?
 4. Do the art direction in section 8 and the map in 7.4 match the picture in the owner's head?
