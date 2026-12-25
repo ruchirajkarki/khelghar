@@ -16,6 +16,7 @@ import {
   norm,
   type Plan,
   rotate,
+  SPAN,
   type V3,
 } from "./index";
 
@@ -27,7 +28,7 @@ const plan = (features: Plan["features"] = [], mat = MAT.loam): Plan => ({
   features,
 });
 const blocksRound = (p: V3) =>
-  p.map((x) => Math.floor((x / CELL + 240) / 16)) as [number, number, number];
+  p.map((x) => Math.floor((x / CELL + SPAN / 2) / 16)) as [number, number, number];
 
 describe("ground", () => {
   it("is ground below the surface and air above it", () => {

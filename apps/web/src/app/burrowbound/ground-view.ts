@@ -76,7 +76,7 @@ export class GroundView {
     this.worker = this.start();
     this.ground = ground;
     this.ready = false;
-    this.ask({ kind: "world", ...what, shell: this.quality.far < 60 ? 56 : 80 });
+    this.ask({ kind: "world", ...what, shell: this.quality.far < 70 ? 56 : 80 });
   }
 
   setQuality(q: Quality) {
