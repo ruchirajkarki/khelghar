@@ -364,6 +364,24 @@ void main() {
     for (let i = 0; i < ps.length; i++) if (ps[i].live && ps[i].from !== 2) o.push(i);
     o.sort((i, j) => ps[j].n - ps[i].n);
     let row = 0;
+    // The rules pour from the middle of the hands, the figure from the brass: the first
+    // stretch of water eases from one to the other.
+    let ox = 0;
+    let oy = 0;
+    let oz = 0;
+    const young = o.length ? ps[o[0]] : null;
+    if (young && young.age < 0.05) {
+      const t = young.age;
+      ox = tip.x - young.p.x + young.v.x * t;
+      oy = tip.y - young.p.y + young.v.y * t;
+      oz = tip.z - young.p.z + young.v.z * t;
+      const far = Math.hypot(ox, oy, oz);
+      if (far > 1) {
+        ox /= far;
+        oy /= far;
+        oz /= far;
+      }
+    }
     const layer = (wide: number, body: number) => {
       let prev = -9;
       const put = (
@@ -395,9 +413,10 @@ void main() {
       for (let q = 0; q < o.length; q++) {
         const p = ps[o[q]];
         const w = (0.06 + p.age * 0.4) * wide * (p.foam ? 1.7 : 1);
-        const x = p.p.x - p.v.x * back;
-        const y = p.p.y - p.v.y * back;
-        const z = p.p.z - p.v.z * back;
+        const ease = Math.max(0, 1 - p.age / 0.3) ** 2;
+        const x = p.p.x - p.v.x * back + ox * ease;
+        const y = p.p.y - p.v.y * back + oy * ease;
+        const z = p.p.z - p.v.z * back + oz * ease;
         const joined = prev - p.n <= 3 && prev > 0;
         if (q === 0 && p.age < 0.05)
           put(tip.x, tip.y, tip.z, p.v.x, p.v.y, p.v.z, 0.032 * wide, 0, body);
