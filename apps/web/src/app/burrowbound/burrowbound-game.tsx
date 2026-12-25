@@ -599,7 +599,7 @@ export function BurrowboundGame() {
   return (
     <div
       ref={root}
-      className={`relative w-full select-none overflow-hidden bg-[#0d0906] text-[#f3e6cf] ${full ? "h-full" : "h-[78svh] min-h-[480px] rounded-md"}`}
+      className={`relative w-full select-none overflow-hidden bg-[#0d0906] text-[#f3e6cf] ${full ? "h-full" : "h-[78svh] min-h-[480px] rounded-md sm:h-[70svh]"}`}
       data-screen={screen}
     >
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
@@ -724,7 +724,7 @@ export function BurrowboundGame() {
           {card && (
             <div
               key={card.id}
-              className="absolute inset-x-0 top-[30%] flex justify-center px-4 sm:top-[24%] motion-safe:animate-[fade_4.6s_ease-out_forwards]"
+              className="absolute inset-x-0 top-[30%] flex justify-center px-4 sm:top-[24%]"
             >
               <div className="text-center [text-shadow:0_2px_10px_#000,0_0_2px_#000]">
                 <p className="font-heading text-3xl">{card.title}</p>

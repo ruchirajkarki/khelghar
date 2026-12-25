@@ -39,6 +39,7 @@ interface Light {
   colour: number;
   power: number;
   far: number;
+  reach: number;
 }
 
 export class Stage {
@@ -708,6 +709,8 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     const fog = this.scene.fog as THREE.FogExp2;
     fog.color.copy(fogA).lerp(fogB, out);
     fog.density = THREE.MathUtils.lerp(rig.under > 0.5 ? 0.07 : 0.021, 0.0042, out) * (1 - space);
+    // The hollow middle is one clear room.
+    if (R > 150 && r < 32) fog.density = 0.007;
     this.renderer.setClearColor(fog.color);
     this.renderer.toneMappingExposure = THREE.MathUtils.lerp(1.3, n > 0.5 ? 1.3 : 0.95, out);
     this.hemi.position.copy(up);
@@ -765,8 +768,8 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
           colour,
           power,
           far: d / Math.sqrt(power),
+          reach: far * 1.6,
         });
-      void far;
     };
     const lift = (p: V3, h: number): V3 => {
       const l = len(p) || 1;
@@ -787,7 +790,7 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
         if (d.model === "lamp_old" && !this.broken.has(i)) add(lift(d.at, 3), 0xff7a2a, 24, 15);
         if (d.model === "bell") add(lift(d.at, 1.6), 0xffb060, 34, 18);
       });
-      if (R > 150 && r < 60) add([0, 0, 0], 0xffa850, 160, 50);
+      if (R > 150 && r < 60) add([0, 0, 0], 0xffb868, 520, 60);
       if (R > 150 && g.chapter.no <= 4) {
         const l = SITE.lava;
         add(lift(l, 1), 0xff5a18, 120, 34);
@@ -816,7 +819,7 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
       }
       l.position.copy(w.at);
       l.color.set(w.colour);
-      l.distance = 24;
+      l.distance = w.reach;
       const flick = 0.92 + 0.08 * Math.sin(this.time * 9 + i * 3) * Math.sin(this.time * 5.3 + i);
       l.intensity += (w.power * flick - l.intensity) * Math.min(1, dt * 6);
     });
