@@ -693,17 +693,35 @@ You should know which dimension you are in with your eyes closed.
 The game plays just as well on mute: nothing is told by sound alone. Music and effects have separate volumes, and both
 follow the site's sound setting.
 
-### 9.4 How it is made
+### 9.4 The bar for the music
 
-**[Proposed]** The music is generated in code, from our own note data, and played live in the browser. That is what lets
-it react the moment the dimension changes, and it means no audio files to download.
+**[Decided]** The music has to be really good. That is the owner's ask, not a nice extra.
 
-- **Tone.js on top of the Web Audio API.** Tone.js (MIT licence) would be a new dependency. The site's other games make
-  their sounds with Web Audio directly, so try that first for effects and use Tone.js where layers must stay in step.
-  Load it only on this game's page.
+**[Proposed]** What "really good" means here, so it can be checked:
+
+- **You can hum it.** The melody holds up on a single plain voice, before any effects are added.
+- **It never grates.** Someone stuck in a room for ten minutes should still like it: long phrases, small variations, and
+  silence used on purpose.
+- **It sounds like a place, not a ringtone.** Soft attacks, real depth and warm low notes, mixed for phone speakers as
+  well as headphones.
+- **The shift gives you a shiver.** Going from 1D to 2D and hearing the note become a melody is the moment to get right
+  first.
+- **The owner's ear decides.** The tune and its four versions are made early and played to the owner. The rest of the
+  music waits for that yes.
+
+### 9.5 How it is made
+
+**[Decided]** Tone.js for the music, which is original and made in code. Howler.js for the sound effects.
+
+**[Proposed]**
+
+- The music is played live from our own note data. That is what lets it react the moment the dimension changes, and there
+  are no music files to download.
+- Howler.js plays short sound files. Make them ourselves, or use recordings whose licence allows it and list them on
+  `/credits`. Raise or lower their pitch in code to keep steps and gates in tune with the music.
+- Both libraries share one audio context, so music and effects stay together and one switch mutes both.
+- Both are new to the repo, and both have an MIT licence. Load them only on this game's page.
 - Browsers allow sound only after a tap or a key, so the first note comes with the player's first move.
-- Generated sound can come out thin. Build the tune and all four versions of it early, and have the owner listen
-  before the rest is made.
 - On a slow phone, cut echo and extra voices before anything makes the picture stutter.
 
 ## 10. Technical notes
