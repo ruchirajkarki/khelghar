@@ -450,7 +450,7 @@ tree("tree_b", 8, 6.2, TURF)
 tree("pine", 5, 9.0, mat("snow"), True)
 
 objs = list(things.values())
-if MODE != "draft":
+if MODE not in ("draft", "bake"):
     for name in [o.name for o in objs]:
         for o in objs:
             o.hide_render = o.name != name

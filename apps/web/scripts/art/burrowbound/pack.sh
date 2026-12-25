@@ -17,13 +17,13 @@ LZ="--generate-mipmap --encode basis-lz --clevel 2"
 
 if [[ $what == *models* ]]; then
   # Names stay: the game finds parts and bones by them.
-  squeeze() { npx --yes gltfpack@1 -i "$raw/$1.glb" -o "$m/$1.glb" -kn -km -ke -kv -cc -vp 14 -vtf -vn 9 -vc 8 -si "$2" >/dev/null; }
+  squeeze() { npx --yes gltfpack@1 -i "$raw/$1.glb" -o "$m/$1.glb" -kn -km -ke -kv -cc -vp 14 -vtf -vn 9 -vc 8 -si "$2" ${3:-} >/dev/null; }
   squeeze machine 0.75
   squeeze crew 0.45
   squeeze digger 0.7
   squeeze worm 0.45
   squeeze works 0.7
-  squeeze grown 0.7
+  squeeze grown 0.75 -slb
 fi
 if [[ $what == *ground* ]]; then
   # Big colour only: at arm's length the small relief under it is enough.

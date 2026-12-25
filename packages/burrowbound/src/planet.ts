@@ -538,7 +538,7 @@ export function bigPlanet(chapter = 1): Scene {
   ember(at(S.frost, m, 9, -4, 8));
   const bf = facingFrame(S.beacon, S.south);
   put("beacon", mul(norm(S.beacon), RADIUS + 4), bf);
-  find(8, mul(norm(spot(5, 330, 200)), RADIUS + 3));
+  find(8, mul(norm(spot(6.5, 330, 200)), RADIUS + 1.4));
 
   // --- Little pockets everywhere, some with something in them ---
   const spots = Object.values(S) as V3[];

@@ -496,7 +496,7 @@ def write(objs, path, sheet, keep_glow=(), extra=()):
         o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True, export_apply=False,
                               export_materials="EXPORT", export_image_format="NONE", export_tangents=False, export_animations=bool(extra),
-                              export_animation_mode="ACTIONS", export_optimize_animation_size=True, export_force_sampling=True)
+                              export_animation_mode="ACTIONS", export_optimize_animation_size=True, export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True, export_force_sampling=True)
     tris = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs}
     print("WROTE", path, sum(tris.values()), tris, flush=True)
 

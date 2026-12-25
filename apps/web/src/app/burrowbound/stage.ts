@@ -730,7 +730,7 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     this.hemi.position.copy(up);
     this.hemi.color.set(0x8f7a62).lerp(fogB.set(n > 0.5 ? 0x4a6a78 : 0xa8c4cf), out);
     this.hemi.groundColor.set(0x3c2a1c).lerp(fogB.set(n > 0.5 ? 0x141a18 : 0x6a5638), out);
-    this.hemi.intensity = THREE.MathUtils.lerp(1.15, n > 0.5 ? 0.75 : 1.15, out);
+    this.hemi.intensity = THREE.MathUtils.lerp(0.95, n > 0.5 ? 0.75 : 1.15, out);
     const env = out > 0.5 ? (n > 0.5 ? 1 : 0) : 2;
     this.scene.environment = this.rooms[env];
     this.scene.environmentIntensity = env === 2 ? 0.55 : env === 1 ? 0.6 : 0.75;
@@ -754,7 +754,7 @@ gl_FragColor = vec4(vec3(1.0, 0.82, 0.55) * edge * d * pow(1.0 - a, 2.2) * k, 1.
     const low =
       rig.fuel <= 0 ? 0.45 + 0.3 * Math.sin(this.time * 13) * Math.sin(this.time * 7.3) : 1;
     const dark = Math.max(this.deep, n * 0.8);
-    this.beam.intensity = (12 + 230 * dark) * low * (this.mode === "map" ? 0 : 1);
+    this.beam.intensity = (12 + 170 * dark) * low * (this.mode === "map" ? 0 : 1);
     this.aura.position.copy(this.p).addScaledVector(up, 1.2).addScaledVector(v2, -2.6);
     this.aura.intensity = 34 * dark * low;
     this.cone.position.copy(v).addScaledVector(v2, 1.3);

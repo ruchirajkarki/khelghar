@@ -453,13 +453,15 @@ export function BurrowboundGame() {
         const h = box.clientHeight;
         let x = s.x;
         let y = s.y;
-        const inside = s.front && Math.abs(x) < 0.9 && Math.abs(y) < 0.78;
+        // Keep it clear of the buttons, which take the bottom of an upright phone.
+        const low = w < 640 && h > w ? 0.34 : 0.74;
+        const inside = s.front && Math.abs(x) < 0.9 && y < 0.72 && y > -low;
         if (!s.front) {
           x = -x;
           y = -y;
         }
         if (!inside) {
-          const k = Math.max(Math.abs(x) / 0.88, Math.abs(y) / 0.72, 1e-3);
+          const k = Math.max(Math.abs(x) / 0.88, y / 0.7, -y / low, 1e-3);
           x /= k;
           y /= k;
         }
