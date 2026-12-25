@@ -73,6 +73,22 @@ export function tower() {
   sheet(1, 7, -3.8, 5);
   sheet(9, 15, -3.8, 1);
   sheet(9, 15, -3.8, 7);
+  // Sheets slung out on poles, so a slip costs a few floors and not all of them.
+  for (const y of [14, 26])
+    for (const [x0, z0, x1, z1] of [
+      [-3, -23, 16.4, -20.2],
+      [-3, -20.2, -0.2, -1.6],
+      [-0.2, -3.8, 16.4, -1.6],
+    ]) {
+      b.box("canvas", [x0, y - 0.06, z0], [x1, y + 0.06, z1], { tint: "#c7a15a", thin: true });
+      for (const [x, z] of [
+        [x0 + 0.1, z0 + 0.1],
+        [x1 - 0.1, z1 - 0.1],
+      ])
+        b.box("steel", [x - 0.05, y - 0.4, z - 0.05], [x + 0.05, y + 0.5, z + 0.05], {
+          tint: "#d9a52c",
+        });
+    }
   // Stores.
   b.put("timber", 4, 4.08, -16, 0)
     .put("timber", 4.3, 4.78, -16.1, 0, { turn: 0.1 })
@@ -92,12 +108,18 @@ export function tower() {
     .put("crate", 12.6, 29.18, -8.1, 0, { turn: 0.3 });
   b.put("reel", 11.4, 32.08, -16.4, 0).put("timber", 4.4, 32.08, -7.6, 0);
   b.put("timber", 4, 36.08, -15, 0).put("bricks", 12.6, 36.08, -16);
-  // Ladders for boots, a lift for luck.
-  b.stairs("steel", [6.6, 0.08, -11], [1.4, 4.08, -11], 1.2, { tint: "#59635f" });
-  // Higher up, somebody has already put stairs in.
-  b.stairs("steel", [10, 20.08, -4.8], [10, 24.08, -12], 1.3, { tint: "#59635f" });
-  b.stairs("steel", [1.2, 28.08, -13.2], [8, 32.08, -13.2], 1.3, { tint: "#59635f" });
-  b.stairs("steel", [6.4, 32.08, -4.8], [6.4, 36.08, -12], 1.3, { tint: "#59635f" });
+  // Stairs for boots, a different corner each floor, and a lift for luck.
+  const steps = (from: [number, number, number], to: [number, number, number], wide = 1.3) =>
+    b.stairs("steel", from, to, wide, { tint: "#59635f" });
+  steps([6.6, 0.08, -11], [1.4, 4.08, -11], 1.2);
+  steps([10, 4.08, -4.8], [10, 8.08, -12]);
+  steps([14.8, 8.08, -19.2], [14.8, 12.08, -12]);
+  steps([1.2, 12.08, -13.2], [8, 16.08, -13.2]);
+  steps([6.4, 16.08, -4.8], [6.4, 20.08, -12]);
+  steps([10, 20.08, -4.8], [10, 24.08, -12]);
+  steps([9.4, 24.08, -19.2], [9.4, 28.08, -12]);
+  steps([1.2, 28.08, -13.2], [8, 32.08, -13.2]);
+  steps([6.4, 32.08, -4.8], [6.4, 36.08, -12]);
   b.place.movers.push({
     name: "lift",
     solids: [
