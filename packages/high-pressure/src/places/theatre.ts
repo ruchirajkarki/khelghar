@@ -24,7 +24,7 @@ export function theatre() {
 
   // --- Foyer: x 0 to 20, z -6 to 0
   const cream = "#efe2c4";
-  const red = "#8f2430";
+  const red = "#a8323e";
   b.floor("marble", [0, -6], [20, -0.2], 0.12, undefined, { thick: 0.5 });
   b.shell(
     "stone",
@@ -149,7 +149,9 @@ export function theatre() {
   b.lamp(-1, 4.3, 1.2)
     .lamp(21, 4.3, 1.2)
     .lamp(28, 4.2, -18)
-    .lamp(10, 8, -13, "#ffd58e", 2)
+    .lamp(10, 8, -13, "#ffd58e", 3)
+    .lamp(4, 6.6, -8, "#ffcf90", 1)
+    .lamp(16, 6.6, -8, "#ffcf90", 1)
     .lamp(10, 4.3, -3, "#ffd58e", 1)
     .lamp(6, 6, -24, "#cfe0ff", 0.9)
     .lamp(14, 6, -24, "#ffd2b0", 0.9);

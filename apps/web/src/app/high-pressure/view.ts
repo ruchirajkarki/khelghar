@@ -69,10 +69,10 @@ const SKIES: Record<Place["sky"], Sky> = {
     up: [0.13, 0.185, 0.33],
     mid: [0.24, 0.2, 0.21],
     low: [0.08, 0.066, 0.06],
-    fog: [0.27, 0.23, 0.25],
-    far: 260,
+    fog: [0.36, 0.25, 0.2],
+    far: 280,
     lift: 0.95,
-    back: 0.48,
+    back: 0.66,
     night: 0.6,
   },
   night: {
@@ -313,7 +313,7 @@ export class View {
     this.trash.push(this.solid, glass, this.depth);
     this.built = build(game, assets, this.solid, glass, font);
     this.scene.add(this.built.group);
-    const far = surroundings(place, assets, this.solid);
+    const far = surroundings(place, assets, this.solid, q.plain);
     this.drift = far.drift;
     this.scene.add(far.group);
     this.trash.push({
@@ -369,6 +369,7 @@ export class View {
       assets.loadKit(q.plain),
       assets.loadPeople(q.plain),
     ]);
+    assets.onlySky(`sky-${game.place.sky}`);
     await pause();
     sky.wrapS = THREE.RepeatWrapping;
     const v = new View(
@@ -651,7 +652,7 @@ void main() {
   vec3 d = normalize(vDir);
   vec2 q = vec2(atan(d.z, d.x) * 0.15915494 + 0.5, acos(clamp(d.y * 0.96 + 0.035, -1.0, 1.0)) * 0.31830989);
   vec3 c = textureLod(uEnv, q, 0.0).rgb * uBack;
-  c = mix(uFog, c, smoothstep(-0.02, 0.22, d.y));
+  c = mix(uFog, c, smoothstep(-0.03, 0.09, d.y));
   gl_FragColor = vec4(tone(c), 1.0);
 }`,
     });

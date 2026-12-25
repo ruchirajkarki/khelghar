@@ -118,6 +118,19 @@ export class Assets {
     });
   }
 
+  /** Let go of every sky but this one: they are the biggest pictures there are. */
+  onlySky(keep: string) {
+    for (const [name, t] of this.textures) {
+      if (!name.startsWith("sky-") || name === keep) continue;
+      this.textures.delete(name);
+      void t.then((x) => {
+        const i = x.image as { width: number; height: number };
+        this.bytes -= i.width * i.height * 4 * 1.33;
+        x.dispose();
+      });
+    }
+  }
+
   private async file(name: string): Promise<GLTF> {
     return this.gltf.loadAsync(`${MODEL}${name}.glb`);
   }

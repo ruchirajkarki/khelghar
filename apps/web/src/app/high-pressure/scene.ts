@@ -530,6 +530,7 @@ export function surroundings(
   place: Place,
   assets: Assets,
   material: THREE.ShaderMaterial,
+  plain = false,
 ): { group: THREE.Group; drift?: (t: number) => void } {
   const group = new THREE.Group();
   const mid = vec((place.lo.x + place.hi.x) / 2, 0, (place.lo.z + place.hi.z) / 2);
@@ -597,7 +598,7 @@ export function surroundings(
     const step = 0.9;
     const ns = Math.floor(LOOP / step) * 2;
     const sleepers = instanced(sb.geometry(), ns);
-    const n = 150;
+    const n = plain ? 90 : 150;
     const pine = new Bag();
     pine.model(assets.part("pine"), M.identity());
     const pines = instanced(pine.geometry(), n);
