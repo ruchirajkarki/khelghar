@@ -26,7 +26,7 @@ down.)
 
 | At a glance |                                                                                       |
 | ----------- | ------------------------------------------------------------------------------------- |
-| Genre       | Spatial puzzle, one room at a time                                                    |
+| Genre       | Spatial puzzle with light platforming, one room at a time                             |
 | Modes       | Story levels, and free play in an open world. Solo first; playing with others is open |
 | Setting     | Deep space, abstract sci-fi. No Nepali theme                                          |
 | Size        | About 50 handmade levels at first, maybe more than 1000 later                         |
@@ -97,7 +97,7 @@ stays in every wall. You can come back and choose again.
 - **You set the pace.** Tap for the next panel, or skip. Seen scenes can be replayed from the map.
 - **The line before a level is a small hook,** such as "Something is humming behind that wall". It hints at the
   mood, never at the answer, and the room starts without waiting for a tap.
-- **The rules are the story.** The flat creatures laugh because they really can't see up. What a creature says about
+- **The rules are the story.** The flat creatures laugh because there really is no depth in their world. What a creature says about
   its world is always true of that dimension.
 - **You never fight.** A Keeper's boss room is the Keeper's argument that nothing lies beyond. Solving it is your
   answer.
@@ -129,7 +129,7 @@ him a new form:
 - **His size tells the truth.** The rules in 4.2 give him a width of three cells along every axis he is in, so his glow
   or body fills that width. A soft outline on the grid shows it whenever a gap is near, so the player can judge what
   he fits through.
-- **Seen from above in the Flat,** he lies on the plane like a cut-out on a page, with his face towards you.
+- **In the Flat** he is seen from the side, in profile, and flips over like a page when he turns round.
 - **"Two places at once" is real.** In 4D his body reaches one step each way along the hidden direction, so faint
   copies of him stand in the slices next to yours.
 
@@ -141,7 +141,7 @@ him a new form:
 2. **Peek.** Preview another dimension as a ghost, for free, and see what would change.
 3. **Plan.** Pick the spot and the order. Folding in the wrong place wastes the fold.
 4. **Fold.** Spend a switch. The room folds or opens around you.
-5. **Move.** Slip through, step around, reach the goal.
+5. **Move.** Slip through, step around, use the power this world gave you, reach the goal.
 6. **Collect.** Nova finds a piece of the map and the way ahead lights up. Come back for the stars: fewer moves,
    fewer folds.
 
@@ -161,7 +161,10 @@ never loads another level.
 - In dimension `d` you can move along axes 1 to `d`. On every other axis you stay where you are.
 - You see and touch only what crosses your slice. The rest is still there, and in the same place when you
   come back.
-- There is no gravity and no falling. "Up" is only the name of a direction.
+- The axes, in order: left and right, up and down, near and far, and the hidden one.
+- Gravity pulls along the second axis, so it exists from 2D on. A line has no "down": in 1D nothing falls. That makes
+  folding to 1D a way to cross open space.
+- Falling never hurts. Nova lands on whatever is below him. If nothing is, the step isn't taken.
 
 ### 4.2 Your body is the key
 
@@ -206,13 +209,15 @@ the pinhole and the locked box were talked through with the owner.
 
 | Piece          | What it does                                                   | What it asks of you                                          |
 | -------------- | -------------------------------------------------------------- | ------------------------------------------------------------ |
-| Wall           | Blocks your line or your plane                                 | Unfold and go around                                         |
+| Wall           | Blocks your line or your plane                                 | Unfold and go over or around                                 |
 | Slit           | A gap too thin for a cube                                      | Line up with it, fold to 2D, slide through                   |
 | Pinhole        | A gap too thin for a square                                    | Line up twice, fold to 1D, thread it                         |
 | Narrow beam    | A bridge one cell wide                                         | Become a line to cross it                                    |
-| Gap            | Space you can't enter. Nobody falls: you just can't step off   | Find a bridge in another direction                           |
+| Gap            | Open space between platforms, with nothing below to land on    | Find another way over, or fold to a line and glide across    |
 | Key in a slit  | You can see it in 3D but are too wide to reach it              | Go flat to pick it up                                        |
 | Door           | Its lock hangs outside the 2D slice                            | Be in 3D to reach it                                         |
+| Gate           | Opens and closes to a steady beat                              | Count the beat, or pause time                                |
+| Sliding block  | Moves back and forth, in or out of your way                    | Follow it, or freeze it where it helps                       |
 | Crossing shape | Enters your slice and leaves again, one step for each of yours | Time your move by counting                                   |
 | Locked box     | Closed on every side in 3D                                     | Step along the fourth axis until it is gone, walk, step back |
 | Ball           | Grows and shrinks as you move along the fourth axis            | Read it like a gauge of where you are                        |
@@ -220,23 +225,62 @@ the pinhole and the locked box were talked through with the owner.
 The first idea was a key seen only in 2D and a door that opens only in 3D. Whatever is in the 2D slice is in
 the 3D one too, so the key hides by being out of reach, not out of sight.
 
+### 4.5 Four worlds, four powers
+
+**[Decided]** Each world plays in its own way, and in each one Nova learns a new power. He keeps what he has learned,
+and each world mixes the new power with the ones before.
+
+| World | How it plays                                                                                                      | Nova's new power                                                                             | Mixed with  |
+| ----- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ----------- |
+| 1D    | Forward and back only. Timing puzzles: gates that open and close, blocks that slide                               | **Pause:** hold time still for a moment                                                      | Nothing yet |
+| 2D    | Side-view platforming                                                                                             | **Flip:** turn gravity over and walk on the ceiling                                          | Pause       |
+| 3D    | Depth, and a camera you can turn                                                                                  | **Turn:** rotate the world so that paths which look broken line up, like an optical illusion | Flip        |
+| 4D    | The same room in layers, shown as slices. A slider moves Nova through them. A wall in one may be gone in the next | **Phase:** pass through slices                                                               | Everything  |
+
+The last boss needs all four powers together.
+
+**[Proposed]** What makes them one set: **each power bends the newest thing in Nova's world.** On the line all he has
+is before and after, so he bends time. In the Flat he has just met up and down, so he bends gravity. In the Deep he has
+just met depth, so he bends the view. In the Open he has just met the layers, so he bends the walls between them.
+
+**[Proposed]** How each one works, so that it fits the rules above and the solver can follow it:
+
+- **Time moves in beats.** Every step Nova takes is one beat, and gates and blocks move on the beat. Waiting is a move
+  too. So there are timing puzzles without a clock.
+- **Pause** holds everything but Nova for three beats. Freeze a gate open, or a block where it makes a step.
+- **Flip** swaps up and down for Nova alone, and he falls to the other side. It needs an up and a down, so it works from
+  2D on.
+- **Turn** rotates the room by a quarter, and this is where it joins the folding. After a turn, a different direction
+  is "depth", so a different slice is waiting when you go flat. Platforms that looked scattered now lie in one plane,
+  and the 2D path across them is whole. It looks like a trick of the eye and is real geometry.
+- **Phase** lets Nova draw himself thin along the hidden direction. In 4D he normally fills three layers, so he can't
+  stand where the next layer is solid. Thin, he fits in a single layer and slips between two walls.
+- **Powers are limited per room,** like switches, and are counted apart from them. Undo gives them back.
+- **A power arrives alone.** The first room with it needs nothing else, and early rooms in a world don't have it yet.
+
 ## 5. Controls
 
 **[Proposed]** You only ever get the directions your dimension has. The other buttons rest, dimmed, and wake
 as you unfold.
 
-| Action               | Keyboard               | Phone                |
-| -------------------- | ---------------------- | -------------------- |
-| Move on axes 1 and 2 | Arrow keys             | Swipe, or a joystick |
-| Move on axis 3       | W and S                | Open                 |
-| Move on axis 4       | Q and E                | Open                 |
-| Switch dimension     | 1 to 4 (to 8 in bonus) | A dial you spin      |
-| Peek                 | Hold a key             | Hold a button        |
-| Undo, restart, hint  | Always on screen       | Always on screen     |
+| Action              | Keyboard               | Phone                |
+| ------------------- | ---------------------- | -------------------- |
+| Left and right      | Arrow keys             | Swipe, or a joystick |
+| Climb up, drop down | Arrow keys             | Swipe, or a joystick |
+| Near and far        | W and S                | Open                 |
+| Through the layers  | Q and E                | The slider           |
+| Use a power         | Space                  | One large button     |
+| Choose a power      | Tab                    | Hold that button     |
+| Turn the camera     | Drag                   | Two-finger drag      |
+| Switch dimension    | 1 to 4 (to 8 in bonus) | A dial you spin      |
+| Peek                | Hold a key             | Hold a button        |
+| Undo, restart, hint | Always on screen       | Always on screen     |
 
 - The first suggestion was arrows or WASD for all movement. That leaves no keys for the third direction, so
   this table splits them.
 - Swiping suits a step-by-step grid better than a joystick does.
+- Platforming here is about where to stand, not about reflexes: Nova climbs one step by himself, and there is no jump
+  to time.
 
 ## 6. Onboarding
 
@@ -244,8 +288,8 @@ as you unfold.
 
 - **You wake as Nova, a spark on a line.** No menu lesson, no text. There is left and there is right, and you find both.
 - **Then something you can't pass.** The 2D switch lights up for the first time.
-- **Every dimension opens the same way:** a small room of its own and a hint of one line, such as "a square
-  can't see up".
+- **Every dimension opens the same way:** a small room of its own and a hint of one line, such as "a flat
+  world has no near or far".
 - **Between worlds, Nova's story moves on** (see 2.4). A few seconds, never a wall of text.
 
 4D is where people get lost, so it is taught in three beats:
@@ -274,19 +318,19 @@ you switch or peek.
 
 **[Proposed]** The split into four worlds, and what each one is about:
 
-| World | Levels   | The world in one line         | What its rooms teach                                    | Boss room                                                                                      |
-| ----- | -------- | ----------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| 1D    | 1 to 10  | "There is only ahead"         | Left and right, keys and doors, timing what crosses you | **10, the Keeper of the Line:** carry a key down a line that shapes keep crossing              |
-| 2D    | 11 to 20 | "Step aside"                  | Going around walls, then thinning to a line             | **20, the Keeper of the Flat:** walls to go around and pinholes to thread, in the right order  |
-| 3D    | 21 to 30 | "Look up"                     | Over and under, slits, keys out of reach, locks up high | **30, the Keeper of the Deep:** a vault whose key lies in a slit and whose lock hangs overhead |
-| 4D    | 31 to 50 | "The walls were never closed" | Watch, touch, move; locked boxes; then all four mixed   | **50, the Builder:** a sealed vault that takes every dimension to open                         |
+| World | Levels   | The world in one line         | What its rooms teach                                           | Boss room                                                                                                           |
+| ----- | -------- | ----------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 1D    | 1 to 10  | "There is only ahead"         | Left and right, gates, sliding blocks, then Pause              | **10, the Keeper of the Line:** carry a key through a row of gates that never open together, unless time stops      |
+| 2D    | 11 to 20 | "There is an up"              | Climbing, thinning to a line, then Flip                        | **20, the Keeper of the Flat:** a hall whose floor and ceiling each hold half of the way                            |
+| 3D    | 21 to 30 | "Step off the page"           | Going around, slits, keys out of reach, then Turn              | **30, the Keeper of the Deep:** a broken tower that is whole from one side only, and must be crossed on its ceiling |
+| 4D    | 31 to 50 | "The walls were never closed" | Watch, touch, move; locked boxes; Phase; then everything mixed | **50, the Builder:** a sealed vault that takes all four powers and every dimension                                  |
 
 - This replaces the first idea of five worlds with four rooms each. The mixed world is now the second half of 4D.
 - Bonus rooms in 5D and up are rare treats that unlock after each world. That they are rare is **[Decided]**.
 
 One thing to get right in the 1D world: on a line, nothing can ever get past anything else, however well you
-time it. So the things to time must cross your line and leave it again, like a shape from 2D passing through.
-Ten rooms is also a lot for a line, so that world needs enough ideas or fewer rooms.
+time it. So gates must open, and a sliding block must leave the line for a while or be followed. A block that only slides
+back and forth on the line would shut it for good.
 
 ### 7.3 Rewards
 
@@ -310,12 +354,12 @@ is a common pattern, but no art, names or layout come from another game.
 **[Proposed]** The map is Nova's journey, drawn. You start at the bottom and climb, and the path itself obeys
 the world it runs through:
 
-| Stretch      | What the path does                                                                                          |
-| ------------ | ----------------------------------------------------------------------------------------------------------- |
-| **The Line** | A single straight thread of light. Nothing beside it, because there is no beside                            |
-| **The Flat** | The thread starts to wander left and right across a plane seen from above, past the homes of flat creatures |
-| **The Deep** | The path lifts off the plane, climbs around great solids and passes behind them                             |
-| **The Open** | Pieces of the path fade out and return a little further on. Shapes along it swell and shrink as you scroll  |
+| Stretch      | What the path does                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------------------ |
+| **The Line** | A single straight thread of light. Nothing beside it, because there is no beside                             |
+| **The Flat** | The thread climbs left and right through a tall drawing seen from the side, past the homes of flat creatures |
+| **The Deep** | The path steps off the drawing, climbs around great solids and passes behind them                            |
+| **The Open** | Pieces of the path fade out and return a little further on. Shapes along it swell and shrink as you scroll   |
 
 - **Rooms** are points of light on the path. Solved rooms show their map piece, lit, and carry their stars, the next one pulses slowly, and
   the ones ahead are faint.
@@ -483,16 +527,16 @@ keeps every platform readable. The puzzle must never be lost in the dark.
 
 **[Decided]**
 
-| Dimension | View                                                            |
-| --------- | --------------------------------------------------------------- |
-| 1D        | One glowing line. Things on it are brighter the closer they are |
-| 2D        | A flat view from above, like a map                              |
-| 3D        | A full 3D scene, in the same engine as Yatra                    |
-| 4D        | A 3D slice. Things grow and shrink as they pass through it      |
-| 5D and up | The same 3D slice, with faint shadows of what lies outside it   |
+| Dimension | View                                                                     |
+| --------- | ------------------------------------------------------------------------ |
+| 1D        | One glowing line. Things on it are brighter the closer they are          |
+| 2D        | A side view, like a drawing you can walk in                              |
+| 3D        | A full 3D scene with a camera you can turn, in the same engine as Yatra  |
+| 4D        | A 3D slice of the layers. Things grow and shrink as they pass through it |
+| 5D and up | The same 3D slice, with faint shadows of what lies outside it            |
 
-**[Proposed]** The camera follows the idea: level with the line in 1D, straight above in 2D, a slow
-three-quarter view in 3D and 4D. The whole room always fits the screen.
+**[Proposed]** The camera follows the idea: level with the line in 1D, square to the page in
+2D, a three-quarter view in 3D and 4D that you can turn. The whole room always fits the screen.
 
 What keeps it honest **[Proposed]**:
 
@@ -522,11 +566,18 @@ would show things that aren't there.
 Smaller moments **[Proposed]**: a ripple in the grid under each step, a key that dissolves into Nova's glow, a lock
 that opens like an iris, and a solved room that unfolds once more by itself, just to be looked at.
 
+**[Proposed]** The powers get a look of their own, smaller than the fold:
+
+- **Pause:** colour drains from everything but Nova, and dust hangs in the air.
+- **Flip:** his wisp of light swings over first, then he follows, and loose dust falls upwards.
+- **Turn:** the room swings round on its base like a heavy stage, and joined edges light up as they meet.
+- **Phase:** his outline doubles, slides apart and closes again on the other side.
+
 ### 8.7 Interface
 
 **[Proposed]** Quiet and thin, at the edges. The room is the interface.
 
-- **Always in view:** switches left, moves, undo, restart, hint.
+- **Always in view:** switches left, the power in hand and its uses left, moves, undo, restart, hint.
 - **Switches left** are small folded shapes, one for each. Using one unfolds it and it fades.
 - **The dimension dial** is the one bold control: a line, a square, a cube and a cube within a cube. The ones
   this room doesn't use are dimmed.
@@ -555,6 +606,7 @@ that opens like an iris, and a solved room that unfolds once more by itself, jus
   with depth around it. 4D bends that chord, as if heard from inside.
 - **Nova** has a voice without words: small warm tones that grow richer in each world.
 - **The fold** is the signature sound: glass, breath and one low note. It falls going down and rises going up.
+- **The beat** is part of the music, so gates can be timed by ear as well as by eye.
 - **Steps** are soft ticks, tuned to the music, with a pitch for each direction.
 - **Refusals** are a dull tap, never a buzzer.
 - **The map** hums with the music of the world you are looking at, and one blends into the next as you scroll.
@@ -588,7 +640,9 @@ the number of switches. An example of how it could look **[Proposed]**:
   start: { at: [1, 2, 1], dimension: 3 },
   goal: { at: [7, 2, 3] },
   switches: 2,
+  powers: {},
   walls: [
+    { from: [0, 0, 0], to: [8, 0, 4] }, // the floor
     { from: [4, 0, 0], to: [4, 4, 1] },
     { from: [4, 0, 3], to: [4, 4, 4] },
   ],
@@ -601,7 +655,7 @@ your body doesn't get thinner.
 
 ### 10.2 Solver
 
-**[Decided]** A solver tries every move and every switch. It proves that each level can be solved and finds the
+**[Decided]** A solver tries every move and every switch. Now that there are powers, it has to try those too. It proves that each level can be solved and finds the
 fewest switches.
 
 **[Proposed]** Checks for every level, run as tests:
@@ -616,6 +670,25 @@ mutation testing like the other packages ([mutation-testing.md](mutation-testing
 axes grow fast, so bonus rooms should be small.
 
 ## 11. Open questions
+
+### 11.1 Where new decisions meet old ones
+
+The four worlds and their powers were agreed after the switching rules. These points don't fit together by
+themselves. The doc follows the newest decision and proposes an answer, but each one needs the owner's yes.
+
+| What meets what                                                                              | Why it matters                                                               | What this doc proposes                                                                       |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| 2D is side-view platforming. Earlier it was a flat view from above, like a map               | It changes how every 2D room is built and drawn                              | Side view. It also suits the story: Nova finds "up" in his second world                      |
+| Gravity and flipping it. Earlier there was no gravity, so Nova could move freely up and down | Rooms need floors, and up is no longer free                                  | Gravity from 2D on, none in 1D (4.1)                                                         |
+| Timing puzzles and pausing time, but no timer                                                | Real-time gates would test reflexes, and the solver couldn't check them      | Time moves in beats, one for each step (4.5)                                                 |
+| Turn lines paths up "like an optical illusion", but everything must be real geometry         | A path that only looks joined isn't joined                                   | Turn changes which slice you fold into, so the path really is joined (4.5)                   |
+| Phase passes through slices, but the slider already moves Nova through layers                | One of them could be pointless                                               | The slider moves him where there is room. Phase makes him thin enough for tight layers (4.5) |
+| Four powers as well as limited switches                                                      | Two things to count can make rooms hard fast, and rooms are already too hard | One new thing at a time, and few powers per room (7.5)                                       |
+
+The prototype has none of the powers and looks at 2D from above. **[Proposed]** Before any real rooms are made, try one
+rough room for each power and see whether it is fun.
+
+### 11.2 Everything else
 
 1. The game's name. Then the route and the package name.
 2. Is the body rule in 4.2 right? The prototype uses it, but the owner hasn't been asked about the rule itself.
