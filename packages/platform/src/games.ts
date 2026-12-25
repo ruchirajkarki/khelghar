@@ -232,6 +232,16 @@ export const GAMES: GameInfo[] = [
     tags: ["board", "friends", "solo"],
   },
   {
+    slug: "big-little",
+    name: "Big Little",
+    tagline:
+      "Be as small as a beetle or as big as a house, whenever you like, and get a harbour town's stolen treasures back.",
+    status: "playable",
+    players: "1 player, with a new parcel round every day",
+    emoji: "🥾",
+    tags: ["solo", "arcade", "daily"],
+  },
+  {
     slug: "ludo",
     name: "Ludo",
     tagline:
@@ -488,6 +498,7 @@ export const isPlayable = (slug: string) => PLAYABLE.has(slug);
 export const COUNTED_AT_START: ReadonlySet<string> = new Set([
   "akshar",
   "burrowbound",
+  "big-little",
   "chiya",
   "chungi",
   "echolight",
