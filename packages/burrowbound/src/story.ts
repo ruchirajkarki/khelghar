@@ -383,6 +383,8 @@ export const CHAPTERS: Chapter[] = [
     par: [110, 180, 320],
     steps: [
       goTo("crystals", "Up is the other way now. Climb.", S.crystals, 18, {
+        // Slipped back into the middle? The gate first.
+        mark: (g) => (len(g.rig.p) < CORE + 4 ? gateMark(g, norm(S.gateOut), true) : S.crystals),
         start: (g) => g.say("maro", "Drive her hard. I've fixed the drill so she runs cool."),
       }),
       fetchAll("lens", "Take a clear crystal for the beacon.", ["lens"], {
@@ -445,7 +447,7 @@ export const CHAPTERS: Chapter[] = [
         id: "up",
         lamp: true,
         text: "Up! Up! Up!",
-        mark: () => S.pit,
+        mark: (g) => (len(g.rig.p) < CORE + 4 ? gateMark(g, norm(S.pit), true) : S.pit),
         start: (g) => g.say("maro", "Every bit of heat you've got left. Hard!"),
         tick: (g) => {
           if (len(g.rig.p) > 168)
