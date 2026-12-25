@@ -455,7 +455,7 @@ export function SlipawayGame() {
 
   return (
     <div
-      className={`relative select-none overflow-hidden bg-[#04121b] text-[#eef4f2] [-webkit-touch-callout:none] ${full ? "min-h-0 flex-1" : "h-[82svh] min-h-[480px] rounded-md"}`}
+      className={`relative select-none overflow-hidden bg-[#04121b] text-[#eef4f2] [-webkit-touch-callout:none] ${full ? "min-h-0 flex-1" : "h-[82svh] min-h-[min(480px,96svh)] rounded-md"}`}
     >
       <div ref={host} className="absolute inset-0 touch-none" data-testid="slipaway">
         <div
