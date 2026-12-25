@@ -79,7 +79,10 @@ expert differ in pause, aim and how well they look out for their own ships.
 Re-run them after changing any number in `water.ts`, `body.ts`, `kinds.ts`, `battle.ts`, `battles.ts`,
 `daily.ts` or `whale.ts`. They take a few minutes. A changed shelf changes the daily battles.
 
-BALANCE
+Measured with four voyages each of the three pretend players (25 December 2026): most battles take 40 to 90 seconds
+of play for the bots, the last one 65 to 220. They win nearly always; the ones that bite are Down the drain
+(lost 4 times in 12) and Fizz (2 in 12). An unpractised hand is slow at the first battle (50 to 90 s against 16 to 24)
+and is never sunk there. People are slower than bots, so expect about half an hour for a first voyage.
 
 ## Daily battle
 
@@ -128,7 +131,10 @@ recordings (freesound.org); all on `/credits`.
 Low, medium and high (`quality.ts`), picked from the device, changeable in Settings, and stepping down by
 itself when frames stay slow.
 
-BUDGET
+Most drawn at once in a playthrough: 102 draw calls and 175,000 triangles, shadows included. Textures and buffers
+come to about 50 to 95 MB, depending on the place (the last one is let go when you move on). The first battle needs
+3.5 MB before it can start, sound 0.6 MB more; the whole game is about 14 MB, fetched place by place. One step of the rules takes
+0.3 to 1 ms on a small server. Smoothness on a real phone hasn't been measured.
 
 ## Accessibility
 
