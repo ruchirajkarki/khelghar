@@ -235,6 +235,10 @@ export class Stage {
       for (const t of [COAT.father, COAT.mother, COAT.little]) {
         const f = await this.makeApe(t, true);
         if (t === COAT.little) f.group.scale.setScalar(0.62);
+        // Three more shadows would cost more than they show.
+        f.group.traverse((o) => {
+          o.castShadow = false;
+        });
         family.push(f);
       }
     if (this.gone || turn !== this.turn) {
@@ -575,7 +579,7 @@ export class Stage {
     const { family, course } = this.set!;
     if (!family.length || !this.game) return;
     const last = course.holds[course.holds.length - 1];
-    const near = this.game.s > course.end - 170;
+    const near = this.game.s > course.end - 95;
     family.forEach((f, i) => {
       f.visible = near;
       if (!near) return;
