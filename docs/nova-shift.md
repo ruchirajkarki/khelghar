@@ -642,20 +642,69 @@ that opens like an iris, and a solved room that unfolds once more by itself, jus
 
 ## 9. Audio direction
 
-**[Proposed]** Sound tells you which dimension you are in with your eyes closed.
+### 9.1 Vision
 
-- **Music grows with space.** 1D is a single held note. 2D adds a second voice. 3D opens into a full, slow chord
-  with depth around it. 4D bends that chord, as if heard from inside.
-- **Nova** has a voice without words: small warm tones that grow richer in each world.
+**[Decided]** Every world has a sound of its own, and all of it is original. The music grows as Nova's world grows:
+
+| World | What you hear                                                       |
+| ----- | ------------------------------------------------------------------- |
+| 1D    | A single simple note                                                |
+| 2D    | A melody                                                            |
+| 3D    | Full music                                                          |
+| 4D    | Strange, layered music, as if it were playing in two places at once |
+
+Original music only, and no lyrics: the site's rules.
+
+**[Proposed]** The idea that holds it together: **it is one tune all along.** The lonely note on the Line is its first
+note. In the Flat you finally hear the melody that note belongs to. In the Deep the melody gets its harmony, its bass and
+a room to ring in. In the Open the whole piece plays against a copy of itself, a little apart, so new tunes appear between
+the two. A player who comes back to the first level after the ending should hear that single note and smile.
+
+You should know which dimension you are in with your eyes closed.
+
+### 9.2 Music that plays along
+
+**[Proposed]** The music answers what the player does.
+
+- **A shift never changes the song, only how much of it you hear.** All the layers keep running together, silent or not.
+  Going down peels layers away until one note is left. Going up brings them back in step.
+- **The powers bend the tune:**
+  - **Pause** holds the note that is sounding for as long as time stands still.
+  - **Flip** turns the melody upside down: where it rose, it falls.
+  - **Turn** swings the music round you, and the voices trade places.
+  - **Phase** slides the two copies of the tune into one, and out again.
+- **Thinking is quiet.** When you stop moving, the music thins out and leaves room.
+- **Bosses** play the tune as the Keeper would have it: the same notes, stiff, going round and never moving on.
+  Solving the room lets it finish.
+- **The map** plays the music of the world you are looking at, and one flows into the next as you scroll.
+
+### 9.3 Sound effects
+
+**[Proposed]**
+
 - **The fold** is the signature sound: glass, breath and one low note. It falls going down and rises going up.
-- **The beat** is part of the music, so gates can be timed by ear as well as by eye.
-- **Steps** are soft ticks, tuned to the music, with a pitch for each direction.
+- **Steps** are soft ticks in tune with the music, with a pitch for each direction.
+- **Gates count out loud.** Time moves when Nova moves, so each step gives a gate's next tick, rising as it is about to
+  open. You can time it by ear as well as by eye.
+- **Nova** has a voice without words: small warm tones that grow richer in each world.
 - **Refusals** are a dull tap, never a buzzer.
-- **The map** hums with the music of the world you are looking at, and one blends into the next as you scroll.
 - **Solving** lets the whole chord ring once, then leaves silence.
 
-The site's rules hold: original music only, or a licence that is confirmed and credited. The game plays just as
-well on mute.
+The game plays just as well on mute: nothing is told by sound alone. Music and effects have separate volumes, and both
+follow the site's sound setting.
+
+### 9.4 How it is made
+
+**[Proposed]** The music is generated in code, from our own note data, and played live in the browser. That is what lets
+it react the moment the dimension changes, and it means no audio files to download.
+
+- **Tone.js on top of the Web Audio API.** Tone.js (MIT licence) would be a new dependency. The site's other games make
+  their sounds with Web Audio directly, so try that first for effects and use Tone.js where layers must stay in step.
+  Load it only on this game's page.
+- Browsers allow sound only after a tap or a key, so the first note comes with the player's first move.
+- Generated sound can come out thin. Build the tune and all four versions of it early, and have the owner listen
+  before the rest is made.
+- On a slow phone, cut echo and extra voices before anything makes the picture stutter.
 
 ## 10. Technical notes
 
