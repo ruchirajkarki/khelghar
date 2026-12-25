@@ -34,6 +34,7 @@ before changing the game, and update the doc in the same change.
 | Teahouse Trail (trekking lodge)       | [teahouse-trail.md](teahouse-trail.md)     | Playable                |
 | Wobblekin (breed creatures)           | [wobblekin.md](wobblekin.md)               | Playable                |
 | Mato (pottery wheel)                  | [pottery.md](pottery.md)                   | In progress             |
+| Knockdeep (dig a planet)              | [burrowbound.md](burrowbound.md)           | Playable                |
 | Trishuli Rafting                      | [rafting.md](rafting.md)                   | Not started in code     |
 | Half a Coaster (loopwright)           | [loopwright.md](loopwright.md)             | Playable                |
 | Holi Colour Battle                    | [holi.md](holi.md)                         | Playable                |
