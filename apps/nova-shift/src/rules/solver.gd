@@ -1,8 +1,9 @@
 class_name Solver
 extends RefCounted
 ## The best way from one moment to the end of its stage: the fewest shifts and powers
-## first, then the fewest moves. The same search as packages/nova-shift/src/solver.ts,
-## cut into slices so a phone never has to wait for it.
+## first, then the fewest moves. The same search as packages/nova-shift/src/solver.ts, cut
+## into slices so a phone never has to wait for it, and done as soon as it is back on the
+## best way that the TypeScript one found.
 
 var room: Room
 var first: State
@@ -10,6 +11,8 @@ var first: State
 var acts := PackedInt32Array()
 var done := false
 
+## Places on the known best way: the key without what is left to spend -> [state, acts after].
+var _known := {}
 var _seen := {}
 ## Each node is [state, index of the node before it, act, is it the end].
 var _nodes: Array = []
@@ -25,6 +28,13 @@ func _init(r: Room, from: State) -> void:
 	first = from
 	_nodes.append([from, -1, -1, false])
 	_queue = [PackedInt32Array([0])]
+	if r.way.is_empty():
+		return
+	var s := Rules.begin(r)
+	for i in r.way.size():
+		if s.stage == from.stage:
+			_known[_key(s)] = [s, i]
+		s = Rules.act(r, s, r.way[i]).state
 
 
 ## Searches for about this long, in microseconds. Below zero: until it is done.
@@ -63,6 +73,10 @@ func _one() -> void:
 		return
 	var s: State = node[0]
 	var id := _key(s)
+	if _known.has(id) and _enough(s, _known[id][0]):
+		_join(index, _known[id][1])
+		return
+	id = _full(id, s)
 	if _seen.has(id):
 		return
 	_seen[id] = true
@@ -79,6 +93,41 @@ func _one() -> void:
 		_nodes.append([o.state, index, what, o.state.won or o.state.stage != first.stage])
 
 
+## Has he got as much left as he had here on the known way?
+func _enough(s: State, was: State) -> bool:
+	return (
+		s.shifts >= was.shifts and s.powers.x >= was.powers.x and s.powers.y >= was.powers.y
+		and s.powers.z >= was.powers.z and s.powers.w >= was.powers.w
+	)
+
+
+## Back on the known way: the acts to get here, and the rest of this stage from there.
+func _join(index: int, from: int) -> void:
+	var node: Array = _nodes[index]
+	var s: State = node[0]
+	while node[1] >= 0:
+		acts.append(node[2])
+		node = _nodes[node[1]]
+	acts.reverse()
+	for i in range(from, room.way.size()):
+		acts.append(room.way[i])
+		var o := Rules.act(room, s, room.way[i])
+		s = o.state
+		if s.won or s.stage != first.stage:
+			break
+	done = true
+
+
+func _full(k: int, s: State) -> int:
+	var stage := room.stages[s.stage]
+	if stage.free:
+		return k
+	k = k * (stage.shifts + 1) + s.shifts
+	for i in 4:
+		k = k * (stage.powers[i] + 1) + s.powers[i]
+	return k
+
+
 ## One number for everything that can change what happens next.
 func _key(s: State) -> int:
 	var size := room.size
@@ -91,7 +140,11 @@ func _key(s: State) -> int:
 	k = k * stage.cycle + s.beat
 	k = k * (Rules.PAUSE_BEATS + 1) + s.held
 	k = (k << stage.keys.size()) + s.keys
-	k = k * (stage.shifts + 1) + s.shifts
-	for i in 4:
-		k = k * (stage.powers[i] + 1) + s.powers[i]
+	if stage.follower >= 0:
+		k = k * (size.x + 1) + s.foe + 1
+	# The echo only matters for the plates it will stand on.
+	for i in stage.echo:
+		var n := s.trail.size() - 1 - i
+		for hatch in stage.hatches:
+			k = k * 2 + (int(Rules.body_of(s.trail[n]).holds(hatch.plate)) if n >= 0 else 0)
 	return k

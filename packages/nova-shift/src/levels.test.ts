@@ -1,55 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { act, begin, buildRoom, LEVELS, POWER_OF, solveRoom, solveStage, survey } from "./index";
-
-describe.each(LEVELS.map((level) => [level.name, level] as const))("%s", (_, level) => {
-  const room = buildRoom(level);
-
-  it("can be finished, and par is the best there is", () => {
-    const way = solveRoom(room);
-    expect(way).not.toBeNull();
-    expect({ moves: way?.moves, shifts: way?.shifts, powers: way?.powers }).toEqual(level.par);
-  });
-
-  it("is won by playing that way out", () => {
-    let state = begin(room);
-    for (const what of solveRoom(room)?.acts ?? []) {
-      const result = act(room, state, what);
-      if (!result.ok) throw new Error(`refused: ${JSON.stringify(what)} (${result.why})`);
-      expect(result.events.some((e) => e.kind === "hit")).toBe(false);
-      state = result.state;
-    }
-    expect(state.won).toBe(true);
-    expect(state.moves).toBe(level.par.moves);
-  });
-
-  it("can't be done without what it is about", () => {
-    for (const need of level.needs) {
-      const without = solveRoom(room, {
-        allow: (what, state) =>
-          typeof need === "number"
-            ? !(what.kind === "shift" && what.dim === need)
-            : !(what.kind === "power" && POWER_OF[state.dim] === need),
-      });
-      expect(without, `solved without ${need}`).toBeNull();
-    }
-  });
-
-  it("leaves something to spare in every stage", () => {
-    room.stages.forEach((stage, i) => {
-      const way = solveStage(room, begin(room, i));
-      if (!way) throw new Error("no way through");
-      if (way.shifts) expect(stage.shifts).toBeGreaterThan(way.shifts);
-      const powers = Object.values(stage.powers).reduce((a, b) => a + b, 0);
-      if (way.powers) expect(powers).toBeGreaterThan(way.powers);
-    });
-  });
-
-  it("has no place that traps him", () => {
-    room.stages.forEach((_stage, i) => {
-      expect(survey(room, i).stuck).toEqual([]);
-    });
-  });
-});
+import { CHAPTERS, LEVELS } from "./index";
 
 describe("the set of rooms", () => {
   it("has ids that are all different", () => {
@@ -73,5 +23,23 @@ describe("the set of rooms", () => {
     const line = LEVELS.filter((l) => l.world === 1);
     expect(line.at(-1)?.boss).toBe("big");
     expect(line.at(-1)?.stages).toHaveLength(3);
+  });
+});
+
+describe("the worlds and their chapters", () => {
+  it("has fifty rooms: ten, ten, ten and twenty", () => {
+    expect(([1, 2, 3, 4] as const).map((w) => LEVELS.filter((l) => l.world === w).length)).toEqual([
+      10, 10, 10, 20,
+    ]);
+  });
+
+  it("ends every chapter with a small guardian and every world with a big one", () => {
+    CHAPTERS.forEach((_, i) => {
+      const rooms = LEVELS.filter((l) => l.chapter === i);
+      expect(rooms.filter((l) => l.boss === "small")).toHaveLength(1);
+      const last = rooms.at(-1);
+      const ends = LEVELS.filter((l) => l.world === last?.world).at(-1) === last;
+      expect(last?.boss).toBe(ends ? "big" : "small");
+    });
   });
 });

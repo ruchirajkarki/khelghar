@@ -1,3 +1,4 @@
+export * from "./free";
 export * from "./levels";
 export * from "./menu";
 export * from "./play";

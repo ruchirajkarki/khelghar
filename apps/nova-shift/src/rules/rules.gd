@@ -19,13 +19,14 @@ const DROP := "drop"
 const TIGHT := "tight"
 const SPENT := "spent"
 const NEVER := "never"
+const SEEN := "seen"
 
 
 class Outcome:
 	var ok := false
 	var why := ""
 	var state: State
-	## Each one is [name, value]: key, hit, fell, stage, won.
+	## Each one is [name, value]: key, hit, fell, stage, won, shoved, gone, tide.
 	var events: Array = []
 
 	func has(what: String) -> bool:
@@ -96,16 +97,80 @@ static func _ball_touches(ball: Room.Ball, beat: int, body: Box4) -> bool:
 	return d.x * d.x + d.y * d.y + d.z * d.z + d.w * d.w < ball.r * ball.r
 
 
+## The echo of him, once it has started.
+static func echo_of(stage: Room.Stage, s: State) -> State:
+	return s.trail[0] if stage.echo and s.trail.size() == stage.echo else null
+
+
+## Is somebody standing on this plate? It counts where he is, not where he is going.
+static func pressed(stage: Room.Stage, s: State, plate: Vector4i) -> bool:
+	if body_of(s).holds(plate):
+		return true
+	var echo := echo_of(stage, s)
+	return echo != null and body_of(echo).holds(plate)
+
+
+## Can the beam's light get to this cell? Walls, shut gates and shut doors stop it.
+static func lit_by(room: Room, s: State, beam: Room.Beam, cell: Vector4i) -> bool:
+	var p := beam.points(s.turn, s.beat)
+	for i in 4:
+		if i != p.x and (cell[i] < beam.from[i] or cell[i] > beam.to[i]):
+			return false
+	var edge := beam.to[p.x] if p.y > 0 else beam.from[p.x]
+	if (cell[p.x] - edge) * p.y <= 0:
+		return false
+	var start := cell
+	start[p.x] = edge + p.y
+	var path := Box4.new(start, cell) if p.y > 0 else Box4.new(cell, start)
+	var stage := room.stages[s.stage]
+	for wall in stage.walls:
+		if wall.touches(path):
+			return false
+	for gate in stage.gates:
+		if gate.shut(s.beat) and gate.touches(path):
+			return false
+	for door in stage.doors:
+		if not (s.keys & (1 << door.key)) and door.touches(path):
+			return false
+	for mover in stage.movers:
+		if mover.box(s.beat).touches(path):
+			return false
+	for ball in stage.balls:
+		if not ball.moving and _ball_touches(ball, s.beat, path):
+			return false
+	return true
+
+
+static func _seen_by(room: Room, s: State, beam: Room.Beam) -> bool:
+	var box := body_of(s)
+	var p := beam.points(s.turn, s.beat)
+	# Whatever reaches him reaches the side of him that is nearest to it.
+	if p.y > 0:
+		box.to[p.x] = box.from[p.x]
+	else:
+		box.from[p.x] = box.to[p.x]
+	for x in range(box.from.x, box.to.x + 1):
+		for y in range(box.from.y, box.to.y + 1):
+			for z in range(box.from.z, box.to.z + 1):
+				for w in range(box.from.w, box.to.w + 1):
+					if lit_by(room, s, beam, Vector4i(x, y, z, w)):
+						return true
+	return false
+
+
 ## Can a body be at this place at this beat? `was` is where he is now: a gate never shuts
 ## on him.
 static func fits(room: Room, s: State, box: Box4, was: Box4) -> bool:
 	var a := box.from
 	var b := box.to
 	var size := room.size
-	if a.x < 0 or a.y < 0 or a.z < 0 or a.w < 0:
-		return false
-	if b.x >= size.x or b.y >= size.y or b.z >= size.z or b.w >= size.w:
-		return false
+	for i in 4:
+		# Thin or not, he keeps the width of a body from the edge, or he could never grow back.
+		var edge := 1 if size[i] > 2 else 0
+		@warning_ignore("integer_division")
+		var c := (a[i] + b[i]) / 2
+		if c < edge or c >= size[i] - edge:
+			return false
 	var stage := room.stages[s.stage]
 	for wall in stage.walls:
 		if wall.touches(box):
@@ -116,14 +181,29 @@ static func fits(room: Room, s: State, box: Box4, was: Box4) -> bool:
 	for ball in stage.balls:
 		if not ball.moving and _ball_touches(ball, s.beat, box):
 			return false
+	for mover in stage.movers:
+		if mover.box(s.beat).touches(box):
+			return false
+	for beam in stage.beams:
+		if beam.touches(box):
+			return false
+	if s.foe >= 0 and a.x <= s.foe and b.x >= s.foe:
+		return false
+	for hatch in stage.hatches:
+		if hatch.touches(box) and not hatch.touches(was) and not pressed(stage, s, hatch.plate):
+			return false
 	for gate in stage.gates:
 		if gate.shut(s.beat) and gate.touches(box) and not gate.touches(was):
 			return false
 	return true
 
 
-static func _caught(stage: Room.Stage, s: State) -> bool:
+static func _caught(room: Room, s: State) -> bool:
+	var stage := room.stages[s.stage]
 	var box := body_of(s)
+	for beam in stage.beams:
+		if _seen_by(room, s, beam):
+			return true
 	for lamp in stage.lamps:
 		var age := s.beat % lamp.every
 		while true:
@@ -161,6 +241,15 @@ static func _stands_on(room: Room, s: State, box: Box4) -> bool:
 	for ball in stage.balls:
 		if not ball.moving and _ball_touches(ball, s.beat, under):
 			return true
+	for mover in stage.movers:
+		if mover.box(s.beat).touches(under):
+			return true
+	for beam in stage.beams:
+		if beam.touches(under):
+			return true
+	for hatch in stage.hatches:
+		if hatch.touches(under) and not pressed(stage, s, hatch.plate):
+			return true
 	return false
 
 
@@ -196,6 +285,7 @@ static func begin(room: Room, index := 0) -> State:
 	s.stage = index
 	s.at = stage.start
 	s.dim = stage.dim
+	s.foe = stage.follower
 	s.shifts = stage.shifts
 	s.powers = stage.powers
 	return s
@@ -228,22 +318,82 @@ static func _settle(room: Room, s: State, events: Array) -> Outcome:
 	return _yes(s, events)
 
 
-## A beat passes, and whatever moves, moves. May change `s`, which must be new.
-static func _tick(room: Room, s: State, events: Array) -> Outcome:
+## Shoved by every block that has just moved into him, or NOWHERE if there is no room.
+static func _shove(room: Room, s: State, before: int) -> Vector4i:
+	var at := s.at
+	for mover in room.stages[s.stage].movers:
+		if mover.box(s.beat).touches(body_box(at, s.dim, s.turn, s.thin)):
+			at += mover.off(s.beat) - mover.off(before)
+	if at == s.at:
+		return at
+	return at if fits(room, s, body_box(at, s.dim, s.turn, s.thin), body_of(s)) else NOWHERE
+
+
+static func _column(x: int) -> Box4:
+	return Box4.new(Vector4i(x, 0, 0, 0), Vector4i(x, 99, 99, 99))
+
+
+static func _shut_at(stage: Room.Stage, beat: int, x: int) -> bool:
+	for gate in stage.gates:
+		if gate.shut(beat) and gate.touches(_column(x)):
+			return true
+	return false
+
+
+## The Follower takes its step, and a gate may shut on it. Changes `s`.
+static func _follow(stage: Room.Stage, s: State, stepped: bool, events: Array) -> void:
+	var next := s.foe + (signi(s.at.x - s.foe) if stepped else 0)
+	var stopped := _shut_at(stage, s.beat, next)
+	for wall in stage.walls:
+		stopped = stopped or wall.touches(_column(next))
+	if not stopped:
+		s.foe = next
+	if _shut_at(stage, s.beat, s.foe):
+		events.append(["gone", Vector4i(s.foe, s.at.y, s.at.z, s.at.w)])
+		s.foe = -1
+
+
+## A beat passes, and whatever moves, moves. May change `s`, which must be new. `old` is
+## the moment before the beat.
+static func _tick(room: Room, s: State, events: Array, old: State, stepped := true) -> Outcome:
 	var stage := room.stages[s.stage]
-	if s.held:
+	var before := s.beat
+	var held := s.held > 0
+	if held:
 		s.held -= 1
 	else:
 		s.beat = (s.beat + 1) % stage.cycle
-	var landed := _land(room, s, s.at, s.dim, s.turn, s.thin, body_of(s))
-	if landed == NOWHERE or _caught(stage, s):
-		events.append(["hit", s.at])
+	if stage.echo:
+		var trail := s.trail.duplicate()
+		trail.append(old.body())
+		if trail.size() > stage.echo:
+			trail.pop_front()
+		s.trail = trail
+	if not held:
+		if stage.tide and stage.tide[s.beat % stage.tide.length()] == "#":
+			s.fall = -s.fall
+			events.append(["tide", 0])
+		if s.foe >= 0:
+			_follow(stage, s, stepped, events)
+	var at := _shove(room, s, before)
+	if at != NOWHERE and at != s.at:
+		events.append(["shoved", 0])
+		s.at = at
+	# Right behind him it doesn't wait for a step any more.
+	var near := 1 if stepped or held else 2
+	var landed := NOWHERE
+	if at != NOWHERE and not (s.foe >= 0 and absi(s.foe - s.at.x) <= near):
+		landed = _land(room, s, s.at, s.dim, s.turn, s.thin, body_of(s))
+	var was := s.at
+	if landed != NOWHERE:
+		s.at = landed
+	if landed == NOWHERE or _caught(room, s):
+		events.append(["hit", was])
 		var next := _again(room, s.stage, s)
 		next.keys = s.keys
 		return _yes(next, events)
-	if landed.y != s.at.y:
-		events.append(["fell", absi(landed.y - s.at.y)])
-		s.at = landed
+	if landed.y != was.y:
+		events.append(["fell", absi(landed.y - was.y)])
 	return _settle(room, s, events)
 
 
@@ -252,7 +402,7 @@ static func _step(room: Room, state: State, way: int) -> Outcome:
 	var s := state.copy()
 	s.moves += 1
 	if way == WAIT:
-		return _tick(room, s, events)
+		return _tick(room, s, events, state, false)
 	if (way == FAR or way == NEAR) and s.dim < 3:
 		return _no(NEVER)
 	if (way == ANA or way == KATA) and s.dim < 4:
@@ -289,11 +439,12 @@ static func _step(room: Room, state: State, way: int) -> Outcome:
 	if cells > 1:
 		events.append(["fell", cells])
 	s.at = landed
-	return _tick(room, s, events)
+	return _tick(room, s, events, state)
 
 
 static func _shift(room: Room, state: State, dim: int) -> Outcome:
-	if dim == state.dim or not room.dims.has(dim):
+	var stage := room.stages[state.stage]
+	if dim == state.dim or not stage.dims.has(dim):
 		return _no(NEVER)
 	if not state.shifts:
 		return _no(SPENT)
@@ -307,10 +458,11 @@ static func _shift(room: Room, state: State, dim: int) -> Outcome:
 	s.dim = dim
 	s.thin = false
 	s.at = landed
-	s.shifts -= 1
+	if not stage.free:
+		s.shifts -= 1
 	s.used_shifts += 1
-	if _caught(room.stages[s.stage], s):
-		return _no(TIGHT)
+	if _caught(room, s):
+		return _no(SEEN)
 	var cells := absi(landed.y - state.at.y)
 	return _settle(room, s, [["fell", cells]] if cells else [])
 
@@ -322,7 +474,8 @@ static func _power(room: Room, state: State) -> Outcome:
 	if not state.powers[i]:
 		return _no(SPENT)
 	var s := state.copy()
-	s.powers[i] -= 1
+	if not room.stages[state.stage].free:
+		s.powers[i] -= 1
 	s.used_powers += 1
 	match state.dim:
 		1:
@@ -332,7 +485,8 @@ static func _power(room: Room, state: State) -> Outcome:
 			return _yes(s)
 		3:
 			s.turn = (s.turn + 1) % 4
-			return _yes(s)
+			# A beam comes round with the room, and he won't turn it onto himself.
+			return _no(SEEN) if _caught(room, s) else _yes(s)
 		4:
 			if state.thin:
 				return _no(NEVER)
@@ -344,6 +498,8 @@ static func _power(room: Room, state: State) -> Outcome:
 		return _no(DROP)
 	var cells := absi(landed.y - state.at.y)
 	s.at = landed
+	if _caught(room, s):
+		return _no(SEEN)
 	return _settle(room, s, [["fell", cells]] if cells else [])
 
 
@@ -369,7 +525,7 @@ static func choices(room: Room, s: State) -> PackedInt32Array:
 	if room.stages[s.stage].has_time():
 		out.append(WAIT)
 	if s.shifts:
-		for dim in room.dims:
+		for dim in room.stages[s.stage].dims:
 			if dim != s.dim:
 				out.append(SHIFT + dim)
 	if s.powers[s.dim - 1]:

@@ -7,10 +7,12 @@
 
 import {
   type Ball,
+  type Beam,
   type Box,
   type Dim,
   type Key,
   type Light,
+  type Mover,
   PAUSE_BEATS,
   POWER_OF,
   type Point,
@@ -19,21 +21,30 @@ import {
   type Stage,
 } from "./room";
 
-export interface State {
-  stage: number;
+/** All it takes to know which cells he fills. */
+export interface Body {
   at: Point;
   dim: Dim;
+  turn: number;
+  /** Phase: one layer thick along the hidden axis, until he leaves 4D. */
+  thin: boolean;
+}
+
+export interface State extends Body {
+  stage: number;
   /** Quarter turns the room has made. Decides which way "right" is, and what a fold keeps. */
   turn: number;
   /** Which way he falls along the second axis: -1 down, 1 up. */
   fall: 1 | -1;
-  /** Phase: one layer thick along the hidden axis, until he leaves 4D. */
-  thin: boolean;
   beat: number;
   /** Steps left before time moves again. */
   held: number;
   /** One bit for each key he has. */
   keys: number;
+  /** The cell the Follower is in, or -1. */
+  foe: number;
+  /** Where he was on the last few beats, oldest first, if there is an echo of him. */
+  trail: readonly Body[];
   shifts: number;
   powers: Readonly<Record<PowerName, number>>;
   /** Counted over the whole room, across stages. */
@@ -53,6 +64,8 @@ export type Refusal =
   | "drop"
   /** No room for the wider body. */
   | "tight"
+  /** He would be standing in a light. */
+  | "seen"
   /** None left. */
   | "spent"
   /** This room, or this dimension, doesn't have it. */
@@ -63,6 +76,12 @@ export type Event =
   /** A light or a moving ball caught him, and the stage starts again. */
   | { kind: "hit"; at: Point }
   | { kind: "fell"; cells: number }
+  /** A block shoved him along. */
+  | { kind: "shoved" }
+  /** A gate shut on the Follower. */
+  | { kind: "gone"; at: Point }
+  /** Down has turned over. */
+  | { kind: "tide" }
   | { kind: "stage"; stage: number }
   | { kind: "won" };
 
@@ -92,8 +111,6 @@ export function reach(dim: Dim, turn: number, thin: boolean): Point {
   const tall = dim === 2 ? 1 : 0;
   return turn % 2 ? [0, tall, 1, 0] : [1, tall, 0, 0];
 }
-
-type Body = Pick<State, "at" | "dim" | "turn" | "thin">;
 
 export function bodyBox({ at, dim, turn, thin }: Body): Box {
   const r = reach(dim, turn, thin);
@@ -164,28 +181,100 @@ function ballTouches(ball: Ball, beat: number, body: Box) {
 export const keyAt = (key: Key, beat: number): Point =>
   key.path[Math.floor(beat / key.stay) % key.path.length];
 
+const shifted = (box: Box, by: Point): Box => ({
+  from: box.from.map((v, i) => v + by[i]) as unknown as Point,
+  to: box.to.map((v, i) => v + by[i]) as unknown as Point,
+});
+
+export const moverOff = (mover: Mover, beat: number): Point =>
+  mover.path[Math.floor(beat / mover.stay) % mover.path.length];
+
+export const moverBox = (mover: Mover, beat: number) => shifted(mover, moverOff(mover, beat));
+
+/** The echo of him, once it has started. */
+export const echoOf = (stage: Stage, state: State): Body | null =>
+  stage.echo && state.trail.length === stage.echo ? state.trail[0] : null;
+
+/** Is somebody standing on this plate? A plate only counts where he is, not where he goes. */
+export function pressed(stage: Stage, state: State, plate: Point) {
+  if (holds(bodyBox(state), plate)) return true;
+  const echo = echoOf(stage, state);
+  return !!echo && holds(bodyBox(echo), plate);
+}
+
+/** The world axis and direction a beam points in at this moment. */
+export function beamWay(beam: Beam, turn: number, beat: number) {
+  const { right } = bearings(
+    (beam.fixed ? 0 : turn) + beam.way + beam.sweep[beat % beam.sweep.length],
+  );
+  return right;
+}
+
+/** Can the beam's light get to this cell? Walls, shut gates and shut doors stop it. */
+export function litBy(room: Room, state: State, beam: Beam, cell: Point) {
+  const [axis, by] = beamWay(beam, state.turn, state.beat);
+  for (let i = 0; i < 4; i++)
+    if (i !== axis && (cell[i] < beam.from[i] || cell[i] > beam.to[i])) return false;
+  const edge = by > 0 ? beam.to[axis] : beam.from[axis];
+  if ((cell[axis] - edge) * by <= 0) return false;
+  const line = (v: number): Point => cell.map((c, i) => (i === axis ? v : c)) as unknown as Point;
+  const path: Box =
+    by > 0 ? { from: line(edge + 1), to: cell } : { from: cell, to: line(edge - 1) };
+  const stage = room.stages[state.stage];
+  return !(
+    stage.walls.some((w) => touches(w, path)) ||
+    stage.gates.some((g) => gateShut(g, state.beat) && touches(g, path)) ||
+    stage.doors.some((d) => !(state.keys & (1 << d.key)) && touches(d, path)) ||
+    stage.movers.some((m) => touches(moverBox(m, state.beat), path)) ||
+    stage.balls.some((b) => !b.moving && ballTouches(b, state.beat, path))
+  );
+}
+
+function seenBy(room: Room, state: State, beam: Beam) {
+  const { from, to } = bodyBox(state);
+  for (let x = from[0]; x <= to[0]; x++)
+    for (let y = from[1]; y <= to[1]; y++)
+      for (let z = from[2]; z <= to[2]; z++)
+        for (let w = from[3]; w <= to[3]; w++)
+          if (litBy(room, state, beam, [x, y, z, w])) return true;
+  return false;
+}
+
 /** Can this body be here at this beat? `was` is where he is now: a gate never shuts on him. */
 export function fits(room: Room, state: State, body: Body, was: Body = state) {
   const box = bodyBox(body);
-  for (let i = 0; i < 4; i++) if (box.from[i] < 0 || box.to[i] >= room.size[i]) return false;
+  for (let i = 0; i < 4; i++) {
+    // Thin or not, he keeps the width of a body from the edge, or he could never grow back.
+    const edge = room.size[i] > 2 ? 1 : 0;
+    if (body.at[i] < edge || body.at[i] >= room.size[i] - edge) return false;
+  }
   const stage = room.stages[state.stage];
   for (const wall of stage.walls) if (touches(wall, box)) return false;
   for (const door of stage.doors)
     if (!(state.keys & (1 << door.key)) && touches(door, box)) return false;
   for (const ball of stage.balls)
     if (!ball.moving && ballTouches(ball, state.beat, box)) return false;
+  for (const mover of stage.movers) if (touches(moverBox(mover, state.beat), box)) return false;
+  for (const beam of stage.beams) if (touches(beam, box)) return false;
+  if (state.foe >= 0 && box.from[0] <= state.foe && box.to[0] >= state.foe) return false;
+  for (const hatch of stage.hatches)
+    if (touches(hatch, box) && !touches(hatch, bodyBox(was)) && !pressed(stage, state, hatch.plate))
+      return false;
   for (const gate of stage.gates)
     if (gateShut(gate, state.beat) && touches(gate, box) && !touches(gate, bodyBox(was)))
       return false;
   return true;
 }
 
-function caught(stage: Stage, state: State) {
+function caught(room: Room, state: State) {
+  const stage = room.stages[state.stage];
   const box = bodyBox(state);
   return (
+    stage.beams.some((b) => seenBy(room, state, b)) ||
     stage.lights.some((l) =>
       glows(l, state.beat).some((g) => g.lit && g.from <= box.to[0] && g.to >= box.from[0]),
-    ) || stage.balls.some((b) => b.moving && ballTouches(b, state.beat, box))
+    ) ||
+    stage.balls.some((b) => b.moving && ballTouches(b, state.beat, box))
   );
 }
 
@@ -219,7 +308,10 @@ function standsOn(room: Room, state: State, body: Body, at: Point) {
     stage.walls.some((w) => touches(w, under)) ||
     stage.doors.some((d) => !(state.keys & (1 << d.key)) && touches(d, under)) ||
     stage.gates.some((g) => gateShut(g, state.beat) && touches(g, under)) ||
-    stage.balls.some((b) => !b.moving && ballTouches(b, state.beat, under))
+    stage.balls.some((b) => !b.moving && ballTouches(b, state.beat, under)) ||
+    stage.movers.some((m) => touches(moverBox(m, state.beat), under)) ||
+    stage.beams.some((b) => touches(b, under)) ||
+    stage.hatches.some((h) => touches(h, under) && !pressed(stage, state, h.plate))
   );
 }
 
@@ -235,6 +327,8 @@ function fresh(room: Room, index: number): State {
     beat: 0,
     held: 0,
     keys: 0,
+    foe: stage.follower,
+    trail: [],
     shifts: stage.shifts,
     powers: stage.powers,
     moves: 0,
@@ -270,14 +364,60 @@ function settle(room: Room, state: State, events: Event[]): Outcome {
   return { ok: true, state: next, events };
 }
 
-/** A beat passes, and whatever moves, moves. */
-function tick(room: Room, before: State, events: Event[]): Outcome {
+/** Shoved by every block that has just moved into him. Null when there is no room for it. */
+function shove(room: Room, state: State, before: number): Point | null {
+  const stage = room.stages[state.stage];
+  let { at } = state;
+  for (const mover of stage.movers) {
+    if (!touches(moverBox(mover, state.beat), bodyBox({ ...state, at }))) continue;
+    const now = moverOff(mover, state.beat);
+    const old = moverOff(mover, before);
+    at = at.map((v, i) => v + now[i] - old[i]) as unknown as Point;
+  }
+  if (at === state.at) return at;
+  return fits(room, state, { ...state, at }) ? at : null;
+}
+
+/** The Follower takes its step, and a gate may shut on it. */
+function follow(stage: Stage, state: State, stepped: boolean, events: Event[]): State {
+  const next = !stepped ? state.foe : state.foe + Math.sign(state.at[0] - state.foe);
+  const cell = (x: number): Box => ({ from: [x, 0, 0, 0], to: [x, 99, 99, 99] });
+  const shut = (x: number) =>
+    stage.gates.some((g) => gateShut(g, state.beat) && touches(g, cell(x)));
+  const stopped = shut(next) || stage.walls.some((w) => touches(w, cell(next)));
+  const foe = stopped ? state.foe : next;
+  if (!shut(foe)) return { ...state, foe };
+  events.push({ kind: "gone", at: [foe, state.at[1], state.at[2], state.at[3]] });
+  return { ...state, foe: -1 };
+}
+
+/** A beat passes, and whatever moves, moves. `from` is where he was before it. */
+function tick(room: Room, before: State, events: Event[], from: Body, stepped = true): Outcome {
   const stage = room.stages[before.stage];
   let state: State = before.held
     ? { ...before, held: before.held - 1 }
     : { ...before, beat: (before.beat + 1) % stage.cycle };
-  const landed = land(room, state, state, state);
-  if (caught(stage, state) || !landed) {
+  if (stage.echo) {
+    const { at, dim, turn, thin } = from;
+    state.trail = [...before.trail, { at, dim, turn, thin }].slice(-stage.echo);
+  }
+  if (!before.held) {
+    if (stage.tide[state.beat % stage.tide.length] === "#") {
+      state.fall = state.fall < 0 ? 1 : -1;
+      events.push({ kind: "tide" });
+    }
+    if (state.foe >= 0) state = follow(stage, state, stepped, events);
+  }
+  const at = shove(room, state, before.beat);
+  if (at && at !== state.at) {
+    events.push({ kind: "shoved" });
+    state = { ...state, at };
+  }
+  // Right behind him it doesn't wait for a step any more.
+  const near = stepped || before.held ? 1 : 2;
+  const run = state.foe >= 0 && Math.abs(state.foe - state.at[0]) <= near;
+  const landed = at && !run ? land(room, state, state, state) : null;
+  if (!landed || caught(room, { ...state, at: landed })) {
     events.push({ kind: "hit", at: state.at });
     const { moves, usedShifts, usedPowers, keys } = state;
     state = { ...fresh(room, state.stage), moves, usedShifts, usedPowers, keys };
@@ -293,7 +433,7 @@ function tick(room: Room, before: State, events: Event[]): Outcome {
 function step(room: Room, state: State, way: Way): Outcome {
   const events: Event[] = [];
   const counted = { ...state, moves: state.moves + 1 };
-  if (way === "wait") return tick(room, counted, events);
+  if (way === "wait") return tick(room, counted, events, state, false);
   const { right, far } = bearings(state.turn);
   const [axis, by] =
     way === "right" || way === "left"
@@ -320,11 +460,12 @@ function step(room: Room, state: State, way: Way): Outcome {
   if (!landed) return no("drop");
   const cells = Math.abs(landed[1] - at[1]);
   if (cells > 1) events.push({ kind: "fell", cells });
-  return tick(room, { ...counted, at: landed }, events);
+  return tick(room, { ...counted, at: landed }, events, state);
 }
 
 function shift(room: Room, state: State, dim: Dim): Outcome {
-  if (dim === state.dim || !room.dims.includes(dim)) return no("never");
+  const { dims, free } = room.stages[state.stage];
+  if (dim === state.dim || !dims.includes(dim)) return no("never");
   if (!state.shifts) return no("spent");
   const body: Body = { at: state.at, dim, turn: state.turn, thin: false };
   if (!fits(room, state, body)) return no("tight");
@@ -334,10 +475,10 @@ function shift(room: Room, state: State, dim: Dim): Outcome {
     ...state,
     ...body,
     at: landed,
-    shifts: state.shifts - 1,
+    shifts: free ? state.shifts : state.shifts - 1,
     usedShifts: state.usedShifts + 1,
   };
-  if (caught(room.stages[state.stage], next)) return no("tight");
+  if (caught(room, next)) return no("seen");
   const cells = Math.abs(landed[1] - state.at[1]);
   return settle(room, next, cells ? [{ kind: "fell", cells }] : []);
 }
@@ -348,15 +489,20 @@ function power(room: Room, state: State): Outcome {
   if (!state.powers[name]) return no("spent");
   const next: State = {
     ...state,
-    powers: { ...state.powers, [name]: state.powers[name] - 1 },
+    powers: room.stages[state.stage].free
+      ? state.powers
+      : { ...state.powers, [name]: state.powers[name] - 1 },
     usedPowers: state.usedPowers + 1,
   };
   if (name === "pause") {
     if (state.held === PAUSE_BEATS) return no("never");
     return { ok: true, state: { ...next, held: PAUSE_BEATS }, events: [] };
   }
-  if (name === "turn")
-    return { ok: true, state: { ...next, turn: (state.turn + 1) % 4 }, events: [] };
+  if (name === "turn") {
+    const turned = { ...next, turn: (state.turn + 1) % 4 };
+    // A beam comes round with the room, and he won't turn it onto himself.
+    return caught(room, turned) ? no("seen") : { ok: true, state: turned, events: [] };
+  }
   if (name === "phase") {
     if (state.thin) return no("never");
     return { ok: true, state: { ...next, thin: true }, events: [] };
@@ -364,6 +510,7 @@ function power(room: Room, state: State): Outcome {
   const over: State = { ...next, fall: state.fall < 0 ? 1 : -1 };
   const landed = land(room, over, over, over);
   if (!landed) return no("drop");
+  if (caught(room, { ...over, at: landed })) return no("seen");
   const cells = Math.abs(landed[1] - state.at[1]);
   return settle(room, { ...over, at: landed }, cells ? [{ kind: "fell", cells }] : []);
 }
@@ -388,7 +535,8 @@ export function choices(room: Room, state: State): Act[] {
   if (state.dim === 4) out.push({ kind: "step", way: "ana" }, { kind: "step", way: "kata" });
   if (hasTime(room.stages[state.stage])) out.push({ kind: "step", way: "wait" });
   if (state.shifts)
-    for (const dim of room.dims) if (dim !== state.dim) out.push({ kind: "shift", dim });
+    for (const dim of room.stages[state.stage].dims)
+      if (dim !== state.dim) out.push({ kind: "shift", dim });
   if (state.powers[POWER_OF[state.dim]]) out.push({ kind: "power" });
   return out;
 }
