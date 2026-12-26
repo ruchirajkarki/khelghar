@@ -1,0 +1,322 @@
+class_name MapScreen
+extends Control
+## The way so far: one long path that starts at the bottom and climbs. In each world the
+## path obeys that world. Built from the list of rooms, so it grows when rooms are added.
+
+const WIDE := 340.0
+const GAP := 112.0
+const HEAD := 190.0
+const TINT := {
+	1: [Color("0b0b0a"), Color("11110d")],
+	2: [Color("12160f"), Color("222a1b")],
+	3: [Color("0d1411"), Color("1b2d26")],
+	4: [Color("14120e"), Color("332b1f")],
+}
+
+var main: Node
+var _scroll := ScrollContainer.new()
+var _path: Path
+var _bar := HBoxContainer.new()
+
+
+func _init(m: Node) -> void:
+	main = m
+	set_anchors_preset(PRESET_FULL_RECT)
+	var back_ := ColorRect.new()
+	back_.color = Ui.INK
+	back_.set_anchors_preset(PRESET_FULL_RECT)
+	add_child(back_)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(_scroll)
+	_path = Path.new(m)
+	_scroll.add_child(_path)
+	var home := Ui.quiet_button("Menu", func() -> void:
+		Sound.play("tap")
+		main.open_menu(), 17)
+	home.add_theme_color_override("font_color", Ui.WARM)
+	_bar.add_child(home)
+	var pieces := Ui.label("%d of %d map pieces" % [Game.done.size(), Game.rooms.size()], 15)
+	pieces.size_flags_horizontal = SIZE_EXPAND_FILL
+	pieces.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pieces.size_flags_vertical = SIZE_SHRINK_CENTER
+	_bar.add_child(pieces)
+	var stars := Ui.label("%d of %d stars" % [Game.star_count(), Game.rooms.size() * 3], 15, Color(Ui.CHALK, 0.7))
+	_bar.add_child(stars)
+	add_child(_bar)
+
+
+func _ready() -> void:
+	resized.connect(_lay_out)
+	_lay_out()
+	var at := mini(Game.reached(), Game.rooms.size() - 1)
+	Sound.feel({"dim": Game.rooms[at].world, "soft": true})
+	await get_tree().process_frame
+	_scroll.scroll_vertical = int(_path.up(_path.spots[at].y) - _scroll.size.y * 0.55)
+
+
+func _lay_out() -> void:
+	var safe: Rect2 = main.safe()
+	_bar.position = safe.position + Vector2(8, 4)
+	_bar.size = Vector2(safe.size.x - 24, 44)
+	_scroll.position = Vector2(0, safe.position.y + 50)
+	_scroll.size = Vector2(size.x, size.y - _scroll.position.y)
+	_path.custom_minimum_size = Vector2(size.x, _path.tall)
+
+
+func back() -> bool:
+	main.open_menu()
+	return true
+
+
+class Stretch:
+	var world := 1
+	## Lowest and highest point, counted up from the bottom.
+	var from := 0.0
+	var to := 0.0
+	var rooms := PackedInt32Array()
+
+
+class Path extends Control:
+	var main: Node
+	## Where each room is, counted up from the bottom.
+	var spots := PackedVector2Array()
+	var tall := 0.0
+	var _worlds: Array[Stretch] = []
+	var _press := Vector2.INF
+	var _time := 0.0
+	var _nova: Texture2D = load("res://art/nova-cut.svg")
+	var _star: Texture2D = load("res://art/marks/star.svg")
+	var _star_off: Texture2D = load("res://art/marks/star-off.svg")
+	var _links: Array = []
+
+	func _init(m: Node) -> void:
+		main = m
+		mouse_filter = MOUSE_FILTER_PASS
+		spots.resize(Game.rooms.size())
+		var y := 90.0
+		for world in [1, 2, 3, 4]:
+			var s := Stretch.new()
+			s.world = world
+			s.from = y
+			y += HEAD - 60
+			for i in Game.rooms.size():
+				if Game.rooms[i].world != world:
+					continue
+				spots[i] = Vector2(_sway(world, s.rooms.size()), y)
+				s.rooms.append(i)
+				y += GAP
+			s.to = y
+			y += 40
+			_worlds.append(s)
+		tall = _worlds[3].to + 150
+
+	func up(y: float) -> float:
+		return tall - y
+
+	## How far to the side the path swings, in each world's own way.
+	func _sway(world: int, n: int) -> float:
+		match world:
+			2:
+				return 72.0 if n % 2 else -72.0
+			3:
+				return sin(n * 1.9 + 0.6) * 96
+			4:
+				return sin(n * 2.6) * 80
+		return 0.0
+
+	func _process(delta: float) -> void:
+		_time += delta
+		queue_redraw()
+
+	func _place(i: int) -> Vector2:
+		return Vector2(size.x / 2 + spots[i].x, up(spots[i].y))
+
+	func _way(s: Stretch) -> PackedVector2Array:
+		var mid := size.x / 2
+		var points := PackedVector2Array([Vector2(mid, up(s.from - 20))])
+		for i in s.rooms:
+			points.append(_place(i))
+		points.append(Vector2(mid, up(s.to)))
+		var out := PackedVector2Array([points[0]])
+		for i in range(1, points.size()):
+			var a := points[i - 1]
+			var b := points[i]
+			match s.world:
+				1:
+					out.append(b)
+				2:
+					out.append_array([Vector2(a.x, (a.y + b.y) / 2), Vector2(b.x, (a.y + b.y) / 2), b])
+				_:
+					var h := (a.y + b.y) / 2
+					for k in range(1, 13):
+						out.append(a.bezier_interpolate(Vector2(a.x, h), Vector2(b.x, h), b, k / 12.0))
+		return out
+
+	func _draw() -> void:
+		var view: ScrollContainer = get_parent()
+		var top := view.scroll_vertical - 120.0
+		var end := top + view.size.y + 240
+		_links.clear()
+		for n in 4:
+			var s := _worlds[n]
+			var low := up(s.from if n else -40.0)
+			var high := up(_worlds[n + 1].from if n < 3 else tall)
+			if low < top or high > end:
+				continue
+			_draw_world(s, n, low, high)
+
+	func _draw_world(s: Stretch, n: int, low: float, high: float) -> void:
+		var mid := size.x / 2
+		var tint: Array = TINT[s.world]
+		draw_polygon(
+			PackedVector2Array([Vector2(0, low), Vector2(size.x, low), Vector2(size.x, high), Vector2(0, high)]),
+			PackedColorArray([tint[0], tint[0], tint[1], tint[1]])
+		)
+		var some := Game.is_open(s.rooms[0])
+		var lit: bool = Game.done.has(Game.rooms[s.rooms[-1]].id)
+		_scenery(s, 1.0 if some else 0.35)
+		var ink := Color(Ui.AMBER, 0.9) if lit else (Color(Color("c9b08c"), 0.55) if some else Color(Ui.CHALK, 0.1))
+		var way := _way(s)
+		if s.world == 4:
+			# In the Open pieces of the path are gone, and come back a little further on.
+			var gone := 0.0
+			for i in range(1, way.size()):
+				gone += way[i].distance_to(way[i - 1])
+				if fmod(gone, 50) < 34:
+					draw_line(way[i - 1], way[i], ink, 3, true)
+		else:
+			draw_polyline(way, ink, 2.0 if s.world == 1 else 3.0, true)
+		if n < 3:
+			draw_line(Vector2(0, high), Vector2(size.x, high), Ui.INK, 16)
+			draw_line(Vector2(0, high), Vector2(size.x, high), Color(Ui.CHALK, 0.22), 1.5)
+			if lit:
+				_ember(Vector2(mid, high), 60)
+				draw_polyline(PackedVector2Array([
+					Vector2(mid - 5, high - 16), Vector2(mid + 3, high - 4),
+					Vector2(mid - 4, high + 4), Vector2(mid + 4, high + 18),
+				]), Look.EYE, 4, true)
+		# The world's name.
+		var y := up(s.from + (HEAD - 60) / 2)
+		var k := 1.0 if some else 0.45
+		_words(Words.WORLDS[s.world][0], Vector2(mid, y + 6), 25, Color(Ui.CHALK, k), true)
+		_words(Words.WORLDS[s.world][1], Vector2(mid, y + 28), 14, Color(Ui.CHALK, 0.75 * k))
+		var scene: String = ["", "", "flat", "deep", "open"][s.world]
+		if scene and Game.scenes.has(scene):
+			_link("See how he got here", Vector2(mid, y + 50), scene)
+		if s.world == 4 and Game.scenes.has("end"):
+			_link("See the last scene again", Vector2(mid, up(s.to) - 30), "end")
+		var at := mini(Game.reached(), Game.rooms.size() - 1)
+		for i in s.rooms:
+			_room(i, i == at)
+
+	func _link(text: String, at: Vector2, scene: String) -> void:
+		var wide := _words(text, at, 14, Ui.WARM)
+		draw_line(at + Vector2(-wide / 2, 4), at + Vector2(wide / 2, 4), Color(Ui.WARM, 0.5), 1)
+		_links.append([Rect2(at.x - wide / 2 - 10, at.y - 24, wide + 20, 40), scene])
+
+	func _words(text: String, at: Vector2, tall_: int, color: Color, head := false) -> float:
+		var font: Font = Ui._HEAD if head else Ui.theme().default_font
+		var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, tall_).x
+		var from := at - Vector2(wide / 2, 0)
+		draw_string_outline(font, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1, tall_, 10, Color(Ui.INK, 0.8 * color.a))
+		draw_string(font, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1, tall_, color)
+		return wide
+
+	func _ember(at: Vector2, r: float) -> void:
+		for i in 6:
+			draw_circle(at, r * (1 - i / 6.0), Color(Look.EMBER, 0.07), true, -1, true)
+
+	func _room(i: int, here: bool) -> void:
+		var room := Game.rooms[i]
+		var at := _place(i)
+		var best: Dictionary = Game.done.get(room.id, {})
+		var open := Game.is_open(i)
+		var next := here and not best
+		var r := 36.0 if room.boss == "big" else (31.0 if room.boss else 25.0)
+		if here:
+			var side := at + Vector2(-66 if spots[i].x > 0 else 66, 4)
+			_ember(side, 44)
+			draw_texture_rect(_nova, Rect2(side - Vector2(18, 28), Vector2(36, 47)), false)
+		draw_circle(at, r, Ui.PAPER, true, -1, true)
+		var edge := Look.MINT if best else (Ui.AMBER if next else Color(Ui.CHALK, 0.6 if open else 0.25))
+		draw_arc(at, r, 0, TAU, 48, edge, 2.8 if room.boss else 1.8, true)
+		if room.boss:
+			for k in 12:
+				var a := k / 12.0 * TAU
+				draw_arc(at, r - 5, a, a + 0.3, 5, Color(Look.ROSE, 0.7 if open else 0.25), 1.5, true)
+		var piece := Transform2D(0, Vector2(r * 1.45, -r * 1.45), 0, at) * Shapes.shard_points(i)
+		if best:
+			draw_colored_polygon(piece, Look.MINT)
+		else:
+			var glow := 0.55 + 0.45 * sin(_time * 2.4) if next else 1.0
+			var ink := Color(Ui.AMBER if next else Ui.CHALK, (0.85 if open else 0.25) * glow)
+			for k in piece.size():
+				draw_dashed_line(piece[k], piece[(k + 1) % piece.size()], ink, 1.4, 3.5, true, true)
+		if open:
+			_words(room.title, at + Vector2(0, r + 18), 14, Ui.CHALK)
+		if best:
+			for k in 3:
+				draw_texture_rect(
+					_star if best.stars[k] else _star_off,
+					Rect2(at + Vector2((k - 1) * 17 - 7, r + 23), Vector2(14, 14)), false
+				)
+
+	## What stands beside the path in each world.
+	func _scenery(s: Stretch, a: float) -> void:
+		var mid := size.x / 2
+		var long := s.to - s.from
+		match s.world:
+			2:
+				var i := 0
+				for k: float in [0.12, 0.34, 0.55, 0.8]:
+					var side := 1.0 if i % 2 else -1.0
+					var t := Transform2D(0, Vector2(side, 1), 0, Vector2(mid + side * 210, up(s.from + long * k)))
+					draw_colored_polygon(t * PackedVector2Array([
+						Vector2(-90, 40), Vector2(130, 40), Vector2(130, 26), Vector2(84, 26), Vector2(84, -14),
+						Vector2(50, -42), Vector2(16, -14), Vector2(16, 26), Vector2(-90, 26),
+					]), Color(Color("333d2b"), 0.8 * a))
+					draw_colored_polygon(t * PackedVector2Array([
+						Vector2(42, 26), Vector2(42, 4), Vector2(58, 4), Vector2(58, 26),
+					]), Color(Color("c9a35a"), 0.45 * a))
+					draw_colored_polygon(t * PackedVector2Array([
+						Vector2(-66, 26), Vector2(-56, -20), Vector2(-40, -12), Vector2(-34, 26),
+					]), Color(Color("4b583f"), 0.8 * a))
+					i += 1
+			3:
+				var i := 0
+				for k: float in [0.1, 0.3, 0.5, 0.72, 0.9]:
+					var x := mid + (128.0 if i % 2 else -196.0) + (i % 3) * 14
+					var z := 0.8 + (i % 3) * 0.35
+					var t := Transform2D(0, Vector2(z, z), 0, Vector2(x, up(s.from + long * k)))
+					draw_colored_polygon(t * PackedVector2Array([Vector2(0, 0), Vector2(44, -22), Vector2(88, 0), Vector2(44, 22)]), Color(Color("5f7268"), a))
+					draw_colored_polygon(t * PackedVector2Array([Vector2(0, 0), Vector2(44, 22), Vector2(44, 78), Vector2(0, 56)]), Color(Color("2d3b35"), a))
+					draw_colored_polygon(t * PackedVector2Array([Vector2(88, 0), Vector2(44, 22), Vector2(44, 78), Vector2(88, 56)]), Color(Color("1d2723"), a))
+					i += 1
+			4:
+				var i := 0
+				for k: float in [0.14, 0.38, 0.6, 0.86]:
+					var at := Vector2(mid + (176.0 if i % 2 else -170.0), up(s.from + long * k))
+					for j in 3:
+						# They swell and shrink, as things do when they pass through.
+						var r: float = [34.0, 24.0, 12.0][j] + i * 4 + sin(_time * 0.7 + i + j) * 5
+						draw_arc(at + Vector2(j * 7, -j * 5), r, 0, TAU, 40, Color(Ui.CHALK, (0.42 - j * 0.1) * a), 1, true)
+					i += 1
+
+	func _gui_input(e: InputEvent) -> void:
+		if not (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT):
+			return
+		if e.pressed:
+			_press = e.global_position
+			return
+		# A drag is a scroll, not a press.
+		if _press.distance_to(e.global_position) > 14:
+			return
+		for link: Array in _links:
+			if (link[0] as Rect2).has_point(e.position):
+				main.open_scene(link[1], -1)
+				return
+		for i in spots.size():
+			if _place(i).distance_to(e.position) < 40 and Game.is_open(i):
+				Sound.play("tap")
+				main.enter(i, -1)
+				return

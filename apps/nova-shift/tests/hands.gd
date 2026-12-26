@@ -1,0 +1,148 @@
+extends Node
+## Plays with real touches and keys: NOVA_TOUCH=1 godot res://tests/hands.tscn
+## Checks that the stick, the swipe, the power, the layers and a second finger all work.
+
+var main: Node
+var bad := 0
+
+
+func _wait(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+
+func _touch(finger: int, at: Vector2, down: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = finger
+	e.position = at
+	e.pressed = down
+	Input.parse_input_event(e)
+
+
+func _drag(finger: int, from: Vector2, to: Vector2) -> void:
+	for i in 6:
+		var e := InputEventScreenDrag.new()
+		e.index = finger
+		e.position = from.lerp(to, (i + 1) / 6.0)
+		e.relative = (to - from) / 6
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+
+
+func _key(code: Key, down: bool) -> void:
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.physical_keycode = code
+	e.pressed = down
+	Input.parse_input_event(e)
+
+
+func _check(what: String, ok: bool) -> void:
+	print("%s  %s" % ["ok " if ok else "BAD", what])
+	if not ok:
+		bad += 1
+
+
+func _mid(c: Control) -> Vector2:
+	return c.get_global_rect().get_center()
+
+
+func _open(id: String) -> RoomScreen:
+	for i in Game.rooms.size():
+		if Game.rooms[i].id == id:
+			main.open_room(i)
+	await _wait(0.4)
+	return main.screen
+
+
+func _ready() -> void:
+	Game.done = {}
+	main = load("res://main.tscn").instantiate()
+	get_tree().root.add_child.call_deferred(main)
+	await _wait(0.5)
+	# The main button, by a tap.
+	var menu: MenuScreen = main.screen
+	var play: Button = menu.find_children("*", "Button", true, false)[0]
+	_touch(0, _mid(play), true)
+	await _wait(0.05)
+	_touch(0, _mid(play), false)
+	await _wait(0.4)
+	_check("Play opens the first room", main.screen is RoomScreen and main.screen.room.id == "ahead")
+
+	var r := await _open("turn")
+	var stick := _mid(r._stick)
+	_touch(0, stick, true)
+	await _drag(0, stick, stick + Vector2(50, 4))
+	_check("a push on the stick is one step", r.state.moves == 1)
+	await _wait(0.75)
+	_check("holding it repeats (%d)" % r.state.moves, r.state.moves >= 4)
+	_touch(0, stick + Vector2(50, 4), false)
+	await _wait(0.1)
+	var n := r.state.moves
+	await _wait(0.4)
+	_check("letting go stops", r.state.moves == n)
+	_touch(0, stick, true)
+	await _drag(0, stick, stick + Vector2(-50, 0))
+	_touch(1, _mid(r._power), true)
+	await _wait(0.1)
+	_check("the power works while the stick is held", r.state.turn == 1)
+	_touch(1, _mid(r._power), false)
+	_touch(0, stick, false)
+	await _wait(0.1)
+	r.restart()
+	var middle := r.size * Vector2(0.5, 0.45)
+	_touch(0, middle, true)
+	await _drag(0, middle, middle + Vector2(3, 70))
+	_check("a slow swipe shows the next dimension", r.show_.peek == 2 and r.state.dim == 3)
+	_touch(0, middle + Vector2(3, 70), false)
+	await _wait(0.1)
+	_check("letting go shifts", r.state.dim == 2 and r.show_.peek == 0)
+	var tap := _mid(r._undo)
+	_touch(0, tap, true)
+	await _wait(0.05)
+	_touch(0, tap, false)
+	await _wait(0.1)
+	_check("Undo gives it back", r.state.dim == 3 and r.state.shifts == 4)
+
+	r = await _open("between")
+	var stack := r._slider.get_global_rect()
+	_touch(0, stack.get_center(), true)
+	await _drag(0, stack.get_center(), stack.position + Vector2(30, 14))
+	await _wait(1.2)
+	_touch(0, stack.position, false)
+	_check("the layers slide (%d)" % r.state.at.w, r.state.at.w == 7)
+
+	r = await _open("up")
+	_key(KEY_RIGHT, true)
+	await _wait(0.05)
+	_key(KEY_RIGHT, false)
+	await _wait(0.1)
+	_check("arrow key is one step", r.state.moves == 1)
+	_key(KEY_2, true)
+	await _wait(0.4)
+	_check("holding 2 shows 2D", r.show_.peek == 2)
+	_key(KEY_2, false)
+	await _wait(0.1)
+	_check("and doesn't go", r.state.dim == 1 and r.show_.peek == 0)
+	_key(KEY_2, true)
+	await _wait(0.05)
+	_key(KEY_2, false)
+	await _wait(0.1)
+	_check("a short press goes", r.state.dim == 2)
+	r.help()
+	r.help()
+	await _wait(0.6)
+	_check("a hint: %s" % r._note.text, r._note.text.begins_with("Go ") or r._note.text.begins_with("One"))
+	var s := Solver.new(r.room, r.state)
+	s.run(-1)
+	for a in s.acts:
+		r.do(a)
+	await _wait(1.8)
+	_check("winning brings the card up", r._over != null and Game.done.has("up"))
+	main.next(r.index)
+	await _wait(0.4)
+	_check("the next room opens", main.screen.room.id == "thin")
+	main.enter(5, 4)
+	await _wait(0.4)
+	_check("a new world starts with its scene", main.screen is ComicScreen)
+	print("%d problems" % bad)
+	get_tree().quit(1 if bad else 0)

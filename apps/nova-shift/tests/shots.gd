@@ -1,0 +1,56 @@
+extends Node
+## Takes pictures of the game, for looking it over: run tests/shots.tscn with a list after --.
+## Each one is <name>=<screen>[:room[:acts]], such as ceil=room:ceiling:0,0,20. "best<n>"
+## as acts plays n acts of the best way. SHOTS says where the pictures go.
+
+func _ready() -> void:
+	var main: Node = load("res://main.tscn").instantiate()
+	get_tree().root.add_child.call_deferred(main)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var out := OS.get_environment("SHOTS")
+	for arg in OS.get_cmdline_user_args():
+		var name_ := arg.get_slice("=", 0)
+		var parts := arg.get_slice("=", 1).split(":")
+		match parts[0]:
+			"menu":
+				main.open_menu()
+			"map":
+				main.open_map()
+			"done":
+				for r: Room in Game.rooms.slice(0, int(parts[1])):
+					Game.done[r.id] = {"moves": 9, "shifts": 0, "powers": 0, "stars": [true, true, false]}
+				Game.scenes = ["flat", "deep"]
+				continue
+			"scene":
+				main.open_scene(parts[1], -1)
+				for i in 2:
+					await get_tree().create_timer(0.2).timeout
+					main.screen._go()
+			"page":
+				main.open_menu()
+				main.screen._open(parts[1])
+			"room":
+				var i := 0
+				while Game.rooms[i].id != parts[1]:
+					i += 1
+				main.open_room(i)
+				await get_tree().create_timer(0.3).timeout
+				if parts.size() > 2:
+					var acts := PackedInt32Array()
+					if parts[2].begins_with("best"):
+						var s := Solver.new(main.screen.room, main.screen.state)
+						s.run(-1)
+						acts = s.acts.slice(0, int(parts[2].substr(4)))
+					else:
+						for a in parts[2].split(","):
+							acts.append(int(a))
+					for a in acts:
+						main.screen.do(a)
+						await get_tree().process_frame
+				if parts.size() > 3:
+					main.screen.call(parts[3])
+		await get_tree().create_timer(float(OS.get_environment("WAIT")) if OS.has_environment("WAIT") else 1.6).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, name_])
+	get_tree().quit()

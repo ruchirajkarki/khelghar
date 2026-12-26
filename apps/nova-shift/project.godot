@@ -52,3 +52,29 @@ lights_and_shadows/directional_shadow/size=2048
 lights_and_shadows/directional_shadow/size.mobile=1024
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=1
+
+[shader_globals]
+
+hush={
+"type": "float",
+"value": 0.0
+}
+clock={
+"type": "float",
+"value": 0.0
+}
+nova_at={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+grain={
+"type": "sampler2D",
+"value": "res://art/grain.png"
+}
+
+[importer_defaults]
+
+texture={
+"svg/scale": 3.0,
+"mipmaps/generate": true
+}

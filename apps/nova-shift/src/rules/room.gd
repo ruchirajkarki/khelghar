@@ -43,7 +43,7 @@ class Ball:
 		return drift[beat % drift.size()]
 
 
-class Key:
+class Token:
 	var path: Array[Vector4i] = []
 	var stay := 1
 
@@ -63,7 +63,7 @@ class Stage:
 	var gates: Array[Gate] = []
 	var lamps: Array[Lamp] = []
 	var balls: Array[Ball] = []
-	var keys: Array[Key] = []
+	var keys: Array[Token] = []
 	var doors: Array[Door] = []
 	## After this many beats everything is back where it was.
 	var cycle := 1
@@ -137,7 +137,7 @@ static func from_data(d: Dictionary) -> Room:
 			ball.moving = b.moving
 			stage.balls.append(ball)
 		for k: Dictionary in s.keys:
-			var key := Key.new()
+			var key := Token.new()
 			key.stay = int(k.stay)
 			for p: Array in k.path:
 				key.path.append(point(p))

@@ -68,9 +68,9 @@ jobs:
           EOF
           sed -i "s/^version\/code=.*/version\/code=$GITHUB_RUN_NUMBER/" export_presets.cfg
       - name: Read the project in
-        run: ~/godot/godot --headless --import
+        run: timeout 300 ~/godot/godot --headless --import
       - name: The rules match, and every room can be done
-        run: ~/godot/godot --headless --script tests/run.gd
+        run: timeout 300 ~/godot/godot --headless --script tests/run.gd
       - name: Android app
         # Signed with the test key from this folder, so a new build installs over an old one.
         # A build for a store needs a key of its own, kept out of the repo.
