@@ -20,4 +20,5 @@ Colour carries a fourth value: glow for Nova, metal for the King. The `-lines` p
 and green and its shade in blue. `shaders/real.gdshaderinc` lights all of it in one pass, with a lighter way through
 for slow phones (`#define LITE`, chosen in `src/view/look.gd`).
 
-The story scenes are photographs of the same actors: `tools/scenes/scenes.sh`.
+The story scenes are photographs of the same actors: `tools/scenes/scenes.sh`. The map's backdrops and the icons are made from what
+it and `pack.py` leave: `tools/map_pictures.py` and `tools/icon.py`.

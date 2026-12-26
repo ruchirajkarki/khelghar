@@ -11,6 +11,7 @@ const SIZE := {
 	"end-1": Vector2(600, 250), "end-2": Vector2(300, 250), "end-3": Vector2(300, 250),
 	"tear-1": Vector2(600, 250), "tear-2": Vector2(600, 250),
 	"leave-1": Vector2(600, 250), "leave-2": Vector2(600, 250),
+	"nova": Vector2(200, 250),
 }
 ## Points of the photograph for each point of the page.
 const SHARP := 4.0
@@ -46,6 +47,7 @@ func _ready() -> void:
 		_set = Node3D.new()
 		_view.add_child(_set)
 		_view.size = Vector2i(SIZE[name_] * SHARP)
+		_view.transparent_bg = name_ == "nova"
 		RenderingServer.global_shader_parameter_set("goal_at", Vector4(0, 0, 0, 0))
 		RenderingServer.global_shader_parameter_set("nova_glow", 0.0)
 		RenderingServer.global_shader_parameter_set("nova_shade", 0.0)
@@ -55,6 +57,13 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw
 		_view.get_texture().get_image().save_png("%s/%s.png" % [OS.get_environment("SHOTS"), name_])
 	get_tree().quit()
+
+
+## Nova by himself with nothing behind him, for the map and the icon.
+func nova() -> void:
+	_look(4, Vector3(0, -0.2, 0), 7.2, 0.06)
+	_set.get_child(0).free()
+	_nova(Vector3.ZERO, 0.3)
 
 
 ## Which world it is in, and where the camera stands: what it looks at, from how far, from
