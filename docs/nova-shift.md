@@ -16,18 +16,17 @@ A line with its own mark goes by that mark.
 The first playable part, from 26 December 2026. The rest of this document is the whole design, so check here before
 assuming something exists.
 
-| World    | Rooms                                                                    | Guardian                                          |
-| -------- | ------------------------------------------------------------------------ | ------------------------------------------------- |
-| The Line | Ahead, Count with it, Hold still                                         | The Blinker (small), the Keeper of the Line (big) |
-| The Flat | There is an up, Thinner than a door, A line has no down, The other floor | The Hedge (small)                                 |
-| The Deep | Off the page, The slit, The room turns                                   | The Locksmith (small)                             |
-| The Open | Something passing through, The closed box, Between                       | The Drifter (small)                               |
+| World    | Rooms                                                                                                                                                                                                                                                  | Guardians                                                                                     |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| The Line | Ahead, Count with it, Right behind it, There and back, Hold still, Two lamps, A gap in time                                                                                                                                                            | The Follower (small), The Blinker (small), The Keeper of the Line (big)                       |
+| The Flat | There is an up, Thinner than a door, A line has no down, The pocket, The other floor, Two floors, When down changes its mind                                                                                                                           | The Hedge (small), The Press (small), The Folded King (big)                                   |
+| The Deep | Off the page, The slit, What the page hides, High and thin, The room turns, One for each way, The lamp that faces you                                                                                                                                  | The Locksmith (small), The Weathervane (small), The Watcher (big)                             |
+| The Open | Something passing through, The floor next door, Two of them, One layer thick, The closed box, A key in a jar, The box with a door, From box to box, Between, Thin, and again, The gap that wanders, Carried, One of each, Upside out, Hold it, turn it | The Drifter (small), The Nest (small), The Sieve (small), The Echo (small), The Builder (big) |
 
 Also in: the main menu, a pause menu, settings and how to play, all four powers, peeking, undo, stars, hints that light up when you are stuck, a story line before every room,
 four comic scenes, the scrolling map, the music and the sound effects, saving to the account.
 
-Not in yet: the Folded King, the Watcher, the Builder and the last choice; the Follower, the Press, the Weathervane, the
-Nest, the Sieve and the Echo; free play, co-op, bonus rooms in 5D and up, generated levels, and coins for hints.
+Not in yet: the last choice after the Builder, free play, co-op, bonus rooms in 5D and up, generated levels, and coins for hints.
 
 **Where the build had to choose** (all still open to the owner, see section 11):
 
@@ -66,6 +65,21 @@ Nest, the Sieve and the Echo; free play, co-op, bonus rooms in 5D and up, genera
 **To add a room:** write it in `levels.ts` with an `id` that will never change, say in `needs` what it is about, run
 `pnpm par`, copy the numbers into `par`, and run the tests. They fail if it can't be done, if `par` isn't the best, if it can
 be done without what it `needs`, if it leaves nothing to spare, or if there is a place that traps him.
+
+### The Godot app
+
+`apps/nova-shift` is the same game in Godot 4.7, as an Android app and later as the browser version. The rules and rooms
+are still written and proven here in `packages/nova-shift`; `pnpm godot` in that package writes them to
+`apps/nova-shift/data/rooms.json`, together with walks that check the GDScript rules act for act.
+
+- **Drawing:** every shader works out its own light in one pass (`shaders/light.gdshaderinc`). No lamps, shadow maps,
+  glow or other full-screen passes, because those are what a phone can't afford.
+- **Hints:** `src/rules/solver.gd` first heads back to the known best way, then looks for a better one for a moment, on
+  a thread of its own. `tests/hints.gd` times it from places nobody planned.
+- **Tests:** `tests/run.gd` (rules and rooms), `tests/hints.gd`, `tests/hands.tscn` (buttons and screens),
+  `tests/speed.tscn` (time for each picture), `tests/shots.tscn` (screenshots).
+- **Builds:** `nova-shift-app.yml` builds both versions and puts them on the branch `builds/nova-shift`. It uses the
+  smaller engine that `nova-shift-engine.yml` builds from Godot's source.
 
 ## 1. High concept
 
