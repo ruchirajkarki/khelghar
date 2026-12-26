@@ -163,7 +163,7 @@ func _init(m: Node, r: Room, i: int) -> void:
 
 
 func _ready() -> void:
-	main.world.open(show_, index)
+	main.world.open(show_)
 	Sound.restart()
 	resized.connect(_lay_out)
 	Settings.changed.connect(_refresh)
@@ -564,7 +564,7 @@ func _lay_out() -> void:
 		_folds.position.x + (_folds.size.x + 10 if _folds_shown.y else 0.0), _count.position.y
 	)
 	_ladder.reset_size()
-	if Settings.touch:
+	if Settings.touch or tall:
 		_ladder.position = Vector2(a.x, _count.position.y + 32)
 	else:
 		_ladder.position = Vector2(a.x + 4, size.y * 0.42 - _ladder.size.y / 2)
@@ -584,7 +584,7 @@ func _lay_out() -> void:
 	)
 	var rig: Rig = main.world.rig
 	var four := state.dim == 4
-	if tall and Settings.touch:
+	if tall:
 		rig.top = 0.2
 		rig.bottom = 0.27 if _stick.visible else 0.2
 		rig.side = 0.03
@@ -603,10 +603,14 @@ func _lay_out() -> void:
 func _place_words() -> void:
 	var safe: Rect2 = main.safe()
 	var tall := size.x < size.y
-	var beside := Settings.touch and tall
-	var wide := minf(safe.size.x - (32.0 if beside else 320.0), 560)
+	var wide := minf(safe.size.x - (32.0 if tall else 320.0), 560)
 	var x := safe.get_center().x - wide / 2
-	var y := safe.end.y - (176.0 if beside else (40.0 if _demo else 16.0))
+	var y := safe.end.y - (40.0 if _demo else 16.0)
+	if tall:
+		# Over the buttons, since there is no room between them.
+		y = safe.end.y - (176.0 if Settings.touch else 24.0)
+		if not Settings.touch and _power.visible:
+			y = (_wait if _wait.visible else _power).position.y - 12
 	if _note_box.visible:
 		var line := _note.get_theme_default_font().get_string_size(_note.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		var w := minf(wide, line + 32)

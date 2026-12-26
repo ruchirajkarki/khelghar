@@ -21,7 +21,7 @@ void fragment() {
 	float core = exp(-dot(body * vec3(1.6, 0.9, 1.6), body * vec3(1.6, 0.9, 1.6)) * 3.0) * (0.85 + 0.15 * sin(clock * 1.8));
 	float face = 0.35 + 0.65 * max(0.0, dot(n, normalize(vec3(-0.5, 0.35, 0.8))));
 	vec3 c = (through * 0.5 + vec3(0.10, 0.62, 0.40) * (0.10 + core * 0.95)) * face;
-	c += mirror(v, n, 0.03) * (0.25 + edge * 1.2) + SUN * shine(n, v, KEY, 0.12) * 0.7;
+	c += mirror(v, n, 0.03) * (0.25 + edge * 1.2) + sun * shine(n, v, KEY, 0.12) * 0.7;
 	ALBEDO = c;
 	ALPHA = fade;
 }

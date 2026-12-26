@@ -40,7 +40,7 @@ void fragment() {
 	light += iris * in_ * out_ * strand * strand * 0.22;
 	float edge = pow(1.0 - max(0.0, dot(n, v)), 5.0);
 	light += mirror(v, n, 0.05) * (0.09 + edge * 0.7);
-	light += SUN * (shine(n, v, KEY, 0.13) * 0.55 + smoothstep(glint, glint + 0.35 * (1.0 - glint), dot(n, normalize(v + normalize(vec3(-0.5, 0.55, 0.9))))) * 1.5);
+	light += sun * (shine(n, v, KEY, 0.13) * 0.55 + smoothstep(glint, glint + 0.35 * (1.0 - glint), dot(n, normalize(v + normalize(vec3(-0.5, 0.55, 0.9))))) * 1.5);
 	// The lids meet a little below the middle.
 	float top = mix(-0.12, 1.02, open);
 	float bottom = mix(-0.14, -0.98, open);

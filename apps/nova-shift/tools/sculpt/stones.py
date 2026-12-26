@@ -1,5 +1,5 @@
 """Cut stones for floors, roofs and walls: sculpted, then baked on to a light mesh.
-Each is L long (x), 1 high (y) and D deep (z)."""
+Each stands on whole cells: long (x), 1 high (y) and deep (z)."""
 import bpy,sys,numpy as np,math,time
 sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from noise import *
@@ -8,11 +8,11 @@ SIZE=int(sys.argv[1]) if len(sys.argv)>1 else 1024
 SAMP=int(sys.argv[2]) if len(sys.argv)>2 else 16
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.samples=SAMP;sc.cycles.device='CPU'
-KIT=[(3,1),(3,2),(2,3),(2,4),(1,5),(1,6)]   # length, seed
-DEEP=2.4
+KIT=[(3,2,1),(3,2,2),(2,2,3),(2,2,4),(3,1,5),(2,1,6),(2,1,7),(1,1,8),(1,1,9)]   # length, depth, seed
+DEEP=2.
 def carve(v,L,seed):
     """v on the surface of a box: moved to where the weathered stone has it."""
-    half=np.array([L/2-.02,.5-.02,DEEP/2])
+    half=np.array([L/2-.02,.5-.02,DEEP/2-.02])
     p=np.clip(v,-half,half)
     s=p+np.array([seed*13.7,seed*5.1,seed*9.3])
     # Worn round edges, wider in some places than others.
@@ -70,9 +70,9 @@ def boxuv(o,L,place):
 def layout():
     """Every face of every stone its own place in the picture, the fronts larger."""
     rects=[]
-    for i,(L,_) in enumerate(KIT):
+    for i,(L,DEEP,_) in enumerate(KIT):
         for ax,sg in((2,1),(2,-1),(1,1),(1,-1),(0,1),(0,-1)):
-            f={(2,1):1.5,(2,-1):.5,(1,1):1.,(1,-1):1.}.get((ax,sg),.8)
+            f={(1,1):1.25,(1,-1):.8}.get((ax,sg),1.1)
             w,h={0:(DEEP,1),1:(L,DEEP),2:(L,1)}[ax];rects.append((h*f,w*f,i,ax,sg,f))
     rects.sort(reverse=True)
     def fit(k):
@@ -110,10 +110,10 @@ img['normal'].colorspace_settings.name='Non-Color';img['ao'].colorspace_settings
 low=bpy.data.materials.new('low');low.use_nodes=True;tn=low.node_tree.nodes.new('ShaderNodeTexImage')
 lows=[];highs=[]
 PLACE=layout();t=time.time()
-for i,(L,seed) in enumerate(KIT):
+for i,(L,DEEP,seed) in enumerate(KIT):
     hi=box(L,64,f'hi{i}');p,info=shape(hi,L,seed);c=colour(p,info,seed)
     ca=hi.data.color_attributes.new('c','FLOAT_COLOR','POINT');ca.data.foreach_set('color',np.concatenate([c,np.ones((len(c),1))],1).astype(np.float32).ravel());hi.data.materials.append(mat)
-    lo=box(L,4,f'stone{i}');boxuv(lo,L,{(a,g):PLACE[(i,a,g)] for a in range(3) for g in(1,-1)});shape(lo,L,seed);lo.data.materials.append(low)
+    lo=box(L,3,f'stone{i}');boxuv(lo,L,{(a,g):PLACE[(i,a,g)] for a in range(3) for g in(1,-1)});shape(lo,L,seed);lo.data.materials.append(low)
     for o in(hi,lo): o.location=(0,0,i*6)
     lows.append(lo);highs.append(hi)
 print('sculpted',time.time()-t,[len(o.data.polygons) for o in lows])

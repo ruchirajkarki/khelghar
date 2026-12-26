@@ -7,10 +7,11 @@ global uniform vec3 from_above : source_color;
 global uniform vec3 from_below : source_color;
 global uniform float hush;
 global uniform float nova_shade;
-uniform sampler2D around : source_color, filter_linear_mipmap, repeat_enable, hint_default_black;
+// What stands all round the room, for everything that mirrors it.
+global uniform sampler2D around : source_color, filter_linear_mipmap, repeat_enable;
+global uniform vec3 sun : source_color;
 
 const vec3 KEY = vec3(-0.46, 0.79, 0.41);
-const vec3 SUN = vec3(1.0, 0.9, 0.74);
 
 vec3 unpack(vec3 lines) {
 	vec2 n = lines.xy * 2.0 - 1.0;
@@ -41,11 +42,12 @@ float shadow(vec3 p, vec3 n) {
 	return 1.0 - nova_shade * smoothstep(1.0 + along * 0.05, 0.35, d) * smoothstep(0.1, 0.9, along) * 0.8;
 }
 
-vec3 lit(vec3 colour, vec3 p, vec3 n, vec3 v, float rough, float metal, float ao, float own) {
+// `shade` is how much of the sun is kept off by something else than Nova.
+vec3 lit_under(float shade, vec3 colour, vec3 p, vec3 n, vec3 v, float rough, float metal, float ao, float own) {
 	vec3 body = colour * (1.0 - metal);
-	float dark = own > 0.5 ? 1.0 : shadow(p, n);
+	float dark = (own > 0.5 ? 1.0 : shadow(p, n)) * (1.0 - shade);
 	vec3 light = mix(from_below * 0.75, from_above * vec3(0.13, 0.17, 0.21), n.y * 0.5 + 0.5) * ao;
-	light += SUN * max(0.0, dot(n, KEY)) * dark * mix(ao, 1.0, 0.45) * 1.35;
+	light += sun * max(0.0, dot(n, KEY)) * dark * mix(ao, 1.0, 0.45) * 1.35;
 
 	const vec3 EMBER = vec3(1.0, 0.36, 0.085);
 	vec3 to = nova_at - p;
@@ -60,13 +62,21 @@ vec3 lit(vec3 colour, vec3 p, vec3 n, vec3 v, float rough, float metal, float ao
 		* goal_at.w * 5.0 / (1.6 + far) * ao);
 
 	vec3 c = body * light;
+#ifdef LITE
+	c += colour * light * metal * 0.7;
+#else
 	// Dry stone mirrors nothing that anyone could see.
 	if (rough < 0.8) {
 		vec3 f0 = mix(vec3(0.04), colour, metal);
-		c += f0 * SUN * shine(n, v, KEY, rough) * dark * 5.0;
+		c += f0 * sun * shine(n, v, KEY, rough) * dark * 5.0;
 		c += f0 * EMBER * shine(n, v, l, max(rough, 0.32)) * fire * 3.0;
 		float edge = pow(1.0 - max(0.0, dot(n, v)), 5.0);
 		c += mirror(v, n, rough) * mix(f0, vec3(1.0), edge * (1.0 - rough) * 0.8) * ao;
 	}
+#endif
 	return mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(0.84, 0.95, 1.0), hush * 0.75);
+}
+
+vec3 lit(vec3 colour, vec3 p, vec3 n, vec3 v, float rough, float metal, float ao, float own) {
+	return lit_under(0.0, colour, p, n, v, rough, metal, ao, own);
 }

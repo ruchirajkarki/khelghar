@@ -34,7 +34,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
-	Settings.picture = 1
+	Settings.picture = int(OS.get_environment("PICTURE")) if OS.has_environment("PICTURE") else 1
 	Settings.apply()
 	for id in OS.get_cmdline_user_args():
 		var way := PackedInt32Array()

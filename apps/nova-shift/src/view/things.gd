@@ -4,60 +4,34 @@ extends RefCounted
 
 
 class Goal extends Thing:
-	var _ring_look := Look.glow(Look.MINT, 1.0)
-	var _inner_look := Look.glow(Color(Look.MINT, 0.6), 0.9)
-	var _ring := Look.mesh(Shapes.torus(1.12, 0.05), _ring_look)
-	var _inner := Look.mesh(Shapes.torus(0.86, 0.018, 48), _inner_look)
-	var _shard_look := Look.material(preload("res://shaders/gem.gdshader"), {"tint": Look.MINT})
-	var _shard: MeshInstance3D
+	var _gem_look := Look.real("gem", {"tint": Look.MINT})
+	var _gem := Look.mesh(Shapes.crystal(), _gem_look)
 	var _halo := Look.Halo.new(Look.MINT, 4.4, 0.4)
 	var _at: Vector4i
 	var _here := 0.0
-	var _line := 0.0
 	var _hidden := false
-	var _real := false
 
-	func _init(stage: Room.Stage, seed_: int, hidden: bool, real := false) -> void:
+	func _init(stage: Room.Stage, hidden: bool) -> void:
 		_at = stage.goal
 		_hidden = hidden
-		_real = real
-		if real:
-			_shard_look = Look.material(preload("res://shaders/real_gem.gdshader"), {
-				"around": preload("res://art/real/around.webp"), "tint": Look.MINT,
-			})
-			_ring.hide()
-			_inner.hide()
-		_shard = Look.mesh(Shapes.crystal() if real else Shapes.shard(seed_), _shard_look)
-		for node: Node3D in [_ring, _inner, _shard, _halo]:
-			add_child(node)
+		add_child(_gem)
+		add_child(_halo)
 		position = Vector3(_at.x, _at.y, _at.z)
 
 	func update(show: Show, dt: float) -> void:
 		var won := show.state.won
 		# Out of this slice it is only a mark: he can see where, not reach it.
 		_here = Look.ease_to(_here, 0.0 if won else (1.0 if show.in_slice(_at) else 0.16), 8, dt)
-		_line = Look.ease_to(_line, 1.0 if show.dim() == 1 else 0.0, 8, dt)
-		var t := show.time
-		var face := show.angle()
-		var s := 1 - _line * 0.45
 		visible = _here > 0.015 and not _hidden
 		var lamp := 0.0 if _hidden or show.dim() == 1 else maxf(0, _here - 0.16)
 		RenderingServer.global_shader_parameter_set("goal_at", Vector4(_at.x, _at.y, _at.z, lamp))
 		if not visible:
 			return
-		# A torus lies flat here, so it is stood up first.
-		var stand := Basis(Vector3.RIGHT, PI / 2)
-		var spin := face + t * 0.7 * (1 - show.flat) * (1 - _line) + _line * 1.25
-		_ring.basis = Basis(Vector3.UP, spin) * Basis.from_scale(Vector3(1, s, 1)) * stand
-		_inner.basis = (Basis(Vector3.UP, face + 0.6 + t * 0.4) * Basis(Vector3.RIGHT, t * 0.5)
-			* Basis.from_scale(Vector3.ONE * s) * stand)
-		_shard.basis = Basis.from_euler(Vector3(0.12, face + t * 0.5, 0.1))
-		if _real:
-			_shard.position.y = sin(t * 1.3) * 0.12
+		var t := show.time
+		_gem.basis = Basis.from_euler(Vector3(0.12, show.angle() + t * 0.5, 0.1))
+		_gem.position.y = sin(t * 1.3) * 0.12 * (1 - show.spark)
 		scale = Vector3.ONE * (1 + show.won * 2.4 if won else 1.0)
-		_ring_look.set_shader_parameter("tint", Color(Look.MINT, _here))
-		_inner_look.set_shader_parameter("tint", Color(Look.MINT, _here * 0.6))
-		_shard_look.set_shader_parameter("fade", _here)
+		_gem_look.set_shader_parameter("fade", _here)
 		_halo.shine(_here * (0.36 + 0.06 * sin(t * 1.8)))
 
 
@@ -75,7 +49,7 @@ class Keys extends Thing:
 		_keys = stage.keys
 		for key in _keys:
 			var body := Node3D.new()
-			var metal := Look.material(preload("res://shaders/gem.gdshader"), {"tint": Look.AMBER})
+			var metal := Look.real("plain", {"tint": Color("f2b04c"), "rough": 0.24, "fire": Color("4a2405")})
 			if stage.free:
 				# Out here they open nothing. They are only lights.
 				var gem := Look.mesh(Shapes.shard(_bodies.size()), metal)
@@ -234,8 +208,9 @@ class Balls extends Thing:
 			var o := Orb.new()
 			o.ball = ball
 			o.layer = ball.layer(0)
-			o.look = Look.material(preload("res://shaders/ball.gdshader"), {
-				"tint": Look.ROSE if ball.moving else Look.STONE,
+			o.look = Look.skinned("ball", "rock", {
+				"tint": Color("ff8a78") if ball.moving else Color("d9d2c4"), "fire": 1.0 if ball.moving else 0.0,
+				"across": 5.0,
 			})
 			o.mesh = Look.mesh(Shapes.sphere(48), o.look)
 			o.mesh.position = Vector3(ball.at)

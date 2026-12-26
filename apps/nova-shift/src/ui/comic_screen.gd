@@ -104,7 +104,7 @@ func _init(m: Node, which: String, done: Callable) -> void:
 	var i := 0
 	for p: Array in SCENES[which][1]:
 		i += 1
-		var f := Figure.new("res://art/comic/%s-%d.svg" % [which, i], p[0])
+		var f := Figure.new("res://art/comic/%s-%d.webp" % [which, i], p[0])
 		f.visible = i == 1
 		_figures.append(f)
 		_page.add_child(f)

@@ -133,9 +133,9 @@ static func settings(back: Callable, forget := Callable()) -> Control:
 	var note := Ui.label("", 14, Color(Ui.CHALK, 0.65), true)
 	var say := func() -> void:
 		note.text = (
-			"Automatic follows your device. Right now it is %s." % Settings.NAMES[Settings.level()]
+			"Automatic gets lighter by itself where the game runs slowly. Right now it is %s." % Settings.NAMES[Settings.level()]
 			if Settings.picture < 0
-			else "A lower picture runs smoother and saves battery."
+			else "Low leaves out the fine bumps and mirrors. It runs smoothest and saves battery."
 		)
 	all.add_child(_choice(["Automatic", "Low", "Medium", "High"], Settings.picture + 1, func(i: int) -> void:
 		Settings.picture = i - 1

@@ -1,4 +1,5 @@
-"""Puts Nova from /tmp/nova-icon.png on a dark haze: the icons of the app and the page."""
+"""Puts Nova on a dark haze: the icons of the app and the page. He is art/nova.webp, which
+tools/scenes/scenes.sh photographs."""
 
 import pathlib
 
@@ -6,7 +7,7 @@ import numpy as np
 from PIL import Image
 
 ART = pathlib.Path(__file__).parent.parent
-nova = Image.open("/tmp/nova-icon.png").convert("RGBA")
+nova = Image.open(ART / "art/nova.webp").convert("RGBA")
 nova = nova.crop(nova.getbbox())
 
 

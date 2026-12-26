@@ -1,86 +1,65 @@
 class_name NovaBody
 extends Node3D
-## Nova: one creature in four bodies. An ember glow in his chest, two bright eyes and a
-## wisp of light that trails behind him. On the Line only the glow is left, and it blinks.
+## Nova: one creature in four bodies, with a wisp of light that trails behind him. On the Line
+## only his own fire is left, and it blinks. NovaFigure has the living part of him.
 
-const BODY := preload("res://art/bodies/nova.obj")
-const SKIN := preload("res://shaders/skin.gdshader")
+const FIGURE := preload("res://art/real/nova.glb")
 const TWIN := preload("res://shaders/twin.gdshader")
 const WISP_SHADER := preload("res://shaders/wisp.gdshader")
 const WISP := 14
+
+static var _shape: Mesh
 
 ## The trail lives in the room, not on him.
 var trail := MeshInstance3D.new()
 
 ## How much of his depth he loses in the Flat.
-var squeeze := 0.86
-## How plainly the space he fills is drawn round him.
-var frame := 0.22
+const SQUEEZE := 0.3
 var _press := Node3D.new()
 var _turner := Node3D.new()
 var _figure := Node3D.new()
-var _face := Node3D.new()
-var _feet: Array[MeshInstance3D] = []
-var _eyes: Array[MeshInstance3D] = []
 var _twins: Array[MeshInstance3D] = []
 var _twin_look := Look.material(TWIN)
 var _spark := Node3D.new()
 var _halo := Look.Halo.new(Look.EMBER, 5.2, 0.5)
-var _outline_look := Look.material(Look.FRAME_SHADER, {"tint": Color(Look.GLOW, 0.22), "thick": 0.01})
-var _outline := Look.mesh(Shapes.frame(), _outline_look)
 var _shade_look := Look.material(preload("res://shaders/shadow.gdshader"), {
 	"size_half": Vector2(0.28, 0.24), "soft": 0.75, "dark": 0.8,
 })
 var _shade := Look.mesh(Shapes.sheet(), _shade_look)
 var _tail := PackedVector3Array()
 var _strip := ImmediateMesh.new()
-var _size := Vector3(3, 3, 3)
 var _blink := 2.0
 var _started := false
 
 
+## All of him, standing still.
+static func shape() -> Mesh:
+	if not _shape:
+		var all := FIGURE.instantiate()
+		_shape = (all.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		all.free()
+	return _shape
+
+
 func _init() -> void:
-	var skin := Look.material(SKIN)
-	_figure.add_child(Look.mesh(BODY, skin, true))
-	for side: int in [-1, 1]:
-		var foot := Look.mesh(Shapes.sphere(16), Look.material(SKIN, {"lit": 0.25}), true)
-		foot.scale = Vector3(0.23, 0.15, 0.3)
-		foot.position = Vector3(side * 0.27, -1.33, 0.08)
-		_feet.append(foot)
-		_figure.add_child(foot)
-		var eye := Node3D.new()
-		var rim := Look.mesh(Shapes.sphere(16), Look.glow(Color("1c0a04")))
-		rim.scale = Vector3(0.19, 0.25, 0.08)
-		var light := Look.mesh(Shapes.sphere(16), Look.glow(Look.EYE, 1.05))
-		light.scale = Vector3(0.125, 0.185, 0.1)
-		light.position.z = 0.03
-		(light.material_override as ShaderMaterial).render_priority = 1
-		eye.add_child(rim)
-		eye.add_child(light)
-		eye.position = Vector3(side * 0.29, 0.26, 0.62)
-		eye.rotation.y = side * 0.34
-		_eyes.append(light)
-		_face.add_child(eye)
-	_figure.add_child(_face)
 	for i in 2:
-		var twin := Look.mesh(BODY, _twin_look)
+		var twin := Look.mesh(shape(), _twin_look)
 		_twins.append(twin)
 		_turner.add_child(twin)
 	_turner.add_child(_figure)
 	_press.add_child(_turner)
 	add_child(_press)
 
-	# On the Line: a bead of light, as long as he really is there.
-	var bead := Look.mesh(Shapes.capsule(0.17, 2.3), Look.glow(Color(Look.EMBER, 0.55), 1.3))
-	bead.rotation.z = PI / 2
-	_spark.add_child(bead)
+	# On the Line he is only his own fire, with no edge to it.
+	var fire := Look.Halo.new(Look.EMBER, 1, 1.0)
+	fire.scale = Vector3(4.4, 1.5, 1)
+	_spark.add_child(fire)
 	var heart := Look.mesh(Shapes.sphere(20), Look.glow(Color("ffd9a0"), 1.7))
-	heart.scale = Vector3.ONE * 0.36
+	heart.scale = Vector3.ONE * 0.25
 	(heart.material_override as ShaderMaterial).render_priority = 1
 	_spark.add_child(heart)
 	add_child(_spark)
 	add_child(_halo)
-	add_child(_outline)
 	add_child(_shade)
 
 	_tail.resize(WISP)
@@ -98,7 +77,7 @@ func update(show: Show, dt: float, camera: Camera3D) -> void:
 	var along_x := Rules.line_axis(state.turn) == 0
 
 	# Pressed flat along the axis he has lost.
-	var paper := 1 - show.flat * squeeze
+	var paper := 1 - show.flat * SQUEEZE
 	_press.scale = Vector3(1, 1, paper) if along_x else Vector3(paper, 1, 1)
 	# Flat or not, both eyes should show: he turns a little towards us.
 	var to_us := wrapf(show.turn * PI / 2 - show.yaw, -PI, PI)
@@ -110,24 +89,15 @@ func update(show: Show, dt: float, camera: Camera3D) -> void:
 
 	var hop := sin(show.hop * PI)
 	var idle := sin(time * 2.1)
-	var sit := clampf((show.since_move - 9) / 0.6, 0, 1)
-	var squash := 1 + hop * 0.07 + idle * 0.012 - sit * 0.1
+	var squash := 1 + hop * 0.07 + idle * 0.012
 	var wide := body / sqrt(squash)
 	_figure.visible = body > 0.03
 	_figure.scale = Vector3(wide, squash * body, wide).max(Vector3.ONE * 0.001)
-	_figure.position.y = hop * 0.16 - sit * 0.12 + (body - 1) * 0.4
-	_figure.rotation = Vector3(hop * 0.16, 0, idle * 0.018)
-	for i in _feet.size():
-		var lift := hop if show.hop < 1 and (i == 0) == show.hop_left else 0.0
-		_feet[i].position.y = -1.33 + lift * 0.2 + sit * 0.12
-		_feet[i].position.z = 0.08 + lift * 0.16 + sit * 0.24
 
 	_blink -= dt
 	if _blink < -0.14:
 		_blink = randf_range(1.8, 5.4)
 	var lid := maxf(0.08, absf(_blink + 0.07) / 0.07) if _blink < 0 else 1.0
-	for eye in _eyes:
-		eye.scale.y = 0.185 * lid * (1 - sit * 0.25)
 
 	var apart := show.twin * (0.02 if state.thin else 1.0)
 	_twin_look.set_shader_parameter("fade", show.twin)
@@ -160,12 +130,6 @@ func update(show: Show, dt: float, camera: Camera3D) -> void:
 	_shade.visible = show.dim() >= 3 and show.upright > 0.5 and show.spark < 0.5
 	_shade.position.y = -1.475
 
-	var r := Rules.reach(show.dim(), state.turn, state.thin)
-	var goal := Vector3(r.x * 2 + 1, r.y * 2 + 1, r.z * 2 + 1)
-	_size = goal + (_size - goal) * exp(-10 * dt)
-	_outline_look.set_shader_parameter("size_half", (_size - Vector3.ONE * 0.02) / 2)
-	_outline.custom_aabb = AABB(-_size / 2, _size)
-	_outline.visible = frame > 0 and not state.won
 	_draw_wisp(show, dt, camera)
 
 

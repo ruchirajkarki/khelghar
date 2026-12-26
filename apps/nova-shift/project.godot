@@ -88,10 +88,21 @@ grain={
 "type": "sampler2D",
 "value": "res://art/grain.png"
 }
+around={
+"type": "sampler2D",
+"value": "res://art/real/around-flat.webp"
+}
+sun={
+"type": "color",
+"value": Color(1, 0.954, 0.876, 1)
+}
 
 [importer_defaults]
 
 texture={
 "svg/scale": 3.0,
-"mipmaps/generate": true
+"mipmaps/generate": true,
+"process/fix_alpha_border": false,
+"compress/mode": 1,
+"compress/lossy_quality": 0.85
 }
