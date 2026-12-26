@@ -699,16 +699,6 @@ export const CREDITS: CreditSection[] = [
       "Khelghar is built with these projects. Their full license texts ship with each package.",
     items: [
       {
-        id: "godot",
-        name: "Godot Engine",
-        by: "Juan Linietsky, Ariel Manzur and the Godot Engine contributors",
-        usedIn: "Nova Shift, in the browser and as an Android app",
-        license: "MIT",
-        licenseUrl: "https://godotengine.org/license",
-        sourceUrl: "https://github.com/godotengine/godot",
-        note: "Built from the 4.7.2 source with only the parts the game uses. The engine holds other free libraries, such as FreeType, listed with their licenses at the source.",
-      },
-      {
         id: "nextjs",
         name: "Next.js",
         by: "Vercel",

@@ -1,6 +1,6 @@
 extends Node
 ## On Khelghar the game runs in a frame, and the page around it keeps the save, the sound
-## switch and full screen. The other side is apps/web/src/app/nova-shift/nova-shift-frame.tsx.
+## switch and full screen. The other side is nova-shift-frame.tsx, on the branch nova-shift.
 ## Anywhere else this does nothing.
 
 signal loaded(save: Variant)
