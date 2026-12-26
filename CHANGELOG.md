@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- git-cliff: end of header -->
 
+## [0.10.0] - 2026-12-26
+
+### Added
+
+- **nova-shift:** A realistic look in every room: cut stone, a place for each world, and sculpted bodies for Nova, the guardians and everyone he meets
+- **nova-shift:** New pictures for the story scenes, the map and the icon
+- **nova-shift:** A lighter picture that switches on by itself where the game runs slowly
+
+### Fixed
+
+- **deploy:** Clear old images before a release, and stop when the server's disk is full
+
+[Compare changes](https://github.com/ruchirajkarki/khelghar/compare/v0.9.0...v0.10.0)
+
 ## [0.9.0] - 2026-12-26
 
 ### Added
