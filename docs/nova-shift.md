@@ -337,18 +337,44 @@ you switch or peek.
 
 ### 7.2 The journey
 
-**[Decided]** About 50 levels to start with. Every dimension ends with a boss of its own.
+**[Decided]** The game has three layers: **worlds, chapters and rooms.**
 
-**[Proposed]** The split into four worlds, and what each one is about:
+- Each dimension is a world, made of several chapters.
+- Each chapter ends in a **small boss.**
+- The **big boss** waits only at the very end of its world.
+- So the game can grow: new chapters slot in before the big boss, from about 50 levels at the start towards 1000 or
+  more, and the ending of each world stays where it is.
 
-| World | Levels   | The world in one line         | What its rooms teach                                           | Boss, see 7.3                  |
-| ----- | -------- | ----------------------------- | -------------------------------------------------------------- | ------------------------------ |
-| 1D    | 1 to 10  | "There is only ahead"         | Left and right, gates, sliding blocks, then Pause              | **10, the Keeper of the Line** |
-| 2D    | 11 to 20 | "There is an up"              | Climbing, thinning to a line, then Flip                        | **20, the Folded King**        |
-| 3D    | 21 to 30 | "Step off the page"           | Going around, slits, keys out of reach, then Turn              | **30, the Watcher**            |
-| 4D    | 31 to 50 | "The walls were never closed" | Watch, touch, move; locked boxes; Phase; then everything mixed | **50, the Builder**            |
+**[Proposed]** The four worlds at launch, with ten chapters in all:
 
-- This replaces the first idea of five worlds with four rooms each. The mixed world is now the second half of 4D.
+| World | Levels   | The world in one line         | Chapters | Rooms, small bosses, big boss | Big boss, see 7.3      |
+| ----- | -------- | ----------------------------- | -------- | ----------------------------- | ---------------------- |
+| 1D    | 1 to 10  | "There is only ahead"         | 2        | 7 + 2 + 1                     | The Keeper of the Line |
+| 2D    | 11 to 20 | "There is an up"              | 2        | 7 + 2 + 1                     | The Folded King        |
+| 3D    | 21 to 30 | "Step off the page"           | 2        | 7 + 2 + 1                     | The Watcher            |
+| 4D    | 31 to 50 | "The walls were never closed" | 4        | 15 + 4 + 1                    | The Builder            |
+
+A chapter is about five levels: three or four rooms around one idea, then its small boss. Every chapter has a name, a
+theme and a small boss with one trick:
+
+| Chapter              | Its idea                              | Its small boss                                                                      |
+| -------------------- | ------------------------------------- | ----------------------------------------------------------------------------------- |
+| Line 1, Ahead        | Left and right, gates, sliding blocks | **The Follower:** a block that comes after you. Lead it on, then shut a gate on it  |
+| Line 2, Hold still   | Pause                                 | **The Blinker:** a light that fires a slow pulse. A first taste of the Keeper       |
+| Flat 1, Up           | Climbing, and thinning to a line      | **The Hedge:** a wall that grows a row at a time. Find its pinhole before it closes |
+| Flat 2, Over         | Flip                                  | **The Press:** a ceiling that comes down, and has a floor of its own on top         |
+| Deep 1, Off the page | Going around, slits, keys             | **The Locksmith:** carries its key from slit to slit                                |
+| Deep 2, Around       | Turn                                  | **The Weathervane:** a beam that always points one way, until you turn the room     |
+| Open 1, Shapes       | Watch, touch, move                    | **The Drifter:** a ball that swells and shrinks. Pass where it is small             |
+| Open 2, Boxes        | Stepping out of closed things         | **The Nest:** a box in a box in a box                                               |
+| Open 3, Between      | Phase                                 | **The Sieve:** wall after wall, each with one thin gap in the layers                |
+| Open 4, Everything   | All four powers and dimensions        | **The Echo:** a copy of Nova that repeats your steps, a few beats late              |
+
+- A small boss has one stage, one trick and is over in a couple of minutes. It says "you've got it" about its chapter. A
+  big boss asks for the whole world.
+- Fourteen of the first 50 levels are bosses. If that leaves too few easy rooms, add rooms instead of cutting bosses:
+  "about 50" can be 60.
+- This replaces the first idea of five worlds with four rooms each. The mixed world is now the last chapter of 4D.
 - Bonus rooms in 5D and up are rare treats that unlock after each world. That they are rare is **[Decided]**.
 
 One thing to get right in the 1D world: on a line, nothing can ever get past anything else, however well you
@@ -357,7 +383,8 @@ back and forth on the line would shut it for good.
 
 ### 7.3 Boss fights
 
-**[Decided]** Four guardians, one at the edge of each world. Each fight is built on the power Nova has just learned, and
+**[Decided]** Four guardians, one at the very end of each world. These are the big bosses; the small ones that close each
+chapter are in 7.2. Each fight is built on the power Nova has just learned, and
 each ends with the guardian breaking open into the next dimension.
 
 **1. The Keeper of the Line (1D).** A long glowing bar that fills the way ahead. It slides along the line, pushes Nova
@@ -396,7 +423,7 @@ and asks for every power, a last exam in everything the player has learned. Winn
 
 Two guardians ask for powers from different dimensions at once: the Folded King wants Flip and Pause, the Watcher wants
 Turn and Flip. With one power button for each dimension, the player has to drop a dimension, use the power and come back.
-That can be the best part of the fight, or too fiddly. See question 11 in 11.2, and try it early.
+That can be the best part of the fight, or too fiddly. See question 12 in 11.2, and try it early.
 
 ### 7.4 Rewards
 
@@ -405,10 +432,14 @@ on the map. When he has all the pieces of a world, its boss door opens.
 
 **[Proposed]**
 
+- **With chapters, it works in two steps.** The pieces of a chapter open its small boss. Each small boss gives a bigger
+  piece, and those open the big boss.
+- **A door that has opened stays open.** When a new chapter is added later, nobody is locked out of a world they had
+  already reached.
 - The piece is found in the room, at the goal. Taking it is the moment the level is won.
 - Each piece shows a bit of the world's own picture, so a finished world is also a finished image.
 - Stars never lock anything. They are for pride.
-- Since a boss needs every piece of its world, no room may be a dead stop: hints help anyone through, and a room
+- Since bosses need every piece before them, no room may be a dead stop: hints help anyone through, and a room
   solved with hints gives its piece all the same.
 
 ### 7.5 The level map
@@ -427,12 +458,17 @@ the world it runs through:
 | **The Deep** | The path steps off the drawing, climbs around great solids and passes behind them                            |
 | **The Open** | Pieces of the path fade out and return a little further on. Shapes along it swell and shrink as you scroll   |
 
-- **Rooms** are points of light on the path. Solved rooms show their map piece, lit, and carry their stars, the next one pulses slowly, and
-  the ones ahead are faint.
+- **Rooms** are points of light on the path. Solved rooms show their map piece, lit, and carry their stars.
+  The next one pulses slowly, and the ones ahead are faint.
 - **Nova** rests on your newest room and travels to the next when you solve it.
-- **Borders** are walls right across the map, each with its guardian, a crack and the boss door, which fills in as pieces
-  are found. Beating the boss widens the crack, and
-  the view pushes through into the next world. That first crossing is a big moment, so give it space.
+- **Chapters** are clearings along the path, each with its name, its own scenery and its small boss at the end. The way
+  on opens there.
+- **Borders** are walls right across the map, one at the end of each world, each with its guardian, a crack and the boss
+  door, which fills in as pieces are found. Beating the big boss widens the crack, and the view pushes through into the
+  next world. That first crossing is a big moment, so give it space.
+- **New chapters** grow in just before the border, with a soft "new" glow. If you have already passed that border, they
+  wait there for you and nothing you have done moves or locks.
+- **Jump list:** once there are many chapters, a small list by chapter saves a long scroll.
 - **What lies past the border** shows only as a glimmer. The player should wonder.
 - **Bonus rooms** in 5D and up hang off the path on side threads.
 - **Opening the game** puts you at your newest room. When you scroll away, one small button brings you back.
@@ -460,8 +496,8 @@ controls.
 Rooms 6 and 7 had switches to spare and were still too hard. The answer isn't more switches. It is meeting each
 idea alone first.
 
-**[Proposed]** The curve is a staircase, not a ramp. It climbs through a world, peaks at the boss, then drops
-so the player can breathe.
+**[Proposed]** The curve is a staircase, not a ramp. It climbs through a chapter, peaks a little at the small
+boss, then drops so the player can breathe. The big boss is the highest step of its world.
 
 | Stretch         | Switches needed | Spare switches | Feeling                       |
 | --------------- | --------------- | -------------- | ----------------------------- |
@@ -479,7 +515,7 @@ so the player can breathe.
   spare.
 - **No dead ends early.** In the 1D and 2D worlds, no place you can get to cuts you off from the goal. Only running
   out of switches can, and undo gives those back.
-- **Bosses are exams, not surprises.** A boss combines what its world taught, brings nothing new, and leaves at
+- **Bosses are exams, not surprises.** A small boss tests its chapter and a big boss tests its world. Each combines what was taught, brings nothing new, and leaves at
   least one spare switch.
 - **Reward the climb.** The first room after a boss is easy again.
 
@@ -507,8 +543,22 @@ are play money: they are earned, never bought or cashed out for real money.
 
 ### 7.8 The road to a thousand
 
-**[Proposed, for later]** The first 50 rooms are made by hand. After that, rooms are generated from rules, as
-Foldlands does for its daily maps ([foldlands.md](foldlands.md)):
+**[Decided]** The game grows by adding chapters before each big boss (see 7.2).
+
+**[Proposed]** What growing must not break:
+
+- **Nobody should have to clear hundreds of rooms on a line before seeing 2D.** The chapters from launch are the main
+  road, and only they are needed for the big boss. Chapters added later are extra: on the same path, marked as such, and
+  free to skip.
+- **Worlds don't grow evenly.** A line has few ideas in it, so the Line gets few new chapters. Most of the growth goes to
+  the Deep and the Open, where powers and dimensions combine.
+- **Levels are named by chapter,** such as "Hold still 3", not by one running number. Saves keep a fixed id for each room,
+  so nothing shifts when a chapter is added.
+- **A new chapter is a small release of its own:** a name, an idea, about five levels, a small boss and a few lines of
+  story.
+
+**[Proposed, for later]** The first 50 rooms are made by hand. After that, the ordinary rooms of a chapter are generated
+from rules, as Foldlands does for its daily maps ([foldlands.md](foldlands.md)). Small bosses are still made by hand.
 
 - A generator builds a room around chosen ideas, such as a slit and a locked box.
 - The solver throws away rooms that can't be solved, or that can be won without those ideas.
@@ -530,11 +580,11 @@ dimension. You start from a big world map.
   dimension, and views worth stopping for.
 - **The world map** is this place seen from far away, with the parts you have visited lit. Tap a lit landmark to go
   there.
-- **It unlocks after the first boss.** By then the player knows how to switch.
+- **It unlocks after the first big boss.** By then the player knows how to switch.
 - **Build it last.** It needs far more world, art and testing than any level, so the 50 levels come first and free play
   reuses their pieces.
 
-One thing to settle: if free play opens after the first boss and allows every dimension, players meet 4D long before
+One thing to settle: if free play opens after the first big boss and allows every dimension, players meet 4D long before
 its gentle lessons. Either it opens with only the dimensions Nova has reached, or it opens later.
 
 ### 7.10 Co-op, after launch
@@ -739,7 +789,7 @@ You should know which dimension you are in with your eyes closed.
   - **Turn** swings the music round you, and the voices trade places.
   - **Phase** slides the two copies of the tune into one, and out again.
 - **Thinking is quiet.** When you stop moving, the music thins out and leaves room.
-- **Bosses** play the tune as the guardian would have it: the same notes, stiff, going round and never moving on.
+- **Big bosses** play the tune as the guardian would have it: the same notes, stiff, going round and never moving on.
   Solving the room lets it finish.
 - **The map** plays the music of the world you are looking at, and one flows into the next as you scroll.
 
@@ -867,15 +917,16 @@ rough room for each power and see whether it is fun.
 1. Is the title far enough from Nova Drift, a space shooter on Steam? The two could be mixed up in a search. No game
    called exactly Nova Shift turned up in a web search on 26 December 2026, but that isn't a trademark check.
 2. Is the body rule in 4.2 right? The prototype uses it, but the owner hasn't been asked about the rule itself.
-3. Is 10 levels each for 1D, 2D and 3D and 20 for 4D the right split, and is there a daily room?
-4. Do the art direction in section 8 and the map in 7.5 match the picture in the owner's head?
-5. Are the key in a slit and the 3D-only lock wanted?
-6. Do hints cost a star? How many are free, and what does an extra one cost?
-7. When does free play open, and with which dimensions? See 7.9.
-8. In co-op, does a beat pass when both players have moved, or whenever either does?
-9. Generating the 1000 levels from rules (7.8). To be designed later, once the first 50 are played.
-10. Which keys move through the layers in 4D on a computer? Q and E are proposed.
-11. Is it right that a power works only in its own dimension? The single button suggests it, and it makes combining powers
+3. Are ten chapters of about five levels right (two each in 1D, 2D and 3D, four in 4D)? Is there a daily room?
+4. Can chapters added later be skipped on the way to the big boss? See 7.8.
+5. Do the art direction in section 8 and the map in 7.5 match the picture in the owner's head?
+6. Are the key in a slit and the 3D-only lock wanted?
+7. Do hints cost a star? How many are free, and what does an extra one cost?
+8. When does free play open, and with which dimensions? See 7.9.
+9. In co-op, does a beat pass when both players have moved, or whenever either does?
+10. Generating the 1000 levels from rules (7.8). To be designed later, once the first 50 are played.
+11. Which keys move through the layers in 4D on a computer? Q and E are proposed.
+12. Is it right that a power works only in its own dimension? The single button suggests it, and it makes combining powers
     cost switches, so late rooms may need more than three.
-12. Moving along axes 5 to 8 in bonus rooms.
-13. React Three Fiber or plain Three.js.
+13. Moving along axes 5 to 8 in bonus rooms.
+14. React Three Fiber or plain Three.js.
