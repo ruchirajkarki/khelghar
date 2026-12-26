@@ -50,6 +50,7 @@ const nextConfig: NextConfig = {
     "@khelghar/ludo",
     "@khelghar/safari",
     "@khelghar/slipaway",
+    "@khelghar/nova-shift",
     "@khelghar/scrapheart",
     "@khelghar/echolight",
   ],

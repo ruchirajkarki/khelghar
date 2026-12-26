@@ -1,0 +1,44 @@
+.ns-panel {
+  opacity: 0;
+}
+.ns-panel-in {
+  opacity: 1;
+  animation: ns-panel 0.5s ease-out backwards;
+}
+@media (min-width: 640px) {
+  .ns-panel {
+    grid-area: var(--place);
+  }
+}
+.ns-rise {
+  animation: ns-rise 0.45s ease-out backwards;
+}
+.ns-pulse {
+  animation: ns-pulse 2.6s ease-in-out infinite;
+}
+@keyframes ns-panel {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes ns-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes ns-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ns-pulse {
+    animation: none;
+  }
+}
