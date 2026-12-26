@@ -22,7 +22,7 @@ const SCENES := {
 	"end": ["Someone is still building", [
 		["From out here the old worlds were as thin as pages.", [0, 0, 3, 3]],
 		["And far off, very carefully, someone was putting up another wall.", [0, 3, 3, 3]],
-		["“Hello?” said Nova. The rooms between here and the Builder are still being made. He will wait.", [3, 0, 3, 6]],
+		["“Hello?” said Nova. The Builder looked round, and for the first time it had nothing ready to put between them.", [3, 0, 3, 6]],
 	]],
 }
 

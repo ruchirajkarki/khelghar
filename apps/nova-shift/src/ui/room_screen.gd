@@ -33,6 +33,7 @@ var _title: Label
 var _count: Label
 var _held: Label
 var _folds := HBoxContainer.new()
+var _folds_shown := Vector2i(-1, -1)
 var _undo: Button
 var _restart: Button
 var _hint: Button
@@ -192,6 +193,8 @@ func _sounds(old: State, what: int, o: Rules.Outcome) -> void:
 		Sound.play("land", 1, 1, 0.13)
 	if old.held and not state.held:
 		Sound.play("resume")
+	if o.has("gone"):
+		Sound.play("gate")
 	if o.has("key"):
 		Sound.play("key")
 		Settings.shake(20)
@@ -199,7 +202,7 @@ func _sounds(old: State, what: int, o: Rules.Outcome) -> void:
 	if o.has("stage"):
 		Sound.play("crack")
 		Settings.shake(90)
-		_say("It cracked. Twice more." if state.stage == 1 else "Once more.")
+		_say(Words.MORE[room.stages.size() - state.stage])
 	# Gates count out loud: the next tick is higher when one is about to change.
 	if what < Rules.SHIFT and state.beat != old.beat and not state.won:
 		var changed := false
@@ -310,11 +313,7 @@ func _refresh() -> void:
 	var stage := _stage()
 	var playing := not state.won
 	_count.text = Ui.plural(state.moves, "move")
-	for old in _folds.get_children():
-		_folds.remove_child(old)
-		old.queue_free()
-	for i in stage.shifts:
-		_folds.add_child(Ui.mark("fold" if i < state.shifts else "fold-used", 20, Color("ffcf9a")))
+	_show_folds(stage.shifts)
 	_held.text = "Held for %s" % Ui.plural(state.held, "step") if state.held else ""
 	_undo.disabled = _past.is_empty() or not playing
 	_restart.disabled = _undo.disabled
@@ -346,6 +345,19 @@ func _refresh() -> void:
 	_how.visible = fresh and _how.text != ""
 	_mood()
 	_lay_out()
+
+
+## One small map for each shift, and the used ones folded.
+func _show_folds(all: int) -> void:
+	var now := Vector2i(state.shifts, all)
+	if now == _folds_shown:
+		return
+	_folds_shown = now
+	for old in _folds.get_children():
+		_folds.remove_child(old)
+		old.queue_free()
+	for i in all:
+		_folds.add_child(Ui.mark("fold" if i < state.shifts else "fold-used", 20, Color("ffcf9a")))
 
 
 func _lay_out() -> void:

@@ -3,15 +3,19 @@ extends Control
 ## The way so far: one long path that starts at the bottom and climbs. In each world the
 ## path obeys that world. Built from the list of rooms, so it grows when rooms are added.
 
-const WIDE := 340.0
 const GAP := 112.0
-const HEAD := 190.0
+const HEAD := 214.0
 const TINT := {
 	1: [Color("0b0b0a"), Color("11110d")],
 	2: [Color("12160f"), Color("222a1b")],
 	3: [Color("0d1411"), Color("1b2d26")],
 	4: [Color("14120e"), Color("332b1f")],
 }
+
+const SKIES: Array[Texture2D] = [
+	preload("res://art/sky/line.webp"), preload("res://art/sky/flat.webp"),
+	preload("res://art/sky/deep.webp"), preload("res://art/sky/open.webp"),
+]
 
 var main: Node
 var _scroll := ScrollContainer.new()
@@ -83,7 +87,9 @@ class Path extends Control:
 	var tall := 0.0
 	var _worlds: Array[Stretch] = []
 	var _press := Vector2.INF
-	var _time := 0.0
+	## The lines between the rooms, by world. Worked out once for each width.
+	var _ways: Array[PackedVector2Array] = []
+	var _seen := -1
 	var _nova: Texture2D = load("res://art/nova-cut.svg")
 	var _star: Texture2D = load("res://art/marks/star.svg")
 	var _star_off: Texture2D = load("res://art/marks/star-off.svg")
@@ -109,6 +115,9 @@ class Path extends Control:
 			y += 40
 			_worlds.append(s)
 		tall = _worlds[3].to + 150
+		resized.connect(func() -> void:
+			_ways.assign(_worlds.map(_way))
+			queue_redraw())
 
 	func up(y: float) -> float:
 		return tall - y
@@ -124,9 +133,12 @@ class Path extends Control:
 				return sin(n * 2.6) * 80
 		return 0.0
 
-	func _process(delta: float) -> void:
-		_time += delta
-		queue_redraw()
+	## Draws again only when there is something else to see.
+	func _process(_delta: float) -> void:
+		var at: int = (get_parent() as ScrollContainer).scroll_vertical
+		if at != _seen:
+			_seen = at
+			queue_redraw()
 
 	func _place(i: int) -> Vector2:
 		return Vector2(size.x / 2 + spots[i].x, up(spots[i].y))
@@ -164,6 +176,10 @@ class Path extends Control:
 			if low < top or high > end:
 				continue
 			_draw_world(s, n, low, high)
+			for i in s.rooms:
+				var y := up(spots[i].y)
+				if y > top and y < end:
+					_room(i, i == mini(Game.reached(), Game.rooms.size() - 1))
 
 	func _draw_world(s: Stretch, n: int, low: float, high: float) -> void:
 		var mid := size.x / 2
@@ -172,11 +188,12 @@ class Path extends Control:
 			PackedVector2Array([Vector2(0, low), Vector2(size.x, low), Vector2(size.x, high), Vector2(0, high)]),
 			PackedColorArray([tint[0], tint[0], tint[1], tint[1]])
 		)
+		_sky(SKIES[n], low, high)
 		var some := Game.is_open(s.rooms[0])
 		var lit: bool = Game.done.has(Game.rooms[s.rooms[-1]].id)
 		_scenery(s, 1.0 if some else 0.35)
 		var ink := Color(Ui.AMBER, 0.9) if lit else (Color(Color("c9b08c"), 0.55) if some else Color(Ui.CHALK, 0.1))
-		var way := _way(s)
+		var way := _ways[n]
 		if s.world == 4:
 			# In the Open pieces of the path are gone, and come back a little further on.
 			var gone := 0.0
@@ -205,9 +222,19 @@ class Path extends Control:
 			_link("See how he got here", Vector2(mid, y + 50), scene)
 		if s.world == 4 and Game.scenes.has("end"):
 			_link("See the last scene again", Vector2(mid, up(s.to) - 30), "end")
-		var at := mini(Game.reached(), Game.rooms.size() - 1)
-		for i in s.rooms:
-			_room(i, i == at)
+
+	## The same painted sky as in its rooms, as wide as the screen and as long as it takes.
+	func _sky(picture: Texture2D, low: float, high: float) -> void:
+		var wide := maxf(size.x, 700)
+		var tile := Vector2(wide, wide / picture.get_width() * picture.get_height())
+		var y := high
+		while y < low:
+			var part := minf(tile.y, low - y)
+			draw_texture_rect_region(
+				picture, Rect2((size.x - wide) / 2, y, wide, part),
+				Rect2(0, 0, picture.get_width(), picture.get_height() * part / tile.y), Color(1, 1, 1, 0.55)
+			)
+			y += tile.y
 
 	func _link(text: String, at: Vector2, scene: String) -> void:
 		var wide := _words(text, at, 14, Ui.WARM)
@@ -248,8 +275,7 @@ class Path extends Control:
 		if best:
 			draw_colored_polygon(piece, Look.MINT)
 		else:
-			var glow := 0.55 + 0.45 * sin(_time * 2.4) if next else 1.0
-			var ink := Color(Ui.AMBER if next else Ui.CHALK, (0.85 if open else 0.25) * glow)
+			var ink := Color(Ui.AMBER if next else Ui.CHALK, 0.85 if open else 0.25)
 			for k in piece.size():
 				draw_dashed_line(piece[k], piece[(k + 1) % piece.size()], ink, 1.4, 3.5, true, true)
 		if open:
@@ -297,8 +323,7 @@ class Path extends Control:
 				for k: float in [0.14, 0.38, 0.6, 0.86]:
 					var at := Vector2(mid + (176.0 if i % 2 else -170.0), up(s.from + long * k))
 					for j in 3:
-						# They swell and shrink, as things do when they pass through.
-						var r: float = [34.0, 24.0, 12.0][j] + i * 4 + sin(_time * 0.7 + i + j) * 5
+						var r: float = [34.0, 24.0, 12.0][j] + i * 4 + sin(i + j) * 5
 						draw_arc(at + Vector2(j * 7, -j * 5), r, 0, TAU, 40, Color(Ui.CHALK, (0.42 - j * 0.1) * a), 1, true)
 					i += 1
 

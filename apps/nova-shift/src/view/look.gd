@@ -6,10 +6,8 @@ extends RefCounted
 
 const SPACE := Color("0b0c0a")
 const STONE := Color("cfc8b8")
-const GLASS := Color("8f9c92")
 const GUARDIAN := Color("4a3a3c")
 const EMBER := Color("ff7a2f")
-const EMBER_DEEP := Color("b8431a")
 const GLOW := Color("ffb46b")
 const EYE := Color("fff1d6")
 const MINT := Color("a9ecc9")

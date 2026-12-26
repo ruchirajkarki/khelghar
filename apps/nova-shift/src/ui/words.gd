@@ -47,6 +47,9 @@ const HOW := {
 	],
 }
 
+## When a guardian cracks, by how many times are left.
+const MORE := ["", "Once more.", "It cracked. Twice more.", "It cracked. Three more."]
+
 const _DIM := ["", "a line", "2D", "3D", "4D"]
 const _WAY := [
 	"right", "left", "away from you", "towards you", "up through the layers",
@@ -78,6 +81,8 @@ static func hint(acts: PackedInt32Array, s: State) -> String:
 
 ## Only what the picture doesn't already show. A wall needs no words.
 static func no(why: String, what: int, s: State) -> String:
+	if why == Rules.SEEN:
+		return "The light would be on you."
 	if what < Rules.SHIFT:
 		return "There is nothing down there to land on." if why == Rules.DROP else ""
 	if what == Rules.POWER:

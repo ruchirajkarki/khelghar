@@ -31,6 +31,7 @@ func _ready() -> void:
 	Settings.changed.connect(world.tune)
 	get_tree().root.size_changed.connect(_scale)
 	_scale()
+	WarmUp.new(world.rig)
 	open_menu()
 
 
