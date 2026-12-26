@@ -57,49 +57,42 @@ static func crown(size: float, points: int) -> ArrayMesh:
 	return mesh
 
 
-## One heavy-lidded eye.
-class Eye extends Node3D:
-	var _iris_look := Look.glow(Look.ROSE, 1.1)
-	var _iris := Look.mesh(Shapes.sphere(24), _iris_look)
-	var _lids: Array[Node3D] = []
+## A mesh out of a sculpted figure's file, in its own skin.
+static func sculpture(name: String, values := {}) -> MeshInstance3D:
+	var all: Node = load("res://art/real/%s.glb" % name).instantiate()
+	var mesh := (all.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	all.free()
+	return Look.mesh(mesh, Look.skinned("hide", name, values))
 
-	func _init(size: float, lid_color := Look.GUARDIAN) -> void:
-		var ball := Look.material(preload("res://shaders/gem.gdshader"), {"tint": Color("2a1f22")})
-		add_child(Look.mesh(Shapes.sphere(24), ball))
-		_iris.scale = Vector3(0.42, 0.42, 0.2)
-		add_child(_iris)
-		var skin := Look.material(preload("res://shaders/cloak.gdshader"), {"tint": lid_color.lightened(0.12)})
-		var half := SphereMesh.new()
-		half.radius = 1.09
-		half.height = 1.09
-		half.is_hemisphere = true
-		half.radial_segments = 24
-		half.rings = 8
-		for top: bool in [true, false]:
-			var hinge := Node3D.new()
-			var lid := Look.mesh(half, skin)
-			if not top:
-				lid.rotation.z = PI
-			hinge.add_child(lid)
-			_lids.append(hinge)
-			add_child(hinge)
+
+## One wet, heavy-lidded eye, in folds of old skin if it has any round it.
+class Eye extends Node3D:
+	var _look: ShaderMaterial
+	var _ball: MeshInstance3D
+
+	func _init(size: float, lid := Look.GUARDIAN, socket := true, iris := Color("b8384c")) -> void:
+		_look = Look.real("eye", {"iris": iris, "lid": lid, "wide": 0.78, "pupil": 0.42, "glint": 0.985})
+		_ball = Look.mesh(Shapes.sphere(32 if size > 0.3 else 16), _look)
+		add_child(_ball)
+		if socket:
+			add_child(Guardians.sculpture("socket", {"tint": lid.lightened(0.35)}))
 		scale = Vector3.ONE * size
 
 	## `open` from 0 to 1. `x` and `y` are where it looks, -1 to 1.
 	func look(open: float, x: float, y: float) -> void:
-		_iris.position = Vector3(x * 0.5, y * 0.4, sqrt(maxf(0.2, 0.8 - x * x * 0.25)))
-		var a := 0.18 + open * 0.85
-		_lids[0].rotation.x = -a
-		_lids[1].rotation.x = a * 0.8
-		_iris_look.set_shader_parameter("tint", Color(Look.ROSE, 0.25 + 0.75 * open))
+		_look.set_shader_parameter("look", Vector2(x, y))
+		_look.set_shader_parameter("open", clampf(open, 0, 1))
 
 
-## The Blinker and the Keeper: something that fills the end of the line and looks at him.
+## The Blinker and the Keeper: something old that fills the end of the line and looks at him.
 class OnTheLine extends Thing:
+	## How big the Blinker is beside the Keeper.
+	const SMALL := 0.56
+	const EYE := Vector3(0.72, 0, 1.376)
 	var _big := false
-	var _eye: Eye
-	var _look := Look.material(preload("res://shaders/guardian.gdshader"), {"tint": Look.ROSE})
-	var _bar: MeshInstance3D
+	var _eye := Eye.new(1.05, Color("4a2c30"), false)
+	var _body := Guardians.sculpture("keeper", {"fire": Look.ROSE * 0.5, "rough": 0.42})
+	var _look := _body.material_override as ShaderMaterial
 	var _halo := Look.Halo.new(Look.ROSE, 7, 0.4)
 	var _front := 0.0
 	var _wide := 1.0
@@ -108,13 +101,12 @@ class OnTheLine extends Thing:
 	func _init(show: Show, big: bool) -> void:
 		_big = big
 		_front = _face(show)
-		_eye = Eye.new(1.05 if big else 0.72)
-		_bar = Look.mesh(Shapes.capsule(1, 2), _look)
-		_bar.rotation.z = PI / 2
-		add_child(_bar)
-		add_child(_eye)
-		add_child(_halo)
-		_halo.scale = Vector3.ONE * (7 if big else 4)
+		_eye.position = EYE
+		_eye.rotation.y = -0.35
+		_halo.position = EYE + Vector3(0, 0, 0.6)
+		_halo.scale = Vector3.ONE * (6 if big else 5)
+		for node: Node3D in [_body, _eye, _halo]:
+			add_child(node)
 
 	func _face(show: Show) -> float:
 		var front := INF
@@ -124,28 +116,23 @@ class OnTheLine extends Thing:
 
 	func update(show: Show, dt: float) -> void:
 		_front = Look.ease_to(_front, _face(show), 4, dt)
-		var length := 9.0 if _big else 3.0
-		var thick := 1.6 + 0.05 * sin(show.time * 1.4) if _big else 0.9
-		_bar.scale = Vector3(thick, length / 4, thick)
-		_bar.position = Vector3(_front + length / 2, show.state.at.y, 0)
 		# Its lid drops one beat before a light sets off: you can always see it coming.
 		var lamp := show.stage().lamps[0]
 		var until := (lamp.every - show.state.beat % lamp.every) % lamp.every
-		var goal := 0.12 if until == 1 else (1.15 if until == 0 else (0.55 if _big else 0.75))
+		var goal := 0.10 if until == 1 else (1.0 if until == 0 else (0.55 if _big else 0.75))
 		_wide = Look.ease_to(_wide, goal, 11, dt)
 		_flash = Look.ease_to(_flash, 1.0 if until == 0 else 0.0, 7, dt)
-		_eye.position = Vector3(_front + thick * 0.45, show.state.at.y, thick * 0.86)
-		_eye.rotation.y = -0.35
 		_eye.look(_wide, -0.75, sin(show.time * 0.7) * 0.08)
 		_look.set_shader_parameter("cracks", float(show.state.stage + int(show.state.won)) if _big else 0.0)
 		_look.set_shader_parameter("flash", _flash + show.shake * 0.8)
-		_halo.position = _eye.position
-		_halo.shine(0.18 + _flash * 0.4)
-		var fade := maxf(0.001, 1 - show.won * 0.7)
-		scale = Vector3(1, fade, fade)
+		_halo.shine(0.10 + _flash * 0.35)
+		var breath := 1 + 0.018 * sin(show.time * 1.4)
+		var fade := maxf(0.001, 1 - show.won * 0.7) * (1.0 if _big else SMALL)
+		position = Vector3(_front + 0.35, show.state.at.y, 0)
+		scale = Vector3(1.0 if _big else SMALL, fade * breath, fade * breath)
 
 
-## The Hedge: leaves of dark paper all the way up the wall, and two slow eyes in them.
+## The Hedge: leaves all the way up the wall, and two slow eyes in them.
 class Hedge extends Thing:
 	var _look := Look.material(preload("res://shaders/leaves.gdshader"))
 	var _eyes: Array[Eye] = []
@@ -186,7 +173,7 @@ class Hedge extends Thing:
 		leaves.material_override = _look
 		add_child(leaves)
 		for i in 2:
-			var eye := Eye.new(0.42, Color("2c3a24"))
+			var eye := Eye.new(0.42, Color("33401f"), true, Color("c08a28"))
 			eye.position = Vector3(x - 0.62 + i * 1.24, 8.6, 0.5)
 			_eyes.append(eye)
 			add_child(eye)
@@ -207,24 +194,11 @@ class Hedge extends Thing:
 
 ## The Locksmith: a hooded thing with a keyhole for a face, always holding the key.
 class Locksmith extends Thing:
-	var _body := Node3D.new()
-	var _look := Look.material(preload("res://shaders/cloak.gdshader"), {"tint": Color("5b5650")})
-	var _hole := Look.glow(Look.AMBER, 1.3)
+	var _body := Guardians.sculpture("locksmith", {"fire": Look.AMBER, "rough": 0.55})
+	var _look := _body.material_override as ShaderMaterial
 	var _seen := 0.0
 
 	func _init() -> void:
-		_body.add_child(Look.mesh(preload("res://art/bodies/locksmith.obj"), _look, true))
-		var top := Look.mesh(Shapes.sphere(16), _hole)
-		top.scale = Vector3.ONE * 0.12
-		top.position = Vector3(0, 0.68, 0.4)
-		_body.add_child(top)
-		var rod := CylinderMesh.new()
-		rod.top_radius = 0.04
-		rod.bottom_radius = 0.09
-		rod.height = 0.26
-		var slot := Look.mesh(rod, _hole)
-		slot.position = Vector3(0, 0.5, 0.42)
-		_body.add_child(slot)
 		add_child(_body)
 		_body.position = Vector3(-1000, 0, 0)
 
@@ -242,13 +216,15 @@ class Locksmith extends Thing:
 		_seen = Look.ease_to(_seen, (0.4 if got else 1.0) if here else 0.0, 8, dt)
 		_body.visible = _seen > 0.02
 		_body.scale = Vector3.ONE * maxf(0.01, _seen)
-		_hole.set_shader_parameter("tint", Color(Look.AMBER, _seen))
+		_look.set_shader_parameter("fire", Look.AMBER * (0.8 + 0.2 * sin(show.time * 2.3)))
 
 
 ## The Press: two eyes under one heavy brow, on the front of the block that comes down.
 class Press extends Thing:
 	var _eyes: Array[Eye] = []
-	var _brow := Look.mesh(BoxMesh.new(), Look.glow(Color("120a0b")))
+	var _brow := Look.mesh(Shapes.block(), Look.skinned("block", "iron", {
+		"size_half": Vector3(2.2, 0.17, 0.25), "bevel": 0.08, "own": 1.0, "metal": 0.7, "rough": 0.42,
+	}))
 	var _y := 0.0
 
 	func _init(show: Show) -> void:
@@ -257,7 +233,7 @@ class Press extends Thing:
 			var eye := Eye.new(0.62)
 			_eyes.append(eye)
 			add_child(eye)
-		(_brow.mesh as BoxMesh).size = Vector3(4.4, 0.34, 0.5)
+		_brow.custom_aabb = AABB(Vector3.ONE * -3, Vector3.ONE * 6)
 		add_child(_brow)
 
 	func _goal(show: Show) -> Vector3:
@@ -271,16 +247,16 @@ class Press extends Thing:
 		var here := show.dim() >= 2
 		visible = here
 		for i in 2:
-			_eyes[i].position = Vector3(goal.x + (i * 2 - 1) * 1.25, _y - 0.1, 0.5)
+			_eyes[i].position = Vector3(goal.x + (i * 2 - 1) * 1.25, _y - 0.1, 0.95)
 			_eyes[i].look(0.35 if falling else 0.8, clampf((show.at.x - goal.x) / 8, -1, 1),
 				clampf((show.at.y - _y) / 5, -1, 1))
-		_brow.position = Vector3(goal.x, _y + (0.5 if falling else 0.72), 0.62)
+		_brow.position = Vector3(goal.x, _y + (0.62 if falling else 0.88), 1.2)
 
 
 ## An arrow on a post, and an eye behind each of its lights.
 class Vane extends Thing:
 	var _arrow := Node3D.new()
-	var _metal := Look.material(preload("res://shaders/gem.gdshader"), {"tint": Color("9c8a78")})
+	var _metal := Look.real("plain", {"tint": Color("b98a4e"), "rough": 0.36})
 	var _eyes: Array[Eye] = []
 	var _middle := Vector3.ZERO
 
@@ -396,23 +372,23 @@ class Sieve extends Thing:
 
 ## The Builder: tall, stooped, and in no hurry. He stands at the end of each of his rooms.
 class Builder extends Thing:
-	var _look := Look.material(preload("res://shaders/cloak.gdshader"), {"tint": Color("7a7566")})
 	var _figure := Node3D.new()
 	var _eyes: Array[Eye] = []
-	var _stone := Look.mesh(Shapes.shard(49), Look.material(preload("res://shaders/gem.gdshader"), {"tint": Look.MINT}))
+	var _stone_look := Look.real("gem", {"tint": Look.MINT})
+	var _stone := Look.mesh(Shapes.crystal(), _stone_look)
 	var _halo := Look.Halo.new(Look.GLOW, 9, 0.2)
 	var _held := 0.0
 
 	func _init() -> void:
-		_figure.add_child(Look.mesh(preload("res://art/bodies/builder.obj"), _look, true))
+		_figure.add_child(Guardians.sculpture("builder", {"rough": 0.7}))
 		for i in 2:
-			var eye := Eye.new(0.13, Color("5d594d"))
-			eye.position = Vector3((i * 2 - 1) * 0.17, 1.12, 0.48)
+			var eye := Eye.new(0.125, Color("6b5442"), false, Color("5f8fa8"))
+			eye.position = Vector3((i * 2 - 1) * 0.17, 1.12, 0.50)
 			_eyes.append(eye)
 			_figure.add_child(eye)
-		_stone.position = Vector3(0, -0.28, 1.1)
+		_stone.position = Vector3(0, -0.20, 1.16)
 		_figure.add_child(_stone)
-		_halo.position = Vector3(0, 0.2, 1)
+		_halo.position = Vector3(0, 0.0, 1.2)
 		_figure.add_child(_halo)
 		_figure.scale = Vector3.ONE * 1.9
 		add_child(_figure)
@@ -427,7 +403,7 @@ class Builder extends Thing:
 		_figure.rotation.x = 0.06
 		_held = Look.ease_to(_held, 1.0 if show.state.won else 0.0, 2, dt)
 		_stone.rotation.y += dt * 0.6
-		_stone.scale = Vector3.ONE * (0.55 + _held * 0.4)
-		_halo.shine(0.14 + 0.05 * sin(show.time) + _held * 0.4)
+		_stone.scale = Vector3.ONE * (0.34 + _held * 0.3)
+		_halo.shine(0.10 + 0.04 * sin(show.time) + _held * 0.4)
 		for eye in _eyes:
-			eye.look(0.04 if sin(show.time * 0.45) > 0.985 else 0.62, -0.5, -0.1)
+			eye.look(0.0 if sin(show.time * 0.45) > 0.985 else 0.62, -0.5, -0.1)

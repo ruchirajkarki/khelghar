@@ -76,8 +76,13 @@ be done without what it `needs`, if it leaves nothing to spare, or if there is a
 are still written and proven here in `packages/nova-shift`; `pnpm godot` in that package writes them to
 `apps/nova-shift/data/rooms.json`, together with walks that check the GDScript rules act for act.
 
-- **Drawing:** every shader works out its own light in one pass (`shaders/light.gdshaderinc`). No lamps, shadow maps,
-  glow or other full-screen passes, because those are what a phone can't afford.
+- **Drawing:** every shader works out its own light in one pass (`shaders/real.gdshaderinc`). No lamps, shadow maps,
+  glow or other full-screen passes, because those are what a phone can't afford. The shadows on a floor are worked out
+  from the room's own blocks into one small picture (`src/view/shades.gd`).
+- **The look** is sculpted and lit beforehand (`tools/sculpt/README.md`): stone, places and everybody in them. The story
+  scenes are photographs of the same actors (`tools/scenes`).
+- **Three pictures:** low, medium and high (`src/settings.gd`). Low has fewer pixels and simpler light, and takes about
+  half as long to draw. Left on automatic, the game steps down by itself when it runs slower than 45 a second.
 - **Hints:** `src/rules/solver.gd` first heads back to the known best way, then looks for a better one for a moment, on
   a thread of its own. `tests/hints.gd` times it from places nobody planned.
 - **Hints are clips:** `src/ui/demo.gd` plays the next stretch of the way in the room itself, from where the player is,

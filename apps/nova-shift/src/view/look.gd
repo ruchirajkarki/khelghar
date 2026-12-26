@@ -15,19 +15,22 @@ const AMBER := Color("f0b545")
 const ROSE := Color("f0647c")
 const CHALK := Color("e9e6da")
 
-## How each world is lit and built: the light from above and below, its stone, its glass.
+## How each world is lit and built: the light from above and below, its sun, its stone, its
+## glass, its air, and what stands all round it.
 class Place:
-	var sky: Texture2D
 	var above: Color
 	var below: Color
+	var sun: Color
 	var stone: Color
 	var glass: Color
 	var air: Color
+	var around: Texture2D
 
-	func _init(name: String, a: String, b: String, s: String, g: String, far: String) -> void:
-		sky = load("res://art/sky/%s.webp" % name)
+	func _init(name: String, a: String, b: String, light: String, s: String, g: String, far: String) -> void:
+		around = load("res://art/real/around-%s.webp" % name)
 		above = Color(a)
 		below = Color(b)
+		sun = Color(light)
 		stone = Color(s)
 		glass = Color(g)
 		air = Color(far)
@@ -36,21 +39,46 @@ class Place:
 static func place(world: int) -> Place:
 	match world:
 		1:
-			return Place.new("line", "c9b7a2", "2a1c18", "b9aa98", "8d8378", "3a2015")
+			return Place.new("line", "c9b7a2", "2a1c18", "ffd9ae", "a89c94", "8d8378", "3a2015")
 		2:
-			return Place.new("flat", "f3e6cd", "274058", "d8c7a4", "9fc0cc", "29506c")
+			return Place.new("flat", "f3e6cd", "274058", "fff3df", "ffffff", "9fc0cc", "29506c")
 		3:
-			return Place.new("deep", "e8f2e2", "174440", "a9b5a2", "8fd0bd", "1f665c")
-	return Place.new("open", "fff0d8", "2c3558", "c9c0b4", "b9c4ee", "44598c")
+			return Place.new("deep", "e8f2e2", "174440", "fff6e0", "cfdccb", "8fd0bd", "1b4a42")
+	return Place.new("open", "e6e0f0", "3a3a5c", "ffe2bd", "f4ece6", "b9c4ee", "5c5878")
 
 
-## Rooms that have the sculpted look so far.
-const REAL := ["king"]
+## True where the picture has to be light: no bumps, no mirrors.
+static var lite := false
+static var _shaders := {}
 
-const STONE_SHADER := preload("res://shaders/stone.gdshader")
-const GLASS_SHADER := preload("res://shaders/glass.gdshader")
+
+## One of the sculpted look's shaders, in full or without what a slow phone can't carry.
+static func shader(name: String) -> Shader:
+	var key := name + ("-lite" if lite else "")
+	if not _shaders.has(key):
+		var from: Shader = load("res://shaders/real_%s.gdshader" % name)
+		if lite:
+			var code := from.code
+			var line := code.find("\n", code.find("shader_type"))
+			from = Shader.new()
+			from.code = code.insert(line, "\n#define LITE")
+		_shaders[key] = from
+	return _shaders[key]
+
+
+static func real(name: String, values := {}) -> ShaderMaterial:
+	return material(shader(name), values)
+
+
+## With the pictures of one sculpture or one stuff.
+static func skinned(name: String, pictures: String, values := {}) -> ShaderMaterial:
+	var m := real(name, values)
+	m.set_shader_parameter("skin", load("res://art/real/%s-skin.webp" % pictures))
+	m.set_shader_parameter("lines", load("res://art/real/%s-lines.webp" % pictures))
+	return m
+
+
 const FRAME_SHADER := preload("res://shaders/frame.gdshader")
-const ROCK_SHADER := preload("res://shaders/rock.gdshader")
 const HALO_SHADER := preload("res://shaders/halo.gdshader")
 const GLOW_SHADER := preload("res://shaders/glow.gdshader")
 
@@ -59,9 +87,9 @@ static func ease_to(now: float, goal: float, speed: float, dt: float) -> float:
 	return goal + (now - goal) * exp(-speed * dt)
 
 
-static func material(shader: Shader, values := {}) -> ShaderMaterial:
+static func material(from: Shader, values := {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = shader
+	m.shader = from
 	for key: String in values:
 		m.set_shader_parameter(key, values[key])
 	return m

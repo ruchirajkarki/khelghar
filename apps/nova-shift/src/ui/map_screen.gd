@@ -90,7 +90,7 @@ class Path extends Control:
 	## The lines between the rooms, by world. Worked out once for each width.
 	var _ways: Array[PackedVector2Array] = []
 	var _seen := -1
-	var _nova: Texture2D = load("res://art/nova-cut.svg")
+	var _nova: Texture2D = load("res://art/nova.webp")
 	var _star: Texture2D = load("res://art/marks/star.svg")
 	var _star_off: Texture2D = load("res://art/marks/star-off.svg")
 	var _links: Array = []
@@ -280,7 +280,9 @@ class Path extends Control:
 		if here:
 			var side := at + Vector2(-66 if spots[i].x > 0 else 66, 4)
 			_ember(side, 44)
-			draw_texture_rect(_nova, Rect2(side - Vector2(18, 28), Vector2(36, 47)), false)
+			var tall_ := 62.0
+			var shape := Vector2(_nova.get_width() * tall_ / _nova.get_height(), tall_)
+			draw_texture_rect(_nova, Rect2(side - shape / 2 - Vector2(0, 6), shape), false)
 		draw_circle(at, r, Ui.PAPER, true, -1, true)
 		var edge := Look.MINT if best else (Ui.AMBER if next else Color(Ui.CHALK, 0.6 if open else 0.25))
 		draw_arc(at, r, 0, TAU, 48, edge, 2.8 if room.boss else 1.8, true)
