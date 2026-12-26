@@ -19,7 +19,6 @@ var _slabs: Slabs
 var _sparks: Things.Sparks
 var _things: Array[Thing] = []
 var _parts := Node3D.new()
-var _index := 0
 var _stage := -1
 var _skip := SKIP
 var _count := 0
@@ -27,7 +26,7 @@ var _spent := 0.0
 
 
 func _init() -> void:
-	# No lamps, no shadow maps, no second pass: light.gdshaderinc works all the light out.
+	# No lamps, no shadow maps, no second pass: real.gdshaderinc works all the light out.
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Look.SPACE
@@ -42,15 +41,18 @@ func _init() -> void:
 	rig.make_current()
 
 
-## Puts a room on screen. `index` gives its map piece a shape of its own.
-func open(show: Show, index: int) -> void:
+## Puts a room on screen.
+func open(show: Show) -> void:
+	if show_ and show_ != show:
+		show_.moment.disconnect(_burst)
+	var again := show_ == show
 	show_ = show
-	_index = index
+	Look.lite = Settings.quality().lite
 	for old in _parts.get_children():
 		old.queue_free()
 	var size := show.room.size
 	_space = Space.new(show.room, Settings.quality().dust)
-	_nova = NovaFigure.new() if show.room.id in Look.REAL else NovaBody.new()
+	_nova = NovaFigure.new()
 	_sparks = Things.Sparks.new()
 	for part: Node3D in [_space, _nova, _nova.trail, _sparks]:
 		_parts.add_child(part)
@@ -59,20 +61,30 @@ func open(show: Show, index: int) -> void:
 	var place := Look.place(show.room.world)
 	RenderingServer.global_shader_parameter_set("from_above", place.above)
 	RenderingServer.global_shader_parameter_set("from_below", place.below)
+	RenderingServer.global_shader_parameter_set("sun", place.sun)
+	RenderingServer.global_shader_parameter_set("around", place.around)
 	var guardian := Guardians.make(show)
 	if guardian:
 		_things.append(guardian)
 		_parts.add_child(guardian)
 	_stage = -1
 	_build_stage()
-	show.moment.connect(_burst)
-	rig.span = 17.0 if show.stage().free else 0.0
-	rig.cut()
-	tune()
+	if not again:
+		show.moment.connect(_burst)
+		rig.span = 17.0 if show.stage().free else 0.0
+		rig.cut()
+	_start_count()
 
 
-## What this device can carry.
+## The player, or a slow device, asked for another picture.
 func tune() -> void:
+	if show_ and Look.lite != Settings.quality().lite:
+		open(show_)
+	else:
+		_start_count()
+
+
+func _start_count() -> void:
 	_skip = SKIP
 	_count = 0
 	_spent = 0
@@ -90,7 +102,7 @@ func _build_stage() -> void:
 	_parts.add_child(_slabs)
 	var stage := show_.stage()
 	for thing: Thing in [
-		Things.Goal.new(stage, _index, show_.room.id == "keeper" or stage.free, show_.room.id in Look.REAL),
+		Things.Goal.new(stage, show_.room.id == "keeper" or stage.free),
 		Things.Keys.new(stage),
 		Things.Lamps.new(stage),
 		Things.Balls.new(stage),

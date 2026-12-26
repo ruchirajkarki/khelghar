@@ -191,18 +191,21 @@ class Plates extends Thing:
 
 ## It only wants company. It steps when he steps.
 class Follower extends Thing:
-	var _look := Look.material(preload("res://shaders/guardian.gdshader"), {"tint": Look.ROSE})
-	var _body := Look.mesh(Shapes.capsule(0.42, 1.1), _look)
-	var _eye := Guardians.Eye.new(0.36)
+	const EYE := Vector3(0, 0.16, 0.40)
+	var _body := Guardians.sculpture("follower", {"fire": Look.ROSE, "rough": 0.7})
+	var _look := _body.material_override as ShaderMaterial
+	var _eye := Guardians.Eye.new(0.33, Color("4a2733"), false)
 	var _halo := Look.Halo.new(Look.ROSE, 2.6, 0.25)
 	var _at := -1.0
 	var _here := 0.0
+	var _side := 1.0
 
 	func _init(stage: Room.Stage) -> void:
 		_at = stage.follower
 		_here = 1.0 if stage.follower >= 0 else 0.0
+		_eye.position = EYE
+		_body.add_child(_eye)
 		add_child(_body)
-		add_child(_eye)
 		add_child(_halo)
 
 	func update(show: Show, dt: float) -> void:
@@ -213,14 +216,14 @@ class Follower extends Thing:
 				_at = foe
 			_at = Look.ease_to(_at, foe, 12, dt)
 		_here = Look.ease_to(_here, 1.0 if foe >= 0 else 0.0, 9, dt)
-		var side := signf(show.at.x - _at)
+		_side = Look.ease_to(_side, signf(show.at.x - _at), 9, dt)
 		position = Vector3(_at, show.state.at.y, 0)
 		var hop := sin(show.hop * PI)
-		_body.scale = Vector3(1 + hop * 0.16, 1 - hop * 0.1, 1) * maxf(0.001, _here)
-		_eye.scale = Vector3.ONE * maxf(0.001, 0.36 * _here)
-		_eye.position = Vector3(side * 0.12, 0.1, 0.36)
+		_body.scale = Vector3(1 + hop * 0.12, 1 - hop * 0.1, 1) * maxf(0.001, _here)
+		_body.position.y = hop * 0.16
+		_body.rotation.y = _side * 0.75
 		var near := clampf(1 - absf(show.at.x - _at) / 14, 0, 1)
-		_eye.look(0.45 + near * 0.55, side * 0.8, 0)
+		_eye.look(0.45 + near * 0.55, 0.35 * _side, 0)
 		_look.set_shader_parameter("flash", near * near * 0.6)
 		_halo.shine(0.22 * _here * (0.5 + near))
 
@@ -228,7 +231,7 @@ class Follower extends Thing:
 ## Himself, a few beats ago.
 class Echo extends Thing:
 	var _look := Look.material(preload("res://shaders/twin.gdshader"), {"fade": 0.0})
-	var _body := Look.mesh(NovaBody.BODY, _look)
+	var _body := Look.mesh(NovaBody.shape(), _look)
 	var _halo := Look.Halo.new(Look.CHALK, 3.4, 0.0)
 	var _frame_look := Look.material(Look.FRAME_SHADER, {
 		"tint": Color(Look.CHALK, 0), "size_half": Vector3(1.5, 1.5, 1.5), "dashes": 1.0,
@@ -268,14 +271,12 @@ class Echo extends Thing:
 ## The people of free play, who have nowhere to be.
 class Folk extends Thing:
 	const TINT := {
-		"keeper": Color("5a3338"), "flat": Color("c9b48a"), "king": Color("a5494f"),
-		"deep": Color("93a097"), "watcher": Color("4a3a3c"), "open": Color("b9926a"),
-		"builder": Color("6c6a5e"),
+		"flat": Color("e6d3a8"), "king": Color("c98d84"), "deep": Color("b4c9bd"), "open": Color("d9b896"),
 	}
+	const EYES := [Vector3(-0.135, 0.50, 0.33), Vector3(0.135, 0.50, 0.33)]
 	var data: Dictionary
 	var at := Vector4i.ZERO
 	var _body := Node3D.new()
-	var _look: ShaderMaterial
 	var _eyes: Array[Guardians.Eye] = []
 	var _here := 0.0
 	var _seed := 0.0
@@ -284,50 +285,52 @@ class Folk extends Thing:
 		data = d
 		at = Room.point(d.at)
 		_seed = at.x * 1.7
-		_look = Look.material(preload("res://shaders/cloak.gdshader"), {"tint": TINT[d.kind]})
-		var size := 0.3
-		var where := [Vector3(-0.16, 0.3, 0.12), Vector3(0.16, 0.3, 0.12)]
 		match d.kind:
 			"keeper":
-				var bar := Look.mesh(Shapes.capsule(0.5, 1.8), _look)
-				bar.rotation.z = PI / 2
-				_body.add_child(bar)
-				where = [Vector3(-0.5, 0.1, 0.42)]
-				size = 0.36
-			"flat":
-				_body.add_child(Look.mesh(preload("res://art/bodies/flat.obj"), _look, true))
-				size = 0.13
-			"king":
-				_body.add_child(Look.mesh(preload("res://art/bodies/flat.obj"), _look, true))
-				_body.add_child(Look.mesh(Guardians.crown(0.42, 5), _look))
-				size = 0.13
-			"deep":
-				_body.add_child(Look.mesh(preload("res://art/bodies/deep.obj"), _look, true))
-				where = [Vector3(-0.13, 0.66, 0.3), Vector3(0.1, 0.66, 0.3)]
-				size = 0.09
+				var small := Guardians.sculpture("keeper", {"fire": Look.ROSE * 0.5, "rough": 0.42})
+				small.scale = Vector3.ONE * 0.34
+				small.position.x = -1.1
+				_body.add_child(small)
+				_add_eyes([Vector3(-0.855, 0, 0.468)], 0.357, Color("4a2c30"), false)
 			"watcher":
-				var cube := BoxMesh.new()
-				cube.size = Vector3.ONE * 1.7
-				_body.add_child(Look.mesh(cube, _look, true))
-				where = [Vector3(0, 0, 0.8), Vector3(0, 0, -0.8), Vector3(0.8, 0, 0), Vector3(-0.8, 0, 0)]
-				size = 0.42
+				_body.add_child(_block(Vector3.ONE * 0.85, "cut", {"tint": Color("8d7b7c")}))
+				_add_eyes([Vector3(0, 0, 0.7), Vector3(0, 0, -0.7), Vector3(0.7, 0, 0), Vector3(-0.7, 0, 0)], 0.46,
+					Look.GUARDIAN, true)
 			"open":
-				_body.add_child(Look.mesh(Shapes.sphere(32), _look, true))
-				where = [Vector3(-0.26, 0.2, 0.82), Vector3(0.26, 0.2, 0.82)]
-				size = 0.16
+				_body.add_child(Look.mesh(Shapes.sphere(32), Look.skinned("ball", "rock", {
+					"tint": TINT.open, "across": 5.0,
+				})))
+				_add_eyes([Vector3(-0.28, 0.2, 0.86), Vector3(0.28, 0.2, 0.86)], 0.17, Color("6b5442"), true)
 			"builder":
-				var tall := Look.mesh(preload("res://art/bodies/builder.obj"), _look, true)
+				var tall := Guardians.sculpture("builder", {"rough": 0.7})
 				tall.position.y = 2.2
 				_body.add_child(tall)
-				where = [Vector3(-0.15, 3.34, 0.46), Vector3(0.15, 3.34, 0.46)]
-				size = 0.1
+				_add_eyes([Vector3(-0.17, 3.32, 0.50), Vector3(0.17, 3.32, 0.50)], 0.125, Color("6b5442"), false)
+			_:
+				_body.add_child(Guardians.sculpture("villager", {"tint": TINT[d.kind], "rough": 0.7}))
+				_add_eyes(EYES, 0.095, Color("8a7768"), false)
+				if d.kind == "king":
+					var crown := Look.mesh(Guardians.crown(0.34, 5), Look.real("plain", {"tint": Color("d9a04c"), "rough": 0.3}))
+					crown.position = Vector3(0, 0.62, 0.05)
+					_body.add_child(crown)
+				if d.kind != "deep":
+					# People of a page are not much thicker than one.
+					_body.scale.z = 0.4
+		add_child(_body)
+
+	func _block(half: Vector3, stuff: String, more: Dictionary) -> MeshInstance3D:
+		more.merge({"size_half": half, "bevel": 0.1, "own": 1.0})
+		var node := Look.mesh(Shapes.block(), Look.skinned("block", stuff, more))
+		node.custom_aabb = AABB(-half, half * 2)
+		return node
+
+	func _add_eyes(where: Array, size: float, lid: Color, socket: bool) -> void:
 		for w: Vector3 in where:
-			var eye := Guardians.Eye.new(size, TINT[d.kind])
+			var eye := Guardians.Eye.new(size, lid, socket, Color("c07a30"))
 			eye.position = w
-			eye.rotation.y = atan2(w.x, w.z) if d.kind == "watcher" else 0.0
+			eye.rotation.y = atan2(w.x, w.z) if data.kind == "watcher" else 0.0
 			_eyes.append(eye)
 			_body.add_child(eye)
-		add_child(_body)
 
 	func update(show: Show, dt: float) -> void:
 		var here := show.in_slice(at) or (show.dim() >= 3 and absi(at.w - show.state.at.w) <= 1)

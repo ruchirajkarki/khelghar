@@ -34,7 +34,7 @@ func _init(m: Node) -> void:
 
 
 func _ready() -> void:
-	main.world.open(show_, Game.rooms.size() - 1)
+	main.world.open(show_)
 	Sound.feel({"dim": 3, "soft": true})
 	resized.connect(_lay_out)
 	_lay_out()

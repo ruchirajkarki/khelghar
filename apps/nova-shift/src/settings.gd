@@ -6,23 +6,27 @@ signal changed
 const FILE := "user://settings.cfg"
 
 class Quality:
+	## How sharp: points of the picture for each point of the screen.
 	var scale := 1.0
 	var msaa := Viewport.MSAA_2X
 	var dust := 110
+	## Stone without its bumps, and nothing that mirrors.
+	var lite := false
 
-	func _init(s: float, m: Viewport.MSAA, d: int) -> void:
+	func _init(s: float, m: Viewport.MSAA, d: int, l: bool) -> void:
 		scale = s
 		msaa = m
 		dust = d
+		lite = l
 
 ## Points along the short side of the picture that are always enough.
 const MOST := 1080.0
 const NAMES := ["low", "medium", "high"]
-## Every level draws the same picture. They differ in how sharp it is.
+## The same rooms at three weights, from what any phone can carry to all there is.
 var levels: Array[Quality] = [
-	Quality.new(0.62, Viewport.MSAA_DISABLED, 50),
-	Quality.new(1.0, Viewport.MSAA_2X, 110),
-	Quality.new(1.0, Viewport.MSAA_4X, 220),
+	Quality.new(0.7, Viewport.MSAA_DISABLED, 40, true),
+	Quality.new(0.85, Viewport.MSAA_2X, 110, false),
+	Quality.new(1.0, Viewport.MSAA_4X, 220, false),
 ]
 
 var sound := true
@@ -55,7 +59,7 @@ func _ready() -> void:
 		voice = clampf(file.get_value("sound", "voice", voice), 0, 1)
 		speech = file.get_value("sound", "speech", speech)
 		picture = clampi(file.get_value("picture", "level", picture), -1, 2)
-		found = clampi(file.get_value("picture", "found", found), -1, 2)
+		found = clampi(file.get_value("picture", "carries", found), -1, 2)
 		buzz = file.get_value("touch", "buzz", buzz)
 		tap = file.get_value("touch", "tap", tap)
 	if found < 0:
@@ -71,7 +75,7 @@ func save() -> void:
 	file.set_value("sound", "voice", voice)
 	file.set_value("sound", "speech", speech)
 	file.set_value("picture", "level", picture)
-	file.set_value("picture", "found", found)
+	file.set_value("picture", "carries", found)
 	file.set_value("touch", "buzz", buzz)
 	file.set_value("touch", "tap", tap)
 	file.save(FILE)

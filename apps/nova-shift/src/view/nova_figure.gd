@@ -3,17 +3,13 @@ extends NovaBody
 ## Nova as a living thing: a little ember salamander on two legs. Nothing here is a recorded
 ## movement. Every bone is set from how he is moving, so he can stop and turn in any step.
 
-const FIGURE := preload("res://art/real/nova.glb")
 const EYES := [Vector3(-0.325, 0.475, 0.475), Vector3(0.325, 0.475, 0.475)]
 const EYE := 0.215
 
 var _bones: Skeleton3D
 var _of := {}
 var _rest := {}
-var _skin := Look.material(preload("res://shaders/real_skin.gdshader"), {
-	"skin": preload("res://art/real/nova-skin.webp"), "lines": preload("res://art/real/nova-lines.webp"),
-	"around": preload("res://art/real/around.webp"),
-})
+var _skin := Look.skinned("skin", "nova")
 var _balls: Array[ShaderMaterial] = []
 var _pace := 0.0
 var _phase := 0.0
@@ -29,13 +25,6 @@ var _glance_in := 1.0
 
 func _init() -> void:
 	super()
-	squeeze = 0.3
-	frame = 0.0
-	for old in _figure.get_children():
-		_figure.remove_child(old)
-		old.queue_free()
-	_feet.clear()
-	_eyes.clear()
 	var all := FIGURE.instantiate()
 	_bones = all.find_children("*", "Skeleton3D", true, false)[0]
 	var mesh: MeshInstance3D = all.find_children("*", "MeshInstance3D", true, false)[0]
@@ -46,22 +35,12 @@ func _init() -> void:
 		var name_ := _bones.get_bone_name(i).replace("_", ".")
 		_of[name_] = i
 		_rest[name_] = _bones.get_bone_rest(i)
-	# On the Line he is only his own fire, with no edge to it.
-	var bead := _spark.get_child(0) as Node3D
-	_spark.remove_child(bead)
-	bead.queue_free()
-	var fire := Look.Halo.new(Look.EMBER, 1, 1.0)
-	fire.scale = Vector3(4.4, 1.5, 1)
-	_spark.add_child(fire)
-	(_spark.get_child(0) as Node3D).scale = Vector3.ONE * 0.25
 	var head := BoneAttachment3D.new()
 	head.bone_name = _bones.get_bone_name(_of["head"])
 	_bones.add_child(head)
 	var joint := _bones.get_bone_global_rest(_of["head"]).origin
 	for at: Vector3 in EYES:
-		var look := Look.material(preload("res://shaders/real_eye.gdshader"), {
-			"around": preload("res://art/real/around.webp"),
-		})
+		var look := Look.real("eye")
 		var ball := Look.mesh(Shapes.sphere(24), look)
 		ball.scale = Vector3.ONE * EYE
 		ball.position = at - joint
@@ -79,7 +58,6 @@ func update(show: Show, dt: float, camera: Camera3D) -> void:
 	RenderingServer.global_shader_parameter_set("nova_shade", (1 - show.spark) * show.form)
 	if not _figure.visible or dt <= 0:
 		return
-	_figure.rotation = Vector3.ZERO
 	_figure.position.y = (show.form * (1 - show.spark) - 1) * 0.4
 	_skin.set_shader_parameter("fire", 1.0 + show.won * 1.5 + show.hush * -0.6)
 

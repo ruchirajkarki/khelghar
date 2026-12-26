@@ -9,8 +9,8 @@ const MIDDLE := Vector3(15.1, 7, 0)
 
 var _fans: Array[MeshInstance3D] = []
 var _looks: Array[ShaderMaterial] = []
-var _eye_look := Look.material(preload("res://shaders/real_eye.gdshader"), {
-	"around": preload("res://art/real/around.webp"), "iris": Color("b0642a"), "lid": Color("4a2c18"),
+var _eye_look := Look.real("eye", {
+	"iris": Color("b0642a"), "lid": Color("4a2c18"),
 	"wide": 0.74, "pupil": 0.36, "slit": 1.0, "glint": 0.991,
 })
 var _eye := Look.mesh(Shapes.sphere(48), _eye_look)
@@ -28,10 +28,7 @@ func _init() -> void:
 	for i in 3:
 		var fan := all.find_child("fan%d" % i, true, false) as MeshInstance3D
 		fan.get_parent().remove_child(fan)
-		var look := Look.material(preload("res://shaders/real_metal.gdshader"), {
-			"skin": preload("res://art/real/king-skin.webp"), "lines": preload("res://art/real/king-lines.webp"),
-			"around": preload("res://art/real/around.webp"),
-		})
+		var look := Look.skinned("metal", "king")
 		fan.owner = null
 		fan.material_override = look
 		fan.custom_aabb = AABB(Vector3.ONE * -8, Vector3.ONE * 16)
