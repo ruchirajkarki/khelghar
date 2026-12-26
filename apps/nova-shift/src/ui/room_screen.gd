@@ -107,6 +107,10 @@ func _init(m: Node, i: int) -> void:
 	add_child(_power)
 	_wait = Ui.quiet_button("Wait a beat", do.bind(Rules.WAIT))
 	_wait.focus_mode = FOCUS_NONE
+	if Settings.touch:
+		var edge := Ui.box(Color(Ui.PAPER, 0.7), 24, Color(Ui.AMBER, 0.5))
+		edge.set_content_margin_all(13)
+		_wait.add_theme_stylebox_override("normal", edge)
 	add_child(_wait)
 
 	_story = Ui.shadow(Ui.heading(room.story, 19))
@@ -175,7 +179,10 @@ func _sounds(old: State, what: int, o: Rules.Outcome) -> void:
 	if o.has("hit"):
 		Sound.play("hit")
 		Settings.shake(60)
-		_say("It caught you. Back to where this stage began, with everything you had.")
+		_say(
+			"It caught you. Go to the end of the stack that the red mark is not at, then walk past."
+			if _drifters(0) else "It caught you. Back to where this stage began, with everything you had."
+		)
 	elif what == Rules.POWER:
 		Sound.play(PowerButton.NAMES[old.dim - 1])
 		show_.say("power")
@@ -328,7 +335,8 @@ func _refresh() -> void:
 		_slider.let_go()
 		_keys.hold(-1)
 	_power.set_to(state.dim, state.powers[state.dim - 1], stage.powers[state.dim - 1] if playing else 0)
-	_wait.visible = playing and stage.has_time() and not Settings.touch
+	# Under the thumb, down is a wait in the first two worlds and a step in the others.
+	_wait.visible = playing and stage.has_time() and (not Settings.touch or state.dim >= 3)
 	_slider.visible = playing and state.dim == 4
 	if _slider.visible:
 		var open := PackedByteArray()
@@ -338,6 +346,7 @@ func _refresh() -> void:
 			at.w = w
 			open.append(int(Rules.fits(room, state, Rules.body_box(at, 4, state.turn, state.thin), was)))
 		_slider.set_to(room.size.w, state.at.w, state.thin, open, 18 if size.y < 440 else 24)
+		_slider.warn(_drifters(state.beat), _drifters(state.beat + 1))
 	elif state.dim != 4:
 		_slider.let_go()
 	var fresh := state.moves < 4 and playing
@@ -345,6 +354,15 @@ func _refresh() -> void:
 	_how.visible = fresh and _how.text != ""
 	_mood()
 	_lay_out()
+
+
+## The layers that moving shapes are in at this beat.
+func _drifters(beat: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for ball in _stage().balls:
+		if ball.moving:
+			out.append(ball.layer(beat))
+	return out
 
 
 ## One small map for each shift, and the used ones folded.
@@ -394,7 +412,7 @@ func _lay_out() -> void:
 	_power.reset_size()
 	_power.position = Vector2(b.x - _power.size.x, b.y - _power.size.y - (6 if low else 18))
 	_wait.reset_size()
-	_wait.position = Vector2(b.x - _wait.size.x, (_power.position.y if _power.visible else b.y) - 50)
+	_wait.position = Vector2(b.x - _wait.size.x, (_power.position.y - 8 if _power.visible else b.y) - _wait.size.y)
 	var rig: Rig = main.world.rig
 	var four := state.dim == 4
 	if tall and Settings.touch:
@@ -485,7 +503,7 @@ func _solved(s: Solver) -> void:
 		return
 	_solver = null
 	if _want_hint:
-		_say(Words.hint(s.acts, state))
+		_say(Words.hint(s, state))
 		return
 	var left := INF
 	if not s.acts.is_empty():

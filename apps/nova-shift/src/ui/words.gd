@@ -41,6 +41,10 @@ const HOW := {
 		"Press 4. Then Q and E move you through the layers.",
 		"Swipe up into 4D. Then drag up and down the stack of layers on the right.",
 	],
+	"drifter": [
+		"Press 4. The red mark on the stack is the layer it is in. Walk past while you are at the other end.",
+		"Swipe up into 4D. The red mark on the stack is the layer it is in. Walk past while you are at the other end.",
+	],
 	"between": [
 		"Space makes you one layer thin, for as long as you stay in 4D.",
 		"The round button makes you one layer thin, for as long as you stay in 4D.",
@@ -62,7 +66,10 @@ const _POWER := [
 
 
 ## The next thing to do, from the best way on. Empty means there is none.
-static func hint(acts: PackedInt32Array, s: State) -> String:
+static func hint(by: Solver, s: State) -> String:
+	var acts := by.acts
+	if acts.is_empty() and not by.sure:
+		return "I can't find a way on from here. Undo a few steps, or start again."
 	if acts.is_empty():
 		return "There is no way on from here with what you have left. Undo a few steps, or start again."
 	var what := acts[0]

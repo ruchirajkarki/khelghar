@@ -3,17 +3,35 @@ extends RefCounted
 ## The best way from one moment to the end of its stage: the fewest shifts and powers
 ## first, then the fewest moves. The same search as packages/nova-shift/src/solver.ts, cut
 ## into slices so a phone never has to wait for it, and done as soon as it is back on the
-## best way that the TypeScript one found.
+## best way that the TypeScript one found. It first heads straight for that way, so that
+## there is an answer early, and after PATIENCE settles for the best it has.
+
+## Microseconds of searching for the very best when a good way is known, and for any at all.
+const PATIENCE := 600_000
+const LIMIT := 2_000_000
+## Places to try on the way straight back.
+const STRAIGHT := 1200
 
 var room: Room
 var first: State
 ## The acts, once `done`. Empty when there is no way.
 var acts := PackedInt32Array()
 var done := false
+## False when it stopped before trying everything, so that no acts proves nothing.
+var sure := true
+## Look for as long as it takes. The tests do.
+var thorough := false
 
 ## Places on the known best way: the key without what is left to spend -> [state, acts after].
 var _known := {}
+## The same places seen by the search -> every state it was there in.
 var _seen := {}
+## The known best way again, by place alone: the acts after it. The clock may stand elsewhere.
+var _near := {}
+var _way: Array[State] = []
+## A way that works, though a better one may turn up.
+var _good := PackedInt32Array()
+var _spent := 0
 ## Each node is [state, index of the node before it, act, is it the end].
 var _nodes: Array = []
 ## Nodes by the moves it took to reach them. `_later` costs one shift or power more.
@@ -36,6 +54,8 @@ func _learn() -> void:
 	for i in room.way.size():
 		if s.stage == first.stage:
 			_known[_key(s)] = [s, i]
+			_near[_place(s)] = i
+			_way.append(s)
 		s = Rules.act(room, s, room.way[i]).state
 
 
@@ -43,11 +63,19 @@ func _learn() -> void:
 func run(time: int) -> bool:
 	if _known.is_empty():
 		_learn()
-	var stop := Time.get_ticks_usec() + time
+		if not thorough:
+			_good = _head_back()
+	var from := Time.get_ticks_usec()
 	while not done:
-		if time >= 0 and Time.get_ticks_usec() > stop:
-			return false
 		_one()
+		var gone := Time.get_ticks_usec() - from
+		if not done and not thorough and _spent + gone > (PATIENCE if _good else LIMIT):
+			acts = _good
+			sure = not _good.is_empty()
+			done = true
+		elif time >= 0 and gone > time:
+			_spent += gone
+			return done
 	return true
 
 
@@ -69,10 +97,7 @@ func _one() -> void:
 	_next += 1
 	var node: Array = _nodes[index]
 	if node[3]:
-		while node[1] >= 0:
-			acts.append(node[2])
-			node = _nodes[node[1]]
-		acts.reverse()
+		acts = _path_to(_nodes, index)
 		done = true
 		return
 	var s: State = node[0]
@@ -80,10 +105,13 @@ func _one() -> void:
 	if _known.has(id) and _enough(s, _known[id][0]):
 		_join(index, _known[id][1])
 		return
-	id = _full(id, s)
-	if _seen.has(id):
-		return
-	_seen[id] = true
+	# The cheapest and shortest ways come first, so whoever was here before with as much left
+	# has already tried all that could be tried now.
+	var before: Array = _seen.get_or_add(id, [])
+	for was: State in before:
+		if _enough(was, s):
+			return
+	before.append(s)
 	for what in Rules.choices(room, s):
 		var o := Rules.act(room, s, what)
 		if not o.ok or o.has("hit"):
@@ -97,6 +125,86 @@ func _one() -> void:
 		_nodes.append([o.state, index, what, o.state.won or o.state.stage != first.stage])
 
 
+## Goes for the known way by whatever step brings him closest to it. Not the best way back,
+## but an early one.
+func _head_back() -> PackedInt32Array:
+	var nodes: Array = [[first, -1, -1]]
+	var seen := {_key(first): true}
+	# Places still to try, by how far they are from the known way.
+	var near := {_away(first): [0]}
+	for n in STRAIGHT:
+		if near.is_empty():
+			break
+		var least: int = near.keys().min()
+		var index: int = near[least].pop_front()
+		if near[least].is_empty():
+			near.erase(least)
+		var s: State = nodes[index][0]
+		if least == 0:
+			var way := _try(nodes, index, _near[_place(s)])
+			if way:
+				return way
+		for what in Rules.choices(room, s):
+			var o := Rules.act(room, s, what)
+			if not o.ok or o.has("hit") or o.state.stage != first.stage:
+				continue
+			var id := _key(o.state)
+			if seen.has(id):
+				continue
+			seen[id] = true
+			near.get_or_add(_away(o.state), []).append(nodes.size())
+			nodes.append([o.state, index, what])
+	return PackedInt32Array()
+
+
+## Roughly how many acts from the nearest place on the known way.
+func _away(s: State) -> int:
+	if _near.has(_place(s)):
+		return 0
+	var least := 1000
+	for t in _way:
+		var d := s.at - t.at
+		var far := absi(d.x) + absi(d.y) + absi(d.z) + absi(d.w) + 3 * int(s.dim != t.dim)
+		far += 3 * posmod(t.turn - s.turn, 4) + 3 * int(s.fall != t.fall) + 9 * int(s.keys != t.keys)
+		least = mini(least, far)
+	return least + 1
+
+
+## The rest of the known way from here, after waiting for the right moment. Empty if the
+## clock never fits.
+func _try(nodes: Array, index: int, from: int) -> PackedInt32Array:
+	var way := _path_to(nodes, index)
+	var start: State = nodes[index][0]
+	for wait in room.stages[first.stage].cycle:
+		var s := start
+		var rest := PackedInt32Array()
+		for i in range(from, room.way.size()):
+			var o := Rules.act(room, s, room.way[i])
+			if not o.ok or o.has("hit"):
+				break
+			s = o.state
+			rest.append(room.way[i])
+			if s.won or s.stage != first.stage:
+				return way + rest
+		var o := Rules.act(room, start, Rules.WAIT)
+		if not o.ok or o.has("hit"):
+			break
+		start = o.state
+		way.append(Rules.WAIT)
+	return PackedInt32Array()
+
+
+## The acts that lead to this node.
+func _path_to(nodes: Array, index: int) -> PackedInt32Array:
+	var way := PackedInt32Array()
+	var node: Array = nodes[index]
+	while node[1] >= 0:
+		way.append(node[2])
+		node = nodes[node[1]]
+	way.reverse()
+	return way
+
+
 ## Has he got as much left as he had here on the known way?
 func _enough(s: State, was: State) -> bool:
 	return (
@@ -107,51 +215,40 @@ func _enough(s: State, was: State) -> bool:
 
 ## Back on the known way: the acts to get here, and the rest of this stage from there.
 func _join(index: int, from: int) -> void:
-	var node: Array = _nodes[index]
-	var s: State = node[0]
-	while node[1] >= 0:
-		acts.append(node[2])
-		node = _nodes[node[1]]
-	acts.reverse()
+	acts = _path_to(_nodes, index)
+	var s: State = _nodes[index][0]
 	for i in range(from, room.way.size()):
 		acts.append(room.way[i])
-		var o := Rules.act(room, s, room.way[i])
-		s = o.state
+		s = Rules.act(room, s, room.way[i]).state
 		if s.won or s.stage != first.stage:
 			break
 	done = true
 
 
-func _full(k: int, s: State) -> int:
-	var stage := room.stages[s.stage]
-	if stage.free:
-		return k
-	k = k * (stage.shifts + 1) + s.shifts
-	for i in 4:
-		k = k * (stage.powers[i] + 1) + s.powers[i]
-	return k
-
-
 ## One number for everything that can change what happens next.
 func _key(s: State) -> int:
-	var size := room.size
 	var stage := room.stages[s.stage]
-	var k := s.at.x + size.x * (s.at.y + size.y * (s.at.z + size.z * s.at.w))
-	k = k * 4 + s.dim - 1
-	k = k * 4 + s.turn
-	k = k * 2 + (1 if s.fall > 0 else 0)
-	k = k * 2 + int(s.thin)
-	k = k * stage.cycle + s.beat
+	var k := _place(s) * stage.cycle + s.beat
 	k = k * (Rules.PAUSE_BEATS + 1) + s.held
-	k = (k << stage.keys.size()) + s.keys
 	if stage.follower >= 0:
-		k = k * (size.x + 1) + s.foe + 1
+		k = k * (room.size.x + 1) + s.foe + 1
 	# The echo only matters for the plates it will stand on.
 	for i in stage.echo:
 		var n := s.trail.size() - 1 - i
 		for hatch in stage.hatches:
 			k = k * 2 + (int(Rules.body_of(s.trail[n]).holds(hatch.plate)) if n >= 0 else 0)
 	return k
+
+
+## The part of that which is only about him, and not about the clock.
+func _place(s: State) -> int:
+	var size := room.size
+	var k := s.at.x + size.x * (s.at.y + size.y * (s.at.z + size.z * s.at.w))
+	k = k * 4 + s.dim - 1
+	k = k * 4 + s.turn
+	k = k * 2 + (1 if s.fall > 0 else 0)
+	k = k * 2 + int(s.thin)
+	return (k << room.stages[s.stage].keys.size()) + s.keys
 
 
 ## Searches on a thread of its own, so the picture never waits. `ready` hears about it on

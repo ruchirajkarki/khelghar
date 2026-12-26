@@ -527,13 +527,12 @@ export const hasTime = (stage: Stage) => stage.cycle > 1;
 
 /** Everything he could try from here. */
 export function choices(room: Room, state: State): Act[] {
-  const out: Act[] = [
-    { kind: "step", way: "right" },
-    { kind: "step", way: "left" },
-  ];
+  const out: Act[] = [];
+  // First, so that a hint says to wait rather than to pace up and down.
+  if (hasTime(room.stages[state.stage])) out.push({ kind: "step", way: "wait" });
+  out.push({ kind: "step", way: "right" }, { kind: "step", way: "left" });
   if (state.dim >= 3) out.push({ kind: "step", way: "far" }, { kind: "step", way: "near" });
   if (state.dim === 4) out.push({ kind: "step", way: "ana" }, { kind: "step", way: "kata" });
-  if (hasTime(room.stages[state.stage])) out.push({ kind: "step", way: "wait" });
   if (state.shifts)
     for (const dim of room.stages[state.stage].dims)
       if (dim !== state.dim) out.push({ kind: "shift", dim });

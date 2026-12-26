@@ -515,15 +515,18 @@ static func act(room: Room, state: State, what: int) -> Outcome:
 
 ## Everything he could try from here.
 static func choices(room: Room, s: State) -> PackedInt32Array:
-	var out := PackedInt32Array([RIGHT, LEFT])
+	var out := PackedInt32Array()
+	# First, so that a hint says to wait rather than to pace up and down.
+	if room.stages[s.stage].has_time():
+		out.append(WAIT)
+	out.append(RIGHT)
+	out.append(LEFT)
 	if s.dim >= 3:
 		out.append(FAR)
 		out.append(NEAR)
 	if s.dim == 4:
 		out.append(ANA)
 		out.append(KATA)
-	if room.stages[s.stage].has_time():
-		out.append(WAIT)
 	if s.shifts:
 		for dim in room.stages[s.stage].dims:
 			if dim != s.dim:

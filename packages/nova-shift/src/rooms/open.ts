@@ -105,13 +105,14 @@ export const OPEN: readonly LevelText[] = [
           {
             at: [10, 4, 3],
             r: 3.4,
-            drift: [4, 3, 2, 1, 1, 1, 1, 2, 3, 4, 5, 6, 7, 7, 7, 7, 6, 5],
+            // It rests at each end for as long as it takes to walk by.
+            drift: [4, 5, 6, ...Array(12).fill(7), 6, 5, 4, 3, 2, ...Array(12).fill(1), 2, 3],
           },
         ],
       },
     ],
     needs: [4],
-    par: { moves: 22, shifts: 1, powers: 0 },
+    par: { moves: 18, shifts: 1, powers: 0 },
   },
   {
     id: "box",

@@ -8,6 +8,9 @@ var _layers := 1
 var _at := 0
 var _thin := false
 var _open := PackedByteArray()
+## The layers that something dangerous is in now, and will be in after the next beat.
+var _foes := PackedInt32Array()
+var _soon := PackedInt32Array()
 var _finger := -2
 var _tall := 22.0
 
@@ -61,6 +64,12 @@ func _follow(p: Vector2) -> void:
 	steps.hold(Rules.ANA if goal > _at else (Rules.KATA if goal < _at else -1))
 
 
+func warn(now: PackedInt32Array, soon: PackedInt32Array) -> void:
+	_foes = now
+	_soon = soon
+	queue_redraw()
+
+
 func _draw() -> void:
 	for i in _layers:
 		var y := size.y - 8 - (i + 0.5) * _tall
@@ -83,3 +92,8 @@ func _draw() -> void:
 		draw_polyline(sheet, edge, 1.2, true)
 		if not free and i != _at:
 			draw_line(Vector2(22, y), Vector2(size.x - 22, y), Color(Ui.CHALK, 0.5), 1.4)
+		var spot := Vector2(size.x / 2, y)
+		if _foes.has(i):
+			draw_circle(spot, _tall * 0.3, Look.ROSE, true, -1, true)
+		if _soon.has(i):
+			draw_arc(spot, _tall * 0.4, 0, TAU, 24, Color(Look.ROSE, 0.9), 1.6, true)

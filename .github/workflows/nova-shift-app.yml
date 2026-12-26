@@ -67,10 +67,23 @@ jobs:
           export/android/android_sdk_path = "$ANDROID_HOME"
           EOF
           sed -i "s/^version\/code=.*/version\/code=$GITHUB_RUN_NUMBER/" export_presets.cfg
+      - name: Put the game's own smaller engine in
+        # From nova-shift-engine.yml. Only the engine itself changes: the rest of the Android
+        # template stays Godot's own.
+        run: |
+          at=~/.local/share/godot/export_templates/${GODOT/-/.}
+          git clone -q --depth 1 -b builds/nova-shift-engine \
+            "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/engine"
+          cd "$RUNNER_TEMP/engine"
+          mkdir -p lib/arm64-v8a && cp libgodot_android.so lib/arm64-v8a
+          zip -9 "$at/android_release.apk" lib/arm64-v8a/libgodot_android.so
+          cp web_nothreads_release.zip "$at"
       - name: Read the project in
         run: timeout 300 ~/godot/godot --headless --import
       - name: The rules match, and every room can be done
         run: timeout 300 ~/godot/godot --headless --script tests/run.gd
+      - name: A hint from anywhere, soon
+        run: timeout 300 ~/godot/godot --headless --script tests/hints.gd
       - name: Android app
         # Signed with the test key from this folder, so a new build installs over an old one.
         # A build for a store needs a key of its own, kept out of the repo.

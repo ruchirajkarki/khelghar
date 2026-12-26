@@ -169,7 +169,8 @@ class Path extends Control:
 		var top := view.scroll_vertical - 120.0
 		var end := top + view.size.y + 240
 		_links.clear()
-		for n in 4:
+		# From the top, since a sky may hang over into the world below, which then covers it.
+		for n: int in [3, 2, 1, 0]:
 			var s := _worlds[n]
 			var low := up(s.from if n else -40.0)
 			var high := up(_worlds[n + 1].from if n < 3 else tall)
@@ -191,7 +192,6 @@ class Path extends Control:
 		_sky(SKIES[n], low, high)
 		var some := Game.is_open(s.rooms[0])
 		var lit: bool = Game.done.has(Game.rooms[s.rooms[-1]].id)
-		_scenery(s, 1.0 if some else 0.35)
 		var ink := Color(Ui.AMBER, 0.9) if lit else (Color(Color("c9b08c"), 0.55) if some else Color(Ui.CHALK, 0.1))
 		var way := _ways[n]
 		if s.world == 4:
@@ -228,13 +228,15 @@ class Path extends Control:
 		var wide := maxf(size.x, 700)
 		var tile := Vector2(wide, wide / picture.get_width() * picture.get_height())
 		var y := high
+		var way_up := 1
+		# Every other one upside down, so that the edges meet.
 		while y < low:
-			var part := minf(tile.y, low - y)
-			draw_texture_rect_region(
-				picture, Rect2((size.x - wide) / 2, y, wide, part),
-				Rect2(0, 0, picture.get_width(), picture.get_height() * part / tile.y), Color(1, 1, 1, 0.55)
-			)
+			var from := y if way_up > 0 else y + tile.y
+			draw_set_transform(Vector2((size.x - wide) / 2, from), 0, Vector2(1, way_up))
+			draw_texture_rect(picture, Rect2(Vector2.ZERO, tile), false, Color(1, 1, 1, 0.55))
 			y += tile.y
+			way_up = -way_up
+		draw_set_transform(Vector2.ZERO)
 
 	func _link(text: String, at: Vector2, scene: String) -> void:
 		var wide := _words(text, at, 14, Ui.WARM)
@@ -286,46 +288,6 @@ class Path extends Control:
 					_star if best.stars[k] else _star_off,
 					Rect2(at + Vector2((k - 1) * 17 - 7, r + 23), Vector2(14, 14)), false
 				)
-
-	## What stands beside the path in each world.
-	func _scenery(s: Stretch, a: float) -> void:
-		var mid := size.x / 2
-		var long := s.to - s.from
-		match s.world:
-			2:
-				var i := 0
-				for k: float in [0.12, 0.34, 0.55, 0.8]:
-					var side := 1.0 if i % 2 else -1.0
-					var t := Transform2D(0, Vector2(side, 1), 0, Vector2(mid + side * 210, up(s.from + long * k)))
-					draw_colored_polygon(t * PackedVector2Array([
-						Vector2(-90, 40), Vector2(130, 40), Vector2(130, 26), Vector2(84, 26), Vector2(84, -14),
-						Vector2(50, -42), Vector2(16, -14), Vector2(16, 26), Vector2(-90, 26),
-					]), Color(Color("333d2b"), 0.8 * a))
-					draw_colored_polygon(t * PackedVector2Array([
-						Vector2(42, 26), Vector2(42, 4), Vector2(58, 4), Vector2(58, 26),
-					]), Color(Color("c9a35a"), 0.45 * a))
-					draw_colored_polygon(t * PackedVector2Array([
-						Vector2(-66, 26), Vector2(-56, -20), Vector2(-40, -12), Vector2(-34, 26),
-					]), Color(Color("4b583f"), 0.8 * a))
-					i += 1
-			3:
-				var i := 0
-				for k: float in [0.1, 0.3, 0.5, 0.72, 0.9]:
-					var x := mid + (128.0 if i % 2 else -196.0) + (i % 3) * 14
-					var z := 0.8 + (i % 3) * 0.35
-					var t := Transform2D(0, Vector2(z, z), 0, Vector2(x, up(s.from + long * k)))
-					draw_colored_polygon(t * PackedVector2Array([Vector2(0, 0), Vector2(44, -22), Vector2(88, 0), Vector2(44, 22)]), Color(Color("5f7268"), a))
-					draw_colored_polygon(t * PackedVector2Array([Vector2(0, 0), Vector2(44, 22), Vector2(44, 78), Vector2(0, 56)]), Color(Color("2d3b35"), a))
-					draw_colored_polygon(t * PackedVector2Array([Vector2(88, 0), Vector2(44, 22), Vector2(44, 78), Vector2(88, 56)]), Color(Color("1d2723"), a))
-					i += 1
-			4:
-				var i := 0
-				for k: float in [0.14, 0.38, 0.6, 0.86]:
-					var at := Vector2(mid + (176.0 if i % 2 else -170.0), up(s.from + long * k))
-					for j in 3:
-						var r: float = [34.0, 24.0, 12.0][j] + i * 4 + sin(i + j) * 5
-						draw_arc(at + Vector2(j * 7, -j * 5), r, 0, TAU, 40, Color(Ui.CHALK, (0.42 - j * 0.1) * a), 1, true)
-					i += 1
 
 	func _gui_input(e: InputEvent) -> void:
 		if not (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT):
