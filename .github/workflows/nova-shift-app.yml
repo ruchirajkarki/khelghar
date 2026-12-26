@@ -67,20 +67,6 @@ jobs:
           export/android/android_sdk_path = "$ANDROID_HOME"
           EOF
           sed -i "s/^version\/code=.*/version\/code=$GITHUB_RUN_NUMBER/" export_presets.cfg
-      - name: Put the game's own smaller engine in
-        # From nova-shift-engine.yml. Only the engine itself changes: the rest of the Android
-        # template stays Godot's own. Without that branch the full engine does the same job.
-        run: |
-          at=~/.local/share/godot/export_templates/${GODOT/-/.}
-          if ! git clone -q --depth 1 -b builds/nova-shift-engine \
-            "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/engine"; then
-            echo "::notice::No small engine yet, so this is the full one"
-            exit 0
-          fi
-          cd "$RUNNER_TEMP/engine"
-          mkdir -p lib/arm64-v8a && cp libgodot_android.so lib/arm64-v8a
-          zip -9 "$at/android_release.apk" lib/arm64-v8a/libgodot_android.so
-          cp web_nothreads_release.zip "$at"
       - name: Read the project in
         run: timeout 300 ~/godot/godot --headless --import
       - name: The rules match, and every room can be done
@@ -98,6 +84,25 @@ jobs:
           mkdir -p build/web
           ~/godot/godot --headless --export-release Android build/nova-shift.apk
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs build/nova-shift.apk
+      - name: The game's own smaller engine
+        # From nova-shift-engine.yml. Only the engine itself changes: the rest of the Android
+        # template stays Godot's own.
+        run: |
+          at=~/.local/share/godot/export_templates/${GODOT/-/.}
+          git clone -q --depth 1 -b builds/nova-shift-engine \
+            "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/engine"
+          cd "$RUNNER_TEMP/engine"
+          mkdir -p lib/arm64-v8a && cp libgodot_android.so lib/arm64-v8a
+          zip -9 "$at/android_release.apk" lib/arm64-v8a/libgodot_android.so
+          cp web_nothreads_release.zip "$at"
+      - name: Android app, small
+        # A third smaller to download. The full one stays until this one has been on real phones.
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/apps/nova-shift/android-test-key/test.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: android
+        run: |
+          ~/godot/godot --headless --export-release Android build/nova-shift-small.apk
           ls -la build
       - name: Browser version
         run: |
@@ -106,7 +111,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: nova-shift-android
-          path: apps/nova-shift/build/nova-shift.apk
+          path: apps/nova-shift/build/*.apk
           compression-level: 0
           retention-days: 30
       - uses: actions/upload-artifact@v4
@@ -119,7 +124,7 @@ jobs:
         # be downloaded from there as a plain .apk, and the browser version read with git.
         run: |
           mkdir -p "$RUNNER_TEMP/builds" && cd "$RUNNER_TEMP/builds"
-          cp "$GITHUB_WORKSPACE/apps/nova-shift/build/nova-shift.apk" .
+          cp "$GITHUB_WORKSPACE"/apps/nova-shift/build/*.apk .
           cp -r "$GITHUB_WORKSPACE/apps/nova-shift/build/web" web
           echo "Nova Shift, build $GITHUB_RUN_NUMBER, from $GITHUB_REF_NAME at $GITHUB_SHA" > README.md
           git init -q -b builds
