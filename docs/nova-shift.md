@@ -1,6 +1,6 @@
 # Nova Shift: game design document
 
-> Status: Design, with a rough prototype outside the repo · Route: `/nova-shift` and rules package: `packages/nova-shift` (proposed) · Server room: none at launch, one later for co-op
+> Status: First 18 rooms playable, see "What is built" · Route: `/nova-shift` · Rules package: `packages/nova-shift` · Server room: none, one later for co-op
 
 From design talks with the owner on 25 and 26 December 2026.
 
@@ -10,6 +10,55 @@ From design talks with the owner on 25 and 26 December 2026.
 - **[Proposed]** A design suggestion the owner hasn't confirmed. Ask before building on it.
 
 A line with its own mark goes by that mark.
+
+## What is built
+
+The first playable part, from 26 December 2026. The rest of this document is the whole design, so check here before
+assuming something exists.
+
+| World    | Rooms                                                                                     | Guardian                                       |
+| -------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| The Line | Ahead, Count with it, Hold still                                                          | The Blinker (small), the Keeper of the Line (big) |
+| The Flat | There is an up, Thinner than a door, A line has no down, The other floor                  | The Hedge (small)                              |
+| The Deep | Off the page, The slit, The room turns                                                    | The Locksmith (small)                          |
+| The Open | Something passing through, The closed box, Between                                        | The Drifter (small)                            |
+
+Also in: all four powers, peeking, undo, stars, hints that light up when you are stuck, a story line before every room,
+four comic scenes, the scrolling map, the music and the sound effects, saving to the account.
+
+Not in yet: the Folded King, the Watcher, the Builder and the last choice; the Follower, the Press, the Weathervane, the
+Nest, the Sieve and the Echo; free play, co-op, bonus rooms in 5D and up, generated levels, and coins for hints.
+
+**Where the build had to choose** (all still open to the owner, see section 11):
+
+- **The body rule (4.2) is in,** because the rooms depend on it.
+- **Pause holds four steps,** not three. With three the Keeper left no room for a mistake.
+- **A power belongs to its dimension.** Phase lasts until Nova leaves 4D.
+- **Gates never shut on Nova.** Only a guardian's light or a moving ball can catch him. That puts him back at the start of the
+  stage with every shift and power back, so nobody can get stuck.
+- **Moves for a star** are the best there is plus 15 percent. The third star counts shifts and powers together.
+- **Q and E** go through the layers. The down arrow, or the stick pulled down, waits a beat.
+- **Something outside the slice** is hidden, except the way out and the keys, which leave a faint mark.
+
+### Code map
+
+| Part                                          | What it does                                                                                      |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `packages/nova-shift/src/room.ts`             | What a room is made of, and how the short form in `levels.ts` is filled in                         |
+| `.../rules.ts`                                | One act in, the next state out: steps, shifts, powers, beats, what catches him                     |
+| `.../solver.ts`                               | The best way through (`solveRoom`), and every place he can get to (`survey`)                       |
+| `.../levels.ts`                               | The rooms and their stories. `pnpm par` prints what the solver finds                               |
+| `.../play.ts`                                 | Stars, hints, the save                                                                             |
+| `apps/web/src/app/nova-shift/show.ts`         | What is drawn right now, easing towards what the rules say                                         |
+| `.../room-scene.tsx`                          | The canvas. `slabs.ts`, `things.ts`, `nova-body.ts`, `space.ts` and `camera.ts` are its parts      |
+| `.../room-play.tsx`, `pad.tsx`, `controls.ts` | A room being played: undo, hints, stick, swipe, slider, keys                                       |
+| `.../journey-map.tsx`, `comic.tsx`            | The map and the scenes, drawn as SVG                                                               |
+| `.../score.ts`, `sound.ts`                    | The tune as notes, and the effects                                                                 |
+| `apps/web/scripts/art/nova-shift/sounds.py`   | Makes every effect from sums, no recordings                                                        |
+
+**To add a room:** write it in `levels.ts` with an `id` that will never change, say in `needs` what it is about, run
+`pnpm par`, copy the numbers into `par`, and run the tests. They fail if it can't be done, if `par` isn't the best, if it can
+be done without what it `needs`, if it leaves nothing to spare, or if there is a place that traps him.
 
 ## 1. High concept
 
