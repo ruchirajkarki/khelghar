@@ -55,23 +55,23 @@ ahead of you or behind you. You have never heard of "up". (In the doc and the ga
 Then a crack appears. Through it, for a moment, you see a world that is flat and wide. You push, and level by
 level you get through.
 
-Every world you reach believes it is the whole universe. Every world has a Keeper at its edge who wants things to
-stay as they are. And every time, you find one more direction.
+Every world you reach believes it is the whole universe. Every world has a guardian at its edge who wants
+things to stay as they are. And every time, you find one more direction.
 
-**What it is about [Proposed]:** curiosity, and how small a world feels only after you have left it. The Keepers
-aren't villains. They are afraid.
+**What it is about [Proposed]:** curiosity, and how small a world feels only after you have left it. The first
+three guardians aren't villains. They are afraid. The fourth is waiting to be proved wrong.
 
 ### 2.2 The four acts
 
-**[Decided]** The shape of the story, the Keeper of the Line, the flat creatures and the ending. **[Proposed]** The
+**[Decided]** The shape of the story, the four guardians, the flat creatures and the ending. **[Proposed]** The
 world names, and everything in italics.
 
-| Act | World        | What happens                                                                                             | Who guards the edge                                                     |
-| --- | ------------ | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| 1   | 1D, the Line | A crack shows Nova something that is neither ahead nor behind                                            | The Keeper of the Line, who wants everyone to stay put                  |
-| 2   | 2D, the Flat | Flat creatures think 2D is everything, and laugh at the idea of more                                     | *The Keeper of the Flat, who has drawn a border and calls it the end*   |
-| 3   | 3D, the Deep | *Creatures proud of their depth, sure that nothing can be hidden from them*                              | *The Keeper of the Deep, who locks things in boxes and trusts the lids* |
-| 4   | 4D, the Open | *Nova sees the old worlds from outside, each one thin as a page.* Nova finds the one who built the walls | The Builder                                                             |
+| Act | World        | What happens                                                                                             | Who guards the edge                                            |
+| --- | ------------ | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| 1   | 1D, the Line | A crack shows Nova something that is neither ahead nor behind                                            | The Keeper of the Line, who wants everyone to stay put         |
+| 2   | 2D, the Flat | Flat creatures think 2D is everything, and laugh at the idea of more                                     | The Folded King, a huge flat shape who thinks 2D is everything |
+| 3   | 3D, the Deep | *Creatures proud of their depth, sure that nothing can be hidden from them*                              | The Watcher, a giant floating cube with an eye on every face   |
+| 4   | 4D, the Open | *Nova sees the old worlds from outside, each one thin as a page.* Nova finds the one who built the walls | The Builder, who made all the walls and is testing Nova        |
 
 ### 2.3 The ending
 
@@ -102,10 +102,10 @@ stays in every wall. You can come back and choose again.
   mood, never at the answer, and the room starts without waiting for a tap.
 - **The rules are the story.** The flat creatures laugh because there really is no depth in their world. What a creature says about
   its world is always true of that dimension.
-- **You never fight.** A Keeper's boss room is the Keeper's argument that nothing lies beyond. Solving it is your
-  answer.
-- **An echo.** The first room of a new world shows the Keeper you just passed, looking through the crack.
-- Generated levels (see 7.7) can't each have a line written by hand. They share short chapters instead.
+- **Winning is a way through, not a kill.** No guardian dies. Each one breaks open, and the opening is the door to the
+  next world.
+- **An echo.** The first room of a new world still shows that opening behind you, glowing.
+- Generated levels (see 7.8) can't each have a line written by hand. They share short chapters instead.
 
 The idea of worlds with fewer dimensions goes back to Flatland, Edwin Abbott's 1884 book. The characters, places
 and words here are our own.
@@ -341,12 +341,12 @@ you switch or peek.
 
 **[Proposed]** The split into four worlds, and what each one is about:
 
-| World | Levels   | The world in one line         | What its rooms teach                                           | Boss room                                                                                                           |
-| ----- | -------- | ----------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 1D    | 1 to 10  | "There is only ahead"         | Left and right, gates, sliding blocks, then Pause              | **10, the Keeper of the Line:** carry a key through a row of gates that never open together, unless time stops      |
-| 2D    | 11 to 20 | "There is an up"              | Climbing, thinning to a line, then Flip                        | **20, the Keeper of the Flat:** a hall whose floor and ceiling each hold half of the way                            |
-| 3D    | 21 to 30 | "Step off the page"           | Going around, slits, keys out of reach, then Turn              | **30, the Keeper of the Deep:** a broken tower that is whole from one side only, and must be crossed on its ceiling |
-| 4D    | 31 to 50 | "The walls were never closed" | Watch, touch, move; locked boxes; Phase; then everything mixed | **50, the Builder:** a sealed vault that takes all four powers and every dimension                                  |
+| World | Levels   | The world in one line         | What its rooms teach                                           | Boss, see 7.3                  |
+| ----- | -------- | ----------------------------- | -------------------------------------------------------------- | ------------------------------ |
+| 1D    | 1 to 10  | "There is only ahead"         | Left and right, gates, sliding blocks, then Pause              | **10, the Keeper of the Line** |
+| 2D    | 11 to 20 | "There is an up"              | Climbing, thinning to a line, then Flip                        | **20, the Folded King**        |
+| 3D    | 21 to 30 | "Step off the page"           | Going around, slits, keys out of reach, then Turn              | **30, the Watcher**            |
+| 4D    | 31 to 50 | "The walls were never closed" | Watch, touch, move; locked boxes; Phase; then everything mixed | **50, the Builder**            |
 
 - This replaces the first idea of five worlds with four rooms each. The mixed world is now the second half of 4D.
 - Bonus rooms in 5D and up are rare treats that unlock after each world. That they are rare is **[Decided]**.
@@ -355,7 +355,50 @@ One thing to get right in the 1D world: on a line, nothing can ever get past any
 time it. So gates must open, and a sliding block must leave the line for a while or be followed. A block that only slides
 back and forth on the line would shut it for good.
 
-### 7.3 Rewards
+### 7.3 Boss fights
+
+**[Decided]** Four guardians, one at the edge of each world. Each fight is built on the power Nova has just learned, and
+each ends with the guardian breaking open into the next dimension.
+
+**1. The Keeper of the Line (1D).** A long glowing bar that fills the way ahead. It slides along the line, pushes Nova
+back and fires fast pulses at him. Pause time to freeze a pulse and slip past, then touch the cracks in its glow. It
+takes three touches, and it gets faster after each one. On the last, the line itself splits open, and there is 2D.
+
+**2. The Folded King (2D).** A huge flat shape who is sure that 2D is all there is. He flips the gravity of the whole room
+to crush Nova between floor and ceiling. Flip back in time, and pause to get clear of his sharp edges. Beaten, he folds
+in on himself, smaller and smaller, and leaves a hole where 3D shows through.
+
+**3. The Watcher (3D).** A giant floating cube with an eye on every face, but it sees only from the face that points at
+you. Rotate the world to stay out of its sight, creep round to the blind side, and flip gravity to reach the weak spots
+on top. When all six faces have been hit, it cracks open into 4D.
+
+**4. The Builder (4D).** The one who made every wall. Not evil, only testing Nova. The fight moves through all four worlds
+and asks for every power, a last exam in everything the player has learned. Winning leads to the choice in 2.3.
+
+**[Proposed]** How to make them fair, readable and fun:
+
+- **Bosses move in beats too,** like the rest of the game. "Faster" means more cells for each step Nova takes, never
+  faster fingers. Thinking is always allowed.
+- **You see it coming.** One beat before a pulse, a flip or a turn of the head, the guardian shows it: a glow gathers, the
+  dust starts to drift, an eye narrows.
+- **A pulse has a dark moment.** On a line nothing can pass through anything else, not even something frozen. So a pulse
+  blinks as it travels, and the trick is to pause it while it is dark and walk through the gap.
+- **A hit costs ground, not the fight.** Nova is thrown back to where that stage began. Every crack, edge or face already
+  hit stays hit.
+- **Each stage is its own small puzzle** with its own switches and powers, so a mistake early on can't spoil the end.
+- **The Watcher's six faces come in pairs,** three short stages of two, so the fight doesn't drag.
+- **The Builder's four stages** each borrow from one world, in order. The first is a single line and a single note, and the
+  last has everything at once.
+- **The solver plays them.** Guardians follow fixed patterns, so every stage can be checked for a way to win, like any
+  room.
+- **They must be easier than the prototype's boss,** which was too hard. Test the Keeper of the Line first, with people who
+  have only played the first nine rooms.
+
+Two guardians ask for powers from different dimensions at once: the Folded King wants Flip and Pause, the Watcher wants
+Turn and Flip. With one power button for each dimension, the player has to drop a dimension, use the power and come back.
+That can be the best part of the fight, or too fiddly. See question 11 in 11.2, and try it early.
+
+### 7.4 Rewards
 
 **[Decided]** Finishing a level always unlocks something. In each level Nova finds a **map piece**, and it lights up
 on the map. When he has all the pieces of a world, its boss door opens.
@@ -368,7 +411,7 @@ on the map. When he has all the pieces of a world, its boss door opens.
 - Since a boss needs every piece of its world, no room may be a dead stop: hints help anyone through, and a room
   solved with hints gives its piece all the same.
 
-### 7.4 The level map
+### 7.5 The level map
 
 **[Decided]** The levels sit on one long path that you scroll up and down, with a stretch for each dimension. You
 always see where you have been, where you are and that there is more ahead. The look is our own: the scrolling path
@@ -387,7 +430,7 @@ the world it runs through:
 - **Rooms** are points of light on the path. Solved rooms show their map piece, lit, and carry their stars, the next one pulses slowly, and
   the ones ahead are faint.
 - **Nova** rests on your newest room and travels to the next when you solve it.
-- **Borders** are walls right across the map, each with its Keeper, a crack and the boss door, which fills in as pieces
+- **Borders** are walls right across the map, each with its guardian, a crack and the boss door, which fills in as pieces
   are found. Beating the boss widens the crack, and
   the view pushes through into the next world. That first crossing is a big moment, so give it space.
 - **What lies past the border** shows only as a glimmer. The player should wonder.
@@ -398,7 +441,7 @@ the world it runs through:
 - The path is built from data and drawn one stretch at a time, so it can grow from 50 rooms to 1000 without slowing
   down.
 
-### 7.5 Difficulty curve
+### 7.6 Difficulty curve
 
 **[Decided]** "Chill for the lower level and then tricky later on", in the owner's words. Easier rooms come
 before anything like the prototype's rooms 6 and 7.
@@ -440,7 +483,7 @@ so the player can breathe.
   least one spare switch.
 - **Reward the climb.** The first room after a boss is easy again.
 
-### 7.6 Hints
+### 7.7 Hints
 
 **[Decided]** When you have been stuck for a while, the hint button lights up. Nothing opens by itself: asking
 is the player's choice.
@@ -462,7 +505,7 @@ are play money: they are earned, never bought or cashed out for real money.
 - **When the room can't be finished** from where you are, the hint says so and offers undo.
 - A room solved with a hint still counts, and the next one opens.
 
-### 7.7 The road to a thousand
+### 7.8 The road to a thousand
 
 **[Proposed, for later]** The first 50 rooms are made by hand. After that, rooms are generated from rules, as
 Foldlands does for its daily maps ([foldlands.md](foldlands.md)):
@@ -472,7 +515,7 @@ Foldlands does for its daily maps ([foldlands.md](foldlands.md)):
 - It sorts the rest by difficulty: fewest switches, fewest moves, how many ideas, how many wrong turns.
 - How people do on the first 50 shows whether that sorting matches what feels hard.
 
-### 7.8 Free play
+### 7.9 Free play
 
 **[Decided]** A separate mode beside the levels: one big open world where you can go anywhere and switch to any
 dimension. You start from a big world map.
@@ -494,7 +537,7 @@ dimension. You start from a big world map.
 One thing to settle: if free play opens after the first boss and allows every dimension, players meet 4D long before
 its gentle lessons. Either it opens with only the dimensions Nova has reached, or it opens later.
 
-### 7.9 Co-op, after launch
+### 7.10 Co-op, after launch
 
 **[Decided]** The game launches as single player. A co-op mode for two players is planned after launch.
 
@@ -550,7 +593,7 @@ Few objects, perfectly made, and one thing worth looking at.
 - **Platforms** are pale, matt stone-like slabs with a faint engraved grid, so steps can be counted by eye.
 - **Nova** is the one warm living thing. Everything else is hard and still; he is soft and always moving a little. His
   four forms are in 2.5.
-- **Creatures and Keepers** belong to their world: strokes on the Line, cut paper in the Flat, solid stone and glass in
+- **Creatures and guardians** belong to their world: strokes on the Line, cut paper in the Flat, solid stone and glass in
   the Deep.
 - **The goal** is a doorway of light that turns slowly.
 
@@ -647,7 +690,7 @@ that opens like an iris, and a solved room that unfolds once more by itself, jus
   left.
 - **The slice slider** shows the room as a stack of small slices with yours marked. It appears only in 4D.
 - **The hint button** lights with a slow pulse when you are stuck. It never bounces or nags.
-- **The level map** has its own design in 7.4 and shares the game's light, glass and dust.
+- **The level map** has its own design in 7.5 and shares the game's light, glass and dust.
 - Text is plain and in sentence case. Buttons and the page frame use the site's shared controls.
 
 ### 8.8 Quality bar
@@ -696,7 +739,7 @@ You should know which dimension you are in with your eyes closed.
   - **Turn** swings the music round you, and the voices trade places.
   - **Phase** slides the two copies of the tune into one, and out again.
 - **Thinking is quiet.** When you stop moving, the music thins out and leaves room.
-- **Bosses** play the tune as the Keeper would have it: the same notes, stiff, going round and never moving on.
+- **Bosses** play the tune as the guardian would have it: the same notes, stiff, going round and never moving on.
   Solving the room lets it finish.
 - **The map** plays the music of the world you are looking at, and one flows into the next as you scroll.
 
@@ -814,7 +857,7 @@ themselves. The doc follows the newest decision and proposes an answer, but each
 | Timing puzzles and pausing time, but no timer                                                | Real-time gates would test reflexes, and the solver couldn't check them      | Time moves in beats, one for each step (4.5)                                                 |
 | Turn lines paths up "like an optical illusion", but everything must be real geometry         | A path that only looks joined isn't joined                                   | Turn changes which slice you fold into, so the path really is joined (4.5)                   |
 | Phase passes through slices, but the slider already moves Nova through layers                | One of them could be pointless                                               | The slider moves him where there is room. Phase makes him thin enough for tight layers (4.5) |
-| Four powers as well as limited switches                                                      | Two things to count can make rooms hard fast, and rooms are already too hard | One new thing at a time, and few powers per room (7.5)                                       |
+| Four powers as well as limited switches                                                      | Two things to count can make rooms hard fast, and rooms are already too hard | One new thing at a time, and few powers per room (7.6)                                       |
 
 The prototype has none of the powers and looks at 2D from above. **[Proposed]** Before any real rooms are made, try one
 rough room for each power and see whether it is fun.
@@ -825,16 +868,14 @@ rough room for each power and see whether it is fun.
    called exactly Nova Shift turned up in a web search on 26 December 2026, but that isn't a trademark check.
 2. Is the body rule in 4.2 right? The prototype uses it, but the owner hasn't been asked about the rule itself.
 3. Is 10 levels each for 1D, 2D and 3D and 20 for 4D the right split, and is there a daily room?
-4. Do the art direction in section 8 and the map in 7.4 match the picture in the owner's head?
+4. Do the art direction in section 8 and the map in 7.5 match the picture in the owner's head?
 5. Are the key in a slit and the 3D-only lock wanted?
 6. Do hints cost a star? How many are free, and what does an extra one cost?
-7. When does free play open, and with which dimensions? See 7.8.
+7. When does free play open, and with which dimensions? See 7.9.
 8. In co-op, does a beat pass when both players have moved, or whenever either does?
-9. How should the boss rooms play? For now they are puzzles that guard a door (2.4 and 7.2), with no fighting. To be
-    designed later.
-10. Generating the 1000 levels from rules (7.7). To be designed later, once the first 50 are played.
-11. Which keys move through the layers in 4D on a computer? Q and E are proposed.
-12. Is it right that a power works only in its own dimension? The single button suggests it, and it makes combining powers
+9. Generating the 1000 levels from rules (7.8). To be designed later, once the first 50 are played.
+10. Which keys move through the layers in 4D on a computer? Q and E are proposed.
+11. Is it right that a power works only in its own dimension? The single button suggests it, and it makes combining powers
     cost switches, so late rooms may need more than three.
-13. Moving along axes 5 to 8 in bonus rooms.
-14. React Three Fiber or plain Three.js.
+12. Moving along axes 5 to 8 in bonus rooms.
+13. React Three Fiber or plain Three.js.
