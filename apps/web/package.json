@@ -50,6 +50,7 @@
     "@khelghar/pottery": "workspace:*",
     "@khelghar/burrowbound": "workspace:*",
     "@khelghar/safari": "workspace:*",
+    "@khelghar/skyherd": "workspace:*",
     "@khelghar/slipaway": "workspace:*",
     "@khelghar/lobby": "workspace:*",
     "@khelghar/lakhe-chase": "workspace:*",

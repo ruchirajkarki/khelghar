@@ -25,6 +25,7 @@ before changing the game, and update the doc in the same change.
 | Tihar Lights                          | [tihar-lights.md](tihar-lights.md)         | Playable                |
 | Foldlands                             | [foldlands.md](foldlands.md)               | Playable                |
 | Chungi                                | [chungi.md](chungi.md)                     | Playable                |
+| Skyherd (cloud herding, 3D)           | [skyherd.md](skyherd.md)                   | Playable                |
 | Momo Shop Rush                        | [momo-shop.md](momo-shop.md)               | Playable                |
 | High Pressure (small firefighter)     | [high-pressure.md](high-pressure.md)       | Playable                |
 | Mokshapat (snakes and ladders)        | [mokshapat.md](mokshapat.md)               | Playable                |

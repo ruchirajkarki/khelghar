@@ -96,7 +96,7 @@ export const CREDITS: CreditSection[] = [
   {
     title: "Art, music and fonts",
     intro:
-      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. One voice in First Contact and the sounds of Echolight, Foldlands, Party Line, Five of Me, Wobblekin, Swingback, Half a Coaster, Slipaway, Tin Tide, Sandhook, High Pressure, Knockdeep, Big Little and Scrapheart start from recordings; all are listed below. The site bundles the fonts below, so Nepali and English text look the same on every device.",
+      "Boards, pieces and tiles are drawn in code for Khelghar. Sound effects are generated in the browser from the theme's recipes, and the mask dance songs were composed for Khelghar, with no recordings. One voice in First Contact and the sounds of Echolight, Foldlands, Party Line, Five of Me, Wobblekin, Swingback, Half a Coaster, Slipaway, Tin Tide, Sandhook, High Pressure, Knockdeep, Big Little, Scrapheart and Skyherd start from recordings; all are listed below. The site bundles the fonts below, so Nepali and English text look the same on every device.",
     items: [
       {
         id: "first-contact-voice",
@@ -283,6 +283,27 @@ export const CREDITS: CreditSection[] = [
         sourceUrl:
           "https://commons.wikimedia.org/wiki/File:South_Australian_Railways_Garratt_406_starts_off.ogg",
         note: "Changed: cut, filtered, made mono and levelled, and looped.",
+      },
+      {
+        id: "skyherd-surfaces",
+        name: "Photographed surfaces from Poly Haven (mud_cracked_dry_riverbed_002, dry_ground_rocks, leafy_grass, cliff_side, snow_02, forest_ground_04, ganges_river_pebbles, old_planks_02, clay_plaster, stacked_stone_wall, grey_roof_01, pine_bark)",
+        by: "Poly Haven",
+        usedIn: "The ground, rocks and buildings in Skyherd",
+        license: "CC0 1.0",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://polyhaven.com/textures",
+        note: "Changed: evened out, recoloured, made smaller and packed.",
+      },
+      {
+        id: "skyherd-sounds",
+        name: "Recordings of an eagle, whales, wind, rain, thunder, fire, rope, a bell and goats from freesound.org",
+        by: "Freesound contributors, by number: 156414, 171945, 345636, 352600, 361487, 369982, 390391, 391448, 397620, 398039, 454155, 529925, 567945, 568810, 583615, 616992, 651753, 684188, 690708, 802692, 840628, 857938, 863035, 868895, 870180, 872734, 877979, 878238, 885624",
+        usedIn:
+          "Skyherd (its birds and crickets are Foldlands' recordings, its dust storm Sandhook's and its airship Knockdeep's engine, all credited here too; the hum is made in code)",
+        license: "CC0 1.0 (each one, checked on its own page)",
+        licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        sourceUrl: "https://freesound.org/",
+        note: "Changed: cut short, filtered, some bent in pitch, layered, levelled, and the backgrounds looped. Any of them opens at freesound.org/s/ and its number. The scripts are sounds.py and beds.py in apps/web/scripts/art/skyherd.",
       },
       {
         id: "scrapheart-scans",
