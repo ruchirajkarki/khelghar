@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- git-cliff: end of header -->
 
+## [0.11.0] - 2026-12-26
+
+### Removed
+
+- **nova-shift:** Nova Shift left the site, to become an Android app of its own
+
+[Compare changes](https://github.com/ruchirajkarki/khelghar/compare/v0.10.0...v0.11.0)
+
 ## [0.10.0] - 2026-12-26
 
 ### Added
