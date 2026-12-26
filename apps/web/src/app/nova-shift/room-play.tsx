@@ -25,6 +25,7 @@ import {
 import dynamic from "next/dynamic";
 import {
   type PointerEvent as Press,
+  type ReactNode,
   useCallback,
   useEffect,
   useMemo,
@@ -36,9 +37,10 @@ import { useKeys } from "./controls";
 import type { Quality } from "./look";
 import { FoldMark, StarMark } from "./marks";
 import { DimLadder, PowerButton, Slider, Stick } from "./pad";
+import { type Page, PauseMenu } from "./pause-menu";
 import { Show } from "./show";
 import type { Sound } from "./sound";
-import { HOW, sayHint, sayNo } from "./words";
+import { HOW, NO_WEBGL, sayHint, sayNo } from "./words";
 
 const RoomScene = dynamic(() => import("./room-scene").then((m) => m.RoomScene), { ssr: false });
 
@@ -49,7 +51,7 @@ const LOOK_EVERY = 5;
 const SWIPE = 64;
 
 const quiet =
-  "pointer-events-auto min-h-10 rounded-md px-2.5 text-sm font-medium text-[#e9e6da]/85 [text-shadow:0_1px_4px_rgb(0_0_0/0.8)] transition-colors hover:bg-[#e9e6da]/10 hover:text-[#e9e6da] disabled:opacity-35 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-[#ffb46b]";
+  "pointer-events-auto min-h-11 rounded-md px-2.5 text-sm font-medium text-[#e9e6da]/85 [text-shadow:0_1px_4px_rgb(0_0_0/0.8)] transition-colors hover:bg-[#e9e6da]/10 hover:text-[#e9e6da] disabled:opacity-35 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-[#ffb46b]";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -58,17 +60,31 @@ export function RoomPlay({
   quality,
   sound,
   best,
+  buzz,
+  full,
+  panel,
+  onSlow,
   onSolved,
   onNext,
   onMap,
+  onMenu,
+  onFull,
 }: {
   index: number;
   quality: Quality;
   sound: Sound;
   best: Done | null;
+  /** Shake the phone at the big moments. */
+  buzz: boolean;
+  full: boolean;
+  /** Settings and how to play, to open over the room. */
+  panel: (page: Exclude<Page, "menu">, back: () => void) => ReactNode;
+  onSlow?: () => void;
   onSolved: (index: number, result: Result) => void;
   onNext: (index: number) => void;
   onMap: () => void;
+  onMenu: () => void;
+  onFull: () => void;
 }) {
   const level = LEVELS[index];
   const room = useMemo(() => buildRoom(level), [level]);
@@ -80,6 +96,7 @@ export function RoomPlay({
   const [lit, setLit] = useState(false);
   const [ready, setReady] = useState(false);
   const [card, setCard] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [touch] = useState(() => matchMedia("(pointer: coarse)").matches);
   const [broken] = useState(() => {
     try {
@@ -123,6 +140,13 @@ export function RoomPlay({
   useEffect(() => mood(state, peek ?? state.dim), [mood, state, peek]);
   useEffect(() => sound.restart(), [sound]);
 
+  const shake = useCallback(
+    (pattern: number | number[]) => {
+      if (buzz && touch) navigator.vibrate?.(pattern);
+    },
+    [buzz, touch],
+  );
+
   const put = useCallback((s: State, history: State[]) => {
     now.current.state = s;
     now.current.past = history;
@@ -153,11 +177,15 @@ export function RoomPlay({
       const falls = events.some((e) => e.kind === "fell" && e.cells > 1);
       if (events.some((e) => e.kind === "hit")) {
         sound.play("hit");
+        shake([25, 40, 25]);
         setNote("It caught you. Back to where this stage began, with everything you had.");
-      } else if (what.kind === "shift") sound.play(what.dim > old.dim ? "up" : "down");
-      else if (what.kind === "power") {
+      } else if (what.kind === "shift") {
+        sound.play(what.dim > old.dim ? "up" : "down");
+        shake(14);
+      } else if (what.kind === "power") {
         sound.play(POWER_OF[old.dim]);
         show.say("power");
+        shake(20);
       } else if (what.way === "wait") sound.play("wait");
       else if (what.way === "ana" || what.way === "kata")
         sound.play("slide", { rate: what.way === "ana" ? 1.12 : 0.9 });
@@ -173,10 +201,12 @@ export function RoomPlay({
       if (old.held && !next.held) sound.play("resume");
       if (events.some((e) => e.kind === "key")) {
         sound.play("key");
+        shake(20);
         sound.play("door", { delay: 380 });
       }
       if (events.some((e) => e.kind === "stage")) {
         sound.play("crack");
+        shake([40, 50, 60]);
         setNote(next.stage === 1 ? "It cracked. Twice more." : "Once more.");
       }
       // Gates count out loud: the next tick is higher when one is about to change.
@@ -192,10 +222,11 @@ export function RoomPlay({
         show.peek = null;
         sound.play(level.boss === "big" ? "crack" : "solve");
         if (level.boss === "big") sound.play("solve", { delay: 700 });
+        shake([20, 60, 30]);
         onSolved(index, resultOf(next));
       }
     },
-    [room, show, sound, put, onSolved, index, level],
+    [room, show, sound, shake, put, onSolved, index, level],
   );
 
   const undo = useCallback(() => {
@@ -257,8 +288,25 @@ export function RoomPlay({
       deep: () => now.current.state.dim >= 3,
       waits: () => hasTime(room.stages[now.current.state.stage]),
     },
-    ready && !state.won,
+    ready && !state.won && !paused,
   );
+
+  const pause = useCallback(() => {
+    sound.play("tap");
+    setPeek(null);
+    show.peek = null;
+    setPaused(true);
+  }, [sound, show]);
+  useEffect(() => {
+    if (paused || card) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" && e.key !== "p") return;
+      e.preventDefault();
+      pause();
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [paused, card, pause]);
 
   // Is he getting anywhere? Only looked at while the page is being played.
   useEffect(() => {
@@ -364,7 +412,7 @@ export function RoomPlay({
   const margin = useMemo(
     () =>
       touch
-        ? { top: 0.2, bottom: 0.27, side: four ? 0.09 : 0.03 }
+        ? { top: 0.2, bottom: 0.27, side: 0.03, right: four ? -0.13 : 0 }
         : { top: 0.12, bottom: 0.2, side: 0.07 },
     [touch, four],
   );
@@ -373,10 +421,12 @@ export function RoomPlay({
   if (broken)
     return (
       <div className="absolute inset-0 grid place-items-center gap-4 p-8 text-center">
-        <p className="max-w-md">
-          This browser can't draw the rooms. Nova Shift needs WebGL: try another browser, or turn
-          hardware graphics on.
-        </p>
+        <div className="max-w-md">
+          <p>{NO_WEBGL}</p>
+          <button type="button" className={`${quiet} mt-3 underline`} onClick={onMenu}>
+            Menu
+          </button>
+        </div>
       </div>
     );
 
@@ -393,6 +443,7 @@ export function RoomPlay({
           quality={quality}
           margin={margin}
           onReady={() => setReady(true)}
+          onSlow={onSlow}
         />
       </div>
       {!ready && (
@@ -408,7 +459,7 @@ export function RoomPlay({
         onPointerCancel={onUp}
       />
 
-      <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2.5 sm:p-4">
+      <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.625rem,env(safe-area-inset-left))] sm:pt-[max(1rem,env(safe-area-inset-top))] sm:pr-[max(1rem,env(safe-area-inset-right))] sm:pl-[max(1rem,env(safe-area-inset-left))]">
         <div className="min-w-0 pl-1.5">
           <h2 className="truncate font-heading text-lg leading-tight [text-shadow:0_1px_6px_rgb(0_0_0/0.9)] sm:text-2xl">
             {level.name}
@@ -445,8 +496,8 @@ export function RoomPlay({
           >
             Hint
           </button>
-          <button type="button" className={quiet} onClick={onMap}>
-            Map
+          <button type="button" className={quiet} onClick={pause}>
+            Menu
           </button>
         </div>
       </header>
@@ -466,7 +517,7 @@ export function RoomPlay({
         </div>
       )}
       {!state.won && four && (
-        <div className="pointer-events-none absolute top-[42%] right-1.5 -translate-y-1/2 sm:right-4">
+        <div className="pointer-events-none absolute top-[42%] right-1.5 -translate-y-1/2 sm:right-4 [@media(max-height:480px)]:top-[58%] [@media(max-height:480px)]:right-32">
           <Slider
             layers={room.size[3]}
             at={state.at[3]}
@@ -477,7 +528,7 @@ export function RoomPlay({
         </div>
       )}
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-5">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 pr-[max(0.75rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] sm:p-5">
         <div className="flex w-28 shrink-0 sm:w-36">
           {touch && !state.won && <Stick onStep={step} deep={state.dim >= 3} waits={waits} />}
         </div>
@@ -485,15 +536,17 @@ export function RoomPlay({
           aria-live="polite"
           className={`min-w-0 flex-1 text-center ${touch ? "max-sm:absolute max-sm:inset-x-3 max-sm:bottom-40" : ""}`}
         >
-          {!card && (note || !moved || state.moves < 4) && !state.won && (
-            <div className="ns-rise mx-auto max-w-xl [text-shadow:0_1px_6px_rgb(0_0_0/0.95),0_0_14px_rgb(0_0_0/0.8)]">
+          {!card && !paused && (note || !moved || state.moves < 4) && !state.won && (
+            <div className="ns-rise mx-auto max-w-xl [@media(max-height:480px)]:max-w-sm [text-shadow:0_1px_6px_rgb(0_0_0/0.95),0_0_14px_rgb(0_0_0/0.8)]">
               {note ? (
                 <p className="mx-auto w-fit rounded-md bg-[#141512]/85 px-3.5 py-2 text-[0.95rem] leading-snug">
                   {note}
                 </p>
               ) : (
                 <>
-                  <p className="font-heading text-lg leading-snug sm:text-xl">{level.story}</p>
+                  <p className="font-heading text-lg leading-snug sm:text-xl [@media(max-height:480px)]:text-base">
+                    {level.story}
+                  </p>
                   {how && <p className="mt-1.5 text-sm text-[#e9e6da]/80">{how}</p>}
                 </>
               )}
@@ -521,7 +574,26 @@ export function RoomPlay({
         </div>
       </div>
 
-      {card && (
+      {paused && (
+        <PauseMenu
+          name={level.name}
+          full={full}
+          moved={moved && !state.won}
+          panel={panel}
+          onResume={() => {
+            sound.play("tap");
+            setPaused(false);
+          }}
+          onRestart={() => {
+            restart();
+            setPaused(false);
+          }}
+          onRooms={onMap}
+          onMenu={onMenu}
+          onFull={onFull}
+        />
+      )}
+      {card && !paused && (
         <SolvedCard
           index={index}
           result={resultOf(state)}

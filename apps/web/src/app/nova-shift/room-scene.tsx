@@ -4,7 +4,7 @@
 
 import type { World } from "@khelghar/nova-shift";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
@@ -26,7 +26,13 @@ export interface SceneProps {
   stage: number;
   quality: Quality;
   margin: Margin;
+  /** Called with how long a picture takes, in seconds, every so often. */
+  onPace?: (seconds: number) => void;
 }
+
+/** Pictures to time before saying anything, and the first ones to leave out. */
+const COUNT = 45;
+const SKIP = 40;
 
 function useThing<T extends { dispose: () => void }>(make: () => T, deps: readonly unknown[]): T {
   // biome-ignore lint/correctness/useExhaustiveDependencies: the caller says what it depends on
@@ -35,8 +41,10 @@ function useThing<T extends { dispose: () => void }>(make: () => T, deps: readon
   return thing;
 }
 
-function Contents({ show, world, index, stage, quality, margin }: SceneProps) {
+function Contents({ show, world, index, stage, quality, margin, onPace }: SceneProps) {
   const { gl, scene, camera, size } = useThree();
+  const ratio = useThree((s) => s.viewport.dpr);
+  const pace = useRef({ skip: SKIP, count: 0, spent: 0 });
   const rig = useMemo(() => {
     const made = new Rig();
     // A new room starts with the camera already in place.
@@ -108,7 +116,10 @@ function Contents({ show, world, index, stage, quality, margin }: SceneProps) {
 
   const composer = useMemo(() => {
     if (!quality.bloom) return null;
-    const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+    const target = new THREE.WebGLRenderTarget(1, 1, {
+      type: THREE.HalfFloatType,
+      samples: quality.samples,
+    });
     const made = new EffectComposer(gl, target);
     made.addPass(new RenderPass(scene, camera));
     made.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.75, 0.82));
@@ -117,9 +128,14 @@ function Contents({ show, world, index, stage, quality, margin }: SceneProps) {
   }, [gl, scene, camera, quality]);
   useEffect(() => () => composer?.dispose(), [composer]);
   useEffect(() => {
-    composer?.setPixelRatio(gl.getPixelRatio());
+    composer?.setPixelRatio(ratio);
     composer?.setSize(size.width, size.height);
-  }, [composer, gl, size]);
+  }, [composer, ratio, size]);
+  // A new size or quality is slow at first, which says nothing.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when one of them changes
+  useEffect(() => {
+    pace.current = { skip: SKIP, count: 0, spent: 0 };
+  }, [ratio, size, quality]);
 
   const lamp = useMemo(() => {
     const light = new THREE.DirectionalLight(KEY_LIGHT.color, KEY_LIGHT.power);
@@ -145,6 +161,16 @@ function Contents({ show, world, index, stage, quality, margin }: SceneProps) {
   useEffect(() => () => lamp.dispose(), [lamp]);
 
   useFrame((_, delta) => {
+    const p = pace.current;
+    if (p.skip > 0) p.skip--;
+    // A long gap is a page that was away, not a slow one.
+    else if (delta < 0.4) {
+      p.spent += delta;
+      if (++p.count === COUNT) {
+        onPace?.(p.spent / COUNT);
+        p.count = p.spent = 0;
+      }
+    }
     const dt = Math.min(delta, 0.05);
     show.tick(dt);
     uniforms.clock.value = show.time;
@@ -178,12 +204,30 @@ function Contents({ show, world, index, stage, quality, margin }: SceneProps) {
   );
 }
 
-export function RoomScene(props: SceneProps & { onReady: () => void }) {
-  const { quality, onReady, ...rest } = props;
+/** Slower than this and the picture gets lighter: about 40 a second. */
+const SLOW = 1 / 40;
+
+export function RoomScene(
+  props: SceneProps & {
+    onReady: () => void;
+    /** Drawing fewer pixels wasn't enough: this device needs a simpler picture. */
+    onSlow?: () => void;
+  },
+) {
+  const { quality, onReady, onSlow, ...rest } = props;
+  const most = Math.min(devicePixelRatio, quality.ratio);
+  const least = Math.min(1, most);
+  const [share, setShare] = useState(1);
+  const ratio = Math.max(least, most * share);
+  const onPace = (seconds: number) => {
+    if (!onSlow || seconds < SLOW) return;
+    if (ratio > least) setShare(share * 0.8);
+    else onSlow();
+  };
   return (
     <Canvas
       shadows={{ type: THREE.PCFShadowMap }}
-      dpr={[1, quality.ratio]}
+      dpr={ratio}
       camera={{ fov: 26, near: 1, far: 900 }}
       gl={{
         antialias: !quality.bloom,
@@ -194,7 +238,7 @@ export function RoomScene(props: SceneProps & { onReady: () => void }) {
       onCreated={onReady}
       aria-hidden="true"
     >
-      <Contents quality={quality} {...rest} />
+      <Contents quality={quality} onPace={onPace} {...rest} />
     </Canvas>
   );
 }

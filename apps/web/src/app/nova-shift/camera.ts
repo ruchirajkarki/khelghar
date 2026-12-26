@@ -9,6 +9,8 @@ export interface Margin {
   top: number;
   bottom: number;
   side: number;
+  /** Pushes the room to the right by this share of the picture, away from a menu on the left. Below 0 to the left. */
+  right?: number;
 }
 
 const corner = new THREE.Vector3();
@@ -62,8 +64,9 @@ export class Rig {
     const tan = Math.tan((camera.fov * Math.PI) / 360);
     if (!deep && camera.aspect < 0.9) {
       const along = axis ? "z" : "x";
-      const show_ = 17;
       const long = high[along] - low[along];
+      // One that is nearly short enough still shows its way out.
+      const show_ = long <= 21 ? long : 17;
       if (long > show_) {
         const c = THREE.MathUtils.clamp(
           show.at[along],
@@ -85,8 +88,8 @@ export class Rig {
     across.set(Math.cos(angle), 0, -Math.sin(angle));
     upward.crossVectors(back, across);
     middle.copy(this.low).add(this.high).multiplyScalar(0.5);
-    const { top, bottom, side } = this.margin;
-    const sx = tan * camera.aspect * (1 - side * 2);
+    const { top, bottom, side, right = 0 } = this.margin;
+    const sx = tan * camera.aspect * (1 - side * 2 - Math.abs(right));
     const sy = tan * (1 - top - bottom);
     let reach = 4;
     let loY = 0;
@@ -110,6 +113,7 @@ export class Rig {
     // Leaning a little towards him keeps the picture alive without losing the room.
     this.aim.copy(middle).lerp(show.at, deep ? 0.06 : 0.03);
     this.aim.addScaledVector(upward, (top - bottom) * tan * this.far);
+    if (right) this.aim.addScaledVector(across, -right * tan * camera.aspect * this.far);
     camera.position.copy(this.aim).addScaledVector(back, this.far);
     if (show.shake > 0) {
       const s = show.shake * show.shake * 0.28;
