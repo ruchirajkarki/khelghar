@@ -1,5 +1,5 @@
 extends Node
-## How much work a picture is: run tests/speed.tscn with room ids after --. For each it plays
+## How much work a picture is: run tests/speed.tscn with room ids, or "free", after --. For each it plays
 ## the best way and prints the time a frame takes, the part of it spent in scripts, and what
 ## is drawn. Only good for comparing two versions on the same machine, never as a phone's speed.
 
@@ -37,13 +37,19 @@ func _ready() -> void:
 	Settings.picture = 1
 	Settings.apply()
 	for id in OS.get_cmdline_user_args():
-		var i := 0
-		while Game.rooms[i].id != id:
-			i += 1
-		main.open_room(i)
+		var way := PackedInt32Array()
+		if id == "free":
+			main.open_free()
+			main.screen._stand(Game.free_data.places[4])
+			way = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+		else:
+			var i := 0
+			while Game.rooms[i].id != id:
+				i += 1
+			main.open_room(i)
+			way = Game.rooms[i].way
 		for n in 20:
 			await get_tree().process_frame
-		var way: PackedInt32Array = Game.rooms[i].way
 		var times := PackedFloat64Array()
 		_script = 0
 		var draws := 0.0

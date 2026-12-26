@@ -55,6 +55,7 @@ func _open(id: String) -> RoomScreen:
 
 
 func _ready() -> void:
+	Game.forget()
 	Game.done = {}
 	main = load("res://main.tscn").instantiate()
 	get_tree().root.add_child.call_deferred(main)
@@ -174,6 +175,37 @@ func _ready() -> void:
 	main.enter(flat, flat - 1)
 	await _wait(0.4)
 	_check("a new world starts with its scene", main.screen is ComicScreen)
+	Game.done[Game.free_data.after] = Game.done["up"]
+	main.open_free()
+	await _wait(0.4)
+	r = main.screen
+	r.do(Rules.LEFT)
+	for i in 5:
+		r.do(Rules.RIGHT)
+	r.do(Rules.LEFT)
+	r.do(Rules.SHIFT + 3)
+	_check("free play counts nothing", r.state.dim == 3 and r.state.shifts == 9 and r._over == null)
+	r._open_plan()
+	await _wait(0.1)
+	var stand: Button = r._over.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "The bare thread")[0]
+	stand.pressed.emit()
+	await _wait(0.1)
+	_check("the map leads anywhere", r.state.at.x == 18 and r._over == null)
+	_check("where a light waits and the Keeper talks", r._story.text.contains("Keeper"))
+	r.do(Rules.LEFT)
+	r.do(Rules.RIGHT)
+	_check("a light stays found", Game.lights & 4 == 4)
+	main.next(Game.rooms.size() - 1)
+	await _wait(0.4)
+	main.screen.back()
+	await _wait(0.1)
+	_check("the end asks what becomes of the walls", main.screen._choice.visible)
+	main.screen._choice.get_child(1).pressed.emit()
+	await _wait(0.4)
+	_check("and shows it", Game.ending() == "leave" and main.screen.scene == "leave")
+	main.screen.back()
+	await _wait(0.4)
+	_check("and then the map", main.screen is MapScreen)
 	print("%d problems" % bad)
 	get_tree().quit(1 if bad else 0)
 

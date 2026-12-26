@@ -8,6 +8,8 @@ var bottom := 0.2
 var side := 0.05
 ## Pushes the room to the right by this share, away from a menu on the left.
 var push := 0.0
+## Cells to show around him in a place too big for one picture, or 0 for all of the room.
+var span := 0.0
 ## How far the camera is from the room.
 var away := 40.0
 
@@ -36,7 +38,7 @@ func follow(show: Show, dt: float, aspect: float) -> void:
 	var line := 2 if Rules.line_axis(state.turn) else 0
 	var deep := d >= 3
 	var k := 1.0 if _fresh or show.still else 1 - exp(-5.2 * dt)
-	_lift = lerpf(_lift, (0.62 if deep else (0.1 if d == 2 else 0.0)) + (show.lean.y if deep else 0.0), k)
+	_lift = lerpf(_lift, ((0.85 if span else 0.62) if deep else (0.1 if d == 2 else 0.0)) + (show.lean.y if deep else 0.0), k)
 	_swing = lerpf(_swing, (-0.34 + show.lean.x) if deep else 0.0, k)
 	var turned := show.angle() + _swing
 
@@ -53,8 +55,14 @@ func follow(show: Show, dt: float, aspect: float) -> void:
 		var other := 2 - line
 		low[other] = state.at[other] - 0.4
 		high[other] = low[other] + 0.8
+	if span:
+		for axis in [0, 2] if deep else [line]:
+			low[axis] = show.at[axis] - span / 2
+			high[axis] = show.at[axis] + span / 2
+		low.y = show.at.y - 3
+		high.y = show.at.y + 4
 	var half := tan(deg_to_rad(fov) / 2)
-	if not deep and aspect < 0.9:
+	if not deep and aspect < 0.9 and not span:
 		# On a narrow screen a long room is followed instead of shrunk to a thread.
 		var long := high[line] - low[line]
 		var seen := long if long <= 21 else 17.0

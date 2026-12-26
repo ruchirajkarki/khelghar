@@ -8,6 +8,12 @@ const FILE := "user://save.json"
 var rooms: Array[Room] = []
 var menu_room: Room
 var menu_walk := PackedInt32Array()
+## Free play: one big place with nothing to win. {after, places, folk} as in the data.
+var free_room := Room.new()
+var free_data := {}
+## What he found there: one bit for each light, and the people he has met.
+var lights := 0
+var met: Array = []
 
 ## Best of each room, by its id: {moves, shifts, powers, stars: [bool, bool, bool]}.
 var done := {}
@@ -23,6 +29,11 @@ func _ready() -> void:
 		rooms.append(Room.from_data(d))
 	menu_room = Room.from_data(data.menu)
 	menu_walk = PackedInt32Array(data.menu.walk)
+	free_data = data.free
+	free_room.id = "free"
+	free_room.world = 4
+	free_room.title = "All of it"
+	free_room.shape(free_data)
 	if FileAccess.file_exists(FILE):
 		read(JSON.parse_string(FileAccess.get_file_as_string(FILE)))
 
@@ -46,13 +57,16 @@ func read(x: Variant) -> bool:
 	scenes = []
 	for s: Variant in x.scenes:
 		scenes.append(str(s))
+	var free: Variant = x.get("free")
+	lights = int(free.get("lights", 0)) if free is Dictionary else 0
+	met = free.get("met", []) if free is Dictionary and free.get("met") is Array else []
 	last = str(x.get("last") if x.get("last") else "")
 	return true
 
 
 ## The same shape as the web version's save, so either can read the other.
 func to_save() -> Dictionary:
-	return {"version": 1, "done": done, "scenes": scenes, "last": last if last else null}
+	return {"version": 1, "done": done, "scenes": scenes, "last": last if last else null, "free": {"lights": lights, "met": met}}
 
 
 func save() -> void:
@@ -67,6 +81,8 @@ func forget() -> void:
 	done = {}
 	scenes = []
 	last = ""
+	lights = 0
+	met = []
 	save()
 
 
@@ -94,6 +110,10 @@ func record(room: Room, s: State) -> void:
 			"moves": s.moves, "shifts": s.used_shifts, "powers": s.used_powers, "stars": stars,
 		}
 	save()
+
+
+func is_free() -> bool:
+	return done.has(free_data.after)
 
 
 func star_count() -> int:
@@ -126,8 +146,26 @@ func next_room() -> int:
 	return next if next < rooms.size() else -1
 
 
-## The scene that leads from one world into the next, or "".
-func scene_before(from: int, to: int) -> String:
-	if to != from + 1:
-		return ""
-	return ["", "", "flat", "deep", "open"][to]
+## The scene that leads into this room from the one before it, or "".
+func scene_before(room: Room, from: Room) -> String:
+	if room.id == "builder":
+		return "builder"
+	return ["", "", "flat", "deep", "open"][room.world] if room.world == from.world + 1 else ""
+
+
+func saw(scene: String) -> void:
+	if not scenes.has(scene):
+		scenes.append(scene)
+		save()
+
+
+## What became of the walls: "tear", "leave", or "" while they stand. He can choose again.
+func ending() -> String:
+	return "tear" if scenes.has("tear") else ("leave" if scenes.has("leave") else "")
+
+
+func choose(what: String) -> void:
+	scenes.erase("tear")
+	scenes.erase("leave")
+	scenes.append(what)
+	save()

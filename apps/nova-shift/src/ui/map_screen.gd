@@ -204,14 +204,7 @@ class Path extends Control:
 		else:
 			draw_polyline(way, ink, 2.0 if s.world == 1 else 3.0, true)
 		if n < 3:
-			draw_line(Vector2(0, high), Vector2(size.x, high), Ui.INK, 16)
-			draw_line(Vector2(0, high), Vector2(size.x, high), Color(Ui.CHALK, 0.22), 1.5)
-			if lit:
-				_ember(Vector2(mid, high), 60)
-				draw_polyline(PackedVector2Array([
-					Vector2(mid - 5, high - 16), Vector2(mid + 3, high - 4),
-					Vector2(mid - 4, high + 4), Vector2(mid + 4, high + 18),
-				]), Look.EYE, 4, true)
+			_border(high, lit)
 		# The world's name.
 		var y := up(s.from + (HEAD - 60) / 2)
 		var k := 1.0 if some else 0.45
@@ -221,7 +214,7 @@ class Path extends Control:
 		if scene and Game.scenes.has(scene):
 			_link("See how he got here", Vector2(mid, y + 50), scene)
 		if s.world == 4 and Game.scenes.has("end"):
-			_link("See the last scene again", Vector2(mid, up(s.to) - 30), "end")
+			_link("Choose again what becomes of the walls", Vector2(mid, up(s.to) - 30), "end")
 
 	## The same painted sky as in its rooms, as wide as the screen and as long as it takes.
 	func _sky(picture: Texture2D, low: float, high: float) -> void:
@@ -237,6 +230,28 @@ class Path extends Control:
 			y += tile.y
 			way_up = -way_up
 		draw_set_transform(Vector2.ZERO)
+
+	## The wall between two worlds: whole, cracked where he broke through, with the crack he
+	## left in it at the end, or gone, with only light where it was.
+	func _border(y: float, broken: bool) -> void:
+		var mid := size.x / 2
+		var ending := Game.ending()
+		if ending == "tear":
+			var warm := Color(Look.GLOW, 0.34)
+			var none := Color(Look.GLOW, 0)
+			for side: float in [-70.0, 70.0]:
+				draw_polygon(PackedVector2Array([
+					Vector2(0, y), Vector2(size.x, y), Vector2(size.x, y + side), Vector2(0, y + side),
+				]), PackedColorArray([warm, warm, none, none]))
+			return
+		draw_line(Vector2(0, y), Vector2(size.x, y), Ui.INK, 16)
+		draw_line(Vector2(0, y), Vector2(size.x, y), Color(Ui.CHALK, 0.22), 1.5)
+		if broken:
+			var tall_ := 2.6 if ending == "leave" else 1.0
+			_ember(Vector2(mid, y), 60 * tall_)
+			draw_polyline(Transform2D(0, Vector2(1, tall_), 0, Vector2(mid, y)) * PackedVector2Array([
+				Vector2(-5, -16), Vector2(3, -4), Vector2(-4, 4), Vector2(4, 18),
+			]), Look.EYE, 4, true)
 
 	func _link(text: String, at: Vector2, scene: String) -> void:
 		var wide := _words(text, at, 14, Ui.WARM)

@@ -332,7 +332,7 @@ class Folk extends Thing:
 	func update(show: Show, dt: float) -> void:
 		var here := show.in_slice(at) or (show.dim() >= 3 and absi(at.w - show.state.at.w) <= 1)
 		_here = Look.ease_to(_here, 1.0 if here else 0.0, 8, dt)
-		visible = _here > 0.02
+		visible = _here > 0.02 and not show.is_far(at)
 		if not visible:
 			return
 		scale = Vector3.ONE * _here

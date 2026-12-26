@@ -71,10 +71,10 @@ var _lean := Vector2.ZERO
 var _to := 0
 
 
-func _init(m: Node, i: int) -> void:
+func _init(m: Node, r: Room, i: int) -> void:
 	main = m
 	index = i
-	room = Game.rooms[i]
+	room = r
 	state = Rules.begin(room)
 	show_ = Show.new(room, state)
 	set_anchors_preset(PRESET_FULL_RECT)
@@ -233,7 +233,8 @@ func _sounds(old: State, what: int, o: Rules.Outcome) -> void:
 	if o.has("key"):
 		Sound.play("key")
 		Settings.shake(20)
-		Sound.play("door", 1, 1, 0.38)
+		if _stage().doors:
+			Sound.play("door", 1, 1, 0.38)
 	if o.has("stage"):
 		Sound.play("crack")
 		Settings.shake(90)
@@ -445,11 +446,16 @@ func _mood() -> void:
 	})
 
 
+## What stands under the name of the room.
+func _tally() -> String:
+	return Ui.plural(state.moves, "move")
+
+
 func _refresh() -> void:
 	var stage := _stage()
 	var playing := not state.won
-	_count.text = Ui.plural(state.moves, "move")
-	_show_folds(stage.shifts)
+	_count.text = _tally()
+	_show_folds(0 if stage.free else stage.shifts)
 	_held.text = "Held for %s" % Ui.plural(state.held, "step") if state.held else ""
 	_undo.disabled = _past.is_empty() or not playing
 	_restart.disabled = _undo.disabled
@@ -463,7 +469,10 @@ func _refresh() -> void:
 		_stick.let_go()
 		_slider.let_go()
 		_keys.hold(-1)
-	_power.set_to(state.dim, state.powers[state.dim - 1], stage.powers[state.dim - 1] if playing else 0)
+	var most := stage.powers[state.dim - 1] if playing else 0
+	if stage.free:
+		most = mini(most, 1)
+	_power.set_to(state.dim, mini(state.powers[state.dim - 1], most), most)
 	# Under the thumb, down is a wait in the first two worlds and a step in the others.
 	_wait.visible = playing and stage.has_time() and (not _stick.visible or state.dim >= 3)
 	_slider.visible = playing and state.dim == 4
@@ -528,7 +537,7 @@ func _lay_out() -> void:
 	_folds.position = Vector2(_count.position.x + _count.size.x + 10, _count.position.y + 1)
 	_held.reset_size()
 	_held.position = Vector2(
-		_folds.position.x + (_folds.size.x + 10 if _stage().shifts else 0.0), _count.position.y
+		_folds.position.x + (_folds.size.x + 10 if _folds_shown.y else 0.0), _count.position.y
 	)
 	_ladder.reset_size()
 	if Settings.touch:
@@ -628,7 +637,7 @@ func _process(delta: float) -> void:
 		if not OS.has_feature("threads") and _solver.run(3000 if _want_hint else 1000):
 			_solved(_solver)
 		return
-	if _over or _past.is_empty():
+	if _over or _past.is_empty() or _stage().free:
 		return
 	_look_in -= delta
 	if _look_in <= 0:
@@ -816,6 +825,7 @@ func _close() -> void:
 	if _over:
 		_over.queue_free()
 		_over = null
+		_refresh()
 
 
 ## Over a room: go on, start again, or leave it. Nothing moves meanwhile.
@@ -830,26 +840,33 @@ func pause() -> void:
 	_pause_page("menu")
 
 
-func _pause_page(page: String) -> void:
+## A sheet over the room, and the column to fill it with.
+func _sheet() -> VBoxContainer:
 	_close()
 	var sheet := ColorRect.new()
 	sheet.color = Color(Ui.INK, 0.9)
 	sheet.set_anchors_preset(PRESET_FULL_RECT)
 	_over = sheet
 	add_child(sheet)
+	_refresh()
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_preset(PRESET_FULL_RECT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sheet.add_child(scroll)
 	var safe: Rect2 = main.safe()
-	var wide := minf(safe.size.x - 40, 420)
 	var middle := CenterContainer.new()
 	middle.size_flags_horizontal = SIZE_EXPAND_FILL
 	middle.size_flags_vertical = SIZE_EXPAND_FILL
 	scroll.add_child(middle)
 	var all := VBoxContainer.new()
-	all.custom_minimum_size.x = wide
+	all.custom_minimum_size.x = minf(safe.size.x - 40, 420)
 	middle.add_child(Ui.pad(all, 0, 16))
+	Ui.rise(all)
+	return all
+
+
+func _pause_page(page: String) -> void:
+	var all := _sheet()
 	var back_ := func() -> void:
 		Sound.play("tap")
 		_pause_page("menu")
@@ -865,9 +882,10 @@ func _pause_page(page: String) -> void:
 		all.add_child(on)
 		var rows := GridContainer.new()
 		rows.columns = 2 if size.y < 440 else 1
-		var again := Ui.row("Start this room again", restart)
-		again.disabled = _past.is_empty() or state.won
-		rows.add_child(again)
+		if not _stage().free:
+			var again := Ui.row("Start this room again", restart)
+			again.disabled = _past.is_empty() or state.won
+			rows.add_child(again)
 		rows.add_child(Ui.row("How to play", func() -> void:
 			Sound.play("tap")
 			_pause_page("how")))
@@ -883,7 +901,6 @@ func _pause_page(page: String) -> void:
 		all.add_child(rows)
 		if not Settings.touch:
 			on.grab_focus.call_deferred()
-	Ui.rise(all)
 
 
 func _open_card() -> void:
@@ -933,6 +950,8 @@ func _open_card() -> void:
 	var best: Dictionary = Game.done[room.id]
 	if best.moves < state.moves:
 		all.add_child(Ui.label("Your best here is %s." % Ui.plural(best.moves, "move"), 14, Color(Ui.CHALK, 0.65)))
+	if room.id == Game.free_data.after:
+		all.add_child(Ui.label("Free play is open now. You find it in the main menu.", 15, Ui.WARM, true))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	var next := Ui.main_button("Go on" if index == Game.rooms.size() - 1 else "Next room", func() -> void: main.next(index))

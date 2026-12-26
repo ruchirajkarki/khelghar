@@ -89,7 +89,7 @@ func _add_far(place: Look.Place) -> void:
 		_far.add_child(world)
 
 
-func update(show: Show, dt: float, camera: Camera3D) -> void:
+func update(show: Show, dt: float, camera: Rig) -> void:
 	_drift += dt * (1 - show.hush)
 	_sky.position = camera.position
 	# A line has nothing beside it, and a page has only more pages behind.
@@ -98,6 +98,10 @@ func update(show: Show, dt: float, camera: Camera3D) -> void:
 	_dust_look.set_shader_parameter("drift", _drift)
 	_dust_look.set_shader_parameter("falling", show.upright)
 	_far.visible = show.dim() >= 3
+	if camera.span:
+		# Too big a place to stand still in: what is far goes along.
+		_far.position.x = show.at.x
+		_paper.position.x = show.at.x
 	_far.rotation.y = _drift * 0.004
 	_paper.visible = _flat > 0.02 and show.dim() == 2
 	_paper.rotation.y = show.angle()

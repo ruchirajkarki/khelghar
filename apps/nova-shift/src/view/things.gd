@@ -58,30 +58,21 @@ class Keys extends Thing:
 	var _halos: Array[Look.Halo] = []
 	var _got := PackedFloat32Array()
 	var _here := PackedFloat32Array()
+	## Whatever he brought along is his from the first picture on.
+	var _met := false
 
 	func _init(stage: Room.Stage) -> void:
 		_keys = stage.keys
 		for key in _keys:
 			var body := Node3D.new()
 			var metal := Look.material(preload("res://shaders/gem.gdshader"), {"tint": Look.AMBER})
-			var bow := Look.mesh(Shapes.torus(0.24, 0.07, 28), metal)
-			bow.rotation.x = PI / 2
-			bow.position.y = 0.34
-			body.add_child(bow)
-			var rod := CylinderMesh.new()
-			rod.top_radius = 0.055
-			rod.bottom_radius = 0.055
-			rod.height = 0.72
-			rod.radial_segments = 10
-			var stem := Look.mesh(rod, metal)
-			stem.position.y = -0.22
-			body.add_child(stem)
-			for tooth: Vector2 in [Vector2(-0.5, 0.24), Vector2(-0.33, 0.17)]:
-				var shape := BoxMesh.new()
-				shape.size = Vector3(tooth.y, 0.09, 0.09)
-				var node := Look.mesh(shape, metal)
-				node.position = Vector3(tooth.y / 2, tooth.x, 0)
-				body.add_child(node)
+			if stage.free:
+				# Out here they open nothing. They are only lights.
+				var gem := Look.mesh(Shapes.shard(_bodies.size()), metal)
+				gem.scale = Vector3.ONE * 0.6
+				body.add_child(gem)
+			else:
+				_cut_key(body, metal)
 			var p := key.at(0)
 			body.position = Vector3(p.x, p.y, p.z)
 			add_child(body)
@@ -93,11 +84,35 @@ class Keys extends Thing:
 			_got.append(0)
 			_here.append(1)
 
+	func _cut_key(body: Node3D, metal: ShaderMaterial) -> void:
+		var bow := Look.mesh(Shapes.torus(0.24, 0.07, 28), metal)
+		bow.rotation.x = PI / 2
+		bow.position.y = 0.34
+		body.add_child(bow)
+		var rod := CylinderMesh.new()
+		rod.top_radius = 0.055
+		rod.bottom_radius = 0.055
+		rod.height = 0.72
+		rod.radial_segments = 10
+		var stem := Look.mesh(rod, metal)
+		stem.position.y = -0.22
+		body.add_child(stem)
+		for tooth: Vector2 in [Vector2(-0.5, 0.24), Vector2(-0.33, 0.17)]:
+			var shape := BoxMesh.new()
+			shape.size = Vector3(tooth.y, 0.09, 0.09)
+			var node := Look.mesh(shape, metal)
+			node.position = Vector3(tooth.y / 2, tooth.x, 0)
+			body.add_child(node)
+
 	func update(show: Show, dt: float) -> void:
 		for i in _keys.size():
 			var p := _keys[i].at(show.state.beat)
 			var has := 1.0 if show.state.keys & (1 << i) else 0.0
-			_got[i] = Look.ease_to(_got[i], has, 7, dt)
+			if show.is_far(p) or (_met and has and _got[i] > 0.999):
+				_bodies[i].hide()
+				_halos[i].shine(0)
+				continue
+			_got[i] = Look.ease_to(_got[i], has, 7, dt) if _met else has
 			_here[i] = Look.ease_to(_here[i], 1.0 if show.in_slice(p) else 0.2, 8, dt)
 			var body := _bodies[i]
 			if has:
@@ -114,6 +129,7 @@ class Keys extends Thing:
 			_looks[i].set_shader_parameter("fade", _here[i])
 			_halos[i].position = body.position
 			_halos[i].shine((1 - _got[i]) * _here[i] * 0.42)
+		_met = true
 
 
 ## The flying lights on the Line, with a dot for each of the next beats: full when it burns.

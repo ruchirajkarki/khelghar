@@ -85,16 +85,21 @@ func open_map() -> void:
 
 
 func open_room(i: int) -> void:
-	_swap(RoomScreen.new(self, i))
+	_swap(RoomScreen.new(self, Game.rooms[i], i))
+
+
+func open_free() -> void:
+	_swap(FreeScreen.new(self))
 
 
 ## `to` is the room it leads to. Below zero it goes back to the map.
 func open_scene(scene: String, to: int) -> void:
-	_swap(ComicScreen.new(self, scene, func() -> void:
-		if not Game.scenes.has(scene):
-			Game.scenes.append(scene)
-			Game.save()
-		if to < 0:
+	_swap(ComicScreen.new(self, scene, func(choice: String) -> void:
+		Game.saw(scene)
+		if choice:
+			Game.choose(choice)
+			open_scene(choice, -1)
+		elif to < 0:
 			open_map()
 		else:
 			open_room(to)))
@@ -112,7 +117,7 @@ func play() -> void:
 ## Into a room, by way of the scene that leads to its world if he hasn't seen it.
 func enter(i: int, from: int) -> void:
 	var room := Game.rooms[i]
-	var scene := "" if from < 0 else Game.scene_before(Game.rooms[from].world, room.world)
+	var scene := "" if from < 0 else Game.scene_before(room, Game.rooms[from])
 	Game.last = room.id
 	Game.save()
 	if scene and not Game.scenes.has(scene):

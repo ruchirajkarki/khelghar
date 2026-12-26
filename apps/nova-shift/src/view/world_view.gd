@@ -66,6 +66,7 @@ func open(show: Show, index: int) -> void:
 	_stage = -1
 	_build_stage()
 	show.moment.connect(_burst)
+	rig.span = 17.0 if show.stage().free else 0.0
 	rig.cut()
 	tune()
 
@@ -89,7 +90,7 @@ func _build_stage() -> void:
 	_parts.add_child(_slabs)
 	var stage := show_.stage()
 	for thing: Thing in [
-		Things.Goal.new(stage, _index, show_.room.id == "keeper"),
+		Things.Goal.new(stage, _index, show_.room.id == "keeper" or stage.free),
 		Things.Keys.new(stage),
 		Things.Lamps.new(stage),
 		Things.Balls.new(stage),
@@ -99,9 +100,17 @@ func _build_stage() -> void:
 		Movers.Echo.new(),
 		Things.Guides.new(show_),
 	]:
-		thing.set_meta("stage", true)
-		_things.append(thing)
-		_parts.add_child(thing)
+		_add(thing)
+	if stage.free:
+		for folk: Dictionary in Game.free_data.folk:
+			_add(Movers.Folk.new(folk))
+
+
+## Something that goes when this stage does.
+func _add(thing: Thing) -> void:
+	thing.set_meta("stage", true)
+	_things.append(thing)
+	_parts.add_child(thing)
 
 
 func _burst(what: String, at: Vector3) -> void:

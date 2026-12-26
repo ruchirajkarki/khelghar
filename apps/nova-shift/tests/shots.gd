@@ -11,6 +11,7 @@ func _ready() -> void:
 	# A machine with no graphics card is always "too slow": keep the picture a phone gets.
 	Settings.picture = int(OS.get_environment("PICTURE")) if OS.has_environment("PICTURE") else 1
 	Settings.apply()
+	Game.forget()
 	Settings.tap = OS.has_environment("TAP")
 	var out := OS.get_environment("SHOTS")
 	for arg in OS.get_cmdline_user_args():
@@ -21,14 +22,27 @@ func _ready() -> void:
 				main.open_menu()
 			"map":
 				main.open_map()
+			"free":
+				main.open_free()
+				await get_tree().create_timer(0.3).timeout
+				if parts.size() > 1 and parts[1] == "map":
+					main.screen._open_plan()
+				elif parts.size() > 1:
+					main.screen._stand(Game.free_data.places[int(parts[1])])
+					main.screen.show_.jump(main.screen.state)
+					main.world.rig.cut()
+					main.screen._listen()
+					main.screen._refresh()
 			"done":
 				for r: Room in Game.rooms.slice(0, int(parts[1])):
 					Game.done[r.id] = {"moves": 9, "shifts": 0, "powers": 0, "stars": [true, true, false]}
 				Game.scenes = ["flat", "deep"]
+				if parts.size() > 2:
+					Game.scenes.append_array(["open", "end", parts[2]])
 				continue
 			"scene":
 				main.open_scene(parts[1], -1)
-				for i in 2:
+				while main.screen._shown < main.screen._figures.size():
 					await get_tree().create_timer(0.2).timeout
 					main.screen._go()
 			"page":

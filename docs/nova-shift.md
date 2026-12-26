@@ -26,7 +26,7 @@ assuming something exists.
 Also in: the main menu, a pause menu, settings and how to play, all four powers, peeking, undo, stars, hints that light up when you are stuck, a story line before every room,
 four comic scenes, the scrolling map, the music and the sound effects, saving to the account.
 
-Not in yet: the last choice after the Builder, free play, co-op, bonus rooms in 5D and up, generated levels, and coins for hints.
+Not in yet: co-op, bonus rooms in 5D and up, generated levels, and coins for hints.
 
 **Where the build had to choose** (all still open to the owner, see section 11):
 
@@ -79,6 +79,10 @@ are still written and proven here in `packages/nova-shift`; `pnpm godot` in that
 - **Hints are clips:** `src/ui/demo.gd` plays the next stretch of the way in the room itself, from where the player is,
   with a finger on the controls (or a key on a computer) and a line of words. Nothing of it counts, and it stops before
   the winning step. The first hint shows the room's idea first.
+- **The ending:** after the Builder the scene `end` asks what becomes of the walls. `tear` and `leave` each have a scene
+  of their own and change the borders on the map. He can choose again from the map.
+- **Free play:** `src/ui/free_screen.gd`, open once the room in `FREE_AFTER` (`packages/nova-shift/src/free.ts`) is
+  done. 24 lights to find, seven people to meet, and a map to go back to any place from. Lights and people are saved.
 - **Joystick or tap to move:** a setting on touch screens. `src/ui/walker.gd` finds the way to the tapped place, with
   steps only and never into something that would catch him. A tap on Nova waits a beat.
 - **Tests:** `tests/run.gd` (rules and rooms), `tests/hints.gd`, `tests/hands.tscn` (buttons and screens),

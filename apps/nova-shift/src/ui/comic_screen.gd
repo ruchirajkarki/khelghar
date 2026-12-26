@@ -19,12 +19,28 @@ const SCENES := {
 		["He reached for it, not left, not up, not away,", [0, 4, 3, 2]],
 		["and found that he had been standing next to himself all along.", [3, 0, 3, 6]],
 	]],
-	"end": ["Someone is still building", [
+	"builder": ["Someone is still building", [
 		["From out here the old worlds were as thin as pages.", [0, 0, 3, 3]],
 		["And far off, very carefully, someone was putting up another wall.", [0, 3, 3, 3]],
-		["“Hello?” said Nova. The Builder looked round, and for the first time it had nothing ready to put between them.", [3, 0, 3, 6]],
+		["“Hello?” said Nova. The Builder looked round, and picked up one more stone.", [3, 0, 3, 6]],
+	]],
+	"end": ["What the walls were for", [
+		["The Builder put the last stone down. “You came through all of them,” it said. “I always hoped that someone would.”", [0, 0, 3, 6]],
+		["“They were never prisons. They were cradles. A new light goes out in so much sky, so I gave it a line to lie on, and then a page.”", [3, 0, 3, 3]],
+		["“You don't need them any more. So you say what becomes of them.”", [3, 3, 3, 3]],
+	]],
+	"tear": ["No walls at all", [
+		["He pushed, and they went over one after another, like pages in a wind.", [0, 0, 3, 6]],
+		["The flat ones saw a behind for the first time. They screamed. Then they asked to see it again.", [3, 0, 3, 6]],
+	]],
+	"leave": ["A crack in each", [
+		["He left them standing. But in every one he left a crack, just wide enough to wonder about.", [0, 0, 3, 6]],
+		["Much later, on a line, a very small light noticed that it was brighter on one side.", [3, 0, 3, 6]],
 	]],
 }
+
+## What he can do with the walls, and the scene that follows.
+const LAST := {"tear": "Tear them all down", "leave": "Leave a crack for the next one"}
 
 var main: Node
 var scene := ""
@@ -36,6 +52,7 @@ var _scroll := ScrollContainer.new()
 var _page := Control.new()
 var _next: Button
 var _skip: Button
+var _choice := HFlowContainer.new()
 
 
 class Figure extends Control:
@@ -72,11 +89,11 @@ func _init(m: Node, which: String, done: Callable) -> void:
 	scene = which
 	_done = done
 	set_anchors_preset(PRESET_FULL_RECT)
-	var back := ColorRect.new()
-	back.color = Ui.INK
-	back.set_anchors_preset(PRESET_FULL_RECT)
-	back.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(back)
+	var ground := ColorRect.new()
+	ground.color = Ui.INK
+	ground.set_anchors_preset(PRESET_FULL_RECT)
+	ground.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(ground)
 	_title = Ui.heading(SCENES[which][0], 26)
 	add_child(_title)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -93,8 +110,17 @@ func _init(m: Node, which: String, done: Callable) -> void:
 		_page.add_child(f)
 	_next = Ui.main_button("Next", _go)
 	add_child(_next)
-	_skip = Ui.quiet_button("Skip", func() -> void: _done.call())
+	_skip = Ui.quiet_button("Skip", back)
 	add_child(_skip)
+	if scene == "end":
+		_choice.add_theme_constant_override("h_separation", 8)
+		_choice.add_theme_constant_override("v_separation", 6)
+		for what: String in LAST:
+			_choice.add_child(Ui.main_button(LAST[what], func() -> void:
+				Sound.play("crack" if what == "tear" else "key")
+				_done.call(what)))
+		_choice.hide()
+		add_child(_choice)
 
 
 func _ready() -> void:
@@ -109,8 +135,8 @@ func _ready() -> void:
 
 func _go() -> void:
 	if _shown >= _figures.size():
-		Sound.hush()
-		_done.call()
+		if scene != "end":
+			back()
 		return
 	Sound.play("page")
 	var f := _figures[_shown]
@@ -135,14 +161,33 @@ func _lay_out() -> void:
 	var last := _shown >= _figures.size()
 	_next.text = "Go on" if last else "Next"
 	_skip.visible = not last
+	_next.visible = not (last and scene == "end")
+	_choice.visible = not _next.visible
+	var foot := 74.0
+	if _choice.visible:
+		_choice.size = Vector2(width, 0)
+		var high := 54.0 if wide else 110.0
+		foot = high + 24
+		_choice.position = Vector2(left, safe.end.y - high - 12)
 	_next.reset_size()
 	_next.position = Vector2(left, safe.end.y - 62)
 	_skip.reset_size()
 	_skip.position = Vector2(left + _next.size.x + 10, safe.end.y - 59)
 	_scroll.position = Vector2(left, top + 42)
-	_scroll.size = Vector2(width, safe.end.y - 74 - _scroll.position.y)
+	_scroll.size = Vector2(width, safe.end.y - foot - _scroll.position.y)
 	var gap := 12.0
-	if wide:
+	if wide and size.y < 520:
+		# A phone on its side: one strip, with every picture whole.
+		var shapes := _figures.map(func(f: Figure) -> float:
+			return f.picture.texture.get_size().aspect())
+		var all: float = shapes.reduce(func(a: float, b: float) -> float: return a + b)
+		var high := minf((width - gap * (_figures.size() - 1)) / all, _scroll.size.y - 74)
+		var x := (width - gap * (_figures.size() - 1) - high * all) / 2
+		for i in _figures.size():
+			_figures[i].lay(Rect2(x, 0, high * shapes[i], 0), high)
+			x += high * shapes[i] + gap
+		_page.custom_minimum_size = Vector2(width, 0)
+	elif wide:
 		var cell := Vector2((width + gap) / 6, (_scroll.size.y + gap) / 6)
 		for i in _figures.size():
 			var p: Array = SCENES[scene][1][i][1]
@@ -167,7 +212,14 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Out of the scene. The last one can't be left before he has chosen, only read faster.
 func back() -> bool:
+	if scene == "end":
+		while _shown < _figures.size():
+			_figures[_shown].show()
+			_shown += 1
+		_lay_out()
+		return true
 	Sound.hush()
-	_done.call()
+	_done.call("")
 	return true

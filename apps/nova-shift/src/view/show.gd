@@ -231,6 +231,11 @@ func extent(box: Box4) -> Extent:
 	return e
 
 
+## Too far along to matter in a place bigger than the picture.
+func is_far(p: Vector4i) -> bool:
+	return stage().free and absf(p.x - at.x) > 19
+
+
 ## Is this single place in the slice being looked at?
 func in_slice(p: Vector4i) -> bool:
 	var d := dim()

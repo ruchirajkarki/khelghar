@@ -118,6 +118,8 @@ func _lay_out() -> void:
 	rows.columns = 2 if low or not wide else 1
 	if next >= 0 and n > 0:
 		rows.add_child(Ui.row("Rooms", func() -> void: main.open_map()))
+	if Game.is_free():
+		rows.add_child(Ui.row("Free play", func() -> void: main.open_free()))
 	rows.add_child(Ui.row("How to play", func() -> void: _open("how")))
 	rows.add_child(Ui.row("Settings", func() -> void: _open("settings")))
 	rows.add_child(Ui.row("Sound on" if Settings.sound else "Sound off", func() -> void:
