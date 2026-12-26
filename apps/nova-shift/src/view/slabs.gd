@@ -2,7 +2,7 @@ class_name Slabs
 extends Node3D
 ## Everything square: floors, walls, gates and doors, folding along with the room.
 
-const SOLID := {"stone": 1.0, "guardian": 1.0, "glass": 0.34, "gate": 1.0, "door": 0.72}
+const SOLID := {"stone": 1.0, "guardian": 1.0, "glass": 0.42, "gate": 1.0, "door": 0.72}
 
 
 class Slab:
