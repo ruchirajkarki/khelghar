@@ -111,7 +111,10 @@ diffuseColor.rgb *= .84 + .3 * texture2D(uGrain, vAt.xz / 19. + vAt.y / 27.).r;`
           "#include <roughnessmap_fragment>",
           "float roughnessFactor = mix(.55, 1., tileR.b);",
         )
-        .replace("#include <normal_fragment_maps>", "normal = bumped(vMapUv, tileR.rg * 2. - 1.);")
+        .replace(
+          "#include <normal_fragment_maps>",
+          "normal = bumped(normal, vMapUv, tileR.rg * 2. - 1.);",
+        )
         .replace(
           "#include <emissivemap_fragment>",
           // Lamplight in the windows, once the mills are lit.

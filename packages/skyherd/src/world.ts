@@ -7,7 +7,10 @@ import { type Save, unpackGreen } from "./save";
 import type { LakeName } from "./valley";
 
 /** The green grid with these places alive. */
-export function greenOf(places: readonly Place[], onto = new Float32Array(GCOLS * GROWS)) {
+export function greenOf(
+  places: readonly Place[],
+  onto: Float32Array = new Float32Array(GCOLS * GROWS),
+) {
   for (const p of places)
     for (let j = 0; j < GROWS; j++)
       for (let i = 0; i < GCOLS; i++) {

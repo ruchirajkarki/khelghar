@@ -637,7 +637,8 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);
 }`,
         fragmentShader: `precision highp float; ${LIGHT} varying vec3 vP; varying float vA;
-void main() { if (vA < .5) discard; gl_FragColor = vec4(throughAir(vec3(.018, .022, .034) + uSunColour * .006, vP), 1.); ${out} }`,
+void main() { if (vA < .5) discard; gl_FragColor = vec4(throughAir(vec3(.018, .022, .034) + uSunColour * .006, vP), 1.);
+${out} }`,
         side: THREE.DoubleSide,
       }),
     );

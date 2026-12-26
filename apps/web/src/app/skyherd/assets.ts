@@ -83,14 +83,38 @@ export interface First {
   plants: Map<string, THREE.BufferGeometry>;
 }
 
-function parts(g: GLTF): Map<string, THREE.BufferGeometry> {
+/**
+ * The packer stretches each file's uv over the whole of 14 bits, and says how far only
+ * on materials with a picture of their own, which these don't have. So: where uv 0 lies,
+ * and how much 1 is, worked back from what bird.py and props.py lay out.
+ */
+const PACKED = 65535 / 16383;
+const SPREAD = {
+  bird: [0, 0, 0.9981, 0.9998],
+  plants: [0.0025, 0.0025, 0.995, 0.495],
+  props: [-8.996, -8.996, 19.443, 32.477],
+} as const;
+
+function spread(geo: THREE.BufferGeometry, file: keyof typeof SPREAD) {
+  const a = geo.attributes.uv;
+  const [x, y, w, h] = SPREAD[file];
+  const f = new Float32Array(a.count * 2);
+  for (let i = 0; i < a.count; i++) {
+    f[i * 2] = x + a.getX(i) * PACKED * w;
+    f[i * 2 + 1] = y + a.getY(i) * PACKED * h;
+  }
+  geo.setAttribute("uv", new THREE.BufferAttribute(f, 2));
+}
+
+function parts(g: GLTF, file?: keyof typeof SPREAD): Map<string, THREE.BufferGeometry> {
   const out = new Map<string, THREE.BufferGeometry>();
   g.scene.updateMatrixWorld(true);
   g.scene.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
-    // The packer hangs its scaling on a child: the name may be the parent's.
-    let n: THREE.Object3D | null = m;
+    // The packer hangs its scaling on a child without a name, which the loader then
+    // calls mesh_0, mesh_1...: the part's own name is on a node above it.
+    let n: THREE.Object3D | null = m.parent;
     while (n && !n.name) n = n.parent;
     const geo = m.geometry;
     // Whole floats again, with the packer's scale undone.
@@ -103,7 +127,8 @@ function parts(g: GLTF): Map<string, THREE.BufferGeometry> {
       geo.setAttribute(k, new THREE.BufferAttribute(f, a.itemSize));
     }
     geo.applyMatrix4(m.matrixWorld);
-    out.set(n?.name ?? "", geo);
+    if (file) spread(geo, file);
+    out.set(n?.name ?? m.name, geo);
   });
   return out;
 }
@@ -192,7 +217,8 @@ export class Assets {
     if (!skin) throw new Error("no bird");
     for (const x of [tiles, reliefs, noise, puffs, bc, br, leaves]) this.keep(x);
     this.keep((skin as THREE.SkinnedMesh).geometry);
-    const pl = parts(plants);
+    spread((skin as THREE.SkinnedMesh).geometry, "bird");
+    const pl = parts(plants, "plants");
     for (const g of pl.values()) this.keep(g);
     return {
       heights,
@@ -213,8 +239,8 @@ export class Assets {
 
   async rest() {
     const [props, folk] = await Promise.all([
-      this.gltf.loadAsync(`${AT}props.glb`).then(parts),
-      this.gltf.loadAsync(`${AT}folk.glb`).then(parts),
+      this.gltf.loadAsync(`${AT}props.glb`).then((g) => parts(g, "props")),
+      this.gltf.loadAsync(`${AT}folk.glb`).then((g) => parts(g)),
     ]);
     for (const g of [...props.values(), ...folk.values()]) this.keep(g);
     return { props, folk };

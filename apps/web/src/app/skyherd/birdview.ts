@@ -46,7 +46,10 @@ export class BirdView {
           "#include <roughnessmap_fragment>",
           "vec3 rel = texture2D(uRelief, vMapUv).rgb; float roughnessFactor = rel.b;",
         )
-        .replace("#include <normal_fragment_maps>", "normal = bumped(vMapUv, rel.rg * 2. - 1.);")
+        .replace(
+          "#include <normal_fragment_maps>",
+          "normal = bumped(normal, vMapUv, rel.rg * 2. - 1.);",
+        )
         // Light through the thin of the feathers.
         .replace(
           "#include <lights_fragment_end>",

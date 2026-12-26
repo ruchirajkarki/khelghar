@@ -183,6 +183,16 @@ export const GAMES: GameInfo[] = [
     tags: ["coop", "friends", "solo"],
   },
   {
+    slug: "high-pressure",
+    name: "High Pressure",
+    tagline:
+      "A very small firefighter, a very powerful hose. It puts out fires, and it makes you fly.",
+    status: "playable",
+    players: "Solo, a new alarm every night",
+    emoji: "🚒",
+    tags: ["solo", "arcade"],
+  },
+  {
     slug: "chungi",
     name: "Chungi",
     tagline:
@@ -213,6 +223,16 @@ export const GAMES: GameInfo[] = [
     tags: ["coop", "friends", "solo"],
   },
   {
+    slug: "loopwright",
+    name: "Half a Coaster",
+    tagline:
+      "You're in the front car and the track ends just ahead. Draw hills, loops and jumps before the wheels get there.",
+    status: "playable",
+    players: "1 player, with a new ride every day",
+    emoji: "🎢",
+    tags: ["solo", "arcade"],
+  },
+  {
     slug: "mokshapat",
     name: "Mokshapat",
     tagline: "Snakes and ladders as it began: kindness lifts you up, anger pulls you down.",
@@ -220,6 +240,16 @@ export const GAMES: GameInfo[] = [
     players: "2 to 4: with bots, quick play, or friends by code",
     emoji: "🐍",
     tags: ["board", "friends", "solo"],
+  },
+  {
+    slug: "big-little",
+    name: "Big Little",
+    tagline:
+      "Be as small as a beetle or as big as a house, whenever you like, and get a harbour town's stolen treasures back.",
+    status: "playable",
+    players: "1 player, with a new parcel round every day",
+    emoji: "🥾",
+    tags: ["solo", "arcade", "daily"],
   },
   {
     slug: "ludo",
@@ -242,6 +272,16 @@ export const GAMES: GameInfo[] = [
     tags: ["solo", "daily", "puzzle"],
   },
   {
+    slug: "burrowbound",
+    name: "Knockdeep",
+    tagline:
+      "Drive a drilling machine through a small planet, any way you like. Dig out your crew, and mind what you let in behind you.",
+    status: "playable",
+    players: "1 player, with a new planet every day",
+    emoji: "⛏️",
+    tags: ["solo", "arcade", "daily"],
+  },
+  {
     slug: "chiya",
     name: "Chiya Pasal",
     tagline: "Grow a roadside tea stall into a café. Your stoves keep brewing while you're away.",
@@ -261,6 +301,16 @@ export const GAMES: GameInfo[] = [
     tags: ["arcade", "solo", "friends"],
   },
   {
+    slug: "sandhook",
+    name: "Sandhook",
+    tagline:
+      "Hook a beast the size of a ship, ride the dunes behind it on a board, climb aboard and pull the old iron out.",
+    status: "playable",
+    players: "Solo, a new beast to ride every day",
+    emoji: "🪝",
+    tags: ["solo", "arcade"],
+  },
+  {
     slug: "holi",
     name: "Holi Colour Battle",
     tagline: "Two teams, one Kathmandu square, three minutes. Splash colour and cover the ground.",
@@ -268,6 +318,16 @@ export const GAMES: GameInfo[] = [
     players: "2 vs 2 up to 4 vs 4, online or with bots",
     emoji: "🎨",
     tags: ["party", "friends", "solo"],
+  },
+  {
+    slug: "tub-war",
+    name: "Tin Tide",
+    tagline:
+      "A sea battle in a bathtub. Push real waves with your hand and swamp the clockwork pirates.",
+    status: "playable",
+    players: "Solo, with a new battle every day",
+    emoji: "🛁",
+    tags: ["solo", "strategy", "daily"],
   },
   {
     slug: "teahouse-trail",
@@ -349,6 +409,16 @@ export const GAMES: GameInfo[] = [
     tags: ["arcade", "party", "friends", "solo"],
   },
   {
+    slug: "swingback",
+    name: "Swingback",
+    tagline:
+      "Swing hand over hand through a forest on a walking giant's back. Let go as it steps and fly twice as far.",
+    status: "playable",
+    players: "Solo, with a new crossing every day",
+    emoji: "🐒",
+    tags: ["solo", "arcade"],
+  },
+  {
     slug: "chariot-pull",
     name: "Chariot Pull",
     tagline:
@@ -367,6 +437,16 @@ export const GAMES: GameInfo[] = [
     players: "Solo with a daily safari, or compare albums with friends",
     emoji: "🦏",
     tags: ["solo", "friends", "daily", "casual"],
+  },
+  {
+    slug: "slipaway",
+    name: "Slipaway",
+    tagline:
+      "You're an octopus, breaking out of the aquarium. Pour through gaps, cross the ceiling, and be a very good coral when the torch comes round.",
+    status: "playable",
+    players: "1 player: one night, eight rooms, and an errand every day",
+    emoji: "🐙",
+    tags: ["solo", "daily", "casual"],
   },
   {
     slug: "yatra",
@@ -399,6 +479,26 @@ export const GAMES: GameInfo[] = [
     tags: ["solo", "arcade", "strategy"],
   },
   {
+    slug: "nova-shift",
+    name: "Nova Shift",
+    tagline:
+      "One room, four ways to be in it. Fold down to a line or unfold into 4D, and the same place has a different way out.",
+    status: "playable",
+    players: "1 player, 18 rooms so far",
+    emoji: "✴️",
+    tags: ["solo", "puzzle"],
+  },
+  {
+    slug: "scrapheart",
+    name: "Scrapheart",
+    tagline:
+      "You're a magnetic heart in a scrapyard. Pull in junk and it becomes your body: a car door for a shield, a crane hook for a fist. Then fight the others for theirs.",
+    status: "playable",
+    players: "1 player, with a new challenge every day",
+    emoji: "🧲",
+    tags: ["solo", "arcade"],
+  },
+  {
     slug: "first-contact",
     name: "First Contact",
     tagline:
@@ -427,19 +527,29 @@ export const isPlayable = (slug: string) => PLAYABLE.has(slug);
  */
 export const COUNTED_AT_START: ReadonlySet<string> = new Set([
   "akshar",
+  "burrowbound",
+  "big-little",
   "chiya",
   "chungi",
   "echolight",
   "first-contact",
   "foldlands",
   "five-of-me",
+  "high-pressure",
   "khukuri-kingdoms",
   "legion-claim",
+  "loopwright",
+  "nova-shift",
   "party-line",
   "pottery",
   "skyherd",
+  "swingback",
+  "slipaway",
+  "sandhook",
+  "scrapheart",
   "teahouse-trail",
   "tihar-lights",
+  "tub-war",
   "wobblekin",
   "yatra",
 ]);

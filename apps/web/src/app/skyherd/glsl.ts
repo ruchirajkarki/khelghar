@@ -110,11 +110,10 @@ type Program = { uniforms: object; fragmentShader: string; vertexShader: string 
 
 /** Cotangent frame from the screen, so meshes needn't carry tangents. */
 export const BUMP = /* glsl */ `
-vec3 bumped(vec2 uv, vec2 xy) {
+vec3 bumped(vec3 N, vec2 uv, vec2 xy) {
   vec3 p = -vViewPosition;
   vec3 q0 = dFdx(p), q1 = dFdy(p);
   vec2 s0 = dFdx(uv), s1 = dFdy(uv);
-  vec3 N = normal;
   vec3 a = cross(q1, N), b = cross(N, q0);
   vec3 T = a * s0.x + b * s1.x, B = a * s0.y + b * s1.y;
   float k = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-12));

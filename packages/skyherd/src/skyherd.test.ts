@@ -312,7 +312,7 @@ describe("thunder, thieves and the hungry wind", () => {
     for (let i = 0; i < 2400 && !g.over; i++) {
       Object.assign(c, { x: h.x, z: h.z, pour: 2, swallowed: 0, water: 14 });
       h.belly.length = 0;
-      if (h.mood === "swallow") h.mood = "chase";
+      if ((h.mood as string) === "swallow") h.mood = "chase";
       g.step(REST);
     }
     expect(g.over).toBe("won");

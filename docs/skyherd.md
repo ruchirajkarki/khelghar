@@ -76,8 +76,6 @@ The numbers that make herding work, found by watching the simulated players:
 
 A flight is announced on the page with a `skyherd` event and the stage with `skyherd-stage`, so a browser check can fly through the real controls and read what a frame costs (`stage.cost`). Nothing on the site listens.
 
-NUMBERS
-
 ## Art and sound
 
 Everything is built by the scripts in `apps/web/scripts/art/skyherd`:
@@ -88,12 +86,17 @@ out=../../../../public/models/skyherd
 $run valley.py $out; $run noise.py $out; $run puffs.py $out
 $run ground.py raw; $run bird.py raw; $run props.py raw; $run pack.py raw $out
 $run sounds.py recordings ../../../../public/audio/skyherd ../../../../src/app/skyherd/sprite.ts previews
+$run beds.py ../../../../public/audio ../../../../src/app/skyherd/sprite.ts
+node thumb.mjs bird.json; $run thumb.py bird.json $out/bird-colour-2k.webp ../../../../public/art/skyherd/thumb.webp
 ```
 
 - `valley.py` lays the valley out along the river, wears it down with rain (520,000 drops) and cuts lakes, terraces, building sites and the ravine. A change moves the ground under every flight: run the tests.
 - `bird.py`: after the bearded vulture, with an eagle's fingered wings. Every flight feather and covert is its own piece on the wing bones.
 - `props.py`: buildings, mills, masts, the airship, rocks, trees, people and animals. Buildings and rocks wear the tiling surfaces of `ground.py` (CC0 photographs from Poly Haven).
 - `sounds.py`: CC0 recordings from freesound.org; it checks each page's licence before fetching, prints the loudness of every effect and what is left of it on a phone speaker, and can write previews.
+- `beds.py`: the first full run of `sounds.py` stopped after five backgrounds, before it wrote `sprite.ts`. This works out where every take lies in `effects.mp3` (and checks the silence between them), and makes the other six backgrounds from recordings already on the site, the game's own bell and a hum made in code. Running `sounds.py` to the end replaces all of it.
+- `thumb.mjs`, `thumb.py`: the home page picture, drawn from the packed bird without a browser.
+- `pack.py` packs uv into 14 bits, stretched over the range each file uses, and the models have no pictures of their own to carry that range. `SPREAD` in `assets.ts` puts it back: after a rebuild that changes the uv layout of the bird, plants or props, work those numbers out again.
 
 ## Saves
 
