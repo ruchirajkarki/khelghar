@@ -5,10 +5,11 @@
  * path obeys that world. Built from the list of rooms, so it grows when rooms are added.
  */
 
-import { isOpen, LEVELS, reached, type Save, type World } from "@khelghar/nova-shift";
+import type { Save, World } from "@khelghar/nova-shift";
 import { type ReactNode, useEffect, useRef } from "react";
 import { NovaCut, StarMark } from "./marks";
 import { RING } from "./panels";
+import { isOpen, LEVELS, reached } from "./rooms";
 import { shardPoints } from "./shard";
 import { WORLDS } from "./words";
 

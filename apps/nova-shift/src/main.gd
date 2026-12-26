@@ -32,6 +32,10 @@ func _ready() -> void:
 	get_tree().root.size_changed.connect(_scale)
 	_scale()
 	WarmUp.new(world.rig)
+	Game.loaded.connect(func() -> void:
+		if screen is MenuScreen:
+			open_menu())
+	Page.tell("ready")
 	open_menu()
 
 
@@ -85,6 +89,9 @@ func open_map() -> void:
 
 
 func open_room(i: int) -> void:
+	# In a page on a phone a room needs the whole screen, or the stick ends up below the edge.
+	if Page.framed and Settings.touch and not Page.full:
+		fill()
 	_swap(RoomScreen.new(self, Game.rooms[i], i))
 
 
@@ -139,10 +146,15 @@ func can_fill() -> bool:
 
 
 func is_full() -> bool:
+	if Page.framed:
+		return Page.full
 	return DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 
 
 func fill() -> void:
+	if Page.framed:
+		Page.tell("fill")
+		return
 	DisplayServer.window_set_mode(
 		DisplayServer.WINDOW_MODE_WINDOWED if is_full() else DisplayServer.WINDOW_MODE_FULLSCREEN
 	)

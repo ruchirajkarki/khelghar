@@ -2,19 +2,12 @@
 
 /** The way in: the title, over a room where Nova goes through all four dimensions and back. */
 
-import {
-  act,
-  begin,
-  buildRoom,
-  LEVELS,
-  MENU_ROOM,
-  MENU_WALK,
-  type Save,
-} from "@khelghar/nova-shift";
+import { act, begin, buildRoom, MENU_ROOM, MENU_WALK, type Save } from "@khelghar/nova-shift";
 import dynamic from "next/dynamic";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import type { Quality } from "./look";
 import { MAIN, ROW, walkRows } from "./panels";
+import { LEVELS } from "./rooms";
 import { Show } from "./show";
 import { NO_WEBGL } from "./words";
 

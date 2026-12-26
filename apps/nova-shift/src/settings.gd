@@ -73,6 +73,7 @@ func save() -> void:
 	file.save(FILE)
 	apply()
 	changed.emit()
+	Page.tell("sound", sound)
 
 
 func level() -> int:

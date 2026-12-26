@@ -132,9 +132,13 @@ func hush() -> void:
 	_voice.stop()
 
 
+## An app or a page that isn't on screen makes no sound.
+func rest(away: bool) -> void:
+	AudioServer.set_bus_mute(0, away or not Settings.sound)
+
+
 func _notification(what: int) -> void:
-	# An app that isn't on screen makes no sound.
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		AudioServer.set_bus_mute(0, true)
+		rest(true)
 	elif what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
-		AudioServer.set_bus_mute(0, not Settings.sound)
+		rest(false)

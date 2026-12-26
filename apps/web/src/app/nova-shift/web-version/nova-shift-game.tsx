@@ -1,15 +1,6 @@
 "use client";
 
-import {
-  isOpen,
-  isSave,
-  LEVELS,
-  newSave,
-  type Result,
-  reached,
-  record,
-  type Save,
-} from "@khelghar/nova-shift";
+import { isSave, newSave, type Result, record, type Save } from "@khelghar/nova-shift";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useGameStage, useImmersiveStage } from "@/components/game-stage";
 import { useTheme } from "@/components/theme/theme-provider";
@@ -20,6 +11,7 @@ import { guessLevel, type Level, QUALITY } from "./look";
 import { MainMenu, type Page } from "./main-menu";
 import { HowPanel, SettingsPanel } from "./panels";
 import { RoomPlay } from "./room-play";
+import { isOpen, LEVELS, reached } from "./rooms";
 import { CALM } from "./score";
 import { readSettings, type Settings, writeSettings } from "./settings";
 import { Sound } from "./sound";

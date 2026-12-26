@@ -62,6 +62,8 @@ export interface Save {
   scenes: string[];
   /** The room he was last in. */
   last: string | null;
+  /** Free play in the Godot version: a bit for each light found, and the people met. */
+  free?: { lights: number; met: string[] };
 }
 
 export const newSave = (): Save => ({ version: 1, done: {}, scenes: [], last: null });

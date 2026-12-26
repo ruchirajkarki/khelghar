@@ -16,6 +16,7 @@ config/icon="res://icon.png"
 
 [autoload]
 
+Page="*res://src/page.gd"
 Settings="*res://src/settings.gd"
 Game="*res://src/game.gd"
 Sound="*res://src/sound.gd"

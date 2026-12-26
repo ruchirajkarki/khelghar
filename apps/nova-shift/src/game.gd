@@ -1,7 +1,8 @@
 extends Node
 ## The rooms, and how far the player has got.
 
-signal saved
+## The page around the game brought its save, after the game had started.
+signal loaded
 
 const FILE := "user://save.json"
 
@@ -34,7 +35,11 @@ func _ready() -> void:
 	free_room.world = 4
 	free_room.title = "All of it"
 	free_room.shape(free_data)
-	if FileAccess.file_exists(FILE):
+	if Page.framed:
+		Page.loaded.connect(func(save_: Variant) -> void:
+			read(save_)
+			loaded.emit())
+	elif FileAccess.file_exists(FILE):
 		read(JSON.parse_string(FileAccess.get_file_as_string(FILE)))
 
 
@@ -70,11 +75,13 @@ func to_save() -> Dictionary:
 
 
 func save() -> void:
+	if Page.framed:
+		Page.tell("save", to_save())
+		return
 	var file := FileAccess.open(FILE, FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(to_save()))
 		file.close()
-	saved.emit()
 
 
 func forget() -> void:

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { GamePage } from "@/components/game-page";
 import { NovaShiftLoader } from "./nova-shift-loader";
+// The first web version, drawn with Three.js. To bring it back, use this line in place of
+// the one above. Saves work in both.
+// import { NovaShiftLoader } from "./web-version/nova-shift-loader";
 
 export const metadata: Metadata = {
   title: "Nova Shift",

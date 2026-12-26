@@ -13,7 +13,6 @@ import {
   gateShut,
   hasTime,
   hint,
-  LEVELS,
   movesForStar,
   POWER_OF,
   type Result,
@@ -38,6 +37,7 @@ import type { Quality } from "./look";
 import { FoldMark, StarMark } from "./marks";
 import { DimLadder, PowerButton, Slider, Stick } from "./pad";
 import { type Page, PauseMenu } from "./pause-menu";
+import { LEVELS } from "./rooms";
 import { Show } from "./show";
 import type { Sound } from "./sound";
 import { HOW, NO_WEBGL, sayHint, sayNo } from "./words";
