@@ -208,7 +208,7 @@ export function Slider({
           <span
             // biome-ignore lint/suspicious/noArrayIndexKey: a layer is its number
             key={`layer-${i + 1}`}
-            className="relative block h-5 w-full"
+            className="relative block h-5 w-full [@media(max-height:480px)]:h-4"
             style={{ transform: "perspective(120px) rotateX(38deg)" }}
           >
             <span

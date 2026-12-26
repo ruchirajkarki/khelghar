@@ -35,14 +35,16 @@ export interface Quality {
   ratio: number;
   shadow: number;
   bloom: boolean;
+  /** Edge smoothing while the glow is on. */
+  samples: number;
   dust: number;
   /** Shadows thrown by Nova's own light. */
   lamp: boolean;
 }
 export const QUALITY: Record<Level, Quality> = {
-  low: { ratio: 1.25, shadow: 512, bloom: false, dust: 90, lamp: false },
-  medium: { ratio: 1.75, shadow: 1024, bloom: true, dust: 200, lamp: false },
-  high: { ratio: 2, shadow: 2048, bloom: true, dust: 340, lamp: true },
+  low: { ratio: 1.25, shadow: 512, bloom: false, samples: 0, dust: 90, lamp: false },
+  medium: { ratio: 1.75, shadow: 1024, bloom: true, samples: 2, dust: 200, lamp: false },
+  high: { ratio: 2, shadow: 2048, bloom: true, samples: 4, dust: 340, lamp: true },
 };
 
 export function guessLevel(): Level {

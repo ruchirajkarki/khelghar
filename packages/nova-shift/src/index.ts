@@ -1,4 +1,5 @@
 export * from "./levels";
+export * from "./menu";
 export * from "./play";
 export * from "./room";
 export * from "./rules";

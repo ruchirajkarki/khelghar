@@ -1,7 +1,7 @@
 /**
  * The music: one tune for the whole game, played live from the notes below.
  *
- * On the Line you hear only its first note. In the Flat the melody that note belongs to,
+ * On the Line you hear only its first note, in the tune's own rhythm. In the Flat the melody that note belongs to,
  * in the Deep its chords and bass, and in the Open the tune and a copy of itself, a little
  * apart. Everything always runs; a shift only changes how much of it you hear. The powers
  * bend it: Pause holds the note, Flip turns the melody upside down, Turn swings it round
@@ -139,8 +139,10 @@ export class Score {
   constructor(
     private readonly tone: Tone,
     out: ToneModule.InputNode,
+    /** On a phone: a shorter hall, which is most of the work. */
+    light = false,
   ) {
-    const hall = new tone.Reverb({ decay: 7, preDelay: 0.03, wet: 1 });
+    const hall = new tone.Reverb({ decay: light ? 3.2 : 7, preDelay: 0.03, wet: 1 });
     const hallLevel = new tone.Gain(0.5).connect(out);
     hall.connect(hallLevel);
     const dry = new tone.Gain(0.8).connect(out);
@@ -221,7 +223,7 @@ export class Score {
     const beat = () => 60 / transport.bpm.value;
     const pitch = (midi: number) => tone.Frequency(midi, "midi").toFrequency();
 
-    const id = transport.scheduleRepeat((time) => {
+    const playBar = (time: number) => {
       const { boss, flipped, held, dim, thin } = this.mood;
       if (held) return;
       const at = boss ? this.bar % 4 : this.bar % BARS;
@@ -230,7 +232,19 @@ export class Score {
       const b = beat();
       // Small, slow changes in touch keep the loop from sounding like one.
       const touch = () => 0.5 + Math.random() * 0.18;
-      bell.triggerAttackRelease(pitch(note(0)), b * 2, time, touch());
+      if (dim === 1) {
+        // One note, but it already has the rhythm of the tune it belongs to.
+        let from = 0;
+        for (const [, beats] of TUNE[at]) {
+          bell.triggerAttackRelease(
+            pitch(note(0)),
+            beats * b,
+            time + from * b,
+            from ? touch() * 0.75 : touch(),
+          );
+          from += beats;
+        }
+      } else bell.triggerAttackRelease(pitch(note(0)), b * 2, time, touch());
       if (this.bar % 2 === 0)
         bell.triggerAttackRelease(pitch(note(0) - 12), b * 2, time + b * 2, 0.26);
       let when = 0;
@@ -283,6 +297,13 @@ export class Score {
             time + i * b,
             i ? 0.4 : 0.7,
           );
+    };
+    const id = transport.scheduleRepeat((time) => {
+      try {
+        playBar(time);
+      } catch {
+        // A page that stood still for a moment asks for two bars at once. One is enough.
+      }
     }, "1m");
 
     this.stopAll = () => {

@@ -67,9 +67,10 @@ export class Assets {
         scene.traverse((o) => {
           const mesh = o as THREE.Mesh;
           if (!mesh.isMesh) return;
-          let n: THREE.Object3D | null = mesh;
+          // The packer puts each piece's name on the node above; the loader calls the mesh itself "mesh_3".
+          let n: THREE.Object3D | null = mesh.parent;
           while (n && !n.name) n = n.parent;
-          out.set((n?.name ?? "").replace(/_\d+$/, ""), unpack(mesh));
+          out.set(n?.name ?? "", unpack(mesh));
           mesh.geometry.dispose();
         });
         return out;

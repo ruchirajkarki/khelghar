@@ -8,6 +8,7 @@
 import { isOpen, LEVELS, reached, type Save, type World } from "@khelghar/nova-shift";
 import { type ReactNode, useEffect, useRef } from "react";
 import { NovaCut, StarMark } from "./marks";
+import { RING } from "./panels";
 import { shardPoints } from "./shard";
 import { WORLDS } from "./words";
 
@@ -150,11 +151,13 @@ export function JourneyMap({
   save,
   onOpen,
   onScene,
+  onMenu,
   scenes,
 }: {
   save: Save;
   onOpen: (index: number) => void;
   onScene: (scene: "flat" | "deep" | "open" | "end") => void;
+  onMenu: () => void;
   scenes: readonly string[];
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -171,7 +174,14 @@ export function JourneyMap({
 
   return (
     <div className="absolute inset-0 z-10 flex flex-col bg-[#0b0c0a] text-[#e9e6da]">
-      <p className="z-10 flex shrink-0 items-baseline justify-between gap-3 border-b border-[#e9e6da]/15 px-4 py-2.5 text-sm">
+      <p className="z-10 flex shrink-0 items-center justify-between gap-3 border-b border-[#e9e6da]/15 pt-[env(safe-area-inset-top)] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] text-sm">
+        <button
+          type="button"
+          onClick={onMenu}
+          className={`min-h-11 rounded-md px-2.5 text-base font-medium text-[#ffdcae] hover:bg-[#e9e6da]/10 ${RING}`}
+        >
+          Menu
+        </button>
         <span>
           {done} of {LEVELS.length} map pieces
         </span>

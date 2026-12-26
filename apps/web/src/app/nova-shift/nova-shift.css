@@ -42,3 +42,35 @@
     animation: none;
   }
 }
+/* Dark enough under the menu's words, and clear over the room. */
+.ns-shade {
+  background: linear-gradient(
+    to bottom,
+    rgb(11 12 10 / 0.72),
+    rgb(11 12 10 / 0) 30%,
+    rgb(11 12 10 / 0) 48%,
+    rgb(11 12 10 / 0.88) 72%
+  );
+}
+.ns-shade[data-side="true"] {
+  background: linear-gradient(
+    to right,
+    rgb(11 12 10 / 0.86),
+    rgb(11 12 10 / 0.6) 26rem,
+    transparent 40rem
+  );
+}
+.ns-shade[data-open="true"] {
+  background: rgb(11 12 10 / 0.86);
+}
+.ns-shade[data-side="true"][data-open="true"] {
+  background: linear-gradient(to right, rgb(11 12 10 / 0.94) 28rem, rgb(11 12 10 / 0.35) 42rem);
+}
+/* A held finger is a move here, never a selection or a callout. */
+.ns-game {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}

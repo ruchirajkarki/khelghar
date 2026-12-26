@@ -23,7 +23,7 @@ assuming something exists.
 | The Deep | Off the page, The slit, The room turns                                   | The Locksmith (small)                             |
 | The Open | Something passing through, The closed box, Between                       | The Drifter (small)                               |
 
-Also in: all four powers, peeking, undo, stars, hints that light up when you are stuck, a story line before every room,
+Also in: the main menu, a pause menu, settings and how to play, all four powers, peeking, undo, stars, hints that light up when you are stuck, a story line before every room,
 four comic scenes, the scrolling map, the music and the sound effects, saving to the account.
 
 Not in yet: the Folded King, the Watcher, the Builder and the last choice; the Follower, the Press, the Weathervane, the
@@ -38,6 +38,11 @@ Nest, the Sieve and the Echo; free play, co-op, bonus rooms in 5D and up, genera
   stage with every shift and power back, so nobody can get stuck.
 - **Moves for a star** are the best there is plus 15 percent. The third star counts shifts and powers together.
 - **Q and E** go through the layers. The down arrow, or the stick pulled down, waits a beat.
+- **The main menu comes first,** also the first time. Behind it Nova walks through all four dimensions and back
+  (`packages/nova-shift/src/menu.ts`), with the whole tune playing. Asked for by the owner on 26 December 2026.
+- **On the Line the one note has the tune's rhythm,** so the first rooms don't sound as if the music were missing.
+- **On a phone, playing means full screen.** The picture starts at medium and gets lighter by itself when it runs slower
+  than about 40 a second: first fewer pixels, then no glow. The settings can fix it at one level.
 - **Something outside the slice** is hidden, except the way out and the keys, which leave a faint mark.
 
 ### Code map
@@ -53,6 +58,8 @@ Nest, the Sieve and the Echo; free play, co-op, bonus rooms in 5D and up, genera
 | `.../room-scene.tsx`                          | The canvas. `slabs.ts`, `things.ts`, `nova-body.ts`, `space.ts` and `camera.ts` are its parts |
 | `.../room-play.tsx`, `pad.tsx`, `controls.ts` | A room being played: undo, hints, stick, swipe, slider, keys                                  |
 | `.../journey-map.tsx`, `comic.tsx`            | The map and the scenes, drawn as SVG                                                          |
+| `.../main-menu.tsx`, `pause-menu.tsx`         | The way in, and the menu over a room. `panels.tsx` has the settings and how to play           |
+| `.../settings.ts`                             | Music, effects, picture and vibration, kept in the browser                                    |
 | `.../score.ts`, `sound.ts`                    | The tune as notes, and the effects                                                            |
 | `apps/web/scripts/art/nova-shift/sounds.py`   | Makes every effect from sums, no recordings                                                   |
 
@@ -359,7 +366,7 @@ The idea is two thumbs and nothing to learn twice. The left thumb is where Nova 
 
 **[Decided]** The game teaches the dimensions, by playing and not by reading.
 
-- **You wake as Nova, a spark on a line.** No menu lesson, no text. There is left and there is right, and you find both.
+- **You wake as Nova, a spark on a line.** No lesson, no text. There is left and there is right, and you find both.
 - **Then something you can't pass.** The 2D switch lights up for the first time.
 - **Every dimension opens the same way:** a small room of its own and a hint of one line, such as "a flat
   world has no near or far".
