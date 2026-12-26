@@ -105,7 +105,7 @@ stays in every wall. You can come back and choose again.
 - **Winning is a way through, not a kill.** No guardian dies. Each one breaks open, and the opening is the door to the
   next world.
 - **An echo.** The first room of a new world still shows that opening behind you, glowing.
-- Generated levels (see 7.8) can't each have a line written by hand. They share short chapters instead.
+- Generated levels (see 7.9) can't each have a line written by hand. They share short chapters instead.
 
 The idea of worlds with fewer dimensions goes back to Flatland, Edwin Abbott's 1884 book. The characters, places
 and words here are our own.
@@ -220,6 +220,7 @@ the pinhole and the locked box were talked through with the owner.
 | Key in a slit  | You can see it in 3D but are too wide to reach it              | Go flat to pick it up                                        |
 | Door           | Its lock hangs outside the 2D slice                            | Be in 3D to reach it                                         |
 | Gate           | Opens and closes to a steady beat                              | Count the beat, or pause time                                |
+| Gravity switch | Turns the pull over for the whole room when touched            | Decide which way up you want to be before you touch it       |
 | Sliding block  | Moves back and forth, in or out of your way                    | Follow it, or freeze it where it helps                       |
 | Crossing shape | Enters your slice and leaves again, one step for each of yours | Time your move by counting                                   |
 | Locked box     | Closed on every side in 3D                                     | Step along the fourth axis until it is gone, walk, step back |
@@ -423,7 +424,7 @@ and asks for every power, a last exam in everything the player has learned. Winn
 
 Two guardians ask for powers from different dimensions at once: the Folded King wants Flip and Pause, the Watcher wants
 Turn and Flip. With one power button for each dimension, the player has to drop a dimension, use the power and come back.
-That can be the best part of the fight, or too fiddly. See question 12 in 11.2, and try it early.
+That can be the best part of the fight, or too fiddly. See question 11 in 11.2, and try it early.
 
 ### 7.4 Rewards
 
@@ -557,15 +558,59 @@ are play money: they are earned, never bought or cashed out for real money.
 - **A new chapter is a small release of its own:** a name, an idea, about five levels, a small boss and a few lines of
   story.
 
-**[Proposed, for later]** The first 50 rooms are made by hand. After that, the ordinary rooms of a chapter are generated
-from rules, as Foldlands does for its daily maps ([foldlands.md](foldlands.md)). Small bosses are still made by hand.
+### 7.9 Procedural level generation
 
-- A generator builds a room around chosen ideas, such as a slit and a locked box.
-- The solver throws away rooms that can't be solved, or that can be won without those ideas.
-- It sorts the rest by difficulty: fewest switches, fewest moves, how many ideas, how many wrong turns.
-- How people do on the first 50 shows whether that sorting matches what feels hard.
+**[Decided]** Most of the levels on the way to 1000 are put together by the game's own tools, from pieces made by hand.
 
-### 7.9 Free play
+- **Building blocks.** A level is assembled from small handmade pieces: a gate, a moving block, a gravity switch, a slice
+  wall. In time there are a few hundred of them.
+- **Rules for each chapter.** The rules say which pieces fit together and how many kinds a level may use. Early chapters
+  mix two kinds, later ones mix four.
+- **A solver bot plays every level.** If it can be beaten, the level is kept. If not, the generator shuffles the pieces
+  and tries again.
+- **Special levels stay handmade:** every boss, small and big.
+
+The craft moves from drawing rooms to designing pieces and the rules for joining them. A good piece is a sentence, a
+level is a paragraph, and the chapter's rules are the grammar.
+
+**[Proposed] What a piece is**
+
+- A small block of space with one clear job, drawn with the same care as a handmade room, since players will see it often.
+- It has marked openings on its sides, along every axis it uses, so the generator knows what can join to what.
+- It carries tags: which dimension it asks for, which power, how hard it is, and which pieces it goes well or badly with.
+- It comes with its own small test: the solver shows what it takes to get through the piece alone.
+
+**[Proposed] How a level is made**
+
+1. **Take the chapter's brief:** its idea, its kinds of pieces, how many switches, how hard.
+2. **Lay the way first.** Start from the solution, a path from start to goal that needs the chapter's idea, and place
+   pieces along it. Building around an answer gives far fewer dead rooms than shuffling at random.
+3. **Add what misleads:** a side platform, a tempting wrong shift. Nothing that traps the player.
+4. **Send in the bot.** It finds the shortest way, and then looks for cheats: a way through that skips the idea.
+5. **Score it:** switches, moves, ideas, wrong turns. Put it in its place on the chapter's curve (7.6).
+6. **Dress it** in the chapter's look, light and music.
+
+**[Proposed] Beatable isn't the same as good.** The bot can prove that a level works. It can't tell whether it is worth
+playing. So a level is also thrown away if:
+
+- it can be solved without the chapter's idea, or by walking straight to the goal;
+- it is a near copy of one already kept;
+- the same few steps repeat, or long stretches ask for nothing;
+- part of the room is never needed and doesn't even tempt.
+
+Then a person plays what is left and picks the best. Make many, keep few.
+
+**[Proposed] When and where it runs**
+
+- **Before release, never while someone plays.** The generator runs on our side and the chosen levels are saved as ordinary
+  level files. Everyone gets the same levels, stars can be compared, and no phone has to run the solver to make a room.
+- **Every level remembers its seed and its pieces,** so it can be made again, or found if a piece turns out to have a fault.
+- **The first 50 are made by hand,** using the same pieces. That tests the pieces on real players before the generator
+  leans on them, and shows whether its idea of "hard" matches theirs.
+- Foldlands already makes its daily maps with a generator and a solver ([foldlands.md](foldlands.md)), so start by reading
+  how it does it.
+
+### 7.10 Free play
 
 **[Decided]** A separate mode beside the levels: one big open world where you can go anywhere and switch to any
 dimension. You start from a big world map.
@@ -587,7 +632,7 @@ dimension. You start from a big world map.
 One thing to settle: if free play opens after the first big boss and allows every dimension, players meet 4D long before
 its gentle lessons. Either it opens with only the dimensions Nova has reached, or it opens later.
 
-### 7.10 Co-op, after launch
+### 7.11 Co-op, after launch
 
 **[Decided]** The game launches as single player. A co-op mode for two players is planned after launch.
 
@@ -882,6 +927,8 @@ your body doesn't get thinner.
 **[Decided]** A solver tries every move and every switch. Now that there are powers, it has to try those too. It proves that each level can be solved and finds the
 fewest switches.
 
+It is also the bot that plays the generated levels (7.9).
+
 **[Proposed]** Checks for every level, run as tests:
 
 - It can be solved within its switch limit.
@@ -922,11 +969,10 @@ rough room for each power and see whether it is fun.
 5. Do the art direction in section 8 and the map in 7.5 match the picture in the owner's head?
 6. Are the key in a slit and the 3D-only lock wanted?
 7. Do hints cost a star? How many are free, and what does an extra one cost?
-8. When does free play open, and with which dimensions? See 7.9.
+8. When does free play open, and with which dimensions? See 7.10.
 9. In co-op, does a beat pass when both players have moved, or whenever either does?
-10. Generating the 1000 levels from rules (7.8). To be designed later, once the first 50 are played.
-11. Which keys move through the layers in 4D on a computer? Q and E are proposed.
-12. Is it right that a power works only in its own dimension? The single button suggests it, and it makes combining powers
+10. Which keys move through the layers in 4D on a computer? Q and E are proposed.
+11. Is it right that a power works only in its own dimension? The single button suggests it, and it makes combining powers
     cost switches, so late rooms may need more than three.
-13. Moving along axes 5 to 8 in bonus rooms.
-14. React Three Fiber or plain Three.js.
+12. Moving along axes 5 to 8 in bonus rooms.
+13. React Three Fiber or plain Three.js.
