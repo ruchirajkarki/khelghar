@@ -1,0 +1,645 @@
+{
+  "rooms": [
+    {
+      "id": "ahead",
+      "world": 1,
+      "name": "Ahead",
+      "story": "There was a line, and on the line there was a light. The light was called Nova.",
+      "nudge": "A door ahead, and something small behind you. On a line, behind is a place too.",
+      "boss": "",
+      "par": { "moves": 17, "shifts": 0, "powers": 0 },
+      "size": [19, 1, 1, 1],
+      "dims": [1],
+      "stages": [
+        {
+          "at": [7, 0, 0, 0],
+          "dim": 1,
+          "powers": [0, 0, 0, 0],
+          "goal": [17, 0, 0, 0],
+          "shifts": 0,
+          "walls": [],
+          "gates": [],
+          "lights": [],
+          "balls": [],
+          "keys": [{ "path": [[2, 0, 0, 0]], "stay": 1 }],
+          "doors": [{ "from": [12, 0, 0, 0], "to": [12, 0, 0, 0], "key": 0 }],
+          "cycle": 1
+        }
+      ]
+    },
+    {
+      "id": "count",
+      "world": 1,
+      "name": "Count with it",
+      "story": "Something up ahead was opening and closing, like breathing.",
+      "nudge": "The gates only move when you do. Waiting is a move as well.",
+      "boss": "",
+      "par": { "moves": 17, "shifts": 0, "powers": 0 },
+      "size": [21, 1, 1, 1],
+      "dims": [1],
+      "stages": [
+        {
+          "at": [1, 0, 0, 0],
+          "dim": 1,
+          "powers": [0, 0, 0, 0],
+          "goal": [19, 0, 0, 0],
+          "shifts": 0,
+          "walls": [],
+          "gates": [
+            { "from": [6, 0, 0, 0], "to": [6, 0, 0, 0], "beat": "###.." },
+            { "from": [14, 0, 0, 0], "to": [14, 0, 0, 0], "beat": "..###" }
+          ],
+          "lights": [],
+          "balls": [],
+          "keys": [],
+          "doors": [],
+          "cycle": 5
+        }
+      ]
+    },
+    {
+      "id": "hold-still",
+      "world": 1,
+      "name": "Hold still",
+      "story": "A light that wasn't his burned on the line. When it blinked, he held his breath, and so did everything else.",
+      "nudge": "It is never dark for long enough. Unless you hold the moment.",
+      "boss": "",
+      "par": { "moves": 13, "shifts": 0, "powers": 1 },
+      "size": [19, 1, 1, 1],
+      "dims": [1],
+      "stages": [
+        {
+          "at": [2, 0, 0, 0],
+          "dim": 1,
+          "powers": [3, 0, 0, 0],
+          "goal": [16, 0, 0, 0],
+          "shifts": 0,
+          "walls": [],
+          "gates": [],
+          "lights": [
+            { "at": 9, "length": 1, "speed": 0, "every": 5, "glow": "###..", "reach": 19 }
+          ],
+          "balls": [],
+          "keys": [],
+          "doors": [],
+          "cycle": 5
+        }
+      ]
+    },
+    {
+      "id": "blinker",
+      "world": 1,
+      "name": "The Blinker",
+      "story": "At the end of the line sat something that had never let anyone by. It blinked at him, slowly.",
+      "nudge": "Its light goes dark for a moment as it flies. Hold it there, and walk through.",
+      "boss": "small",
+      "par": { "moves": 19, "shifts": 0, "powers": 2 },
+      "size": [24, 1, 1, 1],
+      "dims": [1],
+      "stages": [
+        {
+          "at": [1, 0, 0, 0],
+          "dim": 1,
+          "powers": [3, 0, 0, 0],
+          "goal": [21, 0, 0, 0],
+          "shifts": 0,
+          "walls": [{ "from": [23, 0, 0, 0], "to": [23, 0, 0, 0], "look": "guardian" }],
+          "gates": [],
+          "lights": [
+            { "at": 21, "length": 2, "speed": -1, "every": 14, "glow": "##.", "reach": 21 }
+          ],
+          "balls": [],
+          "keys": [],
+          "doors": [],
+          "cycle": 14
+        }
+      ]
+    },
+    {
+      "id": "keeper",
+      "world": 1,
+      "name": "The Keeper of the Line",
+      "story": "“There is no more line,” said the Keeper, and filled all of it. “There is only here. Stay.”",
+      "nudge": "Hold a pulse while it is dark, walk through it, and touch the crack. Three times.",
+      "boss": "big",
+      "par": { "moves": 52, "shifts": 0, "powers": 6 },
+      "size": [26, 1, 1, 1],
+      "dims": [1],
+      "stages": [
+        {
+          "at": [1, 0, 0, 0],
+          "dim": 1,
+          "powers": [3, 0, 0, 0],
+          "goal": [20, 0, 0, 0],
+          "shifts": 0,
+          "walls": [{ "from": [21, 0, 0, 0], "to": [25, 0, 0, 0], "look": "guardian" }],
+          "gates": [],
+          "lights": [
+            { "at": 20, "length": 2, "speed": -1, "every": 14, "glow": "##.", "reach": 20 }
+          ],
+          "balls": [],
+          "keys": [],
+          "doors": [],
+          "cycle": 14
+        },
+        {
+          "at": [1, 0, 0, 0],
+          "dim": 1,
+          "powers": [3, 0, 0, 0],
+          "goal": [18, 0, 0, 0],
+          "shifts": 0,
+          "walls": [{ "from": [19, 0, 0, 0], "to": [25, 0, 0, 0], "look": "guardian" }],
+          "gates": [],
+          "lights": [
+            { "at": 18, "length": 2, "speed": -1, "every": 11, "glow": "##.", "reach": 18 }
+          ],
+          "balls": [],
+          "keys": [],
+          "doors": [],
+          "cycle": 11
+        },
+        {
+          "at": [1, 0, 0, 0],
+          "dim": 1,
+          "powers": [3, 0, 0, 0],
+          "goal": [16, 0, 0, 0],
+          "shifts": 0,
+          "walls": [{ "from": [17, 0, 0, 0], "to": [25, 0, 0, 0], "look": "guardian" }],
+          "gates": [],
+          "lights": [
+            { "at": 16, "length": 3, "speed": -2, "every": 6, "glow": "##..", "reach": 18 }
+          ],
+          "balls": [],
+          "keys": [],
+          "doors": [],
+          "cycle": 6
+        }
+      ]
+    },
+    {
+      "id": "up",
+      "world": 2,
+      "name": "There is an up",
+      "story": "The line had split, and through the split came a direction he had no word for.",
+      "nudge": "On the line this wall goes on for ever. It only has to end in one direction.",
+      "boss": "",
+      "par": { "moves": 15, "shifts": 1, "powers": 0 },
+      "size": [19, 9, 1, 1],
+      "dims": [1, 2],
+      "stages": [
+        {
+          "at": [1, 2, 0, 0],
+          "dim": 1,
+          "powers": [0, 0, 0, 0],
+          "goal": [17, 2, 0, 0],
+          "shifts": 3,
+          "walls": [
+            { "from": [0, 0, 0, 0], "to": [18, 0, 0, 0], "look": "stone" },
+            { "from": [5, 1, 0, 0], "to": [12, 1, 0, 0], "look": "stone" },
+            { "from": [7, 1, 0, 0], "to": [11, 2, 0, 0], "look": "stone" },
+            { "from": [8, 1, 0, 0], "to": [9, 3, 0, 0], "look": "stone" }
+          ],
+          "gates": [],
+          "lights": [],
+          "balls": [],
+          "keys": [],
+          "doors": [],
+          "cycle": 1
+        }
+      ]
+    },
+    {
+      "id": "thin",
+      "world": 2,
+      "name": "Thinner than a door",
+      "story": "Someone had left a hole in the wall, far too small for anyone with an up.",
+      "nudge": "You are three cells tall here. On a line you are only one. Stand level with the hole first.",
+      "boss": "",
+      "par": { "moves": 17, "shifts": 1, "powers": 0 },
+      "size": [21, 9, 1, 1],
+      "dims": [1, 2],
+      "stages": [
+        {
+          "at": [1, 2, 0, 0],
+          "dim": 2,
+          "powers": [0, 0, 0, 0],
+          "goal": [19, 4, 0, 0],
+          "shifts": 4,
+          "walls": [
+            { "from": [0, 0, 0, 0], "to": [20, 0, 0, 0], "look": "stone" },
+            { "from": [4, 1, 0, 0], "to": [9, 1, 0, 0], "look": "stone" },
+            { "from": [5, 1, 0, 0], "to": [9, 2, 0, 0], "look": "stone" },
+            { "from": [10, 1, 0, 0], "to": [10, 3, 0, 0], "look": "glass" },
+            { "from": [10, 5, 0, 0], "to": [10, 8, 0, 0], "look": "glass" },
+            { "from": [17, 1, 0, 0], "to": [20, 1, 0, 0], "look": "stone" }
+          ],
+          "gates": [],
+          "lights": [],
+          "balls": [],
+          "keys": [],
+          "doors": [],
+          "cycle": 1
+        }
+      ]
+    },
+    {
+      "id": "no-down",
+      "world": 2,
+      "name": "A line has no down",
+      "story": "The flat ones never went near the edge. “It is down there,” they whispered. “Down.”",
+      "nudge": "Falling needs an up and a down. You know a place that has neither.",
+      "boss": "",
+      "par": { "moves": 19, "shifts": 2, "powers": 0 },
+      "size": [23, 9, 1, 1],
+      "dims": [1, 2],
+      "stages": [
+        {
+          "at": [1, 3, 0, 0],
+          "dim": 2,
+          "powers": [0, 0, 0, 0],
+          "goal": [21, 6, 0, 0],
+          "shifts": 4,
+          "walls": [
+            { "from": [0, 0, 0, 0], "to": [6, 1, 0, 0], "look": "stone" },
+            { "from": [15, 0, 0, 0], "to": [22, 1, 0, 0], "look": "stone" },
+            { "from": [18, 2, 0, 0], "to": [22, 2, 0, 0], "look": "stone" },
+            { "from": [19, 3, 0, 0], "to": [22, 3, 0, 0], "look": "stone" }
+          ],
+          "gates": [],
+          "lights": [],
+          "balls": [],
+          "keys": [],
+          "doors": [],
+          "cycle": 1
+        }
+      ]
+    },
+    {
+      "id": "ceiling",
+      "world": 2,
+      "name": "The other floor",
+      "story": "He looked up for so long that up began to look like down.",
+      "nudge": "The way is blocked along the floor. This room has another one.",
+      "boss": "",
+      "par": { "moves": 17, "shifts": 0, "powers": 3 },
+      "size": [21, 12, 1, 1],
+      "dims": [2],
+      "stages": [
+        {
+          "at": [1, 2, 0, 0],
+          "dim": 2,
+          "powers": [0, 5, 0, 0],
+          "goal": [19, 9, 0, 0],
+          "shifts": 0,
+          "walls": [
+            { "from": [0, 0, 0, 0], "to": [20, 0, 0, 0], "look": "stone" },
+            { "from": [0, 11, 0, 0], "to": [20, 11, 0, 0], "look": "stone" },
+            { "from": [7, 1, 0, 0], "to": [8, 6, 0, 0], "look": "stone" },
+            { "from": [13, 5, 0, 0], "to": [14, 10, 0, 0], "look": "stone" }
+          ],
+          "gates": [],
+          "lights": [],
+          "balls": [],
+          "keys": [],
+          "doors": [],
+          "cycle": 1
+        }
+      ]
+    },
+    {
+      "id": "hedge",
+      "world": 2,
+      "name": "The Hedge",
+      "story": "The Hedge had grown across the whole world, and it was proud that nothing had ever got through. It had one hole, and kept moving it.",
+      "nudge": "The hole comes back to the same places. Be a line, be level with it, and wait.",
+      "boss": "small",
+      "par": { "moves": 22, "shifts": 2, "powers": 0 },
+      "size": [23, 12, 1, 1],
+      "dims": [1, 2],
+      "stages": [
+        {
+          "at": [1, 2, 0, 0],
+          "dim": 2,
+          "powers": [0, 0, 0, 0],
+          "goal": [21, 5, 0, 0],
+          "shifts": 4,
+          "walls": [
+            { "from": [0, 0, 0, 0], "to": [22, 0, 0, 0], "look": "stone" },
+            { "from": [4, 1, 0, 0], "to": [11, 1, 0, 0], "look": "stone" },
+            { "from": [5, 1, 0, 0], "to": [11, 2, 0, 0], "look": "stone" },
+            { "from": [8, 3, 0, 0], "to": [11, 3, 0, 0], "look": "stone" },
+            { "from": [9, 4, 0, 0], "to": [11, 4, 0, 0], "look": "stone" },
+            { "from": [12, 1, 0, 0], "to": [12, 3, 0, 0], "look": "guardian" },
+            { "from": [12, 5, 0, 0], "to": [12, 5, 0, 0], "look": "guardian" },
+            { "from": [12, 7, 0, 0], "to": [12, 11, 0, 0], "look": "guardian" },
+            { "from": [19, 1, 0, 0], "to": [22, 1, 0, 0], "look": "stone" },
+            { "from": [20, 1, 0, 0], "to": [22, 2, 0, 0], "look": "stone" }
+          ],
+          "gates": [
+            { "from": [12, 4, 0, 0], "to": [12, 4, 0, 0], "beat": "..######" },
+            { "from": [12, 6, 0, 0], "to": [12, 6, 0, 0], "beat": "####..##" }
+          ],
+          "lights": [],
+          "balls": [],
+          "keys": [],
+          "doors": [],
+          "cycle": 8
+        }
+      ]
+    },
+    {
+      "id": "off-the-page",
+      "world": 3,
+      "name": "Off the page",
+      "story": "“That wall has no way round,” said the flat ones, and they were right. Then Nova leaned out of the page.",
+      "nudge": "The wall is as tall as the world. Nobody said how deep it is.",
+      "boss": "",
+      "par": { "moves": 20, "shifts": 1, "powers": 0 },
+      "size": [17, 6, 11, 1],
+      "dims": [2, 3],
+      "stages": [
+        {
+          "at": [2, 2, 3, 0],
+          "dim": 2,
+          "powers": [0, 0, 0, 0],
+          "goal": [14, 2, 3, 0],
+          "shifts": 3,
+          "walls": [
+            { "from": [0, 0, 0, 0], "to": [16, 0, 10, 0], "look": "stone" },
+            { "from": [8, 1, 0, 0], "to": [8, 5, 6, 0], "look": "stone" }
+          ],
+          "gates": [],
+          "lights": [],
+          "balls": [],
+          "keys": [],
+          "doors": [],
+          "cycle": 1
+        }
+      ]
+    },
+    {
+      "id": "slit",
+      "world": 3,
+      "name": "The slit",
+      "story": "Light came through the wall in one thin blade. He had been that thin once.",
+      "nudge": "A flat thing has no thickness at all. Line up with the slit before you fold.",
+      "boss": "",
+      "par": { "moves": 19, "shifts": 2, "powers": 0 },
+      "size": [17, 6, 11, 1],
+      "dims": [2, 3],
+      "stages": [
+        {
+          "at": [2, 2, 3, 0],
+          "dim": 3,
+          "powers": [0, 0, 0, 0],
+          "goal": [14, 2, 2, 0],
+          "shifts": 4,
+          "walls": [
+            { "from": [0, 0, 0, 0], "to": [16, 0, 10, 0], "look": "stone" },
+            { "from": [8, 1, 0, 0], "to": [8, 5, 6, 0], "look": "glass" },
+            { "from": [8, 1, 8, 0], "to": [8, 5, 10, 0], "look": "glass" }
+          ],
+          "gates": [],
+          "lights": [],
+          "balls": [],
+          "keys": [],
+          "doors": [],
+          "cycle": 1
+        }
+      ]
+    },
+    {
+      "id": "turn",
+      "world": 3,
+      "name": "The room turns",
+      "story": "The slit was there, but it faced the wrong way. So he took hold of the room.",
+      "nudge": "Going flat keeps your left and right. Turn the room, and left and right are somewhere else.",
+      "boss": "",
+      "par": { "moves": 18, "shifts": 2, "powers": 1 },
+      "size": [13, 6, 15, 1],
+      "dims": [2, 3],
+      "stages": [
+        {
+          "at": [3, 2, 12, 0],
+          "dim": 3,
+          "powers": [0, 0, 6, 0],
+          "goal": [3, 2, 2, 0],
+          "shifts": 4,
+          "walls": [
+            { "from": [0, 0, 0, 0], "to": [12, 0, 14, 0], "look": "stone" },
+            { "from": [0, 1, 7, 0], "to": [7, 5, 7, 0], "look": "glass" },
+            { "from": [9, 1, 7, 0], "to": [12, 5, 7, 0], "look": "glass" }
+          ],
+          "gates": [],
+          "lights": [],
+          "balls": [],
+          "keys": [],
+          "doors": [],
+          "cycle": 1
+        }
+      ]
+    },
+    {
+      "id": "locksmith",
+      "world": 3,
+      "name": "The Locksmith",
+      "story": "The Locksmith had one key, and carried it from slit to slit so that nobody would find it in the same place twice.",
+      "nudge": "It always goes the same way round. Pick a slit, go flat, and be there when it comes.",
+      "boss": "small",
+      "par": { "moves": 33, "shifts": 2, "powers": 0 },
+      "size": [19, 6, 13, 1],
+      "dims": [2, 3],
+      "stages": [
+        {
+          "at": [2, 2, 10, 0],
+          "dim": 3,
+          "powers": [0, 0, 0, 0],
+          "goal": [16, 2, 3, 0],
+          "shifts": 4,
+          "walls": [
+            { "from": [0, 0, 0, 0], "to": [18, 0, 12, 0], "look": "stone" },
+            { "from": [6, 1, 0, 0], "to": [9, 5, 2, 0], "look": "glass" },
+            { "from": [6, 1, 4, 0], "to": [9, 5, 5, 0], "look": "glass" },
+            { "from": [6, 1, 7, 0], "to": [9, 5, 8, 0], "look": "glass" },
+            { "from": [10, 1, 0, 0], "to": [10, 5, 8, 0], "look": "guardian" },
+            { "from": [10, 1, 12, 0], "to": [10, 5, 12, 0], "look": "stone" }
+          ],
+          "gates": [],
+          "lights": [],
+          "balls": [],
+          "keys": [{ "path": [[8, 2, 3, 0], [8, 2, 6, 0]], "stay": 9 }],
+          "doors": [{ "from": [10, 1, 9, 0], "to": [10, 5, 11, 0], "key": 0 }],
+          "cycle": 18
+        }
+      ]
+    },
+    {
+      "id": "passing",
+      "world": 4,
+      "name": "Something passing through",
+      "story": "It hung there, round and perfect. He pushed, not left or right or up, and it shrank.",
+      "nudge": "You see one layer of it. Move along the hidden way until this layer misses it.",
+      "boss": "",
+      "par": { "moves": 18, "shifts": 1, "powers": 0 },
+      "size": [19, 9, 7, 9],
+      "dims": [3, 4],
+      "stages": [
+        {
+          "at": [2, 2, 3, 1],
+          "dim": 3,
+          "powers": [0, 0, 0, 0],
+          "goal": [16, 2, 3, 7],
+          "shifts": 3,
+          "walls": [{ "from": [0, 0, 0, 0], "to": [18, 0, 6, 8], "look": "stone" }],
+          "gates": [],
+          "lights": [],
+          "balls": [{ "at": [9, 4, 3], "r": 3.4, "drift": [1], "moving": false }],
+          "keys": [],
+          "doors": [],
+          "cycle": 1
+        }
+      ]
+    },
+    {
+      "id": "box",
+      "world": 4,
+      "name": "The closed box",
+      "story": "Four walls, a floor and a lid, and Nova inside. “Now stay,” said a voice. It sounded almost kind.",
+      "nudge": "It is shut on every side you can see. Walk the way you can't, and look again.",
+      "boss": "",
+      "par": { "moves": 16, "shifts": 1, "powers": 0 },
+      "size": [19, 9, 9, 7],
+      "dims": [3, 4],
+      "stages": [
+        {
+          "at": [4, 2, 4, 1],
+          "dim": 3,
+          "powers": [0, 0, 0, 0],
+          "goal": [15, 2, 4, 1],
+          "shifts": 3,
+          "walls": [
+            { "from": [0, 0, 0, 0], "to": [18, 0, 8, 6], "look": "stone" },
+            { "from": [1, 1, 1, 0], "to": [1, 5, 7, 2], "look": "glass" },
+            { "from": [7, 1, 1, 0], "to": [7, 5, 7, 2], "look": "glass" },
+            { "from": [2, 1, 1, 0], "to": [6, 5, 1, 2], "look": "glass" },
+            { "from": [2, 1, 7, 0], "to": [6, 5, 7, 2], "look": "glass" },
+            { "from": [2, 5, 2, 0], "to": [6, 5, 6, 2], "look": "glass" },
+            { "from": [11, 1, 0, 3], "to": [11, 8, 8, 6], "look": "stone" }
+          ],
+          "gates": [],
+          "lights": [],
+          "balls": [],
+          "keys": [],
+          "doors": [],
+          "cycle": 1
+        }
+      ]
+    },
+    {
+      "id": "between",
+      "world": 4,
+      "name": "Between",
+      "story": "Between one layer and the next there was a gap as wide as nothing. That was nearly wide enough.",
+      "nudge": "In 4D you fill three layers at once. Phase, and you fill only one.",
+      "boss": "",
+      "par": { "moves": 17, "shifts": 0, "powers": 1 },
+      "size": [19, 7, 7, 9],
+      "dims": [4],
+      "stages": [
+        {
+          "at": [2, 2, 3, 2],
+          "dim": 4,
+          "powers": [0, 0, 0, 2],
+          "goal": [16, 2, 3, 6],
+          "shifts": 0,
+          "walls": [
+            { "from": [0, 0, 0, 0], "to": [18, 0, 6, 8], "look": "stone" },
+            { "from": [6, 1, 0, 0], "to": [6, 6, 6, 3], "look": "glass" },
+            { "from": [6, 1, 0, 5], "to": [6, 6, 6, 8], "look": "glass" },
+            { "from": [12, 1, 0, 0], "to": [12, 6, 6, 5], "look": "glass" },
+            { "from": [12, 1, 0, 7], "to": [12, 6, 6, 8], "look": "glass" }
+          ],
+          "gates": [],
+          "lights": [],
+          "balls": [],
+          "keys": [],
+          "doors": [],
+          "cycle": 1
+        }
+      ]
+    },
+    {
+      "id": "drifter",
+      "world": 4,
+      "name": "The Drifter",
+      "story": "The Drifter had never held still long enough to be asked its name. It swelled, and shrank, and swelled.",
+      "nudge": "It swings from one end of the hidden way to the other. Be at the end it has just left.",
+      "boss": "small",
+      "par": { "moves": 22, "shifts": 1, "powers": 0 },
+      "size": [21, 9, 7, 9],
+      "dims": [3, 4],
+      "stages": [
+        {
+          "at": [2, 2, 3, 4],
+          "dim": 3,
+          "powers": [0, 0, 0, 0],
+          "goal": [18, 2, 3, 4],
+          "shifts": 4,
+          "walls": [{ "from": [0, 0, 0, 0], "to": [20, 0, 6, 8], "look": "stone" }],
+          "gates": [],
+          "lights": [],
+          "balls": [
+            {
+              "at": [10, 4, 3],
+              "r": 3.4,
+              "drift": [4, 3, 2, 1, 1, 1, 1, 2, 3, 4, 5, 6, 7, 7, 7, 7, 6, 5],
+              "moving": true
+            }
+          ],
+          "keys": [],
+          "doors": [],
+          "cycle": 18
+        }
+      ]
+    }
+  ],
+  "menu": {
+    "id": "menu",
+    "world": 3,
+    "name": "",
+    "story": "",
+    "nudge": "",
+    "boss": "",
+    "par": { "moves": 0, "shifts": 0, "powers": 0 },
+    "size": [17, 9, 11, 7],
+    "dims": [1, 2, 3, 4],
+    "stages": [
+      {
+        "at": [2, 2, 6, 3],
+        "dim": 1,
+        "powers": [0, 0, 0, 0],
+        "goal": [14, 6, 1, 3],
+        "shifts": 99,
+        "walls": [
+          { "from": [0, 0, 0, 0], "to": [16, 0, 10, 6], "look": "stone" },
+          { "from": [6, 1, 0, 0], "to": [16, 1, 2, 6], "look": "stone" },
+          { "from": [9, 2, 0, 0], "to": [16, 2, 2, 6], "look": "stone" },
+          { "from": [12, 3, 0, 0], "to": [16, 4, 2, 6], "look": "stone" },
+          { "from": [0, 1, 0, 0], "to": [1, 6, 1, 6], "look": "stone" },
+          { "from": [15, 1, 8, 0], "to": [16, 2, 10, 6], "look": "stone" },
+          { "from": [3, 1, 0, 5], "to": [3, 5, 3, 6], "look": "glass" }
+        ],
+        "gates": [],
+        "lights": [],
+        "balls": [],
+        "keys": [],
+        "doors": [],
+        "cycle": 1
+      }
+    ],
+    "walk": [
+      0, 0, 0, 12, 0, 0, 0, 13, 2, 0, 0, 0, 3, 3, 14, 4, 4, 1, 1, 1, 5, 5, 2, 13, 1, 1, 1, 12, 1, 1,
+      1, 11
+    ]
+  }
+}

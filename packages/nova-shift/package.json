@@ -11,6 +11,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "par": "pnpm --dir ../../apps/game-server exec tsx ../../packages/nova-shift/scripts/par.ts",
+    "godot": "pnpm --dir ../../apps/game-server exec tsx ../../packages/nova-shift/scripts/godot.ts",
     "mutate": "stryker run ../../stryker.config.mjs"
   },
   "devDependencies": {
