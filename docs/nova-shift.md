@@ -40,27 +40,31 @@ Not in yet: co-op, bonus rooms in 5D and up, generated levels, and coins for hin
 - **The main menu comes first,** also the first time. Behind it Nova walks through all four dimensions and back
   (`packages/nova-shift/src/menu.ts`), with the whole tune playing. Asked for by the owner on 26 December 2026.
 - **On the Line the one note has the tune's rhythm,** so the first rooms don't sound as if the music were missing.
-- **On a phone, playing means full screen.** The picture starts at medium and gets lighter by itself when it runs slower
-  than about 40 a second: first fewer pixels, then no glow. The settings can fix it at one level.
+- **On a phone, playing means full screen.** The picture starts at medium and drops to fewer pixels by itself when it runs
+  slower than about 45 a second. The settings can fix it at one level.
 - **Something outside the slice** is hidden, except the way out and the keys, which leave a faint mark.
 
 ### Code map
 
-| Part                                          | What it does                                                                                  |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `packages/nova-shift/src/room.ts`             | What a room is made of, and how the short form in `levels.ts` is filled in                    |
-| `.../rules.ts`                                | One act in, the next state out: steps, shifts, powers, beats, what catches him                |
-| `.../solver.ts`                               | The best way through (`solveRoom`), and every place he can get to (`survey`)                  |
-| `.../levels.ts`                               | The rooms and their stories. `pnpm par` prints what the solver finds                          |
-| `.../play.ts`                                 | Stars, hints, the save                                                                        |
-| `apps/web/src/app/nova-shift/show.ts`         | What is drawn right now, easing towards what the rules say                                    |
-| `.../room-scene.tsx`                          | The canvas. `slabs.ts`, `things.ts`, `nova-body.ts`, `space.ts` and `camera.ts` are its parts |
-| `.../room-play.tsx`, `pad.tsx`, `controls.ts` | A room being played: undo, hints, stick, swipe, slider, keys                                  |
-| `.../journey-map.tsx`, `comic.tsx`            | The map and the scenes, drawn as SVG                                                          |
-| `.../main-menu.tsx`, `pause-menu.tsx`         | The way in, and the menu over a room. `panels.tsx` has the settings and how to play           |
-| `.../settings.ts`                             | Music, effects, picture and vibration, kept in the browser                                    |
-| `.../score.ts`, `sound.ts`                    | The tune as notes, and the effects                                                            |
-| `apps/web/scripts/art/nova-shift/sounds.py`   | Makes every effect from sums, no recordings                                                   |
+What plays on the site is the Godot app below, in a frame. The parts under `web-version/` are the first web version, kept
+whole but switched off: one commented line in `apps/web/src/app/nova-shift/page.tsx` brings it back. It shows only the
+rooms it has pictures for (`web-version/rooms.ts`), and reads the same save.
+
+| Part                                              | What it does                                                                                  |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `packages/nova-shift/src/room.ts`                 | What a room is made of, and how the short form in `levels.ts` is filled in                    |
+| `.../rules.ts`                                    | One act in, the next state out: steps, shifts, powers, beats, what catches him                |
+| `.../solver.ts`                                   | The best way through (`solveRoom`), and every place he can get to (`survey`)                  |
+| `.../levels.ts`                                   | The rooms and their stories. `pnpm par` prints what the solver finds                          |
+| `.../play.ts`                                     | Stars, hints, the save                                                                        |
+| `apps/web/src/app/nova-shift/web-version/show.ts` | What is drawn right now, easing towards what the rules say                                    |
+| `.../room-scene.tsx`                              | The canvas. `slabs.ts`, `things.ts`, `nova-body.ts`, `space.ts` and `camera.ts` are its parts |
+| `.../room-play.tsx`, `pad.tsx`, `controls.ts`     | A room being played: undo, hints, stick, swipe, slider, keys                                  |
+| `.../journey-map.tsx`, `comic.tsx`                | The map and the scenes, drawn as SVG                                                          |
+| `.../main-menu.tsx`, `pause-menu.tsx`             | The way in, and the menu over a room. `panels.tsx` has the settings and how to play           |
+| `.../settings.ts`                                 | Music, effects, picture and vibration, kept in the browser                                    |
+| `.../score.ts`, `sound.ts`                        | The tune as notes, and the effects                                                            |
+| `apps/web/scripts/art/nova-shift/sounds.py`       | Makes every effect from sums, no recordings                                                   |
 
 **To add a room:** write it in `levels.ts` with an `id` that will never change, say in `needs` what it is about, run
 `pnpm par`, copy the numbers into `par`, and run the tests. They fail if it can't be done, if `par` isn't the best, if it can
@@ -68,7 +72,7 @@ be done without what it `needs`, if it leaves nothing to spare, or if there is a
 
 ### The Godot app
 
-`apps/nova-shift` is the same game in Godot 4.7, as an Android app and later as the browser version. The rules and rooms
+`apps/nova-shift` is the game in Godot 4.7, as an Android app and as the browser version on the site. The rules and rooms
 are still written and proven here in `packages/nova-shift`; `pnpm godot` in that package writes them to
 `apps/nova-shift/data/rooms.json`, together with walks that check the GDScript rules act for act.
 
@@ -87,8 +91,11 @@ are still written and proven here in `packages/nova-shift`; `pnpm godot` in that
   steps only and never into something that would catch him. A tap on Nova waits a beat.
 - **Tests:** `tests/run.gd` (rules and rooms), `tests/hints.gd`, `tests/hands.tscn` (buttons and screens),
   `tests/speed.tscn` (time for each picture), `tests/shots.tscn` (screenshots).
-- **Builds:** `nova-shift-app.yml` builds both versions and puts them on the branch `builds/nova-shift`. It uses the
-  smaller engine that `nova-shift-engine.yml` builds from Godot's source.
+- **On the site:** `nova-shift-frame.tsx` shows `apps/web/public/godot/nova-shift/` in a frame. The page keeps the save,
+  the sound switch and full screen, and the two talk through `src/page.gd` on the game's side.
+- **Builds:** `nova-shift-app.yml` builds everything and puts it on the branch `builds/nova-shift`: the Android app, a
+  smaller one, and the browser version in `web/`. The smaller two run on the engine that `nova-shift-engine.yml` builds
+  from Godot's source. To renew the game on the site, copy that `web/` folder to `apps/web/public/godot/nova-shift/`.
 
 ## 1. High concept
 

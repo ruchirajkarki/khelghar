@@ -19,6 +19,7 @@ Full product plan (games, rules, progression): https://claude.ai/artifact/Rc5JDT
 ```
 apps/web/            Next.js site; one route per game (/baghchal, /rmcs, /langur-burja, /draw-guess, /akshar, /mask-dance, /antakshari, ...)
 apps/admin/          the admin app for staff (Next.js, its own address and sign-in)
+apps/nova-shift/     Nova Shift in Godot (GDScript): the Android app and the browser build that /nova-shift shows in a frame; docs/nova-shift.md
 apps/game-server/    Colyseus 0.18 server; one room per online game under src/rooms/<game>, registered one line each in src/rooms/index.ts
 packages/<game>/     pure TypeScript rules per game, with tests (no rendering, no network)
 packages/platform/   shared by the site and admin app: database, accounts and roles, game catalogue, game access

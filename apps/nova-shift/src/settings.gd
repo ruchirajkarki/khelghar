@@ -42,7 +42,7 @@ var tap := false
 func _ready() -> void:
 	touch = DisplayServer.is_touchscreen_available()
 	if OS.has_feature("web"):
-		touch = JavaScriptBridge.eval("matchMedia('(pointer: coarse)').matches", true) == true
+		touch = Page.is_true("matchMedia('(pointer: coarse)').matches")
 	if OS.has_environment("NOVA_TOUCH"):
 		touch = true
 	var file := ConfigFile.new()

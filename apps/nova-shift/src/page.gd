@@ -14,10 +14,15 @@ var _hear: JavaScriptObject
 func _ready() -> void:
 	if not OS.has_feature("web"):
 		return
-	framed = JavaScriptBridge.eval("window.parent !== window", true) == true
+	framed = is_true("window.parent !== window")
 	if framed:
 		_hear = JavaScriptBridge.create_callback(_heard)
 		JavaScriptBridge.get_interface("window").addEventListener("message", _hear)
+
+
+## The bridge hands a yes back as a number, which is never equal to true.
+func is_true(js: String) -> bool:
+	return JavaScriptBridge.eval("Number(%s)" % js, true) == 1
 
 
 func tell(what: String, data: Variant = null) -> void:
