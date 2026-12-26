@@ -44,6 +44,8 @@ var _stick := Stick.new()
 var _power := PowerButton.new()
 var _slider := LayerSlider.new()
 var _wait: Button
+## Darkens the picture under the words, wherever the floor happens to be.
+var _under := TextureRect.new()
 var _story: Label
 var _how: Label
 var _note: Label
@@ -113,6 +115,18 @@ func _init(m: Node, i: int) -> void:
 		_wait.add_theme_stylebox_override("normal", edge)
 	add_child(_wait)
 
+	var fade := GradientTexture2D.new()
+	fade.gradient = Gradient.new()
+	fade.gradient.colors = PackedColorArray([Color(Ui.INK, 0), Color(Ui.INK, 0.88)])
+	fade.gradient.offsets = PackedFloat32Array([0, 0.45])
+	fade.fill_to = Vector2(0, 1)
+	fade.width = 4
+	fade.height = 64
+	_under.texture = fade
+	_under.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_under.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_under)
+	move_child(_under, _area.get_index() + 1)
 	_story = Ui.shadow(Ui.heading(room.story, 19))
 	_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_story.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -352,6 +366,7 @@ func _refresh() -> void:
 	var fresh := state.moves < 4 and playing
 	_story.visible = fresh
 	_how.visible = fresh and _how.text != ""
+	_under.visible = fresh
 	_mood()
 	_lay_out()
 
@@ -459,6 +474,8 @@ func _place_words() -> void:
 	_story.size = Vector2(wide, 0)
 	y -= _story.get_line_count() * 27
 	_story.position = Vector2(x, y)
+	_under.position = Vector2(0, y - 40)
+	_under.size = Vector2(size.x, size.y - _under.position.y)
 
 
 func _process(delta: float) -> void:

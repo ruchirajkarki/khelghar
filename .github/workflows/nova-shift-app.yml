@@ -69,11 +69,14 @@ jobs:
           sed -i "s/^version\/code=.*/version\/code=$GITHUB_RUN_NUMBER/" export_presets.cfg
       - name: Put the game's own smaller engine in
         # From nova-shift-engine.yml. Only the engine itself changes: the rest of the Android
-        # template stays Godot's own.
+        # template stays Godot's own. Without that branch the full engine does the same job.
         run: |
           at=~/.local/share/godot/export_templates/${GODOT/-/.}
-          git clone -q --depth 1 -b builds/nova-shift-engine \
-            "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/engine"
+          if ! git clone -q --depth 1 -b builds/nova-shift-engine \
+            "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/engine"; then
+            echo "::notice::No small engine yet, so this is the full one"
+            exit 0
+          fi
           cd "$RUNNER_TEMP/engine"
           mkdir -p lib/arm64-v8a && cp libgodot_android.so lib/arm64-v8a
           zip -9 "$at/android_release.apk" lib/arm64-v8a/libgodot_android.so
