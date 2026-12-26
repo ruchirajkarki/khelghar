@@ -83,7 +83,6 @@ One row per play in `game_play` (`packages/platform/src/db/game-play-schema.ts`,
 | Sandhook                                                | a ride starts                                                      | the browser                                                                        |
 | Knockdeep (`burrowbound`)                               | the first drive of a visit (`countVisit()`)                        | the browser                                                                        |
 | Big Little                                              | the first chapter or round of a visit (`countVisit()`)             | the browser                                                                        |
-| Nova Shift                                              | the first step of a visit (`countVisit()`)                         | the browser                                                                        |
 | Scrapheart                                              | the first fight of a visit (`countVisit()`)                        | the browser                                                                        |
 | Chiya Pasal, Teahouse Trail, Yatra                      | the first thing done on a visit, walking included (`countVisit()`) | the browser                                                                        |
 

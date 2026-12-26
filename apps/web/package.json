@@ -70,14 +70,10 @@
     "@khelghar/map-pin": "workspace:*",
     "@khelghar/khukuri-kingdoms": "workspace:*",
     "@khelghar/legion-claim": "workspace:*",
-    "@khelghar/nova-shift": "workspace:*",
     "@khelghar/scrapheart": "workspace:*",
     "@khelghar/first-contact": "workspace:*",
     "@khelghar/yatra": "workspace:*",
-    "@react-three/fiber": "^9.8.2",
-    "howler": "^2.2.4",
-    "three": "^0.187.0",
-    "tone": "^15.1.22"
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
@@ -89,7 +85,6 @@
     "drizzle-kit": "^0.31.11",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
-    "@types/howler": "^2.2.13",
     "@types/three": "^0.187.0"
   }
 }

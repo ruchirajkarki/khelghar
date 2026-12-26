@@ -51,7 +51,6 @@ const nextConfig: NextConfig = {
     "@khelghar/safari",
     "@khelghar/skyherd",
     "@khelghar/slipaway",
-    "@khelghar/nova-shift",
     "@khelghar/scrapheart",
     "@khelghar/echolight",
   ],
