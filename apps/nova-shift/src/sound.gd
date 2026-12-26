@@ -18,6 +18,8 @@ var _effects := {}
 var _pool: Array[AudioStreamPlayer] = []
 var _next := 0
 var _voice := AudioStreamPlayer.new()
+## What to say when the line that is playing ends.
+var _then: Array[String] = []
 var _quick := 0.7
 var _duck := 1.0
 
@@ -46,6 +48,7 @@ func _ready() -> void:
 		add_child(p)
 		_pool.append(p)
 	_voice.bus = "Voice"
+	_voice.finished.connect(_next_line)
 	add_child(_voice)
 	Settings.changed.connect(_volumes)
 	_volumes()
@@ -55,6 +58,8 @@ func _ready() -> void:
 
 func _volumes() -> void:
 	AudioServer.set_bus_mute(0, not Settings.sound)
+	if not Settings.speech:
+		hush()
 	for pair: Array in [["Music", Settings.music], ["Effects", Settings.effects], ["Voice", Settings.voice]]:
 		var bus := AudioServer.get_bus_index(pair[0])
 		AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(0.0001, pair[1])))
@@ -92,7 +97,7 @@ func feel(mood: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	var dt := minf(delta, 0.1)
-	_duck = Look.ease_to(_duck, 0.45 if _voice.playing else 1.0, 4, dt)
+	_duck = Look.ease_to(_duck, 0.35 if _voice.playing else 1.0, 4, dt)
 	for name_: String in LAYERS:
 		var now: float = _levels[name_]
 		var goal: float = _goals[name_] * _duck
@@ -117,10 +122,22 @@ func play(effect: String, volume := 1.0, rate := 1.0, delay := 0.0) -> void:
 	p.play()
 
 
-## Reads a story line aloud, if there is a recording of it: audio/voice/<line>.mp3 or .ogg.
-func say(line: String) -> void:
+func can_speak() -> bool:
+	return DirAccess.dir_exists_absolute("res://audio/voice")
+
+
+## Says a line, if there is a recording of it: audio/voice/<line>.ogg or .mp3. A new line
+## takes over from the one before, unless it asks to wait for it.
+func say(line: String, after := false) -> void:
+	if after and _voice.playing:
+		_then.append(line)
+		return
 	_voice.stop()
-	for kind: String in ["mp3", "ogg"]:
+	if not after:
+		_then.clear()
+	if not Settings.speech or line == "":
+		return
+	for kind: String in ["ogg", "mp3"]:
 		var path := "res://audio/voice/%s.%s" % [line, kind]
 		if ResourceLoader.exists(path):
 			_voice.stream = load(path)
@@ -128,7 +145,17 @@ func say(line: String) -> void:
 			return
 
 
+func speaking() -> bool:
+	return _voice.playing
+
+
+func _next_line() -> void:
+	if _then:
+		say(_then.pop_front(), true)
+
+
 func hush() -> void:
+	_then.clear()
 	_voice.stop()
 
 

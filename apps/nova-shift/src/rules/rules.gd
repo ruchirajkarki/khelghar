@@ -26,7 +26,8 @@ class Outcome:
 	var ok := false
 	var why := ""
 	var state: State
-	## Each one is [name, value]: key, hit, fell, stage, won, shoved, gone, tide.
+	## Each one is [name, value]: key, hit, fell, stage, won, shoved, gone, tide. A hit also
+	## has what did it, and the moment it happened in.
 	var events: Array = []
 
 	func has(what: String) -> bool:
@@ -388,13 +389,56 @@ static func _tick(room: Room, s: State, events: Array, old: State, stepped := tr
 	if landed != NOWHERE:
 		s.at = landed
 	if landed == NOWHERE or _caught(room, s):
-		events.append(["hit", was])
+		events.append(["hit", was, _by(room, s, at, landed), s])
 		var next := _again(room, s.stage, s)
 		next.keys = s.keys
 		return _yes(next, events)
 	if landed.y != was.y:
 		events.append(["fell", absi(landed.y - was.y)])
 	return _settle(room, s, events)
+
+
+## What caught him, for the words and the picture. `s` is the moment it did.
+static func _by(room: Room, s: State, at: Vector4i, landed: Vector4i) -> String:
+	if at == NOWHERE:
+		return "crushed"
+	if landed != NOWHERE:
+		var stage := room.stages[s.stage]
+		for beam in stage.beams:
+			if _seen_by(room, s, beam):
+				return "beam"
+		return "light" if stage.lamps and s.dim == 1 else "ball"
+	return "foe" if s.foe >= 0 and absi(s.foe - s.at.x) <= 2 else "void"
+
+
+## Beats until down turns over by itself, or 0 where it never does.
+static func until_tide(room: Room, s: State) -> int:
+	var tide := room.stages[s.stage].tide
+	if not tide.contains("#"):
+		return 0
+	var n := 1
+	while tide[(s.beat + n) % tide.length()] != "#":
+		n += 1
+	return n + s.held
+
+
+## Where he lands if down turns over while he is right here, or NOWHERE.
+static func thrown_to(room: Room, s: State) -> Vector4i:
+	var over := s.copy()
+	over.fall = -s.fall
+	over.beat = (s.beat + until_tide(room, s) - s.held) % room.stages[s.stage].cycle
+	return _land(room, over, over.at, over.dim, over.turn, over.thin, body_of(over))
+
+
+## The steps that would get him caught right now. Shown before he takes them.
+static func risks(room: Room, s: State) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	if s.won or not (room.stages[s.stage].has_time() or s.foe >= 0):
+		return out
+	for what in choices(room, s):
+		if what <= WAIT and act(room, s, what).has("hit"):
+			out.append(what)
+	return out
 
 
 static func _step(room: Room, state: State, way: int) -> Outcome:

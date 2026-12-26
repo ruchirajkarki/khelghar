@@ -188,6 +188,25 @@ static func shard(seed_: int) -> Mesh:
 	return _surface(Mesh.PRIMITIVE_TRIANGLES, points, leans, index)
 
 
+## A cut stone with six sides, longer below than above.
+static func crystal() -> Mesh:
+	return _once("crystal", func() -> Mesh:
+		var points := PackedVector3Array()
+		var colors := PackedColorArray()
+		var rings := [[0.95, 0.0], [0.42, 0.43], [-0.25, 0.5], [-1.1, 0.0]]
+		for r in 3:
+			for i in 6:
+				var q: Array[Vector3] = []
+				for step: Array in [[r, i], [r, i + 1], [r + 1, i + 1], [r + 1, i]]:
+					var ring: Array = rings[step[0]]
+					var a: float = step[1] * TAU / 6 + 0.25 * sin((step[1] % 6) * 2.4)
+					q.append(Vector3(cos(a) * ring[1], ring[0] + 0.05 * sin((step[1] % 6) * 4.1) * signf(ring[1]), sin(a) * ring[1]))
+				for n: int in [0, 1, 2, 0, 2, 3]:
+					points.append(q[n])
+					colors.append(Color.WHITE)
+		return _facets(points, colors))
+
+
 static func torus(radius: float, thick: float, parts := 64) -> TorusMesh:
 	var t := TorusMesh.new()
 	t.inner_radius = radius - thick

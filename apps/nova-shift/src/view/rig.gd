@@ -62,14 +62,6 @@ func follow(show: Show, dt: float, aspect: float) -> void:
 		low.y = show.at.y - 3
 		high.y = show.at.y + 4
 	var half := tan(deg_to_rad(fov) / 2)
-	if not deep and aspect < 0.9 and not span:
-		# On a narrow screen a long room is followed instead of shrunk to a thread.
-		var long := high[line] - low[line]
-		var seen := long if long <= 21 else 17.0
-		if long > seen:
-			var c := clampf(show.at[line], low[line] + seen / 2, high[line] - seen / 2)
-			low[line] = c - seen / 2
-			high[line] = c + seen / 2
 	_low = _low.lerp(low, k)
 	_high = _high.lerp(high, k)
 

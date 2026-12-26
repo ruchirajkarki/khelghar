@@ -33,6 +33,8 @@ var _walk := PackedInt32Array()
 var _walk_in := 0.0
 var _finger_mark := Finger.new()
 var _won_for := 0.0
+## He has just been caught, and is not back yet.
+var _gone := false
 var _carded := false
 var _over: Control
 
@@ -52,6 +54,7 @@ var _stick := Stick.new()
 var _power := PowerButton.new()
 var _slider := LayerSlider.new()
 var _wait: Button
+var _tide := TideCount.new()
 ## Darkens the picture under the words, wherever the floor happens to be.
 var _under := TextureRect.new()
 var _story: Label
@@ -122,6 +125,7 @@ func _init(m: Node, r: Room, i: int) -> void:
 		edge.set_content_margin_all(13)
 		_wait.add_theme_stylebox_override("normal", edge)
 	add_child(_wait)
+	add_child(_tide)
 
 	var fade := GradientTexture2D.new()
 	fade.gradient = Gradient.new()
@@ -167,6 +171,9 @@ func _ready() -> void:
 	Ui.rise(_story, 0.2)
 	Ui.rise(_how, 0.5)
 	Sound.say("room-%s" % room.id)
+	Sound.say(Words.said_how(room.id), true)
+	if not Words.HOW.has(room.id) and _sideways():
+		Sound.say("sideways", true)
 
 
 func _stage() -> Room.Stage:
@@ -180,7 +187,7 @@ func do(what: int) -> void:
 
 
 func _act(what: int) -> void:
-	if state.won or _over or _demo:
+	if state.won or _over or _demo or show_.lost > 0:
 		return
 	var old := state
 	var o := Rules.act(room, old, what)
@@ -196,6 +203,7 @@ func _act(what: int) -> void:
 	state = o.state
 	_say("")
 	show_.step(o)
+	_gone = show_.lost > 0
 	_sounds(old, what, o)
 	if state.won:
 		_peek(0)
@@ -207,10 +215,9 @@ func _sounds(old: State, what: int, o: Rules.Outcome) -> void:
 	if o.has("hit"):
 		Sound.play("hit")
 		Settings.shake(60)
-		_say(
-			"It caught you. Go to the end of the stack that the red mark is not at, then walk past."
-			if _drifters(0) else "It caught you. Back to where this stage began, with everything you had."
-		)
+		for e: Array in o.events:
+			if e[0] == "hit":
+				_say(Words.CAUGHT[e[2]])
 	elif what == Rules.POWER:
 		Sound.play(PowerButton.NAMES[old.dim - 1])
 		show_.say("power")
@@ -290,7 +297,7 @@ func restart() -> void:
 
 
 func help() -> void:
-	if state.won or _over or _demo:
+	if state.won or _over or _demo or show_.lost > 0:
 		return
 	_walk.clear()
 	_light(false)
@@ -347,6 +354,7 @@ func point(finger: Finger, what: int, times: int) -> void:
 	run.resize(times)
 	run.fill(what)
 	_say(Words.hint(run, state))
+	Sound.say(Words.said_move(what, state))
 	if not Settings.touch:
 		finger.key(Words.KEYS[what], Vector2(size.x / 2, _note_box.position.y - 34))
 	elif what > Rules.SHIFT and what != Rules.POWER:
@@ -427,6 +435,9 @@ func _say(words: String) -> void:
 	_way_on = null
 	_note.text = words
 	_note_box.visible = words != ""
+	var line := Words.said(words) if words != room.nudge else "nudge-" + room.id
+	if line:
+		Sound.say(line)
 	_place_words()
 
 
@@ -475,6 +486,7 @@ func _refresh() -> void:
 	_power.set_to(state.dim, mini(state.powers[state.dim - 1], most), most)
 	# Under the thumb, down is a wait in the first two worlds and a step in the others.
 	_wait.visible = playing and stage.has_time() and (not _stick.visible or state.dim >= 3)
+	_tide.set_to(Rules.until_tide(room, state) if playing and show_.lost <= 0 else 0, _on_solid())
 	_slider.visible = playing and state.dim == 4
 	if _slider.visible:
 		var open := PackedByteArray()
@@ -487,13 +499,25 @@ func _refresh() -> void:
 		_slider.warn(_drifters(state.beat), _drifters(state.beat + 1))
 	elif state.dim != 4:
 		_slider.let_go()
-	var fresh := state.moves < 4 and playing and not _demo
-	_story.visible = fresh
+	var fresh := playing and not _demo and (state.moves < 4 or Sound.speaking() and state.moves < 12)
+	_story.visible = fresh and not _note_box.visible
 	_how.text = Words.how(room.id)
-	_how.visible = fresh and _how.text != ""
+	if _how.text == "" and _sideways():
+		_how.text = "Turn your phone on its side for a closer look."
+	_how.visible = _story.visible and _how.text != ""
 	_under.visible = fresh
 	_mood()
 	_lay_out()
+
+
+## A long room is small on a phone held upright.
+func _sideways() -> bool:
+	return Settings.touch and size.x < size.y and state.dim < 3 and room.size.x > 21
+
+
+## Would he land on something if down turned over here?
+func _on_solid() -> bool:
+	return state.dim == 1 or not _stage().tide or Rules.thrown_to(room, state) != Rules.NOWHERE
 
 
 ## The layers that moving shapes are in at this beat.
@@ -553,6 +577,11 @@ func _lay_out() -> void:
 	_power.position = Vector2(b.x - _power.size.x, b.y - _power.size.y - (6 if low else 18))
 	_wait.reset_size()
 	_wait.position = Vector2(b.x - _wait.size.x, (_power.position.y - 8 if _power.visible else b.y) - _wait.size.y)
+	_tide.reset_size()
+	_tide.position = Vector2(
+		safe.get_center().x - _tide.size.x / 2,
+		size.y * 0.2 + 14 if tall else a.y + (4.0 if low else 14.0)
+	)
 	var rig: Rig = main.world.rig
 	var four := state.dim == 4
 	if tall and Settings.touch:
@@ -564,7 +593,7 @@ func _lay_out() -> void:
 		# The corners belong to the buttons and the middle to the room, which may use all of
 		# the height. A flat room is square, so it stays clear of the thumbs as well.
 		var thumbs := _stick.visible and state.dim == 2
-		rig.top = 0.08
+		rig.top = 0.16 if _tide.visible else 0.08
 		rig.bottom = 0.05 if Settings.touch else 0.12
 		rig.side = 0.17 if thumbs else 0.05
 		rig.push = 0
@@ -605,7 +634,11 @@ func _place_words() -> void:
 
 func _process(delta: float) -> void:
 	_read -= delta
-	if _way_on and _read <= 0:
+	if _gone and show_.lost <= 0:
+		_gone = false
+		_refresh()
+	# The guide finishes the sentence first.
+	if _way_on and _read <= 0 and (_read < -5 or not Sound.speaking()):
 		var by := _way_on
 		_way_on = null
 		_watch(by)
@@ -675,6 +708,7 @@ func _solved(s: Solver) -> void:
 	if _stuck >= STUCK_AFTER:
 		_stuck = 0
 		_light(true)
+		Sound.say("stuck")
 
 
 # The open middle of the picture: swipe for the dimension, or lean the view.

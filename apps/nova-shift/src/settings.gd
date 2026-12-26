@@ -29,6 +29,8 @@ var sound := true
 var music := 0.8
 var effects := 0.8
 var voice := 1.0
+## Whether anyone speaks at all: the storyteller, the guide and the people he meets.
+var speech := true
 ## -1 is automatic.
 var picture := -1
 ## What automatic came down to here.
@@ -51,6 +53,7 @@ func _ready() -> void:
 		music = clampf(file.get_value("sound", "music", music), 0, 1)
 		effects = clampf(file.get_value("sound", "effects", effects), 0, 1)
 		voice = clampf(file.get_value("sound", "voice", voice), 0, 1)
+		speech = file.get_value("sound", "speech", speech)
 		picture = clampi(file.get_value("picture", "level", picture), -1, 2)
 		found = clampi(file.get_value("picture", "found", found), -1, 2)
 		buzz = file.get_value("touch", "buzz", buzz)
@@ -66,6 +69,7 @@ func save() -> void:
 	file.set_value("sound", "music", music)
 	file.set_value("sound", "effects", effects)
 	file.set_value("sound", "voice", voice)
+	file.set_value("sound", "speech", speech)
 	file.set_value("picture", "level", picture)
 	file.set_value("picture", "found", found)
 	file.set_value("touch", "buzz", buzz)

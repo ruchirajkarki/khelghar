@@ -15,11 +15,19 @@ class Goal extends Thing:
 	var _here := 0.0
 	var _line := 0.0
 	var _hidden := false
+	var _real := false
 
-	func _init(stage: Room.Stage, seed_: int, hidden: bool) -> void:
+	func _init(stage: Room.Stage, seed_: int, hidden: bool, real := false) -> void:
 		_at = stage.goal
 		_hidden = hidden
-		_shard = Look.mesh(Shapes.shard(seed_), _shard_look)
+		_real = real
+		if real:
+			_shard_look = Look.material(preload("res://shaders/real_gem.gdshader"), {
+				"around": preload("res://art/real/around.webp"), "tint": Look.MINT,
+			})
+			_ring.hide()
+			_inner.hide()
+		_shard = Look.mesh(Shapes.crystal() if real else Shapes.shard(seed_), _shard_look)
 		for node: Node3D in [_ring, _inner, _shard, _halo]:
 			add_child(node)
 		position = Vector3(_at.x, _at.y, _at.z)
@@ -43,7 +51,9 @@ class Goal extends Thing:
 		_ring.basis = Basis(Vector3.UP, spin) * Basis.from_scale(Vector3(1, s, 1)) * stand
 		_inner.basis = (Basis(Vector3.UP, face + 0.6 + t * 0.4) * Basis(Vector3.RIGHT, t * 0.5)
 			* Basis.from_scale(Vector3.ONE * s) * stand)
-		_shard.basis = Basis.from_euler(Vector3(0.25, face + t * 0.9, 0.1))
+		_shard.basis = Basis.from_euler(Vector3(0.12, face + t * 0.5, 0.1))
+		if _real:
+			_shard.position.y = sin(t * 1.3) * 0.12
 		scale = Vector3.ONE * (1 + show.won * 2.4 if won else 1.0)
 		_ring_look.set_shader_parameter("tint", Color(Look.MINT, _here))
 		_inner_look.set_shader_parameter("tint", Color(Look.MINT, _here * 0.6))

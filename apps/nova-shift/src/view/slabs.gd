@@ -26,6 +26,9 @@ class Slab:
 	var rock: MeshInstance3D
 	var shade: MeshInstance3D
 	var shade_look: ShaderMaterial
+	## Laid from sculpted stones: where its whole wall is, so that folding only cuts it.
+	var laid_at := Vector3.ZERO
+	var real := false
 
 
 const CLEAR := {"glass": 0.3, "door": 0.62, "hatch": 0.5}
@@ -64,6 +67,21 @@ func _init(show: Show) -> void:
 				add_child(pip)
 
 
+## Real stones in place of a block.
+func _build(s: Slab, kind: String) -> void:
+	var size := s.box.to - s.box.from + Vector4i.ONE
+	s.real = true
+	s.look = Look.material(preload("res://shaders/real_stone.gdshader"), {
+		"skin": preload("res://art/real/stone-skin.webp"), "lines": preload("res://art/real/stone-lines.webp"),
+		"around": preload("res://art/real/around.webp"),
+	})
+	s.mesh = Look.mesh(Masonry.wall(size.x, size.y, _slabs.size() + s.box.from.x), s.look)
+	s.laid_at = Vector3(s.box.from.x + s.box.to.x, s.box.from.y + s.box.to.y, s.box.from.z + s.box.to.z) / 2
+	s.mesh.position = s.laid_at
+	s.chalk = MeshInstance3D.new()
+	s.mesh.set_meta("kind", kind)
+
+
 func _look_of(show: Show, kind: String) -> ShaderMaterial:
 	match kind:
 		"glass":
@@ -88,6 +106,11 @@ func _add(show: Show, kind: String, box: Box4) -> Slab:
 	var s := Slab.new()
 	s.box = box
 	s.look = _look_of(show, kind)
+	if show.room.id in Look.REAL and (kind == "stone" or kind == "guardian"):
+		_build(s, kind)
+		_slabs.append(s)
+		add_child(s.mesh)
+		return s
 	s.look.set_shader_parameter("bevel", 0.05 if CLEAR.has(kind) or kind == "gate" else 0.08)
 	s.mesh = Look.mesh(Shapes.block(), s.look)
 	add_child(s.mesh)
@@ -167,6 +190,16 @@ func _lay(s: Slab, e: Show.Extent, show: Show, k: float) -> void:
 		s.low = e.low
 		s.high = e.high
 	s.mesh.visible = s.here > 0.02
+	if s.real:
+		var whole := s.here >= 1 and s.low.y == s.box.from.y - 0.5 and s.high.y == s.box.to.y + 0.5
+		s.look.set_shader_parameter("cut", 0.0 if whole else 1.0)
+		if not whole:
+			var core := (s.low + s.high) / 2 - s.laid_at
+			var reach := (s.high - s.low) / 2 * s.here + Vector3.ONE * 0.12
+			reach.z = 9
+			s.look.set_shader_parameter("low", core - reach)
+			s.look.set_shader_parameter("high", core + reach)
+		return
 	# A hair smaller than its cells, so neighbours keep a seam between them.
 	var half := (s.high - s.low - Vector3.ONE * 0.03) / 2 * (0.4 + 0.6 * s.here)
 	if s.here < 1:
@@ -204,6 +237,8 @@ func _shade(s: Slab, show: Show, middle: Vector3, half: Vector3) -> void:
 
 ## A dashed outline for what is in the next layer, or where a moving block is about to be.
 func _mark(s: Slab, e: Show.Extent, show: Show, speed: float, dt: float) -> void:
+	if s.real:
+		return
 	var to := e
 	var near := e.near
 	if s.mover and not show.state.held:

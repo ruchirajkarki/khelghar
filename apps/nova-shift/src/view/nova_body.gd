@@ -12,6 +12,10 @@ const WISP := 14
 ## The trail lives in the room, not on him.
 var trail := MeshInstance3D.new()
 
+## How much of his depth he loses in the Flat.
+var squeeze := 0.86
+## How plainly the space he fills is drawn round him.
+var frame := 0.22
 var _press := Node3D.new()
 var _turner := Node3D.new()
 var _figure := Node3D.new()
@@ -90,11 +94,11 @@ func update(show: Show, dt: float, camera: Camera3D) -> void:
 	var state := show.state
 	var time := show.time
 	position = show.at
-	var body := 1 - show.spark
+	var body := (1 - show.spark) * ease(show.form, 0.4)
 	var along_x := Rules.line_axis(state.turn) == 0
 
 	# Pressed flat along the axis he has lost.
-	var paper := 1 - show.flat * 0.86
+	var paper := 1 - show.flat * squeeze
 	_press.scale = Vector3(1, 1, paper) if along_x else Vector3(paper, 1, 1)
 	# Flat or not, both eyes should show: he turns a little towards us.
 	var to_us := wrapf(show.turn * PI / 2 - show.yaw, -PI, PI)
@@ -113,7 +117,7 @@ func update(show: Show, dt: float, camera: Camera3D) -> void:
 	_figure.scale = Vector3(wide, squash * body, wide).max(Vector3.ONE * 0.001)
 	_figure.position.y = hop * 0.16 - sit * 0.12 + (body - 1) * 0.4
 	_figure.rotation = Vector3(hop * 0.16, 0, idle * 0.018)
-	for i in 2:
+	for i in _feet.size():
 		var lift := hop if show.hop < 1 and (i == 0) == show.hop_left else 0.0
 		_feet[i].position.y = -1.33 + lift * 0.2 + sit * 0.12
 		_feet[i].position.z = 0.08 + lift * 0.16 + sit * 0.24
@@ -161,7 +165,7 @@ func update(show: Show, dt: float, camera: Camera3D) -> void:
 	_size = goal + (_size - goal) * exp(-10 * dt)
 	_outline_look.set_shader_parameter("size_half", (_size - Vector3.ONE * 0.02) / 2)
 	_outline.custom_aabb = AABB(-_size / 2, _size)
-	_outline.visible = not state.won
+	_outline.visible = frame > 0 and not state.won
 	_draw_wisp(show, dt, camera)
 
 

@@ -4,6 +4,8 @@ extends Node3D
 ## Deep, and hills of cut paper behind the Flat.
 
 const ROCKS := 34
+## Across the picture behind a sculpted room.
+const BACK := 70.0
 
 var _sky: MeshInstance3D
 var _sky_look: ShaderMaterial
@@ -11,11 +13,15 @@ var _dust_look := Look.material(preload("res://shaders/dust.gdshader"))
 var _far := Node3D.new()
 var _rocks := MultiMesh.new()
 var _paper := Node3D.new()
+var _back: MeshInstance3D
 var _drift := 0.0
+var size_x := 0.0
 var _flat := 0.0
 
 
-func _init(world: int, many: int, size: Vector4i) -> void:
+func _init(room: Room, many: int) -> void:
+	var world := room.world
+	var size := room.size
 	var place := Look.place(world)
 	_sky_look = Look.material(preload("res://shaders/sky.gdshader"), {"picture": place.sky})
 	_sky_look.render_priority = Material.RENDER_PRIORITY_MAX
@@ -23,8 +29,17 @@ func _init(world: int, many: int, size: Vector4i) -> void:
 	_sky.scale = Vector3.ONE * 400
 	add_child(_sky)
 	var middle := Vector3(size.x, size.y, size.z) / 2
+	size_x = size.x
 	_add_dust(many, size)
-	if world > 1:
+	if room.id in Look.REAL:
+		_back = Look.mesh(Shapes.quad(), Look.material(preload("res://shaders/real_far.gdshader"), {
+			"picture": preload("res://art/real/canyon.webp"),
+		}))
+		_back.sorting_offset = -10
+		_back.scale = Vector3(BACK, BACK, 1)
+		_back.position = Vector3(middle.x, middle.y - 1, -16)
+		add_child(_back)
+	elif world > 1:
 		_far.position = middle
 		_paper.position = middle
 		add_child(_far)
@@ -96,6 +111,10 @@ func update(show: Show, dt: float, camera: Rig) -> void:
 	_flat = Look.ease_to(_flat, show.flat, 9, dt)
 	_sky_look.set_shader_parameter("dim", 1 - show.spark * 0.35)
 	_dust_look.set_shader_parameter("drift", _drift)
+	if _back:
+		_back.position.x = lerpf(camera.position.x, size_x / 2, 0.9)
+		(_back.material_override as ShaderMaterial).set_shader_parameter("dim", 1 - show.spark * 0.45)
+		return
 	_dust_look.set_shader_parameter("falling", show.upright)
 	_far.visible = show.dim() >= 3
 	if camera.span:

@@ -478,9 +478,10 @@ each ends with the guardian breaking open into the next dimension.
 back and fires fast pulses at him. Pause time to freeze a pulse and slip past, then touch the cracks in its glow. It
 takes three touches, and it gets faster after each one. On the last, the line itself splits open, and there is 2D.
 
-**2. The Folded King (2D).** A huge flat shape who is sure that 2D is all there is. He flips the gravity of the whole room
-to crush Nova between floor and ceiling. Flip back in time, and pause to get clear of his sharp edges. Beaten, he folds
-in on himself, smaller and smaller, and leaves a hole where 3D shows through.
+**2. The Folded King (2D).** Pleated bronze round one eye, sure that 2D is all there is. He turns the room over on a count
+of six steps, and the count is always on screen. The whole room fits a phone held upright. First he carries you over a
+gap on the ceiling, then he shakes the room and only a Flip of your own lasts, and last you fall onto a ledge and fold to
+a line, which has no down for him to turn over. You go in through the slit he leaves.
 
 **3. The Watcher (3D).** A giant floating cube with an eye on every face, but it sees only from the face that points at
 you. Rotate the world to stay out of its sight, creep round to the blind side, and flip gravity to reach the weak spots
@@ -508,9 +509,13 @@ and asks for every power, a last exam in everything the player has learned. Winn
 - **They must be easier than the prototype's boss,** which was too hard. Test the Keeper of the Line first, with people who
   have only played the first nine rooms.
 
-Two guardians ask for powers from different dimensions at once: the Folded King wants Flip and Pause, the Watcher wants
+One guardian asks for powers from different dimensions at once: the Watcher wants
 Turn and Flip. With one power button for each dimension, the player has to drop a dimension, use the power and come back.
 That can be the best part of the fight, or too fiddly. See question 11 in 11.2, and try it early.
+
+**[Decided]** Nothing may catch Nova unseen. A step that would get him caught is marked with a red arrow before he takes
+it, a line shows where he will land when down turns over, the whole room is in the picture, and when he is caught the
+game shows it happen and says what did it.
 
 ### 7.4 Rewards
 

@@ -31,6 +31,7 @@ const HOW := {
 		"Swipe down to fold to a line, up to unfold again.",
 	],
 	"ceiling": ["Space turns up and down over.", "The round button turns up and down over."],
+	"tide": ["Down turns over by itself here. The dots count your steps until it does."],
 	"off-the-page": [
 		"Press 3 to step off the page. Then all four arrows move you. Drag to lean the view.",
 		"Swipe up to step off the page. Then the joystick goes all four ways.",
@@ -57,6 +58,16 @@ const HOW := {
 ## When a guardian cracks, by how many times are left.
 const MORE := ["", "Once more.", "It cracked. Twice more.", "It cracked. Three more."]
 
+## What caught him.
+const CAUGHT := {
+	"void": "Down turned over with nothing there to land on. Watch the count, and the line that shows where you will land.",
+	"crushed": "The block pushed, and there was no room behind you.",
+	"light": "The light burned while you were in it.",
+	"ball": "The shape came through your layer. The rings show how big it will be there.",
+	"beam": "You were in its light. The faint beam is where it looks next.",
+	"foe": "It caught up with you. It takes a step whenever you do.",
+}
+
 ## The key for each act, in the order of Rules.
 const KEYS := {
 	Rules.RIGHT: "Right arrow", Rules.LEFT: "Left arrow", Rules.FAR: "Up arrow", Rules.NEAR: "Down arrow",
@@ -73,6 +84,45 @@ const _POWER := [
 	"Hold time still, now.", "Turn gravity over here.", "Turn the room here.",
 	"Phase, so you are one layer thin.",
 ]
+
+
+## The recordings of what never changes: see tools/voice.py. What a line says stands here only
+## where the words on screen are said in the same way.
+const SAID := {
+	"The light would be on you.": "no-seen",
+	"There is nothing down there to land on.": "no-drop",
+	"There is nothing up there to land on.": "no-roof",
+	"None left. Undo gives one back.": "no-power",
+	"No shifts left. Undo gives one back.": "no-shift",
+	"There would be nothing under your feet here.": "no-floor",
+	"Once more.": "more-1",
+	"It cracked. Twice more.": "more-2",
+	"Now you. Press Hint again to see what comes next.": "now-you",
+	"There is no way on from here with what you have left. Undo a few steps, or start again.": "no-way",
+	"I can't find a way on from here. Undo a few steps, or start again.": "no-way",
+}
+
+
+## The recording of a line on screen, or nothing.
+static func said(words: String) -> String:
+	for by: String in CAUGHT:
+		if CAUGHT[by] == words:
+			return "caught-" + by
+	return "no-room" if words.begins_with("Something is in the way of being") else SAID.get(words, "")
+
+
+## The recording that goes with a move in a hint.
+static func said_move(what: int, s: State) -> String:
+	if what == Rules.POWER:
+		return "power-%d" % s.dim
+	if what > Rules.SHIFT:
+		var to := what - Rules.SHIFT
+		return ("unfold-%d" if to > s.dim else "fold-%d") % to
+	return "go-%d" % what
+
+
+static func said_how(id: String) -> String:
+	return "how-%s-%d" % [id, mini(Settings.hands(), HOW[id].size() - 1)] if HOW.has(id) else ""
 
 
 static func how(id: String) -> String:

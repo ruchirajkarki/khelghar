@@ -12,6 +12,7 @@ import {
   gateShut,
   glows,
   keyAt,
+  LEVELS,
   lineAxis,
   PAUSE_BEATS,
   type Refusal,
@@ -525,5 +526,29 @@ describe("choices", () => {
     });
     const kinds = choices(room, begin(room)).map((a) => (a.kind === "step" ? a.way : a.kind));
     expect(kinds).toEqual(["right", "left", "far", "near", "ana", "kata", "power"]);
+  });
+});
+
+describe("the Folded King", () => {
+  const king = LEVELS.find((level) => level.id === "king");
+  if (!king) throw new Error("no king");
+  const room = buildRoom(king);
+  const step = (state: State, what: Act) => {
+    const result = act(room, state, what);
+    if (!result.ok) throw new Error(result.why);
+    return result.state;
+  };
+
+  it("fits a phone held upright", () => {
+    expect(room.size[0]).toBeLessThanOrEqual(17);
+  });
+
+  it("can't turn a line over", () => {
+    let state: State = { ...begin(room, 2), at: [7, 7, 0, 0] };
+    state = step(state, { kind: "shift", dim: 1 });
+    for (let i = 0; i < 6; i++) state = step(state, { kind: "step", way: "right" });
+    // Down has turned over on the way, over nothing at all, and he is still level.
+    expect(state.fall).toBe(1);
+    expect(state.at).toEqual([13, 7, 0, 0]);
   });
 });

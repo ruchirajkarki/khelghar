@@ -206,6 +206,18 @@ func _ready() -> void:
 	main.screen.back()
 	await _wait(0.4)
 	_check("and then the map", main.screen is MapScreen)
+	r = await _open("king")
+	for what: int in [Rules.WAIT, Rules.WAIT, 0, 0, 0, 0, 0, 0, Rules.WAIT, Rules.WAIT, Rules.WAIT]:
+		r.do(what)
+	_check("the count warns of the step that throws him out", r._tide.visible and not r._tide._safe
+		and Rules.risks(r.room, r.state).has(Rules.WAIT))
+	r.do(Rules.WAIT)
+	_check("he is seen to fall, and nothing else moves meanwhile", r.show_.lost > 0 and r.show_.lost_by == "void")
+	r.do(Rules.RIGHT)
+	_check("a step in the fall does nothing", r.state.moves == 12)
+	await _wait(Show.LOST + 0.3)
+	_check("then he is back where he began", r.show_.lost <= 0 and r.show_.at.distance_to(Vector3(2, 2, 0)) < 0.1)
+	_check("the whole room is on screen", _on_screen(r))
 	print("%d problems" % bad)
 	get_tree().quit(1 if bad else 0)
 
@@ -216,3 +228,12 @@ func _until(true_: Callable) -> void:
 		if true_.call():
 			return
 		await _wait(0.05)
+
+
+func _on_screen(r: RoomScreen) -> bool:
+	var rig: Rig = main.world.rig
+	var all := get_viewport().get_visible_rect().grow(2)
+	for x: float in [-0.5, r.room.size.x - 0.5]:
+		if not all.has_point(rig.unproject_position(Vector3(x, 0, 0))):
+			return false
+	return true

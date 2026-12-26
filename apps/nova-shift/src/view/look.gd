@@ -44,6 +44,9 @@ static func place(world: int) -> Place:
 	return Place.new("open", "fff0d8", "2c3558", "c9c0b4", "b9c4ee", "44598c")
 
 
+## Rooms that have the sculpted look so far.
+const REAL := ["king"]
+
 const STONE_SHADER := preload("res://shaders/stone.gdshader")
 const GLASS_SHADER := preload("res://shaders/glass.gdshader")
 const FRAME_SHADER := preload("res://shaders/frame.gdshader")

@@ -37,6 +37,13 @@ var hop_left := false
 var since_move := 0.0
 var time := 0.0
 var won := 0.0
+## Seconds left of being caught: he is still where it happened, and then back at the start.
+var lost := 0.0
+var lost_by := ""
+var _after: State
+var _drop := 0.0
+## 0 while there is no body, right after he was caught, to 1.
+var form := 1.0
 ## Set by a drag: how far the player has leaned the camera.
 var lean := Vector2.ZERO
 ## Less movement, for those who asked for it.
@@ -48,6 +55,8 @@ const STROLL := 5.6
 const WALK := 1 / Repeater.NEXT
 ## A step this soon after the last one is part of a walk.
 const SOON := 0.24
+## How long a player gets to see what caught him.
+const LOST := 1.15
 
 var _face := 0.0
 var _speed := STROLL
@@ -87,6 +96,8 @@ func jump(s: State) -> void:
 
 ## Back to an earlier moment, for undo and restart. He glides there.
 func jump_to(s: State) -> void:
+	lost = 0
+	form = 1
 	state = s
 	lag = 0
 	won = 0
@@ -110,16 +121,13 @@ func step(o: Rules.Outcome) -> void:
 	var hit := o.has("hit")
 	state = next
 	if hit:
-		var p: Vector4i = o.value("hit")
-		say("hit", Vector3(p.x, p.y, p.z))
-		if not still:
-			shake = 1
-		lag = 0
-	elif beat:
+		_lose(o, next)
+		return
+	if beat:
 		lag = 1
 	var dx := next.at.x - old.at.x
 	var dz := next.at.z - old.at.z
-	if (dx or dz) and not hit and same:
+	if (dx or dz) and same:
 		if next.dim >= 3:
 			_face = signf(dx) * PI / 2 if dx else (0.0 if dz > 0 else PI)
 		else:
@@ -150,6 +158,38 @@ func step(o: Rules.Outcome) -> void:
 		say("goal")
 
 
+## Caught. Nothing jumps: he stays where it happened until it can be seen what did it.
+func _lose(o: Rules.Outcome, next: State) -> void:
+	for e: Array in o.events:
+		if e[0] == "hit":
+			lost_by = e[2]
+			state = e[3]
+			state.stage = next.stage
+	_after = next
+	_drop = 0
+	lag = 1
+	hop = 0
+	since_move = 0
+	lost = LOST
+	if lost_by != "void":
+		say("hit", Vector3(state.at.x, state.at.y, state.at.z))
+		if not still:
+			shake = 1
+
+
+func _give_back() -> void:
+	if lost_by == "void":
+		say("hit")
+	state = _after
+	at = Vector3(state.at.x, state.at.y, state.at.z)
+	layer = state.at.w
+	turn = state.turn
+	upright = -state.fall
+	lag = 0
+	form = 0
+	say("shift")
+
+
 func _settle_form(k: float) -> void:
 	var d := dim()
 	spark = lerpf(spark, 1.0 if d == 1 else 0.0, k)
@@ -169,13 +209,24 @@ func _glide(dt: float) -> void:
 		var go := minf(far, _speed * dt * maxf(1, far * 0.9))
 		at.x += left.x / far * go
 		at.z += left.y / far * go
+	if lost > 0 and lost_by == "void":
+		return
 	at.y = Look.ease_to(at.y, goal.y, 8.0 if absf(goal.y - at.y) > 1.2 else 15.0, dt)
 
 
 func tick(dt: float) -> void:
 	time += dt
 	since_move += dt
+	form = minf(1, form + dt * 2.6)
+	if lost > 0:
+		lost -= dt
+		if lost <= 0:
+			_give_back()
 	_glide(dt)
+	if lost > 0 and lost_by == "void":
+		# Out through the gap, faster and faster.
+		_drop += dt * 26
+		at.y += state.fall * _drop * maxf(0, LOST - lost - 0.12)
 	layer = Look.ease_to(layer, state.at.w, 9, dt)
 	lag = 0.0 if still else maxf(0, lag - dt * _speed)
 	_settle_form(1 - exp(-(40.0 if still else 8.0) * dt))

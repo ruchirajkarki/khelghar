@@ -16,7 +16,7 @@ static func make(show: Show) -> Thing:
 		"press":
 			return Press.new(show)
 		"king":
-			return FoldedKing.new(show)
+			return KingFigure.new()
 		"weathervane", "lamp-post":
 			return Vane.new(show)
 		"watcher":
@@ -275,58 +275,6 @@ class Press extends Thing:
 			_eyes[i].look(0.35 if falling else 0.8, clampf((show.at.x - goal.x) / 8, -1, 1),
 				clampf((show.at.y - _y) / 5, -1, 1))
 		_brow.position = Vector3(goal.x, _y + (0.5 if falling else 0.72), 0.62)
-
-
-## The Folded King: a paper crown as tall as the room, and one eye that turns over with it.
-class FoldedKing extends Thing:
-	var _look := Look.material(preload("res://shaders/cloak.gdshader"), {"tint": Color("a5494f")})
-	var _dark := Look.material(preload("res://shaders/cloak.gdshader"), {"tint": Color("5c2a31")})
-	var _sheets: Array[MeshInstance3D] = []
-	var _eye := Eye.new(1.15, Color("7d3a41"))
-	var _halo := Look.Halo.new(Look.ROSE, 9, 0.2)
-	var _front := 0.0
-	var _over := 1.0
-
-	func _init(show: Show) -> void:
-		_front = _face(show)
-		for i in 3:
-			var sheet := Look.mesh(Guardians.crown(5.2 - i * 0.8, 7 - i), _look if i % 2 == 0 else _dark, true)
-			# The points lean out towards him.
-			sheet.rotation.z = PI / 2
-			_sheets.append(sheet)
-			add_child(sheet)
-		add_child(_eye)
-		add_child(_halo)
-
-	func _face(show: Show) -> float:
-		var front := INF
-		for wall in show.stage().walls:
-			if wall.look == "guardian":
-				front = minf(front, wall.from.x)
-		return front - 0.5
-
-	func update(show: Show, dt: float) -> void:
-		_front = Look.ease_to(_front, _face(show), 3, dt)
-		_over = Look.ease_to(_over, -show.state.fall, 6, dt)
-		var gone := show.won * 0.5
-		var small := maxf(0.02, 1 - show.state.stage * 0.18 - gone)
-		var flat := 1 - show.spark
-		for i in 3:
-			var sheet := _sheets[i]
-			var fold := 0.16 + 0.05 * sin(show.time * 0.9 + i * 1.7) + show.shake * 0.12
-			sheet.position = Vector3(_front + 1.1 + i * 0.7, 6, 0.42 + i * 0.1)
-			sheet.scale = Vector3(small, fold * small * maxf(0.05, flat), 1)
-			sheet.visible = flat > 0.05
-		_eye.visible = flat > 0.3
-		_eye.position = Vector3(_front + 2.6, 6 + _over * 0.5, 0.75)
-		_eye.rotation.z = (1 - _over) * PI / 2
-		_eye.scale = Vector3.ONE * maxf(0.02, 1.15 * small)
-		var to := Vector2(show.at.x - _eye.position.x, (show.at.y - _eye.position.y) * signf(_over))
-		var tide := show.stage().tide
-		var soon := tide != "" and tide[(show.state.beat + 1) % tide.length()] == "#"
-		_eye.look(0.18 if soon else 0.95, clampf(to.x / 10, -1, 1), clampf(to.y / 6, -1, 1))
-		_halo.position = _eye.position
-		_halo.shine(flat * (0.1 + 0.3 * float(soon)))
 
 
 ## An arrow on a post, and an eye behind each of its lights.

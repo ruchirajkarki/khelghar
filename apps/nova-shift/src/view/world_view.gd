@@ -49,8 +49,8 @@ func open(show: Show, index: int) -> void:
 	for old in _parts.get_children():
 		old.queue_free()
 	var size := show.room.size
-	_space = Space.new(show.room.world, Settings.quality().dust, size)
-	_nova = NovaBody.new()
+	_space = Space.new(show.room, Settings.quality().dust)
+	_nova = NovaFigure.new() if show.room.id in Look.REAL else NovaBody.new()
 	_sparks = Things.Sparks.new()
 	for part: Node3D in [_space, _nova, _nova.trail, _sparks]:
 		_parts.add_child(part)
@@ -90,7 +90,7 @@ func _build_stage() -> void:
 	_parts.add_child(_slabs)
 	var stage := show_.stage()
 	for thing: Thing in [
-		Things.Goal.new(stage, _index, show_.room.id == "keeper" or stage.free),
+		Things.Goal.new(stage, _index, show_.room.id == "keeper" or stage.free, show_.room.id in Look.REAL),
 		Things.Keys.new(stage),
 		Things.Lamps.new(stage),
 		Things.Balls.new(stage),
@@ -98,6 +98,7 @@ func _build_stage() -> void:
 		Movers.Plates.new(stage),
 		Movers.Follower.new(stage),
 		Movers.Echo.new(),
+		Omens.new(),
 		Things.Guides.new(show_),
 	]:
 		_add(thing)

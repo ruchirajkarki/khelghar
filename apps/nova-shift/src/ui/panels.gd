@@ -109,10 +109,13 @@ static func settings(back: Callable, forget := Callable()) -> Control:
 	all.add_child(_volume("Effects", Settings.effects, func(v: float) -> void:
 		Settings.effects = v
 		Settings.save(), func() -> void: Sound.play("up")))
-	if DirAccess.dir_exists_absolute("res://audio/voice"):
+	if Sound.can_speak():
+		all.add_child(Switch.new("Voices", Settings.speech, func(on: bool) -> void:
+			Settings.speech = on
+			Settings.save()))
 		all.add_child(_volume("Voice", Settings.voice, func(v: float) -> void:
 			Settings.voice = v
-			Settings.save()))
+			Settings.save(), func() -> void: Sound.say("now-you")))
 	if Settings.touch and not OS.has_feature("web"):
 		all.add_child(Switch.new("Vibration", Settings.buzz, func(on: bool) -> void:
 			Settings.buzz = on
@@ -187,6 +190,10 @@ const DIMS := [
 
 static func how(back: Callable) -> Control:
 	var all := panel("How to play", back)
+	Sound.hush()
+	for i in 5:
+		Sound.say("tip-%d" % i, true)
+	all.tree_exiting.connect(Sound.hush)
 	all.add_child(Ui.label(
 		"Reach the green light. When there is no way through, change dimension: the same room has another way out.",
 		16, Color(Ui.CHALK, 0.88), true
