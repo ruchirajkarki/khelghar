@@ -6,6 +6,7 @@ import type { Act, Way } from "./rules";
 export const MENU_ROOM: LevelText = {
   id: "menu",
   world: 3,
+  chapter: 4,
   name: "",
   story: "",
   nudge: "",

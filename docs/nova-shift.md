@@ -16,18 +16,17 @@ A line with its own mark goes by that mark.
 The first playable part, from 26 December 2026. The rest of this document is the whole design, so check here before
 assuming something exists.
 
-| World    | Rooms                                                                    | Guardian                                          |
-| -------- | ------------------------------------------------------------------------ | ------------------------------------------------- |
-| The Line | Ahead, Count with it, Hold still                                         | The Blinker (small), the Keeper of the Line (big) |
-| The Flat | There is an up, Thinner than a door, A line has no down, The other floor | The Hedge (small)                                 |
-| The Deep | Off the page, The slit, The room turns                                   | The Locksmith (small)                             |
-| The Open | Something passing through, The closed box, Between                       | The Drifter (small)                               |
+| World    | Rooms                                                                                                                                                                                                                                                  | Guardians                                                                                     |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| The Line | Ahead, Count with it, Right behind it, There and back, Hold still, Two lamps, A gap in time                                                                                                                                                            | The Follower (small), The Blinker (small), The Keeper of the Line (big)                       |
+| The Flat | There is an up, Thinner than a door, A line has no down, The pocket, The other floor, Two floors, When down changes its mind                                                                                                                           | The Hedge (small), The Press (small), The Folded King (big)                                   |
+| The Deep | Off the page, The slit, What the page hides, High and thin, The room turns, One for each way, The lamp that faces you                                                                                                                                  | The Locksmith (small), The Weathervane (small), The Watcher (big)                             |
+| The Open | Something passing through, The floor next door, Two of them, One layer thick, The closed box, A key in a jar, The box with a door, From box to box, Between, Thin, and again, The gap that wanders, Carried, One of each, Upside out, Hold it, turn it | The Drifter (small), The Nest (small), The Sieve (small), The Echo (small), The Builder (big) |
 
 Also in: the main menu, a pause menu, settings and how to play, all four powers, peeking, undo, stars, hints that light up when you are stuck, a story line before every room,
 four comic scenes, the scrolling map, the music and the sound effects, saving to the account.
 
-Not in yet: the Folded King, the Watcher, the Builder and the last choice; the Follower, the Press, the Weathervane, the
-Nest, the Sieve and the Echo; free play, co-op, bonus rooms in 5D and up, generated levels, and coins for hints.
+Not in yet: co-op, bonus rooms in 5D and up, generated levels, and coins for hints.
 
 **Where the build had to choose** (all still open to the owner, see section 11):
 
@@ -41,31 +40,62 @@ Nest, the Sieve and the Echo; free play, co-op, bonus rooms in 5D and up, genera
 - **The main menu comes first,** also the first time. Behind it Nova walks through all four dimensions and back
   (`packages/nova-shift/src/menu.ts`), with the whole tune playing. Asked for by the owner on 26 December 2026.
 - **On the Line the one note has the tune's rhythm,** so the first rooms don't sound as if the music were missing.
-- **On a phone, playing means full screen.** The picture starts at medium and gets lighter by itself when it runs slower
-  than about 40 a second: first fewer pixels, then no glow. The settings can fix it at one level.
+- **On a phone, playing means full screen.** The picture starts at medium and drops to fewer pixels by itself when it runs
+  slower than about 45 a second. The settings can fix it at one level.
 - **Something outside the slice** is hidden, except the way out and the keys, which leave a faint mark.
 
 ### Code map
 
-| Part                                          | What it does                                                                                  |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `packages/nova-shift/src/room.ts`             | What a room is made of, and how the short form in `levels.ts` is filled in                    |
-| `.../rules.ts`                                | One act in, the next state out: steps, shifts, powers, beats, what catches him                |
-| `.../solver.ts`                               | The best way through (`solveRoom`), and every place he can get to (`survey`)                  |
-| `.../levels.ts`                               | The rooms and their stories. `pnpm par` prints what the solver finds                          |
-| `.../play.ts`                                 | Stars, hints, the save                                                                        |
-| `apps/web/src/app/nova-shift/show.ts`         | What is drawn right now, easing towards what the rules say                                    |
-| `.../room-scene.tsx`                          | The canvas. `slabs.ts`, `things.ts`, `nova-body.ts`, `space.ts` and `camera.ts` are its parts |
-| `.../room-play.tsx`, `pad.tsx`, `controls.ts` | A room being played: undo, hints, stick, swipe, slider, keys                                  |
-| `.../journey-map.tsx`, `comic.tsx`            | The map and the scenes, drawn as SVG                                                          |
-| `.../main-menu.tsx`, `pause-menu.tsx`         | The way in, and the menu over a room. `panels.tsx` has the settings and how to play           |
-| `.../settings.ts`                             | Music, effects, picture and vibration, kept in the browser                                    |
-| `.../score.ts`, `sound.ts`                    | The tune as notes, and the effects                                                            |
-| `apps/web/scripts/art/nova-shift/sounds.py`   | Makes every effect from sums, no recordings                                                   |
+What plays on the site is the Godot app below, in a frame. The parts under `web-version/` are the first web version, kept
+whole but switched off: one commented line in `apps/web/src/app/nova-shift/page.tsx` brings it back. It shows only the
+rooms it has pictures for (`web-version/rooms.ts`), and reads the same save.
+
+| Part                                              | What it does                                                                                  |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `packages/nova-shift/src/room.ts`                 | What a room is made of, and how the short form in `levels.ts` is filled in                    |
+| `.../rules.ts`                                    | One act in, the next state out: steps, shifts, powers, beats, what catches him                |
+| `.../solver.ts`                                   | The best way through (`solveRoom`), and every place he can get to (`survey`)                  |
+| `.../levels.ts`                                   | The rooms and their stories. `pnpm par` prints what the solver finds                          |
+| `.../play.ts`                                     | Stars, hints, the save                                                                        |
+| `apps/web/src/app/nova-shift/web-version/show.ts` | What is drawn right now, easing towards what the rules say                                    |
+| `.../room-scene.tsx`                              | The canvas. `slabs.ts`, `things.ts`, `nova-body.ts`, `space.ts` and `camera.ts` are its parts |
+| `.../room-play.tsx`, `pad.tsx`, `controls.ts`     | A room being played: undo, hints, stick, swipe, slider, keys                                  |
+| `.../journey-map.tsx`, `comic.tsx`                | The map and the scenes, drawn as SVG                                                          |
+| `.../main-menu.tsx`, `pause-menu.tsx`             | The way in, and the menu over a room. `panels.tsx` has the settings and how to play           |
+| `.../settings.ts`                                 | Music, effects, picture and vibration, kept in the browser                                    |
+| `.../score.ts`, `sound.ts`                        | The tune as notes, and the effects                                                            |
+| `apps/web/scripts/art/nova-shift/sounds.py`       | Makes every effect from sums, no recordings                                                   |
 
 **To add a room:** write it in `levels.ts` with an `id` that will never change, say in `needs` what it is about, run
 `pnpm par`, copy the numbers into `par`, and run the tests. They fail if it can't be done, if `par` isn't the best, if it can
 be done without what it `needs`, if it leaves nothing to spare, or if there is a place that traps him.
+
+### The Godot app
+
+`apps/nova-shift` is the game in Godot 4.7, as an Android app and as the browser version on the site. The rules and rooms
+are still written and proven here in `packages/nova-shift`; `pnpm godot` in that package writes them to
+`apps/nova-shift/data/rooms.json`, together with walks that check the GDScript rules act for act.
+
+- **Drawing:** every shader works out its own light in one pass (`shaders/light.gdshaderinc`). No lamps, shadow maps,
+  glow or other full-screen passes, because those are what a phone can't afford.
+- **Hints:** `src/rules/solver.gd` first heads back to the known best way, then looks for a better one for a moment, on
+  a thread of its own. `tests/hints.gd` times it from places nobody planned.
+- **Hints are clips:** `src/ui/demo.gd` plays the next stretch of the way in the room itself, from where the player is,
+  with a finger on the controls (or a key on a computer) and a line of words. Nothing of it counts, and it stops before
+  the winning step. The first hint shows the room's idea first.
+- **The ending:** after the Builder the scene `end` asks what becomes of the walls. `tear` and `leave` each have a scene
+  of their own and change the borders on the map. He can choose again from the map.
+- **Free play:** `src/ui/free_screen.gd`, open once the room in `FREE_AFTER` (`packages/nova-shift/src/free.ts`) is
+  done. 24 lights to find, seven people to meet, and a map to go back to any place from. Lights and people are saved.
+- **Joystick or tap to move:** a setting on touch screens. `src/ui/walker.gd` finds the way to the tapped place, with
+  steps only and never into something that would catch him. A tap on Nova waits a beat.
+- **Tests:** `tests/run.gd` (rules and rooms), `tests/hints.gd`, `tests/hands.tscn` (buttons and screens),
+  `tests/speed.tscn` (time for each picture), `tests/shots.tscn` (screenshots).
+- **On the site:** `nova-shift-frame.tsx` shows `apps/web/public/godot/nova-shift/` in a frame. The page keeps the save,
+  the sound switch and full screen, and the two talk through `src/page.gd` on the game's side.
+- **Builds:** `nova-shift-app.yml` builds everything and puts it on the branch `builds/nova-shift`: the Android app, a
+  smaller one, and the browser version in `web/`. The smaller two run on the engine that `nova-shift-engine.yml` builds
+  from Godot's source. To renew the game on the site, copy that `web/` folder to `apps/web/public/godot/nova-shift/`.
 
 ## 1. High concept
 
@@ -327,12 +357,12 @@ just met depth, so he bends the view. In the Open he has just met the layers, so
 
 **[Decided]**
 
-| Action                     | Phone                                        | Computer   |
-| -------------------------- | -------------------------------------------- | ---------- |
-| Move                       | Joystick on the left                         | Arrow keys |
-| Use the power              | One big button on the right                  | Space      |
-| Switch dimension           | Swipe up or down                             | 1, 2, 3, 4 |
-| Move through layers, in 4D | Slider along the right edge, under the thumb | Open       |
+| Action                     | Phone                                            | Computer   |
+| -------------------------- | ------------------------------------------------ | ---------- |
+| Move                       | Joystick on the left, or tap to move (a setting) | Arrow keys |
+| Use the power              | One big button on the right                      | Space      |
+| Switch dimension           | Swipe up or down                                 | 1, 2, 3, 4 |
+| Move through layers, in 4D | Slider along the right edge, under the thumb     | Open       |
 
 The power button always does what the current dimension can do: pause in 1D, flip in 2D, turn in 3D, phase in 4D.
 
@@ -448,9 +478,10 @@ each ends with the guardian breaking open into the next dimension.
 back and fires fast pulses at him. Pause time to freeze a pulse and slip past, then touch the cracks in its glow. It
 takes three touches, and it gets faster after each one. On the last, the line itself splits open, and there is 2D.
 
-**2. The Folded King (2D).** A huge flat shape who is sure that 2D is all there is. He flips the gravity of the whole room
-to crush Nova between floor and ceiling. Flip back in time, and pause to get clear of his sharp edges. Beaten, he folds
-in on himself, smaller and smaller, and leaves a hole where 3D shows through.
+**2. The Folded King (2D).** Pleated bronze round one eye, sure that 2D is all there is. He turns the room over on a count
+of six steps, and the count is always on screen. The whole room fits a phone held upright. First he carries you over a
+gap on the ceiling, then he shakes the room and only a Flip of your own lasts, and last you fall onto a ledge and fold to
+a line, which has no down for him to turn over. You go in through the slit he leaves.
 
 **3. The Watcher (3D).** A giant floating cube with an eye on every face, but it sees only from the face that points at
 you. Rotate the world to stay out of its sight, creep round to the blind side, and flip gravity to reach the weak spots
@@ -478,9 +509,13 @@ and asks for every power, a last exam in everything the player has learned. Winn
 - **They must be easier than the prototype's boss,** which was too hard. Test the Keeper of the Line first, with people who
   have only played the first nine rooms.
 
-Two guardians ask for powers from different dimensions at once: the Folded King wants Flip and Pause, the Watcher wants
+One guardian asks for powers from different dimensions at once: the Watcher wants
 Turn and Flip. With one power button for each dimension, the player has to drop a dimension, use the power and come back.
 That can be the best part of the fight, or too fiddly. See question 11 in 11.2, and try it early.
+
+**[Decided]** Nothing may catch Nova unseen. A step that would get him caught is marked with a red arrow before he takes
+it, a line shows where he will land when down turns over, the whole room is in the picture, and when he is caught the
+game shows it happen and says what did it.
 
 ### 7.4 Rewards
 

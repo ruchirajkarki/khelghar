@@ -22,6 +22,7 @@
       "!**/*.tsbuildinfo",
       "!screenshots",
       "!docs/screenshots",
+      "!apps/nova-shift",
       "!apps/web/public",
       "!apps/admin/public",
       "!apps/web/drizzle/meta",

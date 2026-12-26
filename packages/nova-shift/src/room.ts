@@ -58,6 +58,45 @@ export interface BallText {
   drift: readonly number[];
 }
 
+/**
+ * A block that goes from place to place. It shoves Nova along if there is room behind him,
+ * and throws him back to where the stage began if there isn't.
+ */
+export interface MoverText {
+  from: Short;
+  to: Short;
+  /** How far it is from there, for each beat. A place outside the room is out of the way. */
+  path: readonly Short[];
+  /** Beats it stays in each place. */
+  stay?: number;
+  look?: Look;
+}
+
+/** The ways a beam can point, as seen from here: they turn when the room does. */
+export const SIDES = ["right", "far", "left", "near"] as const;
+export type Side = (typeof SIDES)[number];
+
+/**
+ * A straight light from one side of a box, as wide as the box, stopped by walls. It always
+ * points the same way as seen from here, whichever way the room is turned.
+ */
+export interface BeamText {
+  from: Short;
+  to: Short;
+  way: Side;
+  /** Quarter turns it makes by itself, one mark for each beat, round and round. */
+  sweep?: readonly number[];
+  /** Points one way in the room instead, and turns with it. */
+  fixed?: boolean;
+}
+
+/** Solid, except while somebody stands on its plate. */
+export interface HatchText {
+  from: Short;
+  to: Short;
+  plate: Short;
+}
+
 export interface KeyText {
   /** Where it is. More than one and it goes from place to place. */
   path: readonly Short[];
@@ -77,7 +116,12 @@ export type Powers = Partial<Record<PowerName, number>>;
 /** A room has one stage, a guardian may have more. Each has its own shifts and powers. */
 export interface StageText {
   start: { at: Short; dim: Dim };
-  goal: Short;
+  /** Left out where there is nothing to reach, only to find. */
+  goal?: Short;
+  /** Only these, if the stage has fewer than the room. */
+  dims?: readonly Dim[];
+  /** Nothing is counted and nothing runs out. */
+  free?: boolean;
   shifts: number;
   powers?: Powers;
   walls?: readonly WallText[];
@@ -86,6 +130,15 @@ export interface StageText {
   balls?: readonly BallText[];
   keys?: readonly KeyText[];
   doors?: readonly DoorText[];
+  movers?: readonly MoverText[];
+  beams?: readonly BeamText[];
+  hatches?: readonly HatchText[];
+  /** Down turns over by itself on `#`, one mark for each beat, round and round. */
+  tide?: string;
+  /** Where the Follower sits: it takes a step towards Nova whenever he takes one. */
+  follower?: number;
+  /** A second Nova does what he did, so many beats late. */
+  echo?: number;
 }
 
 export interface RoomText {
@@ -128,10 +181,26 @@ export interface Key {
 export interface Door extends Box {
   key: number;
 }
+export interface Mover extends Box {
+  path: readonly Point[];
+  stay: number;
+  look: Look;
+}
+export interface Beam extends Box {
+  /** Its place in SIDES. */
+  way: number;
+  sweep: readonly number[];
+  fixed: boolean;
+}
+export interface Hatch extends Box {
+  plate: Point;
+}
 
 export interface Stage {
   start: { at: Point; dim: Dim };
   goal: Point;
+  dims: readonly Dim[];
+  free: boolean;
   shifts: number;
   powers: Record<PowerName, number>;
   walls: readonly Wall[];
@@ -140,6 +209,14 @@ export interface Stage {
   balls: readonly Ball[];
   keys: readonly Key[];
   doors: readonly Door[];
+  movers: readonly Mover[];
+  beams: readonly Beam[];
+  hatches: readonly Hatch[];
+  tide: string;
+  /** -1 where there is none. */
+  follower: number;
+  /** 0 where there is none. */
+  echo: number;
   /** After this many beats everything is back where it was. */
   cycle: number;
 }
@@ -149,6 +226,9 @@ export interface Room {
   dims: readonly Dim[];
   stages: readonly Stage[];
 }
+
+/** Where the goal is when there is none. */
+const NOWHERE: Point = [-9, -9, -9, -9];
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 const lcm = (a: number, b: number) => (a / gcd(a, b)) * b;
@@ -171,7 +251,23 @@ export function buildRoom(text: RoomText): Room {
       const lights = (s.lights ?? []).map((l) => ({ ...l, reach: l.reach ?? size[0] }));
       const balls = (s.balls ?? []).map((b) => ({ ...b, moving: b.drift.length > 1 }));
       const keys = (s.keys ?? []).map((k) => ({ path: k.path.map(point), stay: k.stay ?? 1 }));
+      const movers = (s.movers ?? []).map((m) => ({
+        ...box(m),
+        path: m.path.map((p) => whole(p, () => 0)),
+        stay: m.stay ?? 1,
+        look: m.look ?? "stone",
+      }));
+      const beams = (s.beams ?? []).map((b) => ({
+        ...box(b),
+        way: SIDES.indexOf(b.way),
+        sweep: b.sweep ?? [0],
+        fixed: b.fixed ?? false,
+      }));
+      const tide = s.tide ?? "";
       const cycle = [
+        ...movers.map((m) => m.path.length * m.stay),
+        ...beams.map((b) => b.sweep.length),
+        tide.length || 1,
         ...gates.map((g) => g.beat.length),
         ...lights.map((l) => l.every),
         ...balls.map((b) => b.drift.length),
@@ -179,7 +275,9 @@ export function buildRoom(text: RoomText): Room {
       ].reduce(lcm, 1);
       return {
         start: { at: point(s.start.at), dim: s.start.dim },
-        goal: point(s.goal),
+        goal: s.goal ? point(s.goal) : NOWHERE,
+        dims: s.dims ?? text.dims,
+        free: s.free ?? false,
         shifts: s.shifts,
         powers: { pause: 0, flip: 0, turn: 0, phase: 0, ...s.powers },
         walls: [...shared, ...(s.walls ?? [])].map((w) => ({
@@ -191,6 +289,12 @@ export function buildRoom(text: RoomText): Room {
         balls,
         keys,
         doors: (s.doors ?? []).map((d) => ({ ...box(d), key: d.key })),
+        movers,
+        beams,
+        hatches: (s.hatches ?? []).map((h) => ({ ...box(h), plate: point(h.plate) })),
+        tide,
+        follower: s.follower ?? -1,
+        echo: s.echo ?? 0,
         cycle,
       };
     }),

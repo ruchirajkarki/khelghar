@@ -5,7 +5,7 @@
  */
 
 import { PAUSE_BEATS, type Room } from "./room";
-import { type Act, act, begin, choices, type State } from "./rules";
+import { type Act, act, begin, bodyBox, choices, holds, type State } from "./rules";
 
 export interface Plan {
   acts: Act[];
@@ -31,11 +31,21 @@ export function stateKey(room: Room, s: State, budget = true) {
   add(s.beat, stage.cycle);
   add(s.held, PAUSE_BEATS + 1);
   add(s.keys, 1 << stage.keys.length);
-  if (budget) {
+  if (stage.follower >= 0) add(s.foe + 1, x + 1);
+  if (budget && !stage.free) {
     add(s.shifts, stage.shifts + 1);
     for (const name of ["pause", "flip", "turn", "phase"] as const)
       add(s.powers[name], stage.powers[name] + 1);
   }
+  // The echo only matters for the plates it will stand on.
+  if (stage.echo)
+    for (let i = 0; i < stage.echo; i++) {
+      const body = s.trail[s.trail.length - 1 - i];
+      const box = body && bodyBox(body);
+      stage.hatches.forEach((h) => {
+        add(box && holds(box, h.plate) ? 1 : 0, 2);
+      });
+    }
   return k;
 }
 
