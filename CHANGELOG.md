@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- git-cliff: end of header -->
 
+## [0.9.0] - 2026-12-26
+
+### Added
+
+- **nova-shift:** The finished game, made in Godot, in place of the first web version: 50 rooms, every guardian, two endings and free play
+- **nova-shift:** Hints that play as a clip of Nova showing the way, and tap to move as a setting
+- **nova-shift:** A redesigned Folded King, and a warning in every room before anything can catch Nova
+
+### Changed
+
+- **nova-shift:** The first web version is kept in `web-version`, one commented line away
+
+[Compare changes](https://github.com/ruchirajkarki/khelghar/compare/v0.8.0...v0.9.0)
+
 ## [0.8.0] - 2026-12-26
 
 ### Added
