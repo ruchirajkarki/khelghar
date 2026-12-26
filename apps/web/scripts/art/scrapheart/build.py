@@ -13,6 +13,7 @@ import sys
 import time
 
 import bpy
+import mathutils.noise
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import junk
@@ -25,6 +26,9 @@ mode, out = args[0], args[1]
 os.makedirs(out, exist_ok=True)
 SIZES = json.load(open(os.environ["SCRAP_SIZES"]))
 bpy.ops.wm.read_factory_settings(use_empty=True)
+# Blender's noise starts from the clock. Every run has to dent things the same way, or a picture
+# baked in one run won't fit the model saved by the next.
+mathutils.noise.seed_set(7)
 sc = bpy.context.scene
 bpy.context.preferences.edit.use_global_undo = False
 sc.render.engine = "CYCLES"
@@ -398,6 +402,7 @@ def heap(name, long, deep, tall, count, seed):
         sc.collection.objects.link(ob)
         return ob
     dirt = skin(0.86, True)
+    dirt.name = f"{name}-dirt"  # The skin itself has to be called just "mound" or "ridge".
     dirt.data.materials.append(kit.material(kit.M("scan", (0.7, 0.6, 0.52), scan="brown_mud_rocks_01", size=1.3)))
     high.append(dirt)
     low = skin(1.0, False)

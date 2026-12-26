@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- git-cliff: end of header -->
 
+## [0.8.0] - 2026-12-26
+
+### Added
+
+- **nova-shift:** Main menu, pause menu and settings, music that starts, and a phone layout
+
+### Fixed
+
+- **scrapheart:** Make it start again, with every model's texture layout restored
+
+[Compare changes](https://github.com/ruchirajkarki/khelghar/compare/v0.7.0...v0.8.0)
+
+## [0.7.0] - 2026-12-26
+
+### Fixed
+
+- **skyherd:** Make it start, build and sound right; merge development
+
+### Changed
+
+- **skyherd:** The valley, the rules and simulated players
+- **skyherd:** Art scripts and the pieces of the picture
+- **skyherd:** Packing, lightning off until it strikes
+- **skyherd:** The stage, effects, controls and sounds
+- **skyherd:** The game page
+
+### Documentation
+
+- **skyherd:** The game's doc, catalogue entry and play count
+
+[Compare changes](https://github.com/ruchirajkarki/khelghar/compare/v0.6.0...v0.7.0)
+
 ## [0.6.0] - 2026-12-26
 
 ### Added

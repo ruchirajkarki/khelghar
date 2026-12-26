@@ -132,8 +132,11 @@ export class PlaceView {
       put.x = it.x;
       put.y = it.y;
       put.z = z;
-      batch[it.batch].put(
-        it.batch === "junk" ? `${it.name}~` : it.name,
+      // Junk here is the light version. A car or a bus only comes in one, from the foes' own atlas.
+      const light = it.batch === "junk" && batch.junk.has(`${it.name}~`);
+      const from = it.batch === "junk" && !light ? "special" : it.batch;
+      batch[from].put(
+        light ? `${it.name}~` : it.name,
         put,
         turn,
         it.lit ? LIT : DULL,

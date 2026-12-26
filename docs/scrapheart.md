@@ -45,7 +45,9 @@ All the numbers are in `pieces.ts`, `fight.ts` (`FORCE`, `STRIP`, `LAST`) and at
 
 ### Rebuilding the art
 
-`apps/web/scripts/art/scrapheart`: `kit.py` (mesh builder and worn materials), `junk.py` (every piece), `scenery.py` (the places), `build.py` (builds, bakes colour, relief, shade and wear with Cycles; heaps are real pieces thrown on a mound and baked onto a light skin), `pack.sh` (KTX2 textures and meshopt models), `sounds.py`. Piece sizes come from `pieces.ts`, so a changed size means a rebuild. Scans, skies and recordings are listed in `credits.ts`.
+`apps/web/scripts/art/scrapheart`: `kit.py` (mesh builder and worn materials), `junk.py` (every piece), `scenery.py` (the places), `build.py` (builds, bakes colour, relief, shade and wear with Cycles; heaps are real pieces thrown on a mound and baked onto a light skin), `pack.sh` (KTX2 textures and meshopt models), `sounds.py`. Piece sizes come from `pieces.ts`, so a changed size means a rebuild. The packed models must keep their texture coordinates (`-kv -vtf` in `pack.sh`): without them the game can't start.
+
+The first packing lost those coordinates, and the baked `.glb` files weren't kept. On Dec 26, 2026 they were worked out again: the models were rebuilt from these scripts and match the packed ones to the last step, and each piece's layout was found by fitting it to the baked pictures. A few small rusty parts may wear a neighbour's patch of the picture. A full rebuild with `build.py` and `pack.sh` replaces all of it. Scans, skies and recordings are listed in `credits.ts`.
 
 ## Tuning
 

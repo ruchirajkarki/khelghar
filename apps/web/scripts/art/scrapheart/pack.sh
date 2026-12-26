@@ -70,7 +70,9 @@ storm wasteland_clouds_puresky
 LIST
 fi
 if want models; then
-  squeeze() { npx --yes gltfpack@1 -i "$1" -o "$2" -kn -km -ke -cc -vp 14 -vt 12 -vn 8 "${@:3}" >/dev/null; }
+  # -kv keeps the texture coordinates, which gltfpack drops from a model with no pictures of its own;
+  # -vtf keeps them as plain numbers, because their scale would be lost too.
+  squeeze() { npx --yes gltfpack@1 -i "$1" -o "$2" -kn -km -ke -kv -cc -vp 14 -vtf -vn 8 "${@:3}" >/dev/null; }
   squeeze "$raw/a.glb" "$m/junk.glb"
   squeeze "$raw/a.glb" "$m/junk-low.glb" -si 0.4 -slb
   squeeze "$raw/b.glb" "$m/special.glb"
