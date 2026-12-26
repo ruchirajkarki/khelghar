@@ -53,6 +53,10 @@ func _gui_input(e: InputEvent) -> void:
 		accept_event()
 
 
+func middle_of(layer: int) -> Vector2:
+	return Vector2(size.x / 2, size.y - 8 - (layer + 0.5) * _tall)
+
+
 func let_go() -> void:
 	_finger = -2
 	steps.hold(-1)

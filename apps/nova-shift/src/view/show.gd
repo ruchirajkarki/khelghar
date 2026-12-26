@@ -126,7 +126,7 @@ func step(o: Rules.Outcome) -> void:
 			var r := Rules.right_of(next.turn)
 			_face = _aim(signi((dx if r.x == 0 else dz) * r.y))
 	if next.moves != old.moves:
-		_speed = WALK if since_move < SOON else STROLL
+		_speed = clampf(1 / since_move, STROLL * 0.7, WALK) if since_move < SOON else STROLL
 		hop = 0
 		hop_left = not hop_left
 		since_move = 0

@@ -9,12 +9,14 @@ const WORLDS := {
 	4: ["The Open", "The walls were never closed"],
 }
 
-## One line on how, in the first room that needs it: [keyboard, touch].
+## One line on how, in the first room that needs it: with keys, with the joystick, and by
+## tapping where that is something else.
 const HOW := {
-	"ahead": ["The left and right arrows move you.", "The stick moves you, left and right."],
+	"ahead": ["The left and right arrows move you.", "The joystick moves you, left and right.", "Tap where you want to go."],
 	"count": [
 		"Time moves one beat with each of your steps. The down arrow waits.",
-		"Time moves one beat with each of your steps. Pull the stick down to wait.",
+		"Time moves one beat with each of your steps. Pull the joystick down to wait.",
+		"Time moves one beat with each of your steps. Tap Nova to wait.",
 	],
 	"hold-still": [
 		"Space holds time still for four of your steps.",
@@ -31,7 +33,8 @@ const HOW := {
 	"ceiling": ["Space turns up and down over.", "The round button turns up and down over."],
 	"off-the-page": [
 		"Press 3 to step off the page. Then all four arrows move you. Drag to lean the view.",
-		"Swipe up to step off the page. Then the stick goes all four ways.",
+		"Swipe up to step off the page. Then the joystick goes all four ways.",
+		"Swipe up to step off the page. Then tap anywhere on the floor.",
 	],
 	"turn": [
 		"In 3D, Space turns the room by a quarter. The dashed sheet shows what you would keep.",
@@ -54,6 +57,13 @@ const HOW := {
 ## When a guardian cracks, by how many times are left.
 const MORE := ["", "Once more.", "It cracked. Twice more.", "It cracked. Three more."]
 
+## The key for each act, in the order of Rules.
+const KEYS := {
+	Rules.RIGHT: "Right arrow", Rules.LEFT: "Left arrow", Rules.FAR: "Up arrow", Rules.NEAR: "Down arrow",
+	Rules.ANA: "E", Rules.KATA: "Q", Rules.WAIT: "X", Rules.POWER: "Space",
+	Rules.SHIFT + 1: "1", Rules.SHIFT + 2: "2", Rules.SHIFT + 3: "3", Rules.SHIFT + 4: "4",
+}
+
 const _DIM := ["", "a line", "2D", "3D", "4D"]
 const _WAY := [
 	"right", "left", "away from you", "towards you", "up through the layers",
@@ -65,10 +75,14 @@ const _POWER := [
 ]
 
 
+static func how(id: String) -> String:
+	var ways: Array = HOW.get(id, [""])
+	return ways[mini(Settings.hands(), ways.size() - 1)]
+
+
 ## The next thing to do, from the best way on. Empty means there is none.
-static func hint(by: Solver, s: State) -> String:
-	var acts := by.acts
-	if acts.is_empty() and not by.sure:
+static func hint(acts: PackedInt32Array, s: State, sure := true) -> String:
+	if acts.is_empty() and not sure:
 		return "I can't find a way on from here. Undo a few steps, or start again."
 	if acts.is_empty():
 		return "There is no way on from here with what you have left. Undo a few steps, or start again."

@@ -72,6 +72,32 @@ static func _volume(words: String, now: float, changed: Callable, ended := Calla
 	return line
 
 
+## A few buttons in a row, one of them chosen.
+static func _choice(names: Array[String], now: int, changed: Callable) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	var mark := func(chosen: int) -> void:
+		for i in names.size():
+			var on := i == chosen
+			var b: Button = row.get_child(i)
+			var look := Ui.box(
+				Ui.CHALK if on else Color.TRANSPARENT, 6, Ui.CHALK if on else Color(Ui.CHALK, 0.3)
+			)
+			for state: String in ["normal", "hover", "pressed"]:
+				b.add_theme_stylebox_override(state, look)
+			for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+				b.add_theme_color_override(c, Ui.PAPER if on else Ui.CHALK)
+			b.add_theme_constant_override("outline_size", 0)
+	for i in names.size():
+		var b := Ui.quiet_button(names[i], func() -> void:
+			mark.call(i)
+			changed.call(i), 14)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(b)
+	mark.call(now)
+	return row
+
+
 static func settings(back: Callable, forget := Callable()) -> Control:
 	var all := panel("Settings", back)
 	all.add_child(Switch.new("Sound", Settings.sound, func(on: bool) -> void:
@@ -94,39 +120,26 @@ static func settings(back: Callable, forget := Callable()) -> Control:
 			Settings.shake(20)))
 	all.add_child(Ui.rule())
 	all.add_child(Ui.space(4))
+	if Settings.touch:
+		all.add_child(Ui.label("Moving"))
+		all.add_child(_choice(["Joystick", "Tap to move"], int(Settings.tap), func(i: int) -> void:
+			Settings.tap = i == 1
+			Settings.save()))
+		all.add_child(Ui.space(4))
 	all.add_child(Ui.label("Picture"))
-	var pick := HBoxContainer.new()
-	pick.add_theme_constant_override("separation", 6)
 	var note := Ui.label("", 14, Color(Ui.CHALK, 0.65), true)
-	var choices: Array[Button] = []
-	var show := func() -> void:
-		for i in 4:
-			var on := i - 1 == Settings.picture
-			var b := choices[i]
-			var look := Ui.box(
-				Ui.CHALK if on else Color.TRANSPARENT, 6, Ui.CHALK if on else Color(Ui.CHALK, 0.3)
-			)
-			for state: String in ["normal", "hover", "pressed"]:
-				b.add_theme_stylebox_override(state, look)
-			for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-				b.add_theme_color_override(c, Ui.PAPER if on else Ui.CHALK)
-			b.add_theme_constant_override("outline_size", 0)
+	var say := func() -> void:
 		note.text = (
 			"Automatic follows your device. Right now it is %s." % Settings.NAMES[Settings.level()]
 			if Settings.picture < 0
 			else "A lower picture runs smoother and saves battery."
 		)
-	for i in 4:
-		var b := Ui.quiet_button(["Automatic", "Low", "Medium", "High"][i], func() -> void:
-			Settings.picture = i - 1
-			Settings.save()
-			show.call(), 14)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		choices.append(b)
-		pick.add_child(b)
-	all.add_child(pick)
+	all.add_child(_choice(["Automatic", "Low", "Medium", "High"], Settings.picture + 1, func(i: int) -> void:
+		Settings.picture = i - 1
+		Settings.save()
+		say.call()))
 	all.add_child(note)
-	show.call()
+	say.call()
 	if forget.is_valid():
 		all.add_child(Ui.space(4))
 		all.add_child(Ui.rule())
@@ -152,14 +165,14 @@ static func settings(back: Callable, forget := Callable()) -> Control:
 	return all
 
 
-## What you do, with keys, with a thumb.
+## What you do, with keys, with a thumb, and by tapping where that is something else.
 const HANDS := [
-	["Move", "Arrows", "The stick"],
+	["Move", "Arrows", "The joystick", "Tap where to go"],
 	["Change dimension", "1, 2, 3, 4", "Swipe up or down"],
 	["Look before you change", "Hold the number", "Swipe slowly"],
 	["Use the power", "Space", "The round button"],
 	["Go through 4D's layers", "Q and E", "The stack on the right"],
-	["Wait a beat", "Down arrow", "Pull the stick down"],
+	["Wait a beat", "Down arrow", "Joystick down, or Wait a beat", "Wait a beat, or tap Nova"],
 	["Undo", "Z", "Undo, at the top"],
 	["Start the room again", "R", "Restart, at the top"],
 	["Get a hint", "H", "Hint, at the top"],
@@ -197,6 +210,6 @@ static func how(back: Callable) -> Control:
 		var what := Ui.label(h[0], 15, Color(Ui.CHALK, 0.7))
 		what.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(what)
-		line.add_child(Ui.label(h[2] if Settings.touch else h[1], 15))
+		line.add_child(Ui.label(h[mini(1 + Settings.hands(), h.size() - 1)], 15))
 		all.add_child(line)
 	return all

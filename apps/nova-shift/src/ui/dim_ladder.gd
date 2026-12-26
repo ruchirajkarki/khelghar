@@ -23,6 +23,14 @@ func set_to(dims: PackedInt32Array, dim: int, peek: int, left: int) -> void:
 		m.set_to(dims.has(m.dim), m.dim == dim, m.dim == peek, left > 0)
 
 
+## The middle of one of the buttons, as its parent sees it.
+func middle_of(dim: int) -> Vector2:
+	for m: Rung in _marks:
+		if m.dim == dim:
+			return position + m.position + m.size / 2
+	return position
+
+
 class Rung extends Control:
 	signal pressed
 

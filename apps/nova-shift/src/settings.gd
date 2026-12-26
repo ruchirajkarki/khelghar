@@ -35,6 +35,8 @@ var picture := -1
 var found := -1
 var buzz := true
 var touch := false
+## On a touch screen: tap where to go, in place of the joystick.
+var tap := false
 
 
 func _ready() -> void:
@@ -52,6 +54,7 @@ func _ready() -> void:
 		picture = clampi(file.get_value("picture", "level", picture), -1, 2)
 		found = clampi(file.get_value("picture", "found", found), -1, 2)
 		buzz = file.get_value("touch", "buzz", buzz)
+		tap = file.get_value("touch", "tap", tap)
 	if found < 0:
 		found = 1 if touch or OS.has_feature("web") else 2
 	apply()
@@ -66,6 +69,7 @@ func save() -> void:
 	file.set_value("picture", "level", picture)
 	file.set_value("picture", "found", found)
 	file.set_value("touch", "buzz", buzz)
+	file.set_value("touch", "tap", tap)
 	file.save(FILE)
 	apply()
 	changed.emit()
@@ -101,3 +105,8 @@ func lighter() -> void:
 func shake(ms: int) -> void:
 	if buzz and touch:
 		Input.vibrate_handheld(ms)
+
+
+## Which words fit this player's hands: 0 a keyboard, 1 the joystick, 2 tap to move.
+func hands() -> int:
+	return (2 if tap else 1) if touch else 0

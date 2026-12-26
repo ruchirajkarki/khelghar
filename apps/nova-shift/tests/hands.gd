@@ -129,9 +129,36 @@ func _ready() -> void:
 	await _wait(0.1)
 	_check("a short press goes", r.state.dim == 2)
 	r.help()
+	_check("first the idea", r._note.text == r.room.nudge)
 	r.help()
-	await _wait(0.6)
-	_check("a hint: %s" % r._note.text, r._note.text.begins_with("Go ") or r._note.text.begins_with("One"))
+	await _until(func() -> bool: return r._demo != null)
+	_check("a hint is a clip", r._demo != null)
+	var mine := [r.state, r._past.size()]
+	_key(KEY_RIGHT, true)
+	_key(KEY_RIGHT, false)
+	await _until(func() -> bool: return r.state != mine[0])
+	_check("Nova goes: %s" % r._note.text, r.state != mine[0])
+	await _until(func() -> bool: return r._demo == null)
+	_check("and it counts for nothing", r._demo == null and r.state == mine[0] and r._past.size() == mine[1])
+
+	Settings.tap = true
+	r = await _open("drifter")
+	_check("tap to move has no joystick", not r._stick.visible)
+	var there: Vector2 = main.world.rig.unproject_position(Vector3(4, 0.5, 1))
+	_touch(0, there, true)
+	await _wait(0.05)
+	_touch(0, there, false)
+	await _wait(1.4)
+	_check("he walks to the tap (%s)" % r.state.at, r.state.at.x == 4 and r.state.at.z == 1)
+	r = await _open("count")
+	var nova := r._on_screen(r.state)
+	_touch(0, nova, true)
+	await _wait(0.05)
+	_touch(0, nova, false)
+	await _wait(0.1)
+	_check("a tap on Nova waits", r.state.beat == 1 and r.state.at == Rules.begin(r.room).at)
+	Settings.tap = false
+	r = await _open("up")
 	var s := Solver.new(r.room, r.state)
 	s.run(-1)
 	for a in s.acts:
@@ -149,3 +176,11 @@ func _ready() -> void:
 	_check("a new world starts with its scene", main.screen is ComicScreen)
 	print("%d problems" % bad)
 	get_tree().quit(1 if bad else 0)
+
+
+## Waits for this to come true, but not for ever.
+func _until(true_: Callable) -> void:
+	for i in 200:
+		if true_.call():
+			return
+		await _wait(0.05)

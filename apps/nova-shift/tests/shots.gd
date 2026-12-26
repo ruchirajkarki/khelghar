@@ -1,7 +1,7 @@
 extends Node
 ## Takes pictures of the game, for looking it over: run tests/shots.tscn with a list after --.
 ## Each one is <name>=<screen>[:room[:acts]], such as ceil=room:ceiling:0,0,20. "best<n>"
-## as acts plays n acts of the best way. SHOTS says where the pictures go.
+## as acts plays n acts of the best way, and a fourth part calls the screen, such as help+help. SHOTS says where the pictures go.
 
 func _ready() -> void:
 	var main: Node = load("res://main.tscn").instantiate()
@@ -11,6 +11,7 @@ func _ready() -> void:
 	# A machine with no graphics card is always "too slow": keep the picture a phone gets.
 	Settings.picture = int(OS.get_environment("PICTURE")) if OS.has_environment("PICTURE") else 1
 	Settings.apply()
+	Settings.tap = OS.has_environment("TAP")
 	var out := OS.get_environment("SHOTS")
 	for arg in OS.get_cmdline_user_args():
 		var name_ := arg.get_slice("=", 0)
@@ -52,7 +53,8 @@ func _ready() -> void:
 						main.screen.do(a)
 						await get_tree().process_frame
 				if parts.size() > 3:
-					main.screen.call(parts[3])
+					for what in parts[3].split("+"):
+						main.screen.call(what)
 		await get_tree().create_timer(float(OS.get_environment("WAIT")) if OS.has_environment("WAIT") else 1.6).timeout
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, name_])

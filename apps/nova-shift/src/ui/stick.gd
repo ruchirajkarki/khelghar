@@ -43,6 +43,19 @@ func let_go() -> void:
 	queue_redraw()
 
 
+## Where a thumb would be for this step.
+func toward(way: int, far: bool) -> Vector2:
+	var to := Vector2.DOWN
+	match way:
+		Rules.RIGHT:
+			to = Vector2.RIGHT
+		Rules.LEFT:
+			to = Vector2.LEFT
+		Rules.FAR when far:
+			to = Vector2.UP
+	return size / 2 + to * size.x * 0.32
+
+
 func _follow(at: Vector2) -> void:
 	var p := at - size / 2
 	_lean = p.limit_length(size.x * 0.32)

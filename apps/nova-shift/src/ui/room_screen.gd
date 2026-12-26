@@ -24,6 +24,14 @@ var _closest := INF
 var _look_in := LOOK_EVERY
 var _solver: Solver
 var _want_hint := false
+## The words of the first hint stay up this long before its clip begins.
+var _read := 0.0
+var _way_on: Solver
+var _demo: Demo
+## Steps still to go to where he tapped.
+var _walk := PackedInt32Array()
+var _walk_in := 0.0
+var _finger_mark := Finger.new()
 var _won_for := 0.0
 var _carded := false
 var _over: Control
@@ -133,8 +141,6 @@ func _init(m: Node, i: int) -> void:
 	add_child(_story)
 	_how = Ui.shadow(Ui.label("", 15, Color(Ui.CHALK, 0.86), true))
 	_how.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if Words.HOW.has(room.id):
-		_how.text = Words.HOW[room.id][1 if Settings.touch else 0]
 	add_child(_how)
 	var paper := Ui.box(Color(Ui.PAPER, 0.88))
 	paper.set_content_margin_all(9)
@@ -149,12 +155,14 @@ func _init(m: Node, i: int) -> void:
 	add_child(_note_box)
 	_keys.step.connect(do)
 	add_child(_keys)
+	add_child(_finger_mark)
 
 
 func _ready() -> void:
 	main.world.open(show_, index)
 	Sound.restart()
 	resized.connect(_lay_out)
+	Settings.changed.connect(_refresh)
 	_refresh()
 	Ui.rise(_story, 0.2)
 	Ui.rise(_how, 0.5)
@@ -165,8 +173,14 @@ func _stage() -> Room.Stage:
 	return room.stages[state.stage]
 
 
+## What the player does with a button, a key or the joystick.
 func do(what: int) -> void:
-	if state.won or _over:
+	_walk.clear()
+	_act(what)
+
+
+func _act(what: int) -> void:
+	if state.won or _over or _demo:
 		return
 	var old := state
 	var o := Rules.act(room, old, what)
@@ -243,8 +257,9 @@ func _sounds(old: State, what: int, o: Rules.Outcome) -> void:
 
 
 func undo() -> void:
-	if _past.is_empty() or state.won or _over:
+	if _past.is_empty() or state.won or _over or _demo:
 		return
+	_walk.clear()
 	state = _past.pop_back()
 	_say("")
 	show_.jump_to(state)
@@ -253,8 +268,9 @@ func undo() -> void:
 
 
 func restart() -> void:
-	if _past.is_empty():
+	if _past.is_empty() or _demo:
 		return
+	_walk.clear()
 	if not state.won:
 		_restarts += 1
 	_closest = INF
@@ -273,20 +289,118 @@ func restart() -> void:
 
 
 func help() -> void:
-	if state.won or _over:
+	if state.won or _over or _demo:
 		return
+	_walk.clear()
 	_light(false)
 	_stuck = 0
 	_restarts = 0
 	Sound.play("tap")
 	_asked += 1
-	# First the idea, and after that the next step from exactly here.
-	if _asked == 1:
-		_say(room.nudge)
-		return
-	_say("Looking for a way…")
+	# First the idea, and then a clip of the next stretch from exactly here.
+	_say(room.nudge if _asked == 1 else "Looking for a way…")
+	_read = 3.0 if _asked == 1 else 0.0
+	_way_on = null
 	_want_hint = true
 	_search()
+
+
+## Plays the next stretch of the way, with nothing of it counted.
+func _watch(by: Solver) -> void:
+	var acts := Demo.part(room, state, by.acts)
+	if acts.is_empty():
+		_say(Words.hint(by.acts, state, by.sure))
+		return
+	_peek(0)
+	show_.lean = Vector2.ZERO
+	_down.clear()
+	_keys.hold(-1)
+	_stick.let_go()
+	_slider.let_go()
+	var mine := state
+	_demo = Demo.new(self, acts)
+	_demo.ended.connect(func() -> void:
+		_demo.queue_free()
+		_demo = null
+		state = mine
+		show_.jump_to(state)
+		_say("Now you. Press Hint again to see what comes next.")
+		_refresh())
+	add_child(_demo)
+	_refresh()
+
+
+## For the clip: one act, seen and heard, that isn't the player's.
+func show_act(what: int) -> void:
+	var old := state
+	var o := Rules.act(room, old, what)
+	state = o.state
+	show_.step(o)
+	_sounds(old, what, o)
+	_refresh()
+
+
+## For the clip: where a player would press for this, and the words for it.
+func point(finger: Finger, what: int, times: int) -> void:
+	var run := PackedInt32Array()
+	run.resize(times)
+	run.fill(what)
+	_say(Words.hint(run, state))
+	if not Settings.touch:
+		finger.key(Words.KEYS[what], Vector2(size.x / 2, _note_box.position.y - 34))
+	elif what > Rules.SHIFT and what != Rules.POWER:
+		finger.point(_ladder.middle_of(what - Rules.SHIFT))
+	elif what == Rules.POWER:
+		finger.point(_power.position + _power.size / 2)
+	elif what == Rules.ANA or what == Rules.KATA:
+		finger.point(_slider.position + _slider.middle_of(state.at.w + (times if what == Rules.ANA else -times)))
+	elif what == Rules.WAIT and _wait.visible:
+		finger.point(_wait.position + _wait.size / 2)
+	elif Settings.tap:
+		var s := state
+		for i in times:
+			s = Rules.act(room, s, what).state
+		finger.point(_on_screen(s))
+	else:
+		finger.point(_stick.position + _stick.toward(what, state.dim >= 3))
+
+
+## Where a place he could stand at is on the screen.
+func _on_screen(s: State) -> Vector2:
+	return main.world.rig.unproject_position(Vector3(s.at.x, s.at.y, s.at.z))
+
+
+## Tap to move: he goes to the place under the finger, or as near as he can get.
+func _go_to(at: Vector2) -> void:
+	_finger_mark.tap(at)
+	var rig: Rig = main.world.rig
+	var nova := _on_screen(state)
+	# On Nova himself, who is about two cells wide and three tall, it is a wait.
+	var cell := rig.unproject_position(Vector3(state.at.x, state.at.y, state.at.z) + rig.basis.x).x - nova.x
+	if absf(at.x - nova.x) < maxf(cell, 12) and absf(at.y - nova.y) < maxf(cell * 1.6, 20):
+		if _stage().has_time():
+			do(Rules.WAIT)
+		return
+	var from := rig.project_ray_origin(at)
+	var ray := rig.project_ray_normal(at)
+	var here := Vector3(state.at.x, state.at.y, state.at.z)
+	var goal := _stage().goal
+	var place := Vector3(goal.x, goal.y, goal.z)
+	# The light itself is a place too, though it hangs above the floor.
+	if rig.unproject_position(place).distance_to(at) > 34:
+		var body := Rules.body_of(state)
+		var sheet := Plane(rig.basis.z, here)
+		if state.dim >= 3:
+			sheet = Plane(Vector3.UP, body.from.y - 0.5 if state.fall < 0 else body.to.y + 0.5)
+		var hit: Variant = sheet.intersects_ray(from, ray)
+		if hit == null:
+			return
+		place = hit
+	_walk = Walker.way(room, state, place)
+	_walk_in = 0
+	if _walk.is_empty():
+		show_.say("refuse")
+		Sound.play("refuse", 0.7)
 
 
 func _light(on: bool) -> void:
@@ -309,6 +423,7 @@ func _light(on: bool) -> void:
 
 func _say(words: String) -> void:
 	_want_hint = false
+	_way_on = null
 	_note.text = words
 	_note_box.visible = words != ""
 	_place_words()
@@ -341,7 +456,7 @@ func _refresh() -> void:
 	_hint.disabled = not playing
 	_ladder.visible = playing and room.dims.size() > 1
 	_ladder.set_to(room.dims, state.dim, show_.peek, state.shifts)
-	_stick.visible = Settings.touch and playing
+	_stick.visible = Settings.touch and playing and not Settings.tap
 	_stick.deep = state.dim >= 3
 	_stick.waits = stage.has_time()
 	if not playing:
@@ -350,7 +465,7 @@ func _refresh() -> void:
 		_keys.hold(-1)
 	_power.set_to(state.dim, state.powers[state.dim - 1], stage.powers[state.dim - 1] if playing else 0)
 	# Under the thumb, down is a wait in the first two worlds and a step in the others.
-	_wait.visible = playing and stage.has_time() and (not Settings.touch or state.dim >= 3)
+	_wait.visible = playing and stage.has_time() and (not _stick.visible or state.dim >= 3)
 	_slider.visible = playing and state.dim == 4
 	if _slider.visible:
 		var open := PackedByteArray()
@@ -363,8 +478,9 @@ func _refresh() -> void:
 		_slider.warn(_drifters(state.beat), _drifters(state.beat + 1))
 	elif state.dim != 4:
 		_slider.let_go()
-	var fresh := state.moves < 4 and playing
+	var fresh := state.moves < 4 and playing and not _demo
 	_story.visible = fresh
+	_how.text = Words.how(room.id)
 	_how.visible = fresh and _how.text != ""
 	_under.visible = fresh
 	_mood()
@@ -432,13 +548,13 @@ func _lay_out() -> void:
 	var four := state.dim == 4
 	if tall and Settings.touch:
 		rig.top = 0.2
-		rig.bottom = 0.27
+		rig.bottom = 0.27 if _stick.visible else 0.2
 		rig.side = 0.03
 		rig.push = -0.13 if four else 0.0
 	else:
 		# The corners belong to the buttons and the middle to the room, which may use all of
 		# the height. A flat room is square, so it stays clear of the thumbs as well.
-		var thumbs := Settings.touch and state.dim == 2
+		var thumbs := _stick.visible and state.dim == 2
 		rig.top = 0.08
 		rig.bottom = 0.05 if Settings.touch else 0.12
 		rig.side = 0.17 if thumbs else 0.05
@@ -452,7 +568,7 @@ func _place_words() -> void:
 	var beside := Settings.touch and tall
 	var wide := minf(safe.size.x - (32.0 if beside else 320.0), 560)
 	var x := safe.get_center().x - wide / 2
-	var y := safe.end.y - (176.0 if beside else 16.0)
+	var y := safe.end.y - (176.0 if beside else (40.0 if _demo else 16.0))
 	if _note_box.visible:
 		var line := _note.get_theme_default_font().get_string_size(_note.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		var w := minf(wide, line + 32)
@@ -479,6 +595,20 @@ func _place_words() -> void:
 
 
 func _process(delta: float) -> void:
+	_read -= delta
+	if _way_on and _read <= 0:
+		var by := _way_on
+		_way_on = null
+		_watch(by)
+	if _demo:
+		return
+	if _walk:
+		_walk_in -= delta
+		if _walk_in <= 0:
+			_walk_in += Repeater.NEXT
+			var what := _walk[0]
+			_walk.remove_at(0)
+			_act(what)
 	if _digit and not _digit_peek:
 		_digit_for += delta
 		if _digit_for > PEEK_AFTER:
@@ -520,7 +650,10 @@ func _solved(s: Solver) -> void:
 		return
 	_solver = null
 	if _want_hint:
-		_say(Words.hint(s, state))
+		if s.acts.is_empty():
+			_say(Words.hint(s.acts, state, s.sure))
+		else:
+			_way_on = s
 		return
 	var left := INF
 	if not s.acts.is_empty():
@@ -553,7 +686,9 @@ func _on_area(e: InputEvent) -> void:
 			_to = 0
 		elif finger == _finger:
 			_finger = -2
-			if _kind == "swipe":
+			if _kind == "" and Settings.touch and Settings.tap and not _over:
+				_go_to(e.position)
+			elif _kind == "swipe":
 				_end_swipe(e.position, e is InputEventScreenTouch and e.canceled)
 	elif (e is InputEventScreenDrag or e is InputEventMouseMotion) and finger == _finger:
 		var d: Vector2 = e.position - _from
@@ -610,7 +745,7 @@ func _way(key: int) -> int:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var e := event as InputEventKey
-	if _over or e.ctrl_pressed or e.meta_pressed or e.alt_pressed:
+	if _over or _demo or e.ctrl_pressed or e.meta_pressed or e.alt_pressed:
 		return
 	var key := e.keycode
 	if MOVES.has(key):
@@ -665,7 +800,9 @@ func _notification(what: int) -> void:
 
 
 func back() -> bool:
-	if _carded and _over:
+	if _demo:
+		_demo.ended.emit()
+	elif _carded and _over:
 		main.open_map()
 	elif _over:
 		_close()
@@ -683,8 +820,9 @@ func _close() -> void:
 
 ## Over a room: go on, start again, or leave it. Nothing moves meanwhile.
 func pause() -> void:
-	if _over:
+	if _over or _demo:
 		return
+	_walk.clear()
 	Sound.play("tap")
 	_peek(0)
 	_down.clear()

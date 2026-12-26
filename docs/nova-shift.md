@@ -76,6 +76,11 @@ are still written and proven here in `packages/nova-shift`; `pnpm godot` in that
   glow or other full-screen passes, because those are what a phone can't afford.
 - **Hints:** `src/rules/solver.gd` first heads back to the known best way, then looks for a better one for a moment, on
   a thread of its own. `tests/hints.gd` times it from places nobody planned.
+- **Hints are clips:** `src/ui/demo.gd` plays the next stretch of the way in the room itself, from where the player is,
+  with a finger on the controls (or a key on a computer) and a line of words. Nothing of it counts, and it stops before
+  the winning step. The first hint shows the room's idea first.
+- **Joystick or tap to move:** a setting on touch screens. `src/ui/walker.gd` finds the way to the tapped place, with
+  steps only and never into something that would catch him. A tap on Nova waits a beat.
 - **Tests:** `tests/run.gd` (rules and rooms), `tests/hints.gd`, `tests/hands.tscn` (buttons and screens),
   `tests/speed.tscn` (time for each picture), `tests/shots.tscn` (screenshots).
 - **Builds:** `nova-shift-app.yml` builds both versions and puts them on the branch `builds/nova-shift`. It uses the
@@ -341,12 +346,12 @@ just met depth, so he bends the view. In the Open he has just met the layers, so
 
 **[Decided]**
 
-| Action                     | Phone                                        | Computer   |
-| -------------------------- | -------------------------------------------- | ---------- |
-| Move                       | Joystick on the left                         | Arrow keys |
-| Use the power              | One big button on the right                  | Space      |
-| Switch dimension           | Swipe up or down                             | 1, 2, 3, 4 |
-| Move through layers, in 4D | Slider along the right edge, under the thumb | Open       |
+| Action                     | Phone                                            | Computer   |
+| -------------------------- | ------------------------------------------------ | ---------- |
+| Move                       | Joystick on the left, or tap to move (a setting) | Arrow keys |
+| Use the power              | One big button on the right                      | Space      |
+| Switch dimension           | Swipe up or down                                 | 1, 2, 3, 4 |
+| Move through layers, in 4D | Slider along the right edge, under the thumb     | Open       |
 
 The power button always does what the current dimension can do: pause in 1D, flip in 2D, turn in 3D, phase in 4D.
 
