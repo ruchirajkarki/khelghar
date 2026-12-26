@@ -22,7 +22,21 @@ else
 fi
 echo "Deploying $tag to $host:~/$dir"
 
-ssh "$host" "mkdir -p ~/$dir/backups"
+ssh "$host" bash -s -- "$dir" <<'REMOTE'
+set -euo pipefail
+mkdir -p ~/"$1"/backups
+# Every release leaves its images behind, and they fill the disk. Docker refuses to remove
+# the ones a container uses, so what runs now stays. A rollback pulls its images again.
+docker images --format '{{.Repository}}:{{.Tag}}' 'ghcr.io/ruchirajkarki/khelghar-*' |
+  xargs -r -n 1 docker rmi > /dev/null 2>&1 || true
+free=$(df -Pm / ~ | awk 'NR > 1 { print $4 }' | sort -n | head -1)
+echo "$free MB free on the server"
+if ((free < 3000)); then
+  echo "Too little room for a new release. Nothing was changed; the site runs as before." >&2
+  docker system df >&2 || true
+  exit 1
+fi
+REMOTE
 scp -q "$here"/{compose.yml,Caddyfile,livekit.yaml,backup.sh,init-env.sh} "$host:$dir/"
 
 ssh "$host" bash -s -- "$dir" "$tag" <<'REMOTE'
@@ -31,7 +45,8 @@ cd ~/"$1"
 chmod +x init-env.sh backup.sh
 ./init-env.sh
 # Record which build runs, so a plain "docker compose up" keeps it.
-grep -v '^KHELGHAR_TAG=' .env > .env.new || true
+# grep answers 1 when no line is left, and 2 when it couldn't write them: then stop here.
+grep -v '^KHELGHAR_TAG=' .env > .env.new || [[ $? == 1 ]]
 echo "KHELGHAR_TAG=$2" >> .env.new
 chmod 600 .env.new
 mv .env.new .env
