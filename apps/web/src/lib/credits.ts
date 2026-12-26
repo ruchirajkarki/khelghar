@@ -592,6 +592,14 @@ export const CREDITS: CreditSection[] = [
         note: "Cut out and packed into one sheet per game (apps/web/public/art). Each game falls back to its code-drawn art if the sheet doesn't load.",
       },
       {
+        id: "nova-shift-voices",
+        name: "The voices of Nova Shift",
+        by: "Made with ElevenLabs from Khelghar's own script, with voices from its library",
+        usedIn: "Nova Shift: the story, everyone who speaks in it, and the guide",
+        license: "Generated for Khelghar with ElevenLabs; ElevenLabs' terms apply",
+        note: "Every word is also on the screen, and the voices can be switched off in the game's settings.",
+      },
+      {
         id: "echolight-sounds",
         name: "Field and studio recordings from freesound.org",
         by: "Garuda1982 (755272), coelhoigor (455593), TheKingOfGeeks360 (826677), Smokey9977 (569564), philberts (78449), Gammelsmurfen778 (546823), nahmandub (131339), spanrucker (272239), princessemilu (457475), qubodup (841350), schreibsel (540162), xoiziox (553374), Karma-Ron (547826), FairCashew (684865), guitar_paul1 (417299), stuniverso (761559), Kneeling (473526), Joao_Janz (478722), ristooooo1 (539823), paulprit (507091), benj500 (545823), NichelleMedia (614850), Selector (402929), Sclolex (177958), Tairblenn (549899), AugustSandberg (677716), kasparsj (513694), jobel0092 (268055), CheatinSloth (738786), bbrocer (398698), Kragnour (475287), alegemaate (667283), Qvantor (878238) and marc.om (804853, 806574)",

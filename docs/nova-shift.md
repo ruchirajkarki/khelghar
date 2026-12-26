@@ -94,7 +94,11 @@ are still written and proven here in `packages/nova-shift`; `pnpm godot` in that
   done. 24 lights to find, seven people to meet, and a map to go back to any place from. Lights and people are saved.
 - **Joystick or tap to move:** a setting on touch screens. `src/ui/walker.gd` finds the way to the tapped place, with
   steps only and never into something that would catch him. A tap on Nova waits a beat.
+- **Voices:** the story, everyone who speaks and the guide are recordings in `audio/voice`, one for each line, made with
+  ElevenLabs. `tools/voice.py` writes the script and `tools/voice_cut.py` cuts the recordings apart. `Sound.say` plays a
+  line and turns the music down meanwhile. The words stay on screen, and Settings has a switch and a volume.
 - **Tests:** `tests/run.gd` (rules and rooms), `tests/hints.gd`, `tests/hands.tscn` (buttons and screens),
+  `tests/voices.tscn` (every line has its recording),
   `tests/speed.tscn` (time for each picture), `tests/shots.tscn` (screenshots).
 - **On the site:** `nova-shift-frame.tsx` shows `apps/web/public/godot/nova-shift/` in a frame. The page keeps the save,
   the sound switch and full screen, and the two talk through `src/page.gd` on the game's side.

@@ -123,10 +123,10 @@ func play(effect: String, volume := 1.0, rate := 1.0, delay := 0.0) -> void:
 
 
 func can_speak() -> bool:
-	return DirAccess.dir_exists_absolute("res://audio/voice")
+	return ResourceLoader.exists("res://audio/voice/now-you.ogg")
 
 
-## Says a line, if there is a recording of it: audio/voice/<line>.ogg or .mp3. A new line
+## Says a line, if there is a recording of it: audio/voice/<line>.ogg. A new line
 ## takes over from the one before, unless it asks to wait for it.
 func say(line: String, after := false) -> void:
 	if after and _voice.playing:
@@ -137,12 +137,10 @@ func say(line: String, after := false) -> void:
 		_then.clear()
 	if not Settings.speech or line == "":
 		return
-	for kind: String in ["ogg", "mp3"]:
-		var path := "res://audio/voice/%s.%s" % [line, kind]
-		if ResourceLoader.exists(path):
-			_voice.stream = load(path)
-			_voice.play()
-			return
+	var path := "res://audio/voice/%s.ogg" % line
+	if ResourceLoader.exists(path):
+		_voice.stream = load(path)
+		_voice.play()
 
 
 func speaking() -> bool:
