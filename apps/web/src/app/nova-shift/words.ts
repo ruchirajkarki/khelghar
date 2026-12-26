@@ -11,6 +11,9 @@ import {
   type World,
 } from "@khelghar/nova-shift";
 
+export const NO_WEBGL =
+  "This browser can't draw the rooms. Nova Shift needs WebGL: try another browser, or turn hardware graphics on.";
+
 export const WORLDS: Record<World, { name: string; line: string }> = {
   1: { name: "The Line", line: "There is only ahead" },
   2: { name: "The Flat", line: "There is an up" },
