@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- git-cliff: end of header -->
 
+## [0.6.0] - 2026-12-26
+
+### Added
+
+- **nova-shift:** Rules, solver, 18 rooms, 3D scenes, map, comic, music and sounds
+- **nova-shift:** Run, play and polish the first 18 rooms
+
+### Documentation
+
+- **dimension-game:** Design for the dimension-switching puzzle game
+- **dimension-game:** Open rooms instead of mazes, keys and doors as an idea
+- **dimension-game:** Level design, five worlds with boss rooms
+- **dimension-game:** Rewrite as a game design document, with prototype feedback
+- **dimension-game:** The spark's story and a scrolling level map
+- **dimension-game:** The spark is called Nova
+- **dimension-game:** Nova's four forms, level stories, map pieces, free play and stylized art
+- **dimension-game:** Four powers, side-view 2D, hint coins, and where decisions clash
+- **dimension-game:** Extra hints cost site coins later, free while testing
+- **dimension-game:** Co-op planned for after launch
+- **nova-shift:** The dimension game is called Nova Shift
+- **nova-shift:** Audio direction, one tune that grows with each dimension
+- **nova-shift:** Tone.js and Howler.js, and the bar for the music
+- **nova-shift:** Decided controls for phone and computer
+- **nova-shift:** The four boss fights
+- **nova-shift:** Worlds, chapters with small bosses, and room to grow
+- **nova-shift:** Procedural level generation from handmade pieces
+
+[Compare changes](https://github.com/ruchirajkarki/khelghar/compare/v0.5.0...v0.6.0)
+
 ## [0.5.0] - 2026-12-25
 
 ### Added
