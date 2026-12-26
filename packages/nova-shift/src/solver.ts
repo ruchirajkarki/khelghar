@@ -4,8 +4,8 @@
  * the fewest moves.
  */
 
-import { type Act, act, begin, choices, type State } from "./rules";
 import { PAUSE_BEATS, type Room } from "./room";
+import { type Act, act, begin, choices, type State } from "./rules";
 
 export interface Plan {
   acts: Act[];

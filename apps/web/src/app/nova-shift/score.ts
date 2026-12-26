@@ -24,21 +24,66 @@ const note = (degree: number) => {
 
 /** The melody, bar by bar: [step of the scale, beats]. */
 const TUNE: readonly (readonly (readonly [number, number])[])[] = [
-  [[0, 2], [4, 2]],
-  [[5, 1], [4, 1], [2, 2]],
-  [[1, 2], [2, 1], [4, 1]],
+  [
+    [0, 2],
+    [4, 2],
+  ],
+  [
+    [5, 1],
+    [4, 1],
+    [2, 2],
+  ],
+  [
+    [1, 2],
+    [2, 1],
+    [4, 1],
+  ],
   [[0, 4]],
-  [[0, 2], [4, 2]],
-  [[5, 1], [7, 1], [6, 2]],
-  [[4, 2], [2, 1], [1, 1]],
+  [
+    [0, 2],
+    [4, 2],
+  ],
+  [
+    [5, 1],
+    [7, 1],
+    [6, 2],
+  ],
+  [
+    [4, 2],
+    [2, 1],
+    [1, 1],
+  ],
   [[1, 4]],
-  [[2, 2], [5, 2]],
-  [[4, 1], [3, 1], [2, 2]],
-  [[3, 2], [5, 1], [7, 1]],
+  [
+    [2, 2],
+    [5, 2],
+  ],
+  [
+    [4, 1],
+    [3, 1],
+    [2, 2],
+  ],
+  [
+    [3, 2],
+    [5, 1],
+    [7, 1],
+  ],
   [[6, 4]],
-  [[7, 2], [5, 2]],
-  [[4, 1], [2, 1], [1, 2]],
-  [[3, 1], [2, 1], [1, 1], [-1, 1]],
+  [
+    [7, 2],
+    [5, 2],
+  ],
+  [
+    [4, 1],
+    [2, 1],
+    [1, 2],
+  ],
+  [
+    [3, 1],
+    [2, 1],
+    [1, 1],
+    [-1, 1],
+  ],
   [[0, 4]],
 ];
 
@@ -111,7 +156,7 @@ export class Score {
     };
 
     // The lone note: a soft bell with nothing on it.
-    const one = voice(0.5);
+    const one = voice(3.2);
     const bell = new tone.PolySynth(tone.FMSynth, {
       harmonicity: 2,
       modulationIndex: 0.9,
@@ -119,16 +164,16 @@ export class Score {
       modulationEnvelope: { attack: 0.01, decay: 0.5, sustain: 0, release: 0.5 },
     }).connect(one.level);
 
-    const lead = voice(0.42);
+    const lead = voice(2.7);
     const sing = new tone.PolySynth(tone.FMSynth, {
       harmonicity: 1,
-      modulationIndex: 1.1,
+      modulationIndex: 1.7,
       envelope: { attack: 0.05, decay: 0.9, sustain: 0.32, release: 1.8 },
       modulationEnvelope: { attack: 0.03, decay: 0.7, sustain: 0.15, release: 1 },
     }).connect(lead.level);
 
     // The same tune from the other side of the hidden way: late, and a hair out of tune.
-    const twin = voice(0.36);
+    const twin = voice(2);
     const drift = new tone.Vibrato({ frequency: 0.23, depth: 0.12 }).connect(twin.level);
     const echo = new tone.PolySynth(tone.FMSynth, {
       harmonicity: 1.5,
@@ -138,20 +183,20 @@ export class Score {
       modulationEnvelope: { attack: 0.2, decay: 0.8, sustain: 0.1, release: 1 },
     }).connect(drift);
 
-    const pads = voice(0.2);
+    const pads = voice(0.6);
     const warm = new tone.Filter(850, "lowpass").connect(pads.level);
     const pad = new tone.PolySynth(tone.Synth, {
       oscillator: { type: "fatsawtooth", count: 3, spread: 18 },
       envelope: { attack: 1.4, decay: 0.8, sustain: 0.7, release: 3.2 },
     }).connect(warm);
 
-    const lows = voice(0.55);
+    const lows = voice(0.5);
     const bass = new tone.Synth({
       oscillator: { type: "triangle" },
       envelope: { attack: 0.06, decay: 1.2, sustain: 0.4, release: 1.4 },
     }).connect(new tone.Filter(320, "lowpass").connect(lows.level));
 
-    const rain = voice(0.16);
+    const rain = voice(0.9);
     const drops = new tone.PingPongDelay({ delayTime: "8n.", feedback: 0.35, wet: 0.4 }).connect(
       rain.level,
     );
@@ -161,7 +206,7 @@ export class Score {
     }).connect(drops);
 
     // The guardian's pulse: one low note, over and over.
-    const stern = voice(0.5);
+    const stern = voice(1.4);
     const knock = new tone.MonoSynth({
       oscillator: { type: "sawtooth" },
       filter: { type: "lowpass", Q: 1 },
@@ -186,43 +231,78 @@ export class Score {
       // Small, slow changes in touch keep the loop from sounding like one.
       const touch = () => 0.5 + Math.random() * 0.18;
       bell.triggerAttackRelease(pitch(note(0)), b * 2, time, touch());
-      if (this.bar % 2 === 0) bell.triggerAttackRelease(pitch(note(0) - 12), b * 2, time + b * 2, 0.26);
+      if (this.bar % 2 === 0)
+        bell.triggerAttackRelease(pitch(note(0) - 12), b * 2, time + b * 2, 0.26);
       let when = 0;
       for (const [degree, beats] of TUNE[at]) {
         const played = flipped ? 7 - degree : degree;
         const start = time + when * b + (boss ? 0 : Math.random() * 0.012);
-        sing.triggerAttackRelease(pitch(note(played)), beats * b * (boss ? 0.5 : 0.92), start, touch());
+        sing.triggerAttackRelease(
+          pitch(note(played)),
+          beats * b * (boss ? 0.5 : 0.92),
+          start,
+          touch(),
+        );
         if (dim === 4) {
           const late = thin ? 0 : 1.5 * b;
-          echo.triggerAttackRelease(pitch(note(played + (thin ? 2 : 0))), beats * b, start + late, touch() * 0.8);
+          echo.triggerAttackRelease(
+            pitch(note(played + (thin ? 2 : 0))),
+            beats * b,
+            start + late,
+            touch() * 0.8,
+          );
         }
         when += beats;
       }
       if (dim >= 3) {
         pad.triggerAttackRelease(
-          chord.slice(1).map((d) => pitch(note(d) - 0)),
+          chord.slice(1).map((d) => pitch(note(d))),
           b * 4.2,
           time,
           0.4,
         );
-        bass.triggerAttackRelease(pitch(note(chord[0]) - 24), b * 3, time, 0.7);
+        bass.triggerAttackRelease(pitch(note(chord[0]) - 12), b * 3, time, 0.7);
         // Every other phrase leaves the rain out, so there is somewhere to rest.
         if (Math.floor(at / 4) % 2 === 1 || dim === 4)
           for (let i = 0; i < 8; i++) {
             if (Math.random() < 0.3) continue;
             const d = chord[1 + ((i * (dim === 4 ? 3 : 1)) % (chord.length - 1))];
-            pluck.triggerAttackRelease(pitch(note(d) + 12), 0.2, time + (i * b) / 2, 0.25 + Math.random() * 0.2);
+            pluck.triggerAttackRelease(
+              pitch(note(d) + 12),
+              0.2,
+              time + (i * b) / 2,
+              0.25 + Math.random() * 0.2,
+            );
           }
       }
       if (boss)
         for (let i = 0; i < 4; i++)
-          knock.triggerAttackRelease(pitch(26 + (i === 3 ? 1 : 0)), 0.2, time + i * b, i ? 0.4 : 0.7);
+          knock.triggerAttackRelease(
+            pitch(38 + (i === 3 ? 1 : 0)),
+            0.2,
+            time + i * b,
+            i ? 0.4 : 0.7,
+          );
     }, "1m");
 
     this.stopAll = () => {
       transport.clear(id);
       for (const synth of [bell, sing, echo, pad, pluck]) synth.releaseAll();
-      for (const node of [bell, sing, echo, drift, pad, warm, bass, pluck, drops, knock, hall, hallLevel, dry])
+      for (const node of [
+        bell,
+        sing,
+        echo,
+        drift,
+        pad,
+        warm,
+        bass,
+        pluck,
+        drops,
+        knock,
+        hall,
+        hallLevel,
+        dry,
+      ])
         node.dispose();
     };
     transport.start("+0.1");

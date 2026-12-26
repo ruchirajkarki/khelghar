@@ -73,8 +73,7 @@ export type Field = (x: number, y: number, z: number) => number;
 
 export const ball = (x: number, y: number, z: number, rx: number, ry = rx, rz = rx): Field => {
   const r = Math.min(rx, ry, rz);
-  return (px, py, pz) =>
-    (Math.hypot((px - x) / rx, (py - y) / ry, (pz - z) / rz) - 1) * r;
+  return (px, py, pz) => (Math.hypot((px - x) / rx, (py - y) / ry, (pz - z) / rz) - 1) * r;
 };
 
 /** A limb: thick at one end, thin at the other. */
@@ -104,7 +103,12 @@ export const melt =
   };
 
 /** Turns a field into a smooth skin (surface nets), with normals taken from the field itself. */
-export function sculpt(field: Field, low: readonly number[], high: readonly number[], cell: number) {
+export function sculpt(
+  field: Field,
+  low: readonly number[],
+  high: readonly number[],
+  cell: number,
+) {
   const size = [0, 1, 2].map((i) => Math.ceil((high[i] - low[i]) / cell) + 1);
   const [nx, ny, nz] = size;
   const at = (i: number, j: number, k: number) => i + nx * (j + ny * k);

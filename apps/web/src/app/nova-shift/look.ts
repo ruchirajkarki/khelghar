@@ -24,10 +24,10 @@ export const INK = {
 
 /** The haze behind each world: [low, high, stars]. */
 export const HAZE: Record<World, readonly [string, string, number]> = {
-  1: ["#0a0a09", "#15150f", 0.35],
-  2: ["#0d100c", "#27301f", 0.5],
-  3: ["#0b100e", "#1f332c", 0.8],
-  4: ["#11100d", "#3a3226", 1],
+  1: ["#0b0a08", "#2a2318", 0.4],
+  2: ["#10150d", "#39452c", 0.5],
+  3: ["#0c1512", "#284c3f", 0.8],
+  4: ["#16120c", "#584830", 1],
 };
 
 export type Level = "low" | "medium" | "high";
@@ -92,13 +92,16 @@ export function stoneMaterial(color: string = INK.stone) {
         vec3 n = abs(vWn);
         float grain = nsFbm(vAt * vec3(1.3, 2.1, 1.3)) ;
         float fine = nsNoise(vAt * 21.0);
-        diffuseColor.rgb *= 0.8 + 0.3 * grain + 0.07 * (fine - 0.5);
+        diffuseColor.rgb *= 0.76 + 0.34 * grain + 0.07 * (fine - 0.5);
         vec2 g = n.y > 0.6 ? vAt.xz : (n.x > 0.6 ? vAt.zy : vAt.xy);
         vec2 q = abs(fract(g) - 0.5);
         vec2 aw = fwidth(g);
-        vec2 l = smoothstep(vec2(0.5) - aw * 1.4 - 0.014, vec2(0.5), q);
+        vec2 l = smoothstep(vec2(0.5) - aw * 0.9 - 0.006, vec2(0.5), q);
         float soft = 1.0 - smoothstep(0.12, 0.5, max(aw.x, aw.y));
-        diffuseColor.rgb *= 1.0 - 0.34 * max(l.x, l.y) * soft;`,
+        diffuseColor.rgb *= 1.0 - 0.2 * max(l.x, l.y) * soft;
+        // The bevel is the only place a face leans: it catches a thin line of light.
+        float lean = 1.0 - max(n.x, max(n.y, n.z));
+        diffuseColor.rgb *= 1.0 + smoothstep(0.02, 0.2, lean) * 1.1;`,
       )
       .replace(
         "#include <dithering_fragment>",
@@ -179,9 +182,9 @@ export const skyShader = {
     float b = nsFbm(d * 4.6 + a * 1.8 - vec3(0.0, t, 0.0));
     float veil = smoothstep(0.38, 0.86, a * 0.6 + b * 0.55);
     vec3 c = mix(uLow, uHigh, veil * (0.55 + 0.45 * smoothstep(-0.6, 0.7, d.y)));
-    vec3 s = d * 150.0; vec3 i = floor(s); float h = nsHash(i);
-    float star = step(0.9965, h) * smoothstep(0.5, 0.05, length(fract(s) - 0.5));
-    c += star * uStars * vec3(0.9, 0.87, 0.78) * (0.35 + 0.65 * fract(h * 91.7)) * (1.0 - veil * 0.7);
+    vec3 s = d * 460.0; vec3 i = floor(s); float h = nsHash(i);
+    float star = step(0.9965, h) * smoothstep(0.5, 0.05, length(fract(s) - 0.5) * 1.5);
+    c += star * uStars * vec3(0.9, 0.87, 0.78) * (0.25 + 1.1 * fract(h * 91.7)) * (1.0 - veil * 0.7);
     gl_FragColor = vec4(c, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -196,7 +199,13 @@ export function studio(renderer: THREE.WebGLRenderer) {
     new THREE.MeshBasicMaterial({ color: "#161a16", side: THREE.BackSide }),
   );
   scene.add(wall);
-  const lamp = (color: string, power: number, w: number, h: number, at: [number, number, number]) => {
+  const lamp = (
+    color: string,
+    power: number,
+    w: number,
+    h: number,
+    at: [number, number, number],
+  ) => {
     const mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(w, h),
       new THREE.MeshBasicMaterial({

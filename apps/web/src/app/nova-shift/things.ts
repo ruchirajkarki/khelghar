@@ -13,7 +13,7 @@ import {
 } from "@khelghar/nova-shift";
 import * as THREE from "three";
 import { haloMaterial, INK, uniforms } from "./look";
-import { ball as orb, limb, melt, sculpt } from "./shapes";
+import { limb, melt, ball as orb, sculpt } from "./shapes";
 import { shardPoints } from "./shard";
 import { ease, type Show } from "./show";
 
@@ -36,6 +36,7 @@ const glow = (color: string, power = 1) =>
   new THREE.MeshBasicMaterial({
     color: new THREE.Color(color).multiplyScalar(power),
     transparent: true,
+    depthWrite: false,
   });
 
 /** A piece of the map: what he finds at the end of every room. */
@@ -68,7 +69,11 @@ export class Goal implements Thing {
   private here = 0;
   private line = 0;
 
-  constructor(stage: Stage, seed: number, private readonly touch = false) {
+  constructor(
+    stage: Stage,
+    seed: number,
+    private readonly touch = false,
+  ) {
     this.at = stage.goal;
     this.ring = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.05, 12, 72), glow(INK.mint, 1.25));
     this.inner = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.018, 8, 60), glow(INK.mint, 0.9));
@@ -94,7 +99,11 @@ export class Goal implements Thing {
     this.line = ease(this.line, show.dim === 1 ? 1 : 0, 8, dt);
     const t = show.time;
     const face = show.angle;
-    this.ring.rotation.set(0, face + t * 0.7 * (1 - show.flat) * (1 - this.line) + this.line * 1.25, 0);
+    this.ring.rotation.set(
+      0,
+      face + t * 0.7 * (1 - show.flat) * (1 - this.line) + this.line * 1.25,
+      0,
+    );
     this.inner.rotation.set(t * 0.5, face + 0.6 + t * 0.4, 0);
     this.shard.rotation.set(0.25, face + t * 0.9, 0.1);
     const s = 1 - this.line * 0.45;
@@ -102,6 +111,7 @@ export class Goal implements Thing {
     this.inner.scale.setScalar(s);
     const vanish = show.state.won ? 1 + show.won * 2.4 : 1;
     this.group.scale.setScalar(vanish * (this.touch ? 0.001 : 1));
+    this.group.visible = this.here > 0.015;
     this.ring.material.opacity = this.here;
     this.inner.material.opacity = this.here * 0.6;
     this.shard.material.opacity = this.here;
@@ -117,7 +127,13 @@ export class Goal implements Thing {
 
 export class Keys implements Thing {
   readonly group = new THREE.Group();
-  private readonly each: { key: Key; body: THREE.Group; halo: THREE.Sprite; got: number; here: number }[];
+  private readonly each: {
+    key: Key;
+    body: THREE.Group;
+    halo: THREE.Sprite;
+    got: number;
+    here: number;
+  }[];
 
   constructor(stage: Stage) {
     this.each = stage.keys.map((key) => {
@@ -198,7 +214,9 @@ export class Lights implements Thing {
 
   constructor(stage: Stage) {
     this.each = stage.lights.map((light) => {
-      const most = light.speed ? Math.floor(light.reach / Math.abs(light.speed) / light.every) + 1 : 1;
+      const most = light.speed
+        ? Math.floor(light.reach / Math.abs(light.speed) / light.every) + 1
+        : 1;
       const glows = Array.from({ length: most }, () => {
         const core = new THREE.Mesh(
           new THREE.CapsuleGeometry(0.34, Math.max(0.05, light.length - 0.75), 8, 18),
@@ -304,7 +322,7 @@ export class Balls implements Thing {
               float key = max(0.0, dot(n, normalize(vec3(-0.3, 0.9, 0.45))));
               vec3 to = uSpot - vAt; float near = max(0.0, dot(n, normalize(to))) * 9.0 / (4.0 + dot(to, to));
               float rim = pow(1.0 - max(0.0, dot(n, normalize(vV))), 2.6);
-              vec3 c = vec3(0.09, 0.1, 0.09) + uTint * (0.12 + key * 0.32) + vec3(1.0, 0.55, 0.22) * near * 0.8;
+              vec3 c = vec3(0.09, 0.1, 0.09) + uTint * (0.05 + key * 0.24) + vec3(1.0, 0.55, 0.22) * near * 0.8;
               c = mix(c, uTint * 1.15, line * 0.6);
               c += uTint * rim * 0.9;
               gl_FragColor = vec4(c, uFade * 0.96);
@@ -377,7 +395,10 @@ class Eye {
 
   constructor(size: number) {
     const shape = new THREE.SphereGeometry(1, 28, 20);
-    const ball = new THREE.Mesh(shape, new THREE.MeshStandardMaterial({ color: "#191312", roughness: 0.2 }));
+    const ball = new THREE.Mesh(
+      shape,
+      new THREE.MeshStandardMaterial({ color: "#191312", roughness: 0.2 }),
+    );
     this.iris = new THREE.Mesh(shape, glow(INK.rose, 1.5));
     this.iris.scale.set(0.42, 0.42, 0.2);
     this.iris.position.z = 0.88;
@@ -442,15 +463,15 @@ class LineGuardian implements Thing {
           float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
           float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
           void main(){
-            float rim = pow(1.0 - abs(dot(vN, vV)), 1.7);
+            float rim = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.8);
             float flow = n2(vec2(vP.y * 3.0 + uClock * 0.5, vP.x * 5.0));
             float a = atan(vP.x, vP.z);
             float jag = n2(vec2(vP.y * 7.0, a * 2.0)) - 0.5;
             float crack = 0.0;
             for (int i = 0; i < 3; i++) { if (float(i) >= uCracks) break; float at = 0.95 - float(i) * 0.55; crack = max(crack, 1.0 - smoothstep(0.0, 0.05, abs(vP.y - at + jag * 0.34 + vP.x * 0.2))); }
-            vec3 base = vec3(0.11, 0.075, 0.08) + uTint * (0.1 + rim * 0.75 + flow * 0.14);
+            vec3 base = vec3(0.11, 0.075, 0.08) + uTint * (0.02 + rim * 0.8 + flow * flow * 0.22);
             vec3 c = mix(base, vec3(1.0, 0.94, 0.84) * 1.8, crack);
-            c += uTint * uFlash * 1.4;
+            c += uTint * uFlash * 0.35;
             float g = dot(c, vec3(0.3, 0.55, 0.15));
             c = mix(c, vec3(g), uHush * 0.7);
             gl_FragColor = vec4(c, 1.0);
@@ -484,7 +505,9 @@ class LineGuardian implements Thing {
     this.eye.group.rotation.y = -0.35;
     const dy = Math.sin(show.time * 0.7) * 0.08;
     this.eye.look(this.wide, -0.75, dy);
-    this.bar.material.uniforms.uCracks.value = this.big ? show.state.stage + (show.state.won ? 1 : 0) : 0;
+    this.bar.material.uniforms.uCracks.value = this.big
+      ? show.state.stage + (show.state.won ? 1 : 0)
+      : 0;
     this.bar.material.uniforms.uFlash.value = this.flash + show.shake * 0.8;
     this.halo.position.copy(this.eye.group.position);
     this.halo.scale.setScalar(this.big ? 7 : 4);
@@ -513,11 +536,11 @@ class Hedge implements Thing {
     leaf.quadraticCurveTo(0.34, 0.22, 0, 0.95);
     leaf.quadraticCurveTo(-0.34, 0.22, 0, 0);
     const material = new THREE.MeshStandardMaterial({
-      color: "#3d4a34",
+      color: "#6d8550",
       roughness: 0.85,
       side: THREE.DoubleSide,
       emissive: INK.rose,
-      emissiveIntensity: 0.03,
+      emissiveIntensity: 0.01,
     });
     const holes = show.stage.gates.map((g) => g.from[1]);
     this.spots = [];
@@ -538,7 +561,11 @@ class Hedge implements Thing {
         s: 0.5 + random() * 0.55,
       });
     }
-    this.leaves = new THREE.InstancedMesh(new THREE.ShapeGeometry(leaf, 5), material, this.spots.length);
+    this.leaves = new THREE.InstancedMesh(
+      new THREE.ShapeGeometry(leaf, 5),
+      material,
+      this.spots.length,
+    );
     this.leaves.castShadow = true;
     this.group.add(this.leaves);
     this.eyes.forEach((eye, i) => {
@@ -561,7 +588,11 @@ class Hedge implements Thing {
       // On a line only what is level with him is left of it.
       const seen = 1 - line * (Math.abs(p.y - y) > 0.6 ? 1 : 0);
       this.e.set(0, 0, p.r + Math.sin(breath + i) * 0.07);
-      this.m.compose(this.v.set(p.x, p.y, p.z), this.q.setFromEuler(this.e), this.s.setScalar(Math.max(0.001, p.s * seen)));
+      this.m.compose(
+        this.v.set(p.x, p.y, p.z),
+        this.q.setFromEuler(this.e),
+        this.s.setScalar(Math.max(0.001, p.s * seen)),
+      );
       this.leaves.setMatrixAt(i, this.m);
     });
     this.leaves.instanceMatrix.needsUpdate = true;
@@ -589,9 +620,18 @@ class Locksmith implements Thing {
   private readonly hole: THREE.MeshBasicMaterial;
 
   constructor() {
-    this.flesh = new THREE.MeshStandardMaterial({ color: "#5b5650", roughness: 0.75, transparent: true });
+    this.flesh = new THREE.MeshStandardMaterial({
+      color: "#5b5650",
+      roughness: 0.75,
+      transparent: true,
+    });
     const cloak = sculpt(
-      melt(0.3, limb([0, -1.2, 0], [0, 0.4, 0], 0.62, 0.36), orb(0, 0.62, 0.02, 0.46, 0.5, 0.42), limb([0.3, 0.1, 0.1], [0.72, 0.16, 0.46], 0.17, 0.1)),
+      melt(
+        0.3,
+        limb([0, -1.2, 0], [0, 0.4, 0], 0.62, 0.36),
+        orb(0, 0.62, 0.02, 0.46, 0.5, 0.42),
+        limb([0.3, 0.1, 0.1], [0.72, 0.16, 0.46], 0.17, 0.1),
+      ),
       [-1, -2, -0.9],
       [1.1, 1.4, 0.9],
       0.07,
@@ -676,7 +716,11 @@ export class Guides implements Thing {
         transparent: true,
         depthWrite: false,
         side: THREE.DoubleSide,
-        uniforms: { uFade: { value: 0 }, uSize: { value: new THREE.Vector2(1, 1) }, uClock: uniforms.clock },
+        uniforms: {
+          uFade: { value: 0 },
+          uSize: { value: new THREE.Vector2(1, 1) },
+          uClock: uniforms.clock,
+        },
         vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
         fragmentShader: `varying vec2 vUv; uniform float uFade; uniform vec2 uSize; uniform float uClock;
           void main(){ vec2 p = vUv * uSize; vec2 e = min(p, uSize - p); float edge = min(e.x, e.y);
@@ -735,7 +779,10 @@ export class Sparks implements Thing {
 
   constructor() {
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(this.count * 3), 3));
+    geometry.setAttribute(
+      "position",
+      new THREE.BufferAttribute(new Float32Array(this.count * 3), 3),
+    );
     geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(this.count * 3), 3));
     geometry.setAttribute("life", new THREE.BufferAttribute(this.life, 1));
     this.group = new THREE.Points(

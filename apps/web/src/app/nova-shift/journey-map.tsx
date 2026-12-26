@@ -57,17 +57,14 @@ const TALL = STRETCHES[STRETCHES.length - 1].to + 150;
 const up = (y: number) => TALL - y;
 
 function pathOf({ world, spots, from, to }: Stretch) {
-  const points = [
-    { x: WIDE / 2, y: from - 20 },
-    ...spots,
-    { x: WIDE / 2, y: to },
-  ];
+  const points = [{ x: WIDE / 2, y: from - 20 }, ...spots, { x: WIDE / 2, y: to }];
   return points
     .map((p, i) => {
       if (!i) return `M${p.x} ${up(p.y)}`;
       const q = points[i - 1];
       if (world === 1) return `L${p.x} ${up(p.y)}`;
-      if (world === 2) return `L${q.x} ${up((q.y + p.y) / 2)}L${p.x} ${up((q.y + p.y) / 2)}L${p.x} ${up(p.y)}`;
+      if (world === 2)
+        return `L${q.x} ${up((q.y + p.y) / 2)}L${p.x} ${up((q.y + p.y) / 2)}L${p.x} ${up(p.y)}`;
       const mid = up((q.y + p.y) / 2);
       return `C${q.x} ${mid} ${p.x} ${mid} ${p.x} ${up(p.y)}`;
     })
@@ -120,7 +117,14 @@ function Scenery({ world, from, to }: Stretch): ReactNode {
         return (
           <g key={k} fill="none" stroke="#e9e6da">
             {[34, 24, 12].map((r, j) => (
-              <circle key={r} cx={x + j * 7} cy={y - j * 5} r={r + i * 4} strokeDasharray={j ? "4 6" : undefined} strokeOpacity={0.42 - j * 0.1} />
+              <circle
+                key={r}
+                cx={x + j * 7}
+                cy={y - j * 5}
+                r={r + i * 4}
+                strokeDasharray={j ? "4 6" : undefined}
+                strokeOpacity={0.42 - j * 0.1}
+              />
             ))}
           </g>
         );
@@ -175,7 +179,10 @@ export function JourneyMap({
           {stars} of {LEVELS.length * 3} stars
         </span>
       </p>
-      <div ref={box} className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
+      <div
+        ref={box}
+        className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain"
+      >
         <div className="relative mx-auto" style={{ width: WIDE, height: TALL }}>
           <svg
             width={WIDE}
@@ -204,7 +211,13 @@ export function JourneyMap({
               const some = s.spots.some((p) => isOpen(save, p.index));
               return (
                 <g key={s.world}>
-                  <rect x={-1200} y={up(high)} width={2740} height={high - low} fill={`url(#ns-map-${s.world})`} />
+                  <rect
+                    x={-1200}
+                    y={up(high)}
+                    width={2740}
+                    height={high - low}
+                    fill={`url(#ns-map-${s.world})`}
+                  />
                   <g opacity={some ? 1 : 0.35}>
                     <Scenery {...s} />
                     <path
@@ -219,11 +232,21 @@ export function JourneyMap({
                   {i < 3 && (
                     <g transform={`translate(0 ${up(high)})`}>
                       <path d="M-1200 0H1540" stroke="#0b0c0a" strokeWidth="16" />
-                      <path d="M-1200 0H1540" stroke="#e9e6da" strokeOpacity="0.22" strokeWidth="1.5" />
+                      <path
+                        d="M-1200 0H1540"
+                        stroke="#e9e6da"
+                        strokeOpacity="0.22"
+                        strokeWidth="1.5"
+                      />
                       {lit && (
                         <>
                           <circle cx={WIDE / 2} cy="0" r="60" fill="url(#ns-map-ember)" />
-                          <path d={`M${WIDE / 2 - 5}-16l8 12l-7 8l8 14`} stroke="#fff1d6" strokeWidth="4" fill="none" />
+                          <path
+                            d={`M${WIDE / 2 - 5}-16l8 12l-7 8l8 14`}
+                            stroke="#fff1d6"
+                            strokeWidth="4"
+                            fill="none"
+                          />
                         </>
                       )}
                     </g>
@@ -232,7 +255,9 @@ export function JourneyMap({
               );
             })}
             {mine && (
-              <g transform={`translate(${mine.x + (mine.x > WIDE / 2 ? -62 : 62)} ${up(mine.y) + 4})`}>
+              <g
+                transform={`translate(${mine.x + (mine.x > WIDE / 2 ? -62 : 62)} ${up(mine.y) + 4})`}
+              >
                 <circle r="46" fill="url(#ns-map-ember)" />
                 <g transform="scale(0.36)">
                   <NovaCut />
@@ -246,7 +271,7 @@ export function JourneyMap({
             return (
               <div key={s.world}>
                 <div
-                  className={`absolute left-1/2 w-72 -translate-x-1/2 text-center ${open ? "" : "opacity-45"}`}
+                  className={`absolute left-1/2 w-72 -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(11_12_10/0.85)_45%,transparent)] py-2 text-center ${open ? "" : "opacity-45"}`}
                   style={{ top: up(s.from + (HEAD - 60) / 2) - 14 }}
                 >
                   <h3 className="inline-block bg-transparent font-heading text-2xl [text-shadow:0_0_12px_#0b0c0a,0_0_6px_#0b0c0a]">
@@ -333,7 +358,11 @@ function Place({
       className="group absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffb46b]"
       style={{ left: spot.x, top: up(spot.y), width: size, height: size }}
     >
-      <svg viewBox="-32 -32 64 64" className="size-full transition-transform group-enabled:group-hover:scale-105" aria-hidden="true">
+      <svg
+        viewBox="-32 -32 64 64"
+        className="size-full transition-transform group-enabled:group-hover:scale-105"
+        aria-hidden="true"
+      >
         <circle
           r="29"
           fill="#141512"
@@ -341,7 +370,16 @@ function Place({
           strokeOpacity={best || next ? 1 : open ? 0.6 : 0.25}
           strokeWidth={level.boss ? 3 : 2}
         />
-        {level.boss && <circle r="24.5" fill="none" stroke="#f0647c" strokeOpacity={open ? 0.7 : 0.25} strokeWidth="1.5" strokeDasharray="5 4" />}
+        {level.boss && (
+          <circle
+            r="24.5"
+            fill="none"
+            stroke="#f0647c"
+            strokeOpacity={open ? 0.7 : 0.25}
+            strokeWidth="1.5"
+            strokeDasharray="5 4"
+          />
+        )}
         <polygon
           points={points}
           fill={best ? "#a9ecc9" : "none"}
@@ -359,6 +397,7 @@ function Place({
         {best && (
           <span className="mt-0.5 flex justify-center gap-0.5">
             {best.stars.map((on, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: always the same three
               <StarMark key={`star-${i + 1}`} on={on} className="size-3.5" />
             ))}
           </span>

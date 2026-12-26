@@ -46,8 +46,8 @@ function skin() {
         float chest = exp(-dot((vBody - vec3(0.0, -0.55, 0.42)) * vec3(1.5, 1.35, 1.0), (vBody - vec3(0.0, -0.55, 0.42)) * vec3(1.5, 1.35, 1.0)) * 2.6);
         float tips = smoothstep(0.75, 1.35, vBody.y);
         float edge = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 2.2);
-        totalEmissiveRadiance += vec3(1.0, 0.46, 0.13) * (0.16 + chest * 2.1 * breath + tips * 0.9 + edge * 0.6);
-        totalEmissiveRadiance += vec3(1.0, 0.83, 0.52) * chest * chest * 1.3 * breath;`,
+        totalEmissiveRadiance += vec3(1.0, 0.46, 0.13) * (0.05 + chest * 1.5 * breath + tips * 0.55 + edge * 0.32);
+        totalEmissiveRadiance += vec3(1.0, 0.83, 0.52) * chest * chest * 0.8 * breath;`,
       );
   };
   return material;
@@ -88,8 +88,14 @@ export class NovaBody {
       this.feet.push(foot);
       this.figure.add(foot);
     }
-    const bright = new THREE.MeshBasicMaterial({ color: new THREE.Color(INK.eye).multiplyScalar(1.5) });
-    const socket = new THREE.MeshStandardMaterial({ color: "#3a1509", roughness: 0.4 });
+    const bright = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(INK.eye).multiplyScalar(1.05),
+    });
+    const socket = new THREE.MeshStandardMaterial({
+      color: "#1c0a04",
+      roughness: 0.6,
+      envMapIntensity: 0.2,
+    });
     for (const side of [-1, 1]) {
       const eye = new THREE.Group();
       const rim = new THREE.Mesh(sole, socket);
@@ -197,8 +203,20 @@ export class NovaBody {
     this.wisp.renderOrder = 3;
     this.group.add(this.press, this.spark, this.halo, this.lamp, this.outline);
     this.trash.push(
-      geometry, flesh, sole, bright, socket, ghost, bead.geometry, bead.material, heart.material,
-      this.halo.material, this.outline.geometry, this.outline.material, strip, this.wisp.material,
+      geometry,
+      flesh,
+      sole,
+      bright,
+      socket,
+      ghost,
+      bead.geometry,
+      bead.material,
+      heart.material,
+      this.halo.material,
+      this.outline.geometry,
+      this.outline.material,
+      strip,
+      this.wisp.material,
     );
     haloTexture();
   }
@@ -220,14 +238,22 @@ export class NovaBody {
     // Flat or not, both eyes should show: he turns a little towards us.
     const front = -((show.turn * Math.PI) / 2) * -1;
     const toUs = Math.atan2(Math.sin(front - show.yaw), Math.cos(front - show.yaw));
-    this.turner.rotation.y = show.yaw + toUs * (state.dim <= 2 ? 0.42 : 0.12);
-    this.turner.rotation.x = (1 - show.upright) * (Math.PI / 2);
+    const facing = show.yaw + toUs * (state.dim <= 2 ? 0.45 : 0.4);
+    // Upside down he rolls over sideways, so his face stays towards us.
+    const over = ((1 - show.upright) * Math.PI) / 2;
+    this.press.rotation.set(depth === "x" ? over : 0, 0, depth === "z" ? over : 0);
+    this.turner.rotation.y =
+      show.upright >= 0 ? facing : depth === "z" ? -facing : Math.PI - facing;
 
     const hop = Math.sin(show.hop * Math.PI);
     const idle = Math.sin(time * 2.1);
     const sit = Math.min(1, Math.max(0, (show.sinceMove - 9) / 0.6));
     const squash = 1 + hop * 0.07 - (show.hop < 1 ? 0 : 0) + idle * 0.012 - sit * 0.1;
-    this.figure.scale.set((1 / Math.sqrt(squash)) * body, squash * body, (1 / Math.sqrt(squash)) * body);
+    this.figure.scale.set(
+      (1 / Math.sqrt(squash)) * body,
+      squash * body,
+      (1 / Math.sqrt(squash)) * body,
+    );
     this.figure.position.y = hop * 0.16 - sit * 0.12 + (body - 1) * 0.4;
     this.figure.rotation.x = hop * 0.16;
     this.figure.rotation.z = idle * 0.018;
@@ -264,13 +290,17 @@ export class NovaBody {
     this.spark.rotation.y = depth === "z" ? 0 : Math.PI / 2;
 
     this.halo.position.y = body * -0.4;
-    this.halo.material.opacity = 0.34 + spark * 0.2 + idle * 0.02;
+    this.halo.material.opacity = 0.2 + spark * 0.34 + idle * 0.02;
     this.halo.scale.setScalar(4.6 + spark * 0.8 + show.won * 3);
     // His light is out in front of him while he is flat, so the page he walks on is lit.
     const { right, far } = bearings(state.turn);
     const out = (1 - (show.dim >= 3 ? 1 : 0)) * 1.7;
-    this.lamp.position.set(far[0] === 0 ? -far[1] * out : 0, 0.25, far[0] === 2 ? -far[1] * out : 0);
-    this.lamp.intensity = (24 + idle * 1.5 + show.won * 30) * (0.55 + 0.45 * body);
+    this.lamp.position.set(
+      far[0] === 0 ? -far[1] * out : 0,
+      0.25,
+      far[0] === 2 ? -far[1] * out : 0,
+    );
+    this.lamp.intensity = (11 + idle * 0.7 + show.won * 12) * (0.55 + 0.45 * body);
 
     const r = reach(show.dim, state.turn, state.thin);
     this.size.set(
@@ -306,7 +336,12 @@ export class NovaBody {
       const before = this.tail[i - 1];
       p.x = ease(p.x, before.x + Math.sin(show.time * 2.4 - i * 0.55) * 0.05 * k, speed, dt);
       p.y = ease(p.y, before.y + 0.085 * show.upright * (1 - show.spark * 0.6), speed, dt);
-      p.z = ease(p.z, before.z + Math.cos(show.time * 1.9 - i * 0.5) * 0.035 * k * (1 - show.flat), speed, dt);
+      p.z = ease(
+        p.z,
+        before.z + Math.cos(show.time * 1.9 - i * 0.5) * 0.035 * k * (1 - show.flat),
+        speed,
+        dt,
+      );
     }
     for (let i = 0; i < WISP; i++) {
       const p = this.tail[i];

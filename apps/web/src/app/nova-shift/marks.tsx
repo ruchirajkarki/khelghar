@@ -33,8 +33,12 @@ export function PowerMark({ name, className }: { name: PowerName; className?: st
           <circle cx="12" cy="12" r="9" strokeDasharray="3 3.3" />
         </>
       )}
-      {name === "flip" && <path d="M3 12h18M8 9V3.5M5.5 6L8 3.5 10.5 6M16 15v5.5M13.5 18l2.5 2.5 2.5-2.5" />}
-      {name === "turn" && <path d="M12 8.5l5 2.8v5.6l-5 2.8-5-2.8v-5.6zM12 14.1l5-2.8M12 14.1v5.6M12 14.1l-5-2.8M4 7.5C6 4 11 2.5 15.5 4l3 1.5M18.9 2.2l-.4 3.3-3.3.2" />}
+      {name === "flip" && (
+        <path d="M3 12h18M8 9V3.5M5.5 6L8 3.5 10.5 6M16 15v5.5M13.5 18l2.5 2.5 2.5-2.5" />
+      )}
+      {name === "turn" && (
+        <path d="M12 8.5l5 2.8v5.6l-5 2.8-5-2.8v-5.6zM12 14.1l5-2.8M12 14.1v5.6M12 14.1l-5-2.8M4 7.5C6 4 11 2.5 15.5 4l3 1.5M18.9 2.2l-.4 3.3-3.3.2" />
+      )}
       {name === "phase" && (
         <>
           <path d="M12 3v18" strokeDasharray="2 2.6" />
@@ -52,7 +56,11 @@ export function FoldMark({ used, className }: { used: boolean; className?: strin
       {used ? (
         <path d="M3 5h14v10H3zM10 5v10" opacity="0.35" />
       ) : (
-        <path d="M4 6l6-2.5v11L4 17zM10 3.5L16 6v11l-6-2.5" fill="currentColor" fillOpacity="0.25" />
+        <path
+          d="M4 6l6-2.5v11L4 17zM10 3.5L16 6v11l-6-2.5"
+          fill="currentColor"
+          fillOpacity="0.25"
+        />
       )}
     </svg>
   );

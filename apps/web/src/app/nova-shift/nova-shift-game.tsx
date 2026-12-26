@@ -1,6 +1,14 @@
 "use client";
 
-import { isSave, LEVELS, newSave, reached, record, type Result, type Save } from "@khelghar/nova-shift";
+import {
+  isSave,
+  LEVELS,
+  newSave,
+  type Result,
+  reached,
+  record,
+  type Save,
+} from "@khelghar/nova-shift";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useGameStage } from "@/components/game-stage";
 import { lobbyUi } from "@/components/lobby/ui";
@@ -21,7 +29,7 @@ type Screen =
   | { at: "map" }
   | { at: "room"; index: number }
   /** A scene, and the room it leads to. Without one it goes back to the map. */
-  | { at: "scene"; scene: SceneId; then: number | null };
+  | { at: "scene"; scene: SceneId; to: number | null };
 
 export function NovaShiftGame() {
   const { full } = useGameStage();
@@ -77,7 +85,7 @@ export function NovaShiftGame() {
       const scene = from === null ? null : sceneBefore(LEVELS[from].world, to.world);
       keep({ ...latest.current, last: to.id });
       if (scene && !latest.current.scenes.includes(scene))
-        setScreen({ at: "scene", scene, then: index });
+        setScreen({ at: "scene", scene, to: index });
       else setScreen({ at: "room", index });
     },
     [keep],
@@ -91,7 +99,7 @@ export function NovaShiftGame() {
   const next = useCallback(
     (index: number) => {
       if (index + 1 < LEVELS.length) enter(index + 1, index);
-      else setScreen({ at: "scene", scene: "end", then: null });
+      else setScreen({ at: "scene", scene: "end", to: null });
     },
     [enter],
   );
@@ -101,7 +109,10 @@ export function NovaShiftGame() {
     if (!quiet) return;
     const at = LEVELS[Math.min(reached(latest.current), LEVELS.length - 1)];
     sound.feel({
-      dim: screen.at === "scene" ? { flat: 2, deep: 3, open: 4, end: 4 }[screen.scene] as 2 | 3 | 4 : at.world,
+      dim:
+        screen.at === "scene"
+          ? ({ flat: 2, deep: 3, open: 4, end: 4 }[screen.scene] as 2 | 3 | 4)
+          : at.world,
       held: false,
       flipped: false,
       turn: 0,
@@ -147,7 +158,7 @@ export function NovaShiftGame() {
               sound.play("tap");
               enter(index, null);
             }}
-            onScene={(scene) => setScreen({ at: "scene", scene, then: null })}
+            onScene={(scene) => setScreen({ at: "scene", scene, to: null })}
           />
         )}
         {screen.at === "scene" && (
@@ -156,10 +167,10 @@ export function NovaShiftGame() {
             scene={screen.scene}
             onPage={() => sound.play("page")}
             onDone={() => {
-              const { scene, then } = screen;
+              const { scene, to } = screen;
               const { scenes } = latest.current;
               if (!scenes.includes(scene)) keep({ ...latest.current, scenes: [...scenes, scene] });
-              setScreen(then === null ? { at: "map" } : { at: "room", index: then });
+              setScreen(to === null ? { at: "map" } : { at: "room", index: to });
             }}
           />
         )}
@@ -214,7 +225,11 @@ export function NovaShiftGame() {
                 >
                   Yes, start over
                 </button>
-                <button type="button" className={lobbyUi.quietButton} onClick={() => setAsking(false)}>
+                <button
+                  type="button"
+                  className={lobbyUi.quietButton}
+                  onClick={() => setAsking(false)}
+                >
                   Keep them
                 </button>
               </span>

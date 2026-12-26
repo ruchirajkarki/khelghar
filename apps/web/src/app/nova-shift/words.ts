@@ -92,7 +92,8 @@ export const sayHint = (hint: Hint, state: State) =>
 
 /** Only what the picture doesn't already show. A wall needs no words. */
 export function sayNo(why: Refusal, what: Act, state: State): string | null {
-  if (what.kind === "step") return why === "drop" ? "There is nothing down there to land on." : null;
+  if (what.kind === "step")
+    return why === "drop" ? "There is nothing down there to land on." : null;
   if (what.kind === "power")
     return why === "drop"
       ? "There is nothing up there to land on."
@@ -104,4 +105,3 @@ export function sayNo(why: Refusal, what: Act, state: State): string | null {
   if (why === "drop") return "There would be nothing under your feet here.";
   return what.dim === state.dim ? null : `This room has no ${what.dim}D.`;
 }
-

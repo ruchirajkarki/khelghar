@@ -59,7 +59,14 @@ export function Stick({
       aria-hidden="true"
     >
       <svg viewBox="0 0 128 128" className="absolute inset-0" aria-hidden="true">
-        <circle cx="64" cy="64" r="62" fill="rgb(20 21 18 / 0.45)" stroke="#e9e6da" strokeOpacity="0.28" />
+        <circle
+          cx="64"
+          cy="64"
+          r="62"
+          fill="rgb(20 21 18 / 0.45)"
+          stroke="#e9e6da"
+          strokeOpacity="0.28"
+        />
         {[0, 90, 180, 270].map((a) => {
           const off = !deep && (a === 270 || (a === 90 && !waits));
           return (
@@ -79,7 +86,9 @@ export function Stick({
       </svg>
       <span
         className="absolute top-1/2 left-1/2 size-14 rounded-full border border-[#ffb46b]/60 bg-[#2a1c12]/80 shadow-[inset_0_0_14px_rgb(255_122_47/0.45)]"
-        style={{ transform: `translate(calc(-50% + ${lean?.x ?? 0}px), calc(-50% + ${lean?.y ?? 0}px))` }}
+        style={{
+          transform: `translate(calc(-50% + ${lean?.x ?? 0}px), calc(-50% + ${lean?.y ?? 0}px))`,
+        }}
       />
     </div>
   );
@@ -197,6 +206,7 @@ export function Slider({
         const mine = Math.abs(i - at) <= (thin ? 0 : 1);
         return (
           <span
+            // biome-ignore lint/suspicious/noArrayIndexKey: a layer is its number
             key={`layer-${i + 1}`}
             className="relative block h-5 w-full"
             style={{ transform: "perspective(120px) rotateX(38deg)" }}
@@ -228,16 +238,19 @@ export function DimLadder({
   dim,
   peek,
   left,
+  row = false,
   onShift,
 }: {
   dims: readonly Dim[];
   dim: Dim;
   peek: Dim | null;
   left: number;
+  /** Side by side, on a phone, so it stays clear of the room. */
+  row?: boolean;
   onShift: (dim: Dim) => void;
 }) {
   return (
-    <div className="flex flex-col-reverse gap-1.5">
+    <div className={`flex gap-1.5 ${row ? "flex-row" : "flex-col-reverse"}`}>
       {([1, 2, 3, 4] as const).map((d) => {
         const has = dims.includes(d);
         const now = d === dim;

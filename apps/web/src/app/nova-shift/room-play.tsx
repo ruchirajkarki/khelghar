@@ -23,7 +23,14 @@ import {
   type Way,
 } from "@khelghar/nova-shift";
 import dynamic from "next/dynamic";
-import { type PointerEvent as Press, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type PointerEvent as Press,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { countVisit } from "@/lib/count-play";
 import { useKeys } from "./controls";
 import type { Quality } from "./look";
@@ -87,7 +94,14 @@ export function RoomPlay({
     return made;
   }, [level, room]);
 
-  const now = useRef({ state, past, asked, restarts: 0, stuck: 0, closest: Number.POSITIVE_INFINITY });
+  const now = useRef({
+    state,
+    past,
+    asked,
+    restarts: 0,
+    stuck: 0,
+    closest: Number.POSITIVE_INFINITY,
+  });
   now.current.asked = asked;
   const stage = room.stages[state.stage];
   const waits = hasTime(stage);
@@ -148,10 +162,13 @@ export function RoomPlay({
       else if (what.way === "ana" || what.way === "kata")
         sound.play("slide", { rate: what.way === "ana" ? 1.12 : 0.9 });
       else
-        sound.play(({ right: "step1", left: "step2", far: "step3", near: "step4" } as const)[what.way], {
-          volume: 0.6,
-          rate: 0.98 + Math.random() * 0.04,
-        });
+        sound.play(
+          ({ right: "step1", left: "step2", far: "step3", near: "step4" } as const)[what.way],
+          {
+            volume: 0.6,
+            rate: 0.98 + Math.random() * 0.04,
+          },
+        );
       if (falls) sound.play("land", { delay: 130 });
       if (old.held && !next.held) sound.play("resume");
       if (events.some((e) => e.kind === "key")) {
@@ -249,7 +266,10 @@ export function RoomPlay({
     const timer = setInterval(() => {
       if (document.hidden || !now.current.past.length) return;
       const plan = hint(room, now.current.state);
-      const left = plan.kind === "act" ? plan.left + 100 * (room.stages.length - now.current.state.stage) : Number.POSITIVE_INFINITY;
+      const left =
+        plan.kind === "act"
+          ? plan.left + 100 * (room.stages.length - now.current.state.stage)
+          : Number.POSITIVE_INFINITY;
       if (left < now.current.closest) {
         now.current.closest = left;
         now.current.stuck = 0;
@@ -342,8 +362,11 @@ export function RoomPlay({
   );
   const how = HOW[level.id]?.[touch ? 1 : 0];
   const margin = useMemo(
-    () => (touch ? { top: 0.13, bottom: 0.27, side: 0.03 } : { top: 0.12, bottom: 0.2, side: 0.07 }),
-    [touch],
+    () =>
+      touch
+        ? { top: 0.2, bottom: 0.27, side: four ? 0.09 : 0.03 }
+        : { top: 0.12, bottom: 0.2, side: 0.07 },
+    [touch, four],
   );
   const total = stage.shifts;
 
@@ -391,7 +414,7 @@ export function RoomPlay({
             {level.name}
           </h2>
           <p className="mt-1 flex items-center gap-2.5 text-sm text-[#e9e6da]/80 tabular-nums [text-shadow:0_1px_4px_rgb(0_0_0/0.9)]">
-            <span>{plural(state.moves, "move")}</span>
+            <span className="whitespace-nowrap">{plural(state.moves, "move")}</span>
             {total > 0 && (
               <span
                 role="img"
@@ -399,6 +422,7 @@ export function RoomPlay({
                 aria-label={`${plural(state.shifts, "shift")} left`}
               >
                 {Array.from({ length: total }, (_, i) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: they are all alike and never move
                   <FoldMark key={`fold-${i + 1}`} used={i >= state.shifts} className="size-5" />
                 ))}
               </span>
@@ -428,12 +452,15 @@ export function RoomPlay({
       </header>
 
       {!state.won && room.dims.length > 1 && (
-        <div className="pointer-events-none absolute top-[42%] left-2.5 -translate-y-1/2 sm:left-4">
+        <div
+          className={`pointer-events-none absolute left-3 ${touch ? "top-16" : "top-[42%] -translate-y-1/2 sm:left-4"}`}
+        >
           <DimLadder
             dims={room.dims}
             dim={state.dim}
             peek={peek}
             left={state.shifts}
+            row={touch}
             onShift={(dim) => doIt({ kind: "shift", dim })}
           />
         </div>
@@ -531,13 +558,12 @@ function SolvedCard({
   const used = result.shifts + result.powers;
   const fewest = level.par.shifts + level.par.powers;
   const go = useRef<HTMLButtonElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: played once, when the card first shows
   useEffect(() => {
     go.current?.focus({ preventScroll: true });
     stars.forEach((on, i) => {
       if (on) sound.play("star", { delay: 150 + i * 170, rate: 1 + i * 0.122 });
     });
-    // Only when the card first shows.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: played once
   }, []);
   const rows: [boolean, string][] = [
     [stars[0], level.boss === "big" ? "It broke open" : "Map piece found"],
@@ -573,7 +599,9 @@ function SolvedCard({
           ))}
         </ul>
         {best && best.moves < result.moves && (
-          <p className="mt-3 text-sm text-[#e9e6da]/65">Your best here is {plural(best.moves, "move")}.</p>
+          <p className="mt-3 text-sm text-[#e9e6da]/65">
+            Your best here is {plural(best.moves, "move")}.
+          </p>
         )}
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <button

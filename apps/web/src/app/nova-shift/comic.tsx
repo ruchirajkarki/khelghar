@@ -7,7 +7,7 @@
  */
 
 import type { ReactNode } from "react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { NovaCut } from "./marks";
 
 export type SceneId = "flat" | "deep" | "open" | "end";
@@ -77,7 +77,21 @@ const Haze = ({ id, low, high }: { id: string; low: string; high: string }) => (
 );
 
 /** A solid block in the comic's own perspective. */
-function Block({ x, y, w, h, d, tone }: { x: number; y: number; w: number; h: number; d: number; tone: [string, string, string] }) {
+function Block({
+  x,
+  y,
+  w,
+  h,
+  d,
+  tone,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  d: number;
+  tone: [string, string, string];
+}) {
   const k = d * 0.5;
   return (
     <g transform={`translate(${x} ${y})`}>
@@ -114,7 +128,12 @@ const SCENES: Record<SceneId, { title: string; panels: Panel[] }> = {
             ].map((d) => (
               <path key={d} d={d} fill="#3b2427" stroke="#f0647c" strokeWidth="2" />
             ))}
-            <path d="M437 28l-10 46l14 48M512 28l-14 48l12 44" fill="none" stroke="#fff1d6" strokeWidth="5" />
+            <path
+              d="M437 28l-10 46l14 48M512 28l-14 48l12 44"
+              fill="none"
+              stroke="#fff1d6"
+              strokeWidth="5"
+            />
           </>
         ),
       },
@@ -127,7 +146,12 @@ const SCENES: Record<SceneId, { title: string; panels: Panel[] }> = {
             <Haze id={id} low="#090a08" high="#2b2418" />
             <rect width="200" height="330" fill={`url(#${id})`} />
             <rect x="60" y="0" width="80" height="330" fill={`url(#${id}-seam)`} opacity="0.35" />
-            <path d="M100 0l-7 70l12 60l-9 74l8 60l-5 66" fill="none" stroke="#fff1d6" strokeWidth="5" />
+            <path
+              d="M100 0l-7 70l12 60l-9 74l8 60l-5 66"
+              fill="none"
+              stroke="#fff1d6"
+              strokeWidth="5"
+            />
             <path d="M0 262H92" stroke="#ff9a52" strokeWidth="3" />
             <circle cx="58" cy="262" r="46" fill={`url(#${id}-ember)`} />
             <circle cx="58" cy="262" r="8" fill="#ffe7bd" />
@@ -240,7 +264,13 @@ const SCENES: Record<SceneId, { title: string; panels: Panel[] }> = {
             ].map(([x, r]) => (
               <g key={x}>
                 <circle cx={x} cy="112" r={r} fill="#8d877a" />
-                <circle cx={x - r * 0.25} cy={112 - r * 0.3} r={r * 0.62} fill="#d9d2c1" opacity="0.8" />
+                <circle
+                  cx={x - r * 0.25}
+                  cy={112 - r * 0.3}
+                  r={r * 0.62}
+                  fill="#d9d2c1"
+                  opacity="0.8"
+                />
               </g>
             ))}
             <Block x={-10} y={214} w={400} h={50} d={30} tone={STONE} />
@@ -259,7 +289,13 @@ const SCENES: Record<SceneId, { title: string; panels: Panel[] }> = {
             <g transform="translate(116 142) scale(1.05)">
               <NovaCut />
             </g>
-            <path d="M80 150C52 152 26 146 0 132" fill="none" stroke="#b8431a" strokeWidth="15" strokeLinecap="round" />
+            <path
+              d="M80 150C52 152 26 146 0 132"
+              fill="none"
+              stroke="#b8431a"
+              strokeWidth="15"
+              strokeLinecap="round"
+            />
           </>
         ),
       },
@@ -272,8 +308,18 @@ const SCENES: Record<SceneId, { title: string; panels: Panel[] }> = {
             <Haze id={id} low="#11100d" high="#4a3d2a" />
             <rect width="600" height="250" fill={`url(#${id})`} />
             {[-3, -2, -1, 1, 2, 3].map((i) => (
-              <g key={i} opacity={0.62 - Math.abs(i) * 0.16} transform={`translate(${300 + i * 78} ${136 + i * 9})`}>
-                <path d="M-46-92h92v176h-92z" fill="none" stroke="#e9e6da" strokeDasharray="6 7" strokeWidth="1.5" />
+              <g
+                key={i}
+                opacity={0.62 - Math.abs(i) * 0.16}
+                transform={`translate(${300 + i * 78} ${136 + i * 9})`}
+              >
+                <path
+                  d="M-46-92h92v176h-92z"
+                  fill="none"
+                  stroke="#e9e6da"
+                  strokeDasharray="6 7"
+                  strokeWidth="1.5"
+                />
                 <NovaCut />
               </g>
             ))}
@@ -315,11 +361,28 @@ const SCENES: Record<SceneId, { title: string; panels: Panel[] }> = {
           <>
             <Haze id={id} low="#0b0c0a" high="#4a3d2a" />
             <rect width="300" height="250" fill={`url(#${id})`} />
-            <path d="M176 250C168 176 150 150 158 96c5-32 26-52 52-52s50 22 53 54c4 50-15 82-22 152z" fill="#0d0e0b" />
+            <path
+              d="M176 250C168 176 150 150 158 96c5-32 26-52 52-52s50 22 53 54c4 50-15 82-22 152z"
+              fill="#0d0e0b"
+            />
             <path d="M190 88h16M222 88h16" stroke="#e9e6da" strokeWidth="4" strokeLinecap="round" />
-            <path d="M170 150C138 146 120 138 98 122" fill="none" stroke="#0d0e0b" strokeWidth="24" strokeLinecap="round" />
+            <path
+              d="M170 150C138 146 120 138 98 122"
+              fill="none"
+              stroke="#0d0e0b"
+              strokeWidth="24"
+              strokeLinecap="round"
+            />
             {[0, 1, 2, 3].map((i) => (
-              <Block key={i} x={34 + (i % 2) * 8} y={218 - i * 30} w={52} h={26} d={18} tone={STONE} />
+              <Block
+                key={i}
+                x={34 + (i % 2) * 8}
+                y={218 - i * 30}
+                w={52}
+                h={26}
+                d={18}
+                tone={STONE}
+              />
             ))}
           </>
         ),
@@ -363,6 +426,12 @@ export function Comic({
     onPage();
     setShown((n) => n + 1);
   };
+  const page = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // On a phone the page is longer than the screen: bring the new panel into view.
+    if (shown > 1)
+      page.current?.children[shown - 1]?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [shown]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLButtonElement) return;
@@ -376,9 +445,12 @@ export function Comic({
   });
   return (
     <div className="absolute inset-0 z-20 overflow-y-auto bg-[#0b0c0a] text-[#e9e6da]">
-      <div className="mx-auto flex min-h-full max-w-3xl flex-col gap-4 p-4 sm:p-6">
+      <div className="mx-auto flex min-h-full max-w-3xl sm:h-full flex-col gap-4 p-4 sm:p-6">
         <h2 className="font-heading text-2xl">{title}</h2>
-        <div className="grid flex-1 gap-3 sm:auto-rows-[minmax(3.8rem,1fr)] sm:grid-cols-6">
+        <div
+          ref={page}
+          className="grid flex-1 gap-3 sm:min-h-0 sm:auto-rows-[minmax(0,1fr)] sm:grid-cols-6"
+        >
           {panels.map((p, i) => (
             <figure
               key={p.text}
@@ -389,7 +461,7 @@ export function Comic({
               <svg
                 viewBox={p.box}
                 preserveAspectRatio="xMidYMid slice"
-                className="min-h-28 w-full flex-1 rounded-[2px]"
+                className="min-h-28 w-full flex-1 sm:min-h-0 rounded-[2px]"
                 aria-hidden="true"
               >
                 {p.draw(`${id}${i}`)}
@@ -424,4 +496,10 @@ export function Comic({
 }
 
 export const sceneBefore = (from: number, to: number): SceneId | null =>
-  to === 2 && from === 1 ? "flat" : to === 3 && from === 2 ? "deep" : to === 4 && from === 3 ? "open" : null;
+  to === 2 && from === 1
+    ? "flat"
+    : to === 3 && from === 2
+      ? "deep"
+      : to === 4 && from === 3
+        ? "open"
+        : null;

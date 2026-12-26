@@ -4,8 +4,8 @@
  */
 
 import {
-  bearings,
   type Box,
+  bearings,
   bodyBox,
   type Dim,
   type Event,
@@ -143,7 +143,8 @@ export class Show {
     const dx = next.at[0] - old.at[0];
     const dz = next.at[2] - old.at[2];
     if ((dx || dz) && !hit && next.stage === old.stage) {
-      if (next.dim >= 3) this.face = dx ? (dx > 0 ? Math.PI / 2 : -Math.PI / 2) : dz > 0 ? 0 : Math.PI;
+      if (next.dim >= 3)
+        this.face = dx ? (dx > 0 ? Math.PI / 2 : -Math.PI / 2) : dz > 0 ? 0 : Math.PI;
       else {
         const [axis, by] = bearings(next.turn).right;
         this.face = this.aim(Math.sign((axis === 0 ? dx : dz) * by));
@@ -190,7 +191,12 @@ export class Show {
     this.lag = this.still ? 0 : Math.max(0, this.lag - dt * 6.5);
     this.settleForm(1 - Math.exp(-(this.still ? 40 : 8) * dt));
     this.upright = ease(this.upright, -state.fall, 9, dt);
-    this.turn = ease(this.turn, this.turn + shortTurn(this.turn, state.turn), this.still ? 60 : 5.5, dt);
+    this.turn = ease(
+      this.turn,
+      this.turn + shortTurn(this.turn, state.turn),
+      this.still ? 60 : 5.5,
+      dt,
+    );
     this.yaw = ease(this.yaw, nearest(this.yaw, this.face), 12, dt);
     this.hush = ease(this.hush, state.held ? 1 : 0, 7, dt);
     this.hop = Math.min(1, this.hop + dt * 6.5);

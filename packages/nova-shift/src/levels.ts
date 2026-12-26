@@ -76,7 +76,8 @@ export const LEVELS: readonly LevelText[] = [
     id: "hold-still",
     world: 1,
     name: "Hold still",
-    story: "A light that wasn't his burned on the line. When it blinked, he held his breath, and so did everything else.",
+    story:
+      "A light that wasn't his burned on the line. When it blinked, he held his breath, and so did everything else.",
     nudge: "It is never dark for long enough. Unless you hold the moment.",
     size: [19],
     dims: [1],
@@ -97,7 +98,8 @@ export const LEVELS: readonly LevelText[] = [
     world: 1,
     name: "The Blinker",
     boss: "small",
-    story: "At the end of the line sat something that had never let anyone by. It blinked at him, slowly.",
+    story:
+      "At the end of the line sat something that had never let anyone by. It blinked at him, slowly.",
     nudge: "Its light goes dark for a moment as it flies. Hold it there, and walk through.",
     size: [24],
     dims: [1],
@@ -119,7 +121,8 @@ export const LEVELS: readonly LevelText[] = [
     world: 1,
     name: "The Keeper of the Line",
     boss: "big",
-    story: "“There is no more line,” said the Keeper, and filled all of it. “There is only here. Stay.”",
+    story:
+      "“There is no more line,” said the Keeper, and filled all of it. “There is only here. Stay.”",
     nudge: "Hold a pulse while it is dark, walk through it, and touch the crack. Three times.",
     size: [26],
     dims: [1],
@@ -177,7 +180,8 @@ export const LEVELS: readonly LevelText[] = [
     world: 2,
     name: "Thinner than a door",
     story: "Someone had left a hole in the wall, far too small for anyone with an up.",
-    nudge: "You are three cells tall here. On a line you are only one. Stand level with the hole first.",
+    nudge:
+      "You are three cells tall here. On a line you are only one. Stand level with the hole first.",
     size: [21, 9],
     dims: [1, 2],
     walls: [
@@ -224,9 +228,7 @@ export const LEVELS: readonly LevelText[] = [
       { from: [7, 1], to: [8, 6] },
       { from: [13, 5], to: [14, 10] },
     ],
-    stages: [
-      { start: { at: [1, 2], dim: 2 }, goal: [19, 9], shifts: 0, powers: { flip: 5 } },
-    ],
+    stages: [{ start: { at: [1, 2], dim: 2 }, goal: [19, 9], shifts: 0, powers: { flip: 5 } }],
     needs: ["flip"],
     par: { moves: 17, shifts: 0, powers: 3 },
   },
@@ -235,7 +237,8 @@ export const LEVELS: readonly LevelText[] = [
     world: 2,
     name: "The Hedge",
     boss: "small",
-    story: "The Hedge had grown across the whole world, and it was proud that nothing had ever got through. It had one hole, and kept moving it.",
+    story:
+      "The Hedge had grown across the whole world, and it was proud that nothing had ever got through. It had one hole, and kept moving it.",
     nudge: "The hole comes back to the same places. Be a line, be level with it, and wait.",
     size: [23, 12],
     dims: [1, 2],
@@ -271,7 +274,8 @@ export const LEVELS: readonly LevelText[] = [
     id: "off-the-page",
     world: 3,
     name: "Off the page",
-    story: "“That wall has no way round,” said the flat ones, and they were right. Then Nova leaned out of the page.",
+    story:
+      "“That wall has no way round,” said the flat ones, and they were right. Then Nova leaned out of the page.",
     nudge: "The wall is as tall as the world. Nobody said how deep it is.",
     size: [17, 6, 11],
     dims: [2, 3],
@@ -302,7 +306,8 @@ export const LEVELS: readonly LevelText[] = [
     world: 3,
     name: "The room turns",
     story: "The slit was there, but it faced the wrong way. So he took hold of the room.",
-    nudge: "Going flat keeps your left and right. Turn the room, and left and right are somewhere else.",
+    nudge:
+      "Going flat keeps your left and right. Turn the room, and left and right are somewhere else.",
     size: [13, 6, 15],
     dims: [2, 3],
     walls: [
@@ -321,7 +326,8 @@ export const LEVELS: readonly LevelText[] = [
     world: 3,
     name: "The Locksmith",
     boss: "small",
-    story: "The Locksmith had one key, and carried it from slit to slit so that nobody would find it in the same place twice.",
+    story:
+      "The Locksmith had one key, and carried it from slit to slit so that nobody would find it in the same place twice.",
     nudge: "It always goes the same way round. Pick a slit, go flat, and be there when it comes.",
     size: [19, 6, 13],
     dims: [2, 3],
@@ -379,7 +385,8 @@ export const LEVELS: readonly LevelText[] = [
     id: "box",
     world: 4,
     name: "The closed box",
-    story: "Four walls, a floor and a lid, and Nova inside. “Now stay,” said a voice. It sounded almost kind.",
+    story:
+      "Four walls, a floor and a lid, and Nova inside. “Now stay,” said a voice. It sounded almost kind.",
     nudge: "It is shut on every side you can see. Walk the way you can't, and look again.",
     size: [19, 9, 9, 7],
     dims: [3, 4],
@@ -400,7 +407,8 @@ export const LEVELS: readonly LevelText[] = [
     id: "between",
     world: 4,
     name: "Between",
-    story: "Between one layer and the next there was a gap as wide as nothing. That was nearly wide enough.",
+    story:
+      "Between one layer and the next there was a gap as wide as nothing. That was nearly wide enough.",
     nudge: "In 4D you fill three layers at once. Phase, and you fill only one.",
     size: [19, 7, 7, 9],
     dims: [4],
@@ -422,7 +430,8 @@ export const LEVELS: readonly LevelText[] = [
     world: 4,
     name: "The Drifter",
     boss: "small",
-    story: "The Drifter had never held still long enough to be asked its name. It swelled, and shrank, and swelled.",
+    story:
+      "The Drifter had never held still long enough to be asked its name. It swelled, and shrank, and swelled.",
     nudge: "It swings from one end of the hidden way to the other. Be at the end it has just left.",
     size: [21, 9, 7, 9],
     dims: [3, 4],

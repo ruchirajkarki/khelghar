@@ -2,7 +2,7 @@
 
 import { lineAxis } from "@khelghar/nova-shift";
 import * as THREE from "three";
-import { ease, type Show } from "./show";
+import type { Show } from "./show";
 
 /** Room kept clear for the buttons, as a share of the picture. */
 export interface Margin {
@@ -51,6 +51,8 @@ export class Rig {
       low.y = state.at[1] - 2.4;
       high.y = state.at[1] + 2.4;
     }
+    // Empty air above the walls doesn't need a place in the picture.
+    if (deep) high.y = Math.min(high.y, 5.5);
     if (!deep) {
       const other = axis ? "x" : "z";
       low[other] = state.at[axis ? 0 : 2] - 0.4;
@@ -63,7 +65,11 @@ export class Rig {
       const show_ = 17;
       const long = high[along] - low[along];
       if (long > show_) {
-        const c = THREE.MathUtils.clamp(show.at[along], low[along] + show_ / 2, high[along] - show_ / 2);
+        const c = THREE.MathUtils.clamp(
+          show.at[along],
+          low[along] + show_ / 2,
+          high[along] - show_ / 2,
+        );
         low[along] = c - show_ / 2;
         high[along] = c + show_ / 2;
       }
@@ -71,7 +77,11 @@ export class Rig {
     this.low.lerp(low, k);
     this.high.lerp(high, k);
 
-    back.set(Math.sin(angle) * Math.cos(this.lift), Math.sin(this.lift), Math.cos(angle) * Math.cos(this.lift));
+    back.set(
+      Math.sin(angle) * Math.cos(this.lift),
+      Math.sin(this.lift),
+      Math.cos(angle) * Math.cos(this.lift),
+    );
     across.set(Math.cos(angle), 0, -Math.sin(angle));
     upward.crossVectors(back, across);
     middle.copy(this.low).add(this.high).multiplyScalar(0.5);

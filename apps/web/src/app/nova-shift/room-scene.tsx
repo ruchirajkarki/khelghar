@@ -16,16 +16,7 @@ import { NovaBody } from "./nova-body";
 import type { Show } from "./show";
 import { Slabs } from "./slabs";
 import { KEY_LIGHT, SKY_LIGHT, Space } from "./space";
-import {
-  Balls,
-  Goal,
-  Guides,
-  guardianFor,
-  Keys,
-  Lights,
-  Sparks,
-  type Thing,
-} from "./things";
+import { Balls, Goal, Guides, guardianFor, Keys, Lights, Sparks, type Thing } from "./things";
 
 export interface SceneProps {
   show: Show;
@@ -90,7 +81,7 @@ function Contents({ show, world, index, stage, quality, margin }: SceneProps) {
   useEffect(() => {
     const target = studio(gl);
     scene.environment = target.texture;
-    scene.environmentIntensity = 0.75;
+    scene.environmentIntensity = 0.5;
     return () => {
       scene.environment = null;
       target.dispose();
@@ -109,7 +100,8 @@ function Contents({ show, world, index, stage, quality, margin }: SceneProps) {
           sparks.burst(front, INK.eye, 80, 8, flat);
         } else if (what === "shift") sparks.burst(at, INK.glow, 36, 5, flat);
         else if (what === "power") sparks.burst(at, INK.chalk, 22, 3.4, flat);
-        else if (what === "land") sparks.burst(at.clone().setY(at.y - 1.3 * show.upright), INK.stone, 14, 1.8, flat);
+        else if (what === "land")
+          sparks.burst(at.clone().setY(at.y - 1.3 * show.upright), INK.stone, 14, 1.8, flat);
       }),
     [show, sparks],
   );

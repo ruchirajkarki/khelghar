@@ -49,7 +49,7 @@ export class Slabs {
         kind === "stone"
           ? stoneMaterial()
           : kind === "guardian"
-            ? stoneMaterial(INK.guardian)
+            ? stoneMaterial(show.level.id === "hedge" ? "#2c3a24" : INK.guardian)
             : kind === "gate"
               ? stoneMaterial("#77736a")
               : kind === "door"
@@ -57,7 +57,7 @@ export class Slabs {
                 : glassMaterial();
       if (kind === "guardian") {
         material.emissive.set(INK.rose);
-        material.emissiveIntensity = 0.05;
+        material.emissiveIntensity = 0.02;
       }
       if (kind === "door") {
         material.emissive.set(INK.amber);
@@ -155,7 +155,10 @@ export class Slabs {
       s.here = ease(s.here, e.here, speed, dt);
       s.near = ease(s.near, e.near ? 1 : 0, speed, dt);
       const { material } = s.mesh;
-      const seen = s.here * s.body * (s.kind === "gate" ? 1 - 0.55 * s.open : 1 - 0.9 * s.open * (s.kind === "door" ? 1 : 0));
+      const seen =
+        s.here *
+        s.body *
+        (s.kind === "gate" ? 1 - 0.55 * s.open : 1 - 0.9 * s.open * (s.kind === "door" ? 1 : 0));
       const solid = seen > 0.985;
       if (s.kind !== "glass" && s.kind !== "door") {
         if (material.transparent === solid) {
@@ -176,7 +179,8 @@ export class Slabs {
         s.pips.forEach((pip, i) => {
           pip.position.set(
             s.mesh.position.x + (i - (Math.min(left, 4) - 1) / 2) * 0.34,
-            (show.dim === 1 ? state.at[1] + 1.25 : Math.max(e.high[1], state.at[1])) + (show.dim === 1 ? 0 : 0.45),
+            (show.dim === 1 ? state.at[1] + 1.25 : Math.max(e.high[1], state.at[1])) +
+              (show.dim === 1 ? 0 : 0.45),
             s.mesh.position.z + 0.6,
           );
           const on = i < left && s.here > 0.5;

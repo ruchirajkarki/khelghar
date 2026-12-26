@@ -8,9 +8,32 @@ import type { Howl } from "howler";
 import { CALM, type Mood, Score } from "./score";
 
 const EFFECTS = [
-  "step1", "step2", "step3", "step4", "wait", "land", "refuse", "up", "down", "pause", "resume",
-  "flip", "turn", "phase", "slide", "tick", "gate", "key", "door", "hit", "crack", "solve", "star",
-  "tap", "page", "lit",
+  "step1",
+  "step2",
+  "step3",
+  "step4",
+  "wait",
+  "land",
+  "refuse",
+  "up",
+  "down",
+  "pause",
+  "resume",
+  "flip",
+  "turn",
+  "phase",
+  "slide",
+  "tick",
+  "gate",
+  "key",
+  "door",
+  "hit",
+  "crack",
+  "solve",
+  "star",
+  "tap",
+  "page",
+  "lit",
 ] as const;
 export type Effect = (typeof EFFECTS)[number];
 

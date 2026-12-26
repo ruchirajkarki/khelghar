@@ -12,8 +12,8 @@ import {
   type Key,
   type Light,
   PAUSE_BEATS,
-  type Point,
   POWER_OF,
+  type Point,
   type PowerName,
   type Room,
   type Stage,
@@ -44,10 +44,7 @@ export interface State {
 }
 
 export type Way = "right" | "left" | "far" | "near" | "ana" | "kata" | "wait";
-export type Act =
-  | { kind: "step"; way: Way }
-  | { kind: "shift"; dim: Dim }
-  | { kind: "power" };
+export type Act = { kind: "step"; way: Way } | { kind: "shift"; dim: Dim } | { kind: "power" };
 
 export type Refusal =
   /** Something is in the way. */
@@ -69,9 +66,7 @@ export type Event =
   | { kind: "stage"; stage: number }
   | { kind: "won" };
 
-export type Outcome =
-  | { ok: true; state: State; events: Event[] }
-  | { ok: false; why: Refusal };
+export type Outcome = { ok: true; state: State; events: Event[] } | { ok: false; why: Refusal };
 
 const no = (why: Refusal): Outcome => ({ ok: false, why });
 
@@ -360,7 +355,8 @@ function power(room: Room, state: State): Outcome {
     if (state.held === PAUSE_BEATS) return no("never");
     return { ok: true, state: { ...next, held: PAUSE_BEATS }, events: [] };
   }
-  if (name === "turn") return { ok: true, state: { ...next, turn: (state.turn + 1) % 4 }, events: [] };
+  if (name === "turn")
+    return { ok: true, state: { ...next, turn: (state.turn + 1) % 4 }, events: [] };
   if (name === "phase") {
     if (state.thin) return no("never");
     return { ok: true, state: { ...next, thin: true }, events: [] };

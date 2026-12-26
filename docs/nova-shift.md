@@ -16,12 +16,12 @@ A line with its own mark goes by that mark.
 The first playable part, from 26 December 2026. The rest of this document is the whole design, so check here before
 assuming something exists.
 
-| World    | Rooms                                                                                     | Guardian                                       |
-| -------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| The Line | Ahead, Count with it, Hold still                                                          | The Blinker (small), the Keeper of the Line (big) |
-| The Flat | There is an up, Thinner than a door, A line has no down, The other floor                  | The Hedge (small)                              |
-| The Deep | Off the page, The slit, The room turns                                                    | The Locksmith (small)                          |
-| The Open | Something passing through, The closed box, Between                                        | The Drifter (small)                            |
+| World    | Rooms                                                                    | Guardian                                          |
+| -------- | ------------------------------------------------------------------------ | ------------------------------------------------- |
+| The Line | Ahead, Count with it, Hold still                                         | The Blinker (small), the Keeper of the Line (big) |
+| The Flat | There is an up, Thinner than a door, A line has no down, The other floor | The Hedge (small)                                 |
+| The Deep | Off the page, The slit, The room turns                                   | The Locksmith (small)                             |
+| The Open | Something passing through, The closed box, Between                       | The Drifter (small)                               |
 
 Also in: all four powers, peeking, undo, stars, hints that light up when you are stuck, a story line before every room,
 four comic scenes, the scrolling map, the music and the sound effects, saving to the account.
@@ -42,19 +42,19 @@ Nest, the Sieve and the Echo; free play, co-op, bonus rooms in 5D and up, genera
 
 ### Code map
 
-| Part                                          | What it does                                                                                      |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `packages/nova-shift/src/room.ts`             | What a room is made of, and how the short form in `levels.ts` is filled in                         |
-| `.../rules.ts`                                | One act in, the next state out: steps, shifts, powers, beats, what catches him                     |
-| `.../solver.ts`                               | The best way through (`solveRoom`), and every place he can get to (`survey`)                       |
-| `.../levels.ts`                               | The rooms and their stories. `pnpm par` prints what the solver finds                               |
-| `.../play.ts`                                 | Stars, hints, the save                                                                             |
-| `apps/web/src/app/nova-shift/show.ts`         | What is drawn right now, easing towards what the rules say                                         |
-| `.../room-scene.tsx`                          | The canvas. `slabs.ts`, `things.ts`, `nova-body.ts`, `space.ts` and `camera.ts` are its parts      |
-| `.../room-play.tsx`, `pad.tsx`, `controls.ts` | A room being played: undo, hints, stick, swipe, slider, keys                                       |
-| `.../journey-map.tsx`, `comic.tsx`            | The map and the scenes, drawn as SVG                                                               |
-| `.../score.ts`, `sound.ts`                    | The tune as notes, and the effects                                                                 |
-| `apps/web/scripts/art/nova-shift/sounds.py`   | Makes every effect from sums, no recordings                                                        |
+| Part                                          | What it does                                                                                  |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `packages/nova-shift/src/room.ts`             | What a room is made of, and how the short form in `levels.ts` is filled in                    |
+| `.../rules.ts`                                | One act in, the next state out: steps, shifts, powers, beats, what catches him                |
+| `.../solver.ts`                               | The best way through (`solveRoom`), and every place he can get to (`survey`)                  |
+| `.../levels.ts`                               | The rooms and their stories. `pnpm par` prints what the solver finds                          |
+| `.../play.ts`                                 | Stars, hints, the save                                                                        |
+| `apps/web/src/app/nova-shift/show.ts`         | What is drawn right now, easing towards what the rules say                                    |
+| `.../room-scene.tsx`                          | The canvas. `slabs.ts`, `things.ts`, `nova-body.ts`, `space.ts` and `camera.ts` are its parts |
+| `.../room-play.tsx`, `pad.tsx`, `controls.ts` | A room being played: undo, hints, stick, swipe, slider, keys                                  |
+| `.../journey-map.tsx`, `comic.tsx`            | The map and the scenes, drawn as SVG                                                          |
+| `.../score.ts`, `sound.ts`                    | The tune as notes, and the effects                                                            |
+| `apps/web/scripts/art/nova-shift/sounds.py`   | Makes every effect from sums, no recordings                                                   |
 
 **To add a room:** write it in `levels.ts` with an `id` that will never change, say in `needs` what it is about, run
 `pnpm par`, copy the numbers into `par`, and run the tests. They fail if it can't be done, if `par` isn't the best, if it can
@@ -119,8 +119,8 @@ world names, and everything in italics.
 | --- | ------------ | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | 1   | 1D, the Line | A crack shows Nova something that is neither ahead nor behind                                            | The Keeper of the Line, who wants everyone to stay put         |
 | 2   | 2D, the Flat | Flat creatures think 2D is everything, and laugh at the idea of more                                     | The Folded King, a huge flat shape who thinks 2D is everything |
-| 3   | 3D, the Deep | *Creatures proud of their depth, sure that nothing can be hidden from them*                              | The Watcher, a giant floating cube with an eye on every face   |
-| 4   | 4D, the Open | *Nova sees the old worlds from outside, each one thin as a page.* Nova finds the one who built the walls | The Builder, who made all the walls and is testing Nova        |
+| 3   | 3D, the Deep | _Creatures proud of their depth, sure that nothing can be hidden from them_                              | The Watcher, a giant floating cube with an eye on every face   |
+| 4   | 4D, the Open | _Nova sees the old worlds from outside, each one thin as a page._ Nova finds the one who built the walls | The Builder, who made all the walls and is testing Nova        |
 
 ### 2.3 The ending
 

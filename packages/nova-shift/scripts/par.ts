@@ -28,5 +28,8 @@ for (const level of LEVELS) {
   console.log(
     `${level.id.padEnd(14)} moves: ${moves}, shifts: ${shifts}, powers: ${powers}${same ? "" : "  (par is out of date)"}  ${without.join(" ")}  states/stuck ${traps.join(" ")}  ${took} ms`,
   );
-  if (only) console.log(way?.acts.map((a) => ("way" in a ? a.way : "dim" in a ? a.dim : "POWER")).join(" "));
+  if (only)
+    console.log(
+      way?.acts.map((a) => ("way" in a ? a.way : "dim" in a ? a.dim : "POWER")).join(" "),
+    );
 }
