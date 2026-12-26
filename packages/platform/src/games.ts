@@ -479,16 +479,6 @@ export const GAMES: GameInfo[] = [
     tags: ["solo", "arcade", "strategy"],
   },
   {
-    slug: "nova-shift",
-    name: "Nova Shift",
-    tagline:
-      "One room, four ways to be in it. Fold down to a line or unfold into 4D, and the same place has a different way out.",
-    status: "playable",
-    players: "1 player, 18 rooms so far",
-    emoji: "✴️",
-    tags: ["solo", "puzzle"],
-  },
-  {
     slug: "scrapheart",
     name: "Scrapheart",
     tagline:
@@ -539,7 +529,6 @@ export const COUNTED_AT_START: ReadonlySet<string> = new Set([
   "khukuri-kingdoms",
   "legion-claim",
   "loopwright",
-  "nova-shift",
   "party-line",
   "pottery",
   "skyherd",

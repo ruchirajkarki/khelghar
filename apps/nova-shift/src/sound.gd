@@ -1,7 +1,7 @@
 extends Node
 ## The music, in layers that always run together, and the short effects. A change of
 ## dimension only changes how much of each layer you hear. The layers are made by
-## tools/music.py, the effects by scripts/art/nova-shift/sounds.py in the site.
+## tools/music.py, the effects by tools/sounds.py.
 
 const LAYERS := ["note", "lead", "lead-over", "echo", "echo-close", "pads", "lows", "rain", "stern"]
 const EFFECTS := [

@@ -1,6 +1,6 @@
 # Nova Shift: game design document
 
-> Status: First 18 rooms playable, see "What is built" · Route: `/nova-shift` · Rules package: `packages/nova-shift` · Server room: none, one later for co-op
+> Status: all 50 rooms playable, as an Android app · Not on the site since 26 December 2026 · Rules package: `packages/nova-shift` · Server room: none, one later for co-op
 
 From design talks with the owner on 25 and 26 December 2026.
 
@@ -46,9 +46,9 @@ Not in yet: co-op, bonus rooms in 5D and up, generated levels, and coins for hin
 
 ### Code map
 
-What plays on the site is the Godot app below, in a frame. The parts under `web-version/` are the first web version, kept
-whole but switched off: one commented line in `apps/web/src/app/nova-shift/page.tsx` brings it back. It shows only the
-rooms it has pictures for (`web-version/rooms.ts`), and reads the same save.
+The game is the Godot app below. It was on the site until 26 December 2026, when the owner chose to release it on its own.
+The branch `nova-shift` keeps everything the site had: the page, the browser build in its frame, and the first web version
+(`apps/web/src/app/nova-shift/web-version/`), which the lower rows of this table describe.
 
 | Part                                              | What it does                                                                                  |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -64,7 +64,7 @@ rooms it has pictures for (`web-version/rooms.ts`), and reads the same save.
 | `.../main-menu.tsx`, `pause-menu.tsx`             | The way in, and the menu over a room. `panels.tsx` has the settings and how to play           |
 | `.../settings.ts`                                 | Music, effects, picture and vibration, kept in the browser                                    |
 | `.../score.ts`, `sound.ts`                        | The tune as notes, and the effects                                                            |
-| `apps/web/scripts/art/nova-shift/sounds.py`       | Makes every effect from sums, no recordings                                                   |
+| `apps/nova-shift/tools/sounds.py`                 | Makes every effect from sums, no recordings                                                   |
 
 **To add a room:** write it in `levels.ts` with an `id` that will never change, say in `needs` what it is about, run
 `pnpm par`, copy the numbers into `par`, and run the tests. They fail if it can't be done, if `par` isn't the best, if it can
@@ -72,7 +72,7 @@ be done without what it `needs`, if it leaves nothing to spare, or if there is a
 
 ### The Godot app
 
-`apps/nova-shift` is the game in Godot 4.7, as an Android app and as the browser version on the site. The rules and rooms
+`apps/nova-shift` is the game in Godot 4.7, as an Android app. It can also be built for a browser. The rules and rooms
 are still written and proven here in `packages/nova-shift`; `pnpm godot` in that package writes them to
 `apps/nova-shift/data/rooms.json`, together with walks that check the GDScript rules act for act.
 
@@ -96,11 +96,11 @@ are still written and proven here in `packages/nova-shift`; `pnpm godot` in that
   steps only and never into something that would catch him. A tap on Nova waits a beat.
 - **Tests:** `tests/run.gd` (rules and rooms), `tests/hints.gd`, `tests/hands.tscn` (buttons and screens),
   `tests/speed.tscn` (time for each picture), `tests/shots.tscn` (screenshots).
-- **On the site:** `nova-shift-frame.tsx` shows `apps/web/public/godot/nova-shift/` in a frame. The page keeps the save,
-  the sound switch and full screen, and the two talk through `src/page.gd` on the game's side.
+- **In a page:** `src/page.gd` lets a page that shows the browser build in a frame keep the save, the sound switch and
+  full screen. `nova-shift-frame.tsx` on the branch `nova-shift` is the other side of it.
 - **Builds:** `nova-shift-app.yml` builds everything and puts it on the branch `builds/nova-shift`: the Android app, a
   smaller one, and the browser version in `web/`. The smaller two run on the engine that `nova-shift-engine.yml` builds
-  from Godot's source. To renew the game on the site, copy that `web/` folder to `apps/web/public/godot/nova-shift/`.
+  from Godot's source.
 
 ## 1. High concept
 

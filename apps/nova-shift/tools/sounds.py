@@ -1,9 +1,9 @@
 """Makes every sound effect of Nova Shift from nothing but sums: no recordings.
 
-    python3 scripts/art/nova-shift/sounds.py      (from apps/web; needs numpy and ffmpeg)
+    python3 tools/sounds.py      (from apps/nova-shift; needs numpy and ffmpeg)
 
 Everything is tuned to D, like the music, so effects land inside the tune.
-Written to public/audio/nova-shift/*.mp3.
+Written to audio/*.mp3.
 """
 
 import subprocess
@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 RATE = 44100
-OUT = Path(__file__).resolve().parents[3] / "public" / "audio" / "nova-shift"
+OUT = Path(__file__).resolve().parents[1] / "audio"
 rng = np.random.default_rng(7)
 
 
