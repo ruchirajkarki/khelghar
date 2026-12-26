@@ -102,5 +102,7 @@ sun={
 texture={
 "svg/scale": 3.0,
 "mipmaps/generate": true,
-"process/fix_alpha_border": false
+"process/fix_alpha_border": false,
+"compress/mode": 1,
+"compress/lossy_quality": 0.85
 }
