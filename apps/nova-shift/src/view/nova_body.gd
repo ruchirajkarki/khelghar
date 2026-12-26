@@ -9,7 +9,6 @@ const TWIN := preload("res://shaders/twin.gdshader")
 const WISP_SHADER := preload("res://shaders/wisp.gdshader")
 const WISP := 14
 
-var lamp := OmniLight3D.new()
 ## The trail lives in the room, not on him.
 var trail := MeshInstance3D.new()
 
@@ -25,6 +24,10 @@ var _spark := Node3D.new()
 var _halo := Look.Halo.new(Look.EMBER, 5.2, 0.5)
 var _outline_look := Look.material(Look.FRAME_SHADER, {"tint": Color(Look.GLOW, 0.22), "thick": 0.01})
 var _outline := Look.mesh(Shapes.frame(), _outline_look)
+var _shade_look := Look.material(preload("res://shaders/shadow.gdshader"), {
+	"size_half": Vector2(0.28, 0.24), "soft": 0.75, "dark": 0.8,
+})
+var _shade := Look.mesh(Shapes.sheet(), _shade_look)
 var _tail := PackedVector3Array()
 var _strip := ImmediateMesh.new()
 var _size := Vector3(3, 3, 3)
@@ -74,13 +77,7 @@ func _init() -> void:
 	add_child(_spark)
 	add_child(_halo)
 	add_child(_outline)
-
-	lamp.light_color = Look.GLOW
-	lamp.omni_range = 24
-	lamp.omni_attenuation = 1.15
-	lamp.light_specular = 0.4
-	lamp.shadow_enabled = false
-	add_child(lamp)
+	add_child(_shade)
 
 	_tail.resize(WISP)
 	trail.mesh = _strip
@@ -151,11 +148,13 @@ func update(show: Show, dt: float, camera: Camera3D) -> void:
 	_halo.position.y = body * -0.4
 	_halo.shine(0.16 + spark * 0.34 + idle * 0.02)
 	_halo.scale = Vector3.ONE * (4.6 + spark * 0.8 + show.won * 3)
-	# His light is out in front of him while he is flat, so the page he walks on is lit.
-	var far := Rules.far_of(state.turn)
-	var out := 0.0 if show.dim() >= 3 else 1.7
-	lamp.position = Vector3(-far.y * out if far.x == 0 else 0.0, 0.25, -far.y * out if far.x == 2 else 0.0)
-	lamp.light_energy = (1.05 + idle * 0.06 + show.won * 1.1) * (0.55 + 0.45 * body)
+	RenderingServer.global_shader_parameter_set(
+		"nova_glow", (1.0 + idle * 0.06 + show.won * 1.1) * (0.45 + 0.55 * body)
+	)
+
+	# Upright on a floor of the Deep he darkens it a little, or he would seem to float.
+	_shade.visible = show.dim() >= 3 and show.upright > 0.5 and show.spark < 0.5
+	_shade.position.y = -1.475
 
 	var r := Rules.reach(show.dim(), state.turn, state.thin)
 	var goal := Vector3(r.x * 2 + 1, r.y * 2 + 1, r.z * 2 + 1)

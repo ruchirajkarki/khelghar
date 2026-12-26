@@ -141,7 +141,10 @@ func _ready() -> void:
 	main.next(r.index)
 	await _wait(0.4)
 	_check("the next room opens", main.screen.room.id == "thin")
-	main.enter(5, 4)
+	var flat := 0
+	while Game.rooms[flat].world < 2:
+		flat += 1
+	main.enter(flat, flat - 1)
 	await _wait(0.4)
 	_check("a new world starts with its scene", main.screen is ComicScreen)
 	print("%d problems" % bad)

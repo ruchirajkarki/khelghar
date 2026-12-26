@@ -17,17 +17,39 @@ const AMBER := Color("f0b545")
 const ROSE := Color("f0647c")
 const CHALK := Color("e9e6da")
 
-## The haze behind each world: low, high, how many stars show.
-const HAZE := {
-	1: [Color("0b0a08"), Color("2a2318"), 0.4],
-	2: [Color("10150d"), Color("39452c"), 0.5],
-	3: [Color("0c1512"), Color("284c3f"), 0.8],
-	4: [Color("16120c"), Color("584830"), 1.0],
-}
+## How each world is lit and built: the light from above and below, its stone, its glass.
+class Place:
+	var sky: Texture2D
+	var above: Color
+	var below: Color
+	var stone: Color
+	var glass: Color
+	var air: Color
+
+	func _init(name: String, a: String, b: String, s: String, g: String, far: String) -> void:
+		sky = load("res://art/sky/%s.webp" % name)
+		above = Color(a)
+		below = Color(b)
+		stone = Color(s)
+		glass = Color(g)
+		air = Color(far)
+
+
+static func place(world: int) -> Place:
+	match world:
+		1:
+			return Place.new("line", "c9b7a2", "2a1c18", "b9aa98", "8d8378", "3a2015")
+		2:
+			return Place.new("flat", "f3e6cd", "274058", "d8c7a4", "9fc0cc", "29506c")
+		3:
+			return Place.new("deep", "e8f2e2", "174440", "a9b5a2", "8fd0bd", "1f665c")
+	return Place.new("open", "fff0d8", "2c3558", "c9c0b4", "b9c4ee", "44598c")
+
 
 const STONE_SHADER := preload("res://shaders/stone.gdshader")
 const GLASS_SHADER := preload("res://shaders/glass.gdshader")
 const FRAME_SHADER := preload("res://shaders/frame.gdshader")
+const ROCK_SHADER := preload("res://shaders/rock.gdshader")
 const HALO_SHADER := preload("res://shaders/halo.gdshader")
 const GLOW_SHADER := preload("res://shaders/glow.gdshader")
 

@@ -7,25 +7,22 @@ const FILE := "user://settings.cfg"
 
 class Quality:
 	var scale := 1.0
-	var glow := true
-	var shadow := true
-	var lamp := false
 	var msaa := Viewport.MSAA_2X
-	var dust := 150
+	var dust := 110
 
-	func _init(s: float, g: bool, sh: bool, l: bool, m: Viewport.MSAA, d: int) -> void:
+	func _init(s: float, m: Viewport.MSAA, d: int) -> void:
 		scale = s
-		glow = g
-		shadow = sh
-		lamp = l
 		msaa = m
 		dust = d
 
+## Points along the short side of the picture that are always enough.
+const MOST := 1080.0
 const NAMES := ["low", "medium", "high"]
+## Every level draws the same picture. They differ in how sharp it is.
 var levels: Array[Quality] = [
-	Quality.new(0.6, false, true, false, Viewport.MSAA_DISABLED, 70),
-	Quality.new(0.8, true, true, false, Viewport.MSAA_2X, 140),
-	Quality.new(1.0, true, true, true, Viewport.MSAA_4X, 260),
+	Quality.new(0.62, Viewport.MSAA_DISABLED, 50),
+	Quality.new(1.0, Viewport.MSAA_2X, 110),
+	Quality.new(1.0, Viewport.MSAA_4X, 220),
 ]
 
 var sound := true
@@ -36,8 +33,6 @@ var voice := 1.0
 var picture := -1
 ## What automatic came down to here.
 var found := -1
-## A share of the picture's points, lowered when even that is too much.
-var share := 1.0
 var buzz := true
 var touch := false
 
@@ -88,17 +83,18 @@ func apply() -> void:
 	var view := get_viewport()
 	var q := quality()
 	view.msaa_3d = q.msaa
-	view.scaling_3d_scale = clampf(q.scale * share, 0.35, 1)
+	# More points than this nobody sees on a phone, and every one of them is heat.
+	var short := minf(get_window().size.x, get_window().size.y)
+	view.scaling_3d_scale = q.scale * (MOST / short if touch and short > MOST * 1.2 else 1.0)
+	# Half of a very fast screen's pace, evenly, beats all of it now and then.
+	var pace := DisplayServer.screen_get_refresh_rate()
+	Engine.max_fps = roundi(pace / 2) if touch and pace > 100 else 0
 
 
-## The picture is too slow here. First fewer points, then a simpler picture.
+## The picture is too slow here: one level down, and this device remembers it.
 func lighter() -> void:
-	if share > 0.7:
-		share -= 0.15
-		apply()
-	elif picture < 0 and found > 0:
+	if picture < 0 and found > 0:
 		found -= 1
-		share = 1
 		save()
 
 

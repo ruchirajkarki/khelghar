@@ -119,7 +119,6 @@ static func settings(back: Callable, forget := Callable()) -> Control:
 	for i in 4:
 		var b := Ui.quiet_button(["Automatic", "Low", "Medium", "High"][i], func() -> void:
 			Settings.picture = i - 1
-			Settings.share = 1
 			Settings.save()
 			show.call(), 14)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

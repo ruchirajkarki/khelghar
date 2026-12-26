@@ -262,7 +262,7 @@ func help() -> void:
 		return
 	_say("Looking for a way…")
 	_want_hint = true
-	_solver = Solver.new(room, state)
+	_search()
 
 
 func _light(on: bool) -> void:
@@ -385,15 +385,18 @@ func _lay_out() -> void:
 	_wait.position = Vector2(b.x - _wait.size.x, (_power.position.y if _power.visible else b.y) - 50)
 	var rig: Rig = main.world.rig
 	var four := state.dim == 4
-	if Settings.touch:
+	if tall and Settings.touch:
 		rig.top = 0.2
-		rig.bottom = 0.27 if tall else (0.3 if _story.visible else 0.14)
+		rig.bottom = 0.27
 		rig.side = 0.03
-		rig.push = -0.13 if four and tall else 0.0
+		rig.push = -0.13 if four else 0.0
 	else:
-		rig.top = 0.12
-		rig.bottom = 0.2
-		rig.side = 0.07
+		# The corners belong to the buttons and the middle to the room, which may use all of
+		# the height. A flat room is square, so it stays clear of the thumbs as well.
+		var thumbs := Settings.touch and state.dim == 2
+		rig.top = 0.08
+		rig.bottom = 0.05 if Settings.touch else 0.12
+		rig.side = 0.17 if thumbs else 0.05
 		rig.push = 0
 	_place_words()
 
@@ -444,9 +447,8 @@ func _process(delta: float) -> void:
 		_hint.modulate.a = 0.78 + 0.22 * sin(show_.time * 2.4)
 	else:
 		_hint.modulate.a = 1
-	# The solver works a few milliseconds at a time, so the picture never waits for it.
 	if _solver:
-		if _solver.run(3000 if _want_hint else 1000):
+		if not OS.has_feature("threads") and _solver.run(3000 if _want_hint else 1000):
 			_solved(_solver)
 		return
 	if _over or _past.is_empty():
@@ -454,11 +456,21 @@ func _process(delta: float) -> void:
 	_look_in -= delta
 	if _look_in <= 0:
 		_look_in = LOOK_EVERY
-		_solver = Solver.new(room, state)
+		_search()
+
+
+## Looks for the best way on from here, beside the game where that can be done.
+func _search() -> void:
+	_solver = Solver.new(room, state)
+	if OS.has_feature("threads"):
+		_solver.start(_solved)
 
 
 ## Is he getting anywhere?
 func _solved(s: Solver) -> void:
+	# He may have asked again since, or left the room.
+	if s != _solver:
+		return
 	_solver = null
 	if _want_hint:
 		_say(Words.hint(s.acts, state))

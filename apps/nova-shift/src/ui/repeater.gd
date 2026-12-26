@@ -4,8 +4,8 @@ extends Node
 
 signal step(way: int)
 
-const FIRST := 0.24
-const NEXT := 0.125
+const FIRST := 0.2
+const NEXT := 0.135
 
 var now := -1
 var _left := 0.0

@@ -265,7 +265,7 @@ LAYERS = {
 }
 
 
-def save(name, data, peak, bits="96k"):
+def save(name, data, peak, bits="64k"):
     OUT.mkdir(parents=True, exist_ok=True)
     data = data / np.max(np.abs(data)) * peak
     temp = OUT / f"{name}.wav"

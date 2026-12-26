@@ -8,6 +8,9 @@ func _ready() -> void:
 	get_tree().root.add_child.call_deferred(main)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	# A machine with no graphics card is always "too slow": keep the picture a phone gets.
+	Settings.picture = int(OS.get_environment("PICTURE")) if OS.has_environment("PICTURE") else 1
+	Settings.apply()
 	var out := OS.get_environment("SHOTS")
 	for arg in OS.get_cmdline_user_args():
 		var name_ := arg.get_slice("=", 0)

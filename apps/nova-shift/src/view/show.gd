@@ -3,7 +3,7 @@ extends RefCounted
 ## What is on screen right now, easing towards what the rules say. The rules jump from
 ## step to step; everything drawn reads from here instead, so it moves.
 
-## Something to see happened: hit, key, goal, shift, refuse, power, stage, land.
+## Something to see happened: hit, gone, key, goal, shift, refuse, power, stage, land.
 signal moment(what: String, at: Vector3)
 
 ## Half the thickness of a cut-out in the Flat.
@@ -42,7 +42,15 @@ var lean := Vector2.ZERO
 ## Less movement, for those who asked for it.
 var still := false
 
+## Cells a second for one step on its own, and for a walk. A walk is one even glide: each
+## step ends just as the next one begins.
+const STROLL := 5.6
+const WALK := 1 / Repeater.NEXT
+## A step this soon after the last one is part of a walk.
+const SOON := 0.24
+
 var _face := 0.0
+var _speed := STROLL
 
 
 func _init(r: Room, s: State) -> void:
@@ -118,6 +126,7 @@ func step(o: Rules.Outcome) -> void:
 			var r := Rules.right_of(next.turn)
 			_face = _aim(signi((dx if r.x == 0 else dz) * r.y))
 	if next.moves != old.moves:
+		_speed = WALK if since_move < SOON else STROLL
 		hop = 0
 		hop_left = not hop_left
 		since_move = 0
@@ -129,6 +138,9 @@ func step(o: Rules.Outcome) -> void:
 		say("key")
 	if o.has("fell") and o.value("fell") > 1:
 		say("land")
+	if o.has("gone"):
+		var p: Vector4i = o.value("gone")
+		say("gone", Vector3(p.x, p.y, p.z))
 	if o.has("stage"):
 		say("stage")
 		if not still:
@@ -145,25 +157,34 @@ func _settle_form(k: float) -> void:
 	twin = lerpf(twin, 1.0 if d == 4 else 0.0, k)
 
 
+## Along the floor he goes at an even pace, up and down he eases, and far away he hurries.
+func _glide(dt: float) -> void:
+	var goal := Vector3(state.at.x, state.at.y, state.at.z)
+	if still:
+		at = goal
+		return
+	var left := Vector2(goal.x - at.x, goal.z - at.z)
+	var far := left.length()
+	if far > 0:
+		var go := minf(far, _speed * dt * maxf(1, far * 0.9))
+		at.x += left.x / far * go
+		at.z += left.y / far * go
+	at.y = Look.ease_to(at.y, goal.y, 8.0 if absf(goal.y - at.y) > 1.2 else 15.0, dt)
+
+
 func tick(dt: float) -> void:
 	time += dt
 	since_move += dt
-	var quick := 60.0 if still else 13.0
-	var goal := Vector3(state.at.x, state.at.y, state.at.z)
-	if absf(goal.x - at.x) + absf(goal.z - at.z) > 5:
-		quick = 7
-	at.x = Look.ease_to(at.x, goal.x, quick, dt)
-	at.z = Look.ease_to(at.z, goal.z, quick, dt)
-	at.y = Look.ease_to(at.y, goal.y, 8.0 if absf(goal.y - at.y) > 1.2 else 15.0, dt)
+	_glide(dt)
 	layer = Look.ease_to(layer, state.at.w, 9, dt)
-	lag = 0.0 if still else maxf(0, lag - dt * 6.5)
+	lag = 0.0 if still else maxf(0, lag - dt * _speed)
 	_settle_form(1 - exp(-(40.0 if still else 8.0) * dt))
 	upright = Look.ease_to(upright, -state.fall, 9, dt)
 	var ahead := fposmod(state.turn - turn, 4.0)
 	turn = Look.ease_to(turn, turn + (ahead - 4 if ahead > 2 else ahead), 60.0 if still else 5.5, dt)
 	yaw = Look.ease_to(yaw, yaw + wrapf(_face - yaw, -PI, PI), 12, dt)
 	hush = Look.ease_to(hush, 1.0 if state.held else 0.0, 7, dt)
-	hop = minf(1, hop + dt * 6.5)
+	hop = minf(1, hop + dt * _speed)
 	shake = maxf(0, shake - dt * 2.4)
 	won = won + dt if state.won else 0.0
 

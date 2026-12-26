@@ -28,17 +28,21 @@ func _init(r: Room, from: State) -> void:
 	first = from
 	_nodes.append([from, -1, -1, false])
 	_queue = [PackedInt32Array([0])]
-	if r.way.is_empty():
-		return
-	var s := Rules.begin(r)
-	for i in r.way.size():
-		if s.stage == from.stage:
+
+
+## Walks the best way once, to know every place on it that belongs to this stage.
+func _learn() -> void:
+	var s := Rules.begin(room)
+	for i in room.way.size():
+		if s.stage == first.stage:
 			_known[_key(s)] = [s, i]
-		s = Rules.act(r, s, r.way[i]).state
+		s = Rules.act(room, s, room.way[i]).state
 
 
 ## Searches for about this long, in microseconds. Below zero: until it is done.
 func run(time: int) -> bool:
+	if _known.is_empty():
+		_learn()
 	var stop := Time.get_ticks_usec() + time
 	while not done:
 		if time >= 0 and Time.get_ticks_usec() > stop:
@@ -148,3 +152,12 @@ func _key(s: State) -> int:
 		for hatch in stage.hatches:
 			k = k * 2 + (int(Rules.body_of(s.trail[n]).holds(hatch.plate)) if n >= 0 else 0)
 	return k
+
+
+## Searches on a thread of its own, so the picture never waits. `ready` hears about it on
+## the main thread. Where there are no threads, as in a browser, call run() bit by bit.
+func start(ready: Callable) -> void:
+	WorkerThreadPool.add_task(func() -> void:
+		run(-1)
+		if ready.is_valid():
+			ready.call_deferred(self))

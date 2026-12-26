@@ -4,14 +4,13 @@ extends RefCounted
 
 
 class Goal extends Thing:
-	var _ring_look := Look.glow(Look.MINT, 1.25)
+	var _ring_look := Look.glow(Look.MINT, 1.0)
 	var _inner_look := Look.glow(Color(Look.MINT, 0.6), 0.9)
 	var _ring := Look.mesh(Shapes.torus(1.12, 0.05), _ring_look)
 	var _inner := Look.mesh(Shapes.torus(0.86, 0.018, 48), _inner_look)
 	var _shard_look := Look.material(preload("res://shaders/gem.gdshader"), {"tint": Look.MINT})
 	var _shard: MeshInstance3D
 	var _halo := Look.Halo.new(Look.MINT, 4.4, 0.4)
-	var _lamp := OmniLight3D.new()
 	var _at: Vector4i
 	var _here := 0.0
 	var _line := 0.0
@@ -21,10 +20,7 @@ class Goal extends Thing:
 		_at = stage.goal
 		_hidden = hidden
 		_shard = Look.mesh(Shapes.shard(seed_), _shard_look)
-		_lamp.light_color = Look.MINT
-		_lamp.omni_range = 8
-		_lamp.omni_attenuation = 1.3
-		for node: Node3D in [_ring, _inner, _shard, _halo, _lamp]:
+		for node: Node3D in [_ring, _inner, _shard, _halo]:
 			add_child(node)
 		position = Vector3(_at.x, _at.y, _at.z)
 
@@ -37,7 +33,8 @@ class Goal extends Thing:
 		var face := show.angle()
 		var s := 1 - _line * 0.45
 		visible = _here > 0.015 and not _hidden
-		_lamp.visible = _here > 0.5 and not _hidden
+		var lamp := 0.0 if _hidden or show.dim() == 1 else maxf(0, _here - 0.16)
+		RenderingServer.global_shader_parameter_set("goal_at", Vector4(_at.x, _at.y, _at.z, lamp))
 		if not visible:
 			return
 		# A torus lies flat here, so it is stood up first.
@@ -52,7 +49,6 @@ class Goal extends Thing:
 		_inner_look.set_shader_parameter("tint", Color(Look.MINT, _here * 0.6))
 		_shard_look.set_shader_parameter("fade", _here)
 		_halo.shine(_here * (0.36 + 0.06 * sin(t * 1.8)))
-		_lamp.light_energy = 0.55 * _here
 
 
 class Keys extends Thing:
@@ -141,7 +137,7 @@ class Lamps extends Thing:
 			var each: Array[Pulse] = []
 			for i in most:
 				var p := Pulse.new()
-				p.core_look = Look.glow(Look.ROSE, 1.35)
+				p.core_look = Look.glow(Look.ROSE, 1.1)
 				p.core = Look.mesh(Shapes.capsule(0.34, maxf(0.05, lamp.length - 0.75)), p.core_look)
 				p.core.rotation.z = PI / 2
 				p.shell_look = Look.material(Look.FRAME_SHADER, {

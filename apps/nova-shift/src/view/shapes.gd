@@ -16,6 +16,14 @@ static func quad() -> Mesh:
 	return _once("quad", func() -> Mesh: return QuadMesh.new())
 
 
+## A square lying down, one across.
+static func sheet() -> Mesh:
+	return _once("sheet", func() -> Mesh:
+		var plane := PlaneMesh.new()
+		plane.size = Vector2.ONE
+		return plane)
+
+
 static func _surface(kind: int, points: PackedVector3Array, leans: PackedVector3Array,
 		index: PackedInt32Array, uv := PackedVector2Array()) -> ArrayMesh:
 	var a := []
@@ -206,3 +214,106 @@ static func capsule(radius: float, length: float) -> CapsuleMesh:
 	c.radial_segments = 24
 	c.rings = 6
 	return c
+
+
+static func _noise(p: Vector3, seed_: float) -> float:
+	return (
+		sin(p.x * 1.7 + seed_) * cos(p.z * 1.3 - seed_ * 0.7)
+		+ 0.55 * sin(p.x * 3.9 - p.z * 3.1 + seed_ * 2.3)
+		+ 0.35 * cos(p.x * 7.1 + p.z * 6.3 + p.y * 5.0 + seed_)
+	) / 1.9
+
+
+## Points given three at a time, each three with one flat side.
+static func _facets(points: PackedVector3Array, colors: PackedColorArray) -> ArrayMesh:
+	var leans := PackedVector3Array()
+	for i in range(0, points.size(), 3):
+		var n := (points[i + 2] - points[i]).cross(points[i + 1] - points[i]).normalized()
+		leans.append_array([n, n, n])
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = points
+	a[Mesh.ARRAY_NORMAL] = leans
+	a[Mesh.ARRAY_COLOR] = colors
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return mesh
+
+
+## The rock under a floor of this size, hanging down from y 0. Broken off, not built.
+static func underside(wide: float, deep: float, seed_: float) -> ArrayMesh:
+	var nx := clampi(int(wide / 1.1), 3, 22)
+	var nz := clampi(int(deep / 1.1), 3, 22)
+	var reach := minf(wide, deep)
+	var grid: Array[Vector3] = []
+	for j in nz + 1:
+		for i in nx + 1:
+			var u := float(i) / nx
+			var v := float(j) / nz
+			var rim := minf(minf(u, 1 - u) * wide, minf(v, 1 - v) * deep)
+			var p := Vector3((u - 0.5) * wide, 0, (v - 0.5) * deep)
+			var bulge := pow(clampf(rim / (reach * 0.5), 0, 1), 0.62)
+			var rough := _noise(p * 0.55, seed_)
+			var down := bulge * reach * (0.34 + 0.2 * rough) + (0.35 + 0.3 * rough if rim > 0.01 else 0.0)
+			if rim > 0.01:
+				p.x += _noise(Vector3(p.z, p.y, p.x), seed_ + 3) * 0.3
+				p.z += _noise(p, seed_ + 5) * 0.3
+			p.y = -maxf(0, down)
+			grid.append(p)
+	var points := PackedVector3Array()
+	var colors := PackedColorArray()
+	var low := reach * 0.5
+	for j in nz:
+		for i in nx:
+			var k := j * (nx + 1) + i
+			var q := [grid[k], grid[k + 1], grid[k + nx + 2], grid[k + nx + 1]]
+			for n: int in ([0, 1, 2, 0, 2, 3] if (i + j) % 2 else [0, 1, 3, 1, 2, 3]):
+				points.append(q[n])
+				colors.append(Color(clampf(-q[n].y / low, 0, 1), 0, 0))
+	return _facets(points, colors)
+
+
+## A lump of rock about one across.
+static func rock(seed_: int) -> Mesh:
+	return _once("rock%d" % seed_, func() -> Mesh:
+		var ball := SphereMesh.new()
+		ball.radius = 1
+		ball.height = 2
+		ball.radial_segments = 9
+		ball.rings = 5
+		var from := ball.get_mesh_arrays()
+		var at: PackedVector3Array = from[Mesh.ARRAY_VERTEX]
+		var points := PackedVector3Array()
+		var colors := PackedColorArray()
+		for i: int in from[Mesh.ARRAY_INDEX]:
+			var p := at[i]
+			points.append(p * (0.72 + 0.34 * _noise(p * 1.4, seed_ * 1.9)) * Vector3(1, 0.8, 0.9))
+			colors.append(Color(0, 0, 0))
+		return _facets(points, colors))
+
+
+## A sheet of paper hills, this wide, with a lighter strip along its cut edge.
+static func hills(wide: float, tall: float, seed_: float, tint: Color) -> ArrayMesh:
+	var points := PackedVector3Array()
+	var colors := PackedColorArray()
+	var edge := tint.lightened(0.22)
+	var before := Vector2.ZERO
+	const N := 90
+	for i in N + 1:
+		var x := (float(i) / N - 0.5) * wide
+		var y := tall * (
+			0.5 + 0.3 * sin(x * 0.055 + seed_) + 0.16 * sin(x * 0.13 + seed_ * 2.7)
+			+ 0.07 * absf(fposmod(x * 0.11 + seed_, 2.0) - 1)
+		)
+		var now := Vector2(x, y)
+		if i:
+			for strip: Array in [[0.0, -0.2, edge], [-0.2, -60.0, tint]]:
+				var a := Vector3(before.x, before.y + strip[0], 0)
+				var b := Vector3(now.x, now.y + strip[0], 0)
+				var c := Vector3(now.x, now.y + strip[1], 0)
+				var d := Vector3(before.x, before.y + strip[1], 0)
+				points.append_array([a, b, c, a, c, d])
+				for n in 6:
+					colors.append(strip[2])
+		before = now
+	return _facets(points, colors)
