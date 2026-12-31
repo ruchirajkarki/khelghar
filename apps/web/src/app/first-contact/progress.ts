@@ -2,7 +2,7 @@
 
 import { dailySeed, type GameState, makeSignal, newGame } from "@khelghar/first-contact";
 
-const KEY = "khelghar-first-contact";
+const KEY = "khelghar-first-contact-2";
 const KEEP = 8;
 
 interface Saved {

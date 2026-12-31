@@ -343,7 +343,7 @@ export const GAMES: GameInfo[] = [
     slug: "first-contact",
     name: "First Contact",
     tagline:
-      "A visitor docks, speaking a language nobody knows. Watch what it does, work out its eight words, then answer it.",
+      "A visitor docks, speaking a language nobody knows. Try things, listen to what it calls them, and learn enough to answer it.",
     status: "playable",
     players: "Solo, a new language every day",
     emoji: "🛸",

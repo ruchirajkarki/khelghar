@@ -27,16 +27,16 @@ const REFUSES: Record<Verb, (t: string) => string> = {
   light: (t) => `It starts to light up ${t}, stops, and covers it with one hand.`,
 };
 const YOU: Record<Verb, (t: string) => string> = {
-  give: (t) => `You give it ${t}.`,
-  open: (t) => `You open ${t}.`,
-  light: (t) => `You light up ${t}.`,
+  give: (t) => `The arm gives it ${t}.`,
+  open: (t) => `The arm opens ${t}.`,
+  light: (t) => `The arm lights up ${t}.`,
 };
 
 export const visitorDoes = (s: Statement) => (s.not ? REFUSES : VISITOR)[s.verb](thing(s));
 export const youDo = (c: Command) => YOU[c.verb](thing(c));
 
-/** One line for the log. */
-export const logLine = (s: Statement) => (s.not ? `It refuses to ${phrase(s)}.` : visitorDoes(s));
+/** One line for the log, whoever did it. */
+export const sentenceLine = (s: Statement) => `${s.not ? "Don't " : ""}${phrase(s)}`;
 
 export const goalText = (s: Statement) =>
   s.not

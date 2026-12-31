@@ -15,14 +15,14 @@ const WORD_SECONDS = {
   elder: [0.71, 0.63, 0.61, 0.56, 0.68, 0.61, 0.66, 0.68],
   crystal: [0.9, 0.69, 0.7, 1.01, 0.89, 0.71, 0.77, 0.87],
 };
-type Voice = keyof typeof WORD_SECONDS;
+export type Voice = keyof typeof WORD_SECONDS;
 const WORD_GAP = 0.1;
 /** A breath between a sentence and what comes after it. */
 const PAUSE = 0.45;
 const VOLUME = 0.9;
 
 /** Every visitor speaks in one of two voices, a little higher or lower. */
-function voiceOf(seed: string): { voice: Voice; rate: number } {
+export function voiceOf(seed: string): { voice: Voice; rate: number } {
   const random = seededRandom(`${seed}:voice`);
   return { rate: 0.92 + 0.16 * random(), voice: random() < 0.5 ? "elder" : "crystal" };
 }
