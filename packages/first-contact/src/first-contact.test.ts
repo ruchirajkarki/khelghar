@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ALL_COMMANDS,
   ALL_STATEMENTS,
   candidates,
   canRead,
@@ -8,8 +9,10 @@ import {
   evidenceBefore,
   exchangeOf,
   type GameState,
+  goodSamples,
   heard,
   isFair,
+  isNew,
   MEANINGS,
   type Move,
   makeGlyphs,
@@ -18,10 +21,13 @@ import {
   nepalDateKey,
   newGame,
   play,
+  SAMPLES,
   type Signal,
   START_TRUST,
   type Statement,
+  sameCommand,
   say,
+  seen,
   stepDone,
   understand,
   wordOrder,
@@ -39,8 +45,17 @@ function rightMove(signal: Signal, state: GameState): Move {
       return { kind: "do", command: step.said };
     case "judge":
       return { kind: "judge", stop: step.stop };
-    case "read":
-      return { kind: "read", meant: step.said };
+    case "explore":
+      // Repeating what it just showed you is free, so it doesn't count.
+      return {
+        kind: "sample",
+        command: isNew(signal, state, ALL_COMMANDS[0]) ? ALL_COMMANDS[0] : ALL_COMMANDS[1],
+      };
+    case "orders": {
+      const next = step.said.find((s, i) => !s.not && !state.done.includes(i));
+      if (!next) throw new Error("no orders left");
+      return { kind: "do", command: next };
+    }
     case "speak":
       return { kind: "speak", glyphs: say(signal.language, step.goal) };
   }
@@ -50,8 +65,11 @@ function rightMove(signal: Signal, state: GameState): Move {
 function reach(signal: Signal, kind: string): GameState {
   let state = newGame(signal.seed);
   while (signal.steps[state.step].kind !== kind) {
-    if (!stepDone(signal, state)) state = play(signal, state, rightMove(signal, state));
-    state = play(signal, state, { kind: "next" });
+    state = play(
+      signal,
+      state,
+      stepDone(signal, state) ? { kind: "next" } : rightMove(signal, state),
+    );
   }
   return state;
 }
@@ -136,16 +154,37 @@ describe("visits", () => {
     }
   });
 
-  it("can't be read after only two sentences", () => {
+  it("can be learned with four experiments, but not from the first sentence", () => {
     for (const seed of SEEDS) {
-      const { steps } = makeSignal(seed);
-      const first = evidenceBefore(steps, 2);
-      expect(canRead(first, [0, 1, 2, 3, 4, 5, 6, 7])).toBe(false);
+      const { steps, language } = makeSignal(seed);
+      const first = evidenceBefore(steps, 1);
+      const basics = MEANINGS.filter((m) => m !== "not").map((m) => language.words[m]);
+      expect(canRead(first, basics)).toBe(false);
+      const samples = goodSamples(first[0].meant).map((c) => {
+        const meant = { ...c, not: false };
+        return { meant, glyphs: say(language, meant) };
+      });
+      expect(samples.length).toBeLessThan(SAMPLES);
+      expect(canRead([...first, ...samples], basics)).toBe(true);
     }
   });
 
-  it("teach every word but one in the first exchange", () => {
-    for (const seed of SEEDS) expect(heard(makeSignal(seed), 3)).toHaveLength(7);
+  it("use all eight words before you have to answer", () => {
+    for (const seed of SEEDS) {
+      const signal = makeSignal(seed);
+      const answer = signal.steps.findIndex((s) => s.kind === "speak");
+      expect(heard(signal, { ...newGame(seed), step: answer })).toHaveLength(8);
+    }
+  });
+
+  it("give orders that never contradict each other", () => {
+    for (const seed of SEEDS)
+      for (const s of makeSignal(seed).steps)
+        if (s.kind === "orders") {
+          expect(s.said.filter((x) => x.not)).toHaveLength(1);
+          const [a, b, c] = s.said;
+          expect(sameCommand(a, b) || sameCommand(b, c) || sameCommand(a, c)).toBe(false);
+        }
   });
 
   it("show the new word with two different actions", () => {
@@ -160,8 +199,8 @@ describe("visits", () => {
   it("have five exchanges, all kinds of step, and both answers for the arm", () => {
     for (const seed of SEEDS) {
       const { steps, exchanges } = makeSignal(seed);
-      expect(exchanges).toEqual([0, 4, 7, 12, 14]);
-      expect(steps).toHaveLength(17);
+      expect(exchanges).toEqual([0, 2, 5, 10, 12]);
+      expect(steps).toHaveLength(15);
       const stops = steps.flatMap((s) => (s.kind === "judge" ? [s.stop] : []));
       expect(stops.filter(Boolean)).toHaveLength(1);
       expect(stops).toHaveLength(3);
@@ -225,13 +264,48 @@ describe("game", () => {
     expect(play(signal, wrong, { kind: "judge", stop: step.stop })).toBe(wrong);
   });
 
-  it("needs both sentences read correctly", () => {
-    const state = reach(signal, "read");
+  it("wants every order done, in any order, and the forbidden one left alone", () => {
+    const state = reach(signal, "orders");
     const step = signal.steps[state.step];
-    if (step.kind !== "read") throw new Error("expected read");
-    const [a, b] = step.said;
-    const half = play(signal, state, { kind: "read", meant: [a, { ...b, not: !b.not }] });
-    expect(half.reply?.kind).toBe("wrong");
+    if (step.kind !== "orders") throw new Error("expected orders");
+    const [a, b] = step.said.filter((s) => !s.not);
+    const banned = step.said.filter((s) => s.not)[0];
+    expect(play(signal, state, { kind: "do", command: banned })).toMatchObject({
+      trust: START_TRUST - 1,
+      reply: { kind: "wrong" },
+    });
+    const half = play(signal, state, { kind: "do", command: b });
+    expect(half.reply?.kind).toBe("partly");
+    expect(stepDone(signal, half)).toBe(false);
+    expect(play(signal, half, { kind: "do", command: b })).toBe(half);
+    const both = play(signal, half, { kind: "do", command: a });
+    expect(both.reply?.kind).toBe("right");
+    expect(play(signal, both, { kind: "next" }).done).toEqual([]);
+  });
+
+  it("names what you try, and only charges for something new", () => {
+    let state = play(signal, newGame("game"), { kind: "next" });
+    expect(play(signal, state, { kind: "next" })).toBe(state);
+    const { said } = signal.steps[0] as { said: Statement };
+    state = play(signal, state, { kind: "sample", command: said });
+    expect(state.reply?.kind).toBe("named");
+    expect(state.samples).toHaveLength(0);
+    for (const command of ALL_COMMANDS) state = play(signal, state, { kind: "sample", command });
+    expect(state.samples).toHaveLength(SAMPLES);
+    expect(seen(signal, state)).toHaveLength(SAMPLES + 1);
+  });
+
+  it("lets you experiment in the middle of a task, without answering it", () => {
+    const state = reach(signal, "ask");
+    const step = signal.steps[state.step];
+    const command = ALL_COMMANDS.find(
+      (c) => step.kind === "ask" && !seen(signal, state).some((e) => sameCommand(e.meant, c)),
+    );
+    if (!command) throw new Error("expected something new");
+    const tried = play(signal, state, { kind: "sample", command });
+    expect(tried.trust).toBe(START_TRUST);
+    expect(stepDone(signal, tried)).toBe(false);
+    expect(tried.samples).toHaveLength(state.samples.length + 1);
   });
 
   it("takes you at your word when you say the wrong thing", () => {
@@ -267,14 +341,16 @@ describe("game", () => {
   });
 
   it("lists only words heard so far", () => {
-    expect(heard(signal, 0)).toHaveLength(3);
-    expect(heard(signal, 3)).toHaveLength(7);
-    expect(heard(signal, 7)).toHaveLength(8);
-    expect(heard(signal, 16)).toHaveLength(8);
+    const start = newGame("game");
+    expect(heard(signal, start)).toHaveLength(3);
+    expect(heard(signal, { ...start, step: 5 })).toHaveLength(
+      new Set(signal.steps.slice(0, 6).flatMap((s) => ("glyphs" in s ? s.glyphs.flat() : []))).size,
+    );
+    expect(heard(signal, { ...start, step: 14 })).toHaveLength(8);
   });
 
   it("knows which exchange a step is in", () => {
-    expect([0, 3, 4, 7, 12, 16].map((s) => exchangeOf(signal, s))).toEqual([0, 0, 1, 2, 3, 4]);
+    expect([0, 1, 2, 5, 10, 14].map((s) => exchangeOf(signal, s))).toEqual([0, 0, 1, 2, 3, 4]);
   });
 });
 

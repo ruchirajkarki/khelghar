@@ -1,11 +1,10 @@
 "use client";
 
 import {
-  COLOURS,
   type Command,
   dailyNumber,
   dailySeed,
-  evidenceBefore,
+  type Evidence,
   exchangeOf,
   type GameState,
   type Glyph,
@@ -16,56 +15,79 @@ import {
   type Move,
   makeGlyphs,
   makeSignal,
-  NOUNS,
   nepalDateKey,
   newGame,
   play,
+  SAMPLES,
   type Signal,
   START_TRUST,
   type Statement,
   type Step,
+  seen,
   stepDone,
-  VERBS,
+  type Verb,
 } from "@khelghar/first-contact";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { StageSplit } from "@/components/game-stage";
+import { useEffect, useMemo, useState } from "react";
+import { StageSplit, useGameStage } from "@/components/game-stage";
 import { lobbyUi } from "@/components/lobby/ui";
 import { useTheme } from "@/components/theme/theme-provider";
 import { countPlay } from "@/lib/count-play";
+import { Bay } from "./bay";
+import { type Action, type BayState, type Mood, THINGS, type ThingId } from "./bay-view";
 import { GlyphMark } from "./glyph";
 import { lastSeed, loadGame, saveGame } from "./progress";
-import { type Mood, Scene } from "./scene";
 import { type Cue, hush, perform, type Speaking } from "./sounds";
-import { goalText, logLine, MEANING_LABEL, phrase, visitorDoes, youDo } from "./words";
+import { goalText, MEANING_LABEL, phrase, sentenceLine, visitorDoes, youDo } from "./words";
 
-const EXCHANGES = ["Listen", "It asks", "A new word", "Read", "Answer"];
+const EXCHANGES = ["Experiment", "It asks", "A new word", "Orders", "Answer"];
 
 /** The visitor's sentences on this step. */
 const spoken = (step: Step): Glyph[][] =>
-  step.kind === "speak" ? [] : step.kind === "read" ? step.glyphs : [step.glyphs];
+  step.kind === "speak" || step.kind === "explore"
+    ? []
+    : step.kind === "orders"
+      ? step.glyphs
+      : [step.glyphs];
 
-/** What the scene shows for this moment. */
-function sceneFor(step: Step, state: GameState) {
+/** What the bay shows for this moment. */
+function sceneFor(step: Step, state: GameState): Omit<BayState, "selected"> {
   const { reply, status } = state;
-  if (status === "left") return { event: null, arm: null, mood: "gone" as Mood };
-  if (step.kind === "show") return { event: step.said, arm: null, mood: "calm" as Mood };
-  if (step.kind === "judge" && !reply) return { event: null, arm: step.arm, mood: "calm" as Mood };
-  if (step.kind === "judge")
+  const you = (c: Command): Action => ({ ...c, by: "you", refused: false, repeat: false });
+  const visitor = (s: Statement, repeat = false): Action => ({
+    ...s,
+    by: "visitor",
+    refused: s.not,
+    repeat,
+  });
+  const nothing = { action: null, threat: null };
+  if (status === "left") return { ...nothing, mood: "gone" };
+  if (status === "done") return { ...nothing, mood: "gone" };
+  if (reply?.kind === "named") return { ...nothing, action: you(reply.event), mood: "calm" };
+  if (step.kind === "show") return { ...nothing, action: visitor(step.said, true), mood: "calm" };
+  if (step.kind === "judge") {
+    if (!reply) return { action: null, threat: step.arm, mood: "calm" };
+    // What you chose is what happens.
+    const right = reply.kind === "right";
+    const stopped = right === step.stop;
     return {
-      event: { ...step.arm, not: step.stop },
-      arm: null,
-      mood: (reply?.kind === "right" ? "pleased" : "recoil") as Mood,
+      ...nothing,
+      action: stopped ? null : you(step.arm),
+      mood: right ? "pleased" : "recoil",
     };
+  }
+  if (!reply) return { ...nothing, mood: "calm" };
+  const event = "event" in reply ? reply.event : null;
   const mood: Mood =
-    reply?.kind === "right"
+    reply.kind === "right" || reply.kind === "partly"
       ? "pleased"
-      : reply?.kind === "wrong"
+      : reply.kind === "wrong"
         ? "recoil"
-        : reply
-          ? "puzzled"
-          : "calm";
-  const event = reply && "event" in reply ? reply.event : null;
-  return { event, arm: null, mood };
+        : "puzzled";
+  return {
+    ...nothing,
+    action: event && (step.kind === "speak" ? visitor(event) : you(event)),
+    mood: step.kind === "speak" && event && mood === "pleased" ? "calm" : mood,
+  };
 }
 
 const ARM: Record<Command["verb"], string> = {
@@ -74,46 +96,56 @@ const ARM: Record<Command["verb"], string> = {
   light: "light up",
 };
 
-/** The line under the scene: what's happening, or what came of your last move. */
+/** The line under the bay: what's happening, or what came of your last move. */
 function caption(step: Step, state: GameState): string {
   const { reply } = state;
-  if (step.kind === "show") return visitorDoes(step.said);
-  if (step.kind === "ask") {
-    if (reply?.kind === "right") return `${youDo(step.said)} The visitor hums.`;
-    if (reply) return "It recoils. That isn't what it asked for.";
-    return "It wants something from you. What is it asking you to do?";
+  if (reply?.kind === "named")
+    return `${youDo(reply.event)} The visitor tells you its words for that.`;
+  switch (step.kind) {
+    case "show":
+      return visitorDoes(step.said);
+    case "explore":
+      return "Your turn. Tap something and do something to it, and the visitor will say it in its language.";
+    case "ask":
+      if (reply?.kind === "right")
+        return `${youDo(step.said)} The visitor hums. That's what it wanted.`;
+      if (reply?.kind === "wrong")
+        return `${youDo(reply.event)} It recoils. That isn't what it asked for.`;
+      return "It wants something from you. Do what it asks.";
+    case "judge": {
+      const t = `the ${step.arm.colour} ${step.arm.noun}`;
+      const truth = step.stop
+        ? `It was asking you not to ${phrase(step.arm)}.`
+        : `It had no objection to the arm going near ${t}.`;
+      if (reply?.kind === "right")
+        return step.stop ? `You stop the arm in time. ${truth}` : `The arm carries on. ${truth}`;
+      if (reply) return `That upset it. ${truth}`;
+      return `The arm has started by itself. It's about to ${ARM[step.arm.verb]} ${t}, and the visitor speaks up. Does it want you to stop the arm?`;
+    }
+    case "orders":
+      if (reply?.kind === "right") return `${youDo(reply.event)} That's everything it asked for.`;
+      if (reply?.kind === "partly") return `${youDo(reply.event)} It hums. There's more to do.`;
+      if (reply?.kind === "wrong") return `${youDo(reply.event)} It recoils. It didn't want that.`;
+      return "Three sentences at once. Do everything it asks for, and leave alone what it doesn't want.";
+    case "speak":
+      if (!reply) return goalText(step.goal);
+      if (reply.kind === "misunderstood") {
+        const did = reply.event.not
+          ? `It agrees not to ${phrase(reply.event)}.`
+          : visitorDoes(reply.event);
+        return `${did} That's what you said, but not what you meant. ${goalText(step.goal)}`;
+      }
+      if (reply.kind === "right")
+        return step.goal.not
+          ? `It covers the ${step.goal.colour} ${step.goal.noun} and leaves it alone. It understood you.`
+          : `${visitorDoes(step.goal)} It understood you.`;
+      return `It tilts its head. That wasn't a sentence. ${goalText(step.goal)}`;
   }
-  if (step.kind === "judge") {
-    const t = `the ${step.arm.colour} ${step.arm.noun}`;
-    const truth = step.stop
-      ? `It was asking you not to ${phrase(step.arm)}.`
-      : `It had no objection to the arm going near ${t}.`;
-    if (reply?.kind === "right")
-      return step.stop ? `You stop the arm in time. ${truth}` : `The arm carries on. ${truth}`;
-    if (reply) return `That upset it. ${truth}`;
-    return `The station arm is about to ${ARM[step.arm.verb]} ${t}. The visitor speaks up. Does it want the arm to stop?`;
-  }
-  if (step.kind === "read") {
-    if (reply?.kind === "right") return "It nods along as you repeat it back. That's what it said.";
-    if (reply) return "It shakes its head. At least one part is wrong.";
-    return "Two sentences this time. Say both back in English.";
-  }
-  if (!reply) return goalText(step.goal);
-  if (reply.kind === "gibberish")
-    return `It tilts its head. That wasn't a sentence. ${goalText(step.goal)}`;
-  if (reply.kind === "misunderstood") {
-    const did = reply.event.not
-      ? `It agrees not to ${phrase(reply.event)}.`
-      : visitorDoes(reply.event);
-    return `${did} That's what you said, but not what you meant. ${goalText(step.goal)}`;
-  }
-  return step.goal.not
-    ? `It covers the ${step.goal.colour} ${step.goal.noun} and leaves it alone. It understood you.`
-    : `${visitorDoes(step.goal)} It understood you.`;
 }
 
 export function FirstContactGame() {
   const { soundOn } = useTheme();
+  const { full } = useGameStage();
   const [today] = useState(() => nepalDateKey());
   const [state, setState] = useState<GameState>(() => loadGame(lastSeed(today)));
   const signal = useMemo(() => makeSignal(state.seed), [state.seed]);
@@ -122,6 +154,9 @@ export function FirstContactGame() {
   const [speaking, setSpeaking] = useState<Speaking>(null);
   /** The word being written about, and where its picker opens. */
   const [picking, setPicking] = useState<{ glyph: Glyph; at: "message" | "notebook" } | null>(null);
+  const [selected, setSelected] = useState<ThingId | null>(null);
+  /** The next thing you do is an experiment, not your answer. */
+  const [trying, setTrying] = useState(false);
 
   // Leaving the page, or turning sound off, stops the visitor mid-word.
   useEffect(() => {
@@ -130,10 +165,23 @@ export function FirstContactGame() {
   }, [soundOn]);
 
   const step = signal.steps[state.step];
+  const playing = state.status === "playing";
+  const finished = stepDone(signal, state);
   const isDaily = state.seed === dailySeed(today);
-  const scene = sceneFor(step, state);
+  const left = SAMPLES - state.samples.length;
+  const answering = playing && !finished;
+  const experimenting = playing && (step.kind === "explore" || (answering && trying));
+  const canAct = experimenting || (answering && (step.kind === "ask" || step.kind === "orders"));
+
+  const scene = useMemo(() => ({ ...sceneFor(step, state), selected }), [step, state, selected]);
   const text =
-    state.status === "left" ? "The visitor has had enough. It goes." : caption(step, state);
+    state.status === "left"
+      ? "The visitor has had enough. It goes."
+      : state.status === "done"
+        ? "The visitor says goodbye and goes back to its ship."
+        : experimenting && trying
+          ? "This one won't count as your answer. Do something, and the visitor will say it."
+          : caption(step, state);
   const hear = (sentences: Glyph[][], cue?: Cue) => {
     if (soundOn && (sentences.length > 0 || cue))
       void perform(state.seed, sentences, cue, setSpeaking);
@@ -145,21 +193,37 @@ export function FirstContactGame() {
   };
   const send = (move: Move) => {
     const next = play(signal, state, move);
+    if (next === state) return;
     // A visit counts once, when the player first moves on. Coming back to it doesn't.
     if (state.step === 0 && next.step > 0) countPlay("first-contact");
+    const { reply } = next;
     if (next.step !== state.step) {
       setPicking(null);
+      setSelected(null);
       hear(spoken(signal.steps[next.step]));
     } else if (next.status === "done" && state.status !== "done") hear([], "goodbye");
-    else if (next.reply && next.reply !== state.reply)
-      hear(
-        move.kind === "speak" ? [move.glyphs] : [],
-        next.reply.kind === "right" ? "right" : "wrong",
-      );
+    else if (reply && reply !== state.reply) {
+      if (reply.kind === "named") hear([reply.glyphs]);
+      else
+        hear(
+          move.kind === "speak" ? [move.glyphs] : [],
+          reply.kind === "right" || reply.kind === "partly" ? "right" : "wrong",
+        );
+    }
     update(next);
+  };
+  const act = (id: ThingId, verb: Verb) => {
+    const thing = THINGS.find((t) => t.id === id);
+    if (!thing) return;
+    const command = { verb, colour: thing.colour, noun: thing.noun };
+    send({ kind: experimenting ? "sample" : "do", command });
+    setSelected(null);
+    setTrying(false);
   };
   const start = (seed: string, fresh = false) => {
     setPicking(null);
+    setSelected(null);
+    setTrying(false);
     hush();
     update(fresh ? newGame(seed) : loadGame(seed));
   };
@@ -178,8 +242,12 @@ export function FirstContactGame() {
       />
     );
 
-  const lines = spoken(step);
-  const words = heard(signal, state.step);
+  const named = state.reply?.kind === "named" ? state.reply.glyphs : null;
+  const asked = spoken(step);
+  // What it says about your experiment comes last, under the sentence you're working on.
+  const lines = named ? [...asked, named] : asked;
+  const speakingLine = named ? asked.length : 0;
+  const words = heard(signal, state);
 
   return (
     <StageSplit
@@ -195,7 +263,10 @@ export function FirstContactGame() {
               {EXCHANGES[exchangeOf(signal, state.step)]}
             </span>
           </p>
-          <Trust left={state.trust} />
+          <div className="flex flex-wrap gap-x-5 gap-y-1">
+            <Meter name="Experiments left" left={left} of={SAMPLES} />
+            <Meter name="Trust" left={state.trust} of={START_TRUST} />
+          </div>
         </div>
       }
       aside={
@@ -220,35 +291,74 @@ export function FirstContactGame() {
             </ul>
             {picker("notebook")}
           </section>
-          <Log signal={signal} step={state.step} shapes={shapes} />
+          <Log evidence={seen(signal, state)} shapes={shapes} />
         </>
       }
     >
-      <div className="overflow-hidden rounded-md bg-[#15120f] text-[#e9b85c]">
-        <Scene {...scene} speaking={speaking !== null} label={text} />
-        {lines.length > 0 && (
-          <div className="space-y-3 border-t border-[#3b332a] px-4 py-4">
-            {lines.map((line, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: the sentences of a step never move
-              <div key={i} className="flex flex-wrap gap-2">
-                {line.map((g, j) => (
-                  <WordButton
-                    key={g}
-                    large
-                    spoken={speaking?.line === i && speaking.word === j}
-                    shape={shapes[g]}
-                    guess={state.notes[g]}
-                    active={picking?.glyph === g && picking.at === "message"}
-                    onClick={() => pick(g, "message")}
-                  />
-                ))}
-              </div>
-            ))}
+      <div
+        className={`overflow-hidden rounded-md bg-[#15120f] text-[#e9b85c] ${
+          full ? "flex min-h-[20rem] flex-1 flex-col" : ""
+        }`}
+      >
+        <Bay
+          key={state.seed}
+          seed={state.seed}
+          state={scene}
+          speaking={speaking !== null}
+          label={text}
+          canAct={canAct}
+          timed={answering && step.kind === "judge"}
+          hold={picking !== null || trying}
+          onSelect={setSelected}
+          onAct={act}
+          onLand={() => send({ kind: "judge", stop: false })}
+          className={full ? "min-h-[16rem] flex-1" : "aspect-[6/5] w-full sm:aspect-[16/10]"}
+        />
+        <div className="px-3 pt-3 pb-4 sm:px-4">
+          <p aria-live="polite" className="max-w-[60ch] text-lg text-[#f1e6d0]">
+            {text}
+          </p>
+          {step.kind === "explore" && playing && (
+            <p className="mt-1 max-w-[60ch] text-[#cfc3ad]">
+              {state.samples.length === 0
+                ? "You have six experiments for the whole visit, so choose ones that tell words apart."
+                : "Change one thing at a time and only one word should change. Save an experiment or two for later if you can."}
+            </p>
+          )}
+        </div>
+        {playing && lines.length > 0 && (
+          <div className="space-y-2 border-t border-[#3b332a] px-3 py-3 sm:px-4">
+            {lines.map((line, i) => {
+              const done = step.kind === "orders" && state.done.includes(i);
+              return (
+                // biome-ignore lint/suspicious/noArrayIndexKey: the sentences of a step never move
+                <div key={i}>
+                  {named && i === asked.length && (
+                    <p className="mb-1.5 text-sm text-[#cfc3ad]">Its words for what you did</p>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {line.map((g, j) => (
+                      <WordButton
+                        key={g}
+                        large
+                        small={lines.length > 2}
+                        spoken={speaking?.word === j && speaking.line + speakingLine === i}
+                        shape={shapes[g]}
+                        guess={state.notes[g]}
+                        active={picking?.glyph === g && picking.at === "message"}
+                        onClick={() => pick(g, "message")}
+                      />
+                    ))}
+                    {done && <span className="pl-1 text-sm font-semibold">Done</span>}
+                  </div>
+                </div>
+              );
+            })}
             {soundOn && (
               <button
                 type="button"
                 className="rounded-[5px] py-2 text-sm font-semibold text-[#cfc3ad] underline underline-offset-4 hover:text-[#e9b85c]"
-                onClick={() => hear(spoken(step))}
+                onClick={() => hear(named ? [named] : asked)}
               >
                 Hear it again
               </button>
@@ -258,25 +368,55 @@ export function FirstContactGame() {
       </div>
       {picker("message")}
 
-      <p aria-live="polite" className="max-w-[60ch] text-lg">
-        {text}
-      </p>
-
-      {state.status === "playing" ? (
+      {playing ? (
         <div className="flex flex-wrap items-end gap-3">
-          {stepDone(signal, state) ? (
+          {finished && (
             <button type="button" className={lobbyUi.button} onClick={() => send({ kind: "next" })}>
-              {state.step === signal.steps.length - 1 ? "Say goodbye" : "Go on"}
+              {step.kind === "explore"
+                ? "I'm ready to talk"
+                : state.step === signal.steps.length - 1
+                  ? "Say goodbye"
+                  : "Go on"}
             </button>
-          ) : (
-            <Task
+          )}
+          {answering && step.kind === "judge" && !trying && (
+            <>
+              <button
+                type="button"
+                className={lobbyUi.button}
+                onClick={() => send({ kind: "judge", stop: true })}
+              >
+                Stop the arm
+              </button>
+              <button
+                type="button"
+                className={lobbyUi.secondaryButton}
+                onClick={() => send({ kind: "judge", stop: false })}
+              >
+                Let it carry on
+              </button>
+            </>
+          )}
+          {answering && step.kind === "speak" && !trying && (
+            <SpeakTask
               key={state.step}
-              step={step}
               words={words}
               shapes={shapes}
               notes={state.notes}
               send={send}
             />
+          )}
+          {answering && step.kind !== "explore" && (left > 0 || trying) && (
+            <button
+              type="button"
+              className={lobbyUi.quietButton}
+              onClick={() => {
+                setTrying(!trying);
+                setSelected(null);
+              }}
+            >
+              {trying ? "Never mind" : `Try an experiment first (${left} left)`}
+            </button>
           )}
         </div>
       ) : (
@@ -289,7 +429,7 @@ export function FirstContactGame() {
           onPractice={() => start(`practice:${Date.now().toString(36)}`)}
         />
       )}
-      {state.status === "playing" && !isDaily && (
+      {playing && !isDaily && (
         <button
           type="button"
           className={lobbyUi.quietButton}
@@ -302,12 +442,12 @@ export function FirstContactGame() {
   );
 }
 
-function Trust({ left }: { left: number }) {
+function Meter({ name, left, of }: { name: string; left: number; of: number }) {
   return (
     <p className="flex items-center gap-2 text-sm text-muted">
-      Trust {left} of {START_TRUST}
+      {name}: {left}
       <span aria-hidden className="flex gap-1">
-        {Array.from({ length: START_TRUST }, (_, i) => (
+        {Array.from({ length: of }, (_, i) => (
           <span
             // biome-ignore lint/suspicious/noArrayIndexKey: identical fixed marks
             key={i}
@@ -324,6 +464,7 @@ function WordButton({
   guess,
   active,
   large = false,
+  small = false,
   spoken = false,
   onClick,
 }: {
@@ -331,6 +472,8 @@ function WordButton({
   guess: Meaning | undefined;
   active: boolean;
   large?: boolean;
+  /** Tighter, when there are several sentences. */
+  small?: boolean;
   /** Being said out loud right now. */
   spoken?: boolean;
   onClick: () => void;
@@ -341,13 +484,13 @@ function WordButton({
       aria-pressed={active}
       aria-label={guess ? `Word you think means ${MEANING_LABEL[guess]}` : "Unknown word"}
       onClick={onClick}
-      className={`flex flex-col items-center gap-1 rounded-[5px] px-2 py-2 ring-1 ring-inset ${
+      className={`flex flex-col items-center rounded-[5px] ${small ? "gap-0.5 px-1.5 py-1" : "gap-1 px-2 py-2"} ring-1 ring-inset ${
         spoken ? "bg-[#3b2f1c] text-[#ffe0a0]" : ""
       } ${
         large ? "min-w-[4.25rem]" : "w-full"
       } ${active ? "ring-current" : large ? "ring-[#3b332a]" : "ring-line hover:bg-surface-2"}`}
     >
-      <GlyphMark shape={shape} className={large ? "h-14" : "h-10"} />
+      <GlyphMark shape={shape} className={small ? "h-9" : large ? "h-14" : "h-10"} />
       <span className={`text-sm ${large ? "text-[#cfc3ad]" : "text-muted"}`}>
         {guess ? MEANING_LABEL[guess] : "?"}
       </span>
@@ -395,191 +538,25 @@ function MeaningPicker({
   );
 }
 
-/** Everything the visitor has shown you, to compare sentences. */
-function Log({ signal, step, shapes }: { signal: Signal; step: number; shapes: GlyphShape[] }) {
+/** Every sentence whose meaning you've seen, to compare. */
+function Log({ evidence, shapes }: { evidence: Evidence[]; shapes: GlyphShape[] }) {
   return (
     <section>
       <h2 className="text-xl">What you've seen</h2>
       <ol className="mt-2 divide-y divide-line border-y border-line">
-        {evidenceBefore(signal.steps, step + 1).map((e) => (
-          <li key={e.glyphs.join()} className="flex items-center gap-3 py-2">
+        {evidence.map((e, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: the list only grows
+          <li key={i} className="flex items-center gap-3 py-2">
             <span className="flex shrink-0 gap-1.5">
               {e.glyphs.map((g) => (
                 <GlyphMark key={g} shape={shapes[g]} className="h-8" />
               ))}
             </span>
-            <span className="text-sm text-muted">{logLine(e.meant)}</span>
+            <span className="text-sm text-muted">{sentenceLine(e.meant)}</span>
           </li>
         ))}
       </ol>
     </section>
-  );
-}
-
-type Draft = Partial<Command> & { not?: boolean };
-const complete = (d: Draft): d is Draft & Command => Boolean(d.verb && d.colour && d.noun);
-
-function Choices<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: readonly (readonly [T, string])[];
-  value: T | undefined;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <fieldset className="flex gap-1.5">
-      <legend className="sr-only">{label}</legend>
-      {options.map(([id, name]) => (
-        <button
-          key={id}
-          type="button"
-          aria-pressed={value === id}
-          className={lobbyUi.chip(value === id)}
-          onClick={() => onChange(id)}
-        >
-          {name}
-        </button>
-      ))}
-    </fieldset>
-  );
-}
-
-const named = <T extends Meaning>(items: readonly T[]) =>
-  items.map((m) => [m, MEANING_LABEL[m]] as const);
-
-/** Build an English sentence from chips. */
-function SentencePicker({
-  draft,
-  onChange,
-  polarity = false,
-}: {
-  draft: Draft;
-  onChange: (draft: Draft) => void;
-  polarity?: boolean;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      {polarity && (
-        <Choices
-          label="Do or do not"
-          options={[
-            ["do", "do"],
-            ["not", "do not"],
-          ]}
-          value={draft.not === undefined ? undefined : draft.not ? "not" : "do"}
-          onChange={(v) => onChange({ ...draft, not: v === "not" })}
-        />
-      )}
-      <Choices
-        label="Action"
-        options={named(VERBS)}
-        value={draft.verb}
-        onChange={(verb) => onChange({ ...draft, verb })}
-      />
-      <Choices
-        label="Colour"
-        options={named(COLOURS)}
-        value={draft.colour}
-        onChange={(colour) => onChange({ ...draft, colour })}
-      />
-      <Choices
-        label="Thing"
-        options={named(NOUNS)}
-        value={draft.noun}
-        onChange={(noun) => onChange({ ...draft, noun })}
-      />
-    </div>
-  );
-}
-
-function Task({
-  step,
-  words,
-  shapes,
-  notes,
-  send,
-}: {
-  step: Step;
-  words: Glyph[];
-  shapes: GlyphShape[];
-  notes: GameState["notes"];
-  send: (move: Move) => void;
-}) {
-  if (step.kind === "ask") return <AskTask send={send} />;
-  if (step.kind === "read") return <ReadTask send={send} />;
-  if (step.kind === "speak")
-    return <SpeakTask words={words} shapes={shapes} notes={notes} send={send} />;
-  return (
-    <>
-      <button
-        type="button"
-        className={lobbyUi.secondaryButton}
-        onClick={() => send({ kind: "judge", stop: true })}
-      >
-        Stop the arm
-      </button>
-      <button
-        type="button"
-        className={lobbyUi.secondaryButton}
-        onClick={() => send({ kind: "judge", stop: false })}
-      >
-        Let it carry on
-      </button>
-    </>
-  );
-}
-
-function AskTask({ send }: { send: (move: Move) => void }) {
-  const [draft, setDraft] = useState<Draft>({});
-  return (
-    <div className="space-y-4">
-      <SentencePicker draft={draft} onChange={setDraft} />
-      <button
-        type="button"
-        className={lobbyUi.button}
-        disabled={!complete(draft)}
-        onClick={() => complete(draft) && send({ kind: "do", command: draft })}
-      >
-        Do it
-      </button>
-    </div>
-  );
-}
-
-function ReadTask({ send }: { send: (move: Move) => void }) {
-  const [drafts, setDrafts] = useState<[Draft, Draft]>([{}, {}]);
-  const [a, b] = drafts;
-  const ready = [a, b].every((d) => complete(d) && d.not !== undefined);
-  return (
-    <div className="space-y-4">
-      <Numbered n={1}>
-        <SentencePicker polarity draft={a} onChange={(d) => setDrafts([d, b])} />
-      </Numbered>
-      <Numbered n={2}>
-        <SentencePicker polarity draft={b} onChange={(d) => setDrafts([a, d])} />
-      </Numbered>
-      <button
-        type="button"
-        className={lobbyUi.button}
-        disabled={!ready}
-        onClick={() => send({ kind: "read", meant: [a as Statement, b as Statement] })}
-      >
-        Say it back
-      </button>
-    </div>
-  );
-}
-
-function Numbered({ n, children }: { n: number; children: ReactNode }) {
-  return (
-    <div>
-      <p className={`${lobbyUi.label} mb-1.5`}>{n === 1 ? "First sentence" : "Second sentence"}</p>
-      {children}
-    </div>
   );
 }
 
@@ -645,6 +622,7 @@ function Ending({
   const [copied, setCopied] = useState(false);
   const won = state.status === "done";
   const { mistakes } = state;
+  const used = state.samples.length;
   const score =
     mistakes === 0
       ? "without a single mistake"
@@ -656,7 +634,10 @@ function Ending({
       </h2>
       {won ? (
         <>
-          <p className="text-muted">You got through all five exchanges {score}. Its eight words:</p>
+          <p className="text-muted">
+            You got through all five exchanges {score}, using {used} of {SAMPLES} experiments. Its
+            eight words:
+          </p>
           <ul className="grid max-w-md grid-cols-4 gap-x-4 gap-y-3">
             {MEANINGS.map((m) => (
               <li key={m} className="flex items-center gap-2">
@@ -668,7 +649,8 @@ function Ending({
         </>
       ) : (
         <p className="text-muted">
-          Compare the sentences in What you've seen: a word that turns up only with jars means jar.
+          Try changing one thing at a time when you experiment. If you open the red jar and then the
+          blue jar, the word that changes is the colour.
         </p>
       )}
       <div className="flex flex-wrap gap-3">
@@ -687,7 +669,7 @@ function Ending({
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(
-                  `${title}: learned the language ${score}.\n${location.href}`,
+                  `${title}: learned the language ${score}, ${used} of ${SAMPLES} experiments.\n${location.href}`,
                 );
                 setCopied(true);
               } catch {
