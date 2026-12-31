@@ -38,6 +38,7 @@ Domain for now: `khelghar.ruchirajkarki.info.np`, a subdomain of the owner's own
 - **Ports**: only Caddy (80, 443) and LiveKit (7881/tcp, 50000-50100/udp) are published, and only on the public IP. Docker-published ports skip UFW, so nothing else may be published. ktm's Tailscale IP `:443` belongs to MeroPasale staging's Caddy; the two never clash because each binds its own address.
 - **Secrets**: `~/khelghar/.env` on the server (mode 600), made once by `init-env.sh` with fresh random values. They are not in git, chat or Bitwarden yet.
 - **Data**: Postgres volume `khelghar_pgdata`; a `pg_dump` every 24 hours in `~/khelghar/backups`, kept 14 days. Restore: `docker compose exec -T postgres pg_restore --clean --if-exists -U khelghar -d khelghar < backups/<file>.dump`.
+- **Shared Caddy**: Khelghar's Caddy owns ktm's public 80/443, so it also serves `tinyutils.me` (repo `ruchirajkarki/openutils`, containers in `~/openutils`). `openutils-web` joins the `khelghar_default` network. Keep its site blocks in `deploy/production/Caddyfile`: a deploy copies that file over the live one.
 - **Neighbours on ktm**: MeroPasale staging, Jellyfin, Kavita and floci. Khelghar's caps add up to about 4.3 GB but it normally uses under 1 GB.
 
 ## Deploying by hand
